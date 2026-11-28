@@ -137,7 +137,7 @@ describe("server-backed consent", () => {
         "Permission requested by this application: future:scope.",
       ),
     ).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(9);
+    expect(screen.getAllByRole("listitem")).toHaveLength(MCP_SCOPES.length + 1);
     // Every scope starts checked; unchecking one drops it from the grant.
     fireEvent.click(
       screen.getByRole("checkbox", {
@@ -147,8 +147,34 @@ describe("server-backed consent", () => {
     fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalled());
     expect(mocks.fetch.mock.calls[1][1].body.scope).toBe(
-      "games:read library:read reviews:write posts:write openid profile offline_access future:scope",
+      [...MCP_SCOPES, "future:scope"]
+        .filter((scope) => scope !== "library:write")
+        .join(" "),
     );
+  });
+  it("describes the expanded scopes published for consent", async () => {
+    mocks.query.set(
+      "scope",
+      "profile:read profile:write social:read social:write play:read play:write admin:read admin:write admin:moderation blog:write",
+    );
+    renderConsent();
+    await screen.findByRole("button", { name: "Allow" });
+    for (const label of [
+      "Read your profile and public profiles.",
+      "Edit your profile and preferred platforms.",
+      "Read your feed, comments and notifications.",
+      "Follow, comment, like, report and mark notifications.",
+      "Read your Guild, Daily, Awards, Recap and achievements.",
+      "Take Guild actions, vote, set goals and redeem codes.",
+      "Read administrative data.",
+      "Change administrative content and settings.",
+      "Moderate users and reports.",
+      "Create, edit and publish blog articles.",
+    ])
+      expect(screen.getByText(label)).toBeTruthy();
+    expect(
+      screen.queryByText(/Permission requested by this application/),
+    ).toBeNull();
   });
   it.each([true, false])(
     "submits the explicit decision %s with exact signed context",

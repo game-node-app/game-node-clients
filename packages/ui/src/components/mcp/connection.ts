@@ -27,10 +27,27 @@ export const MCP_SCOPES = [
   "library:write",
   "reviews:write",
   "posts:write",
+  "profile:read",
+  "profile:write",
+  "social:read",
+  "social:write",
+  "play:read",
+  "play:write",
   "openid",
   "profile",
   "offline_access",
 ] as const;
+
+/** Staff-only scopes the API may request; not advertised in the public guide. */
+export const MCP_STAFF_SCOPES = [
+  "admin:read",
+  "admin:write",
+  "admin:moderation",
+  "blog:write",
+] as const;
+
+/** Scopes the consent page can describe, including staff-only requests. */
+export const MCP_CONSENT_SCOPES = [...MCP_SCOPES, ...MCP_STAFF_SCOPES] as const;
 
 export function getMcpConnection() {
   const url = `${PROJECT_CONTEXT.serverUrl

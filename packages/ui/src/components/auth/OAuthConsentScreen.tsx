@@ -22,7 +22,7 @@ import {
   OAuthDestination,
 } from "./oauthRequest";
 import { useRouter } from "#@/util/link";
-import { MCP_SCOPES } from "#@/components/mcp/connection";
+import { MCP_CONSENT_SCOPES } from "#@/components/mcp/connection";
 import { GameNodeLogo } from "#@/components/general/GameNodeLogo";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 
@@ -278,7 +278,7 @@ export function OAuthConsentScreen() {
                           style={{ listStyle: "none" }}
                         >
                           {items.map((scope) => {
-                            const known = MCP_SCOPES.find(
+                            const known = MCP_CONSENT_SCOPES.find(
                               (item) => item === scope,
                             );
                             return (
