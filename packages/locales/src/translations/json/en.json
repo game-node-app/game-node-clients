@@ -4388,6 +4388,7 @@
       "library_write": "Add and update entries in your library.",
       "reviews_write": "Create or replace your reviews.",
       "posts_write": "Publish posts on your behalf.",
+      "mappings_write": "Read and update external game mappings.",
       "profile_read": "Read your profile and public profiles.",
       "profile_write": "Edit your profile and preferred platforms.",
       "social_read": "Read your feed, comments and notifications.",

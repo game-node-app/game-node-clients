@@ -155,7 +155,7 @@ describe("server-backed consent", () => {
   it("describes the expanded scopes published for consent", async () => {
     mocks.query.set(
       "scope",
-      "profile:read profile:write social:read social:write play:read play:write admin:read admin:write admin:moderation blog:write",
+      "profile:read profile:write social:read social:write play:read play:write admin:read admin:write admin:moderation blog:write mappings:write",
     );
     renderConsent();
     await screen.findByRole("button", { name: "Allow" });
@@ -170,8 +170,10 @@ describe("server-backed consent", () => {
       "Change administrative content and settings.",
       "Moderate users and reports.",
       "Create, edit and publish blog articles.",
+      "Read and update external game mappings.",
     ])
       expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(11);
     expect(
       screen.queryByText(/Permission requested by this application/),
     ).toBeNull();

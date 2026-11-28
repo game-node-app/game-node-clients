@@ -40,6 +40,7 @@ export const MCP_SCOPES = [
 
 /** Staff-only scopes the API may request; not advertised in the public guide. */
 export const MCP_STAFF_SCOPES = [
+  "mappings:write",
   "admin:read",
   "admin:write",
   "admin:moderation",

@@ -4392,6 +4392,7 @@ export type TranslationSchema = {
       library_write: string;
       reviews_write: string;
       posts_write: string;
+      mappings_write: string;
       profile_read: string;
       profile_write: string;
       social_read: string;
