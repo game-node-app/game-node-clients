@@ -4388,6 +4388,16 @@
       "library_write": "Adicionar e atualizar entradas na sua biblioteca.",
       "reviews_write": "Criar ou substituir suas análises.",
       "posts_write": "Publicar em seu nome.",
+      "profile_read": "Ler seu perfil e perfis públicos.",
+      "profile_write": "Editar seu perfil e plataformas preferidas.",
+      "social_read": "Ler seu feed, comentários e notificações.",
+      "social_write": "Seguir, comentar, curtir, denunciar e marcar notificações.",
+      "play_read": "Ler sua Guilda, Daily, Awards, Recap e conquistas.",
+      "play_write": "Participar da Guilda, votar, definir metas e resgatar códigos.",
+      "admin_read": "Ler dados administrativos.",
+      "admin_write": "Alterar conteúdo e configurações administrativas.",
+      "admin_moderation": "Moderar usuários e denúncias.",
+      "blog_write": "Criar, editar e publicar artigos do blog.",
       "openid": "Identificar sua conta GameNode.",
       "profile": "Ler seu perfil básico.",
       "offline_access": "Manter o acesso sem precisar entrar novamente.",
@@ -4837,6 +4847,30 @@
         "posts_write": {
           "title": "Publicar posts",
           "short": "publicar posts"
+        },
+        "profile_read": {
+          "title": "Ver seu perfil",
+          "short": "ver perfil"
+        },
+        "profile_write": {
+          "title": "Editar seu perfil e plataformas preferidas",
+          "short": "editar perfil"
+        },
+        "social_read": {
+          "title": "Ver seu feed, comentários e notificações",
+          "short": "ver atividade social"
+        },
+        "social_write": {
+          "title": "Seguir, comentar, curtir e denunciar",
+          "short": "ações sociais"
+        },
+        "play_read": {
+          "title": "Ver Guilda, Daily, Awards e Recap",
+          "short": "ver Guilda e eventos"
+        },
+        "play_write": {
+          "title": "Participar da Guilda, votar e definir metas",
+          "short": "ações na Guilda e eventos"
         }
       },
       "notice": {

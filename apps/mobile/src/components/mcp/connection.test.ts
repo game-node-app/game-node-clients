@@ -4,6 +4,7 @@ import {
   getMcpConnection,
   getMcpPrompt,
   MCP_CLIENTS,
+  MCP_CONSENT_SCOPES,
 } from "../../../../../packages/ui/src/components/mcp/connection";
 import { setProjectContext } from "../../../../../packages/ui/src/util/projectContext";
 
@@ -51,16 +52,7 @@ describe("public MCP setup data", () => {
         if (client === "claude" || client === "chatgpt")
           expect(prompt).toContain(i18n.t("mcp.hostedPrompt"));
       }
-      for (const scope of [
-        "games:read",
-        "library:read",
-        "library:write",
-        "reviews:write",
-        "posts:write",
-        "openid",
-        "profile",
-        "offline_access",
-      ]) {
+      for (const scope of MCP_CONSENT_SCOPES) {
         expect(
           i18n.exists(`mcp.scopeDescriptions.${scope.replace(":", "_")}`, {
             lng: language,

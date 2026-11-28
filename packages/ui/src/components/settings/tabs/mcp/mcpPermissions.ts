@@ -1,4 +1,15 @@
-import { IconBook, IconPencil, IconPlus, IconProps } from "@tabler/icons-react";
+import {
+  IconBook,
+  IconHeart,
+  IconMessage,
+  IconPencil,
+  IconPlus,
+  IconProps,
+  IconSword,
+  IconTrophy,
+  IconUser,
+  IconUserCog,
+} from "@tabler/icons-react";
 import { ComponentType } from "react";
 import { MCP_SCOPES } from "#@/components/mcp/connection";
 
@@ -47,4 +58,10 @@ export const MCP_PERMISSION_ICONS: Record<
   "library:write": IconPlus,
   "reviews:write": IconPencil,
   "posts:write": IconPencil,
+  "profile:read": IconUser,
+  "profile:write": IconUserCog,
+  "social:read": IconMessage,
+  "social:write": IconHeart,
+  "play:read": IconTrophy,
+  "play:write": IconSword,
 };

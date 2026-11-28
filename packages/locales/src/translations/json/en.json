@@ -4388,6 +4388,16 @@
       "library_write": "Add and update entries in your library.",
       "reviews_write": "Create or replace your reviews.",
       "posts_write": "Publish posts on your behalf.",
+      "profile_read": "Read your profile and public profiles.",
+      "profile_write": "Edit your profile and preferred platforms.",
+      "social_read": "Read your feed, comments and notifications.",
+      "social_write": "Follow, comment, like, report and mark notifications.",
+      "play_read": "Read your Guild, Daily, Awards, Recap and achievements.",
+      "play_write": "Take Guild actions, vote, set goals and redeem codes.",
+      "admin_read": "Read administrative data.",
+      "admin_write": "Change administrative content and settings.",
+      "admin_moderation": "Moderate users and reports.",
+      "blog_write": "Create, edit and publish blog articles.",
       "openid": "Identify your GameNode account.",
       "profile": "Read your basic profile.",
       "offline_access": "Maintain access without repeated sign-in.",
@@ -4837,6 +4847,30 @@
         "posts_write": {
           "title": "Publish posts",
           "short": "publish posts"
+        },
+        "profile_read": {
+          "title": "View your profile",
+          "short": "view profile"
+        },
+        "profile_write": {
+          "title": "Edit your profile and preferred platforms",
+          "short": "edit profile"
+        },
+        "social_read": {
+          "title": "View your feed, comments and notifications",
+          "short": "view social activity"
+        },
+        "social_write": {
+          "title": "Follow, comment, like and report",
+          "short": "social actions"
+        },
+        "play_read": {
+          "title": "View your Guild, Daily, Awards and Recap",
+          "short": "view Guild and events"
+        },
+        "play_write": {
+          "title": "Take Guild actions, vote and set goals",
+          "short": "Guild and event actions"
         }
       },
       "notice": {

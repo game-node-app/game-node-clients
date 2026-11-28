@@ -4392,6 +4392,16 @@ export type TranslationSchema = {
       library_write: string;
       reviews_write: string;
       posts_write: string;
+      profile_read: string;
+      profile_write: string;
+      social_read: string;
+      social_write: string;
+      play_read: string;
+      play_write: string;
+      admin_read: string;
+      admin_write: string;
+      admin_moderation: string;
+      blog_write: string;
       openid: string;
       profile: string;
       offline_access: string;
@@ -4839,6 +4849,30 @@ export type TranslationSchema = {
           short: string;
         };
         posts_write: {
+          title: string;
+          short: string;
+        };
+        profile_read: {
+          title: string;
+          short: string;
+        };
+        profile_write: {
+          title: string;
+          short: string;
+        };
+        social_read: {
+          title: string;
+          short: string;
+        };
+        social_write: {
+          title: string;
+          short: string;
+        };
+        play_read: {
+          title: string;
+          short: string;
+        };
+        play_write: {
           title: string;
           short: string;
         };
