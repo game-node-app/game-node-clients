@@ -55,10 +55,9 @@ const ExploreRanking = ({ value }: { value: ExploreViewValue }) => {
   // accurate.
   const [preparedKey, setPreparedKey] = useState<string | null>(null);
   useEffect(() => {
-    if (!gamesKey) {
-      setPreparedKey(null);
-      return;
-    }
+    // An empty key already hides the loader, so the last prepared key can stay
+    // until the next grid has been laid out.
+    if (!gamesKey) return;
     const frame = requestAnimationFrame(() => setPreparedKey(gamesKey));
     return () => cancelAnimationFrame(frame);
   }, [gamesKey]);

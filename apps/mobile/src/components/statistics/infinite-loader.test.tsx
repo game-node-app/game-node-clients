@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* global IntersectionObserverInit */
 import { MantineProvider } from "@mantine/core";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
