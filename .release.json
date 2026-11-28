@@ -1,0 +1,28 @@
+{
+  "source": "ad1447dd53457bfb9dff4a4c5faaf4b7d3d348dd",
+  "changesets": [
+    ".changeset/release-mcp-scope-labels.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[0dd027279064b789403691bcb39e983139a478a0...ad1447dd53457bfb9dff4a4c5faaf4b7d3d348dd]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/ad1447dd53457bfb9dff4a4c5faaf4b7d3d348dd",
+  "versions": {
+    "web": "1.32.1",
+    "mobile": "1.30.2"
+  }
+}
