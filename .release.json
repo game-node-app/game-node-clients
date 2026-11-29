@@ -1,0 +1,28 @@
+{
+  "source": "34684b14e203a83a9f028452deeb98bf7eb8a529",
+  "changesets": [
+    ".changeset/review-tab-initial-load.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[fff88fed95b9f077aba7557a7de35e411bb7c8eb...34684b14e203a83a9f028452deeb98bf7eb8a529]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/34684b14e203a83a9f028452deeb98bf7eb8a529",
+  "versions": {
+    "web": "1.32.2",
+    "mobile": "1.30.3"
+  }
+}
