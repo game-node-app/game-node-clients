@@ -57,18 +57,17 @@ const CollectionEntryFormReviewPanel = ({
 
   useEffect(() => {
     if (reviewQuery.data) {
-      setValue(
-        "review",
-        {
-          rating: reviewQuery.data.rating,
-          content: reviewQuery.data.content,
-        },
-        {
-          shouldTouch: true,
-          shouldDirty: true,
-        },
-      );
-      console.log("Review data loaded into form", reviewQuery.data);
+      /**
+       * Set the watched fields individually: writing the parent `review` object
+       * does not notify the `review.rating` / `review.content` watchers, so the
+       * panel would stay empty until it was re-rendered by switching tabs.
+       */
+      setValue("review.rating", reviewQuery.data.rating, {
+        shouldTouch: true,
+      });
+      setValue("review.content", reviewQuery.data.content, {
+        shouldTouch: true,
+      });
     }
   }, [reviewQuery.data, setValue]);
 
