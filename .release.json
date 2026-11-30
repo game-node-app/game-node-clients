@@ -1,0 +1,28 @@
+{
+  "source": "751399b03675d728f8e88f6a45e37d5e177af566",
+  "changesets": [
+    ".changeset/daily-image-reveal-ux.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[34684b14e203a83a9f028452deeb98bf7eb8a529...751399b03675d728f8e88f6a45e37d5e177af566]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/751399b03675d728f8e88f6a45e37d5e177af566",
+  "versions": {
+    "web": "1.32.3",
+    "mobile": "1.30.4"
+  }
+}
