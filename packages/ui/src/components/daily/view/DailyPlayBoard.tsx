@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Stack } from "@mantine/core";
+import { AspectRatio, Image, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { DailyGuessInput } from "#@/components/daily/guess/DailyGuessInput";
 import { DailyGuessList } from "#@/components/daily/guess/DailyGuessList";
@@ -10,6 +10,7 @@ import { DailySpecsSummary } from "#@/components/daily/hint/DailySpecsSummary";
 import { DailyLives } from "#@/components/daily/result/DailyLives";
 import { DailyResultPanel } from "#@/components/daily/result/DailyResultPanel";
 import type { DailyBoardState } from "#@/components/daily/util/dailyBoardState";
+import { getDailyImageUrl } from "#@/util/getServerStoredImages";
 
 interface Props {
   play: DailyBoardState;
@@ -53,12 +54,14 @@ const DailyPlayBoard = ({
     />
   ) : (
     <DailyImageHint
-      key={hints.imageTokens.length}
       tokens={hints.imageTokens}
       ratio={play.mode === "artwork" ? 16 / 9 : 3 / 4}
-      maskTitle={play.mode === "cover"}
     />
   );
+  const revealedArtworkToken =
+    play.mode === "artwork"
+      ? hints.imageTokens[hints.imageTokens.length - 1]
+      : undefined;
   const guesses = specs ? (
     <DailySpecsTable feedback={newestFirst} />
   ) : (
@@ -95,6 +98,20 @@ const DailyPlayBoard = ({
         </>
       ) : (
         <>
+          {revealedArtworkToken && (
+            <AspectRatio
+              ratio={16 / 9}
+              className={
+                "w-full overflow-hidden rounded-[12px] border border-[var(--mantine-color-default-border)]"
+              }
+            >
+              <Image
+                src={getDailyImageUrl(revealedArtworkToken)}
+                alt={play.answer?.name ?? t("daily.modes.artwork.name")}
+                fit={"cover"}
+              />
+            </AspectRatio>
+          )}
           <DailyResultPanel play={play} />
           {guesses}
           {children}

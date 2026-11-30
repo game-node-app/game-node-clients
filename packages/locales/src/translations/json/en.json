@@ -317,7 +317,7 @@
         "modes": {
           "cover": {
             "title": "Cover",
-            "description": "Guess the game from its pixelated cover"
+            "description": "Guess the game as the cover reveals"
           },
           "artwork": {
             "title": "Artwork",
@@ -1203,7 +1203,7 @@
     "modes": {
       "cover": {
         "name": "Cover",
-        "description": "Guess the game from its pixelated cover"
+        "description": "Guess the game as the cover reveals"
       },
       "artwork": {
         "name": "Artwork",
@@ -1241,8 +1241,7 @@
     },
     "hint": {
       "imageLevel": "Level {{level}}",
-      "titleHidden": "TITLE HIDDEN",
-      "level": "Pixelation level",
+      "level": "Reveal level",
       "levelOf": "{{level}} of {{total}}"
     },
     "specs": {

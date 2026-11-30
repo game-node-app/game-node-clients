@@ -85,12 +85,7 @@ const DailyKeywordsHint = ({
       </Group>
       {/* The cover joins the clues on the last attempt. */}
       {imageTokens.length > 0 && (
-        <DailyImageHint
-          key={imageTokens.length}
-          tokens={imageTokens}
-          levels={imageTokens.length}
-          maskTitle
-        />
+        <DailyImageHint tokens={imageTokens} levels={imageTokens.length} />
       )}
     </Stack>
   );
