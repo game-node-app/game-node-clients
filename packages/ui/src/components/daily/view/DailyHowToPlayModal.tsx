@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Three levels of one illustrative cover, from the most to the least pixelated. */
+/** Three levels of one illustrative cover, from the most obscured to the clearest. */
 const PROGRESSION = ["s0", "s2", "s4"];
 const FRANCHISE_LEVELS = ["none", "partial", "match"] as const;
 const TRAIT_LEVELS = ["match", "partial", "none"] as const;
@@ -46,7 +46,6 @@ const DailyHowToPlayModal = ({ opened, onClose }: Props) => {
               {index > 0 && (
                 <IconArrowRight size={16} className={"text-dimmed"} />
               )}
-              {/* The title strip mirrors the mask on the real Cover hint. */}
               <div
                 className={
                   "relative h-[112px] w-[84px] overflow-hidden rounded-[12px] border border-[var(--mantine-color-default-border)]"
@@ -56,11 +55,6 @@ const DailyHowToPlayModal = ({ opened, onClose }: Props) => {
                   src={`/img/daily/how-to-play-${step}.jpg`}
                   alt={""}
                   className={"size-full object-cover"}
-                />
-                <div
-                  className={
-                    "absolute inset-x-0 top-[59px] h-[52px] bg-paper-7"
-                  }
                 />
               </div>
             </Fragment>

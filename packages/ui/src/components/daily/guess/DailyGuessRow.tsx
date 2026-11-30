@@ -22,6 +22,10 @@ const DailyGuessRow = ({ feedback, game }: Props) => {
     ? new Date(game.firstReleaseDate).getFullYear()
     : undefined;
   const { color, labelKey } = DAILY_RESULT_STYLES[feedback.result];
+  const hasCommonTraits =
+    feedback.gameId != null &&
+    !correct &&
+    (feedback.commonGenres.length > 0 || feedback.commonPlatforms.length > 0);
 
   return (
     <Paper
@@ -29,62 +33,76 @@ const DailyGuessRow = ({ feedback, game }: Props) => {
       radius={10}
       px={12}
       py={10}
-      className={"flex flex-wrap items-center gap-3 !bg-paper-8"}
+      className={"flex flex-col gap-2 !bg-paper-8"}
       style={
         correct
           ? { borderColor: "var(--mantine-color-teal-filled)" }
           : undefined
       }
     >
-      <Group className={"flex-1 min-w-[160px] flex-nowrap gap-3"}>
-        {feedback.gameId == null ? (
-          <ThemeIcon
-            variant={"light"}
-            color={"gray"}
-            w={32}
-            h={42}
-            radius={4}
-            aria-hidden
-          >
-            <IconPlayerSkipForward size={16} />
-          </ThemeIcon>
-        ) : (
-          <Image
-            src={
-              getSizedImageUrl(getCoverUrl(game), ImageSize.COVER_SMALL) ??
-              "/img/game_placeholder.jpeg"
-            }
-            alt={""}
-            w={32}
-            h={42}
-            radius={4}
-            className={"shrink-0"}
-          />
-        )}
-        <Stack className={"gap-0 min-w-0"}>
-          <Text fz={15} fw={600} className={"truncate"}>
-            {feedback.name ?? t("daily.results.skipped")}
-          </Text>
-          {year && (
-            <Text fz={12} c={"dimmed"}>
-              {year}
-            </Text>
+      <Group className={"justify-between flex-nowrap gap-3"}>
+        <Group className={"flex-1 min-w-0 flex-nowrap gap-3"}>
+          {feedback.gameId == null ? (
+            <ThemeIcon
+              variant={"light"}
+              color={"gray"}
+              w={32}
+              h={42}
+              radius={4}
+              aria-hidden
+            >
+              <IconPlayerSkipForward size={16} />
+            </ThemeIcon>
+          ) : (
+            <Image
+              src={
+                getSizedImageUrl(getCoverUrl(game), ImageSize.COVER_SMALL) ??
+                "/img/game_placeholder.jpeg"
+              }
+              alt={""}
+              w={32}
+              h={42}
+              radius={4}
+              className={"shrink-0"}
+            />
           )}
-        </Stack>
-      </Group>
-      {feedback.gameId == null ? null : (
-        // The server sends the result and the values in common; detailed traits
-        // were removed from the contract in the same server release as billing.
-        <Stack className={"gap-0.5 items-end"}>
-          <Text fz={12} fw={600} c={color}>
+          <Stack className={"gap-0 min-w-0"}>
+            <Text fz={15} fw={600} className={"truncate"}>
+              {feedback.name ?? t("daily.results.skipped")}
+            </Text>
+            {year && (
+              <Text fz={12} c={"dimmed"}>
+                {year}
+              </Text>
+            )}
+          </Stack>
+        </Group>
+        {feedback.gameId != null && (
+          <Text fz={12} fw={600} c={color} className={"shrink-0"}>
             {t(labelKey)}
           </Text>
-          {[...feedback.commonGenres, ...feedback.commonPlatforms].length >
-            0 && (
+        )}
+      </Group>
+      {hasCommonTraits && (
+        <Stack
+          className={
+            "gap-0.5 border-t border-[var(--mantine-color-default-border)] pt-2"
+          }
+        >
+          {feedback.commonGenres.length > 0 && (
             <Text fz={12} c={"dimmed"}>
-              {[...feedback.commonGenres, ...feedback.commonPlatforms].join(
-                ", ",
-              )}
+              <Text span inherit fw={600}>
+                {t("daily.guess.commonGenres")}:
+              </Text>{" "}
+              {feedback.commonGenres.join(", ")}
+            </Text>
+          )}
+          {feedback.commonPlatforms.length > 0 && (
+            <Text fz={12} c={"dimmed"}>
+              <Text span inherit fw={600}>
+                {t("daily.guess.commonPlatforms")}:
+              </Text>{" "}
+              {feedback.commonPlatforms.join(", ")}
             </Text>
           )}
         </Stack>

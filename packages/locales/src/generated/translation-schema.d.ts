@@ -1245,7 +1245,6 @@ export type TranslationSchema = {
     };
     hint: {
       imageLevel: string;
-      titleHidden: string;
       level: string;
       levelOf: string;
     };

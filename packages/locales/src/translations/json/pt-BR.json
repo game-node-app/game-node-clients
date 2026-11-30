@@ -317,7 +317,7 @@
         "modes": {
           "cover": {
             "title": "Capa",
-            "description": "Adivinhe o jogo pela capa pixelada"
+            "description": "Adivinhe o jogo pela capa, revelada aos poucos"
           },
           "artwork": {
             "title": "Artwork",
@@ -1203,7 +1203,7 @@
     "modes": {
       "cover": {
         "name": "Capa",
-        "description": "Adivinhe o jogo pela capa pixelada"
+        "description": "Adivinhe o jogo pela capa, revelada aos poucos"
       },
       "artwork": {
         "name": "Artwork",
@@ -1241,8 +1241,7 @@
     },
     "hint": {
       "imageLevel": "Nível {{level}}",
-      "titleHidden": "TÍTULO OCULTO",
-      "level": "Nível de pixelização",
+      "level": "Nível de revelação",
       "levelOf": "{{level}} de {{total}}"
     },
     "specs": {

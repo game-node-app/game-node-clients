@@ -50,9 +50,10 @@ const DailyGuessInput = ({ guessedIds, onGuess, onSkip, disabled }: Props) => {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<{ id: number; name: string }>();
   const [debounced] = useDebouncedValue(search, 300);
-  const enabled = debounced.length > 2 && debounced !== selected?.name;
+  const trimmed = debounced.trim();
+  const enabled = trimmed.length >= 2 && trimmed !== selected?.name;
   const searchQuery = useSearchGames(
-    { query: debounced, limit: 10, category: [0] },
+    { query: trimmed, limit: 10, category: [0] },
     enabled,
   );
   const inputRef = useRef<HTMLInputElement>(null);
@@ -141,7 +142,7 @@ const DailyGuessInput = ({ guessedIds, onGuess, onSkip, disabled }: Props) => {
               />
               <Stack className={"gap-0 min-w-0"}>
                 <Text fz={14} className={"truncate"}>
-                  <Highlighted text={option.label} query={debounced} />
+                  <Highlighted text={option.label} query={trimmed} />
                 </Text>
                 {(year || platform) && (
                   <Text fz={12} c={"dimmed"}>
