@@ -1,8 +1,8 @@
 import { useUserId } from "#@/components/auth/hooks/index.ts";
 import {
   DEFAULT_GAME_INFO_VIEW_DTO,
-  DEFAULT_RELATED_GAMES_DTO,
   useGame,
+  useRelatedGames,
 } from "#@/components/game/index.ts";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage.tsx";
 import { CenteredLoading } from "#@/components/general/CenteredLoading.tsx";
@@ -142,12 +142,12 @@ const CollectionEntryEditForm = ({
    */
   const gameQuery = useGame(gameId, DEFAULT_GAME_INFO_VIEW_DTO);
 
-  const gameWithRelatedGamesQuery = useGame(gameId, DEFAULT_RELATED_GAMES_DTO);
+  const gameWithRelatedGamesQuery = useRelatedGames(gameId);
 
   const hasRelatedGames = useMemo(() => {
     if (gameWithRelatedGamesQuery.data) {
-      const game = gameWithRelatedGamesQuery.data;
-      return game.dlcs.length > 0 || game.expansions.length > 0;
+      const related = gameWithRelatedGamesQuery.data;
+      return related.dlcs.length > 0 || related.expansions.length > 0;
     }
 
     return false;

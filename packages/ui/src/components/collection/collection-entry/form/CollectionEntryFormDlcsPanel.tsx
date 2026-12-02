@@ -1,13 +1,11 @@
 import {
-  DEFAULT_RELATED_GAMES_DTO,
   GameSelectView,
   IGameAddFormProps,
   TGameAddOrUpdateValues,
-  useGame,
+  useRelatedGames,
 } from "#@/components";
 import { Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { Game } from "@repo/wrapper/server";
 import { useCallback, useMemo } from "react";
 import { useFormContext } from "react-hook-form";
 
@@ -17,21 +15,20 @@ const CollectionEntryFormDlcsPanel = ({
   const { t } = useTranslation();
   const { watch, setValue } = useFormContext<TGameAddOrUpdateValues>();
 
-  const gameQuery = useGame(gameId, DEFAULT_RELATED_GAMES_DTO);
+  const relatedGamesQuery = useRelatedGames(gameId);
 
   const selectedGameIds = watch("relatedGamesIds");
 
   const relatedGames = useMemo(() => {
-    if (gameQuery.data == undefined) {
+    if (relatedGamesQuery.data == undefined) {
       return [];
     }
 
-    const targetProperties: (keyof Game)[] = ["dlcs", "expansions"];
-
-    return targetProperties
-      .map((property) => gameQuery.data![property])
-      .flat(1) as Game[];
-  }, [gameQuery.data]);
+    return [
+      ...relatedGamesQuery.data.dlcs,
+      ...relatedGamesQuery.data.expansions,
+    ];
+  }, [relatedGamesQuery.data]);
 
   const onSelected = useCallback(
     (gameId: number) => {
