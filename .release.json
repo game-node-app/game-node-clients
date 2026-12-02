@@ -1,0 +1,28 @@
+{
+  "source": "4eace9956112e775d3531561c4f63050b4b1953b",
+  "changesets": [
+    ".changeset/expanded-games-related-endpoint.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[751399b03675d728f8e88f6a45e37d5e177af566...4eace9956112e775d3531561c4f63050b4b1953b]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/4eace9956112e775d3531561c4f63050b4b1953b",
+  "versions": {
+    "web": "1.32.4",
+    "mobile": "1.30.5"
+  }
+}
