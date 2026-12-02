@@ -15,6 +15,7 @@ export function buildGameCategoryFilters({
     EGameCategory.Main,
     EGameCategory.Remaster,
     EGameCategory.Remake,
+    EGameCategory.ExpandedGame,
   ];
 
   if (includeDlcs) {
@@ -31,7 +32,6 @@ export function buildGameCategoryFilters({
     categories.push(
       ...[
         EGameCategory.Bundle,
-        EGameCategory.ExpandedGame,
         EGameCategory.Episode,
         EGameCategory.Season,
         EGameCategory.Mod,

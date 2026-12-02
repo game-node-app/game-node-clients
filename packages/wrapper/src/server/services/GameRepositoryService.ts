@@ -6,6 +6,7 @@ import type { FindGamesByCollectionTypeRequestDto } from '../models/FindGamesByC
 import type { FindGamesByCollectionTypeResponseDto } from '../models/FindGamesByCollectionTypeResponseDto';
 import type { Game } from '../models/Game';
 import type { GameExternalStoreDto } from '../models/GameExternalStoreDto';
+import type { GameRelatedGamesResponseDto } from '../models/GameRelatedGamesResponseDto';
 import type { GameRepositoryFindAllDto } from '../models/GameRepositoryFindAllDto';
 import type { GameRepositoryFindOneDto } from '../models/GameRepositoryFindOneDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -109,6 +110,22 @@ export class GameRepositoryService {
             url: '/v1/game/repository',
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param id
+     * @returns GameRelatedGamesResponseDto
+     * @throws ApiError
+     */
+    public static gameRepositoryControllerGetRelatedGamesV1(
+        id: number,
+    ): CancelablePromise<GameRelatedGamesResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/game/repository/{id}/related',
+            path: {
+                'id': id,
+            },
         });
     }
 }

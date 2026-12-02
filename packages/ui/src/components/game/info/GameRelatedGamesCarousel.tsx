@@ -1,74 +1,37 @@
-import { useGame } from "#@/components/game/hooks/useGame";
+import { useRelatedGames } from "#@/components/game/hooks/useRelatedGames";
 import { GameInfoCarousel } from "#@/components/game/info/carousel/GameInfoCarousel";
 import { DetailsBox } from "#@/components/general/DetailsBox";
 import { Box } from "@mantine/core";
-import { Game, GameRepositoryFindOneDto } from "@repo/wrapper/server";
+import { Game, GameRelatedGamesResponseDto } from "@repo/wrapper/server";
 import { useMemo } from "react";
 
-export const DEFAULT_RELATED_GAMES_DTO: GameRepositoryFindOneDto = {
-  relations: {
-    similarGames: {
-      cover: true,
-    },
-    dlcOf: {
-      cover: true,
-    },
-    dlcs: {
-      cover: true,
-    },
-    expansionOf: {
-      cover: true,
-    },
-    expansions: {
-      cover: true,
-    },
-    remakes: {
-      cover: true,
-    },
-    remakeOf: {
-      cover: true,
-    },
-    remasters: {
-      cover: true,
-    },
-    remasterOf: {
-      cover: true,
-    },
-  },
-};
+export type GameRelatedGamesRelation = keyof GameRelatedGamesResponseDto;
 
 interface GameRelatedGameCarouselProps {
   title: string;
   gameId: number;
-  relationProperty: keyof Game | (keyof Game)[];
+  relationProperty: GameRelatedGamesRelation | GameRelatedGamesRelation[];
 }
 
-/**
- * Make sure the target relation (and the cover field) is added to DEFAULT_RELATED_GAMES_DTO
- * before using this.
- * @param title
- * @param gameId
- * @param relationProperty
- * @constructor
- * @see DEFAULT_RELATED_GAMES_DTO
- */
 const GameRelatedGamesCarousel = ({
   title,
   gameId,
   relationProperty,
 }: GameRelatedGameCarouselProps) => {
-  const gameQuery = useGame(gameId, DEFAULT_RELATED_GAMES_DTO);
+  const relatedGamesQuery = useRelatedGames(gameId);
 
   const targetGames = useMemo(() => {
     const targetProperties = Array.isArray(relationProperty)
       ? relationProperty
       : [relationProperty];
 
-    return targetProperties
-      .map((property) => gameQuery.data?.[property] as Game[] | undefined)
+    const games = targetProperties
+      .map((property) => relatedGamesQuery.data?.[property])
       .flat(1)
-      .filter((game) => game != undefined);
-  }, [gameQuery.data, relationProperty]);
+      .filter((game): game is Game => game != undefined);
+
+    return Array.from(new Map(games.map((game) => [game.id, game])).values());
+  }, [relatedGamesQuery.data, relationProperty]);
 
   const isEmpty = targetGames.length === 0;
 
@@ -78,8 +41,8 @@ const GameRelatedGamesCarousel = ({
     <DetailsBox title={title} withPadding withDimmedTitle withBackground>
       <Box className={"lg:p-3"}>
         <GameInfoCarousel
-          isLoading={gameQuery.isLoading}
-          isError={gameQuery.isError}
+          isLoading={relatedGamesQuery.isLoading}
+          isError={relatedGamesQuery.isError}
           games={targetGames || []}
         />
       </Box>

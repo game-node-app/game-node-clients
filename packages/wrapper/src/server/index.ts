@@ -179,6 +179,7 @@ export { GamePlatform } from './models/GamePlatform';
 export { GamePlatformDto } from './models/GamePlatformDto';
 export type { GamePlayerPerspective } from './models/GamePlayerPerspective';
 export type { GameRankingCriteriaDto } from './models/GameRankingCriteriaDto';
+export type { GameRelatedGamesResponseDto } from './models/GameRelatedGamesResponseDto';
 export type { GameRepositoryFindAllDto } from './models/GameRepositoryFindAllDto';
 export type { GameRepositoryFindOneDto } from './models/GameRepositoryFindOneDto';
 export type { GameScreenshot } from './models/GameScreenshot';

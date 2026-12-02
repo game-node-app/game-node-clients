@@ -29,7 +29,7 @@ const GameExtraInfoView = ({ gameId }: IGameExtraInfoViewProps) => {
       <GameRelatedGamesCarousel
         title={t("game.extra.otherVersions")}
         gameId={gameId}
-        relationProperty={["remasters", "remakes"]}
+        relationProperty={["remasters", "remakes", "expandedGames"]}
       />
       <GameRelatedGamesCarousel
         title={t("game.extra.remakeOf")}
@@ -40,6 +40,11 @@ const GameExtraInfoView = ({ gameId }: IGameExtraInfoViewProps) => {
         title={t("game.extra.remasterOf")}
         gameId={gameId}
         relationProperty={"remasterOf"}
+      />
+      <GameRelatedGamesCarousel
+        title={t("game.extra.expandedGameOf")}
+        gameId={gameId}
+        relationProperty={"expandedGameOf"}
       />
       <GameRelatedGamesCarousel
         title={t("game.extra.expansionOf")}

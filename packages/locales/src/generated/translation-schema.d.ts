@@ -1730,6 +1730,7 @@ export type TranslationSchema = {
     extra: {
       dlcOf: string;
       dlcs: string;
+      expandedGameOf: string;
       expansionOf: string;
       expansions: string;
       otherVersions: string;
