@@ -5,6 +5,7 @@
 export * from "./JournalAchievementsCompactLayoutView";
 export * from "./JournalAchievementsContext";
 export * from "./JournalAchievementsDetailedLayoutView";
+export * from "./JournalAchievementsEmpty";
 export * from "./JournalAchievementsGameGroupView";
 export * from "./JournalAchievementsIconsList";
 export * from "./JournalAchievementsTags";

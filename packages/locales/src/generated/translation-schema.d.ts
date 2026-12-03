@@ -2683,6 +2683,10 @@ export type TranslationSchema = {
       tipAction: string;
       tipLabel: string;
       updateNote: string;
+      emptyTitle: string;
+      emptyDescription: string;
+      emptyDescriptionOwn: string;
+      emptyAction: string;
     };
     loading: string;
     overview: {
@@ -3648,6 +3652,7 @@ export type TranslationSchema = {
       featured: string;
       loading: string;
       public: string;
+      emptyVisitor: string;
     };
     labels: {
       newUsername: string;

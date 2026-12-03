@@ -2678,7 +2678,11 @@
       "tap": "Toque",
       "tipAction": "{{action}} as conquistas para mostrar detalhes. As conquistas mais recentes são mostradas primeiro.",
       "tipLabel": "Dica: ",
-      "updateNote": "*A frequência de atualização pode variar com base na plataforma e nas limitações de sua API."
+      "updateNote": "*A frequência de atualização pode variar com base na plataforma e nas limitações de sua API.",
+      "emptyTitle": "Nenhuma conquista ainda",
+      "emptyDescription": "As conquistas que este usuário desbloquear nos jogos vão aparecer aqui.",
+      "emptyDescriptionOwn": "Vincule Steam, PlayStation ou Xbox e as conquistas que você desbloquear vão aparecer aqui.",
+      "emptyAction": "Vincular conta"
     },
     "loading": "Carregando Diário...",
     "overview": {
@@ -3643,7 +3647,8 @@
     "collections": {
       "featured": "Destaque",
       "loading": "Carregando coleções...",
-      "public": "Coleções Públicas"
+      "public": "Coleções Públicas",
+      "emptyVisitor": "Este usuário ainda não tem coleções públicas."
     },
     "labels": {
       "newUsername": "Selecione um novo nome de usuário",
