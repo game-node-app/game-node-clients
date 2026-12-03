@@ -1,0 +1,28 @@
+{
+  "source": "85f1b699839c6598f2277136d2972bbf72a09c9b",
+  "changesets": [
+    ".changeset/profile-empty-states.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[4eace9956112e775d3531561c4f63050b4b1953b...85f1b699839c6598f2277136d2972bbf72a09c9b]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/85f1b699839c6598f2277136d2972bbf72a09c9b",
+  "versions": {
+    "web": "1.32.5",
+    "mobile": "1.30.6"
+  }
+}
