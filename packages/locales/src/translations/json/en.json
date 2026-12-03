@@ -2678,7 +2678,11 @@
       "tap": "Tap",
       "tipAction": "{{action}} the achievements to show details. Latest achievements are shown first.",
       "tipLabel": "Tip: ",
-      "updateNote": "*The update frequency may vary based on the platform and its API limitations."
+      "updateNote": "*The update frequency may vary based on the platform and its API limitations.",
+      "emptyTitle": "No achievements yet",
+      "emptyDescription": "Achievements this user unlocks in their games will show up here.",
+      "emptyDescriptionOwn": "Link Steam, PlayStation or Xbox and the achievements you unlock will show up here.",
+      "emptyAction": "Link an account"
     },
     "loading": "Loading Journal...",
     "overview": {
@@ -3643,7 +3647,8 @@
     "collections": {
       "featured": "Featured",
       "loading": "Loading collections...",
-      "public": "Public Collections"
+      "public": "Public Collections",
+      "emptyVisitor": "This user has no public collections yet."
     },
     "labels": {
       "newUsername": "Select a new username",

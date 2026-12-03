@@ -5,6 +5,7 @@ import {
   CenteredLoading,
   JournalAchievementsCompactLayoutView,
   JournalAchievementsDetailedLayoutView,
+  JournalAchievementsEmpty,
   useJournalObtainedAchievements,
   UserAvatarWithLevelInfo,
   useUserId,
@@ -28,14 +29,16 @@ export const MobileJournalAchievements = ({
   const { t } = useTranslation();
   const isOwnJournal = useUserId() === userId;
   const [layout, setLayout] = useState<"compact" | "detailed">("compact");
-  const { data, isLoading } = useJournalObtainedAchievements(userId);
+  const { data, isLoading, isSuccess } = useJournalObtainedAchievements(userId);
   const groups = data?.years || [];
+  const isEmpty = isSuccess && groups.length === 0;
 
   return (
     <div className="flex w-full flex-col gap-4 pb-6 pt-3">
       <BackToTopButton />
       {withUserInfo && <UserAvatarWithLevelInfo userId={userId} />}
-      <div className="flex items-center gap-2">
+      {isEmpty && <JournalAchievementsEmpty userId={userId} />}
+      <div className={isEmpty ? "hidden" : "flex items-center gap-2"}>
         <SegmentedControl
           fullWidth
           size="xs"

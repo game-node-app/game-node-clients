@@ -2,6 +2,7 @@ import {
   BackToTopButton,
   CenteredLoading,
   JournalAchievementsCompactLayoutView,
+  JournalAchievementsEmpty,
   useJournalObtainedAchievements,
   useOnMobile,
   UserAvatarWithLevelInfo,
@@ -48,8 +49,12 @@ const JournalObtainedAchievementsView = ({
   const ownUserId = useUserId();
   const isOwnJournal = ownUserId === userId;
   const [layout, setLayout] = useState<"compact" | "detailed">("compact");
-  const { data: achievementGroups, isLoading } =
-    useJournalObtainedAchievements(userId);
+  const {
+    data: achievementGroups,
+    isLoading,
+    isSuccess,
+  } = useJournalObtainedAchievements(userId);
+  const isEmpty = isSuccess && achievementGroups.years.length === 0;
 
   const renderedLayout = useMemo(() => {
     if (layout === "compact") {
@@ -77,7 +82,11 @@ const JournalObtainedAchievementsView = ({
           <UserAvatarWithLevelInfo userId={userId} />
         </Flex>
       )}
-      <Flex className={"justify-between mb-2"}>
+      {isEmpty && <JournalAchievementsEmpty userId={userId} />}
+      <Flex
+        className={"justify-between mb-2"}
+        display={isEmpty ? "none" : undefined}
+      >
         <Popover position={"bottom"}>
           <Popover.Target>
             <ActionIcon className={cn(isOwnJournal ? "visible" : "invisible")}>
@@ -120,7 +129,10 @@ const JournalObtainedAchievementsView = ({
           </Tooltip>
         </Group>
       </Flex>
-      <Text className={"text-start text-sm text-dimmed"}>
+      <Text
+        className={"text-start text-sm text-dimmed"}
+        display={isEmpty ? "none" : undefined}
+      >
         {t("journal.achievements.tipLabel")}
         {t("journal.achievements.tipAction", {
           action: onMobile

@@ -5,12 +5,14 @@ import {
   CollectionThumbnailCard,
   DetailsBox,
   LibraryHiddenState,
+  ListEmptyState,
   useIsLibraryHidden,
   useUserLibrary,
 } from "#@/components";
 import { filterVisibleCollections } from "#@/components/library/util/filterVisibleCollections";
-import { Divider, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Divider, Group, SimpleGrid, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
+import { IconFolders } from "@tabler/icons-react";
 
 interface Props {
   userId: string;
@@ -39,7 +41,6 @@ const ProfileCollectionsPage = ({ userId }: Props) => {
     visibleCollections?.filter((collection) => !collection.isFeatured) ?? [];
 
   const showEmptyState =
-    isOwner &&
     !isLoading &&
     !isError &&
     data != undefined &&
@@ -76,13 +77,16 @@ const ProfileCollectionsPage = ({ userId }: Props) => {
         <Divider className={"w-full my-4"} />
       </DetailsBox>
       {showEmptyState && (
-        <Stack align="center" gap="xs" className="w-full py-10 text-center">
-          <Title order={4}>{t("collection.empty.title")}</Title>
-          <Text c="dimmed" size="sm" className="max-w-md">
-            {t("collection.empty.description")}
-          </Text>
-          <CollectionCreateButton mt="sm" />
-        </Stack>
+        <ListEmptyState
+          icon={<IconFolders size={28} />}
+          title={t("collection.empty.title")}
+          description={
+            isOwner
+              ? t("collection.empty.description")
+              : t("profile.collections.emptyVisitor")
+          }
+          action={isOwner ? <CollectionCreateButton /> : undefined}
+        />
       )}
       <DetailsBox
         title={t("profile.collections.public")}
