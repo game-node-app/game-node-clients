@@ -1070,8 +1070,14 @@
   color: var(--gn-accent-contrast);
 }
 
-/* The two-tone raster wordmark is printed in ink on paper. */
-:global(:root[data-theme="ruins"] [data-slot="brand-logo"]) {
+/*
+ * The two-tone raster wordmark is printed in ink on paper, except inside a
+ * subtree scoped to another theme (dark artwork such as the sign-in screen).
+ */
+:global(
+  :root[data-theme="ruins"]
+    [data-slot="brand-logo"]:not([data-gn-scope]:not([data-gn-scope="ruins"]) *)
+) {
   filter: brightness(0) opacity(0.78);
 }
 

@@ -45,6 +45,11 @@
   width: 160px;
 }
 
+/* The orange half of the wordmark vanishes on the orange hero: print it in one light ink. */
+.heroLogo img {
+  filter: brightness(0) invert(1);
+}
+
 .headline {
   max-width: 480px;
   font-size: 44px;

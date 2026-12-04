@@ -24,6 +24,7 @@ import {
 import { GameNodeLogo } from "#@/components/general/GameNodeLogo";
 import { useAuthPath } from "#@/context";
 import { useRouter } from "#@/util/link";
+import { ThemeScope } from "#@/theme/ThemeScope";
 import { AuthProvider, ProviderButton } from "./ProviderButton";
 import classes from "./SignIn.module.css";
 
@@ -265,7 +266,9 @@ const SignInScreen = ({
   const isNotice = errorKey === "access_denied";
 
   return (
-    <div className={classes.root} style={style}>
+    // The sign-in screen is dark artwork in every theme: scope it so the logo and
+    // tokens inside it render as on GameNode (e.g. Ruins would ink the logo black).
+    <ThemeScope className={classes.root} style={style}>
       <section className={classes.hero} aria-hidden>
         <div className={classes.heroLogo}>
           <GameNodeLogo />
@@ -357,7 +360,7 @@ const SignInScreen = ({
           </Text>
         </div>
       </main>
-    </div>
+    </ThemeScope>
   );
 };
 
