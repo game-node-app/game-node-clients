@@ -29,6 +29,7 @@ export namespace FindAvailableConnectionsResponseDto {
         EPICGAMES = 'epicgames',
         NINTENDO = 'nintendo',
         GOG = 'gog',
+        AMAZONGAMES = 'amazongames',
     }
     export enum authMode {
         REDIRECT = 'redirect',

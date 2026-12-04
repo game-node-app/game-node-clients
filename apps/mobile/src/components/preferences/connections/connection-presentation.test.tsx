@@ -16,7 +16,10 @@ vi.mock(
   "../../../../../../packages/ui/src/components/connections/hooks/useUserConnections",
   () => ({
     useUserConnections: () => ({
-      data: [{ type: "gog", sourceUserId: "123456", profileUserId: "user" }],
+      data: [
+        { type: "gog", sourceUserId: "123456", profileUserId: "user" },
+        { type: "amazongames", sourceUserId: "amzn-1", profileUserId: "user" },
+      ],
     }),
   }),
 );
@@ -35,14 +38,20 @@ it("includes every generated connection in mobile preferences", () => {
   for (const type of Object.values(UserConnectionDto.type))
     expect(screen.getByText(type)).toBeTruthy();
 });
-it("renders a GOG profile icon without an external link", () => {
+it("renders GOG and Amazon Games profile icons without external links", () => {
   render(
     <MantineProvider>
       <ProfileUserInfoConnections userId="user" />
     </MantineProvider>,
   );
-  expect(
-    screen.getByRole("img", { hidden: true }).getAttribute("src"),
-  ).toContain("/v1/public/icons/gog.png");
+  const srcs = screen
+    .getAllByRole("img", { hidden: true })
+    .map((img) => img.getAttribute("src"));
+  expect(srcs).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining("/v1/public/icons/gog.png"),
+      expect.stringContaining("/v1/public/icons/amazongames.png"),
+    ]),
+  );
   expect(screen.queryByRole("link")).toBeNull();
 });

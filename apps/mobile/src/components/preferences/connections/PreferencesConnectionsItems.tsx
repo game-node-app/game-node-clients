@@ -8,6 +8,7 @@ const CONNECTION_TYPES = [
   UserConnectionDto.type.EPICGAMES,
   UserConnectionDto.type.NINTENDO,
   UserConnectionDto.type.GOG,
+  UserConnectionDto.type.AMAZONGAMES,
 ];
 
 /**

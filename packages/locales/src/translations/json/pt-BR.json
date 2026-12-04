@@ -3489,6 +3489,22 @@
         "pastePlaceholder": "https://embed.gog.com/on_login_success?origin=client&code=…",
         "invalidLink": "Cole a URL HTTPS completa de embed.gog.com/on_login_success com origin=client e um code não vazio.",
         "callbackFailed": "Não foi possível concluir o login na GOG. Comece novamente para criar uma nova tentativa."
+      },
+      "amazongames": {
+        "signInHint": "Entre na Amazon pelo navegador. Após entrar, copie a URL final inteira de amazon.com pela barra de endereço (ou pelo menu de compartilhamento do navegador no celular), volte ao GameNode e cole na próxima etapa.",
+        "guideAlt": "Exemplo: entre na Amazon, copie a URL final inteira de amazon.com com openid.oa2.authorization_code pela barra de endereço do navegador, volte ao GameNode, cole em URL final da Amazon e envie. No celular, use a barra de endereço ou o menu de compartilhamento do navegador para copiar a URL.",
+        "pauseGuide": "Pausar guia",
+        "playGuide": "Reproduzir guia",
+        "coverage": "Importe jogos adquiridos no launcher da Amazon Games no PC, incluindo títulos nunca jogados. Chaves do Prime Gaming resgatadas para outras lojas (como GOG ou Epic Games) e jogos do Amazon Luna não são incluídos. Tempo de jogo e conquistas não são importados.",
+        "deviceNotice": "Vincular registra um dispositivo chamado \"AGSLauncher for Windows\" na sua conta Amazon. Desconectar remove apenas a conexão no GameNode; para remover esse dispositivo da Amazon, acesse as configurações da sua conta Amazon -> \"Gerenciar seu conteúdo e dispositivos\" -> \"Dispositivos\".",
+        "expiryHint": "Esta tentativa expira em dez minutos e só pode ser usada uma vez. Após qualquer falha na troca, ou se o aplicativo perder a tentativa, comece novamente.",
+        "signInUrl": "URL de login",
+        "desktopFallback": "Copie esta URL de login para um navegador no computador se o navegador do celular ocultar os parâmetros da URL ou não conseguir copiar a URL final. Mantenha este aplicativo aberto e cole o resultado aqui na mesma tentativa de dez minutos.",
+        "copyHint": "Copie a URL final inteira da Amazon pela barra de endereço, incluindo openid.oa2.authorization_code. Use a barra de endereço ou o menu de compartilhamento do navegador e volte aqui. Não cole apenas o código nem um token de acesso ou de renovação.",
+        "pasteLabel": "URL final da Amazon",
+        "pastePlaceholder": "https://www.amazon.com/?openid.oa2.authorization_code=…",
+        "invalidLink": "Cole a URL HTTPS completa de amazon.com com um único parâmetro openid.oa2.authorization_code não vazio.",
+        "callbackFailed": "Não foi possível concluir o login na Amazon Games. Comece novamente para criar uma nova tentativa."
       }
     },
     "descriptions": {
@@ -3498,7 +3514,8 @@
       "steamProfileUrlExample": "ex.: https://steamcommunity.com/id/seu-usuario/",
       "targetCollection": "Os jogos serão adicionados diretamente à sua biblioteca se não especificado.",
       "redirectConnection": "Entre em {{type}} para verificar e conectar sua conta de jogos.",
-      "steamPublicGames": "Entrar no Steam verifica que a conta é sua. Seus detalhes de jogos do Steam ainda precisam ser públicos para sincronizar jogos, tempo de jogo e conquistas."
+      "steamPublicGames": "Entrar no Steam verifica que a conta é sua. Seus detalhes de jogos do Steam ainda precisam ser públicos para sincronizar jogos, tempo de jogo e conquistas.",
+      "amazonGamesDevice": "Cada vínculo da Amazon Games registra um dispositivo \"AGSLauncher for Windows\" na sua conta Amazon. Desconectar remove a conexão apenas localmente; você pode remover esse dispositivo em \"Gerenciar seu conteúdo e dispositivos\" -> \"Dispositivos\" na sua conta Amazon."
     },
     "labels": {
       "autoImport": "Ativar importação automática",

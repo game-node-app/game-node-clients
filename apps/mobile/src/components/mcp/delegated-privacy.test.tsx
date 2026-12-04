@@ -24,13 +24,15 @@ it("blocks delegated recording and masks connection auth network payloads", () =
   const config = mocks.init.mock.calls[0][1];
   expect(config.session_recording.blockSelector).toBe(".oauth-private");
   const mask = config.session_recording.maskCapturedNetworkRequestFn;
-  for (const endpoint of ["init", "callback"]) {
-    expect(
-      mask({
-        name: `https://api.example.test/v1/connections/gog/auth/${endpoint}`,
-        body: { code: "fake-one-use-code" },
-      }),
-    ).toBeNull();
+  for (const provider of ["gog", "amazongames"]) {
+    for (const endpoint of ["init", "callback"]) {
+      expect(
+        mask({
+          name: `https://api.example.test/v1/connections/${provider}/auth/${endpoint}`,
+          body: { code: "fake-one-use-code" },
+        }),
+      ).toBeNull();
+    }
   }
   const normal = { name: "https://api.example.test/v1/connections/own" };
   expect(mask(normal)).toBe(normal);

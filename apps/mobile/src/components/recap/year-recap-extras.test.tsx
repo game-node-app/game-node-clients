@@ -371,6 +371,10 @@ describe("RecapFooter", () => {
       { type: UserConnectionDto.type.XBOX },
       { type: UserConnectionDto.type.EPICGAMES },
       { type: UserConnectionDto.type.GOG },
+      {
+        type: UserConnectionDto.type.AMAZONGAMES,
+        isPlaytimeImportViable: false,
+      },
     ] as unknown as OwnUserConnectionDto[]);
 
     renderWithProviders(
@@ -385,6 +389,7 @@ describe("RecapFooter", () => {
       name: "recap.playtime.syncTitle",
     });
     expect(section.textContent).toContain("recap.playtime.syncDelay");
+    expect(section.textContent).not.toContain("Amazon Games");
     expect(
       screen
         .getByText("Playstation Network")

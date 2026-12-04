@@ -19,9 +19,13 @@ const storesWithoutHistory = new Set([
 export function RecapStoreSync() {
   const { t } = useTranslation();
   const locale = useFormatLocale();
-  const { data: connections } = useOwnUserConnections({
+  const { data: allConnections } = useOwnUserConnections({
     refetchOnMount: "always",
   });
+
+  const connections = allConnections?.filter(
+    (connection) => connection.isPlaytimeImportViable !== false,
+  );
 
   if (!connections?.length) return null;
 

@@ -3494,6 +3494,22 @@ export type TranslationSchema = {
         invalidLink: string;
         callbackFailed: string;
       };
+      amazongames: {
+        signInHint: string;
+        guideAlt: string;
+        pauseGuide: string;
+        playGuide: string;
+        coverage: string;
+        deviceNotice: string;
+        expiryHint: string;
+        signInUrl: string;
+        desktopFallback: string;
+        copyHint: string;
+        pasteLabel: string;
+        pastePlaceholder: string;
+        invalidLink: string;
+        callbackFailed: string;
+      };
     };
     descriptions: {
       autoImport: string;
@@ -3503,6 +3519,7 @@ export type TranslationSchema = {
       targetCollection: string;
       redirectConnection: string;
       steamPublicGames: string;
+      amazonGamesDevice: string;
     };
     labels: {
       autoImport: string;

@@ -664,6 +664,7 @@ describe("ImporterScreen - Tasks 2.2 to 3.6", () => {
   it.each([
     ["nintendo", "Nintendo"],
     ["gog", "GOG"],
+    ["amazongames", "Amazon Games"],
   ])("names %s as %s", async (source, name) => {
     vi.spyOn(
       ImporterService,
@@ -689,18 +690,21 @@ describe("ImporterScreen - Tasks 2.2 to 3.6", () => {
     );
   });
 
-  it.each(["steam", "gog"])("%s ignores selections", async (source) => {
-    vi.spyOn(
-      ImporterService,
-      "importerControllerFindUnprocessedEntriesV1",
-    ).mockResolvedValue({
-      ...sampleEntriesPage1,
-      data: sampleEntriesPage1.data.map((entry) => ({
-        ...entry,
-        preferredPlatformId: source === "gog" ? 6 : 1,
-        origin: {},
-      })),
-    });
+  it.each(["steam", "gog", "amazongames"])(
+    "%s ignores selections",
+    async (source) => {
+      vi.spyOn(
+        ImporterService,
+        "importerControllerFindUnprocessedEntriesV1",
+      ).mockResolvedValue({
+        ...sampleEntriesPage1,
+        data: sampleEntriesPage1.data.map((entry) => ({
+          ...entry,
+          preferredPlatformId:
+            source === "gog" || source === "amazongames" ? 6 : 1,
+          origin: {},
+        })),
+      });
     vi.spyOn(
       ConnectionsService,
       "connectionsControllerFindOwnByTypeV1",

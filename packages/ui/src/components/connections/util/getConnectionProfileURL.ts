@@ -22,6 +22,6 @@ export function getConnectionProfileURL(connection: UserConnectionDto) {
       () => `https://store.epicgames.com/u/${connection.sourceUserId}`,
     )
     // These providers have no public profile URL mapped here.
-    .with(type.NINTENDO, type.GOG, () => undefined)
+    .with(type.NINTENDO, type.GOG, type.AMAZONGAMES, () => undefined)
     .exhaustive();
 }

@@ -54,6 +54,32 @@ function checkGogUrl(value: string) {
   }
 }
 
+const AMAZON_CALLBACK_HOSTS = new Set(["amazon.com", "www.amazon.com"]);
+const MAX_AMAZON_CALLBACK_URL_LENGTH = 8192;
+const MAX_AMAZON_CODE_LENGTH = 2048;
+
+function checkAmazonUrl(value: string) {
+  const trimmed = value.trim();
+  if (trimmed.length > MAX_AMAZON_CALLBACK_URL_LENGTH) return "invalid";
+  try {
+    const url = new URL(trimmed);
+    const codes = url.searchParams.getAll("openid.oa2.authorization_code");
+    return url.protocol === "https:" &&
+      AMAZON_CALLBACK_HOSTS.has(url.hostname) &&
+      !url.port &&
+      !url.username &&
+      !url.password &&
+      codes.length === 1 &&
+      Boolean(codes[0]) &&
+      codes[0].length <= MAX_AMAZON_CODE_LENGTH &&
+      !/\s/.test(codes[0])
+      ? "ok"
+      : "invalid";
+  } catch {
+    return "invalid";
+  }
+}
+
 interface Props {
   type: UserConnectionDto.type;
   state: string;
@@ -85,10 +111,18 @@ const PreferencesConnectionDelegatedCode = ({
   );
   const isNintendo = type === UserConnectionDto.type.NINTENDO;
   const isGog = type === UserConnectionDto.type.GOG;
+  const isAmazon = type === UserConnectionDto.type.AMAZONGAMES;
+  const hasVisualGuide = isNintendo || isGog || isAmazon;
+  const isUrlCallback = isGog || isAmazon;
   const guideKey = isNintendo
-    ? "preferences.delegatedCode.nintendo"
-    : "preferences.delegatedCode.gog";
-  const k = isNintendo || isGog ? guideKey : "preferences.delegatedCode";
+    ? ("preferences.delegatedCode.nintendo" as const)
+    : isGog
+      ? ("preferences.delegatedCode.gog" as const)
+      : ("preferences.delegatedCode.amazongames" as const);
+  const urlCallbackKey = isGog
+    ? ("preferences.delegatedCode.gog" as const)
+    : ("preferences.delegatedCode.amazongames" as const);
+  const k = hasVisualGuide ? guideKey : ("preferences.delegatedCode" as const);
 
   const callbackMutation = useMutation({
     retry: false,
@@ -105,8 +139,8 @@ const PreferencesConnectionDelegatedCode = ({
         );
       } catch (error) {
         // ApiError retains the callback body; keep it out of mutation caches and reporters.
-        throw isGog
-          ? new Error(t("preferences.delegatedCode.gog.callbackFailed"))
+        throw isUrlCallback
+          ? new Error(t(`${urlCallbackKey}.callbackFailed`))
           : error;
       } finally {
         setValue("");
@@ -143,7 +177,7 @@ const PreferencesConnectionDelegatedCode = ({
         <Stepper.Step
           label={t("preferences.delegatedCode.signInStep", { type: name })}
         >
-          {(isNintendo || isGog) && (
+          {hasVisualGuide && (
             <Stack mt="md" gap="xs">
               <Text size="sm">{t(`${guideKey}.signInHint`)}</Text>
               <Image
@@ -169,18 +203,21 @@ const PreferencesConnectionDelegatedCode = ({
               </Button>
             </Stack>
           )}
-          {isGog && (
+          {isUrlCallback && (
             <Stack mt="md" gap="xs">
-              <Text size="sm">
-                {t("preferences.delegatedCode.gog.coverage")}
-              </Text>
+              <Text size="sm">{t(`${urlCallbackKey}.coverage`)}</Text>
+              {isAmazon && (
+                <Text size="sm" c="dimmed">
+                  {t("preferences.delegatedCode.amazongames.deviceNotice")}
+                </Text>
+              )}
               <Text size="xs" c="dimmed">
-                {t("preferences.delegatedCode.gog.expiryHint")}
+                {t(`${urlCallbackKey}.expiryHint`)}
               </Text>
               <TextInput
                 readOnly
-                label={t("preferences.delegatedCode.gog.signInUrl")}
-                description={t("preferences.delegatedCode.gog.desktopFallback")}
+                label={t(`${urlCallbackKey}.signInUrl`)}
+                description={t(`${urlCallbackKey}.desktopFallback`)}
                 value={authorizationUrl}
                 onFocus={(event) => event.currentTarget.select()}
               />
@@ -227,6 +264,10 @@ const PreferencesConnectionDelegatedCode = ({
                 <Mark color="brand">
                   https://embed.gog.com/on_login_success?origin=client&amp;code=…
                 </Mark>
+              ) : isAmazon ? (
+                <Mark color="brand">
+                  https://www.amazon.com/?openid.oa2.authorization_code=…
+                </Mark>
               ) : isNintendo ? (
                 <Mark color="brand">
                   npf5c38e31cd085304b://auth#session_token_code=…&state=…
@@ -247,8 +288,8 @@ const PreferencesConnectionDelegatedCode = ({
               disabled={failed || callbackMutation.isPending}
               error={
                 invalid
-                  ? isGog
-                    ? t("preferences.delegatedCode.gog.invalidLink")
+                  ? isUrlCallback
+                    ? t(`${urlCallbackKey}.invalidLink`)
                     : isNintendo
                       ? t(
                           invalid === "otherAttempt"
@@ -285,15 +326,15 @@ const PreferencesConnectionDelegatedCode = ({
             />
             <Text size="xs" c="dimmed">
               {t(
-                isGog
-                  ? "preferences.delegatedCode.gog.expiryHint"
+                isUrlCallback
+                  ? `${urlCallbackKey}.expiryHint`
                   : "preferences.delegatedCode.expiryHint",
               )}
             </Text>
             {failed && (
               <Alert color="red">
-                {isGog
-                  ? t("preferences.delegatedCode.gog.callbackFailed")
+                {isUrlCallback
+                  ? t(`${urlCallbackKey}.callbackFailed`)
                   : getErrorMessage(callbackMutation.error)}
               </Alert>
             )}
@@ -308,11 +349,13 @@ const PreferencesConnectionDelegatedCode = ({
                 onClick={() => {
                   const result = isGog
                     ? checkGogUrl(value)
-                    : isNintendo
-                      ? checkNintendoLink(value, state)
-                      : CODE_PATTERN.test(value)
-                        ? "ok"
-                        : "invalid";
+                    : isAmazon
+                      ? checkAmazonUrl(value)
+                      : isNintendo
+                        ? checkNintendoLink(value, state)
+                        : CODE_PATTERN.test(value)
+                          ? "ok"
+                          : "invalid";
                   if (result !== "ok") {
                     setInvalid(result);
                     return;

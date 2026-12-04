@@ -323,7 +323,11 @@ describe("Task 4.2 & 4.3: PreferencesConnectionItem (Web & Mobile)", () => {
     expect(screen.getByRole("button", { name: "Import games" })).toBeTruthy();
   });
 
-  it.each([UserConnectionDto.type.XBOX, UserConnectionDto.type.GOG])(
+  it.each([
+    UserConnectionDto.type.XBOX,
+    UserConnectionDto.type.GOG,
+    UserConnectionDto.type.AMAZONGAMES,
+  ])(
     "Mobile: displays username, status, Configure button, and Import games CTA for eligible connected account",
     (type) => {
       mocks.ownConnection.data = {
@@ -354,7 +358,11 @@ describe("Task 4.2 & 4.3: PreferencesConnectionItem (Web & Mobile)", () => {
     },
   );
 
-  it.each([UserConnectionDto.type.STEAM, UserConnectionDto.type.GOG])(
+  it.each([
+    UserConnectionDto.type.STEAM,
+    UserConnectionDto.type.GOG,
+    UserConnectionDto.type.AMAZONGAMES,
+  ])(
     "shows Reconnect button and no Import games CTA when REAUTH_REQUIRED",
     (type) => {
       mocks.ownConnection.data = {
