@@ -67,6 +67,7 @@ import {
   ErrorBoundaryFallback,
   getAuthClientOptions,
   handleAuthError,
+  QUERY_STALE_TIME,
   retryTransientErrors,
   setProjectContext,
   setupAuthClient,
@@ -219,12 +220,16 @@ export default function WebApp({
         mutationCache: new MutationCache({ onError: handleAuthError }),
         defaultOptions: {
           queries: {
-            refetchOnWindowFocus: false,
+            /*
+              Stale-while-revalidate (see `QUERY_STALE_TIME`); it also keeps
+              SSR-hydrated data from refetching right after hydration.
+             */
+            staleTime: QUERY_STALE_TIME,
+            refetchOnMount: true,
+            refetchOnWindowFocus: true,
+            refetchOnReconnect: true,
             refetchInterval: false,
-            refetchOnMount: false,
             refetchIntervalInBackground: false,
-            refetchOnReconnect: false,
-            staleTime: Infinity,
             retry: retryTransientErrors(2),
           },
         },

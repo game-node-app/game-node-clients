@@ -7,6 +7,7 @@ import {
   useUserId,
 } from "#@/components";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
+import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { getErrorMessage, getPageAsOffset, getServerStoredIcon } from "#@/util";
 import {
   Box,
@@ -213,7 +214,7 @@ const ImporterScreen = ({ source }: Props) => {
   const invalidateCaches = () => {
     queryClient.invalidateQueries({ queryKey: ["importer", "entries"] });
     queryClient.invalidateQueries({ queryKey: ["connections", "own"] });
-    queryClient.invalidateQueries({ queryKey: ["collection-entries"] });
+    void invalidateLibraryContentQueries(queryClient);
   };
 
   // Actions

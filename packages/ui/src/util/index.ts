@@ -19,6 +19,7 @@ export * from "./link";
 export * from "./modal";
 export * from "./period";
 export * from "./projectContext";
+export * from "./queryDefaults";
 export * from "./shuffleArray";
 export * from "./sleep";
 export * from "./syncEntityToZodForm";
