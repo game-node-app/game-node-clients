@@ -3,3 +3,4 @@
  */
 
 export * from "./filterVisibleCollections";
+export * from "./invalidateLibraryContentQueries";

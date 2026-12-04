@@ -5,6 +5,7 @@ import { useTranslation } from "@repo/locales";
 import { CollectionsEntriesService } from "@repo/wrapper/server";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { SessionAuth } from "#@/components/auth/SessionAuth";
+import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 
 interface ICollectionEntryRemoveModalProps extends BaseModalProps {
   gameId: number;
@@ -29,7 +30,7 @@ const CollectionEntryRemoveModal = ({
       );
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["collection-entries"] });
+      void invalidateLibraryContentQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ["review"] });
       onSuccess?.();
     },

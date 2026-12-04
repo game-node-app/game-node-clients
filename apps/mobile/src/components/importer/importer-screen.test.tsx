@@ -539,6 +539,8 @@ describe("ImporterScreen - Tasks 2.2 to 3.6", () => {
       ["importer", "entries"],
       ["connections", "own"],
       ["collection-entries"],
+      ["library"],
+      ["profile", "metrics"],
     ])
       expect(invalidate).toHaveBeenCalledWith({ queryKey });
 

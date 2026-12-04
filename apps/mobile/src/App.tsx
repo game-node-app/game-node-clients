@@ -24,6 +24,7 @@ import EntrySplash from "@/components/general/splash/EntrySplash";
 import {
   getAuthClientOptions,
   handleAuthError,
+  QUERY_STALE_TIME,
   retryTransientErrors,
   setProjectContext,
   SettingsModal,
@@ -47,6 +48,10 @@ import {
   createDeferredPersister,
   holdWritesUntilSplashDone,
 } from "@/util/asyncStorage";
+import {
+  markRestoredQueriesStale,
+  setupAppFocusManager,
+} from "@/util/appFocus";
 import {
   THEME_FALLBACK_PRESENTERS,
   UI_HOOK_REGISTRY,
@@ -163,6 +168,8 @@ setupIonicReact({
   backButtonIcon: "/img/icon/icon_back_button.svg",
 });
 
+setupAppFocusManager();
+
 /** Mantine's scheme follows the active theme; the manager never persists it. */
 const colorSchemeManager = createThemeColorSchemeManager();
 
@@ -174,7 +181,10 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
         mutationCache: new MutationCache({ onError: handleAuthError }),
         defaultOptions: {
           queries: {
-            refetchOnWindowFocus: false,
+            // Same freshness window as web (see `QUERY_STALE_TIME`). Focus is
+            // the app returning to the foreground: see `setupAppFocusManager`.
+            staleTime: QUERY_STALE_TIME,
+            refetchOnWindowFocus: true,
             refetchOnMount: true,
             refetchOnReconnect: true,
             retry: retryTransientErrors(3),
@@ -209,6 +219,7 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
   return (
     <PersistQueryClientProvider
       client={queryClient}
+      onSuccess={() => markRestoredQueriesStale(queryClient)}
       persistOptions={{
         persister,
         // 30 days

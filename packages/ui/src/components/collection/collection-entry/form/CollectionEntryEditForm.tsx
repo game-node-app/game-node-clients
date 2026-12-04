@@ -29,6 +29,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { SessionAuth } from "#@/components/auth/SessionAuth";
+import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { z } from "zod";
 import { useOwnCollectionEntryForGameId } from "../hooks";
 import {
@@ -210,12 +211,7 @@ const CollectionEntryEditForm = ({
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["collection-entries"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["game", "all"],
-      });
+      void invalidateLibraryContentQueries(queryClient);
     },
     onSuccess: () => {
       notifications.show({
