@@ -212,8 +212,8 @@ const ImporterScreen = ({ source }: Props) => {
   }, []);
 
   const invalidateCaches = () => {
-    queryClient.invalidateQueries({ queryKey: ["importer", "entries"] });
     queryClient.invalidateQueries({ queryKey: ["connections", "own"] });
+    // Also refreshes the importer's own lists (`["importer", "entries"]`).
     void invalidateLibraryContentQueries(queryClient);
   };
 

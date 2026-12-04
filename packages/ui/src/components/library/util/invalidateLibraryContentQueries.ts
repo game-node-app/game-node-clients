@@ -24,6 +24,8 @@ const LIBRARY_CONTENT_QUERY_PREFIXES: readonly (readonly unknown[])[] = [
   ["activities"],
   // Library-size achievements.
   ["achievements", "progress"],
+  // Importer lists hide games already in the library (`excludeInLibrary`).
+  ["importer", "entries"],
 ];
 
 /**
