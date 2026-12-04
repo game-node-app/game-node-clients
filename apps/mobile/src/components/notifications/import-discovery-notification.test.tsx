@@ -141,6 +141,7 @@ describe("import.discovery-completed notification localization", () => {
   it.each([
     ["steam", "Steam"],
     ["gog", "GOG"],
+    ["amazongames", "Amazon Games"],
   ])(
     "renders %s with English translations, counts and target",
     async (provider, name) => {
@@ -179,6 +180,7 @@ describe("import.discovery-completed notification localization", () => {
   it.each([
     ["steam", "Steam"],
     ["gog", "GOG"],
+    ["amazongames", "Amazon Games"],
   ])("renders %s with Portuguese translations", async (provider, name) => {
     const providerItem = {
       ...item,

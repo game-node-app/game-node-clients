@@ -43,6 +43,7 @@ const VALID_SOURCES = [
   "epicgames",
   "nintendo",
   "gog",
+  "amazongames",
 ] as const;
 type ImporterSource = (typeof VALID_SOURCES)[number];
 

@@ -15,6 +15,7 @@ export namespace ImporterBatchStatusRequestDto {
         EPICGAMES = 'epicgames',
         NINTENDO = 'nintendo',
         GOG = 'gog',
+        AMAZONGAMES = 'amazongames',
     }
     export enum status {
         PROCESSED = 'processed',

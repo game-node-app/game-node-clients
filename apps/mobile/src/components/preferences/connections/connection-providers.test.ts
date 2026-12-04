@@ -21,6 +21,11 @@ describe("every server connection provider is presented", () => {
   it("names GOG", () =>
     expect(getConnectionName(UserConnectionDto.type.GOG)).toBe("GOG"));
 
+  it("names Amazon Games", () =>
+    expect(getConnectionName(UserConnectionDto.type.AMAZONGAMES)).toBe(
+      "Amazon Games",
+    ));
+
   it("notification providers are all connection types", () => {
     const types: string[] = Object.values(UserConnectionDto.type);
     for (const provider of [
@@ -31,16 +36,17 @@ describe("every server connection provider is presented", () => {
     }
   });
 
-  it.each([UserConnectionDto.type.NINTENDO, UserConnectionDto.type.GOG])(
-    "has no profile link for %s",
-    (type) => {
-      expect(
-        getConnectionProfileURL({
-          type,
-        } as UserConnectionDto),
-      ).toBeUndefined();
-    },
-  );
+  it.each([
+    UserConnectionDto.type.NINTENDO,
+    UserConnectionDto.type.GOG,
+    UserConnectionDto.type.AMAZONGAMES,
+  ])("has no profile link for %s", (type) => {
+    expect(
+      getConnectionProfileURL({
+        type,
+      } as UserConnectionDto),
+    ).toBeUndefined();
+  });
 });
 
 it("resolves every GOG instruction in both locales", () => {
@@ -53,4 +59,20 @@ it("resolves every GOG instruction in both locales", () => {
   expect(ptCopy.coverage).toMatch(
     /nunca jogados.*PC.*Galaxy.*cumulativa.*offline/,
   );
+});
+
+it("resolves every Amazon Games instruction in both locales", () => {
+  const enCopy = en.preferences.delegatedCode.amazongames;
+  const ptCopy = pt.preferences.delegatedCode.amazongames;
+  expect(Object.keys(enCopy)).toEqual(Object.keys(ptCopy));
+  for (const text of [...Object.values(enCopy), ...Object.values(ptCopy)])
+    expect(text.length).toBeGreaterThanOrEqual(10);
+  expect(enCopy.coverage).toMatch(
+    /Amazon Games.*unplayed.*Prime Gaming.*Luna/i,
+  );
+  expect(ptCopy.coverage).toMatch(
+    /Amazon Games.*nunca jogados.*Prime Gaming.*Luna/i,
+  );
+  expect(enCopy.deviceNotice).toContain("AGSLauncher for Windows");
+  expect(ptCopy.deviceNotice).toContain("AGSLauncher for Windows");
 });

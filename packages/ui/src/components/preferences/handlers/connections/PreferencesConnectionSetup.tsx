@@ -309,6 +309,11 @@ const PreferencesConnectionSetup = ({ type, onClose, onRedirect }: Props) => {
             {t("preferences.descriptions.steamPublicGames")}
           </Text>
         )}
+        {type === UserConnectionDto.type.AMAZONGAMES && (
+          <Text size="sm" c="dimmed">
+            {t("preferences.descriptions.amazonGamesDevice")}
+          </Text>
+        )}
         {requiresIdentifier && (
           <TextInput
             error={errors.userIdentifier?.message}

@@ -137,6 +137,11 @@ describe("connection.reauth-required notification", () => {
       "Sua conexão com GOG precisa ser reconectada.",
     ],
     [
+      NotificationConnectionTargetDto.provider.AMAZONGAMES,
+      "Your Amazon Games connection needs to be reconnected.",
+      "Sua conexão com Amazon Games precisa ser reconectada.",
+    ],
+    [
       NotificationConnectionTargetDto.provider.EPICGAMES,
       "Your Epic Games connection needs to be reconnected.",
       "Sua conexão com Epic Games precisa ser reconectada.",
@@ -245,6 +250,19 @@ describe("import.discovery-completed provider names", () => {
     expect(container.querySelector(".bg-nav-accent-subtle")).toBeTruthy();
     fireEvent.click(screen.getByText("Discovery completed"));
     expect(mockRouter.push).toHaveBeenCalledWith("/importer/gog");
+  });
+
+  it("shows Amazon Games counts, the discovery icon and importer destination", () => {
+    const { container } = renderItem(importItem("amazongames"));
+    expect(
+      screen.getByText(
+        /3 new games ready to be imported from your Amazon Games connection/i,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/2 automatically imported/i)).toBeTruthy();
+    expect(container.querySelector(".bg-nav-accent-subtle")).toBeTruthy();
+    fireEvent.click(screen.getByText("Discovery completed"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/importer/amazongames");
   });
 
   it("does not crash when the import target is missing", () => {

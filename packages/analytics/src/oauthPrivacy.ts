@@ -15,6 +15,8 @@ export function isPrivateAuthUrl(value: string) {
         "id_token",
         "code",
         "cookie",
+        "openid.oa2.authorization_code",
+        "openid.oa2.code_challenge",
       ].some(
         (key) =>
           url.searchParams.has(key) ||
@@ -34,7 +36,7 @@ function scrubAuthUrls(value: unknown): unknown {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
-        /^(sig|oauth_query|ba_param|state|code|code_challenge|access_token|refresh_token|id_token|cookie)$/i.test(
+        /^(sig|oauth_query|ba_param|state|code|code_challenge|access_token|refresh_token|id_token|cookie|openid\.oa2\.authorization_code|openid\.oa2\.code_challenge)$/i.test(
           key,
         )
           ? "[removed]"

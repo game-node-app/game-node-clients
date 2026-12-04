@@ -20,6 +20,7 @@ export namespace ConnectionCreateDto {
         EPICGAMES = 'epicgames',
         NINTENDO = 'nintendo',
         GOG = 'gog',
+        AMAZONGAMES = 'amazongames',
     }
 }
 

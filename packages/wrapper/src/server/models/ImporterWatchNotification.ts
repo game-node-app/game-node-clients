@@ -22,6 +22,7 @@ export namespace ImporterWatchNotification {
         EPICGAMES = 'epicgames',
         NINTENDO = 'nintendo',
         GOG = 'gog',
+        AMAZONGAMES = 'amazongames',
     }
 }
 

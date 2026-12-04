@@ -19,6 +19,7 @@ export namespace NotificationImportPreviewDto {
         EPICGAMES = 'epicgames',
         NINTENDO = 'nintendo',
         GOG = 'gog',
+        AMAZONGAMES = 'amazongames',
     }
 }
 

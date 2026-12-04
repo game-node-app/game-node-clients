@@ -18,6 +18,7 @@ export namespace NotificationImporterTargetDto {
         EPICGAMES = 'epicgames',
         NINTENDO = 'nintendo',
         GOG = 'gog',
+        AMAZONGAMES = 'amazongames',
     }
 }
 

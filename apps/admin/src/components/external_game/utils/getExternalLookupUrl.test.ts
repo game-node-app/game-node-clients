@@ -10,6 +10,7 @@ describe("getExternalLookupUrl", () => {
       "https://egdata.app/sandboxes/9773aa1aa54f4f7b80e44bef04986cea",
     ],
     [5, "123", undefined],
+    [23, "amzn1.adg.product.1234", undefined],
     [1002, "0100F2C0115B6000", undefined],
   ])("category %s -> %s", (category, sourceUid, expected) => {
     expect(getExternalLookupUrl({ category, sourceUid })).toBe(expected);
@@ -17,6 +18,9 @@ describe("getExternalLookupUrl", () => {
 
   it("labels category 5 as GOG", () =>
     expect(getExternalSourceName(5)).toBe("GOG"));
+
+  it("labels category 23 as Amazon Games", () =>
+    expect(getExternalSourceName(23)).toBe("Amazon Games"));
 
   it("labels category 1001 as Epic Games Namespace", () => {
     expect(getExternalSourceName(1001)).toBe("Epic Games Namespace");

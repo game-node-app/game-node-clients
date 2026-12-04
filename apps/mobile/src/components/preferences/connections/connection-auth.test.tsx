@@ -37,6 +37,11 @@ const mocks = vi.hoisted(() => ({
       { type: "epicgames", authMode: "delegated_code", isImporterViable: true },
       { type: "nintendo", authMode: "delegated_code", isImporterViable: true },
       { type: "gog", authMode: "delegated_code", isImporterViable: true },
+      {
+        type: "amazongames",
+        authMode: "delegated_code",
+        isImporterViable: true,
+      },
     ],
     error: null as Error | null,
     isLoading: false,
@@ -386,8 +391,9 @@ describe("delegated code connection setup", () => {
     fireEvent.click(flow.signIn);
     const input = await screen.findByRole(
       "textbox",
-      type === UserConnectionDto.type.GOG
-        ? { name: "preferences.delegatedCode.gog.pasteLabel" }
+      type === UserConnectionDto.type.GOG ||
+        type === UserConnectionDto.type.AMAZONGAMES
+        ? { name: `preferences.delegatedCode.${type}.pasteLabel` }
         : undefined,
     );
     return { ...flow, input };
@@ -640,7 +646,141 @@ describe("delegated code connection setup", () => {
     );
   });
 
-  it.each([UserConnectionDto.type.NINTENDO, UserConnectionDto.type.GOG])(
+  describe("amazongames", () => {
+    const URL_TEXT =
+      "https://www.amazon.com/?openid.oa2.authorization_code=fakeAmazonAuthCode123&openid.mode=id_res";
+    const openAmazon = () =>
+      openPasteStep(vi.fn(), vi.fn(), UserConnectionDto.type.AMAZONGAMES);
+
+    it("keeps sign-in selectable, shows device notice, protects handoff and sends full unchanged URL", async () => {
+      const flow = await startFlow(
+        vi.fn(),
+        vi.fn(),
+        UserConnectionDto.type.AMAZONGAMES,
+      );
+      const signInUrl = screen.getByRole("textbox", {
+        name: "preferences.delegatedCode.amazongames.signInUrl",
+      }) as HTMLInputElement;
+      expect(signInUrl.value).toBe("https://provider.example/signin");
+      expect(signInUrl.readOnly).toBe(true);
+      expect(signInUrl.closest(".oauth-private.ph-no-capture")).toBeTruthy();
+      expect(
+        screen.getByText("preferences.delegatedCode.amazongames.coverage"),
+      ).toBeTruthy();
+      expect(
+        screen.getByText("preferences.delegatedCode.amazongames.deviceNotice"),
+      ).toBeTruthy();
+      expect(
+        ConnectionsService.connectionsControllerInitRedirectAuthV1,
+      ).toHaveBeenCalledWith("amazongames", {
+        isAutoImportEnabled: true,
+        autoImportCollectionId: undefined,
+      });
+      fireEvent.click(flow.signIn);
+      const input = await screen.findByRole("textbox", {
+        name: "preferences.delegatedCode.amazongames.pasteLabel",
+      });
+      const fetch = vi.spyOn(window, "fetch");
+      fireEvent.change(input, { target: { value: `  ${URL_TEXT}  ` } });
+      submit();
+      await waitFor(() =>
+        expect(complete()).toHaveBeenCalledWith("amazongames", {
+          state: "state",
+          callbackParams: { code: URL_TEXT },
+        }),
+      );
+      await waitFor(() => expect(flow.close).toHaveBeenCalledTimes(1));
+      expect(flow.invalidate).toHaveBeenCalledWith({
+        queryKey: ["connections"],
+      });
+      expect(fetch).not.toHaveBeenCalled();
+      expect(
+        ConnectionsService.connectionsControllerCreateOrUpdateV1,
+      ).not.toHaveBeenCalled();
+      expect(document.body.textContent).not.toContain("fakeAmazonAuthCode123");
+    });
+
+    it("accepts apex https://amazon.com callback URLs", async () => {
+      const apexUrl =
+        "https://amazon.com/?openid.oa2.authorization_code=apexCode123";
+      const { input } = await openAmazon();
+      fireEvent.change(input, { target: { value: apexUrl } });
+      submit();
+      await waitFor(() =>
+        expect(complete()).toHaveBeenCalledWith("amazongames", {
+          state: "state",
+          callbackParams: { code: apexUrl },
+        }),
+      );
+    });
+
+    it.each([
+      "bare-code",
+      "not a URL",
+      "http://www.amazon.com/?openid.oa2.authorization_code=x",
+      "https://evil.example/?openid.oa2.authorization_code=x",
+      "https://www.amazon.com.evil.example/?openid.oa2.authorization_code=x",
+      "https://gaming.amazon.com/?openid.oa2.authorization_code=x",
+      "https://www.amazon.com/",
+      "https://www.amazon.com/?openid.oa2.authorization_code=",
+      "https://www.amazon.com/?openid.oa2.authorization_code=%20",
+      "https://www.amazon.com/?openid.oa2.authorization_code=a%20b",
+      "https://www.amazon.com/?openid.oa2.authorization_code=a&openid.oa2.authorization_code=b",
+      "https://user@www.amazon.com/?openid.oa2.authorization_code=x",
+      "https://www.amazon.com:444/?openid.oa2.authorization_code=x",
+    ])("rejects invalid input %s locally", async (value) => {
+      const { input } = await openAmazon();
+      fireEvent.change(input, { target: { value } });
+      submit();
+      expect(
+        await screen.findByText(
+          "preferences.delegatedCode.amazongames.invalidLink",
+        ),
+      ).toBeTruthy();
+      expect(complete()).not.toHaveBeenCalled();
+    });
+
+    it("sanitizes callback failures and requires a fresh init", async () => {
+      vi.mocked(complete()).mockRejectedValue(
+        new ApiError(
+          {
+            method: "POST",
+            url: "/v1/connections/amazongames/auth/callback",
+            body: { callbackParams: { code: URL_TEXT } },
+          },
+          {
+            url: "",
+            ok: false,
+            status: 400,
+            statusText: "Bad Request",
+            body: { message: URL_TEXT },
+          },
+          URL_TEXT,
+        ),
+      );
+      const { input, client } = await openAmazon();
+      fireEvent.change(input, { target: { value: URL_TEXT } });
+      submit();
+      await screen.findByText(
+        "preferences.delegatedCode.amazongames.callbackFailed",
+      );
+      expect(document.body.textContent).not.toContain("fakeAmazonAuthCode123");
+      expect(
+        JSON.stringify(
+          dehydrate(client, { shouldDehydrateMutation: () => true }),
+        ),
+      ).not.toContain("fakeAmazonAuthCode123");
+      expect(
+        screen.queryByRole("button", { name: "actions.submit" }),
+      ).toBeNull();
+    });
+  });
+
+  it.each([
+    UserConnectionDto.type.NINTENDO,
+    UserConnectionDto.type.GOG,
+    UserConnectionDto.type.AMAZONGAMES,
+  ])(
     "shows the %s guide before sign-in with play/pause controls and coverage",
     async (type) => {
       const redirect = vi.fn();
@@ -662,9 +802,10 @@ describe("delegated code connection setup", () => {
         guide.compareDocumentPosition(signIn) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
+      const otherGuide = type === "gog" ? "nintendo" : "gog";
       expect(
         screen.queryByRole("img", {
-          name: `preferences.delegatedCode.${type === "gog" ? "nintendo" : "gog"}.guideAlt`,
+          name: `preferences.delegatedCode.${otherGuide}.guideAlt`,
         }),
       ).toBeNull();
       fireEvent.click(
@@ -690,7 +831,11 @@ describe("delegated code connection setup", () => {
     },
   );
 
-  it.each([UserConnectionDto.type.NINTENDO, UserConnectionDto.type.GOG])(
+  it.each([
+    UserConnectionDto.type.NINTENDO,
+    UserConnectionDto.type.GOG,
+    UserConnectionDto.type.AMAZONGAMES,
+  ])(
     "starts the %s guide still for reduced motion and allows explicit playback",
     async (type) => {
       vi.mocked(window.matchMedia).mockImplementation((query) => ({
@@ -758,7 +903,11 @@ describe("delegated code connection setup", () => {
     });
   });
 
-  it.each([UserConnectionDto.type.EPICGAMES, UserConnectionDto.type.GOG])(
+  it.each([
+    UserConnectionDto.type.EPICGAMES,
+    UserConnectionDto.type.GOG,
+    UserConnectionDto.type.AMAZONGAMES,
+  ])(
     "starts %s from Reconnect on a reauth_required connection",
     async (type) => {
       mocks.own.data = {

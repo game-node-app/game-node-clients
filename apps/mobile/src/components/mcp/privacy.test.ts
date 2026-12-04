@@ -14,6 +14,8 @@ describe("OAuth telemetry boundary", () => {
     "/auth?sig=secret",
     "/v1/connections/gog/auth/init",
     "/v1/connections/gog/auth/callback",
+    "/v1/connections/amazongames/auth/init",
+    "/v1/connections/amazongames/auth/callback",
     "/pt-BR/oauth/consent?state=secret",
     "/home?oauth_query=secret",
     "/auth?error=failed",
@@ -73,4 +75,25 @@ it("scrubs GOG URLs and nested callback codes from captures", () => {
   } as never);
   expect(JSON.stringify(result)).not.toContain("fake-gog-secret");
   expect(JSON.stringify(result)).not.toContain("fake-state");
+});
+
+it("scrubs Amazon Games callback URLs and authorization codes from captures", () => {
+  const url =
+    "https://www.amazon.com/?openid.oa2.authorization_code=fake-amazon-secret";
+  expect(isPrivateAuthUrl(url)).toBe(true);
+  const result = beforeOAuthCapture({
+    event: "error",
+    properties: {
+      $current_url: "/preferences/connections",
+      href: url,
+      request: {
+        callbackParams: { code: url },
+        state: "fake-amazon-state",
+        "openid.oa2.authorization_code": "fake-amazon-direct",
+      },
+    },
+  } as never);
+  expect(JSON.stringify(result)).not.toContain("fake-amazon-secret");
+  expect(JSON.stringify(result)).not.toContain("fake-amazon-state");
+  expect(JSON.stringify(result)).not.toContain("fake-amazon-direct");
 });
