@@ -1,0 +1,28 @@
+{
+  "source": "dcfc66b7d57b627fab630f40308eb4d9a44c37d9",
+  "changesets": [
+    ".changeset/fresh-library-cache.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[283d4debbf13354e576e4cd0ea7b9feda7797afe...dcfc66b7d57b627fab630f40308eb4d9a44c37d9]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch",
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/dcfc66b7d57b627fab630f40308eb4d9a44c37d9",
+  "versions": {
+    "web": "1.33.2",
+    "mobile": "1.31.2"
+  }
+}
