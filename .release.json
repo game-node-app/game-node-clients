@@ -1,0 +1,33 @@
+{
+  "source": "6180e663c87919defa49812b0aeeefa1ce4917fd",
+  "changesets": [
+    ".changeset/amazon-games-library-support.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[85f1b699839c6598f2277136d2972bbf72a09c9b...6180e663c87919defa49812b0aeeefa1ce4917fd]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "admin": "minor",
+    "mobile": "minor",
+    "web": "minor"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/6180e663c87919defa49812b0aeeefa1ce4917fd",
+  "versions": {
+    "web": "1.33.0",
+    "admin": "1.11.0",
+    "mobile": "1.31.0"
+  }
+}
