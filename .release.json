@@ -1,0 +1,33 @@
+{
+  "source": "283d4debbf13354e576e4cd0ea7b9feda7797afe",
+  "changesets": [
+    ".changeset/login-logo-contrast.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[6180e663c87919defa49812b0aeeefa1ce4917fd...283d4debbf13354e576e4cd0ea7b9feda7797afe]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch",
+    "admin": "patch"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/283d4debbf13354e576e4cd0ea7b9feda7797afe",
+  "versions": {
+    "web": "1.33.1",
+    "admin": "1.11.1",
+    "mobile": "1.31.1"
+  }
+}
