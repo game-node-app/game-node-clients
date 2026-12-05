@@ -1,0 +1,28 @@
+{
+  "source": "6db34321f23111dfad4fc0fd60193908482be676",
+  "changesets": [
+    ".changeset/recap-stories-instant-nav.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ce885d81dfe453f3e40bc97e78fc4f6287b3e1a0...6db34321f23111dfad4fc0fd60193908482be676]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/6db34321f23111dfad4fc0fd60193908482be676",
+  "versions": {
+    "web": "1.33.4",
+    "mobile": "1.31.4"
+  }
+}
