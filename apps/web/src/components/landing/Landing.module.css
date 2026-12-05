@@ -466,3 +466,8 @@
   -webkit-line-clamp: 4;
   overflow: hidden;
 }
+
+/* The duplicate stays clickable through the card's stretched link underneath. */
+.reviewContentDuplicate {
+  pointer-events: none;
+}

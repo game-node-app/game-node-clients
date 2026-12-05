@@ -12,6 +12,8 @@ interface IProps {
   groupProps?: GroupProps;
   textProps?: TextProps;
   withHorizontalBreak?: boolean;
+  /** Use -1 to keep a decorative duplicate of the group out of the tab order. */
+  linkTabIndex?: number;
 }
 
 export const UserAvatarGroup = ({
@@ -20,6 +22,7 @@ export const UserAvatarGroup = ({
   groupProps,
   textProps,
   withHorizontalBreak,
+  linkTabIndex,
 }: IProps) => {
   const profileQuery = useUserProfile(userId);
   const perks = getActiveSupporterPerks(profileQuery.data);
@@ -28,6 +31,7 @@ export const UserAvatarGroup = ({
     <Link
       href={`/profile/${profileQuery.data?.userId}`}
       className={"inline-flex"}
+      tabIndex={linkTabIndex}
     >
       <Group
         wrap={onMobile ? "nowrap" : "wrap"}

@@ -1,4 +1,4 @@
-import { CSSProperties, FocusEvent, useEffect, useState } from "react";
+import { CSSProperties, FocusEvent, useEffect, useId, useState } from "react";
 import {
   useElementSize,
   useIntersection,
@@ -79,6 +79,7 @@ const TrendingGamesHero = ({ games, responsive }: TrendingGamesHeroProps) => {
   const { ref: thumbsRef, width: thumbsWidth } =
     useElementSize<HTMLDivElement>();
   const [activeIndex, setActiveIndex] = useState(0);
+  const titleId = useId();
   const [held, setHeld] = useState(false);
   const [focused, setFocused] = useState(false);
   // explicit pause/play toggle (WCAG 2.2.2); stays until the user flips it back
@@ -188,21 +189,24 @@ const TrendingGamesHero = ({ games, responsive }: TrendingGamesHeroProps) => {
           )}
         </div>
 
-        <div key={game.id} className={classes.featured}>
-          {/* Decorative duplicate of the CTA below: out of the tab order and the a11y tree. */}
-          <Link
-            href={`/game/${game.id}`}
-            className={classes.cover}
-            tabIndex={-1}
-            aria-hidden={true}
-          >
+        {/* One link over the whole spotlight, so the cover, title, meta and
+            summary all open the game instead of only the cover and the CTA. */}
+        <Link
+          key={game.id}
+          href={`/game/${game.id}`}
+          className={classes.featured}
+          aria-labelledby={titleId}
+        >
+          <div className={classes.cover}>
             <GameCoverImg
               game={game}
               size={responsive ? ImageSize.COVER_BIG_2X : ImageSize.COVER_BIG}
             />
-          </Link>
+          </div>
           <div className={classes.details}>
-            <h3 className={classes.title}>{game.name}</h3>
+            <h3 id={titleId} className={classes.title}>
+              {game.name}
+            </h3>
             <div className={classes.meta}>
               {meta && <span className={classes.metaText}>{meta}</span>}
               {rating && (
@@ -216,12 +220,12 @@ const TrendingGamesHero = ({ games, responsive }: TrendingGamesHeroProps) => {
               )}
             </div>
             {game.summary && <p className={classes.summary}>{game.summary}</p>}
-            <Link href={`/game/${game.id}`} className={classes.cta}>
+            <span className={classes.cta}>
               {t("home.trendingViewGame")}
               <IconArrowRight size={16} aria-hidden={true} />
-            </Link>
+            </span>
           </div>
-        </div>
+        </Link>
 
         {total > 1 && (
           <div

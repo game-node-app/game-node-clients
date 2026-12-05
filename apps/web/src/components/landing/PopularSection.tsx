@@ -25,15 +25,17 @@ const REQUEST = {
 };
 
 /**
- * Two copies of the items scroll by -50%, so the loop is seamless. The second copy is `inert`
- * to keep keyboard and screen reader users from meeting every item twice.
+ * Two copies of the items scroll by -50%, so the loop is seamless. Either copy
+ * can be the half under the pointer while the track moves, so both stay
+ * clickable; the duplicate is hidden from assistive technology and removed
+ * from the tab order so keyboard and screen reader users meet every item once.
  */
 const Marquee = ({
   children,
   count,
   reverse,
 }: {
-  children: ReactNode;
+  children: (duplicate: boolean) => ReactNode;
   count: number;
   reverse?: boolean;
 }) => (
@@ -42,22 +44,32 @@ const Marquee = ({
       className={`${styles.marqueeTrack} ${reverse ? styles.marqueeReverse : ""}`}
       style={{ "--duration": `${count * 6}s` } as React.CSSProperties}
     >
-      <Box className={styles.marqueeSet}>{children}</Box>
-      <Box className={styles.marqueeSet} aria-hidden inert>
-        {children}
+      <Box className={styles.marqueeSet}>{children(false)}</Box>
+      <Box className={styles.marqueeSet} aria-hidden>
+        {children(true)}
       </Box>
     </Box>
   </Box>
 );
 
-const GameCard = ({ gameId }: { gameId: number }) => {
+const GameCard = ({
+  gameId,
+  duplicate,
+}: {
+  gameId: number;
+  duplicate?: boolean;
+}) => {
   const gameQuery = useGame(gameId, { relations: { cover: true } });
   const game = gameQuery.data;
   const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG_2X);
   if (!game) return <Skeleton className={styles.gameCard} />;
 
   return (
-    <Link href={`/game/${game.id}`} className={styles.gameCard}>
+    <Link
+      href={`/game/${game.id}`}
+      className={styles.gameCard}
+      tabIndex={duplicate ? -1 : undefined}
+    >
       <img
         src={src ?? GAME_COVER_PLACEHOLDER}
         alt={game.name}
@@ -68,7 +80,13 @@ const GameCard = ({ gameId }: { gameId: number }) => {
   );
 };
 
-const ReviewCard = ({ reviewId }: { reviewId: string }) => {
+const ReviewCard = ({
+  reviewId,
+  duplicate,
+}: {
+  reviewId: string;
+  duplicate?: boolean;
+}) => {
   const reviewQuery = useReview(reviewId);
   const review = reviewQuery.data;
   const gameQuery = useGame(review?.gameId, { relations: { cover: true } });
@@ -100,6 +118,7 @@ const ReviewCard = ({ reviewId }: { reviewId: string }) => {
           <Link
             href={`/game/${game.id}?reviewId=${reviewId}`}
             className={styles.reviewLink}
+            tabIndex={duplicate ? -1 : undefined}
           >
             {game.name}
           </Link>
@@ -108,11 +127,18 @@ const ReviewCard = ({ reviewId }: { reviewId: string }) => {
             avatarProps={{ size: "xs" }}
             groupProps={{ gap: "xs" }}
             textProps={{ lineClamp: 1, size: "xs", c: "dimmed" }}
+            linkTabIndex={duplicate ? -1 : undefined}
           />
           <GameRating value={review.rating} size="md" />
         </Stack>
       </Box>
-      <EditorContent editor={editor} className={styles.reviewContent} />
+      {/* The duplicate stays clickable through the card's stretched link; its
+          own links must not join the tab order or repeat in the a11y tree. */}
+      <EditorContent
+        editor={editor}
+        className={`${styles.reviewContent} ${duplicate ? styles.reviewContentDuplicate : ""}`}
+        inert={duplicate || undefined}
+      />
     </Box>
   );
 };
@@ -151,9 +177,11 @@ export const PopularSection = () => {
               {t("landing.presentation.popularGames")}
             </Title>
             <Marquee count={gameIds.length}>
-              {gameIds.map((id) => (
-                <GameCard key={id} gameId={id} />
-              ))}
+              {(duplicate) =>
+                gameIds.map((id) => (
+                  <GameCard key={id} gameId={id} duplicate={duplicate} />
+                ))
+              }
             </Marquee>
           </Stack>
         )}
@@ -163,9 +191,11 @@ export const PopularSection = () => {
               {t("landing.presentation.popularReviews")}
             </Title>
             <Marquee count={reviewIds.length} reverse>
-              {reviewIds.map((id) => (
-                <ReviewCard key={id} reviewId={id} />
-              ))}
+              {(duplicate) =>
+                reviewIds.map((id) => (
+                  <ReviewCard key={id} reviewId={id} duplicate={duplicate} />
+                ))
+              }
             </Marquee>
           </Stack>
         )}
