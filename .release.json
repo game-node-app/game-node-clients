@@ -1,0 +1,33 @@
+{
+  "source": "823bd713f484ee9ca709ae179a24927d895cee95",
+  "changesets": [
+    ".changeset/discord-trending-links.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[dcfc66b7d57b627fab630f40308eb4d9a44c37d9...823bd713f484ee9ca709ae179a24927d895cee95]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "admin": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/823bd713f484ee9ca709ae179a24927d895cee95",
+  "versions": {
+    "web": "1.33.3",
+    "admin": "1.11.2",
+    "mobile": "1.31.3"
+  }
+}
