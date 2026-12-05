@@ -401,7 +401,13 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
         );
       }}
     />,
+    // Both Recap routes are exact: Ionic reuses the current view when its
+    // route still matches the new pathname. Leaving the Recap page as a prefix
+    // match made the outlet treat `/recap/:year/:userId` as the entering view
+    // for `/recap/:year/:userId/stories`, aborting the transition: the URL
+    // changed but the Recap page stayed on screen.
     <Route
+      exact
       key={`${prefix}-recap-stats`}
       path={`${prefix}/recap/:year/:userId`}
       render={(props) => {
@@ -410,9 +416,8 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
         return <RecapStatsPage year={parseInt(year)} userId={userId} />;
       }}
     />,
-    // Registered after the Recap page: the outlet keeps the last matching
-    // child, and the Recap route above is a prefix match.
     <Route
+      exact
       key={`${prefix}-recap-stories`}
       path={`${prefix}/recap/:year/:userId/stories`}
       render={(props) => {
