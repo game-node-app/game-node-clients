@@ -1,11 +1,5 @@
-import useOnMobile from "@/components/general/hooks/useOnMobile";
-import { Stack } from "@mantine/core";
-import {
-  CenteredLoading,
-  LibraryView,
-  LibraryViewLayout,
-  useUserProfile,
-} from "@repo/ui";
+import { Box } from "@mantine/core";
+import { CenteredLoading, LibraryScreen, useUserProfile } from "@repo/ui";
 import { useRouter } from "next/router";
 import { useTranslation } from "@repo/locales";
 import { ProfileOpenGraph } from "@/components/general/ProfileOpenGraph";
@@ -15,7 +9,6 @@ export const getServerSideProps = getSeoProfileProps();
 
 const Index = ({ seoProfile }: SeoProfileProps) => {
   const { t } = useTranslation();
-  useOnMobile();
   const router = useRouter();
   const { userId } = router.query;
   useUserProfile(userId as string);
@@ -23,7 +16,7 @@ const Index = ({ seoProfile }: SeoProfileProps) => {
   if (!userId) return <CenteredLoading />;
 
   return (
-    <Stack className={"lg:my-10"}>
+    <Box className="w-full min-w-0">
       <ProfileOpenGraph
         profile={seoProfile}
         title={t("seo.library.title", { username: seoProfile?.username })}
@@ -31,10 +24,8 @@ const Index = ({ seoProfile }: SeoProfileProps) => {
           username: seoProfile?.username,
         })}
       />
-      <LibraryViewLayout userId={userId as string}>
-        <LibraryView libraryUserId={userId as string} />
-      </LibraryViewLayout>
-    </Stack>
+      <LibraryScreen ownerId={userId as string} />
+    </Box>
   );
 };
 

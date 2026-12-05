@@ -3,7 +3,6 @@
 /* tslint:disable */
 /* eslint-disable */
 export type StatisticsRankingPaginationDto = {
-    total: number;
     limit: number;
     offset: number;
     hasNextPage: boolean;

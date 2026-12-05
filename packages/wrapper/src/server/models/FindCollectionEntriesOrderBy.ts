@@ -4,7 +4,11 @@
 /* eslint-disable */
 export type FindCollectionEntriesOrderBy = {
     addedDate?: string;
+    lastActivity?: string;
     releaseDate?: string;
+    title?: string;
+    rating?: string;
+    playtime?: string;
     userCustom?: string;
 };
 

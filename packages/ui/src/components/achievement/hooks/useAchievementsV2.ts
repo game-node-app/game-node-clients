@@ -14,8 +14,8 @@ export function useAchievementsV2(
       queryFn: async () =>
         (
           await AchievementsService.achievementsV2ControllerGetAchievementsV2(
-            0,
             1000,
+            0,
             targetUserId,
           )
         ).data,

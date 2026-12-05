@@ -61,6 +61,22 @@ export class GameRepositoryService {
         });
     }
     /**
+     * @param id
+     * @returns GameRelatedGamesResponseDto
+     * @throws ApiError
+     */
+    public static gameRepositoryControllerGetRelatedGamesV1(
+        id: number,
+    ): CancelablePromise<GameRelatedGamesResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/game/repository/{id}/related',
+            path: {
+                'id': id,
+            },
+        });
+    }
+    /**
      * TODO: Move this endpoint to {@link ExternalGameService}
      * @param id
      * @returns GameExternalStoreDto
@@ -110,22 +126,6 @@ export class GameRepositoryService {
             url: '/v1/game/repository',
             body: requestBody,
             mediaType: 'application/json',
-        });
-    }
-    /**
-     * @param id
-     * @returns GameRelatedGamesResponseDto
-     * @throws ApiError
-     */
-    public static gameRepositoryControllerGetRelatedGamesV1(
-        id: number,
-    ): CancelablePromise<GameRelatedGamesResponseDto> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/v1/game/repository/{id}/related',
-            path: {
-                'id': id,
-            },
         });
     }
 }

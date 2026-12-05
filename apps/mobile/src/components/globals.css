@@ -85,6 +85,21 @@ ion-tabs.gn-hide-tabbar ion-content::part(scroll) {
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
 }
 
+/*
+ * Library multi-selection (Figma M4): the page swaps the app tab bar for its
+ * bulk action bar. The class is applied to `body` while a selection exists.
+ */
+body.gn-library-selecting ion-tab-bar,
+ion-tabs.gn-library-selecting ion-tab-bar {
+    transform: translateY(calc(100% + 24px + env(safe-area-inset-bottom)));
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.gn-library-selecting ion-tabs ion-content::part(scroll) {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
 @media (prefers-reduced-motion: reduce) {
     ion-tab-bar {
         transition: none;

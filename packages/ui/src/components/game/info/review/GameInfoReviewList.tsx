@@ -119,13 +119,8 @@ const GameInfoReviewList = ({
               value={getOffsetAsPage(offset, DEFAULT_LIMIT)}
               total={
                 trendingReviewsPagination
-                  ? Math.min(
-                      Math.ceil(
-                        trendingReviewsPagination.total /
-                          trendingReviewsPagination.limit,
-                      ),
-                      Math.floor(10000 / trendingReviewsPagination.limit) + 1,
-                    )
+                  ? getOffsetAsPage(offset, DEFAULT_LIMIT) +
+                    (trendingReviewsPagination.hasNextPage ? 1 : 0)
                   : 1
               }
               onChange={handlePagination}

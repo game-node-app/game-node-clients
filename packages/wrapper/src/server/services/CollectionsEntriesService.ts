@@ -2,6 +2,8 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { BulkCollectionEntriesDto } from '../models/BulkCollectionEntriesDto';
+import type { BulkCollectionEntriesResponseDto } from '../models/BulkCollectionEntriesResponseDto';
 import type { CollectionEntriesPaginatedResponseDto } from '../models/CollectionEntriesPaginatedResponseDto';
 import type { CollectionEntry } from '../models/CollectionEntry';
 import type { CollectionEntryFavoriteStatusDto } from '../models/CollectionEntryFavoriteStatusDto';
@@ -12,6 +14,7 @@ import type { FindCollectionEntriesGameFilterDto } from '../models/FindCollectio
 import type { FindCollectionEntriesOrderBy } from '../models/FindCollectionEntriesOrderBy';
 import type { FindOwnCollectionEntriesByGameIdsDto } from '../models/FindOwnCollectionEntriesByGameIdsDto';
 import type { FindRelatedCollectionEntriesResponseDto } from '../models/FindRelatedCollectionEntriesResponseDto';
+import type { LibrarySummaryResponseDto } from '../models/LibrarySummaryResponseDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -192,8 +195,27 @@ export class CollectionsEntriesService {
     /**
      * @param id
      * @param search
+     * @param status One status or a list of statuses. Entries match any of them.
+     * @param platformIds
+     * @param genreIds
+     * @param collectionIds
+     * @param notInCollection Only entries outside every collection.
+     * @param isFavorite
+     * @param hasReview
+     * @param minRating
+     * @param includeUnrated
+     * @param playtimeMinSeconds
+     * @param playtimeMaxSeconds
+     * @param releaseYearFrom
+     * @param releaseYearTo
+     * @param finishYearFrom
+     * @param finishYearTo
+     * @param addedFrom
+     * @param addedTo
+     * @param visibility Entry visibility levels. Entries match any of them.
+     * @param inCommon
+     * @param match
      * @param orderBy
-     * @param status
      * @param gameFilters
      * @param hasCustomCover
      * @param offset
@@ -204,8 +226,27 @@ export class CollectionsEntriesService {
     public static collectionsEntriesControllerFindAllByLibraryIdV1(
         id: string,
         search?: string,
+        status?: Array<'playing' | 'finished' | 'planned' | 'dropped' | 'ongoing'>,
+        platformIds?: Array<number>,
+        genreIds?: Array<number>,
+        collectionIds?: Array<string>,
+        notInCollection?: boolean,
+        isFavorite?: boolean,
+        hasReview?: boolean,
+        minRating?: number,
+        includeUnrated?: boolean,
+        playtimeMinSeconds?: number,
+        playtimeMaxSeconds?: number,
+        releaseYearFrom?: number,
+        releaseYearTo?: number,
+        finishYearFrom?: number,
+        finishYearTo?: number,
+        addedFrom?: string,
+        addedTo?: string,
+        visibility?: Array<'public' | 'followers' | 'private'>,
+        inCommon?: boolean,
+        match: 'all' | 'any' = 'all',
         orderBy?: FindCollectionEntriesOrderBy,
-        status?: 'playing' | 'finished' | 'planned' | 'dropped' | 'ongoing',
         gameFilters?: FindCollectionEntriesGameFilterDto,
         hasCustomCover?: boolean,
         offset?: number,
@@ -219,8 +260,27 @@ export class CollectionsEntriesService {
             },
             query: {
                 'search': search,
-                'orderBy': orderBy,
                 'status': status,
+                'platformIds': platformIds,
+                'genreIds': genreIds,
+                'collectionIds': collectionIds,
+                'notInCollection': notInCollection,
+                'isFavorite': isFavorite,
+                'hasReview': hasReview,
+                'minRating': minRating,
+                'includeUnrated': includeUnrated,
+                'playtimeMinSeconds': playtimeMinSeconds,
+                'playtimeMaxSeconds': playtimeMaxSeconds,
+                'releaseYearFrom': releaseYearFrom,
+                'releaseYearTo': releaseYearTo,
+                'finishYearFrom': finishYearFrom,
+                'finishYearTo': finishYearTo,
+                'addedFrom': addedFrom,
+                'addedTo': addedTo,
+                'visibility': visibility,
+                'inCommon': inCommon,
+                'match': match,
+                'orderBy': orderBy,
                 'gameFilters': gameFilters,
                 'hasCustomCover': hasCustomCover,
                 'offset': offset,
@@ -234,8 +294,27 @@ export class CollectionsEntriesService {
     /**
      * @param userId
      * @param search
+     * @param status One status or a list of statuses. Entries match any of them.
+     * @param platformIds
+     * @param genreIds
+     * @param collectionIds
+     * @param notInCollection Only entries outside every collection.
+     * @param isFavorite
+     * @param hasReview
+     * @param minRating
+     * @param includeUnrated
+     * @param playtimeMinSeconds
+     * @param playtimeMaxSeconds
+     * @param releaseYearFrom
+     * @param releaseYearTo
+     * @param finishYearFrom
+     * @param finishYearTo
+     * @param addedFrom
+     * @param addedTo
+     * @param visibility Entry visibility levels. Entries match any of them.
+     * @param inCommon
+     * @param match
      * @param orderBy
-     * @param status
      * @param gameFilters
      * @param hasCustomCover
      * @param offset
@@ -246,8 +325,27 @@ export class CollectionsEntriesService {
     public static collectionsEntriesControllerFindFavoritesByLibraryIdV1(
         userId: string,
         search?: string,
+        status?: Array<'playing' | 'finished' | 'planned' | 'dropped' | 'ongoing'>,
+        platformIds?: Array<number>,
+        genreIds?: Array<number>,
+        collectionIds?: Array<string>,
+        notInCollection?: boolean,
+        isFavorite?: boolean,
+        hasReview?: boolean,
+        minRating?: number,
+        includeUnrated?: boolean,
+        playtimeMinSeconds?: number,
+        playtimeMaxSeconds?: number,
+        releaseYearFrom?: number,
+        releaseYearTo?: number,
+        finishYearFrom?: number,
+        finishYearTo?: number,
+        addedFrom?: string,
+        addedTo?: string,
+        visibility?: Array<'public' | 'followers' | 'private'>,
+        inCommon?: boolean,
+        match: 'all' | 'any' = 'all',
         orderBy?: FindCollectionEntriesOrderBy,
-        status?: 'playing' | 'finished' | 'planned' | 'dropped' | 'ongoing',
         gameFilters?: FindCollectionEntriesGameFilterDto,
         hasCustomCover?: boolean,
         offset?: number,
@@ -261,8 +359,27 @@ export class CollectionsEntriesService {
             },
             query: {
                 'search': search,
-                'orderBy': orderBy,
                 'status': status,
+                'platformIds': platformIds,
+                'genreIds': genreIds,
+                'collectionIds': collectionIds,
+                'notInCollection': notInCollection,
+                'isFavorite': isFavorite,
+                'hasReview': hasReview,
+                'minRating': minRating,
+                'includeUnrated': includeUnrated,
+                'playtimeMinSeconds': playtimeMinSeconds,
+                'playtimeMaxSeconds': playtimeMaxSeconds,
+                'releaseYearFrom': releaseYearFrom,
+                'releaseYearTo': releaseYearTo,
+                'finishYearFrom': finishYearFrom,
+                'finishYearTo': finishYearTo,
+                'addedFrom': addedFrom,
+                'addedTo': addedTo,
+                'visibility': visibility,
+                'inCommon': inCommon,
+                'match': match,
+                'orderBy': orderBy,
                 'gameFilters': gameFilters,
                 'hasCustomCover': hasCustomCover,
                 'offset': offset,
@@ -294,6 +411,114 @@ export class CollectionsEntriesService {
             errors: {
                 400: `Invalid body`,
             },
+        });
+    }
+    /**
+     * @param userId
+     * @param search
+     * @param status One status or a list of statuses. Entries match any of them.
+     * @param platformIds
+     * @param genreIds
+     * @param collectionIds
+     * @param notInCollection Only entries outside every collection.
+     * @param isFavorite
+     * @param hasReview
+     * @param minRating
+     * @param includeUnrated
+     * @param playtimeMinSeconds
+     * @param playtimeMaxSeconds
+     * @param releaseYearFrom
+     * @param releaseYearTo
+     * @param finishYearFrom
+     * @param finishYearTo
+     * @param addedFrom
+     * @param addedTo
+     * @param visibility Entry visibility levels. Entries match any of them.
+     * @param inCommon
+     * @param match
+     * @param facets Facets to count. Grouped facets return `{ value, count }` rows; collections return `{ collectionId, count, gameIds }`.
+     * @param gameFilters
+     * @param hasCustomCover
+     * @returns LibrarySummaryResponseDto
+     * @throws ApiError
+     */
+    public static librarySummaryControllerFindSummaryV1(
+        userId: string,
+        search?: string,
+        status?: Array<'playing' | 'finished' | 'planned' | 'dropped' | 'ongoing'>,
+        platformIds?: Array<number>,
+        genreIds?: Array<number>,
+        collectionIds?: Array<string>,
+        notInCollection?: boolean,
+        isFavorite?: boolean,
+        hasReview?: boolean,
+        minRating?: number,
+        includeUnrated?: boolean,
+        playtimeMinSeconds?: number,
+        playtimeMaxSeconds?: number,
+        releaseYearFrom?: number,
+        releaseYearTo?: number,
+        finishYearFrom?: number,
+        finishYearTo?: number,
+        addedFrom?: string,
+        addedTo?: string,
+        visibility?: Array<'public' | 'followers' | 'private'>,
+        inCommon?: boolean,
+        match: 'all' | 'any' = 'all',
+        facets?: Array<'statuses' | 'favorites' | 'platforms' | 'genres' | 'categories' | 'collections' | 'outsideAnyCollection' | 'visibility' | 'releaseYears' | 'finishYears' | 'hasCustomCover' | 'hasReview' | 'unrated' | 'inCommon' | 'totalPlaytime'>,
+        gameFilters?: FindCollectionEntriesGameFilterDto,
+        hasCustomCover?: boolean,
+    ): CancelablePromise<LibrarySummaryResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/collections-entries/library/{userId}/summary',
+            path: {
+                'userId': userId,
+            },
+            query: {
+                'search': search,
+                'status': status,
+                'platformIds': platformIds,
+                'genreIds': genreIds,
+                'collectionIds': collectionIds,
+                'notInCollection': notInCollection,
+                'isFavorite': isFavorite,
+                'hasReview': hasReview,
+                'minRating': minRating,
+                'includeUnrated': includeUnrated,
+                'playtimeMinSeconds': playtimeMinSeconds,
+                'playtimeMaxSeconds': playtimeMaxSeconds,
+                'releaseYearFrom': releaseYearFrom,
+                'releaseYearTo': releaseYearTo,
+                'finishYearFrom': finishYearFrom,
+                'finishYearTo': finishYearTo,
+                'addedFrom': addedFrom,
+                'addedTo': addedTo,
+                'visibility': visibility,
+                'inCommon': inCommon,
+                'match': match,
+                'facets': facets,
+                'gameFilters': gameFilters,
+                'hasCustomCover': hasCustomCover,
+            },
+            errors: {
+                400: `Invalid query`,
+            },
+        });
+    }
+    /**
+     * @param requestBody
+     * @returns BulkCollectionEntriesResponseDto
+     * @throws ApiError
+     */
+    public static collectionsEntriesBulkControllerApplyV1(
+        requestBody: BulkCollectionEntriesDto,
+    ): CancelablePromise<BulkCollectionEntriesResponseDto> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/v1/collections-entries/bulk',
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
 }

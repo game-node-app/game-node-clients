@@ -8,6 +8,7 @@ export type CreateUpdateCollectionEntryDto = {
     relatedGameIds?: Array<number>;
     platformIds: Array<number>;
     finishedAt?: string | null;
+    startedAt?: string | null;
     status: CreateUpdateCollectionEntryDto.status;
     visibility?: CreateUpdateCollectionEntryDto.visibility;
 };

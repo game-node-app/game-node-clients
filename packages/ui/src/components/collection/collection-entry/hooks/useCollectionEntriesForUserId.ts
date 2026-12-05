@@ -1,11 +1,13 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   CollectionEntry,
-  CollectionsEntriesService,
   FindCollectionEntriesGameFilterDto,
   FindCollectionEntriesOrderBy,
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { fetchLibraryEntries } from "#@/components/library/api/libraryApi";
+import type { LibraryEntriesRequest } from "#@/components/library/api/types";
+import type { LibraryEntryStatus } from "#@/components/library/state/libraryQuery";
 
 export interface UseCollectionEntriesForUserIdProps {
   userId: string | undefined;
@@ -47,16 +49,21 @@ export function useCollectionEntriesForUserId({
       viewerId ?? null,
     ],
     queryFn: async () => {
-      return CollectionsEntriesService.collectionsEntriesControllerFindAllByLibraryIdV1(
-        userId!,
-        hasSearch ? search : undefined,
+      const request: LibraryEntriesRequest = {
+        search: hasSearch ? search : undefined,
+        status: status ? [status as unknown as LibraryEntryStatus] : undefined,
         orderBy,
-        status,
         gameFilters,
-        hasCustomCover ? true : undefined,
+        hasCustomCover: hasCustomCover ? true : undefined,
         offset,
         limit,
-      );
+      };
+
+      return fetchLibraryEntries({
+        scope: "library",
+        ownerId: userId!,
+        request,
+      });
     },
     enabled: !!userId,
     placeholderData: keepPreviousData,

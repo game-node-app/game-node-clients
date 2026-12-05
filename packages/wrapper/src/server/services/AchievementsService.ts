@@ -16,21 +16,21 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class AchievementsService {
     /**
-     * @param offset
      * @param limit
+     * @param offset
      * @returns PaginatedAchievementsResponseDto
      * @throws ApiError
      */
     public static achievementsControllerGetAchievementsV1(
-        offset?: number,
         limit: number = 20,
+        offset?: number,
     ): CancelablePromise<PaginatedAchievementsResponseDto> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/v1/achievements',
             query: {
-                'offset': offset,
                 'limit': limit,
+                'offset': offset,
             },
         });
     }
@@ -119,23 +119,23 @@ export class AchievementsService {
         });
     }
     /**
-     * @param offset
      * @param limit
+     * @param offset
      * @param targetUserId Reveals hidden achievements this user has obtained
      * @returns PaginatedAchievementsV2ResponseDto
      * @throws ApiError
      */
     public static achievementsV2ControllerGetAchievementsV2(
-        offset?: number,
         limit: number = 20,
+        offset?: number,
         targetUserId?: string,
     ): CancelablePromise<PaginatedAchievementsV2ResponseDto> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/v2/achievements',
             query: {
-                'offset': offset,
                 'limit': limit,
+                'offset': offset,
                 'targetUserId': targetUserId,
             },
         });

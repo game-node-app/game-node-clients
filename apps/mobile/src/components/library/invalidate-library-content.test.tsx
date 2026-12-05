@@ -77,6 +77,7 @@ it("does not refetch untouched queries on mount", async () => {
 it("covers the library, profile stats and journal domains", async () => {
   const client = createWebLikeClient();
   const keys = [
+    ["library"],
     ["collection-entries", "all", "user-1"],
     ["library", "user-1", "user-1"],
     ["collection", "col-1", "user-1"],

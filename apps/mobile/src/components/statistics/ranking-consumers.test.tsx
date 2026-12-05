@@ -144,7 +144,6 @@ vi.mock(
         data: {
           items: state.reviewItems.map((sourceId) => ({ sourceId })),
           pagination: {
-            total: 20000,
             limit: 7,
             offset: dto.offset,
             hasNextPage: true,
@@ -239,7 +238,7 @@ it("shows loaded reviews while other ranked reviews are pending", () => {
   expect(page.container.textContent).toBe("pinnedother");
 });
 
-it("keeps eligible pins in order, respects exclusion and bounds numbered pages", () => {
+it("keeps eligible pins in order, respects exclusion and pages while more results exist", () => {
   const page = render(
     <GameInfoReviewList gameId={5} targetReviewId="pinned" />,
   );
@@ -253,7 +252,8 @@ it("keeps eligible pins in order, respects exclusion and bounds numbered pages",
       offset: 0,
     }),
   );
-  fireEvent.click(screen.getByText("1429"));
+  // Page count follows `hasNextPage` (the ranking no longer returns a total).
+  fireEvent.click(screen.getByText("2"));
   expect(state.rankingArgs).toHaveBeenLastCalledWith(
     expect.objectContaining({ offset: 7 }),
   );

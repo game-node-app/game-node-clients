@@ -6,7 +6,7 @@ import type { DailyRevealDto } from './DailyRevealDto';
 import type { DailyYearRangeDto } from './DailyYearRangeDto';
 export type DailyHintsDto = {
     /**
-     * Signed tokens for GET /daily/images/:token, from the most pixelated level up.
+     * Signed tokens for GET /daily/images/:token, from the initial reveal level up.
      */
     imageTokens: Array<string>;
     keywords: Array<string>;
