@@ -147,6 +147,47 @@ it.each(["/home", "/library"])(
 );
 
 it.each(["/home", "/library"])(
+  "keeps %s/recap and its stories route exact so the stories view can enter",
+  async (prefix) => {
+    const { getCommonRoutes } = await loadCommonRoutes();
+    const routes = getCommonRoutes(prefix);
+    const recapPath = `${prefix}/recap/:year/:userId`;
+    const storiesPath = `${recapPath}/stories`;
+
+    const recapRoute = routes.find(
+      (candidate) => routePath(candidate) === recapPath,
+    );
+    const storiesRoute = routes.find(
+      (candidate) => routePath(candidate) === storiesPath,
+    );
+
+    expect(recapRoute).toBeDefined();
+    expect(storiesRoute).toBeDefined();
+    expect(
+      (recapRoute as React.ReactElement<{ exact?: boolean }>).props.exact,
+    ).toBe(true);
+    expect(
+      (storiesRoute as React.ReactElement<{ exact?: boolean }>).props.exact,
+    ).toBe(true);
+
+    // Ionic reuses a mounted view whose route still matches the new pathname;
+    // a prefix Recap route would swallow the stories navigation.
+    expect(
+      matchPath(`${prefix}/recap/2026/abc/stories`, {
+        path: recapPath,
+        exact: true,
+      }),
+    ).toBeNull();
+    expect(
+      lastMatchingRoutePath(routes, `${prefix}/recap/2026/abc/stories`),
+    ).toBe(storiesPath);
+    expect(lastMatchingRoutePath(routes, `${prefix}/recap/2026/abc`)).toBe(
+      recapPath,
+    );
+  },
+);
+
+it.each(["/home", "/library"])(
   "does not register a standalone %s/supporter route",
   async (prefix) => {
     const { getCommonRoutes } = await loadCommonRoutes();

@@ -1,5 +1,6 @@
 ---
 "web": patch
+"mobile": patch
 ---
 
-Open the Recap stories without waiting on a server roundtrip, so "Ver em stories" changes route instantly and no longer makes the Recap look frozen.
+Open the Recap stories instantly. The mobile router now keeps the Recap and stories routes exact, so tapping "Ver em stories" enters the stories view instead of leaving the Recap screen on display; the web route no longer waits on a server roundtrip.
