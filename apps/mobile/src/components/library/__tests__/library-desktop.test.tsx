@@ -2,6 +2,7 @@
 import "@testing-library/jest-dom/vitest";
 import React from "react";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -436,5 +437,71 @@ describe("LibraryDesktopLayout", () => {
     expect(
       await screen.findByRole("complementary", { name: "Biblioteca" }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps the sidebar collapsed as an overlay when container width is below 1024 px and docks inline when wider", async () => {
+    let observerCallback:
+      | ((entries: Array<{ contentRect: { width: number } }>) => void)
+      | null = null;
+    const originalResizeObserver = globalThis.ResizeObserver;
+
+    class MockResizeObserver {
+      constructor(
+        callback: (entries: Array<{ contentRect: { width: number } }>) => void,
+      ) {
+        observerCallback = callback;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+
+    globalThis.ResizeObserver =
+      MockResizeObserver as unknown as typeof ResizeObserver;
+
+    try {
+      render(
+        <LibraryProvider ownerId="owner-1">
+          <LibraryDesktopLayout />
+        </LibraryProvider>,
+        { wrapper: createWrapper() },
+      );
+
+      await screen.findByRole("heading", { name: "Todos os jogos" });
+
+      act(() => {
+        observerCallback?.([{ contentRect: { width: 936 } }]);
+      });
+
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("complementary", { name: "Biblioteca" }),
+        ).toBeNull(),
+      );
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Mostrar barra lateral" }),
+      );
+      const overlaySidebar = await screen.findByRole("complementary", {
+        name: "Biblioteca",
+      });
+      expect(overlaySidebar).toHaveAttribute("data-variant", "overlay");
+      expect(overlaySidebar.className).toContain("bg-nav-surface");
+
+      act(() => {
+        observerCallback?.([{ contentRect: { width: 1112 } }]);
+      });
+
+      await waitFor(() => {
+        const inlineSidebar = screen.getByRole("complementary", {
+          name: "Biblioteca",
+        });
+        expect(inlineSidebar).toHaveAttribute("data-variant", "inline");
+        expect(inlineSidebar.className).toContain("sticky");
+        expect(inlineSidebar.className).toContain("bg-transparent");
+      });
+    } finally {
+      globalThis.ResizeObserver = originalResizeObserver;
+    }
   });
 });

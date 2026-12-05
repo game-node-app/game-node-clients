@@ -256,17 +256,24 @@ export interface LibrarySidebarProps {
   /** Controlled collapse state; when omitted the sidebar starts expanded. */
   collapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
+  /**
+   * `inline` sits directly on the page canvas with a right hairline divider so
+   * it reads as local library filters next to the elevated global Dock.
+   * `overlay` uses a solid floating card when opened over the content.
+   */
+  variant?: "inline" | "overlay";
 }
 
 /**
- * W1 library rail (232 px): built-in scopes with summary counts, the five
- * statuses, up to four collections with a create action and "see all", and the
- * owner's saved views with their management menu.
+ * W1 library rail: built-in scopes with summary counts, the five statuses, up
+ * to four collections with a create action and "see all", and the owner's
+ * saved views with their management menu.
  */
 export function LibrarySidebar({
   className,
   collapsed = false,
   onCollapsedChange,
+  variant = "inline",
 }: LibrarySidebarProps) {
   const { t } = useTranslation();
   const { ownerId, isOwner, collectionId, query, patchQuery, librarySummary } =
@@ -358,7 +365,10 @@ export function LibrarySidebar({
   return (
     <aside
       className={cn(
-        "flex w-[232px] shrink-0 flex-col gap-1 self-start rounded-2xl border border-nav-border bg-nav-surface px-2 py-4",
+        "flex shrink-0 flex-col gap-1 self-start [scrollbar-width:thin]",
+        variant === "overlay"
+          ? "max-h-[calc(100dvh-6rem)] w-[232px] overflow-y-auto rounded-2xl border border-nav-border bg-nav-surface px-2 py-4 shadow-2xl"
+          : "sticky top-[72px] max-h-[calc(100dvh-88px)] w-[224px] overflow-y-auto border-r border-line/70 bg-transparent pb-4 pr-3 pt-0.5",
         className,
       )}
       aria-label={
@@ -367,6 +377,7 @@ export function LibrarySidebar({
           : t("library.rail.titleVisitor", { username: username ?? "…" })
       }
       data-slot="library-sidebar"
+      data-variant={variant}
     >
       <div className="flex w-full items-center gap-2 px-2 pb-2">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold text-nav-text">
