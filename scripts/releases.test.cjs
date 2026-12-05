@@ -31,15 +31,23 @@ test("release jobs reuse the checks dependency cache and install on a miss", () 
   );
   const sourceHash =
     "${{ hashFiles('pnpm-lock.yaml', 'package.json', 'apps/*/package.json', 'packages/*/package.json', 'pnpm-workspace.yaml', '.npmrc') }}";
+  const core = jobs["checks-core"];
   assert.ok(
-    jobs.checks.steps
+    core.steps
       .find((step) => step.id === "plan")
       .run.includes(`echo "dependency-hash=${sourceHash}" >> "$GITHUB_OUTPUT"`),
   );
   assert.equal(
-    jobs.checks.outputs["dependency-hash"],
+    core.outputs["dependency-hash"],
     "${{ steps.plan.outputs.dependency-hash }}",
   );
+  assert.deepEqual(jobs.checks.needs, ["checks-core", "mobile-tests"]);
+  for (const output of ["apps", "docker", "mobile", "dependency-hash"]) {
+    assert.equal(
+      jobs.checks.outputs[output],
+      `\${{ steps.relay.outputs.${output} }}`,
+    );
+  }
   assert.equal(
     jobs.mobile.with["dependency-hash"],
     "${{ needs.checks.outputs.dependency-hash }}",
@@ -48,7 +56,12 @@ test("release jobs reuse the checks dependency cache and install on a miss", () 
     mobile.on.workflow_call.inputs["dependency-hash"].required,
     true,
   );
-  const cacheJobs = [jobs.checks, jobs.prepare, mobile.jobs.deliver];
+  const cacheJobs = [
+    core,
+    jobs["mobile-tests"],
+    jobs.prepare,
+    mobile.jobs.deliver,
+  ];
   const caches = cacheJobs.map(({ steps }) => {
     const cache = steps.find((step) => step.id === "dependencies");
     const install = steps.find((step) => step.run?.startsWith("pnpm install"));
@@ -82,6 +95,7 @@ test("release jobs reuse the checks dependency cache and install on a miss", () 
   });
   assert.deepEqual(caches[0], caches[1]);
   assert.deepEqual(caches[0], caches[2]);
+  assert.deepEqual(caches[0], caches[3]);
 });
 
 test("mobile delivery requires signing, R2 and Play configuration before release reservation", () => {
