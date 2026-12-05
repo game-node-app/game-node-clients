@@ -1,8 +1,13 @@
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { POST_EDITOR_EXTENSIONS } from "#@/components/posts/editor/constants.ts";
+import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import { createErrorNotification } from "#@/util";
 import { useDisclosure } from "@mantine/hooks";
-import { Post, PostsService } from "@repo/wrapper/server";
+import {
+  FindTranslationsRequestDto,
+  Post,
+  PostsService,
+} from "@repo/wrapper/server";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEditor } from "@tiptap/react";
 
@@ -16,15 +21,20 @@ export function usePostsListItem(item: Post) {
   const [commentsOpened, commentsOpenedUtils] = useDisclosure();
   const [reportModalOpened, reportModalUtils] = useDisclosure();
   const [removeModalOpened, removeModalUtils] = useDisclosure();
+  const translation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.POST,
+    sourceId: item.id,
+    content: item.content,
+  });
 
   const editor = useEditor(
     {
       extensions: POST_EDITOR_EXTENSIONS,
       immediatelyRender: typeof window !== "undefined",
-      content: item.content,
+      content: translation.content,
       editable: false,
     },
-    [item.content],
+    [translation.content],
   );
 
   const deletePostMutation = useMutation({
@@ -43,6 +53,7 @@ export function usePostsListItem(item: Post) {
 
   return {
     editor,
+    translation,
     commentsOpened,
     commentsOpenedUtils,
     reportModalOpened,

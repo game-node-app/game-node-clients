@@ -3,6 +3,7 @@ import { buildPresenterComponent } from "#@/context";
 import { Link } from "#@/util";
 import { MEDIA_BUTTON_STYLE } from "#@/theme/mediaSurface";
 import { Box, Button, Group, Paper, Skeleton } from "@mantine/core";
+import { FindTranslationsRequestDto } from "@repo/wrapper/server";
 import { EditorContent, useEditor } from "@tiptap/react";
 import {
   DEFAULT_REVIEW_EDITOR_EXTENSIONS,
@@ -11,6 +12,11 @@ import {
   useGame,
 } from "../../game";
 import { useReview } from "../../review";
+import { useContentTranslation } from "../../translation/hooks/useContentTranslation";
+import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
+} from "../../translation/view/ContentTranslationToggle";
 import { UserAvatarGroup } from "../avatar";
 import { GameRating } from "../input";
 
@@ -40,14 +46,20 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
     { ownerUserId: reviewQuery.data?.profileUserId },
   );
 
+  const translation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
+    sourceId: reviewId,
+    content: reviewQuery.data?.content,
+  });
+
   const editor = useEditor(
     {
       extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
       editable: false,
-      content: reviewQuery.data?.content,
+      content: translation.content,
       immediatelyRender: false,
     },
-    [reviewQuery.data?.content],
+    [translation.content],
   );
 
   if (reviewQuery.isLoading || gameQuery.isLoading) {
@@ -93,8 +105,11 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
         </Group>
 
         {editor && (
-          <EditorContent className={"line-clamp-[8]"} editor={editor} />
+          <ContentTranslationSwap translation={translation}>
+            <EditorContent className={"line-clamp-[8]"} editor={editor} />
+          </ContentTranslationSwap>
         )}
+        <ContentTranslationToggle translation={translation} tone="media" />
       </div>
       <Link href={`/game/${gameId}`}>
         <Button

@@ -4,9 +4,18 @@ import { UserAvatarGroup } from "#@/components/general/avatar/UserAvatarGroup";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ItemLikesButton } from "#@/components/statistics/input/ItemLikesButton";
+import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
+} from "#@/components/translation/view/ContentTranslationToggle";
+import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import { Box, Divider, Flex, Group, Spoiler, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { Review, StatisticsSourceRequestDto } from "@repo/wrapper/server";
+import {
+  FindTranslationsRequestDto,
+  Review,
+  StatisticsSourceRequestDto,
+} from "@repo/wrapper/server";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useState } from "react";
 
@@ -19,15 +28,20 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
   const { t } = useTranslation();
   const onMobile = useOnMobile();
   const [isReadMore, setIsReadMore] = useState<boolean>(false);
+  const translation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
+    sourceId: review.id,
+    content: review.content,
+  });
 
   const editor = useEditor(
     {
       extensions: createDefaultReviewEditorExtensions(""),
-      content: review?.content,
+      content: translation.content,
       editable: false,
       immediatelyRender: false,
     },
-    [review],
+    [review, translation.content],
   );
 
   const profileUserId = review.profileUserId;
@@ -65,15 +79,20 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
           {isScoreOnlyReview ? (
             <GameRating value={review.rating} size={"xl"} mt={"lg"} />
           ) : (
-            <Spoiler
-              hideLabel={t("actions.showLess")}
-              showLabel={t("actions.showMore")}
-              expanded={isReadMore}
-              onExpandedChange={setIsReadMore}
-              maxHeight={300}
-            >
-              <EditorContent editor={editor} className={"w-full"} />
-            </Spoiler>
+            <>
+              <Spoiler
+                hideLabel={t("actions.showLess")}
+                showLabel={t("actions.showMore")}
+                expanded={isReadMore}
+                onExpandedChange={setIsReadMore}
+                maxHeight={300}
+              >
+                <ContentTranslationSwap translation={translation}>
+                  <EditorContent editor={editor} className={"w-full"} />
+                </ContentTranslationSwap>
+              </Spoiler>
+              <ContentTranslationToggle translation={translation} />
+            </>
           )}
         </Stack>
       </Group>
