@@ -56,7 +56,7 @@ O `<footer>` de `index.tsx` vira `components/landing/LandingFooter.tsx` sem muda
 | Cards Daily / Blog | `/daily` / `/blog`; Prêmios sem link (não há rota estável sem ano) |
 | Google Play | `https://play.google.com/store/apps/details?id=app.gamenode` (nova aba) |
 | App Store | botão desabilitado |
-| "Ver no GitHub" / "Entrar no Discord" | `https://github.com/game-node-app` / `https://discord.gg/kcAT562B5A` (nova aba) |
+| "Ver no GitHub" / "Entrar no Discord" | `https://github.com/game-node-app` / `https://discord.gg/3KKfabQE8R` (nova aba) |
 
 ### D7. Assets
 Pedir `get_design_context` por frame filho (desktop e, para geometrias diferentes, mobile) com o skill `figma-design-to-code` e baixar as imagens retornadas para `apps/web/public/img/about/` com nomes descritivos (`cover-hades.png`, `phone-mockup.png`…), sem URLs do Figma no código. Capas que se repetem entre seções (Hades, Celeste, Outer Wilds, Hollow Knight, Baldur's Gate 3, It Takes Two…) são baixadas uma vez. Ícones das plataformas, logo e wordmark reaproveitam `public/img/landing/`. Ícones de interface usam `@tabler/icons-react` quando houver equivalente exato; caso contrário, o SVG do design. As imagens são `<img>` com `width`/`height` e `loading="lazy"` fora do hero, como na landing. Imagens do hero com `fetchPriority="high"` na primeira capa.

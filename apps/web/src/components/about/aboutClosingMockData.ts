@@ -136,7 +136,7 @@ const WALL_SKELETONS = 8;
 
 const ABOUT_CLOSING_LINKS = {
   github: "https://github.com/game-node-app",
-  discord: "https://discord.gg/kcAT562B5A",
+  discord: "https://discord.gg/3KKfabQE8R",
 } as const;
 
 export {

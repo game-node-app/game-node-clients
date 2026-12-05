@@ -41,7 +41,7 @@ const GlobalShellFooter = () => {
           <IconBrandGithub size="1.05rem" stroke={1.5} />
         </ActionIcon>
       </Link>
-      <Link target={"_blank"} href={"https://discord.gg/8cPtfHtk"}>
+      <Link target={"_blank"} href={"https://discord.gg/3KKfabQE8R"}>
         <ActionIcon size="lg" variant="default" radius="xl">
           <IconBrandDiscord size="1.05rem" stroke={1.5} />
         </ActionIcon>

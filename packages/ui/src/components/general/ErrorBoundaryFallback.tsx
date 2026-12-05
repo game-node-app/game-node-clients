@@ -51,7 +51,7 @@ const ErrorBoundaryFallback = ({ error }: Props) => {
           {t("errors.email")}
         </Anchor>{" "}
         {t("common.or")}{" "}
-        <Anchor href={"https://discord.gg/tqFpWT3C5N"}>
+        <Anchor href={"https://discord.gg/3KKfabQE8R"}>
           {t("errors.discord")}
         </Anchor>
         .

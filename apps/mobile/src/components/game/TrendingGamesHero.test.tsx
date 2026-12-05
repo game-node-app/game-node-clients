@@ -142,19 +142,19 @@ it("keeps the toggle paused after picking another game", () => {
 it("holds the rotation while keyboard focus is inside the hero", () => {
   mockFocusVisible(true);
   const { container } = render(<TrendingGamesHero games={games} />);
-  const cta = screen.getByText("home.trendingViewGame");
+  const link = screen.getByRole("link");
 
-  fireEvent.focus(cta);
+  fireEvent.focus(link);
   expect(fillOf(container).style.animationPlayState).toBe("paused");
 
   // focus moving between controls inside the hero keeps it held
-  fireEvent.blur(cta, {
+  fireEvent.blur(link, {
     relatedTarget: screen.getByLabelText("home.trendingPause"),
   });
   expect(fillOf(container).style.animationPlayState).toBe("paused");
 
   // leaving the hero releases it
-  fireEvent.blur(cta, { relatedTarget: document.body });
+  fireEvent.blur(link, { relatedTarget: document.body });
   expect(fillOf(container).style.animationPlayState).toBe("running");
 });
 
@@ -165,16 +165,15 @@ it("does not hold the rotation for non-keyboard (pointer) focus", () => {
   expect(fillOf(container).style.animationPlayState).toBe("running");
 });
 
-it("exposes a single named link to the game: the cover link is hidden from tab order and a11y tree", () => {
+it("makes the whole spotlight a single link to the featured game", () => {
   const { container } = render(<TrendingGamesHero games={games} />);
   const links = container.querySelectorAll("a");
-  expect(links).toHaveLength(2);
-  const [cover, cta] = Array.from(links);
-  expect(cover.getAttribute("aria-hidden")).toBe("true");
-  expect(cover.getAttribute("tabindex")).toBe("-1");
-  expect(cta.getAttribute("aria-hidden")).toBeNull();
+  expect(links).toHaveLength(1);
+  expect(links[0]!.getAttribute("href")).toBe("/game/1");
   expect(screen.getAllByRole("link")).toHaveLength(1);
-  expect(screen.getByRole("link").textContent).toBe("home.trendingViewGame");
+  // The title names the link, so the summary is not read out with it.
+  expect(screen.getByRole("link", { name: "One" })).toBeDefined();
+  expect(screen.getByText("home.trendingViewGame")).toBeDefined();
 });
 
 it("paints the spotlight from the media surface pair, not fixed colors", () => {

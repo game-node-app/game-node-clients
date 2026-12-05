@@ -110,7 +110,7 @@
   background: var(--gn-media-scrim-strong);
 }
 
-.cta:focus-visible,
+.featured:focus-visible,
 .thumb:focus-visible {
   outline: 2px solid var(--gn-media-text);
   outline-offset: 2px;
@@ -127,6 +127,9 @@
   gap: 14px;
   /* Constant for every game: cover ratio 264/354 of the cover column. */
   height: calc(var(--hero-cover-w) * 354 / 264);
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
   animation: heroIn 280ms ease both;
 }
 
