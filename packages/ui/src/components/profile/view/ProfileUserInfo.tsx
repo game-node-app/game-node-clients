@@ -6,10 +6,16 @@ import { SupporterBadge } from "#@/components/supporter/perks/SupporterBadge";
 import { SupporterPresenceChip } from "#@/components/supporter/perks/SupporterPresenceChip";
 import { SupporterTitle } from "#@/components/supporter/perks/SupporterTitle";
 import type { ActiveSupporterPerks } from "#@/components/supporter/perks/supporterPerks";
+import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
+import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
+} from "#@/components/translation/view/ContentTranslationToggle";
 import { useUserLevel } from "#@/components/user-level/hooks/useUserLevel";
 import { Box, Group, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
+  FindTranslationsRequestDto,
   FollowInfoRequestDto,
   type ProfileResponseDto,
 } from "@repo/wrapper/server";
@@ -23,6 +29,11 @@ const ProfileUserInfo = ({ profile, perks }: Props) => {
   const { t } = useTranslation();
   const { userId, username, bio } = profile;
   const { data: level } = useUserLevel(userId);
+  const bioTranslation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.PROFILE_BIO,
+    sourceId: userId,
+    content: bio,
+  });
   const avatar = (
     <UserAvatar
       userId={userId}
@@ -87,8 +98,11 @@ const ProfileUserInfo = ({ profile, perks }: Props) => {
           >
             @{username}
             {bio && " · "}
-            {bio}
+            <ContentTranslationSwap translation={bioTranslation} inline>
+              {bioTranslation.content}
+            </ContentTranslationSwap>
           </Text>
+          <ContentTranslationToggle translation={bioTranslation} />
           <Group gap="md">
             <ProfileFollowInfo
               targetUserId={userId}

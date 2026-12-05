@@ -35,6 +35,7 @@ const VIEWER_ID = "viewer";
 
 const LABELS = {
   theme: "settings.appearance.theme.title",
+  translation: "settings.appearance.contentTranslation.title",
   item: "settings.appearance.customCovers.title",
   any: "settings.appearance.customCovers.any.label",
   preferYours: "settings.appearance.customCovers.prefer_yours.label",
@@ -114,6 +115,21 @@ describe("PreferencesAppearanceItems", () => {
 
     expect(mocks.push).toHaveBeenCalledWith(
       "/?settings=appearance&section=theme",
+      {
+        replace: false,
+        shallow: true,
+        scroll: false,
+      },
+    );
+  });
+
+  it("opens the shared Appearance content translation section from the Content translation entry", () => {
+    renderItems(createClient());
+
+    fireEvent.click(screen.getByText(LABELS.translation).closest("ion-item")!);
+
+    expect(mocks.push).toHaveBeenCalledWith(
+      "/?settings=appearance&section=translation",
       {
         replace: false,
         shallow: true,

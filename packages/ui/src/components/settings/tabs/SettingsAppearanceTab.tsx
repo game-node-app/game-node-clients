@@ -6,6 +6,7 @@ import { SettingsPill } from "#@/components/settings/common/SettingsPill";
 import { SettingsSection } from "#@/components/settings/common/SettingsSection";
 import { SettingsRuinsOptionsSection } from "#@/components/settings/tabs/appearance/SettingsRuinsOptionsSection";
 import { SettingsCustomCoversSection } from "#@/components/settings/tabs/appearance/SettingsCustomCoversSection";
+import { SettingsContentTranslationSection } from "#@/components/settings/tabs/appearance/SettingsContentTranslationSection";
 import {
   SettingsRadioDot,
   SettingsThemeOptionCard,
@@ -249,6 +250,7 @@ export function SettingsAppearanceTab() {
           </SettingsCard>
         </Radio.Group>
       </SettingsSection>
+      <SettingsContentTranslationSection />
       <SettingsSection
         sectionId={"theme"}
         title={t("settings.appearance.theme.title")}

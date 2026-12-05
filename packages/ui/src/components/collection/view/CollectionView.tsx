@@ -2,6 +2,8 @@ import {
   buildGameCategoryFilters,
   CenteredErrorMessage,
   CollectionViewActions,
+  ContentTranslationSwap,
+  ContentTranslationToggle,
   findCollectionEntryByGameId,
   GameView,
   GameViewLayoutOption,
@@ -11,6 +13,7 @@ import {
   LibraryViewActions,
   useCollection,
   useCollectionEntriesForCollectionId,
+  useContentTranslation,
   useGames,
   useUrlState,
   useUserId,
@@ -28,6 +31,7 @@ import {
 } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
+import { FindTranslationsRequestDto } from "@repo/wrapper/server";
 import { useMemo } from "react";
 
 interface ICollectionViewProps {
@@ -72,6 +76,11 @@ const CollectionView = ({
   const ownUserId = useUserId();
 
   const collectionQuery = useCollection(collectionId);
+  const descriptionTranslation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.COLLECTION_DESCRIPTION,
+    sourceId: collectionId,
+    content: collectionQuery.data?.description,
+  });
   const collection = collectionQuery.data;
   const isOwnCollection = libraryUserId === ownUserId;
 
@@ -172,9 +181,15 @@ const CollectionView = ({
           <Title size={"h3"} className={"w-full break-words"}>
             {collection?.name}
           </Title>
-          <Text c={"dimmed"} w={"100%"} className={"break-words"}>
-            {collectionQuery.data?.description}
-          </Text>
+          <ContentTranslationSwap translation={descriptionTranslation}>
+            <Text c={"dimmed"} w={"100%"} className={"break-words"}>
+              {descriptionTranslation.content}
+            </Text>
+          </ContentTranslationSwap>
+          <ContentTranslationToggle
+            translation={descriptionTranslation}
+            className="-mt-2"
+          />
         </Stack>
       </Group>
       <Divider className={"w-full"} my={"sm"} variant={"dashed"} />
