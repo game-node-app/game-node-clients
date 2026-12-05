@@ -3,13 +3,17 @@ import { RecapStoriesScreen } from "@repo/ui";
 import { useRouter } from "next/router";
 import { OpenGraph } from "@/components/general/OpenGraph";
 
-/** Rendered per request so the route parameters reach the page's metadata. */
-export const getServerSideProps = async () => ({ props: {} });
-
 /**
  * `/recap/[year]/[userId]/stories`: the five Recap stories in the full-screen
  * viewer (design §11). The card is rendered and exported on the client; the
  * page only parses the route and injects the app share sheet.
+ *
+ * Deliberately has no `getServerSideProps`: on a server-rendered route,
+ * `next/link` only fetches the page data when the link is clicked, which kept
+ * "Ver em stories" waiting on a server roundtrip before the route changed and
+ * made the Recap look frozen. This page reads the Recap already cached by the
+ * Recap screen, sets its metadata on the client and is `noIndex`, so it can
+ * stay statically optimized.
  */
 const RecapStoriesPage = () => {
   const { t } = useTranslation();
