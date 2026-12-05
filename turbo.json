@@ -15,7 +15,18 @@
     "admin#build": { "dependsOn": ["^build", "type-check"] },
     "mobile#build": {
       "env": ["VITE_PUBLIC_LIVE_UPDATE_URL"],
-      "cache": false
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*",
+        "$TURBO_ROOT$/packages/ui/src/**",
+        "$TURBO_ROOT$/packages/locales/src/**",
+        "$TURBO_ROOT$/packages/wrapper/src/**",
+        "$TURBO_ROOT$/packages/config-tailwind/package.json",
+        "$TURBO_ROOT$/packages/config-tailwind/tailwind.config.ts",
+        "$TURBO_ROOT$/packages/config-tailwind/tsconfig.json",
+        "$TURBO_ROOT$/packages/config-typescript/*.json"
+      ],
+      "outputs": ["dist/**"]
     },
     "lint": {},
     "type-check": { "dependsOn": ["^build"] },
