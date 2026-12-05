@@ -36,7 +36,7 @@ const LandingFooter = () => {
               <Anchor c="white" href="https://x.com/gamenodeapp">
                 X
               </Anchor>
-              <Anchor c="white" href="https://discord.gg/kcAT562B5A">
+              <Anchor c="white" href="https://discord.gg/3KKfabQE8R">
                 DISCORD
               </Anchor>
               <Text>INSTAGRAM</Text>
@@ -61,7 +61,7 @@ const LandingFooter = () => {
               <Anchor component={Link} href="/blog">
                 Blog
               </Anchor>
-              <Anchor href="https://discord.gg/kcAT562B5A">
+              <Anchor href="https://discord.gg/3KKfabQE8R">
                 {t("landing.presentation.help")}
               </Anchor>
             </Stack>
@@ -70,7 +70,7 @@ const LandingFooter = () => {
               <Anchor component={Link} href="/about">
                 {t("landing.presentation.about")}
               </Anchor>
-              <Anchor href="https://discord.gg/kcAT562B5A">
+              <Anchor href="https://discord.gg/3KKfabQE8R">
                 {t("landing.presentation.community")}
               </Anchor>
               <Anchor href="mailto:support@gamenode.app">
@@ -83,7 +83,7 @@ const LandingFooter = () => {
             <Stack>
               <Text fw={600}>{t("landing.presentation.social")}</Text>
               <Anchor href="https://x.com/gamenodeapp">X / Twitter</Anchor>
-              <Anchor href="https://discord.gg/kcAT562B5A">Discord</Anchor>
+              <Anchor href="https://discord.gg/3KKfabQE8R">Discord</Anchor>
               <Text>Instagram</Text>
             </Stack>
           </SimpleGrid>
