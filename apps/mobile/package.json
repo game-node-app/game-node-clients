@@ -14,7 +14,7 @@
     "type-check": "tsc --noEmit",
     "preview": "vite preview",
     "test.unit": "vitest",
-    "test": "vitest run --threads=false",
+    "test": "vitest run",
     "lint": "eslint src --ext .ts,.tsx && node ../../packages/config-eslint/bin/lint-css-colors.js src && node ../../packages/config-eslint/bin/colors.js check",
     "sync:native": "node ../../scripts/sync-mobile.cjs",
     "splash:generate": "pnpm --filter @repo/ui exec tsx ../../apps/mobile/scripts/generate-native-splash.ts",
