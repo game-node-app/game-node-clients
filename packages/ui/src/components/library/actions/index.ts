@@ -20,6 +20,7 @@ export * from "./LibraryVisibilityMenuItems";
 export * from "./LibraryVisibilitySubmenu";
 export * from "./librarySelectionBulk";
 export * from "./useLibraryEntryActions";
+export * from "./useLibraryEntryMenuShortcuts";
 export * from "./useLibraryEntryShortcuts";
 export * from "./useLibraryMatchingTotal";
 export * from "./useLibrarySelectionActions";

@@ -1,4 +1,4 @@
-import { type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { Menu } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
@@ -14,6 +14,7 @@ import { LibraryEntryActionsMenu } from "./LibraryEntryActionsMenu";
 import { dispatchLibraryEntryShortcut } from "./LibraryEntryShortcutHost";
 import { LibraryStatusMenuItems } from "./LibraryStatusMenuItems";
 import { useLibraryEntryActions } from "./useLibraryEntryActions";
+import { useLibraryEntryMenuShortcuts } from "./useLibraryEntryMenuShortcuts";
 
 export interface LibraryCoverQuickActionsProps {
   item: LibraryItem;
@@ -21,6 +22,9 @@ export interface LibraryCoverQuickActionsProps {
 
 const iconButtonClassName =
   "inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-nav-canvas text-nav-muted transition-colors hover:text-nav-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
+
+/** The status dropdown only prints the `1`–`5` hints. */
+const STATUS_SHORTCUTS = ["status"] as const;
 
 /**
  * Hover quick actions shown inside `LibraryCoverCard`'s `quickActions` slot
@@ -33,6 +37,16 @@ export function LibraryCoverQuickActions({
 }: LibraryCoverQuickActionsProps) {
   const { t } = useTranslation();
   const actions = useLibraryEntryActions(item.entry);
+  const [statusMenuOpened, setStatusMenuOpened] = useState(false);
+
+  // The status dropdown only prints the `1`–`5` hints; its dialogs live on
+  // the ⋯ menu, so the other shortcuts are left to `LibraryEntryActionsMenu`.
+  useLibraryEntryMenuShortcuts({
+    actions,
+    enabled: statusMenuOpened && actions.isOwner,
+    closeMenu: () => setStatusMenuOpened(false),
+    shortcuts: STATUS_SHORTCUTS,
+  });
 
   if (!actions.isOwner) return null;
 
@@ -47,6 +61,8 @@ export function LibraryCoverQuickActions({
       data-slot="library-cover-quick-actions-content"
     >
       <Menu
+        opened={statusMenuOpened}
+        onChange={setStatusMenuOpened}
         position="top-start"
         width={210}
         radius="lg"
