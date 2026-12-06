@@ -55,10 +55,16 @@ export function buildCollectionsListHref(ownerId: string, isOwner: boolean) {
  */
 export function useLibraryNavigation() {
   const router = useRouter();
-  const { ownerId, collectionId, query, patchQuery } = useLibrary();
+  const { ownerId, collectionId, query, patchQuery, onNavigate } = useLibrary();
 
   const navigate = useCallback(
     (next: LibraryQuery) => {
+      // Surfaces outside the listing (the entry page rail) cannot patch the
+      // current URL: they push the equivalent library href instead.
+      if (onNavigate) {
+        onNavigate(buildLibraryHref(ownerId, next));
+        return;
+      }
       if (!collectionId) {
         patchQuery(next);
         return;
@@ -70,7 +76,7 @@ export function useLibraryNavigation() {
         scroll: false,
       });
     },
-    [collectionId, ownerId, patchQuery, router],
+    [collectionId, onNavigate, ownerId, patchQuery, router],
   );
 
   const goToAllGames = useCallback(() => {
@@ -114,22 +120,32 @@ export function useLibraryNavigation() {
 
   const goToCollection = useCallback(
     (targetCollectionId: string) => {
-      void router.push(buildCollectionHref(ownerId, targetCollectionId), {
+      const href = buildCollectionHref(ownerId, targetCollectionId);
+      if (onNavigate) {
+        onNavigate(href);
+        return;
+      }
+      void router.push(href, {
         replace: true,
         shallow: true,
         scroll: false,
       });
     },
-    [ownerId, router],
+    [onNavigate, ownerId, router],
   );
 
   const goToCollectionsList = useCallback(
     (isOwner: boolean) => {
-      void router.push(buildCollectionsListHref(ownerId, isOwner), {
+      const href = buildCollectionsListHref(ownerId, isOwner);
+      if (onNavigate) {
+        onNavigate(href);
+        return;
+      }
+      void router.push(href, {
         shallow: true,
       });
     },
-    [ownerId, router],
+    [onNavigate, ownerId, router],
   );
 
   return {

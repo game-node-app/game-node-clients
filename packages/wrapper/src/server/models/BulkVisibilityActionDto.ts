@@ -8,11 +8,7 @@ export type BulkVisibilityActionDto = {
 };
 export namespace BulkVisibilityActionDto {
     export enum type {
-        STATUS = 'status',
-        COLLECTIONS = 'collections',
-        FAVORITE = 'favorite',
         VISIBILITY = 'visibility',
-        REMOVE = 'remove',
     }
     export enum visibility {
         PUBLIC = 'public',

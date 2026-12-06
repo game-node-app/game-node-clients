@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -18,7 +19,6 @@ import {
   GameRepositoryService,
   LibraryView,
   LibraryViewsService,
-  PlaytimeService,
   ReviewsService,
 } from "@repo/wrapper/server";
 import { UIProvider } from "../../../../../../packages/ui/src/context/UIProvider";
@@ -86,6 +86,23 @@ function createWrapper() {
   };
 }
 
+/** Minimal matchMedia stub so the library breakpoint resolves predictably. */
+function mockViewport(breakpoint: "desktop" | "mobile") {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches:
+      breakpoint === "mobile"
+        ? query.includes("max-width: 47.99em")
+        : query.includes("min-width: 80em"),
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+}
+
 const entry: CollectionEntryListItemDto = {
   id: "entry-1",
   gameId: 1029,
@@ -102,6 +119,7 @@ const entry: CollectionEntryListItemDto = {
     } as never,
   ],
   isFavorite: false,
+  isJournalPrivate: false,
   status: CollectionEntryListItemDto.status.PLAYING,
   visibility: CollectionEntryListItemDto.visibility.PUBLIC,
   library: {} as never,
@@ -143,6 +161,15 @@ function PanelHost({
   return panelEntry ? <LibraryGamePanel /> : null;
 }
 
+function renderPanel(hostEntry: CollectionEntryListItemDto = entry) {
+  render(
+    <LibraryProvider ownerId="owner-1">
+      <PanelHost hostEntry={hostEntry} />
+    </LibraryProvider>,
+    { wrapper: createWrapper() },
+  );
+}
+
 beforeEach(() => {
   setProjectContext({
     client: "mobile",
@@ -151,13 +178,7 @@ beforeEach(() => {
     searchUrl: "",
   });
   push.mockClear();
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-  });
+  mockViewport("desktop");
   vi.spyOn(
     CollectionsEntriesService,
     "librarySummaryControllerFindSummaryV1",
@@ -183,9 +204,13 @@ beforeEach(() => {
     "collectionsEntriesControllerGetIconsForOwnedPlatformsV1",
   ).mockResolvedValue([]);
   vi.spyOn(
-    PlaytimeService,
-    "playtimeControllerFindAllByUserIdAndGameIdV1",
-  ).mockResolvedValue([]);
+    CollectionsEntriesService,
+    "collectionsEntriesControllerCreateOrUpdateV1",
+  ).mockResolvedValue(entry as never);
+  vi.spyOn(
+    CollectionsEntriesService,
+    "collectionsEntriesControllerChangeFavoriteStatusV1",
+  ).mockResolvedValue(undefined as never);
   vi.spyOn(
     ReviewsService,
     "reviewsControllerFindOneByUserIdAndGameIdV1",
@@ -196,6 +221,144 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localeMock.language = "en";
+});
+
+it("opens the entry page from the single 'Abrir página' link", async () => {
+  renderPanel();
+
+  const link = await screen.findByRole("link", {
+    name: "library.entryPage.openPage",
+  });
+  expect(link).toHaveAttribute(
+    "href",
+    "/library/owner-1/collection/entry/entry-1",
+  );
+
+  fireEvent.click(link);
+
+  await waitFor(() =>
+    expect(push).toHaveBeenCalledWith(
+      "/library/owner-1/collection/entry/entry-1",
+    ),
+  );
+});
+
+it("renders the W9′ record layout", async () => {
+  renderPanel();
+
+  // Status select painted for the current status + favorite icon button.
+  const statusTrigger = await screen.findByRole("button", {
+    name: /library\.actions\.changeStatus/,
+  });
+  expect(statusTrigger).toHaveTextContent("library.status.playing");
+  expect(
+    screen.getByRole("button", { name: "library.actions.addToFavorites" }),
+  ).toBeInTheDocument();
+
+  // The shared record body replaces the old duplicated status/playtime blocks.
+  expect(
+    screen.getByText("library.entryPage.record.dates"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("library.entryPage.record.platforms"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("library.entryPage.record.collections"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("library.entryPage.record.privacy"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("library.entryPage.record.visibleHelper"),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText("library.panel.sections.playtime"),
+  ).not.toBeInTheDocument();
+
+  // Review excerpt slot between "Coleções" and "Privacidade".
+  expect(
+    screen.getByText("library.entryPage.review.ownTitle"),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("library.entryPage.review.emptyOwner"),
+  ).toBeInTheDocument();
+
+  // Footer: remove + save indicator.
+  expect(
+    screen.getByRole("button", { name: "library.entryPage.record.remove" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText("library.entryPage.record.saved"),
+  ).toBeInTheDocument();
+
+  // Privacy switch reflects a public entry.
+  expect(
+    screen.getByRole("switch", {
+      name: "library.entryPage.record.visibleOnProfile",
+    }),
+  ).toBeChecked();
+});
+
+it("changes the status from the top select", async () => {
+  const createSpy = vi.spyOn(
+    CollectionsEntriesService,
+    "collectionsEntriesControllerCreateOrUpdateV1",
+  );
+  createSpy.mockResolvedValue({
+    ...entry,
+    status: CollectionEntryListItemDto.status.FINISHED,
+  } as never);
+
+  renderPanel();
+
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: /library\.actions\.changeStatus/,
+    }),
+  );
+
+  fireEvent.click(
+    await screen.findByRole("menuitem", { name: "library.status.finished" }),
+  );
+
+  await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
+  expect(createSpy.mock.calls[0][0].status).toBe("finished");
+  expect(
+    screen.getByRole("button", { name: /library\.actions\.changeStatus/ }),
+  ).toHaveTextContent("library.status.finished");
+});
+
+it("toggles the favorite from the icon button", async () => {
+  const favoriteSpy = vi.spyOn(
+    CollectionsEntriesService,
+    "collectionsEntriesControllerChangeFavoriteStatusV1",
+  );
+
+  renderPanel();
+
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "library.actions.addToFavorites",
+    }),
+  );
+
+  await waitFor(() =>
+    expect(favoriteSpy).toHaveBeenCalledWith(1029, { isFavorite: true }),
+  );
+});
+
+it("renders the panel inside a bottom-sheet modal on mobile", async () => {
+  mockViewport("mobile");
+  renderPanel();
+
+  const dialog = await screen.findByRole("dialog");
+  expect(
+    within(dialog).getByText("library.entryPage.openPage"),
+  ).toBeInTheDocument();
+  expect(within(dialog).getByText("Elden Ring")).toBeInTheDocument();
+  expect(
+    within(dialog).getByRole("button", { name: "library.panel.close" }),
+  ).toBeInTheDocument();
 });
 
 it("posts startedAt with the full entry body when the start date changes", async () => {
@@ -209,14 +372,11 @@ it("posts startedAt with the full entry body when the start date changes", async
       startedAt: "2022-02-02T00:00:00.000Z",
     } as never);
 
-  render(
-    <LibraryProvider ownerId="owner-1">
-      <PanelHost />
-    </LibraryProvider>,
-    { wrapper: createWrapper() },
-  );
+  renderPanel();
 
-  const trigger = await screen.findByLabelText(/library.panel.started/i);
+  const trigger = await screen.findByLabelText(
+    /library.entryPage.record.started/i,
+  );
   fireEvent.click(trigger);
 
   const dropdown = await waitFor(() => {
@@ -264,29 +424,22 @@ it("posts startedAt with the full entry body when the start date changes", async
 });
 
 it("shows the localized dates inside their boxes", async () => {
-  render(
-    <LibraryProvider ownerId="owner-1">
-      <PanelHost
-        hostEntry={{
-          ...entry,
-          startedAt: "2022-02-02T12:00:00.000Z",
-          finishedAt: "2022-04-25T12:00:00.000Z",
-        }}
-      />
-    </LibraryProvider>,
-    { wrapper: createWrapper() },
-  );
+  renderPanel({
+    ...entry,
+    startedAt: "2022-02-02T12:00:00.000Z",
+    finishedAt: "2022-04-25T12:00:00.000Z",
+  });
 
   const started = await screen.findByText("Feb 02, 2022");
   const finished = screen.getByText("Apr 25, 2022");
 
-  // The label lives inside the same framed box as the date (W4).
+  // The label lives inside the same framed box as the date (W9′).
   const startedBox = screen
-    .getByText("library.panel.started")
-    .closest('[data-slot="library-panel-date"]');
+    .getByText("library.entryPage.record.started")
+    .closest('[data-slot="entry-record-date"]');
   const finishedBox = screen
-    .getByText("library.panel.finished")
-    .closest('[data-slot="library-panel-date"]');
+    .getByText("library.entryPage.record.finished")
+    .closest('[data-slot="entry-record-date"]');
 
   expect(startedBox).toContainElement(started);
   expect(finishedBox).toContainElement(finished);
@@ -296,18 +449,11 @@ it("shows the localized dates inside their boxes", async () => {
 it("formats the panel dates in the pt-BR locale", async () => {
   localeMock.language = "pt-BR";
 
-  render(
-    <LibraryProvider ownerId="owner-1">
-      <PanelHost
-        hostEntry={{
-          ...entry,
-          startedAt: "2022-02-02T12:00:00.000Z",
-          finishedAt: "2022-04-25T12:00:00.000Z",
-        }}
-      />
-    </LibraryProvider>,
-    { wrapper: createWrapper() },
-  );
+  renderPanel({
+    ...entry,
+    startedAt: "2022-02-02T12:00:00.000Z",
+    finishedAt: "2022-04-25T12:00:00.000Z",
+  });
 
   expect(await screen.findByText("02 fev 2022")).toBeInTheDocument();
   expect(screen.getByText("25 abr 2022")).toBeInTheDocument();

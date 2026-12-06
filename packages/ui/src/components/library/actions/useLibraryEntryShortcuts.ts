@@ -1,5 +1,6 @@
-import type { KeyboardEvent } from "react";
+import { useCallback, type KeyboardEvent } from "react";
 import type { LibraryItem } from "#@/components/library/hooks/useLibraryItems";
+import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
 import {
   LIBRARY_ENTRY_STATUSES,
   type LibraryEntryStatus,
@@ -38,21 +39,55 @@ function isCoverTarget(event: KeyboardEvent<HTMLElement>): boolean {
 }
 
 /**
+ * Space only opens the Quick edit panel from the cover/row surface itself.
+ * A real control inside the cover (checkbox, quick action, `⋯` menu trigger)
+ * keeps its native Space behaviour, so the key still activates that control.
+ */
+function isCoverSpaceTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+
+  const control = target.closest(
+    'button, a, input, select, textarea, [role="button"], [role="checkbox"], [role="menuitem"], [role="menu"]',
+  );
+  if (control == null) return true;
+  // The row/card itself carries `role="button"`; Space there means Quick edit.
+  return COVER_TARGET_SLOTS.has(control.getAttribute("data-slot") ?? "");
+}
+
+/**
  * Keyboard shortcuts of a focused cover/row (owner only): `C` add to
- * collection, `F` toggle favorite, `E` edit entry and `1`–`5` set the status.
- * Returns an `onKeyDown` handler to spread on the focusable cover/row.
+ * collection, `F` toggle favorite, `E` or Space open the Quick edit panel and
+ * `1`–`5` set the status.
  *
- * `C` and `E` need a dialog, which a hook cannot render, so they broadcast a
- * `gn-library:entry-shortcut` event handled by `LibraryEntryShortcutHost`.
- * Letter shortcuts never fire while typing in an input, textarea, select or
- * contenteditable, nor with Ctrl/Cmd/Alt held.
+ * Returns an `onKeyDown` handler to spread on the focusable cover/row. Space
+ * is intercepted before the browser activates the cover button or scrolls the
+ * page, so it opens Quick edit instead of navigating: a plain click keeps its
+ * single destination (the entry page), while `E`/Space are the explicit edit
+ * gesture (Figma §05 W9′ notes).
+ *
+ * `C` and the fallback for `E` need a dialog, which a hook cannot render, so
+ * outside a `LibraryProvider` they broadcast a `gn-library:entry-shortcut`
+ * event handled by `LibraryEntryShortcutHost`. Letter shortcuts never fire
+ * while typing in an input, textarea, select or contenteditable, nor with
+ * Ctrl/Cmd/Alt held.
  */
 export function useLibraryEntryShortcuts(item: LibraryItem): {
   onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 } {
   const viewerId = useUserId();
+  const library = useLibraryOptional();
   const actions = useLibraryEntryActions(item.entry);
   const isOwner = viewerId != null && viewerId === item.entry.libraryUserId;
+
+  const openQuickEdit = useCallback(() => {
+    if (library != null) {
+      library.openPanel(item.entry);
+      return;
+    }
+    // Outside the library screen (standalone lists) there is no panel to
+    // open: fall back to the entry edit dialog.
+    dispatchLibraryEntryShortcut({ item, action: "edit" });
+  }, [item, library]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (!isOwner || event.defaultPrevented) return;
@@ -60,6 +95,13 @@ export function useLibraryEntryShortcuts(item: LibraryItem): {
     if (isTypingTarget(event.target) || !isCoverTarget(event)) return;
 
     const key = event.key.toLowerCase();
+
+    if (key === " " || key === "spacebar") {
+      if (!isCoverSpaceTarget(event.target)) return;
+      event.preventDefault();
+      openQuickEdit();
+      return;
+    }
 
     if (key === "c") {
       event.preventDefault();
@@ -69,7 +111,7 @@ export function useLibraryEntryShortcuts(item: LibraryItem): {
 
     if (key === "e") {
       event.preventDefault();
-      dispatchLibraryEntryShortcut({ item, action: "edit" });
+      openQuickEdit();
       return;
     }
 

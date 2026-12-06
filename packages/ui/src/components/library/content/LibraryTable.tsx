@@ -12,6 +12,7 @@ import { useTranslation } from "@repo/locales";
 import type { CollectionEntryListItemDto } from "@repo/wrapper/server";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
 import { useLibraryEntries } from "#@/components/library/hooks/useLibraryEntries";
+import { useLibraryEntryNavigation } from "#@/components/library/hooks/useLibraryEntryNavigation";
 import {
   useLibraryItems,
   type LibraryItem,
@@ -39,10 +40,9 @@ import {
 } from "#@/components/library/state";
 import { getDefaultLibrarySortDirection } from "#@/components/library/state/presets";
 import type { LibrarySortKey } from "#@/components/library/state/presets";
-import { cn, useRouter } from "#@/util";
+import { cn } from "#@/util";
 import {
   formatLibraryDate,
-  getLibraryEntryHref,
   getLibraryGameDeveloper,
   getLibraryGameYear,
   getLibraryPlaytimeHours,
@@ -60,6 +60,8 @@ export interface LibraryTableProps {
   showHeader?: boolean;
   /** Shows the progress/load-more footer. Defaults to true when fetching. */
   showEndOfList?: boolean;
+  /** Total entries of the embedded list (grouped sections), for the entry page. */
+  totalCount?: number;
 }
 
 // Sized to their content ("Em andamento", five 12px stars, "17 nov 2026") so
@@ -117,6 +119,7 @@ export function LibraryTable({
   items,
   showHeader,
   showEndOfList,
+  totalCount,
 }: LibraryTableProps) {
   const { t } = useTranslation();
   const {
@@ -124,7 +127,6 @@ export function LibraryTable({
     collectionId,
     query,
     isOwner,
-    breakpoint,
     selection,
     selectionMode,
     setSelection,
@@ -132,14 +134,13 @@ export function LibraryTable({
     clearSelection,
     isEntrySelected,
     toggleSelectedEntry,
-    openPanel,
     panelEntry,
     resetFilters,
     patchQuery,
     displayPrefs: allDisplayPrefs,
   } = useLibrary();
   const displayPrefs = allDisplayPrefs.table;
-  const router = useRouter();
+  const navigateToEntry = useLibraryEntryNavigation();
   const embedded = items != null;
 
   const entriesQuery = useLibraryEntries({
@@ -171,7 +172,8 @@ export function LibraryTable({
   } | null>(null);
 
   // Infinite scroll: the footer button remains as a manual fallback.
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = entriesQuery;
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, totalItems } =
+    entriesQuery;
   const sentinelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (embedded) return;
@@ -215,11 +217,12 @@ export function LibraryTable({
       toggleSelectedEntry(entry.id);
       return;
     }
-    if (isOwner && (breakpoint === "desktop" || breakpoint === "laptop")) {
-      openPanel(entry);
-      return;
-    }
-    void router.push(getLibraryEntryHref(entry));
+    // One click, one destination: the row always opens the entry page; Quick
+    // edit is the explicit `E`/Space/menu action (Figma §05 W7′/W9′).
+    navigateToEntry(entry, {
+      entryIds: loadedIds,
+      totalCount: embedded ? (totalCount ?? entries.length) : totalItems,
+    });
   };
 
   const sortBy = (sortKey: LibrarySortKey) => {
@@ -498,7 +501,10 @@ function LibraryTableRow({
       </span>
 
       <div className="flex min-w-[180px] flex-1 flex-col gap-0.5">
-        <p className="truncate text-sm font-semibold text-nav-text" title={title}>
+        <p
+          className="truncate text-sm font-semibold text-nav-text"
+          title={title}
+        >
           {title}
         </p>
         <p className="truncate text-xs text-dimmed-1">{subtitle}</p>

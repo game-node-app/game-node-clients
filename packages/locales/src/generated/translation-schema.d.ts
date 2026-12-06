@@ -3273,6 +3273,7 @@ export type TranslationSchema = {
       addToFavorites: string;
       removeFromFavorites: string;
       editEntry: string;
+      quickEdit: string;
       changeCover: string;
       visibility: string;
       openGamePage: string;
@@ -3525,6 +3526,134 @@ export type TranslationSchema = {
       statusUpdated: string;
       visibilityUpdated: string;
       error: string;
+    };
+    entryPage: {
+      allGames: string;
+      ownerLibrary: string;
+      position: string;
+      prevGame: string;
+      nextGame: string;
+      backTooltip: string;
+      viewInCatalog: string;
+      inYourLibrary: string;
+      addToLibrary: string;
+      copyLink: string;
+      moreActions: string;
+      makeJournalPrivate: string;
+      makeJournalPublic: string;
+      journalPrivacyUpdated: string;
+      openPage: string;
+      playtime: {
+        title: string;
+        ownerTitle: string;
+        syncedVia: string;
+        syncedViaShort: string;
+        total: string;
+        sessions: string;
+        lastSession: string;
+        summaryMeta: string;
+        summarySessionsOnly: string;
+        summaryLastOnly: string;
+        empty: string;
+      };
+      review: {
+        ownTitle: string;
+        ownerTitle: string;
+        edit: string;
+        write: string;
+        writtenOn: string;
+        likes_one: string;
+        likes_other: string;
+        commentsCount: string;
+        readFull: string;
+        like: string;
+        liked: string;
+        emptyOwner: string;
+        emptyVisitor: string;
+      };
+      journal: {
+        ownTitle: string;
+        ownerTitle: string;
+        viewFull: string;
+        privateTitle: string;
+        privateDescription: string;
+        empty: string;
+        statusSet: string;
+        startedPlaying: string;
+        addedToLibrary: string;
+        statusSubtitle: string;
+        afterPlaytime: string;
+        afterPlaytimeNoPlatforms: string;
+        achievementUnlocked: string;
+      };
+      dlcs: {
+        title: string;
+        countOwn: string;
+        countVisitor: string;
+        countMobileOwn: string;
+        countMobileVisitor: string;
+        expansion: string;
+        dlc: string;
+        notInLibrary: string;
+        notInLibraryShort: string;
+        add: string;
+      };
+      franchise: {
+        title: string;
+        viewAll: string;
+        viewAllMobile: string;
+      };
+      record: {
+        title: string;
+        dates: string;
+        started: string;
+        finished: string;
+        platforms: string;
+        collections: string;
+        add: string;
+        privacy: string;
+        visibleOnProfile: string;
+        visibleHelper: string;
+        hiddenHelper: string;
+        removePlatform: string;
+        removeCollection: string;
+        remove: string;
+        saved: string;
+        saving: string;
+        saveError: string;
+        none: string;
+      };
+      comparison: {
+        title: string;
+        you: string;
+        rating: string;
+        playtime: string;
+        platforms: string;
+        started: string;
+        finished: string;
+        collections: string;
+        editMine: string;
+        addToMine: string;
+      };
+      achievements: {
+        title: string;
+        ownerTitle: string;
+        progress: string;
+        viewAll: string;
+        empty: string;
+      };
+      mobile: {
+        played: string;
+        playedBy: string;
+        yourRating: string;
+        ownerRating: string;
+        achievements: string;
+        tabs: {
+          summary: string;
+          journal: string;
+          achievements: string;
+        };
+      };
     };
   };
   libraryVisibility: {

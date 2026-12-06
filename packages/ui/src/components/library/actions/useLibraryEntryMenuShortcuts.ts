@@ -3,6 +3,7 @@ import {
   LIBRARY_ENTRY_STATUSES,
   type LibraryEntryStatus,
 } from "#@/components/library/state";
+import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
 import type { LibraryEntryActions } from "./useLibraryEntryActions";
 
 /** Elements where a bare letter must type instead of firing a shortcut. */
@@ -52,6 +53,8 @@ export function useLibraryEntryMenuShortcuts({
   closeMenu,
   shortcuts = ALL_SHORTCUTS,
 }: UseLibraryEntryMenuShortcutsOptions) {
+  const library = useLibraryOptional();
+
   useEffect(() => {
     if (!enabled) return;
 
@@ -72,6 +75,12 @@ export function useLibraryEntryMenuShortcuts({
       if (key === "e" && shortcuts.includes("edit")) {
         event.preventDefault();
         closeMenu();
+        // The hint belongs to "Quick edit": inside the library it opens the
+        // game panel, outside (standalone lists) the entry edit dialog.
+        if (library != null) {
+          library.openPanel(actions.entry);
+          return;
+        }
         actions.openEdit();
         return;
       }
@@ -98,5 +107,5 @@ export function useLibraryEntryMenuShortcuts({
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [actions, closeMenu, enabled, shortcuts]);
+  }, [actions, closeMenu, enabled, library, shortcuts]);
 }

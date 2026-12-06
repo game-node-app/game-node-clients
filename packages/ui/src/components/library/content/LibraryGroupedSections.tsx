@@ -443,6 +443,7 @@ function LibraryGroupSection({
             breakpoint={breakpoint}
             layout={query.layout}
             gridColumns={gridColumns}
+            totalCount={value.count}
           />
         </div>
       )}
@@ -456,6 +457,7 @@ function SectionContent({
   breakpoint,
   layout,
   gridColumns,
+  totalCount,
 }: {
   entriesQuery: ReturnType<typeof useLibraryEntries>;
   items: ReturnType<typeof useLibraryItems>["items"];
@@ -463,6 +465,8 @@ function SectionContent({
   layout: LibraryQuery["layout"];
   /** Covers rendered by a grouped section in the grid layout (one row). */
   gridColumns: number;
+  /** Full size of the section (the grid only renders its first row). */
+  totalCount: number;
 }) {
   const { t } = useTranslation();
 
@@ -492,14 +496,24 @@ function SectionContent({
 
   if (layout === "grid") {
     // Figma W4: one row of covers per section; "Ver todos" opens the full list.
-    return <LibraryCoverGrid items={items.slice(0, gridColumns)} />;
+    return (
+      <LibraryCoverGrid
+        items={items.slice(0, gridColumns)}
+        totalCount={totalCount}
+      />
+    );
   }
 
   if (breakpoint === "mobile") {
-    return <LibraryList items={items} />;
+    return <LibraryList items={items} totalCount={totalCount} />;
   }
 
   return (
-    <LibraryTable items={items} showHeader={false} showEndOfList={false} />
+    <LibraryTable
+      items={items}
+      showHeader={false}
+      showEndOfList={false}
+      totalCount={totalCount}
+    />
   );
 }

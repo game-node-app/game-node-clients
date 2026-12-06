@@ -4,6 +4,7 @@ import { IconDotsVertical, IconStarFilled } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
 import { useLibraryEntries } from "#@/components/library/hooks/useLibraryEntries";
+import { useLibraryEntryNavigation } from "#@/components/library/hooks/useLibraryEntryNavigation";
 import {
   useLibraryItems,
   type LibraryItem,
@@ -20,11 +21,11 @@ import { LibraryNoResultsState } from "#@/components/library/primitives/LibraryN
 import { LibraryStars } from "#@/components/library/primitives/LibraryStars";
 import { LibraryTableRowShell } from "#@/components/library/primitives/LibraryTableRowShell";
 import { LibraryQuickActionsSheet } from "#@/components/library/actions/LibraryQuickActionsSheet";
+import { useLibraryEntryShortcuts } from "#@/components/library/actions/useLibraryEntryShortcuts";
 import { hasActiveLibraryFilters } from "#@/components/library/state";
-import { cn, useRouter } from "#@/util";
+import { cn } from "#@/util";
 import {
   formatLibraryMonthYear,
-  getLibraryEntryHref,
   getLibraryPlaytimeHours,
 } from "#@/components/library/util/formatLibraryEntry";
 
@@ -34,6 +35,8 @@ export interface LibraryListProps {
   className?: string;
   /** Embeds a fixed list (grouped sections) instead of reading the listing. */
   items?: LibraryItem[];
+  /** Total entries of the embedded list (grouped sections), for the entry page. */
+  totalCount?: number;
 }
 
 /**
@@ -41,7 +44,11 @@ export interface LibraryListProps {
  * cover, title, favorite mark, the platform · playtime · date line and the
  * rating, plus the quick-actions sheet on long press or on the ⋮ button.
  */
-export function LibraryList({ className, items }: LibraryListProps) {
+export function LibraryList({
+  className,
+  items,
+  totalCount,
+}: LibraryListProps) {
   const {
     ownerId,
     collectionId,
@@ -52,7 +59,7 @@ export function LibraryList({ className, items }: LibraryListProps) {
     toggleSelectedEntry,
     resetFilters,
   } = useLibrary();
-  const router = useRouter();
+  const navigateToEntry = useLibraryEntryNavigation();
   const embedded = items != null;
 
   const entriesQuery = useLibraryEntries({
@@ -72,7 +79,23 @@ export function LibraryList({ className, items }: LibraryListProps) {
 
   const [quickEntry, setQuickEntry] = useState<LibraryItem | null>(null);
 
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = entriesQuery;
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, totalItems } =
+    entriesQuery;
+  const loadedIds = entries.map((entry) => entry.id);
+
+  const handleOpen = (entry: LibraryItem["entry"]) => {
+    if (selectionMode) {
+      toggleSelectedEntry(entry.id);
+      return;
+    }
+    // One click, one destination (Figma §05 W7′): the row always opens the
+    // entry page; Quick edit is the explicit long-press/⋮/`E`/Space action.
+    navigateToEntry(entry, {
+      entryIds: loadedIds,
+      totalCount: embedded ? (totalCount ?? entries.length) : totalItems,
+    });
+  };
+
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (embedded) return;
@@ -128,11 +151,7 @@ export function LibraryList({ className, items }: LibraryListProps) {
             selected={isEntrySelected(item.entry.id)}
             selectionMode={selectionMode}
             onToggleSelected={() => toggleSelectedEntry(item.entry.id)}
-            onOpen={() =>
-              selectionMode
-                ? toggleSelectedEntry(item.entry.id)
-                : void router.push(getLibraryEntryHref(item.entry))
-            }
+            onOpen={() => handleOpen(item.entry)}
             onLongPress={isOwner ? () => setQuickEntry(item) : undefined}
           />
         ))}
@@ -187,6 +206,7 @@ function LibraryListRow({
 }: LibraryListRowProps) {
   const { t, i18n } = useTranslation();
   const { entry } = item;
+  const shortcuts = useLibraryEntryShortcuts(item);
   const locale = i18n.resolvedLanguage ?? "en";
   const title = item.game?.name ?? entry.game.name;
   const hours = getLibraryPlaytimeHours(entry.playtimeSeconds);
@@ -259,6 +279,7 @@ function LibraryListRow({
     <LibraryTableRowShell
       selected={selected}
       onOpen={handleOpen}
+      onKeyDown={owner ? shortcuts.onKeyDown : undefined}
       onPointerDown={handlePointerDown}
       onPointerUp={clearPressTimer}
       onPointerLeave={clearPressTimer}

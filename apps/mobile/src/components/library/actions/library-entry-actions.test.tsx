@@ -344,7 +344,7 @@ it("opens the cover menu items from a custom trigger", async () => {
 
   expect(await findByText("library.actions.changeStatus")).toBeInTheDocument();
   expect(getByText("library.actions.addToCollection")).toBeInTheDocument();
-  expect(getByText("library.actions.editEntry")).toBeInTheDocument();
+  expect(getByText("library.actions.quickEdit")).toBeInTheDocument();
   expect(getByText("library.actions.remove")).toBeInTheDocument();
 });
 

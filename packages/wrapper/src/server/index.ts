@@ -74,7 +74,9 @@ export type { CollectionEntriesPaginatedResponseDto } from './models/CollectionE
 export { CollectionEntry } from './models/CollectionEntry';
 export type { CollectionEntryFavoriteStatusDto } from './models/CollectionEntryFavoriteStatusDto';
 export type { CollectionEntryFullOrderingDto } from './models/CollectionEntryFullOrderingDto';
+export type { CollectionEntryJournalVisibilityDto } from './models/CollectionEntryJournalVisibilityDto';
 export { CollectionEntryListItemDto } from './models/CollectionEntryListItemDto';
+export { CollectionEntryListItemGameDto } from './models/CollectionEntryListItemGameDto';
 export type { CollectionEntryToCollection } from './models/CollectionEntryToCollection';
 export type { CollectionEntryUpdateOrderingDto } from './models/CollectionEntryUpdateOrderingDto';
 export { CollectionEntryVisibilityDto } from './models/CollectionEntryVisibilityDto';
@@ -191,6 +193,7 @@ export { GamePlatform } from './models/GamePlatform';
 export { GamePlatformDto } from './models/GamePlatformDto';
 export type { GamePlayerPerspective } from './models/GamePlayerPerspective';
 export type { GameRankingCriteriaDto } from './models/GameRankingCriteriaDto';
+export type { GameRelatedFranchiseDto } from './models/GameRelatedFranchiseDto';
 export type { GameRelatedGamesResponseDto } from './models/GameRelatedGamesResponseDto';
 export type { GameRepositoryFindAllDto } from './models/GameRepositoryFindAllDto';
 export type { GameRepositoryFindOneDto } from './models/GameRepositoryFindOneDto';

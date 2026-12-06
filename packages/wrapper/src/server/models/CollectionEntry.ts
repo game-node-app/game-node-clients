@@ -22,6 +22,7 @@ export type CollectionEntry = {
     ownedPlatforms: Array<GamePlatform>;
     collectionsMap: Array<CollectionEntryToCollection>;
     isFavorite: boolean;
+    isJournalPrivate: boolean;
     status: CollectionEntry.status;
     library: Library;
     libraryUserId: string;
