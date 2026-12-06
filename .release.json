@@ -1,0 +1,22 @@
+{
+  "source": "f18377562beb80197f15f90a6c44d816f6088167",
+  "changesets": [
+    ".changeset/trending-review-translation-overlap.md"
+  ],
+  "apps": [
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[8dbafcb487b94b92bcd296e197b2626c8cf778ea...f18377562beb80197f15f90a6c44d816f6088167]",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch"
+  },
+  "docker": [],
+  "mobile": true,
+  "ref": "releases/f18377562beb80197f15f90a6c44d816f6088167",
+  "versions": {
+    "mobile": "1.32.5"
+  }
+}
