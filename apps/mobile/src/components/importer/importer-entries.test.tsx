@@ -53,7 +53,7 @@ describe("useImporterEntries", () => {
     );
 
     await waitFor(() => expect(hookTrue.result.current.isSuccess).toBe(true));
-    expect(mockFind).toHaveBeenCalledWith("steam", true, 20, 0, undefined);
+    expect(mockFind).toHaveBeenCalledWith("steam", true, undefined, 20, 0, undefined);
     expect(hookTrue.result.current.queryKey).toEqual([
       "importer",
       "entries",
@@ -77,7 +77,7 @@ describe("useImporterEntries", () => {
     );
 
     await waitFor(() => expect(hookFalse.result.current.isSuccess).toBe(true));
-    expect(mockFind).toHaveBeenCalledWith("steam", false, 20, 0, undefined);
+    expect(mockFind).toHaveBeenCalledWith("steam", false, undefined, 20, 0, undefined);
     expect(hookFalse.result.current.queryKey).toEqual([
       "importer",
       "entries",

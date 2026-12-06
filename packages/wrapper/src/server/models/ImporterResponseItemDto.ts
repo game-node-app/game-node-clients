@@ -27,6 +27,8 @@ export type ImporterResponseItemDto = {
     gameId: number;
     psnExtraMappings: Array<PsnExtraMappings> | null;
     isInLibrary: boolean;
+    playtimeMinutes?: number | null;
+    lastPlayedAt?: string | null;
     /**
      * The preferred platform to use when adding this importer item to a user's collection.
      */
