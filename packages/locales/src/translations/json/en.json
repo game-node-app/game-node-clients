@@ -3741,9 +3741,13 @@
     },
     "search": {
       "fetchFailed": "Failed to fetch results.",
+      "games": "Games",
       "noResults": "No results.",
       "placeholder": "Search for users or games",
-      "startTyping": "Start typing to see results."
+      "startTyping": "Start typing to see results.",
+      "typeLabel": "Search type",
+      "users": "Users",
+      "usersPlaceholder": "Search for users"
     },
     "wrapped": {
       "background": {
