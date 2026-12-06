@@ -79,7 +79,12 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
           </Box>
           <GameRating value={reviewQuery.data.rating} size={"sm"} />
         </Group>
-        <ContentTranslationSwap translation={translation}>
+        {/* The only part allowed to give up space: the card keeps its height, so
+            the translation line under the text can never reach the row below. */}
+        <ContentTranslationSwap
+          translation={translation}
+          className="min-h-0 overflow-hidden"
+        >
           <RichTextContent
             content={translation.content}
             className={
@@ -92,12 +97,12 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
         {/* Above the card-wide link overlay so the switch stays tappable. */}
         <ContentTranslationToggle
           translation={translation}
-          className="relative z-10"
+          className="relative z-10 shrink-0"
         />
       </Stack>
       <Group
         className={
-          "flex-nowrap gap-3 pt-3 border-t border-paper-4 border-solid border-0"
+          "shrink-0 flex-nowrap gap-3 pt-3 border-t border-paper-4 border-solid border-0"
         }
       >
         <Image
