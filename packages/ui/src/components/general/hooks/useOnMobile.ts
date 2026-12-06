@@ -50,12 +50,12 @@ function getStore(query: string): MediaQueryStore {
 const getServerSnapshot = () => true;
 
 /**
- * Checks if the viewport is below `md` (the same breakpoint as `useIsMobileViewport`), using media queries.
+ * Checks if the user is on a mobile device, using media queries.
  * WARNING: On by default (for SSR).
  */
 export function useOnMobile() {
   const theme = useMantineTheme();
-  const store = getStore(`(max-width: ${theme.breakpoints.md})`);
+  const store = getStore(`(max-width: ${theme.breakpoints.sm})`);
   return useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,

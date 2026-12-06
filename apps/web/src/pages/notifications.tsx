@@ -1,5 +1,4 @@
 import { Box } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import {
   buildPresenterComponent,
@@ -30,8 +29,6 @@ const NotificationsPage = () => {
   const { t } = useTranslation();
   const settings = useSettingsModalState();
   const screens = useAppThemeScreens();
-  // Below `md` the page mirrors the mobile app: plain panel, 16px gutter, no console skin.
-  const isMobileLayout = useMediaQuery("(max-width: 767px)") ?? false;
 
   const panel = (
     <NotificationsPanelPresenter
@@ -44,8 +41,8 @@ const NotificationsPage = () => {
     <>
       <OpenGraph title={`${t("notifications.title")} - GameNode`} noIndex />
       <SessionAuth>
-        <Box className={isMobileLayout ? "w-full px-4 pb-4" : "w-full py-4"}>
-          {screens === "xbox" && !isMobileLayout ? (
+        <Box className={"w-full py-4"}>
+          {screens === "xbox" ? (
             <XboxNotificationsSkin variant={"page"}>
               {panel}
             </XboxNotificationsSkin>

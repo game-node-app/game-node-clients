@@ -1,5 +1,5 @@
 import type { SeasonEvents } from "@repo/ui";
-import { DockAwardsIcon, DockRecapIcon } from "./dockSeasonIcons";
+import { IconAward, IconHistory } from "@tabler/icons-react";
 import {
   DOCK_GROUPS,
   type DockGroupDefinition,
@@ -64,14 +64,14 @@ export function getAwardsDockItem(
     id: "awards",
     labelKey: "navigation.awards",
     labelParams: { year: event.year },
-    icon: DockAwardsIcon,
+    icon: IconAward,
     href: entry.href,
     badge: entry.dockBadge ?? undefined,
   };
 }
 
 /**
- * "Retrospectiva" sits next to "Wrapped" in "Descobrir" while the Recap is in
+ * "Retrospectiva" sits next to "Wrapped" in "Seu espaço" while the Recap is in
  * season and the viewer has a created Recap (which also gives `recapHref`).
  * Wrapped is a separate feature and is always kept.
  */
@@ -87,7 +87,7 @@ export function getRecapDockItem(
     kind: "link",
     id: "recap",
     labelKey: "navigation.recap",
-    icon: DockRecapIcon,
+    icon: IconHistory,
     href: season.recapHref,
     badge: options.recapVisited ? undefined : "newFeminine",
   };
@@ -128,9 +128,7 @@ export function buildDockGroups(
 
     if (group.id === "discover" && awardsItem) {
       items = insertAfter(items, "home", awardsItem);
-    }
-
-    if (group.id === "discover" && recapItem) {
+    } else if (group.id === "yourSpace" && recapItem) {
       items = insertAfter(items, "wrapped", recapItem);
     }
 

@@ -4,10 +4,9 @@ import { TopbarIconButton } from "@/components/general/shell/header/TopbarIconBu
 import { Button } from "@mantine/core";
 import { toggleSpotlight } from "@mantine/spotlight";
 import { useTranslation } from "@repo/locales";
-import { cn, GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
+import { GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
 import { IconMenu2 } from "@tabler/icons-react";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { CommandCenterModalOutlet } from "../command-center/CommandCenterModalOutlet";
 import { CommandCenterContextProvider } from "../command-center/context/CommandCenterContext";
@@ -28,7 +27,6 @@ export default function GlobalShellHeader({
 }: IGlobalShellHeaderProps) {
   const { t } = useTranslation();
   const userId = useUserId();
-  const { pathname } = useRouter();
   const [modifierKey, setModifierKey] = useState("Ctrl");
 
   useEffect(() => {
@@ -43,13 +41,7 @@ export default function GlobalShellHeader({
   }, []);
 
   return (
-    <div
-      className={cn(
-        "mx-4 flex h-14 items-center gap-2 rounded-md px-4",
-        // the home hero art runs behind the header
-        pathname === "/home" ? "bg-transparent" : "bg-nav-surface",
-      )}
-    >
+    <div className="mx-4 flex h-14 items-center gap-2 rounded-md bg-nav-surface px-4">
       <CommandCenterContextProvider>
         <CommandCenterModalOutlet />
         <CommandCenter />
@@ -62,11 +54,7 @@ export default function GlobalShellHeader({
       >
         <IconMenu2 size={20} stroke={1.6} />
       </TopbarIconButton>
-      <Link
-        href="/home"
-        aria-label={t("navigation.home")}
-        className="md:hidden"
-      >
+      <Link href="/home" aria-label={t("navigation.home")}>
         <GameNodeLogo className="h-7 w-[72.8px]" />
       </Link>
       <div className="flex-1" />
