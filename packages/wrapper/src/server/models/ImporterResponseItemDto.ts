@@ -31,6 +31,8 @@ export type ImporterResponseItemDto = {
      * The preferred platform to use when adding this importer item to a user's collection.
      */
     preferredPlatformId: number;
+    playtimeMinutes?: number | null;
+    lastPlayedAt?: string | null;
 };
 export namespace ImporterResponseItemDto {
     export enum category {

@@ -2667,6 +2667,134 @@ export type TranslationSchema = {
       configure: string;
       notConnected: string;
     };
+    redesign: {
+      title: string;
+      subtitle: string;
+      subtitleAllImported: string;
+      subtitlePrivate: string;
+      mobileTitle: string;
+      sourceLibraryOf: string;
+      sourceSynced: string;
+      sourcePrivate: string;
+      sourcePrivateError: string;
+      sourcePrivateErrorFallback: string;
+      summary: {
+        gamesFound_one: string;
+        gamesFound_other: string;
+        inLibrary: string;
+        available_one: string;
+        available_other: string;
+        mobileLine: string;
+      };
+      toolbar: {
+        selectAll: string;
+        deselectAll: string;
+        selectedOfTotal: string;
+        searchWebPlaceholder: string;
+        searchMobilePlaceholder: string;
+        sortLabel: string;
+        sortPlaytime: string;
+        sortLastPlayed: string;
+        sortName: string;
+      };
+      columns: {
+        game: string;
+        playtime: string;
+        status: string;
+      };
+      row: {
+        playedAgo: string;
+        playedAgoLower: string;
+        hours: string;
+        lessThanOneHour: string;
+        inLibraryWeb: string;
+        inLibraryMobile: string;
+        queued: string;
+        importing: string;
+        importedWeb: string;
+        importedMobile: string;
+        failed: string;
+      };
+      footer: {
+        initialStatus: string;
+        collections: string;
+        collectionsNone: string;
+        collectionsSelected_one: string;
+        collectionsSelected_other: string;
+        ignore: string;
+        importCount_one: string;
+        importCount_other: string;
+        importAllCount: string;
+        importAll: string;
+      };
+      sheet: {
+        title_one: string;
+        title_other: string;
+        subtitle: string;
+        statusLabel: string;
+        addToCollections: string;
+        skipDuplicatesHint: string;
+        collectionsPickerTitle: string;
+        done: string;
+      };
+      progress: {
+        importingCount_one: string;
+        importingCount_other: string;
+        completedOfWeb: string;
+        completedOfMobile: string;
+        stopAfterBatch: string;
+        stoppingAfterBatch: string;
+        stopShort: string;
+        stoppingShort: string;
+      };
+      result: {
+        importedCount_one: string;
+        importedCount_other: string;
+        importedAsStatusWeb: string;
+        importedCountAsStatusMobile_one: string;
+        importedCountAsStatusMobile_other: string;
+        singleFailedHint: string;
+        multiFailedHint: string;
+        stoppedHint: string;
+        libraryUpdatedHint: string;
+        continueImporting: string;
+        continueShort: string;
+        retryFailed: string;
+        viewLibrary: string;
+      };
+      allImported: {
+        webTitle: string;
+        webBody: string;
+        webBodyNoUser: string;
+        webTip: string;
+        mobileTitle: string;
+        mobileBody: string;
+        mobileBodyNoUser: string;
+        mobileBodyZero: string;
+        mobileTip: string;
+      };
+      privateLibrary: {
+        webTitle: string;
+        webBody: string;
+        webBodyNoUser: string;
+        mobileTitle: string;
+        mobileBody: string;
+        step1SteamWeb: string;
+        step2SteamWeb: string;
+        step3Web: string;
+        step1SteamMobile: string;
+        step2SteamMobile: string;
+        step3Mobile: string;
+        step1Generic: string;
+        step2Generic: string;
+        openPrivacy: string;
+        tryAgain: string;
+      };
+      mobileSelection: {
+        selectedCount_one: string;
+        selectedCount_other: string;
+      };
+    };
   };
   journal: {
     achievements: {

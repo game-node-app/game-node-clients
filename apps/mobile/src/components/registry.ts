@@ -21,6 +21,7 @@ import {
   MobileJournalYearHeader,
 } from "@/components/journal/MobileJournalHeaders";
 import { MobileJournalOverviewItem } from "@/components/journal/MobileJournalOverviewItem";
+import { MobileImporterScreen } from "@/components/importer/mobile/MobileImporterScreen";
 import { MobileProfileReviewListEmpty } from "@/components/review/list/MobileProfileReviewListEmpty";
 import { MobileProfileReviewListItem } from "@/components/review/list/MobileProfileReviewListItem";
 import { LinkWrapper } from "@/components/general/LinkWrapper";
@@ -46,6 +47,7 @@ export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   JournalOverviewItem: MobileJournalOverviewItem,
   JournalMonthHeader: MobileJournalMonthHeader,
   JournalYearHeader: MobileJournalYearHeader,
+  ImporterScreen: MobileImporterScreen,
   ProfileReviewListItem: MobileProfileReviewListItem,
   ProfileReviewListEmpty: MobileProfileReviewListEmpty,
   Link: LinkWrapper,

@@ -4,8 +4,10 @@
 /* eslint-disable */
 export type ImporterBatchStatusRequestDto = {
     source: ImporterBatchStatusRequestDto.source;
-    externalGameIds: Array<number>;
+    externalGameIds?: Array<number>;
     status: ImporterBatchStatusRequestDto.status;
+    applyToAll?: boolean;
+    excludeExternalGameIds?: Array<number>;
 };
 export namespace ImporterBatchStatusRequestDto {
     export enum source {

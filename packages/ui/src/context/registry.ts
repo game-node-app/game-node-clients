@@ -18,6 +18,7 @@ import {
   PostsFeedLayoutProps,
   JournalAchievementsGameGroupViewProps,
   UserAvatarWithLevelInfoProps,
+  ImporterScreenProps,
 } from "#@/components";
 import {
   LinkComponentProps,
@@ -89,6 +90,7 @@ export type UIPresenterRegistry = {
   }>;
   UserLevelHeader: React.ComponentType<UserAvatarWithLevelInfoProps>;
   JournalAchievementsGameGroup: React.ComponentType<JournalAchievementsGameGroupViewProps>;
+  ImporterScreen: React.ComponentType<ImporterScreenProps>;
   Link: React.ComponentType<LinkComponentProps>;
   Modal: React.ComponentType<ModalComponentProps>;
 };

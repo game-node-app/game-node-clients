@@ -260,6 +260,7 @@ export { ImporterBatchStatusRequestDto } from './models/ImporterBatchStatusReque
 export type { ImporterPaginatedResponseDto } from './models/ImporterPaginatedResponseDto';
 export { ImporterResponseItemDto } from './models/ImporterResponseItemDto';
 export type { ImporterStatusUpdateRequestDto } from './models/ImporterStatusUpdateRequestDto';
+export type { ImporterSummaryDto } from './models/ImporterSummaryDto';
 export { ImporterWatchNotification } from './models/ImporterWatchNotification';
 export { JournalAchievementsGameGroup } from './models/JournalAchievementsGameGroup';
 export type { JournalAchievementsMonthGroup } from './models/JournalAchievementsMonthGroup';
