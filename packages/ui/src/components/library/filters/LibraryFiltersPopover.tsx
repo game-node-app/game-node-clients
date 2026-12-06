@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Popover } from "@mantine/core";
 import type { LibraryView } from "@repo/wrapper/server";
+import type { LibraryQuery } from "#@/components/library/state/libraryQuery";
 import { FiltersPanel } from "./FiltersPanel";
+import { LibrarySaveViewModal } from "./LibrarySaveViewModal";
 
 /** W3 popover width; narrower viewports clamp it to the content column. */
 const POPOVER_WIDTH = 880;
@@ -46,6 +48,8 @@ export function LibraryFiltersPopover({
   onViewSaved,
 }: LibraryFiltersPopoverProps) {
   const [saveViewOpened, setSaveViewOpened] = useState(false);
+  /** Draft captured when "Save view" is clicked; kept while the dialog closes. */
+  const [saveViewQuery, setSaveViewQuery] = useState<LibraryQuery | null>(null);
   const [layout, setLayout] = useState<PopoverLayout | null>(null);
   const triggerRef = useRef<HTMLSpanElement>(null);
 
@@ -100,47 +104,67 @@ export function LibraryFiltersPopover({
     onClose();
   };
 
+  const openSaveView = (query: LibraryQuery) => {
+    setSaveViewQuery(query);
+    setSaveViewOpened(true);
+  };
+
+  const handleViewSaved = (view: LibraryView) => {
+    onViewSaved?.(view);
+    handleClose();
+  };
+
+  // The dialog lives outside the Popover so its key/pointer events do not
+  // bubble (through the React tree) into the dropdown, which would close the
+  // popover on Escape, and so it survives the popover closing.
   return (
-    <Popover
-      opened={opened}
-      onChange={(nextOpened) => {
-        if (!nextOpened) handleClose();
-      }}
-      position="bottom-start"
-      offset={{
-        mainAxis: layout?.mainAxis ?? POPOVER_GAP,
-        crossAxis: layout?.crossAxis ?? 0,
-      }}
-      middlewares={{ flip: false, shift: { padding: VIEWPORT_MARGIN } }}
-      withinPortal
-      shadow="none"
-      closeOnClickOutside={!saveViewOpened}
-      closeOnEscape={!saveViewOpened}
-      styles={{
-        dropdown: {
-          padding: 0,
-          border: "none",
-          background: "transparent",
-          boxShadow: "none",
-        },
-      }}
-    >
-      <Popover.Target>
-        <span ref={triggerRef} className="inline-flex shrink-0">
-          {children}
-        </span>
-      </Popover.Target>
-      <Popover.Dropdown data-slot="library-filters-popover">
-        <FiltersPanel
-          variant="popover"
-          opened={opened}
-          onClose={handleClose}
-          onViewSaved={onViewSaved}
-          onNestedModalOpenChange={setSaveViewOpened}
-          width={layout?.width}
-          maxHeight={layout?.maxHeight}
-        />
-      </Popover.Dropdown>
-    </Popover>
+    <>
+      <Popover
+        opened={opened}
+        onChange={(nextOpened) => {
+          if (!nextOpened) handleClose();
+        }}
+        position="bottom-start"
+        offset={{
+          mainAxis: layout?.mainAxis ?? POPOVER_GAP,
+          crossAxis: layout?.crossAxis ?? 0,
+        }}
+        middlewares={{ flip: false, shift: { padding: VIEWPORT_MARGIN } }}
+        withinPortal
+        shadow="none"
+        closeOnClickOutside={!saveViewOpened}
+        closeOnEscape={!saveViewOpened}
+        styles={{
+          dropdown: {
+            padding: 0,
+            border: "none",
+            background: "transparent",
+            boxShadow: "none",
+          },
+        }}
+      >
+        <Popover.Target>
+          <span ref={triggerRef} className="inline-flex shrink-0">
+            {children}
+          </span>
+        </Popover.Target>
+        <Popover.Dropdown data-slot="library-filters-popover">
+          <FiltersPanel
+            variant="popover"
+            opened={opened}
+            onClose={handleClose}
+            onSaveView={openSaveView}
+            width={layout?.width}
+            maxHeight={layout?.maxHeight}
+          />
+        </Popover.Dropdown>
+      </Popover>
+      <LibrarySaveViewModal
+        opened={saveViewOpened}
+        onClose={() => setSaveViewOpened(false)}
+        query={saveViewQuery ?? undefined}
+        onSaved={handleViewSaved}
+      />
+    </>
   );
 }

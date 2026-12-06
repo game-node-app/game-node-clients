@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";import { MantineProvider } from "@mantine/core";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -265,9 +272,7 @@ it("writes every filter group to its own draft field", async () => {
   fireEvent.click(
     document.querySelector('[data-filter-option="status:playing"]')!,
   );
-  fireEvent.click(
-    document.querySelector('[data-filter-option="platform:6"]')!,
-  );
+  fireEvent.click(document.querySelector('[data-filter-option="platform:6"]')!);
   fireEvent.click(document.querySelector('[data-filter-option="genre:12"]')!);
   fireEvent.click(
     document.querySelector('[data-filter-option="collection:collection-1"]')!,
@@ -277,15 +282,9 @@ it("writes every filter group to its own draft field", async () => {
       '[data-filter-option="collections:notInCollection"]',
     )!,
   );
-  fireEvent.click(
-    screen.getByRole("switch", { name: "Só favoritos" }),
-  );
-  fireEvent.click(
-    screen.getByRole("switch", { name: "Capa personalizada" }),
-  );
-  fireEvent.click(
-    screen.getByRole("switch", { name: "Com review escrita" }),
-  );
+  fireEvent.click(screen.getByRole("switch", { name: "Só favoritos" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Capa personalizada" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Com review escrita" }));
   fireEvent.click(document.querySelector('[data-filter-option="rating:4"]')!);
   fireEvent.click(
     document.querySelector('[data-filter-option="rating:includeUnrated"]')!,
@@ -297,9 +296,7 @@ it("writes every filter group to its own draft field", async () => {
     document.querySelector('[data-slot="library-filter-release-year-from"]')!,
     { target: { value: "2010" } },
   );
-  fireEvent.click(
-    document.querySelector('[data-filter-option="added:year"]')!,
-  );
+  fireEvent.click(document.querySelector('[data-filter-option="added:year"]')!);
   fireEvent.click(
     document.querySelector('[data-filter-option="contentType:dlc"]')!,
   );
@@ -332,4 +329,87 @@ it("writes every filter group to its own draft field", async () => {
   expect(params.get("added")).toBe("year");
   expect(params.get("types")).toBe("main,dlc,remake");
   expect(params.get("visibility")).toBe("private");
+});
+
+it("opens the save-view dialog above the popover and keeps the popover open on Escape", async () => {
+  const onClose = renderPopover();
+  fireEvent.click(
+    document.querySelector('[data-filter-option="status:playing"]')!,
+  );
+  fireEvent.click(
+    document.querySelector('[data-slot="library-filters-save"]')!,
+  );
+
+  const dialog = await waitFor(() => {
+    const element = document.querySelector(
+      '[data-slot="library-save-view-modal"]',
+    );
+    expect(element).not.toBeNull();
+    return element!;
+  });
+  // Outside the dropdown, so its events never reach the popover, and stacked
+  // above it (Mantine popovers sit at z-index 300).
+  expect(dialog.closest('[data-slot="library-filters-popover"]')).toBeNull();
+  const root = dialog.closest(".mantine-Modal-root") as HTMLElement | null;
+  expect(root?.style.getPropertyValue("--mb-z-index")).toBe("400");
+  // The dialog summarises the draft (not the applied URL query).
+  expect(dialog).toHaveTextContent("Jogando");
+
+  fireEvent.keyDown(dialog.querySelector("input")!, { key: "Escape" });
+
+  await waitFor(() =>
+    expect(
+      document.querySelector('[data-slot="library-save-view-modal"]'),
+    ).toBeNull(),
+  );
+  expect(onClose).not.toHaveBeenCalled();
+  expect(
+    document.querySelector('[data-slot="library-filters-popover"]'),
+  ).not.toBeNull();
+  expect(
+    document
+      .querySelector('[data-filter-option="status:playing"]')
+      ?.getAttribute("data-checked"),
+  ).toBe("true");
+});
+
+it("saves the draft as a view and closes the popover", async () => {
+  const createSpy = vi
+    .spyOn(LibraryViewsService, "libraryViewsControllerCreateV1")
+    .mockResolvedValue({
+      id: "view-1",
+      name: "Jogando",
+      query: "status=playing",
+      showInSidebar: true,
+      isDefault: false,
+      position: 0,
+      libraryUserId: "owner-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      library: {} as never,
+    });
+  const onClose = renderPopover();
+  fireEvent.click(
+    document.querySelector('[data-filter-option="status:playing"]')!,
+  );
+  fireEvent.click(
+    document.querySelector('[data-slot="library-filters-save"]')!,
+  );
+
+  const input = await waitFor(() => {
+    const element = document.querySelector<HTMLInputElement>(
+      '[data-slot="library-save-view-modal"] input',
+    );
+    expect(element).not.toBeNull();
+    return element!;
+  });
+  fireEvent.change(input, { target: { value: "Jogando" } });
+  fireEvent.click(
+    document.querySelector('[data-slot="library-save-view-submit"]')!,
+  );
+
+  await waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(createSpy).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "Jogando", query: "status=playing" }),
+  );
 });
