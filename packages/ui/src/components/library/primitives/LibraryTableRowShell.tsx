@@ -62,9 +62,13 @@ export function LibraryTableRowShell({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.target !== event.currentTarget) return;
+    // Entry shortcuts also run from controls inside the row (e.g. the `⋯`
+    // trigger that keeps focus when its menu closes).
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
+    // Enter/Space only open the row when the row itself has focus, so they
+    // keep activating nested controls (checkbox, menu trigger, links).
+    if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       onOpen?.();

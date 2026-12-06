@@ -16,7 +16,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
 
-/** Focus is on the cover itself (the card root, its cover button or a row). */
+/** Focus is on the cover itself or any control inside it (the cover button,
+ * the row or the `⋯` trigger that takes focus when its menu closes). */
 const COVER_TARGET_SLOTS = new Set([
   "library-cover-open",
   "library-cover-card",
@@ -26,6 +27,9 @@ const COVER_TARGET_SLOTS = new Set([
 function isCoverTarget(event: KeyboardEvent<HTMLElement>): boolean {
   const target = event.target;
   if (target === event.currentTarget) return true;
+  if (target instanceof Node && event.currentTarget.contains(target)) {
+    return true;
+  }
   return (
     target instanceof HTMLElement &&
     target.dataset.slot != null &&

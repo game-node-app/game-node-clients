@@ -22,7 +22,10 @@ import { setupDom } from "@/components/mcp/testUtils";
 import { DEFAULT_MANTINE_THEME } from "../../../../../../packages/ui/src/util/theme";
 import { UIProvider } from "../../../../../../packages/ui/src/context/UIProvider";
 import { LibraryEntryActionsMenu } from "../../../../../../packages/ui/src/components/library/actions/LibraryEntryActionsMenu";
+import { useLibraryEntryMenuShortcuts } from "../../../../../../packages/ui/src/components/library/actions/useLibraryEntryMenuShortcuts";
+import type { LibraryEntryActions } from "../../../../../../packages/ui/src/components/library/actions/useLibraryEntryActions";
 import { useLibraryEntryShortcuts } from "../../../../../../packages/ui/src/components/library/actions/useLibraryEntryShortcuts";
+import { LibraryTableRowShell } from "../../../../../../packages/ui/src/components/library/primitives/LibraryTableRowShell";
 import type { LibraryItem } from "../../../../../../packages/ui/src/components/library/hooks/useLibraryItems";
 
 vi.mock("@repo/locales", () => ({
@@ -177,8 +180,140 @@ it("ignores shortcuts while typing or for a visitor", async () => {
   expect(bulkSpy).not.toHaveBeenCalled();
 });
 
-it("opens the cover menu items from a custom trigger", async () => {
+function createMenuActions() {
+  return {
+    openCollectionPicker: vi.fn(),
+    openEdit: vi.fn(),
+    toggleFavorite: vi.fn(),
+    setStatus: vi.fn(),
+  } as unknown as LibraryEntryActions;
+}
+
+it("runs the hints of an open cover menu from the document", () => {
+  const actions = createMenuActions();
+  const closeMenu = vi.fn();
+
+  renderHook(() =>
+    useLibraryEntryMenuShortcuts({ actions, enabled: true, closeMenu }),
+  );
+
+  fireEvent.keyDown(document, { key: "f" });
+  fireEvent.keyDown(document, { key: "e" });
+  fireEvent.keyDown(document, { key: "c" });
+  fireEvent.keyDown(document, { key: "2" });
+
+  expect(actions.toggleFavorite).toHaveBeenCalledTimes(1);
+  expect(actions.openEdit).toHaveBeenCalledTimes(1);
+  expect(actions.openCollectionPicker).toHaveBeenCalledTimes(1);
+  expect(actions.setStatus).toHaveBeenCalledWith("finished");
+  expect(closeMenu).toHaveBeenCalledTimes(4);
+});
+
+it("does not hijack keys while a closed menu is mounted or a field is focused", () => {
+  const actions = createMenuActions();
+  const closeMenu = vi.fn();
+
+  const { rerender } = renderHook(
+    ({ enabled }: { enabled: boolean }) =>
+      useLibraryEntryMenuShortcuts({ actions, enabled, closeMenu }),
+    { initialProps: { enabled: false } },
+  );
+
+  fireEvent.keyDown(document, { key: "f" });
+  expect(actions.toggleFavorite).not.toHaveBeenCalled();
+
+  rerender({ enabled: true });
+  const input = document.createElement("input");
+  document.body.append(input);
+
+  fireEvent.keyDown(input, { key: "f" });
+  expect(actions.toggleFavorite).not.toHaveBeenCalled();
+
+  input.remove();
+
+  fireEvent.keyDown(document, { key: "f", ctrlKey: true });
+  expect(actions.toggleFavorite).not.toHaveBeenCalled();
+});
+
+it("keeps only the status hints on the hover status dropdown", () => {
+  const actions = createMenuActions();
+  const closeMenu = vi.fn();
+
+  renderHook(() =>
+    useLibraryEntryMenuShortcuts({
+      actions,
+      enabled: true,
+      closeMenu,
+      shortcuts: ["status"],
+    }),
+  );
+
+  fireEvent.keyDown(document, { key: "f" });
+  fireEvent.keyDown(document, { key: "3" });
+
+  expect(actions.toggleFavorite).not.toHaveBeenCalled();
+  expect(actions.setStatus).toHaveBeenCalledWith("planned");
+});
+
+function ShortcutProbe() {
+  const { onKeyDown } = useLibraryEntryShortcuts(ITEM);
+
+  return (
+    <div data-testid="cover" onKeyDown={onKeyDown}>
+      <button type="button">More actions</button>
+    </div>
+  );
+}
+
+it("runs shortcuts from a control inside the cover", async () => {
   const client = createClient();
+  const bulkSpy = vi
+    .spyOn(CollectionsEntriesService, "collectionsEntriesBulkControllerApplyV1")
+    .mockResolvedValue({ changed: 1 });
+
+  const { getByText } = render(<ShortcutProbe />, {
+    wrapper: wrapperFor(client),
+  });
+
+  fireEvent.keyDown(getByText("More actions"), { key: "f" });
+
+  await waitFor(() =>
+    expect(bulkSpy).toHaveBeenCalledWith({
+      entryIds: ["entry-1"],
+      action: {
+        type: BulkFavoriteActionDto.type.FAVORITE,
+        isFavorite: true,
+      },
+    }),
+  );
+});
+
+it("forwards row shortcuts from a nested control without stealing Enter", () => {
+  const onKeyDown = vi.fn();
+  const onOpen = vi.fn();
+
+  const { getByRole } = render(
+    <LibraryTableRowShell onOpen={onOpen} onKeyDown={onKeyDown} ariaLabel="Row">
+      <button type="button">More actions</button>
+    </LibraryTableRowShell>,
+  );
+
+  fireEvent.keyDown(getByRole("button", { name: "More actions" }), {
+    key: "f",
+  });
+  expect(onKeyDown).toHaveBeenCalledTimes(1);
+  expect(onOpen).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(getByRole("button", { name: "More actions" }), {
+    key: "Enter",
+  });
+  expect(onOpen).not.toHaveBeenCalled();
+
+  fireEvent.keyDown(getByRole("button", { name: "Row" }), { key: "Enter" });
+  expect(onOpen).toHaveBeenCalledTimes(1);
+});
+
+function renderCoverMenu(client: QueryClient) {
   const router = {
     pathname: "/library/viewer-1",
     asPath: "/library/viewer-1",
@@ -187,7 +322,7 @@ it("opens the cover menu items from a custom trigger", async () => {
     push: vi.fn(async () => {}),
   };
 
-  const { findByText, getByText } = render(
+  return render(
     <UIProvider hooks={{ useRouter: () => router }}>
       <QueryClientProvider client={client}>
         <MantineProvider theme={DEFAULT_MANTINE_THEME} forceColorScheme="dark">
@@ -198,6 +333,12 @@ it("opens the cover menu items from a custom trigger", async () => {
       </QueryClientProvider>
     </UIProvider>,
   );
+}
+
+it("opens the cover menu items from a custom trigger", async () => {
+  const client = createClient();
+
+  const { findByText, getByText } = renderCoverMenu(client);
 
   fireEvent.click(getByText("open menu"));
 
@@ -205,4 +346,31 @@ it("opens the cover menu items from a custom trigger", async () => {
   expect(getByText("library.actions.addToCollection")).toBeInTheDocument();
   expect(getByText("library.actions.editEntry")).toBeInTheDocument();
   expect(getByText("library.actions.remove")).toBeInTheDocument();
+});
+
+it("runs the shortcut hints while the cover menu is open", async () => {
+  const client = createClient();
+  const bulkSpy = vi
+    .spyOn(CollectionsEntriesService, "collectionsEntriesBulkControllerApplyV1")
+    .mockResolvedValue({ changed: 1 });
+
+  const { findByText, getByText, queryByText } = renderCoverMenu(client);
+
+  fireEvent.click(getByText("open menu"));
+  await findByText("library.actions.addToCollection");
+
+  fireEvent.keyDown(document, { key: "f" });
+
+  await waitFor(() =>
+    expect(bulkSpy).toHaveBeenCalledWith({
+      entryIds: ["entry-1"],
+      action: {
+        type: BulkFavoriteActionDto.type.FAVORITE,
+        isFavorite: true,
+      },
+    }),
+  );
+  await waitFor(() =>
+    expect(queryByText("library.actions.addToCollection")).toBeNull(),
+  );
 });

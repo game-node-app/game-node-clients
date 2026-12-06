@@ -7,6 +7,7 @@ import { LibraryEntryActionDialogs } from "./LibraryEntryActionDialogs";
 import { LibraryEntryMenuItems } from "./LibraryEntryMenuItems";
 import { LibraryEntryShortcutHost } from "./LibraryEntryShortcutHost";
 import { useLibraryEntryActions } from "./useLibraryEntryActions";
+import { useLibraryEntryMenuShortcuts } from "./useLibraryEntryMenuShortcuts";
 
 export interface LibraryEntryActionsMenuProps {
   entry: CollectionEntryListItemDto;
@@ -41,6 +42,14 @@ export function LibraryEntryActionsMenu({
     if (!isControlled) setInternalOpened(nextOpened);
     onOpenChange?.(nextOpened);
   };
+
+  // The portaled dropdown keeps focus, so the focused cover/row never sees
+  // the `C`/`F`/`E`/`1`–`5` keys the menu prints.
+  useLibraryEntryMenuShortcuts({
+    actions,
+    enabled: menuOpened && actions.isOwner,
+    closeMenu: () => setMenuOpened(false),
+  });
 
   if (!actions.isOwner) {
     return <>{children}</>;
