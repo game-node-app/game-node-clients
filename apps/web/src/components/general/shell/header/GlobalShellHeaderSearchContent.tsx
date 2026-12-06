@@ -7,7 +7,6 @@ import {
   UserAvatarGroup,
 } from "@repo/ui";
 import type { users_UserDto } from "@repo/wrapper/search";
-import Link from "next/link";
 
 interface Props {
   games: SearchGame[];
@@ -42,24 +41,21 @@ const GlobalShellHeaderSearchContent = ({
     );
   });
 
-  const renderedUsers = users.map((user) => {
-    return (
-      <Link
-        href={`/profile/${user.userId}`}
-        className={"w-full h-full"}
-        key={user.userId}
-      >
+  // UserAvatarGroup already links to the profile, so no outer link (nested anchors are invalid HTML).
+  const renderedUsers = users
+    .filter((user) => !!user.userId)
+    .map((user) => (
+      <Box className={"w-full h-full"} key={user.userId}>
         <UserAvatarGroup
           groupProps={{
             gap: "md",
           }}
           avatarProps={{ size: "lg" }}
-          userId={"8dfe1233-b865-4a5b-9a9a-a07284dc2ddd"}
+          userId={user.userId!}
         />
         <Divider className={"mt-1"} />
-      </Link>
-    );
-  });
+      </Box>
+    ));
 
   return (
     <Stack className={"w-full gap-6"}>

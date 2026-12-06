@@ -1,7 +1,8 @@
 import { AppPage } from "@/components/general/AppPage";
 import CenteredErrorMessage from "@/components/general/CenteredErrorMessage";
+import { UserSearchResults } from "@/components/search/UserSearchResults";
 import { getErrorMessage } from "@/util/getErrorMessage";
-import { Center, FocusTrap, Stack, Text } from "@mantine/core";
+import { Center, FocusTrap, SegmentedControl, Stack, Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import {
@@ -24,6 +25,7 @@ const GameSearchPage = () => {
     {
       query: "",
       includeExtraContent: false,
+      type: "games",
     },
     {
       replace: true,
@@ -31,6 +33,7 @@ const GameSearchPage = () => {
   );
 
   const { includeExtraContent, query } = searchParams;
+  const isUsersSearch = searchParams.type === "users";
 
   const [debouncedQuery] = useDebouncedValue(query ?? "", 300);
 
@@ -49,7 +52,7 @@ const GameSearchPage = () => {
         }),
         limit: 24,
       },
-      isQueryEnabled,
+      isQueryEnabled && !isUsersSearch,
     );
 
   const items = useMemo(() => {
@@ -63,34 +66,60 @@ const GameSearchPage = () => {
       <Stack className={"w-full min-h-96 mb-8"}>
         <GameView layout={layout}>
           <FocusTrap>
-            <GameSearchBar onChange={(query) => setSearchParams({ query })} />
+            <GameSearchBar
+              placeholder={
+                isUsersSearch ? t("mobile.search.usersPlaceholder") : undefined
+              }
+              aria-label={
+                isUsersSearch ? t("mobile.search.usersPlaceholder") : undefined
+              }
+              onChange={(query) => setSearchParams({ query })}
+            />
           </FocusTrap>
-          <GameSearchViewActions
-            includeExtraContent={includeExtraContent}
-            onExtraContentChange={(value) =>
-              setSearchParams({ includeExtraContent: value })
-            }
-            onLayoutChange={setLayout}
+          <SegmentedControl
+            fullWidth
+            aria-label={t("mobile.search.typeLabel")}
+            value={isUsersSearch ? "users" : "games"}
+            onChange={(value) => setSearchParams({ type: value })}
+            data={[
+              { value: "games", label: t("mobile.search.games") },
+              { value: "users", label: t("mobile.search.users") },
+            ]}
           />
-          <GameSearchTips />
-          {isError && <CenteredErrorMessage message={getErrorMessage(error)} />}
-          {!isQueryEnabled ? (
-            <Center>
-              <Text>{t("mobile.search.startTyping")}</Text>
-            </Center>
+          {isUsersSearch ? (
+            <UserSearchResults query={debouncedQuery} />
           ) : (
             <>
-              <GameView.Content items={items}>
-                <GameView.LoadingSkeletons isVisible={isFetching} />
-              </GameView.Content>
-              <SimpleInfiniteLoader
-                fetchNextPage={async () => {
-                  if (isFetching) return;
-                  await fetchNextPage();
-                }}
-                isFetching={isFetching}
-                hasNextPage={hasNextPage}
+              <GameSearchViewActions
+                includeExtraContent={includeExtraContent}
+                onExtraContentChange={(value) =>
+                  setSearchParams({ includeExtraContent: value })
+                }
+                onLayoutChange={setLayout}
               />
+              <GameSearchTips />
+              {isError && (
+                <CenteredErrorMessage message={getErrorMessage(error)} />
+              )}
+              {!isQueryEnabled ? (
+                <Center>
+                  <Text>{t("mobile.search.startTyping")}</Text>
+                </Center>
+              ) : (
+                <>
+                  <GameView.Content items={items}>
+                    <GameView.LoadingSkeletons isVisible={isFetching} />
+                  </GameView.Content>
+                  <SimpleInfiniteLoader
+                    fetchNextPage={async () => {
+                      if (isFetching) return;
+                      await fetchNextPage();
+                    }}
+                    isFetching={isFetching}
+                    hasNextPage={hasNextPage}
+                  />
+                </>
+              )}
             </>
           )}
         </GameView>

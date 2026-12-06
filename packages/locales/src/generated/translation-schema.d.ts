@@ -3621,9 +3621,13 @@ export type TranslationSchema = {
     };
     search: {
       fetchFailed: string;
+      games: string;
       noResults: string;
       placeholder: string;
       startTyping: string;
+      typeLabel: string;
+      users: string;
+      usersPlaceholder: string;
     };
     wrapped: {
       background: {
