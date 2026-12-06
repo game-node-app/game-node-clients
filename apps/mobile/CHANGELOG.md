@@ -1,0 +1,544 @@
+# mobile
+
+## 1.33.0
+
+### Minor Changes
+
+- 6b36ecf: Remove the game name autocomplete dropdown from the search bar (results already follow the typing) and add a Games/Users switch to the mobile search page so users can be found by name.
+
+## 1.32.7
+
+### Patch Changes
+
+- 1e08f53: Keep the Explore shelf arrows under the pointer while they are pressed. Mantine's pressed style was replacing the vertical centering transform, so the button dropped mid-click and the first click was lost; the arrows now sit in their own positioned wrapper.
+
+## 1.32.6
+
+### Patch Changes
+
+- f70694b: Let the library cover menu's shortcut hints (`C`, `F`, `E` and `1`–`5`) run while the menu is open, and keep them working when focus sits on a control inside the cover or row, such as the `⋯` trigger after its menu closes.
+
+## 1.32.5
+
+### Patch Changes
+
+- f183775: Give the trending review card room for the content translation line, so "See original" / "See translation" and "Auto-translated from …" sit above the game row instead of overlapping it. The review text is now the only part that yields space when the card is full, and it fades its cut edge if the clamp's last line ever has to be clipped.
+
+## 1.32.4
+
+### Patch Changes
+
+- 8dbafcb: Make the app faster to start and more responsive:
+
+  - The saved cache loads without blocking the screen. It is written in small pieces in the background, and it no longer keeps unused data or past days' release calendars.
+  - Session recording starts after the app is ready.
+  - Review and comment text renders without creating an editor for each card.
+  - Opening a page or switching tabs renders the new screen without freezing the tap, and links on hidden tabs no longer re-render on every navigation.
+  - The library loads games one page at a time and opens in the phone layout.
+
+## 1.32.3
+
+### Patch Changes
+
+- 5b48bfe: Fix the Add to collection picker keeping a stale checkbox after a game is added, and let mobile bottom sheets close by dragging them down.
+
+## 1.32.2
+
+### Patch Changes
+
+- 385c1f7: Fix saving a library view from the filters: the "Save view" dialog now opens above the filters popover, Escape or a click outside closes only the dialog, and the filters drawer footer no longer squeezes its match count.
+
+## 1.32.1
+
+### Patch Changes
+
+- 54be5e8: Enter the library selection mode when a cover or row checkbox is checked, so the bulk actions and selection header appear without pressing "Select" first.
+
+## 1.32.0
+
+### Minor Changes
+
+- 0a0ed83: Redesign the library page with filters, sorting, grouping, summary counts, bulk actions, saved views and collection reordering. Playtime copy now refers only to synced playtime. Review pagination now follows the available results, since rankings no longer return a total.
+
+## 1.31.4
+
+### Patch Changes
+
+- 6db3432: Open the Recap stories instantly. The mobile router now keeps the Recap and stories routes exact, so tapping "Ver em stories" enters the stories view instead of leaving the Recap screen on display; the web route no longer waits on a server roundtrip.
+
+## 1.31.3
+
+### Patch Changes
+
+- 823bd71: Point every Discord link at the current invite and make the trending games clickable: the home spotlight opens the game from the cover, title, meta and summary, and both landing marquee copies respond to clicks instead of the moving duplicate swallowing them.
+
+## 1.31.2
+
+### Patch Changes
+
+- dcfc66b: Keep library, profile and achievement data fresh without a manual reload. Web and mobile now share a one-minute stale window, so pages refetch data older than a minute when they open, regain focus or reconnect. Importing, adding, editing or removing games refreshes the library, collections, profile stats and journal. On mobile, returning to the app after a minute refreshes the visible data, and the cache restored at launch is refreshed in the background.
+
+## 1.31.1
+
+### Patch Changes
+
+- 283d4de: Fix the GameNode logo contrast on the sign-in screen: it no longer turns black on the dark screen under the Ruins theme, and the desktop hero shows it in a single light ink over the orange artwork.
+
+## 1.31.0
+
+### Minor Changes
+
+- 6180e66: Add Amazon Games account connection and library import to mobile and web, including the link guide, delegated-code callback validation, and privacy scrubbing for Amazon OpenID callback URLs. Admin now recognizes Amazon Games external entries.
+
+## 1.30.6
+
+### Patch Changes
+
+- 85f1b69: Show an empty state on profile collections and achievements when there is nothing to list, for visitors as well as the owner.
+
+## 1.30.5
+
+### Patch Changes
+
+- 4eace99: Include expanded games (such as _Ketsui Deathtiny_ and _Persona 5 Royal_) in default game search and library filters, show `expandedGames` under "Other versions of this game" and `expandedGameOf` under "Expanded version of" on game pages, and load related games through the new lean `GET /v1/game/repository/:id/related` endpoint (`game-node-app/game-node-server#306`).
+
+## 1.30.4
+
+### Patch Changes
+
+- 751399b: Remove the cover "title hidden" mask overlay and flicker between reveal levels in Daily, reveal the full 16:9 artwork once an Artwork round ends, display shared genre and platform clues on non-correct guesses, and allow 2-character game search queries. Pairs with the server's crisp cover crop and artwork macro zoom-out reveal update (`game-node-app/game-node-server#299`).
+
+## 1.30.3
+
+### Patch Changes
+
+- 34684b1: Show the saved review the first time the Review tab of the Edit game modal is opened. The rating and text were only filled in after switching to another tab and back because the form state was written to the parent `review` path while the panel watched `review.rating` and `review.content`.
+
+## 1.30.2
+
+### Patch Changes
+
+- ad1447d: Release the expanded MCP permission labels and clear the lint errors that blocked the previous web and mobile release.
+
+## 1.30.1
+
+### Patch Changes
+
+- ae83197: Fix the Guild hall crashing when the persisted query cache still holds an overview from before the Guild expansion. Missing `license.perks` now falls back to the rank E–C contract cap instead of throwing, and the hall keeps rendering while it refetches.
+
+## 1.30.0
+
+### Minor Changes
+
+- 2220a9e: Guild Seals, Emporium, Passport, Arcs, and Community Bounties for web and mobile, plus hardened error recovery, spending/abandon confirmation guardrails, chrome deduplication, Ruins light-theme alignment, keyboard accessibility, and clickable game/library links.
+
+## 1.29.3
+
+### Patch Changes
+
+- fb7deb0: List every importable platform on the importer landing page: connected accounts open their import queue, and the remaining platforms offer the connection setup in place.
+
+## 1.29.2
+
+### Patch Changes
+
+- dc62a59: Explore on the web now looks like the app: period picker and genre chips on top, a ranked "Top overall" shelf and one shelf per genre, laid out for phones, tablets and desktops. "See all" and the chips open the ranking grid, and the platform, theme and mode filters stay available behind the filter button. Both apps now share the same screen.
+
+  Resizing or rotating the screen on pages with many covers no longer fails with "Maximum update depth exceeded".
+
+## 1.29.1
+
+### Patch Changes
+
+- d0cd057: Faster navigation and fewer API requests: lists batch their game, review, profile, statistics and own library entry reads, comment counts come from statistics, the release calendar only loads the days it shows, explore pages stop re-requesting earlier pages, signed-out visitors skip requests that could only fail, and the mobile app freezes inactive tabs and persists its cache off the main path.
+
+## 1.29.0
+
+### Minor Changes
+
+- 1a72687: Adventurers Guild early access for supporters: quest board, contracts and Lina the receptionist. Requires the server's `add-adventurers-guild` release to be deployed first.
+
+### Patch Changes
+
+- 1a72687: Guild contract deadlines, account XP and expiring reminders
+- 1a72687: Fix Guild and empty-state text contrast in the Ruins, GameNode and Xbox themes
+
+## 1.28.0
+
+### Minor Changes
+
+- 6c7d813: Redesign the game share screen: Story and Feed image cards with selectable background (art, plain, transparent) and optional rating, playtime, achievements and owned-platform blocks. It is available signed out, for games outside the library and without a review, and mobile can now save the generated image to the device.
+
+## 1.27.3
+
+### Patch Changes
+
+- 6a1a4c6: Fix the game page hero on mobile: the artwork backdrop is now full width instead of a thin strip above the cover.
+
+## 1.27.2
+
+### Patch Changes
+
+- e6642d2: Fix blog article text contrast in light themes such as Ruins by theming the article body from tokens.
+
+## 1.27.1
+
+### Patch Changes
+
+- d8a035f: Fix light-theme contrast across the Ruins theme (Year Recap, mobile tab bar, Settings, Supporter, Wrapped, Awards, Events, Daily, Journal, and shared UI), prevent Vite from tree-shaking the Ruins primitives stylesheet in mobile builds, and add ESLint, CSS, and rendered light-theme contrast CI guards.
+
+## 1.27.0
+
+### Minor Changes
+
+- 3d5c362: Add Ruins, a light sepia-and-graphite theme in the Supporter-only Special themes in Appearance. It brings square corners, Zen Kaku Gothic New with Share Tech Mono for metadata, ruled numbered section headers, a hard-shadow selection style and slightly sepia covers.
+
+  Ruins has its own options on each device: a boot terminal when GameNode opens (always, once a day or never; skipped by tap, click, Esc or Enter, and reduced to a short static logo when the system asks for reduced motion), an optional paper texture and a loading scanline. The app's color scheme now follows the active theme, so Mantine and Ionic components render in light colors under Ruins and stay dark under GameNode and Xbox. On Android, the launch splash follows the theme too: Ruins opens with its ink-on-paper colors, and the boot terminal starts once the splash is gone. Dark cards over game art (trending games, trending reviews, the Explore featured game) now follow the theme instead of staying black, and the release calendar's today marker stays readable when the day has no releases.
+
+## 1.26.2
+
+### Patch Changes
+
+- cefc5d5: Fix wrapping of store sync timestamps in Wrapped and the yearly recap on narrow screens.
+
+## 1.26.1
+
+### Patch Changes
+
+- 6534540: Show the Android launch splash in the active theme's colors: the animated splash follows the theme the app last rendered, and on Android 13+ the system splash does too from the next launch.
+
+## 1.26.0
+
+### Minor Changes
+
+- 40bb692: Search games inside a library or collection by title or alternative name. The search keeps its place in the URL across tabs, sorting and filters, and shows a clear message with a way back when nothing matches.
+
+  On phones, the library no longer shows a collection picker above the games; collections stay one tap away in the navigation. On tablets, the collections sidebar now sits beside the games instead of stacking above them.
+
+## 1.25.2
+
+### Patch Changes
+
+- 403fd90: Keep inputs visible above the Android soft keyboard: Capacitor's SystemBars now shrinks the app above the keyboard on Android 15+.
+
+## 1.25.1
+
+### Patch Changes
+
+- c9a1fb4: Improve the Xbox console header contrast over the hero and crop the YouTube player chrome from the home trailer so only the footage shows.
+
+## 1.25.0
+
+### Minor Changes
+
+- 3112805: Supporters can choose the Xbox-inspired theme in Appearance on web and mobile. It adds a console layout and themed screens. The selection stays on the device across reloads and restarts. Dark (GameNode) stays available to everyone.
+
+## 1.24.2
+
+### Patch Changes
+
+- 440e532: Make creating a collection easy to find: a labeled "New collection" button in the library sidebar and next to the collection picker on small screens, a create button and empty state in the profile Collections tab, and a "New collection" shortcut in the add/edit game form that selects the new collection.
+
+## 1.24.1
+
+### Patch Changes
+
+- 2579684: Add Previous and Next category buttons and a "1/3 nominations picked" counter to the Awards nominations screen. Categories can be skipped or left with fewer than three picks.
+
+## 1.24.0
+
+### Minor Changes
+
+- c216024: Ship the changes merged in #151 and #153, whose releases did not run because main's checks were failing:
+
+  - Redesign the home "Trending games" section with a featured game spotlight (blurred screenshot background, large cover, summary) and a selector of smaller covers that rotates every 10 seconds. The spotlight keeps a fixed height, pauses while focused and has a pause button; the Explore trending shelf uses the same style and both show a retry when loading fails.
+  - Add the Aura Story template to Wrapped, ported from Echo: a brand-colored glow on the dark ground behind a tilted row of the top covers, the hours as a large accent figure and four panel tiles.
+  - Improve text contrast on brand-orange controls: filled buttons, icons and indicators now use dark text (5.3:1 instead of 3.6:1), and light badges use a slightly lighter orange that reaches 4.5:1.
+  - Mobile: redesign GameNode + IA, Posts, Achievements, Stats, Journal and Reviews screens with the grouped-card style used in Settings, with the same 16px margins on every screen. GameNode + IA now starts on Claude.ai, with terminal assistants under "Other assistants". Journal months follow the app language.
+  - Mobile: redesign the Settings screen: four grouped cards (Account, Library & display, Platforms & import, Apps & tools) with icon rows, a violet supporter entry and 44px connection actions.
+  - Web: parity with mobile: localised month names, an empty state and an "add a game" shortcut in the journal, loading and empty states in the posts feed, gray/green library stats chart with a legend, a friendly retry message when a platform connection fails to load, and readable dark text on orange chips and segmented controls.
+
+### Patch Changes
+
+- c216024: Faster, smoother app opening: the entry animation is now native, so it starts on the first frame with no blank screen, and the app is shown as soon as it has painted instead of waiting for the animation. The offline cache moved out of Android preferences, which no longer slows every launch.
+
+## 1.23.0
+
+### Minor Changes
+
+- 6eed7a3: Redesigned the mobile sidebar menu with sections, added trending shelves and genre chips to Explore, and added an activity shelf to the mobile home. Activity items, event cards, library tabs and the trending review carousel were polished.
+
+## 1.22.2
+
+### Patch Changes
+
+- bd1f186: Profile activity heatmap now only offers years that have journal entries instead of always showing the previous two years.
+
+## 1.22.1
+
+### Patch Changes
+
+- 6ac169b: Show alternate languages below the blog byline. Open a single translation directly or choose from a menu when several are available, including in the admin preview.
+
+## 1.22.0
+
+### Minor Changes
+
+- ada8fff: Redesigned the blog home: category labels on posts, a hero with compact rows, a shelf per category, pill navigation with the active entry highlighted, and a grayer card surface. On mobile the tab bar now slides out on blog pages.
+
+## 1.21.1
+
+### Patch Changes
+
+- b6ea409: Blog lists (feed, archive and the post page's recent posts) use the same editorial card as the home carousel. Blog cards no longer nest the author's profile link inside the post link.
+
+## 1.21.0
+
+### Minor Changes
+
+- 54385a6: Add Android home screen widgets: Wrapped hours played, top game, top 3 games, the Wrapped poster, your gamer personality and GameNode Daily.
+
+## 1.20.2
+
+### Patch Changes
+
+- 587edce: Remove the promised "Email code" sign-in method from privacy settings.
+
+## 1.20.1
+
+### Patch Changes
+
+- a0b575e: Request higher-resolution game covers wherever they render large: the profile favorites grid, the recap page's top game, community cards and card backdrops, the recap cover art, awards nominee and GOTY images, the release calendar agenda, the daily result panel, the landing game cards and the related-games carousel.
+
+## 1.20.0
+
+### Minor Changes
+
+- 7320bdb: Ship the shared profile screen and settings-panel rework on web and mobile, which failed to release after its check run broke on the mobile connection item test, and keep that test aligned with the link-based importer call to action.
+
+## 1.19.1
+
+### Patch Changes
+
+- a7f2745: The game page actions are one shared component now. Mobile gets the reworked layout: the add/update split button spans a full row, and favorite, cover, visibility and share sit on one row that never wraps, with "Remove from library" behind the More actions menu. Icon buttons are labelled for screen readers, and the favorite button stays visible (but inactive) when the game is not in the library. On touch screens, visibility keeps its own button because the More actions submenu depends on hover; on web the submenu is unchanged. Sharing still opens the native sheet on mobile — it is injected through the new `shareFile` hook registry — and dismissing the share sheet no longer shows an error.
+
+## 1.19.0
+
+### Minor Changes
+
+- 73ec180: Ship the library and per-game visibility controls (public, followers-only and private) and the Home Awards nomination cover art in every card layout. Both were committed but never released because their earlier release runs failed or were cancelled.
+
+## 1.18.2
+
+### Patch Changes
+
+- fe4dc44: Show the "Your nomination" cover art on the Home Awards nominations card in the wide and mobile layouts too, not only in the half layout.
+
+## 1.18.1
+
+### Patch Changes
+
+- 17962c0: Improve banner image framing with vertical positioning, zoom, and profile previews for desktop and mobile before uploading.
+
+## 1.18.0
+
+### Minor Changes
+
+- 1c38cea: Add the Daily ranking (overall and per mode, by period, with a following filter), the ranking result card after each daily, the weekly challenge with a friends ranking, and unlimited Cover and Specs practice. Requires the server's `add-daily-ranking-and-challenges` release to be deployed first.
+
+## 1.17.5
+
+### Patch Changes
+
+- eb21b47: Send network requests through native HTTP to skip CORS preflights, removing an extra round trip from most requests. Changes the native fingerprint, so it needs a store release.
+
+## 1.17.4
+
+### Patch Changes
+
+- 7468fab: Align the Awards ballot and results pages with the Figma design: event band with phase timeline, category list with progress, nominee grid cards, vote bar and mobile sheet, GOTY hero with vote shares, scoreboard and category tiles.
+
+## 1.17.3
+
+### Patch Changes
+
+- 8dce44b: Rebuild the Home "Happening on GameNode" cards to match the design: new card surface with glow, eyebrow, headline and buttons, the Awards phase bars with the "Sua indicação" art, and the Retrospectiva hours figure with the labeled monthly bars.
+- 8dce44b: Keep the Wrapped entry in the sidebar and Dock next to the yearly Recap, and move Wrapped to `/wrapped` (`/recap` on the web redirects there).
+
+## 1.17.2
+
+### Patch Changes
+
+- 8b6c538: Rebuild the Recap page to match the design: flat sections for the hero nodes chart, most played game, play calendar heatmap, community, genres, platforms, backlog units, Awards and goal cards, and cap the Home recap card monthly strip on wide layouts.
+
+## 1.17.1
+
+### Patch Changes
+
+- a69efc4: Restore OTA updates for installed apps: the pnpm migration changed the native fingerprint, so the Recap and Awards update never reached devices installed before it. The fingerprint now ignores the node_modules layout, so those devices receive the update again.
+
+## 1.17.0
+
+### Minor Changes
+
+- c11f9ab: Integrate the 2026 Recap and Awards: a seasonal events section on the Home with Awards and Recap cards that follow the server phase, Awards/Retrospectiva entries in the web Dock and the mobile menu, community nominations, a ballot with game context, personal GOTY and a public shared ballot, results with a personal scoreboard, the new year Recap page with its five shareable 1080×1920 stories and the next-year goal, plus the Awards, Recap and goal notifications.
+- c11f9ab: Localize Awards category content: web and mobile show the English or Portuguese (pt-BR) name and description of each Awards category when that translation exists, falling back to the base text otherwise, and the admin category form edits both locales and shows which locales each category covers.
+
+## 1.16.2
+
+### Patch Changes
+
+- 263b0f8: Show OTA download progress and offer an optional restart when the update is ready, with retry actions for download and restart failures.
+
+## 1.16.1
+
+### Patch Changes
+
+- 1ff726d: Reduce activity feed requests by using embedded card data and like state, and load achievement details only when opened.
+
+## 1.16.0
+
+### Minor Changes
+
+- 01dcf23: Redesign the Wrapped cards and editor around the game covers: the cards lead with the hours and the top game's cover, show how much of the period it took and hide the comparison with the previous period unless asked for. The editor previews the real templates, and any card can use a photo or a video clip as its background, with an overlay intensity control for contrast.
+
+## 1.15.1
+
+### Patch Changes
+
+- 3b044fb: Keep the picked clip loaded on the Recap screen: the video preview URL is created when the file is chosen instead of in an effect, so the preview stays ready for export.
+
+## 1.15.0
+
+### Minor Changes
+
+- a521725: Redesign the Feats page with the profile level card, feats summary, almost-there and event sections, category/search/status filters, per-tier feat cards, tier details with obtained dates, and the code redeem flow that reveals the unlocked feat.
+
+## 1.14.1
+
+### Patch Changes
+
+- b1d10a0: Fix header sizing on web and stop the mobile request progress bar from flashing on background refetches or pushing the page content down.
+
+## 1.14.0
+
+### Minor Changes
+
+- 42fc7f2: Redesign web navigation with a Dock, Topbar and account menu, and add the notification center with a bell popover, a full inbox page and unread badges.
+
+### Patch Changes
+
+- 42fc7f2: Drop the "Custom game covers" coming-soon promise from the Supporter settings and the landing page.
+
+## 1.13.0
+
+### Minor Changes
+
+- 53372ed: Add supporter profile perks: a badge, a title, an animated avatar border and a theme in the supporter's accent color on the profile, live "Playing now" presence from Steam, a supporters wall on the About page and mobile Supporter screen, and real perk controls in the Supporter settings. Free accounts keep a 5-collection creation limit with an inline upgrade notice in the collection form.
+
+### Patch Changes
+
+- 53372ed: Add a "level not found" 404 screen with pixel-art 404 and trending games.
+
+## 1.12.0
+
+### Minor Changes
+
+- 694a0e5: Add custom game covers: choose an alternative IGDB cover per game, see other players' choices, and set how custom covers are displayed in appearance settings.
+- 694a0e5: Let supporters upload looping videos for their profile avatar and banner, played in avatars and banners across web, admin and mobile. GIF avatar and banner uploads are no longer accepted.
+
+## 1.11.0
+
+### Minor Changes
+
+- 2ac0d0a: Move the supporter experience into settings on web and mobile: a redesigned Supporter tab/screen with a plan picker, subscription management, an upcoming-features catalog with a profile preview, an always-free summary and inline checkout result banners. The standalone `/supporter` page is removed on both clients; all supporter links now open the settings surface.
+
+## 1.10.3
+
+### Patch Changes
+
+- f12d14b: Keep the settings menu accessible on short screens and fix page scrolling on mobile web.
+
+## 1.10.2
+
+### Patch Changes
+
+- e937b25: Remove the upcoming/recent release lists under the home release calendar, fix the clipped "today" ring and show the next 30 days.
+
+## 1.10.1
+
+### Patch Changes
+
+- fd041ce: Fix the CI lint and test failures: remove an unused import from the landing page and relax the GOG copy length check.
+
+## 1.10.0
+
+### Minor Changes
+
+- b046012: Add the home release timeline and expandable monthly calendar, with daily game details and localized release dates.
+
+## 1.9.10
+
+### Patch Changes
+
+- 99b9236: Release mobile with the corrected live update URL.
+
+## 1.9.9
+
+### Patch Changes
+
+- 71260a2: Clarify Nintendo account connection with a short copy-link guide before sign-in, translated instructions, and reduced-motion support.
+
+## 1.9.8
+
+### Patch Changes
+
+- 914da99: Release the Capacitor 8 and Android API 36 mobile build verified on Android 16, retaining native system bar and keyboard inset handling.
+
+## 1.9.7
+
+### Patch Changes
+
+- 14f916c: Target Android API 36 and upgrade Capacitor and native plugins to version 8, preserving system bar and keyboard inset handling.
+
+## 1.9.6
+
+### Patch Changes
+
+- 5c23225: Fix the mobile language selector: remove it from the home screen, make the Preferences one apply the language, and start in the saved language. Release web, mobile and admin together.
+
+## 1.9.5
+
+### Patch Changes
+
+- df82020: Trigger a mobile release for the current Android and OTA builds.
+
+## 1.9.4
+
+### Patch Changes
+
+- f1b8fcc: Raise Android's minimum SDK to 24 to meet Google Play's app protection requirement.
+
+## 1.9.3
+
+### Patch Changes
+
+- c1a41df: Fix Android APK installs by signing release APKs with the v2 signature scheme.
+
+## 1.9.2
+
+### Patch Changes
+
+- 4bcd093: Publish mobile OTA bundles to R2 with the AWS CLI.
+
+## 1.9.1
+
+### Patch Changes
+
+- 017ab11: Publish mobile OTA bundles through Wrangler's R2 CLI.
+
+## 1.9.0
+
+### Minor Changes
+
+- ea91dad: Deliver compatible mobile web updates through R2, with background downloads and rollback to the installed app's shipped bundle.

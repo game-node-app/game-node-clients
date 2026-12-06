@@ -1,0 +1,28 @@
+{
+  "source": "6b36ecfc2e793b2fbbb47662a6f463c83fa69f67",
+  "changesets": [
+    ".changeset/mobile-user-search.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[1e08f535ce7ae0bb910f9bd2d76973830575988b...6b36ecfc2e793b2fbbb47662a6f463c83fa69f67]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/6b36ecfc2e793b2fbbb47662a6f463c83fa69f67",
+  "versions": {
+    "web": "1.34.7",
+    "mobile": "1.33.0"
+  }
+}
