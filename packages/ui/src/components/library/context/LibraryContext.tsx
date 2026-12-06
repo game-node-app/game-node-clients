@@ -195,20 +195,30 @@ export function LibraryProvider({
     if (!enabled) setSelection(EMPTY_LIBRARY_SELECTION);
   }, []);
 
-  const toggleSelectedEntry = useCallback((entryId: string) => {
-    setSelection((previous) => {
-      // Unchecking one entry out of "all matching" would need the full id list,
-      // which the client does not load; the selection stays on all matching.
-      if (previous.allMatching) return previous;
-      const isSelected = previous.entryIds.includes(entryId);
-      return {
-        ...previous,
-        entryIds: isSelected
-          ? previous.entryIds.filter((id) => id !== entryId)
-          : [...previous.entryIds, entryId],
-      };
-    });
-  }, []);
+  const toggleSelectedEntry = useCallback(
+    (entryId: string) => {
+      // Checking a cover/row is an explicit selection gesture, like the
+      // toolbar's "Select": it must enter the selection mode that reveals the
+      // checkboxes and mounts the bulk action bar/header.
+      if (!selection.allMatching && !selection.entryIds.includes(entryId)) {
+        setSelectionModeState(true);
+      }
+
+      setSelection((previous) => {
+        // Unchecking one entry out of "all matching" would need the full id list,
+        // which the client does not load; the selection stays on all matching.
+        if (previous.allMatching) return previous;
+        const isSelected = previous.entryIds.includes(entryId);
+        return {
+          ...previous,
+          entryIds: isSelected
+            ? previous.entryIds.filter((id) => id !== entryId)
+            : [...previous.entryIds, entryId],
+        };
+      });
+    },
+    [selection.allMatching, selection.entryIds],
+  );
 
   const isEntrySelected = useCallback(
     (entryId: string) =>
