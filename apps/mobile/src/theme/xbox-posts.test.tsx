@@ -31,15 +31,6 @@ vi.mock("../../../../packages/ui/src/components/auth/hooks/useUserId", () => ({
   useUserId: () => state.userId,
 }));
 
-vi.mock("../../../../packages/ui/src/components/auth/authClient", () => ({
-  authClient: {
-    useSession: () => ({
-      data: state.userId ? { user: { id: state.userId } } : null,
-      isPending: false,
-    }),
-  },
-}));
-
 // --- feed dependencies ------------------------------------------------------
 vi.mock(
   "../../../../packages/ui/src/components/blog/hooks/useBlogPosts",

@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -8,6 +7,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProfileUserInfoWithBanner } from "../../../../../packages/ui/src/components/profile/view/ProfileUserInfoWithBanner";
 import { DEFAULT_SUPPORTER_PREFERENCES } from "../../../../../packages/ui/src/components/supporter/perks/supporterPerks";
@@ -50,15 +50,6 @@ vi.mock(
   "../../../../../packages/ui/src/components/auth/hooks/useUserId",
   () => ({ useUserId: () => mocks.viewerId }),
 );
-
-vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
-  authClient: {
-    useSession: () => ({
-      data: mocks.viewerId ? { user: { id: mocks.viewerId } } : null,
-      isPending: false,
-    }),
-  },
-}));
 
 vi.mock(
   "../../../../../packages/ui/src/components/follow/hooks/useInfiniteFollowInfo",
@@ -106,8 +97,10 @@ function setProfile(
 }
 
 function renderHeader() {
+  // ProfileUserInfo reads the content translation preferences, so the shared
+  // view now expects the app's query client.
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    defaultOptions: { queries: { retry: false } },
   });
 
   return render(
