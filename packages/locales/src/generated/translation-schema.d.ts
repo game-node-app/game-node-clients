@@ -2656,6 +2656,7 @@ export type TranslationSchema = {
     };
     emptyStates: {
       searchEmpty: string;
+      searching: string;
       firstSync: string;
       allDone: string;
       privacyTip: string;

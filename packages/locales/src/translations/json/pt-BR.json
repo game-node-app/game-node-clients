@@ -2652,6 +2652,7 @@
     },
     "emptyStates": {
       "searchEmpty": "Nenhum jogo encontrado para a busca.",
+      "searching": "Buscando na sua fila…",
       "firstSync": "A primeira sincronização pode estar em andamento. Os jogos descobertos aparecerão aqui assim que processados.",
       "allDone": "Todos os jogos encontrados já foram importados ou processados.",
       "privacyTip": "Verifique se sua biblioteca na plataforma de destino está configurada como pública.",

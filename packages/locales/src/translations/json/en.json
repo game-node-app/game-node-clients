@@ -2652,6 +2652,7 @@
     },
     "emptyStates": {
       "searchEmpty": "No games found matching your search.",
+      "searching": "Searching your queue…",
       "firstSync": "Your first sync might be in progress. Discovered games will appear here once processed.",
       "allDone": "All discovered games have been imported or processed.",
       "privacyTip": "Check if your library at the target platform is set to public.",

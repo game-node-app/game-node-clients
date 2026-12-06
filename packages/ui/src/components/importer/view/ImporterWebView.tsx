@@ -48,6 +48,7 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
     searchInput,
     setSearchInput,
     debouncedSearch,
+    isScanningQueueForSearch,
     phase,
     progress,
     getRowState,
@@ -361,11 +362,30 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
               })}
             </div>
 
-            {items.length === 0 && debouncedSearch != null && (
-              <p className={"m-0 py-8 text-center text-[13px] text-subtle"}>
-                {t("importer.emptyStates.searchEmpty")}
-              </p>
-            )}
+            {items.length === 0 && debouncedSearch != null ? (
+              isScanningQueueForSearch ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={
+                    "flex items-center justify-center py-8 text-dimmed-1"
+                  }
+                >
+                  <IconLoader2
+                    size={16}
+                    className={"animate-spin"}
+                    aria-hidden
+                  />
+                  <span className="sr-only">
+                    {t("importer.emptyStates.searching")}
+                  </span>
+                </div>
+              ) : (
+                <p className={"m-0 py-8 text-center text-[13px] text-subtle"}>
+                  {t("importer.emptyStates.searchEmpty")}
+                </p>
+              )
+            ) : null}
 
             <div ref={sentinelRef} className={"h-px w-full"} aria-hidden />
 

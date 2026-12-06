@@ -109,7 +109,6 @@ interface InfiniteProps {
   source: string;
   excludeInLibrary?: boolean;
   limit?: number;
-  search?: string;
   orderBy?: ImporterOrderBy;
   enabled?: boolean;
 }
@@ -119,10 +118,14 @@ interface InfiniteProps {
  * the source's "nothing discovered yet" answer and renders as an empty page;
  * a private library (400 `LIBRARY_PRIVATE`) and server failures surface as
  * real query errors so the screens can explain them.
+ *
+ * The queue is fetched unfiltered on purpose: the API's `search` parameter
+ * matches the provider mapping name, which is empty for some sources (e.g.
+ * every Epic Games namespace), so the screens search the loaded queue by the
+ * game name they render instead.
  */
 export function useInfiniteImporterEntries({
   source,
-  search,
   orderBy,
   excludeInLibrary = false,
   limit = IMPORTER_INFINITE_PAGE_SIZE,
@@ -135,7 +138,6 @@ export function useInfiniteImporterEntries({
     "infinite",
     source,
     excludeInLibrary,
-    search ?? null,
     orderBy ?? null,
   ];
 
@@ -154,7 +156,6 @@ export function useInfiniteImporterEntries({
             orderBy,
             limit,
             pageParam,
-            search || undefined,
           );
         } catch (err: unknown) {
           if (isNotFoundApiError(err)) {

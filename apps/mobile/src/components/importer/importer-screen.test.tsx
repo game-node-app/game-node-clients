@@ -414,8 +414,35 @@ describe("ImporterScreen Web redesign", () => {
       undefined,
       50,
       50,
-      undefined,
     );
+  });
+
+  it("W1b · filters the queue by the game name typed in the search box", async () => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(
+      makePage(
+        [
+          makeEntry(1, { name: "Enter the Gungeon" }),
+          makeEntry(2, { name: "Hades" }),
+        ],
+        { summary: makeSummary(2, { totalFound: 2 }) },
+      ),
+    );
+
+    renderUI(<ImporterScreen source={"steam"} />);
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Search your Steam library"), {
+      target: { value: "gungeon" },
+    });
+
+    await waitFor(() => expect(screen.queryByText("Hades")).toBeNull(), {
+      timeout: 3000,
+    });
+    expect(screen.getByText("Enter the Gungeon")).toBeTruthy();
   });
 
   it("W2 · selects rows, shows the indeterminate/checked select-all state and imports/ignores the selection", async () => {

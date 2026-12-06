@@ -114,6 +114,33 @@ export function formatRelativeTime(
   return parsed.locale(isPortuguese ? "pt-br" : "en").fromNow();
 }
 
+/** Case- and accent-insensitive form used by the importer queue search. */
+function normalizeImporterSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+/**
+ * Splits the typed query into terms; every term must appear in a game name for
+ * it to match, so word order and extra words do not hide a result.
+ */
+export function getImporterSearchTerms(query: string): string[] {
+  return normalizeImporterSearchText(query).split(/\s+/).filter(Boolean);
+}
+
+export function matchesImporterSearch(
+  name: string,
+  terms: readonly string[],
+): boolean {
+  if (terms.length === 0) return true;
+
+  const normalizedName = normalizeImporterSearchText(name);
+
+  return terms.every((term) => normalizedName.includes(term));
+}
+
 export interface ImporterStatusOption {
   value: ImporterBatchImportRequestDto.status;
   label: string;

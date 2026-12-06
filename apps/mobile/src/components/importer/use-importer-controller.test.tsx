@@ -207,7 +207,6 @@ describe("useInfiniteImporterEntries", () => {
       "infinite",
       "steam",
       false,
-      null,
       "playtime",
     ]);
     expect(findSpy).toHaveBeenNthCalledWith(
@@ -217,7 +216,6 @@ describe("useInfiniteImporterEntries", () => {
       "playtime",
       50,
       0,
-      undefined,
     );
 
     await act(async () => {
@@ -231,7 +229,6 @@ describe("useInfiniteImporterEntries", () => {
       "playtime",
       50,
       50,
-      undefined,
     );
     await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
   });
@@ -251,6 +248,151 @@ describe("useInfiniteImporterEntries", () => {
 
     expect(result.current.error).toBe(apiError);
     expect(findSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useImporterController - queue search", () => {
+  async function renderControllerWithPages(
+    pages: ImporterPaginatedResponseDto[],
+  ) {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockImplementation(
+      (async (
+        _source: string,
+        _excludeInLibrary: boolean,
+        _orderBy: string | undefined,
+        _limit: number,
+        offset?: number,
+      ) =>
+        pages[
+          offset == null ? 0 : offset / IMPORTER_INFINITE_PAGE_SIZE
+        ]) as unknown as typeof ImporterService.importerControllerFindUnprocessedEntriesV1,
+    );
+
+    const rendered = renderHook(
+      () => useImporterController({ source: "epicgames" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() =>
+      expect(rendered.result.current.entriesQuery.isSuccess).toBe(true),
+    );
+
+    return rendered;
+  }
+
+  async function search(
+    result: { current: ReturnType<typeof useImporterController> },
+    query: string,
+  ) {
+    act(() => result.current.setSearchInput(query));
+    await waitFor(() => expect(result.current.debouncedSearch).toBe(query), {
+      timeout: 3000,
+    });
+  }
+
+  it("matches the game name when the provider mapping has no name", async () => {
+    const gungeon = makeEntry(11182, {
+      name: undefined,
+      game: {
+        id: 11182,
+        name: "Enter the Gungeon",
+        cover: null,
+      } as unknown as Game,
+    });
+
+    const { result } = await renderControllerWithPages([
+      makePage([gungeon, makeEntry(2, { name: "Hades" })], {
+        summary: makeSummary(2),
+      }),
+    ]);
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+
+    await search(result, "enter");
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.items[0].name).toBe("Enter the Gungeon");
+  });
+
+  it("ignores case and accents and accepts terms in any order", async () => {
+    const { result } = await renderControllerWithPages([
+      makePage(
+        [
+          makeEntry(1, {
+            name: "Enter the Gungeon",
+            game: {
+              id: 1,
+              name: "Enter the Gungeon",
+              cover: null,
+            } as unknown as Game,
+          }),
+          makeEntry(2, {
+            name: "Celeste",
+            game: { id: 2, name: "Celeste", cover: null } as unknown as Game,
+          }),
+          makeEntry(3, {
+            name: "Pokémon Café",
+            game: {
+              id: 3,
+              name: "Pokémon Café",
+              cover: null,
+            } as unknown as Game,
+          }),
+        ],
+        { summary: makeSummary(3) },
+      ),
+    ]);
+
+    await waitFor(() => expect(result.current.items).toHaveLength(3));
+
+    await search(result, "GÜNGEON enter");
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.items[0].name).toBe("Enter the Gungeon");
+
+    await search(result, "cafe pokemon");
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.items[0].name).toBe("Pokémon Café");
+  });
+
+  it("loads the remaining pages while searching so deep matches are found", async () => {
+    const { result } = await renderControllerWithPages([
+      makePage([makeEntry(1, { name: "Hades" })], {
+        hasNextPage: true,
+        totalItems: 2,
+        summary: makeSummary(2),
+      }),
+      makePage(
+        [
+          makeEntry(2, {
+            name: "Enter the Gungeon",
+            game: {
+              id: 2,
+              name: "Enter the Gungeon",
+              cover: null,
+            } as unknown as Game,
+          }),
+        ],
+        {
+          summary: makeSummary(2),
+        },
+      ),
+    ]);
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+
+    await search(result, "gungeon");
+
+    await waitFor(
+      () =>
+        expect(result.current.items.map((item) => item.name)).toEqual([
+          "Enter the Gungeon",
+        ]),
+      { timeout: 3000 },
+    );
+    expect(result.current.isScanningQueueForSearch).toBe(false);
   });
 });
 

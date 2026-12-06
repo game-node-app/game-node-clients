@@ -106,6 +106,7 @@ export function MobileImporterScreen({ source, refresher }: Props) {
     setOrderBy,
     searchInput,
     setSearchInput,
+    isScanningQueueForSearch,
     screenState,
     phase,
     progress,
@@ -412,6 +413,8 @@ export function MobileImporterScreen({ source, refresher }: Props) {
                   isSelected={isSelected}
                   getRowState={getRowState}
                 />
+              ) : isScanningQueueForSearch ? (
+                <MobileImporterSkeletonList />
               ) : (
                 <p className="px-4 py-8 text-center text-[14px] leading-[20px] text-subtle">
                   {t("importer.emptyStates.searchEmpty")}

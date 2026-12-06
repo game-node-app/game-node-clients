@@ -18,9 +18,11 @@ import { getConnectionName } from "#@/components/connections/util/getConnectionN
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { useInfiniteImporterEntries } from "#@/components/importer/hooks/useImporterEntries";
 import {
+  getImporterSearchTerms,
   getProviderPrivacyUrl,
   IMPORTER_VALID_SOURCES,
   isPrivateLibraryError,
+  matchesImporterSearch,
   type ImporterOrderBy,
   type ImporterRowStatus,
   type ImporterSource,
@@ -136,7 +138,6 @@ export function useImporterController({
 
   const entriesQuery = useInfiniteImporterEntries({
     source,
-    search: debouncedSearch,
     orderBy,
     excludeInLibrary: false,
     enabled: isValidSource,
@@ -212,6 +213,50 @@ export function useImporterController({
     for (const item of items) map.set(item.gameId, item);
     return map;
   }, [items]);
+
+  // The API only matches the provider mapping name, which is empty for some
+  // sources (e.g. every Epic Games namespace), so the queue is filtered by the
+  // same game name each row renders.
+  const searchTerms = useMemo(
+    () => getImporterSearchTerms(debouncedSearch ?? ""),
+    [debouncedSearch],
+  );
+
+  const visibleItems = useMemo(
+    () =>
+      searchTerms.length === 0
+        ? items
+        : items.filter((item) => matchesImporterSearch(item.name, searchTerms)),
+    [items, searchTerms],
+  );
+
+  const {
+    hasNextPage: entriesHasNextPage,
+    isFetchingNextPage: entriesIsFetchingNextPage,
+    isError: entriesIsError,
+    fetchNextPage: entriesFetchNextPage,
+  } = entriesQuery;
+
+  const isScanningQueueForSearch =
+    debouncedSearch != null && entriesHasNextPage === true && !entriesIsError;
+
+  // While searching, keep loading the queue so matches past the first page
+  // are found. Pages already fetched stay cached, so typing does not refetch.
+  const scanningRef = useRef(false);
+
+  useEffect(() => {
+    if (!isScanningQueueForSearch) return;
+    if (entriesIsFetchingNextPage || scanningRef.current) return;
+
+    scanningRef.current = true;
+    void entriesFetchNextPage().finally(() => {
+      scanningRef.current = false;
+    });
+  }, [
+    isScanningQueueForSearch,
+    entriesIsFetchingNextPage,
+    entriesFetchNextPage,
+  ]);
 
   const firstPage = entriesQuery.data?.pages[0];
   const serverSummary = firstPage?.summary;
@@ -712,7 +757,7 @@ export function useImporterController({
     connection,
     connectionError: connectionQuery.error,
     entriesQuery,
-    items,
+    items: visibleItems,
     summary,
     activeOrderBy,
     orderBy,
@@ -720,6 +765,7 @@ export function useImporterController({
     searchInput,
     setSearchInput,
     debouncedSearch,
+    isScanningQueueForSearch,
     phase,
     progress,
     screenState,

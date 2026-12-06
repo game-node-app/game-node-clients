@@ -319,6 +319,38 @@ describe("Mobile game importer", () => {
     expect(inLibraryRow.querySelector("button")).toBeNull();
   });
 
+  it("M1b: filters the queue by the game name typed in the search box", async () => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(readyPage);
+
+    renderScreen();
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Search"), {
+      target: { value: "cel" },
+    });
+
+    await waitFor(() => expect(screen.queryByText("Hades")).toBeNull(), {
+      timeout: 3000,
+    });
+    expect(screen.getByText("Celeste")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Search"), {
+      target: { value: "no-such-game" },
+    });
+
+    await waitFor(
+      () =>
+        expect(
+          screen.getByText("No games found matching your search."),
+        ).toBeTruthy(),
+      { timeout: 3000 },
+    );
+  });
+
   it("M2: tapping a row enters selection mode and shows the action bar", async () => {
     vi.spyOn(
       ImporterService,
