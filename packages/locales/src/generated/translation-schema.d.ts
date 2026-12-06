@@ -1569,6 +1569,11 @@ export type TranslationSchema = {
         endsInDays: string;
         endsTomorrow: string;
         eyebrow: string;
+        eyebrowNominations: string;
+        eyebrowNominationsOpen: string;
+        eyebrowResults: string;
+        eyebrowVoting: string;
+        eyebrowVotingOpen: string;
         nominationSlot: string;
         nominationsDescription: string;
         nominationsHeadline: string;
@@ -1590,6 +1595,8 @@ export type TranslationSchema = {
         votingHeadlineSingle: string;
         votingPrimary: string;
         votingProgress: string;
+        votingProgressCount: string;
+        votingProgressLabel: string;
         votingSecondary: string;
       };
       recap: {

@@ -15,14 +15,14 @@ export interface RecapMonthlyBarsProps {
    * and the months still to come are drawn as dashed placeholders.
    */
   year?: number | null;
-  /** Fills the card width instead of the 196 px design cap (mobile card). */
-  stretch?: boolean;
+  /** Height of the busiest month's bar. */
+  maxBarHeight?: number;
   className?: string;
 }
 
 const MONTHS = 12;
 /** Tallest bar of the strip (frame `5444:2138`); the strip is 96 px with the letters. */
-const MAX_BAR_HEIGHT = 76;
+const DEFAULT_MAX_BAR_HEIGHT = 76;
 
 /**
  * The 12-column monthly playtime strip of the Retrospectiva card (frame
@@ -32,7 +32,7 @@ const MAX_BAR_HEIGHT = 76;
 export function RecapMonthlyBars({
   values,
   year,
-  stretch = false,
+  maxBarHeight = DEFAULT_MAX_BAR_HEIGHT,
   className,
 }: RecapMonthlyBarsProps) {
   const { t } = useTranslation();
@@ -61,11 +61,7 @@ export function RecapMonthlyBars({
       data-testid={"recap-monthly-bars"}
       role={"img"}
       aria-label={t("events.card.recap.monthlyLabel")}
-      className={cn(
-        "grid w-full grid-cols-12",
-        stretch ? "gap-1.5" : "max-w-[196px] gap-1",
-        className,
-      )}
+      className={cn("grid w-full grid-cols-12 gap-1", className)}
     >
       {months.map((value, index) => {
         const isFuture = currentMonth != null && index > currentMonth;
@@ -74,13 +70,16 @@ export function RecapMonthlyBars({
 
         return (
           <div key={index} aria-hidden={"true"} className={"min-w-0"}>
-            <div className={"flex h-20 items-end"}>
+            <div
+              className={"flex items-end"}
+              style={{ height: maxBarHeight + 4 }}
+            >
               <Box
                 style={{
                   height: isFuture
-                    ? MAX_BAR_HEIGHT
+                    ? maxBarHeight
                     : ratio > 0
-                      ? Math.max(4, ratio * MAX_BAR_HEIGHT)
+                      ? Math.max(4, ratio * maxBarHeight)
                       : 3,
                 }}
                 className={cn(

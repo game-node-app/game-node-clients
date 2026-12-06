@@ -1,48 +1,55 @@
 import { cn } from "#@/util";
 import { Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
+import type { EventCardLayout } from "./EventCard";
 import { RecapMonthlyBars } from "./RecapMonthlyBars";
 
 export interface RecapLiveArtProps {
+  layout: EventCardLayout;
   hours: string | null;
-  gamesCount: string | null;
+  /** "em N jogos · até hoje" (live) or "em N jogos · 2026 fechado" (closed). */
+  caption: string | null;
   monthlyPlaytimeSeconds: number[] | null | undefined;
-  year: number;
-  /** Stretches to the art column and pins the bars to the bottom (Half). */
-  fill?: boolean;
-  /** Lets the monthly strip span the whole card width (mobile). */
-  stretch?: boolean;
+  /** Highlights the current month and dashes the rest (live Recap only). */
+  year: number | null;
   className?: string;
 }
 
+/** Hours figure and tallest monthly bar of each `arte` frame of `5444:2410`. */
+const SIZE: Record<
+  EventCardLayout,
+  { hours: number; caption: number; bar: number }
+> = {
+  wide: { hours: 72, caption: 14, bar: 90 },
+  half: { hours: 52, caption: 12, bar: 76 },
+  mobile: { hours: 40, caption: 12, bar: 32 },
+};
+
 /**
- * Numbers of the live Retrospectiva card (frame `5444:2135`): the 52 px hours
- * figure, its "em N jogos · até hoje" caption and the monthly strip.
+ * Numbers of the Retrospectiva cards (frames `5444:1950`, `5444:2135`,
+ * `5444:2322`): the hours figure, its caption and the monthly strip pinned to
+ * the bottom of the art.
  */
 export function RecapLiveArt({
+  layout,
   hours,
-  gamesCount,
+  caption,
   monthlyPlaytimeSeconds,
   year,
-  fill = false,
-  stretch = false,
   className,
 }: RecapLiveArtProps) {
   const { t } = useTranslation();
+  const size = SIZE[layout];
 
   return (
     <div
       data-testid={"recap-live-art"}
-      className={cn(
-        "flex flex-col gap-4",
-        fill && "h-full justify-between",
-        className,
-      )}
+      className={cn("flex h-full flex-col justify-between gap-3", className)}
     >
       <div>
         {hours && (
           <Text
-            fz={52}
+            fz={size.hours}
             fw={700}
             lh={1}
             className={"tracking-[-0.03em] text-foreground"}
@@ -50,21 +57,21 @@ export function RecapLiveArt({
             {t("events.card.recap.hours", { hours })}
           </Text>
         )}
-        {gamesCount && (
+        {caption && (
           <Text
-            fz={12}
+            fz={size.caption}
             fw={500}
             lh={"normal"}
             className={"ml-0.5 mt-1.5 text-nav-muted"}
           >
-            {t("events.card.recap.liveGames", { games: gamesCount })}
+            {caption}
           </Text>
         )}
       </div>
       <RecapMonthlyBars
         values={monthlyPlaytimeSeconds}
         year={year}
-        stretch={stretch}
+        maxBarHeight={size.bar}
       />
     </div>
   );
