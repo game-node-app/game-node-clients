@@ -1,0 +1,28 @@
+{
+  "source": "385c1f7aa57ad16e10826ebc16bf2617474325d8",
+  "changesets": [
+    ".changeset/library-save-view-layer.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[54be5e83ca67bb94a1a46134a94e73ec1be76caf...385c1f7aa57ad16e10826ebc16bf2617474325d8]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/385c1f7aa57ad16e10826ebc16bf2617474325d8",
+  "versions": {
+    "web": "1.34.2",
+    "mobile": "1.32.2"
+  }
+}
