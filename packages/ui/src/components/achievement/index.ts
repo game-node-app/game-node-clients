@@ -9,5 +9,6 @@ export * from "./AchievementsScreen";
 export * from "./ObtainedAchievementItem";
 export * from "./feats/index";
 export * from "./hooks/index";
+export * from "./mobile/index";
 export * from "./select/index";
 export * from "./util/index";

@@ -1,18 +1,18 @@
 import { cn, useUserId } from "@repo/ui";
 import { AppPage } from "@/components/general/AppPage.tsx";
-import { HomeActivityShelf } from "@/components/home/HomeActivityShelf";
 import { IonRefresher, IonRefresherContent } from "@ionic/react";
 import { Stack } from "@mantine/core";
+import ConsoleHero from "@repo/ui/theme/console-hero";
 import { useTranslation } from "@repo/locales";
 import {
   BackToTopButton,
   buildPresenterComponent,
+  HomeActivityShelf,
   HomeEventsSection,
   HomeView,
   RecentBlogPostsCarousel,
   RecommendationCarousel,
   ReleaseStrip,
-  TrendingGamesList,
   TrendingReviewCarousel,
 } from "@repo/ui";
 import { Activity } from "@repo/wrapper/server";
@@ -130,9 +130,9 @@ const HomePage = () => {
             animateEntrance && "gn-home-enter",
           )}
         >
+          <ConsoleHero />
           {eventsSection}
           {userId && <RecommendationCarousel criteria={"finished"} />}
-          <TrendingGamesList />
           <TrendingReviewCarousel
             slideSize={210}
             // Tall enough for a full review plus its translation line above the

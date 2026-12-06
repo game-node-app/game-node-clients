@@ -35,12 +35,6 @@ vi.mock("@/components/general/AppPage.tsx", () => ({
   ),
 }));
 
-vi.mock("@/components/home/HomeActivityShelf", () => ({
-  HomeActivityShelf: ({ title }: { title: string }) => (
-    <span data-slot="activity">{title}</span>
-  ),
-}));
-
 vi.mock("@ionic/react", () => ({
   IonRefresher: ({ children }: { children?: ReactNode }) => <>{children}</>,
   IonRefresherContent: () => null,
@@ -114,6 +108,8 @@ vi.mock("@repo/ui", async () => {
       React.createElement("div", null, message),
     ExploreTrendingGames: () => null,
     GameView,
+    HomeActivityShelf: ({ title }: { title: string }) =>
+      React.createElement("span", { "data-slot": "activity" }, title),
     HomeEventsSection: () =>
       React.createElement("span", { "data-slot": "events" }, "events"),
     HomeView: () => null,

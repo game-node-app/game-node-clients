@@ -27,7 +27,9 @@ export const GAMENODE_ANDROID_URL =
 
 export type DockLabelKey =
   | "navigation.dock.groups.discover"
-  | "navigation.dock.groups.yourSpace"
+  | "navigation.dock.groups.play"
+  | "navigation.dock.groups.collection"
+  | "navigation.dock.groups.progress"
   | "navigation.dock.badgeLive"
   | "navigation.dock.badgeNewFeminine"
   | "navigation.home"
@@ -86,17 +88,14 @@ export interface DockActionItem extends DockItemBase {
 export type DockItemDefinition = DockLinkItem | DockActionItem;
 
 export interface DockGroupDefinition {
-  id: "discover" | "yourSpace";
-  labelKey: Extract<
-    DockLabelKey,
-    "navigation.dock.groups.discover" | "navigation.dock.groups.yourSpace"
-  >;
+  id: "discover" | "play" | "collection" | "progress";
+  labelKey: Extract<DockLabelKey, `navigation.dock.groups.${string}`>;
   items: DockItemDefinition[];
 }
 
 /**
  * Destinations of the Dock, in the order defined by the design table.
- * Wrapped belongs to "Your space" per the spec; Premium is the untitled
+ * Wrapped sits in "Discover", right above Explore; Premium is the untitled
  * utility item pinned above the account block.
  */
 export const DOCK_GROUPS: DockGroupDefinition[] = [
@@ -113,11 +112,39 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
       },
       {
         kind: "link",
+        id: "wrapped",
+        labelKey: "navigation.wrapped",
+        icon: NavWrappedIcon,
+        href: "/wrapped",
+        badge: "new",
+      },
+      {
+        kind: "link",
         id: "explore",
         labelKey: "navigation.explore",
         icon: NavExploreIcon,
         href: "/explore",
       },
+      {
+        kind: "link",
+        id: "activity",
+        labelKey: "navigation.activity",
+        icon: NavActivityIcon,
+        href: "/activity",
+      },
+      {
+        kind: "link",
+        id: "blog",
+        labelKey: "navigation.blog",
+        icon: NavBlogIcon,
+        href: "/blog",
+      },
+    ],
+  },
+  {
+    id: "play",
+    labelKey: "navigation.dock.groups.play",
+    items: [
       {
         kind: "link",
         id: "daily",
@@ -141,34 +168,12 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
         href: "/mcp",
         badge: "new",
       },
-      {
-        kind: "link",
-        id: "activity",
-        labelKey: "navigation.activity",
-        icon: NavActivityIcon,
-        href: "/activity",
-      },
-      {
-        kind: "link",
-        id: "blog",
-        labelKey: "navigation.blog",
-        icon: NavBlogIcon,
-        href: "/blog",
-      },
     ],
   },
   {
-    id: "yourSpace",
-    labelKey: "navigation.dock.groups.yourSpace",
+    id: "collection",
+    labelKey: "navigation.dock.groups.collection",
     items: [
-      {
-        kind: "link",
-        id: "profile",
-        labelKey: "navigation.profile",
-        icon: NavUserIcon,
-        href: "/profile",
-        profileTab: "main",
-      },
       {
         kind: "link",
         id: "library",
@@ -194,6 +199,20 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
       },
       {
         kind: "link",
+        id: "profile",
+        labelKey: "navigation.profile",
+        icon: NavUserIcon,
+        href: "/profile",
+        profileTab: "main",
+      },
+    ],
+  },
+  {
+    id: "progress",
+    labelKey: "navigation.dock.groups.progress",
+    items: [
+      {
+        kind: "link",
         id: "achievements",
         labelKey: "navigation.achievements",
         icon: NavAchievementsIcon,
@@ -205,14 +224,6 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
         labelKey: "navigation.feats",
         icon: NavFeatsIcon,
         href: "/feats",
-      },
-      {
-        kind: "link",
-        id: "wrapped",
-        labelKey: "navigation.wrapped",
-        icon: NavWrappedIcon,
-        href: "/wrapped",
-        badge: "new",
       },
     ],
   },

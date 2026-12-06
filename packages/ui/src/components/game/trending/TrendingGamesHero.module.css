@@ -1,69 +1,80 @@
 .card {
-  /* Cover column width drives the (constant) height of the featured block. */
-  --hero-cover-w: 136px;
   /*
-   * The media wash keeps text legible even over the darkest or brightest
-   * poster. Filled accent chips and buttons use their own text token.
+   * Flat theme surface, sharp art: no blurred copy of the poster behind the
+   * text. The text uses the theme's own text tokens; only the chips drawn over
+   * the art use the media pair.
    */
   --hero-on-brand: var(--gn-accent-contrast);
-  --hero-shadow: color-mix(in srgb, var(--gn-scrim) 55%, transparent);
+  --hero-shadow: color-mix(in srgb, var(--gn-scrim) 45%, transparent);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
+  border: 1px solid var(--gn-line);
   border-radius: 20px;
-  background: var(--gn-media-fade);
-  color: var(--gn-media-text);
-}
-
-/* Layers: blurred screenshot < scrim < content */
-.bg {
-  position: absolute;
-  inset: 0;
-  z-index: -3;
-  overflow: hidden;
-  background: var(--gn-media-fade);
-}
-
-.poster {
-  position: absolute;
-  inset: -24px;
-  width: calc(100% + 48px);
-  height: calc(100% + 48px);
-  object-fit: cover;
-  filter: blur(14px) saturate(1.15);
-  transform: scale(1.05);
-}
-
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: linear-gradient(
-    to bottom,
-    var(--gn-media-content-scrim) 0% 45%,
-    color-mix(in srgb, var(--gn-media-scrim-strong) 95%, transparent) 100%
-  );
+  background: var(--gn-paper-1);
+  color: var(--gn-text);
 }
 
 .content {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
+  gap: 16px;
+  padding: 12px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* 16:9 art with its chips on top. */
+.art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--gn-paper-2);
+}
+
+.artLink {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: heroIn 280ms ease both;
+}
+
+.artLink img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Without wide art the cover shows whole instead of being cropped. */
+.artLink img:not(.artImg) {
+  object-fit: contain;
 }
 
 .topRow {
+  position: absolute;
+  inset: 12px 12px auto 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  pointer-events: none;
+}
+
+.topRow > * {
+  pointer-events: auto;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  height: 22px;
+  height: 24px;
   padding: 0 10px;
   border-radius: 999px;
   font-size: 11px;
@@ -86,7 +97,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: -11px -8px -11px 0;
+  margin: -8px -8px -8px 0;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -110,9 +121,9 @@
   background: var(--gn-media-scrim-strong);
 }
 
-.featured:focus-visible,
+.details:focus-visible,
 .thumb:focus-visible {
-  outline: 2px solid var(--gn-media-text);
+  outline: 2px solid var(--gn-focus);
   outline-offset: 2px;
 }
 
@@ -121,49 +132,34 @@
   outline-offset: -2px;
 }
 
-.featured {
+.details {
   display: flex;
-  align-items: stretch;
-  gap: 14px;
-  /* Constant for every game: cover ratio 264/354 of the cover column. */
-  height: calc(var(--hero-cover-w) * 354 / 264);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
   border-radius: 14px;
   color: inherit;
   text-decoration: none;
   animation: heroIn 280ms ease both;
 }
 
-.cover {
-  flex: none;
-  display: block;
-  width: var(--hero-cover-w);
-  height: 100%;
+.eyebrow {
+  max-width: 100%;
   overflow: hidden;
-  border-radius: 14px;
-  box-shadow: 0 10px 24px var(--hero-shadow);
-  background: var(--gn-media-placeholder);
-}
-
-.cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.details {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--gn-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gn-dimmed);
 }
 
 .title {
   margin: 0;
-  font-size: 22px;
-  line-height: 26px;
+  font-size: 24px;
+  line-height: 28px;
   font-weight: 700;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -173,41 +169,23 @@
   overflow: hidden;
 }
 
-.meta {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  max-width: 100%;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--gn-media-text-dim);
-}
-
-.metaText {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .rating {
   display: inline-flex;
-  flex: none;
   align-items: center;
   gap: 4px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--gn-media-text);
 }
 
 .summary {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 17px;
-  color: var(--gn-media-text-muted);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--gn-text-muted);
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow: hidden;
 }
 
@@ -216,7 +194,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  /* pinned to the bottom of the fixed-height block so it never moves between games */
+  /* pinned to the bottom of the column so it never moves between games */
   margin-top: auto;
   flex: none;
   min-height: 44px;
@@ -247,7 +225,7 @@
   background: none;
   color: inherit;
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.65;
   transition: opacity 200ms ease;
 }
 
@@ -266,7 +244,7 @@
   aspect-ratio: 264 / 354;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--gn-media-placeholder);
+  background: var(--gn-paper-2);
 }
 
 .thumbActive .thumbCover {
@@ -287,7 +265,11 @@
   height: 3px;
   overflow: hidden;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--gn-media-text) 22%, transparent);
+  background: transparent;
+}
+
+.track[data-active="true"] {
+  background: var(--gn-line);
 }
 
 .fill {
@@ -325,40 +307,27 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .featured {
+  .artLink,
+  .details {
     animation: none;
   }
 }
 
 @media (min-width: 48em) {
-  .card {
-    --hero-cover-w: 200px;
-    --hero-details-w: 27rem;
+  .content {
+    padding: 20px;
+    gap: 20px;
   }
 
-  .scrim {
-    /* Reveal the poster beside the text, keeping the thumbnail rail shaded. */
-    background:
-      linear-gradient(
-        to top,
-        var(--gn-media-content-scrim) 0% 30%,
-        transparent 43%
-      ),
-      linear-gradient(
-        to right,
-        var(--gn-media-content-scrim)
-          min(100%, calc(var(--hero-cover-w) + var(--hero-details-w) + 52px)),
-        transparent 120%
-      );
+  .hero {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: stretch;
   }
 
   .details {
-    max-width: var(--hero-details-w);
-  }
-
-  .content {
-    padding: 24px;
-    gap: 20px;
+    padding: 8px 8px 8px 0;
+    gap: 12px;
   }
 
   .title {
@@ -369,9 +338,8 @@
   .summary {
     font-size: 14px;
     line-height: 20px;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    max-width: 52ch;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
 
   .thumb {

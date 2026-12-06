@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
 import { PostsFeedEmpty, PostsFeedSkeleton } from "@repo/ui";
-import { MobilePostsFeedLayout } from "./MobilePostsFeedLayout";
+import { MobilePostsFeedLayout } from "@repo/ui";
 
 afterEach(cleanup);
 

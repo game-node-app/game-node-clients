@@ -1,0 +1,49 @@
+/*
+ * Dock with the brand's diagonal cuts: the top-left and bottom-right corners
+ * are chamfered like the logo's blocks. clip-path also removes the border on
+ * the cut edges, so the two pseudo-elements redraw it as a 1.5px diagonal line.
+ */
+.dock {
+  --dock-cut: 16px;
+  clip-path: polygon(
+    var(--dock-cut) 0,
+    100% 0,
+    100% calc(100% - var(--dock-cut)),
+    calc(100% - var(--dock-cut)) 100%,
+    0 100%,
+    0 var(--dock-cut)
+  );
+}
+
+.dock::before,
+.dock::after {
+  content: "";
+  position: absolute;
+  width: var(--dock-cut);
+  height: var(--dock-cut);
+  pointer-events: none;
+}
+
+.dock::before {
+  top: 0;
+  left: 0;
+  background: linear-gradient(
+    135deg,
+    transparent calc(var(--dock-cut) * 0.7071),
+    var(--gn-nav-border) calc(var(--dock-cut) * 0.7071)
+      calc(var(--dock-cut) * 0.7071 + 1.5px),
+    transparent calc(var(--dock-cut) * 0.7071 + 1.5px)
+  );
+}
+
+.dock::after {
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    315deg,
+    transparent calc(var(--dock-cut) * 0.7071),
+    var(--gn-nav-border) calc(var(--dock-cut) * 0.7071)
+      calc(var(--dock-cut) * 0.7071 + 1.5px),
+    transparent calc(var(--dock-cut) * 0.7071 + 1.5px)
+  );
+}

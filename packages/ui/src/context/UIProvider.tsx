@@ -8,11 +8,14 @@ import { downloadFile } from "#@/util/downloadFile";
 
 interface UIProviderContext {
   presenters: Partial<UIPresenterRegistry>;
+  /** Presenters used instead of `presenters` while the viewport is below `md` (web only). */
+  mobilePresenters: Partial<UIPresenterRegistry>;
   hooks: UIHookRegistry;
 }
 
 const DEFAULT_CONTEXT_VALUE: UIProviderContext = {
   presenters: {},
+  mobilePresenters: {},
   hooks: {
     useRouter: () => {
       return {
@@ -31,10 +34,12 @@ const PresenterContext = createContext<UIProviderContext>(
 
 export const UIProvider = ({
   presenters,
+  mobilePresenters,
   hooks,
   children,
 }: {
   presenters?: Partial<UIPresenterRegistry>;
+  mobilePresenters?: Partial<UIPresenterRegistry>;
   hooks: UIHookRegistry;
   children: React.ReactNode;
 }) => {
@@ -42,9 +47,11 @@ export const UIProvider = ({
     () =>
       Object.freeze({
         presenters: presenters ?? DEFAULT_CONTEXT_VALUE.presenters,
+        mobilePresenters:
+          mobilePresenters ?? DEFAULT_CONTEXT_VALUE.mobilePresenters,
         hooks: hooks ?? DEFAULT_CONTEXT_VALUE.hooks,
       }),
-    [presenters, hooks],
+    [presenters, mobilePresenters, hooks],
   );
 
   return (
@@ -62,13 +69,42 @@ export function useHooks() {
   return useContext(PresenterContext).hooks;
 }
 
+// `md` (62em): the breakpoint where the web shell switches to the mobile-app layout.
+const MOBILE_VIEWPORT_QUERY = "(max-width: 61.99375em)";
+
+function subscribeMobileViewport(onChange: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(MOBILE_VIEWPORT_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 /**
- * Use a version of a presenter that has been overridden by the app.
+ * Whether the viewport is below `md`. The server and the first client render
+ * answer `false` (desktop), so hydration matches; mobile browsers re-render once.
+ */
+export function useIsMobileViewport() {
+  return React.useSyncExternalStore(
+    subscribeMobileViewport,
+    () =>
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(MOBILE_VIEWPORT_QUERY).matches,
+    () => false,
+  );
+}
+
+/**
+ * Use a version of a presenter that has been overridden by the app. Below `md`
+ * a `mobilePresenters` entry (web only) takes precedence.
  * @param key
  */
 export function usePresenter<K extends keyof UIPresenterRegistry>(key: K) {
   const presenters = usePresenters();
-  return presenters[key];
+  const { mobilePresenters } = useContext(PresenterContext);
+  const isMobileViewport = useIsMobileViewport();
+  return (
+    (isMobileViewport ? mobilePresenters[key] : undefined) ?? presenters[key]
+  );
 }
 
 export function useAuthPath() {

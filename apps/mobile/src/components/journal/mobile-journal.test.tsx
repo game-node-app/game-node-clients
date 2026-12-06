@@ -12,7 +12,7 @@ vi.mock(
 
 import { JournalMonthHeader, JournalOverviewEmpty, UIProvider } from "@repo/ui";
 import { MantineProvider } from "@mantine/core";
-import { MobileJournalMonthHeader } from "./MobileJournalHeaders";
+import { MobileJournalMonthHeader } from "@repo/ui";
 
 afterEach(cleanup);
 beforeEach(() => {

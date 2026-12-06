@@ -7,26 +7,49 @@ import {
   TextInputProps,
   useCombobox,
 } from "@mantine/core";
-import { useDebouncedCallback, useDebouncedValue } from "@mantine/hooks";
+import {
+  useDebouncedCallback,
+  useDebouncedValue,
+  useHotkeys,
+} from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import classes from "./GameSearchBar.module.css";
 
 interface Props extends Omit<TextInputProps, "onChange"> {
   /**
    * Triggered while the user types (debounced), and right away on Enter, a picked suggestion or clearing.
    */
   onChange: (query: string) => void;
+  /**
+   * Text the field starts with, for pages that keep the query in the URL: the
+   * field must show what the results below it are for.
+   */
+  initialValue?: string;
+  /**
+   * Only Enter, a picked suggestion or clearing call `onChange`: typing does
+   * not (for fields that leave the page with the query).
+   */
+  submitOnly?: boolean;
 }
 
 /**
  * Game search input. Results follow the typing, so there is no submit button.
  */
-const GameSearchBar = ({ onChange, ...others }: Props) => {
+const GameSearchBar = ({
+  onChange,
+  initialValue,
+  submitOnly = false,
+  ...others
+}: Props) => {
   const { t } = useTranslation();
   const combobox = useCombobox();
+  const inputRef = useRef<HTMLInputElement>(null);
+  // "/" jumps to the search from anywhere outside a text field.
+  useHotkeys([["/", () => inputRef.current?.focus()]]);
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialValue ?? "");
   const triggerDelayedOnChange = useDebouncedCallback(onChange, 300);
 
   const [delayedQuery] = useDebouncedValue(query, 300);
@@ -49,6 +72,7 @@ const GameSearchBar = ({ onChange, ...others }: Props) => {
     >
       <Combobox.Target>
         <TextInput
+          ref={inputRef}
           type={"search"}
           size={"lg"}
           placeholder={t("game.searchPlaceholder")}
@@ -59,7 +83,7 @@ const GameSearchBar = ({ onChange, ...others }: Props) => {
             setQuery(value);
             combobox.resetSelectedOption();
             combobox.openDropdown();
-            triggerDelayedOnChange(value);
+            if (!submitOnly) triggerDelayedOnChange(value);
           }}
           onKeyDown={(event) => {
             // a highlighted suggestion is handled by the combobox instead
@@ -78,24 +102,32 @@ const GameSearchBar = ({ onChange, ...others }: Props) => {
           rightSection={
             autoCompleteQuery.isLoading ? (
               <Loader size={16} />
+            ) : query.length === 0 ? (
+              <kbd
+                aria-hidden
+                className={
+                  "hidden md:inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-line bg-paper-2 px-1.5 font-mono text-xs text-dimmed"
+                }
+              >
+                /
+              </kbd>
             ) : (
-              query.length > 0 && (
-                <CloseButton
-                  size={"sm"}
-                  aria-label={t("actions.clear")}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => {
-                    setQuery("");
-                    submit("");
-                  }}
-                />
-              )
+              <CloseButton
+                size={"sm"}
+                aria-label={t("actions.clear")}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setQuery("");
+                  submit("");
+                }}
+              />
             )
           }
           classNames={{
-            root: "group w-full",
+            root: `group w-full ${classes.root}`,
+            wrapper: classes.wrapper,
             input:
-              "!rounded-full !border-transparent text-base transition-[border-color,box-shadow] duration-150 hover:!border-foreground/20 focus:!border-brand focus:!shadow-[0_0_0_3px_color-mix(in_srgb,var(--gn-accent)_30%,transparent)] [&::-webkit-search-cancel-button]:appearance-none",
+              "!h-14 !rounded-none !outline-none !border-line !bg-paper-1 text-base placeholder:text-dimmed transition-[border-color] duration-150 hover:!border-foreground/20 focus:!border-brand [&::-webkit-search-cancel-button]:appearance-none",
             section:
               "text-dimmed transition-colors duration-150 group-focus-within:text-brand",
           }}

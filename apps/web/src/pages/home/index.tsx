@@ -1,34 +1,30 @@
 import React from "react";
-import { Group, SimpleGrid, Stack } from "@mantine/core";
+import dynamic from "next/dynamic";
+import { SimpleGrid, Stack } from "@mantine/core";
 import {
   BackToTopButton,
-  buildGameCategoryFilters,
   buildPresenterComponent,
-  CenteredErrorMessage,
   DetailsCard,
   GameSearchBar,
-  GameSearchTips,
-  GameSearchViewActions,
-  GameView,
-  GameViewLayoutOption,
-  getErrorMessage,
+  HomeActivityShelf,
   HomeEventsSection,
   HomeView,
   RecentActivityList,
   RecentBlogPostsCarousel,
   RecommendationCarousel,
   ReleaseStrip,
-  TrendingGamesList,
   TrendingReviewCarousel,
   useAppExperience,
-  useSearchGames,
-  useUrlState,
   useUserId,
 } from "@repo/ui";
-import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
+import { useMediaQuery } from "@mantine/hooks";
+import { useRouter } from "next/router";
 import { Activity } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
 import type = Activity.type;
+
+// The hero lives in the console experience folder, so it stays out of the shared bundle.
+const ConsoleHero = dynamic(() => import("@repo/ui/theme/console-hero"));
 
 const HomeViewPresenter = buildPresenterComponent("HomeView", HomeView);
 const RecentBlogPostsPresenter = buildPresenterComponent(
@@ -43,85 +39,21 @@ const HomeReleasesPresenter = buildPresenterComponent(
 const HomePage = () => {
   const { t } = useTranslation();
   const userId = useUserId();
+  const isDesktop = useMediaQuery("(min-width: 62em)", false);
   const experience = useAppExperience();
 
-  const [layout, setLayout] = useLocalStorage<GameViewLayoutOption>({
-    key: "search-game-view-layout",
-    defaultValue: "grid",
-    // prevents SSR errors
-    getInitialValueInEffect: true,
-  });
+  const router = useRouter();
 
-  const [searchParameters, setSearchParameters] = useUrlState({
-    query: "",
-    page: 1,
-    includeExtraContent: false,
-  });
-
-  const [debouncedQuery] = useDebouncedValue(searchParameters.query, 500);
-
-  const isQueryEnabled =
-    searchParameters.query != undefined && searchParameters.query.length > 2;
-
-  const { data, isLoading, isSuccess, isError, error } = useSearchGames(
-    {
-      query: debouncedQuery,
-      category: buildGameCategoryFilters({
-        includeExtraContent: searchParameters.includeExtraContent,
-        includeDlcs: searchParameters.includeExtraContent,
-      }),
-      page: searchParameters.page,
-    },
-    isQueryEnabled,
-  );
-
-  const isEmpty =
-    isQueryEnabled && isSuccess && data?.data?.items?.length === 0;
-
-  const enablePagination = (data?.pagination?.totalPages ?? 1) > 1;
-
-  /**
-   * Trending games, reviews, etc.
-   */
-  const extraItemsEnabled = !isQueryEnabled;
-
+  // The home only starts the search: the results live on the search page.
   const searchContent = (
-    <GameView layout={layout} cols={{ base: 4, md: 6, lg: 8 }}>
-      <GameSearchBar
-        onChange={(query) => {
-          // a new (or cleared) query always starts from the first page
-          setSearchParameters({ query, page: 1 });
-        }}
-      />
-      <GameSearchViewActions
-        includeExtraContent={searchParameters.includeExtraContent}
-        onExtraContentChange={(value) =>
-          setSearchParameters({ includeExtraContent: value })
-        }
-        onLayoutChange={setLayout}
-      />
-      <Group className={"justify-between w-full md:flex-nowrap"}>
-        <GameSearchTips className={"w-full"} />
-      </Group>
-
-      {isQueryEnabled && isError && (
-        <CenteredErrorMessage message={getErrorMessage(error)} />
-      )}
-      {isEmpty && (
-        <CenteredErrorMessage message={t("home.noResultsTryAgain")} />
-      )}
-      <GameView.Content items={isQueryEnabled ? data?.data?.items : undefined}>
-        <GameView.LoadingSkeletons isVisible={isQueryEnabled && isLoading} />
-      </GameView.Content>
-      {isQueryEnabled && enablePagination && (
-        <GameView.Pagination
-          className={"mt-4"}
-          page={searchParameters.page}
-          paginationInfo={data?.pagination}
-          onPaginationChange={(page) => setSearchParameters({ page })}
-        ></GameView.Pagination>
-      )}
-    </GameView>
+    <GameSearchBar
+      submitOnly
+      onChange={(query) => {
+        const trimmed = query.trim();
+        if (trimmed.length === 0) return;
+        router.push(`/search?query=${encodeURIComponent(trimmed)}`);
+      }}
+    />
   );
 
   const eventsSection = <HomeEventsSection />;
@@ -134,6 +66,16 @@ const HomePage = () => {
         <RecentActivityList limit={10} type={type.REVIEW} />
       </DetailsCard>
     </SimpleGrid>
+  );
+  // Below md the shelves replace the activity cards, as in the mobile app.
+  const recentActivityShelf = (
+    <HomeActivityShelf
+      title={t("home.recentActivity")}
+      seeMoreHref={"/activity"}
+    />
+  );
+  const lastReviewsShelf = (
+    <HomeActivityShelf title={t("home.lastReviews")} type={type.REVIEW} />
   );
   // The console home renders its own rows/releases/blog, so only the sections
   // it does not replace are passed through as extras.
@@ -151,13 +93,14 @@ const HomePage = () => {
     >
       <HomeViewPresenter
         search={searchContent}
-        extras={extraItemsEnabled ? platformExtras : undefined}
+        extras={platformExtras}
       >
-        <Stack mih={"100%"} pos={"relative"} className="mt-12 mb-8">
+        <Stack mih={"100%"} pos={"relative"} className="mb-8">
           <BackToTopButton />
           <Stack className={"w-full items-center gap-xs"}>
-            {searchContent}
-            {extraItemsEnabled && (
+            {/* Desktop: hero (with the search and its results panel) + sections. Below md the page matches the mobile app (see apps/mobile/src/pages/home.tsx). */}
+            <div className="hidden w-full md:block">
+              {isDesktop && <ConsoleHero search={searchContent} />}
               <Stack
                 w={"100%"}
                 h={"100%"}
@@ -168,14 +111,28 @@ const HomePage = () => {
                 className="motion-safe:animate-gn-fade-up"
               >
                 {eventsSection}
-                <TrendingGamesList responsiveHero />
                 {userId && <RecommendationCarousel criteria="played" />}
                 <TrendingReviewCarousel />
                 <RecentBlogPostsPresenter />
                 {activitySection}
                 <HomeReleasesPresenter />
               </Stack>
-            )}
+            </div>
+            <Stack className="my-4 w-full gap-8 md:hidden">
+              {!isDesktop && <ConsoleHero />}
+              {eventsSection}
+              {userId && <RecommendationCarousel criteria="finished" />}
+              <TrendingReviewCarousel
+                slideSize={210}
+                height={320}
+                withIndicators={false}
+                withControls={false}
+              />
+              <RecentBlogPostsPresenter />
+              {recentActivityShelf}
+              {lastReviewsShelf}
+              <HomeReleasesPresenter />
+            </Stack>
           </Stack>
         </Stack>
       </HomeViewPresenter>

@@ -74,6 +74,22 @@ import {
   ThemeColorSchemeSync,
   ThemeOverlayHost,
   UIProvider,
+  type UIPresenterRegistry,
+  MobileBlogArticleLanguageLink,
+  MobileCollectionThumbnailCard,
+  MobileDetailsBox,
+  MobileGameAchievementListItem,
+  MobileGameInfoTitleFigure,
+  MobileJournalAchievementsGameGroup,
+  MobileJournalMonthHeader,
+  MobileJournalOverviewItem,
+  MobileJournalYearHeader,
+  MobileMcpGuideScreen,
+  MobilePostsFeedLayout,
+  MobileProfileReviewListItem,
+  MobileTrendingReviewCard,
+  MobileUserLevelHeader,
+  SheetModal,
 } from "@repo/ui";
 import { setupWrapper } from "@repo/wrapper";
 import {
@@ -84,6 +100,27 @@ import {
 } from "next/font/google";
 import { useCallback, useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+
+// Used below `md`, mirroring the mobile app's presenters (UI_PRESENTER_REGISTRY). Link stays the web
+// one, ExplorePeriodSelect/ProfileReviewListEmpty need Ionic, and the theme-fallback screens
+// (PostsListItem, ProfileStatsView) would override themed screens, so none of those are listed.
+const MOBILE_PRESENTERS: Partial<UIPresenterRegistry> = {
+  GameInfoTitleFigure: MobileGameInfoTitleFigure,
+  DetailsBox: MobileDetailsBox,
+  TrendingReviewCard: MobileTrendingReviewCard,
+  CollectionThumbnailCard: MobileCollectionThumbnailCard,
+  GameAchievementsListItem: MobileGameAchievementListItem,
+  BlogArticleLanguageLink: MobileBlogArticleLanguageLink,
+  McpGuideScreen: MobileMcpGuideScreen,
+  PostsFeedLayout: MobilePostsFeedLayout,
+  UserLevelHeader: MobileUserLevelHeader,
+  JournalAchievementsGameGroup: MobileJournalAchievementsGameGroup,
+  JournalOverviewItem: MobileJournalOverviewItem,
+  JournalMonthHeader: MobileJournalMonthHeader,
+  JournalYearHeader: MobileJournalYearHeader,
+  ProfileReviewListItem: MobileProfileReviewListItem,
+  Modal: SheetModal,
+};
 
 // TypeScript's DOM library does not declare the Cookie Store API yet.
 declare const cookieStore: {
@@ -299,6 +336,7 @@ export default function WebApp({
               presenters={{
                 Link: LinkWrapper,
               }}
+              mobilePresenters={MOBILE_PRESENTERS}
               hooks={{
                 useRouter: useNextRouterWrapper,
                 useOpenGameSearch: useOpenSpotlight,

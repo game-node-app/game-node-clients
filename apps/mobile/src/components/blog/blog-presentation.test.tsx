@@ -13,7 +13,7 @@ import { Fragment, type ReactElement } from "react";
 import { renderToString as renderServer } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { BlogArticleDto, BlogListResponseDto } from "@repo/wrapper/server";
-import { MobileBlogArticleLanguageLink } from "./MobileBlogArticleLanguageLink";
+import { MobileBlogArticleLanguageLink } from "../../../../../packages/ui/src/components/blog/mobile/MobileBlogArticleLanguageLink";
 import { BlogPostDetailView } from "../../../../../packages/ui/src/components/blog/view/BlogPostDetailView";
 import { BlogArticleView } from "../../../../../packages/ui/src/components/blog/view/BlogArticleView";
 import { BlogPostsCategorySection } from "../../../../../packages/ui/src/components/blog/feed/BlogPostsCategorySection";
@@ -51,6 +51,7 @@ vi.mock("../../../../../packages/ui/src/components", async () => ({
   BlogPostCard: ({ post }: { post: BlogArticleDto }) => <p>{post.title}</p>,
   CenteredLoading: () => <span>Loading</span>,
   UserAvatarGroup: () => null,
+  useUserProfile: () => ({ data: undefined }),
   BlogPostTags: () => null,
   BlogPostReviewInfo: ({ reviewInfo }: { reviewInfo: { rating: number } }) => (
     <span>Rating {reviewInfo.rating}</span>

@@ -113,7 +113,12 @@ const themeOverride = createTheme({
     // SegmentedControl handles its own active label and can't measure CSS variables.
     SegmentedControl: SegmentedControl.extend({
       defaultProps: { autoContrast: true },
-      classNames: { label: classes.segmentedControlLabel },
+      classNames: {
+        root: classes.segmentedControlRoot,
+        indicator: classes.segmentedControlIndicator,
+        control: classes.segmentedControlControl,
+        label: classes.segmentedControlLabel,
+      },
       styles: (theme, { autoContrast, color }) => {
         if (autoContrast === false || !color) return {};
         const flat = getFlatPaletteColor(color, theme);

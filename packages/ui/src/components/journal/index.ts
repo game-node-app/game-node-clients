@@ -6,5 +6,6 @@ export * from "./JournalGroupHeaders";
 export * from "./achievement/index";
 export * from "./heatmap/index";
 export * from "./hooks/index";
+export * from "./mobile/index";
 export * from "./overview/index";
 export * from "./playlog/index";

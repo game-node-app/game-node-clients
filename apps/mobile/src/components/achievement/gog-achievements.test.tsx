@@ -25,7 +25,7 @@ import { GameAchievementsList } from "../../../../../packages/ui/src/components/
 import { GameInfoAchievementOverview } from "../../../../../packages/ui/src/components/game/info/achievement/GameInfoAchievementOverview";
 import { GameInfoAchievementsScreen } from "../../../../../packages/ui/src/components/game/info/achievement/GameInfoAchievementsScreen";
 import { CollectionEntryAchievementTracker } from "../../../../../packages/ui/src/components/collection/collection-entry/detail/CollectionEntryAchievementTracker";
-import { MobileGameAchievementListItem } from "./MobileGameAchievementListItem";
+import { MobileGameAchievementListItem } from "@repo/ui";
 
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({

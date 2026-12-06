@@ -1,28 +1,27 @@
 import { Browser } from "@capacitor/browser";
 import { Share } from "@capacitor/share";
-import { UIHookRegistry, UIPresenterRegistry } from "@repo/ui";
-import { shareGeneratedFile } from "@/util/shareGeneratedFile";
-import { saveGeneratedFile } from "@/util/saveGeneratedFile";
-import { MobileGameInfoTitleFigure } from "@/components/game/info/MobileGameInfoTitleFigure.tsx";
-import { MobileDetailsBox } from "@/components/general/MobileDetailsBox.tsx";
-import { MobileExplorePeriodSelect } from "@/components/explore/MobileExplorePeriodSelect";
-import { MobileTrendingReviewCard } from "@/components/review/trending/MobileTrendingReviewCard.tsx";
-import { MobileCollectionThumbnailCard } from "@/components/collection/MobileCollectionThumbnailCard.tsx";
-import { MobileGameAchievementListItem } from "@/components/achievement/MobileGameAchievementListItem.tsx";
-import { MobileUserLevelHeader } from "@/components/general/MobileUserLevelHeader";
-import { MobileJournalAchievementsGameGroup } from "@/components/journal/MobileJournalAchievementsGameGroup";
-import { MobileProfileStatsView } from "@/components/profile/MobileProfileStatsView";
-import { MobileBlogArticleLanguageLink } from "@/components/blog/MobileBlogArticleLanguageLink";
-import { MobileMcpGuideScreen } from "@/components/mcp/MobileMcpGuideScreen";
-import { MobilePostsFeedLayout } from "@/components/posts/MobilePostsFeedLayout";
-import { MobilePostsListItem } from "@/components/posts/MobilePostsListItem";
 import {
+  UIHookRegistry,
+  UIPresenterRegistry,
+  MobileGameInfoTitleFigure,
+  MobileDetailsBox,
+  MobileTrendingReviewCard,
+  MobileCollectionThumbnailCard,
+  MobileGameAchievementListItem,
+  MobileUserLevelHeader,
+  MobileJournalAchievementsGameGroup,
+  MobileProfileStatsView,
+  MobileBlogArticleLanguageLink,
+  MobileMcpGuideScreen,
+  MobilePostsFeedLayout,
+  MobilePostsListItem,
   MobileJournalMonthHeader,
   MobileJournalYearHeader,
-} from "@/components/journal/MobileJournalHeaders";
-import { MobileJournalOverviewItem } from "@/components/journal/MobileJournalOverviewItem";
-import { MobileProfileReviewListEmpty } from "@/components/review/list/MobileProfileReviewListEmpty";
-import { MobileProfileReviewListItem } from "@/components/review/list/MobileProfileReviewListItem";
+  MobileJournalOverviewItem,
+  MobileProfileReviewListItem,
+} from "@repo/ui";
+import { shareGeneratedFile } from "@/util/shareGeneratedFile";
+import { saveGeneratedFile } from "@/util/saveGeneratedFile";
 import { LinkWrapper } from "@/components/general/LinkWrapper";
 import { useIonRouterWrapper } from "@/components/general/hooks/useIonRouterWrapper";
 import { IonModalWrapper } from "@/components/general/IonModalWrapper";
@@ -30,6 +29,8 @@ import { useIonScrollPosition } from "@/components/general/hooks/useIonScrollPos
 import { useIonViewActive } from "@/components/general/hooks/useIonViewActive";
 import { useOpenGameSearch } from "@/components/general/hooks/useOpenGameSearch";
 import { useEntrySplashDone } from "@/components/general/splash/useEntrySplashDone";
+import { MobileExplorePeriodSelect } from "@/components/explore/MobileExplorePeriodSelect";
+import { MobileProfileReviewListEmpty } from "@/components/review/list/MobileProfileReviewListEmpty";
 
 export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   GameInfoTitleFigure: MobileGameInfoTitleFigure,
