@@ -3,4 +3,14 @@
  */
 
 export * from "./useIsLibraryHidden";
+export * from "./useLibraryBreakpoint";
+export * from "./useLibraryBulkAction";
+export * from "./useLibraryDisplayPrefs";
+export * from "./useLibraryEntries";
+export * from "./useLibraryItems";
+export * from "./useLibraryQueryState";
+export * from "./useLibrarySummary";
+export * from "./useLibraryViews";
+export * from "./useOwnEntriesForGames";
+export * from "./useSaveCollectionOrder";
 export * from "./useUserLibrary";

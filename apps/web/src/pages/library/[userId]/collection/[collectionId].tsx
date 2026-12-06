@@ -1,7 +1,7 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { LibraryViewLayout, CollectionView } from "@repo/ui";
-import { Stack } from "@mantine/core";
+import { LibraryScreen } from "@repo/ui";
+import { Box } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { CollectionsService } from "@repo/wrapper/server";
 import { GetServerSidePropsContext } from "next";
@@ -39,7 +39,7 @@ const Collection = ({ seoProfile, seoCollection }: Props) => {
   const { userId, collectionId } = router.query;
   const username = seoProfile?.username;
   return (
-    <Stack className={"lg:my-10"}>
+    <Box className="w-full min-w-0">
       <ProfileOpenGraph
         profile={seoProfile}
         title={
@@ -55,13 +55,11 @@ const Collection = ({ seoProfile, seoCollection }: Props) => {
           t("seo.collection.description", { username })
         }
       />
-      <LibraryViewLayout userId={userId as string | undefined}>
-        <CollectionView
-          libraryUserId={userId as string}
-          collectionId={collectionId as string}
-        />
-      </LibraryViewLayout>
-    </Stack>
+      <LibraryScreen
+        ownerId={userId as string}
+        collectionId={collectionId as string}
+      />
+    </Box>
   );
 };
 

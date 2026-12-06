@@ -2,10 +2,10 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
-import type { CollectionEntry } from './CollectionEntry';
+import type { CollectionEntryListItemDto } from './CollectionEntryListItemDto';
 import type { PaginationInfo } from './PaginationInfo';
 export type CollectionEntriesPaginatedResponseDto = {
-    data: Array<CollectionEntry>;
+    data: Array<CollectionEntryListItemDto>;
     pagination: PaginationInfo;
 };
 

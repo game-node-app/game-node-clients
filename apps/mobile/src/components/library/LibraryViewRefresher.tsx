@@ -1,40 +1,27 @@
 import { IonRefresher, IonRefresherContent } from "@ionic/react";
 import { useQueryClient } from "@tanstack/react-query";
+import { invalidateLibraryContentQueries } from "@repo/ui";
 
 interface Props {
   userId: string;
   collectionId?: string;
 }
 
-const LibraryViewRefresher = ({ userId, collectionId }: Props) => {
+const LibraryViewRefresher = ({ collectionId }: Props) => {
   const queryClient = useQueryClient();
 
   return (
     <IonRefresher
       slot={"fixed"}
       onIonRefresh={async (evt) => {
-        const promises = [
-          queryClient.invalidateQueries({
-            queryKey: ["library", userId],
-          }),
-          queryClient.invalidateQueries({
-            queryKey: ["collection-entries", "all", userId],
-          }),
-        ];
+        await invalidateLibraryContentQueries(queryClient);
 
         if (collectionId) {
-          promises.push(
-            ...[
-              queryClient.invalidateQueries({
-                queryKey: ["collection", collectionId],
-              }),
-              queryClient.invalidateQueries({
-                queryKey: ["collection-entries", collectionId],
-              }),
-            ],
-          );
+          await queryClient.invalidateQueries({
+            queryKey: ["collection", collectionId],
+          });
         }
-        await Promise.all(promises);
+
         evt.detail.complete();
       }}
     >

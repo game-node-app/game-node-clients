@@ -1,15 +1,12 @@
 import { AppPage } from "@/components/general/AppPage.tsx";
 import { useTranslation } from "@repo/locales";
-import LibraryViewFab from "@/components/library/fab/LibraryViewFab";
 import { LibraryViewRefresher } from "@/components/library/LibraryViewRefresher.tsx";
-import { useIonRouter } from "@ionic/react";
 import {
-  LibraryView,
-  LibraryViewLayout,
+  LibraryScreen,
+  SessionAuth,
   useUserId,
   useUserProfile,
 } from "@repo/ui";
-import { SessionAuth } from "@repo/ui";
 
 interface Props {
   userId?: string;
@@ -20,11 +17,7 @@ const LibraryPage = (props: Props) => {
   const ownUserId = useUserId();
   const targetUserId = props.userId ?? ownUserId;
 
-  useIonRouter();
-
   useUserProfile(targetUserId);
-
-  const isOwnLibrary = targetUserId === ownUserId;
 
   return (
     <AppPage
@@ -38,11 +31,12 @@ const LibraryPage = (props: Props) => {
       <SessionAuth
         requireAuth={props.userId == undefined || props.userId === "undefined"}
       >
-        <LibraryViewRefresher userId={targetUserId!} />
-        {isOwnLibrary && <LibraryViewFab />}
-        <LibraryViewLayout userId={targetUserId}>
-          <LibraryView libraryUserId={targetUserId!} />
-        </LibraryViewLayout>
+        {targetUserId ? (
+          <>
+            <LibraryViewRefresher userId={targetUserId} />
+            <LibraryScreen ownerId={targetUserId} />
+          </>
+        ) : null}
       </SessionAuth>
     </AppPage>
   );

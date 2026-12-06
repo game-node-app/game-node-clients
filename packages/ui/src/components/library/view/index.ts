@@ -3,6 +3,3 @@
  */
 
 export * from "./LibraryHiddenState";
-export * from "./LibraryView";
-export * from "./LibraryViewLayout";
-export * from "./sidebar/index";

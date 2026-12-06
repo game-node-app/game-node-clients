@@ -18,6 +18,7 @@ const IonModalWrapper = ({
   breakpoints,
   initialBreakpoint,
   onBreakpointChange,
+  expandToScroll,
   withCloseButton = true,
   padding,
   p,
@@ -43,6 +44,7 @@ const IonModalWrapper = ({
       }}
       breakpoints={breakpoints}
       initialBreakpoint={initialBreakpoint}
+      expandToScroll={expandToScroll}
       onIonBreakpointDidChange={(evt) => {
         if (onBreakpointChange) {
           onBreakpointChange(evt.detail.breakpoint);

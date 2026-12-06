@@ -4,11 +4,11 @@
 /* eslint-disable */
 export type FindGamesByCollectionTypeRequestDto = {
     collectionType: FindGamesByCollectionTypeRequestDto.collectionType;
+    limit?: number;
     from?: string;
     to?: string;
     relations?: Record<string, any>;
     offset?: number;
-    limit?: number;
 };
 export namespace FindGamesByCollectionTypeRequestDto {
     export enum collectionType {

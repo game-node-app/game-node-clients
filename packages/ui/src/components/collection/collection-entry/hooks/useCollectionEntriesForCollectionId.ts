@@ -1,7 +1,6 @@
 import { ExtendedUseQueryResult } from "#@/util/types/ExtendedUseQueryResult";
 import {
   CollectionEntriesPaginatedResponseDto,
-  CollectionsEntriesService,
   type FindCollectionEntriesForCollectionIdDto,
 } from "@repo/wrapper/server";
 import {
@@ -10,6 +9,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { fetchLibraryEntries } from "#@/components/library/api/libraryApi";
+import type { LibraryEntriesRequest } from "#@/components/library/api/types";
 
 interface UseCollectionEntriesForCollectionIdProps
   extends FindCollectionEntriesForCollectionIdDto {
@@ -19,10 +20,6 @@ interface UseCollectionEntriesForCollectionIdProps
 /**
  * Returns a list of collection entries for the current user based on a collection id.
  * Automatically aggregates games.
- * @param collectionId
- * @param limit
- * @param offset
- * @param gameRelations
  */
 export function useCollectionEntriesForCollectionId({
   collectionId,
@@ -62,18 +59,22 @@ export function useCollectionEntriesForCollectionId({
     ...useQuery({
       queryKey,
       queryFn: async () => {
-        return CollectionsEntriesService.collectionsEntriesControllerFindAllByCollectionIdV1(
+        const request: LibraryEntriesRequest = {
+          offset,
+          limit,
+          orderBy,
+          status,
+          gameFilters,
+          search: hasSearch ? search : undefined,
+          hasCustomCover: hasCustomCover ? true : undefined,
+        };
+
+        return fetchLibraryEntries({
+          scope: "collection",
+          ownerId: viewerId ?? "",
           collectionId,
-          {
-            offset,
-            limit,
-            orderBy,
-            status,
-            gameFilters,
-            ...(hasSearch ? { search } : {}),
-            ...(hasCustomCover ? { hasCustomCover: true } : {}),
-          },
-        );
+          request,
+        });
       },
       enabled: !!collectionId,
       placeholderData: keepPreviousData,

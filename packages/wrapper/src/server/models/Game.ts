@@ -29,6 +29,8 @@ export type Game = {
     slug: string;
     aggregatedRating?: number;
     aggregatedRatingCount?: number;
+    totalRating?: number | null;
+    totalRatingCount?: number | null;
     category: Game.category;
     status: Game.status;
     summary: string;

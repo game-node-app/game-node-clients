@@ -11,8 +11,8 @@ export function useAchievements({ offset = 0, limit = 1000 }: Props) {
     queryKey: ["achievements", "all", offset, limit],
     queryFn: () => {
       return AchievementsService.achievementsControllerGetAchievementsV1(
-        offset,
         limit,
+        offset,
       );
     },
   });
