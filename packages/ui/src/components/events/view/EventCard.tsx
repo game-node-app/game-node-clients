@@ -12,7 +12,9 @@ import {
 import { getAwardsScreenHref } from "#@/components/events/util/seasonEvents";
 import { useSeasonEvents } from "#@/components/events/hooks/useSeasonEvents";
 import { useGames } from "#@/components/game/hooks/useGames";
+import { DEFAULT_SEARCH_TRENDING_GAMES_DTO } from "#@/components/game/trending/TrendingGamesList";
 import { useRecap } from "#@/components/recap/hooks/useRecap";
+import { useTrendingGames } from "#@/components/statistics/hooks/useTrendingGames";
 import { cn, Link } from "#@/util";
 import { Badge, Box, Group, Progress, Stack, Text } from "@mantine/core";
 import { IconAward } from "@tabler/icons-react";
@@ -55,6 +57,11 @@ export interface EventCardProps {
 
 const DAY_IN_MS = 86_400_000;
 const COVERS_MAX = 4;
+/** Last-resort covers of the Awards art, so it never falls back to a medal. */
+const TRENDING_COVERS_REQUEST = {
+  ...DEFAULT_SEARCH_TRENDING_GAMES_DTO,
+  limit: COVERS_MAX,
+};
 
 function uniqueGameIds(ids: Array<number | null | undefined>): number[] {
   return Array.from(
@@ -155,8 +162,13 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
 
   let coverIds: Array<number | null | undefined> = [];
   if (kind === "awards-voting") {
-    coverIds =
+    // The ballot is only read with a session. Fall back to the public GOTY
+    // suggestions so a visitor (or a failed ballot read) still gets covers.
+    const ballotNomineeIds =
       gotyBallotCategory?.nominees.map((nominee) => nominee.gameId) ?? [];
+    const suggestedIds =
+      gotyCategory?.suggestions.map((suggestion) => suggestion.gameId) ?? [];
+    coverIds = [...ballotNomineeIds, ...suggestedIds];
   } else if (kind === "awards-results") {
     const orderedResults = [...(results ?? [])].sort(
       (a, b) => (a.category?.order ?? 0) - (b.category?.order ?? 0),
@@ -174,9 +186,26 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
   }
 
   const uniqueCoverIds = uniqueGameIds(coverIds);
+  const isAwards = !isRecap;
+  const needsTrendingCovers =
+    isAwards &&
+    (kind === "awards-voting" || kind === "awards-results") &&
+    uniqueCoverIds.length === 0;
+  const trendingCoversQuery = useTrendingGames(TRENDING_COVERS_REQUEST, {
+    enabled: needsTrendingCovers,
+  });
+  const trendingCoverIds = uniqueGameIds(
+    needsTrendingCovers
+      ? (trendingCoversQuery.data?.items ?? [])
+          .map((item) => item.sourceId)
+          .filter((id): id is number => typeof id === "number")
+      : [],
+  );
+  const resolvedCoverIds =
+    uniqueCoverIds.length > 0 ? uniqueCoverIds : trendingCoverIds;
   const gamesQuery = useGames(
     {
-      gameIds: uniqueCoverIds.length > 0 ? uniqueCoverIds : undefined,
+      gameIds: resolvedCoverIds.length > 0 ? resolvedCoverIds : undefined,
       relations: { cover: true },
     },
     false,
@@ -185,7 +214,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
   const gamesById = new Map<number, Game>(
     (gamesQuery.data ?? []).map((game) => [game.id, game]),
   );
-  const covers = uniqueCoverIds.map((gameId) => gamesById.get(gameId));
+  const covers = resolvedCoverIds.map((gameId) => gamesById.get(gameId));
 
   const hours = formatPlaytimeHours(recap?.totalPlaytimeSeconds, locale);
   const gamesCount = formatNumber(recap?.topGames.length, locale);
@@ -212,7 +241,8 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
     <Box className={visualClassName}>{visual}</Box>
   );
 
-  const trophyVisual = (
+  /** Medal fallback of the Retrospectiva teaser (the Awards cards never use it). */
+  const recapMedalVisual = (
     <Box
       aria-hidden={"true"}
       className={
@@ -236,6 +266,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
     <EventCardShell
       kind={kind}
       layout={layout}
+      artOnNarrow={isAwards}
       art={
         halfArt ??
         (visual ? (
@@ -429,11 +460,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
               </Link>,
             )}
       </>,
-      covers.some(Boolean) ? (
-        <EventCardCovers games={covers} stretch={layout === "mobile"} />
-      ) : (
-        trophyVisual
-      ),
+      <EventCardCovers games={covers} stretch={layout === "mobile"} />,
     );
   }
 
@@ -491,11 +518,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
           ) : undefined,
         )}
       </>,
-      covers.some(Boolean) ? (
-        <EventCardCovers games={covers} stretch={layout === "mobile"} />
-      ) : (
-        trophyVisual
-      ),
+      <EventCardCovers games={covers} stretch={layout === "mobile"} />,
     );
   }
 
@@ -526,7 +549,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
             </EventCardButton>,
           )}
         </>,
-        trophyVisual,
+        recapMedalVisual,
       );
     }
 
