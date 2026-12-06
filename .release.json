@@ -1,0 +1,28 @@
+{
+  "source": "f70694bb2f52606cfea105b12f171084cf0c15ef",
+  "changesets": [
+    ".changeset/library-menu-shortcuts.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[f18377562beb80197f15f90a6c44d816f6088167...f70694bb2f52606cfea105b12f171084cf0c15ef]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch",
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/f70694bb2f52606cfea105b12f171084cf0c15ef",
+  "versions": {
+    "web": "1.34.5",
+    "mobile": "1.32.6"
+  }
+}
