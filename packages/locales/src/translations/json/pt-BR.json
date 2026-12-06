@@ -3617,9 +3617,13 @@
     },
     "search": {
       "fetchFailed": "Falha ao buscar resultados.",
+      "games": "Jogos",
       "noResults": "Sem resultados.",
       "placeholder": "Buscar usuários ou jogos",
-      "startTyping": "Comece a digitar para ver resultados."
+      "startTyping": "Comece a digitar para ver resultados.",
+      "typeLabel": "Tipo de busca",
+      "users": "Usuários",
+      "usersPlaceholder": "Buscar usuários"
     },
     "wrapped": {
       "background": {
