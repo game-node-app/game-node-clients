@@ -521,6 +521,9 @@ describe("CollectionEntryDetailView desktop owner (W7′)", () => {
       await screen.findByRole("heading", { level: 1, name: "Elden Ring" }),
     ).toBeInTheDocument();
     expect(
+      screen.getByRole("button", { name: /library\.entryPage\.allGames/ }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText("2022 · FromSoftware · RPG de ação"),
     ).toBeInTheDocument();
     expect(
@@ -839,6 +842,33 @@ describe("CollectionEntryDetailView mobile owner (M8′)", () => {
         name: "library.actions.removeFromFavorites",
       }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("uses the native header back instead of a second in-page back link", async () => {
+    renderView();
+
+    await screen.findByRole("heading", { level: 1, name: "Elden Ring" });
+    expect(
+      document.querySelector('[data-slot="entry-hero-back"]'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("library.entryPage.allGames"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens the record date picker with a full-width calendar", async () => {
+    renderView();
+
+    fireEvent.click(
+      await screen.findByText("library.entryPage.record.started"),
+    );
+
+    const calendar = await waitFor(() => {
+      const element = document.querySelector("[data-calendar]");
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    expect(calendar).toHaveAttribute("data-full-width", "true");
   });
 });
 

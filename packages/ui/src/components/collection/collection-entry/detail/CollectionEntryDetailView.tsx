@@ -316,11 +316,6 @@ const CollectionEntryDetailView = ({
     onError: createErrorNotification,
   });
 
-  const defaultBackLabel = isOwner
-    ? t("library.entryPage.allGames")
-    : t("library.entryPage.ownerLibrary", { username: ownerName ?? "" });
-  const backLabel = navMatch?.context.backLabel ?? defaultBackLabel;
-
   const handleGoBack = useCallback(() => {
     if (onGoBack) {
       onGoBack();
@@ -616,8 +611,6 @@ const CollectionEntryDetailView = ({
       onCopyLink={() => void copyLink()}
       onChangeCover={coverUtils.open}
       onRequestRemove={removeUtils.open}
-      onGoBack={handleGoBack}
-      backLabel={backLabel}
       isPending={updateMutation.isPending || favoriteMutation.isPending}
       backdropImageSize={backgroundImageSize}
     />

@@ -266,13 +266,14 @@ export function CollectionEntryMobileRecordCard({
           <DatePicker
             value={datePickerValue}
             onChange={applyDate}
+            fullWidth
             className="w-full"
           />
         </DatesProvider>
         <button
           type="button"
           onClick={() => applyDate(null)}
-          className="mt-3 inline-flex h-8 items-center justify-center rounded-[4px] border border-nav-border bg-nav-raised px-3 text-[14px] font-medium text-nav-text transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-[8px] border border-nav-border bg-nav-raised px-3 text-[14px] font-medium text-nav-text transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           {t("actions.clear")}
         </button>
