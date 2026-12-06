@@ -10,6 +10,7 @@ import { RecapCustomizePanel } from "../../../../../packages/ui/src/components/w
 import { RecapAuraCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapAuraCard";
 import { RecapBentoCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapBentoCard";
 import { RecapDashCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapDashCard";
+import { RecapMosaicCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapMosaicCard";
 import { RecapPosterCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapPosterCard";
 import { RecapSummaryCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapSummaryCard";
 import {
@@ -153,7 +154,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("customization helpers", () => {
-  it("defaults keep the template look and hide the comparison", () => {
+  it("defaults keep the template look and keep comparison and game hours hidden/off", () => {
     expect(DEFAULT_RECAP_CUSTOMIZATION).toEqual({
       backdropGameId: null,
       backdropOpacity: null,
@@ -162,6 +163,7 @@ describe("customization helpers", () => {
       accent: "brand",
       extraStat: "finished",
       showComparison: false,
+      hideGameHours: false,
     });
     expect(getRecapAccent()).toBe(RECAP_ACCENTS.brand);
     expect(getRecapAccent(custom({ accent: "violet" }))).toBe("#8B7CF6");
@@ -237,6 +239,7 @@ describe("customization in the cards", () => {
     ["Bento", RecapBentoCard],
     ["Aura", RecapAuraCard],
     ["Feed summary", RecapSummaryCard],
+    ["Feed mosaic", RecapMosaicCard],
   ])("%s draws the chosen official image", (_, Card) => {
     renderCard(
       <Card
@@ -264,9 +267,9 @@ describe("customization in the cards", () => {
   });
 
   it.each([
-    ["Poster", RecapPosterCard, 35],
-    ["Dash", RecapDashCard, 35],
-    ["Bento", RecapBentoCard, 50],
+    ["Poster", RecapPosterCard, 5],
+    ["Dash", RecapDashCard, 5],
+    ["Bento", RecapBentoCard, 5],
   ])("%s blurs the art by its default or by the user's choice", (_, Card, px) => {
     const standard = renderCard(<Card {...props()} />);
     expect(screen.getByTestId("backdrop").getAttribute("data-blur")).toBe(

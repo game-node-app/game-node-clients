@@ -945,12 +945,14 @@ export type TranslationSchema = {
   };
   blog: {
     buttons: {
+      viewAuthorProfile: string;
       browseBlog: string;
       seeMore: string;
     };
     contentNotice: string;
     disclaimer: string;
     labels: {
+      aboutAuthor: string;
       draft: string;
       reviewedGame: string;
       tags: string;
@@ -1190,6 +1192,8 @@ export type TranslationSchema = {
   console: {
     a11y: {
       row: string;
+      rowNext: string;
+      rowPrevious: string;
     };
     explore: {
       bestRated: string;
@@ -1799,6 +1803,7 @@ export type TranslationSchema = {
         story: string;
       };
       messages: {
+        downloaded: string;
         generateFailed: string;
         linkCopied: string;
         saved: string;
@@ -3700,6 +3705,7 @@ export type TranslationSchema = {
         overlayHint: string;
         reset: string;
         resetOpacity: string;
+        hideGameHours: string;
         showComparison: string;
         title: string;
       };
@@ -3740,6 +3746,7 @@ export type TranslationSchema = {
         dash: string;
         poster: string;
         summary: string;
+        mosaic: string;
       };
       title: string;
       video: {
@@ -3852,8 +3859,10 @@ export type TranslationSchema = {
       collapse: string;
       expand: string;
       groups: {
+        collection: string;
         discover: string;
-        yourSpace: string;
+        play: string;
+        progress: string;
       };
       title: string;
     };

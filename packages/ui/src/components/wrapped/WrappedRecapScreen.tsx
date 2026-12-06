@@ -16,6 +16,7 @@ import {
   RecapCardFonts,
 } from "#@/components/wrapped/card/RecapCardFonts";
 import { RecapSummaryCard } from "#@/components/wrapped/card/RecapSummaryCard";
+import { RecapMosaicCard } from "#@/components/wrapped/card/RecapMosaicCard";
 import {
   DEFAULT_RECAP_CUSTOMIZATION,
   RECAP_BACKDROP_BLUR,
@@ -71,6 +72,8 @@ import {
   Tooltip,
   Transition,
 } from "@mantine/core";
+import { useSaveFile } from "#@/context";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
 import { useMediaQuery, useViewportSize } from "@mantine/hooks";
 import {
@@ -87,8 +90,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /** Story has the editorial templates; Feed keeps the wide summary. */
 const TEMPLATES_BY_FORMAT: Record<RecapCardFormat, RecapTemplate[]> = {
-  story: ["poster", "dash", "bento", "aura"],
-  feed: ["summary"],
+  story: [
+    "poster",
+    "dash",
+    "bento",
+    "aura",
+  ],
+  feed: ["summary", "mosaic"],
 };
 
 interface Props {
@@ -104,17 +112,6 @@ interface Props {
    * @default "week"
    */
   initialPeriod?: RecapPeriod;
-}
-
-function downloadFile(file: File) {
-  const objectURL = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.download = file.name;
-  link.href = objectURL;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(objectURL);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -140,6 +137,10 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
   const compact = !isWide;
   const { height: viewportHeight } = useViewportSize();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Desktop settings panel: one concern per tab instead of one long scroll.
+  const [panelTab, setPanelTab] = useState<"template" | "backdrop" | "style">(
+    "template",
+  );
   const [sheetTab, setSheetTab] = useState<"format" | "backdrop" | "style">(
     "backdrop",
   );
@@ -239,6 +240,17 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
     return game ? [game] : [];
   });
 
+  const saveFile = useSaveFile();
+  const saveAndConfirm = async (file: File) => {
+    // Native builds have no browser download: the app stores the file itself.
+    const savedByApp = await saveFile(file);
+    notifications.show({
+      message: savedByApp
+        ? t("game.share.messages.saved")
+        : t("game.share.messages.downloaded"),
+    });
+  };
+
   const shareMutation = useMutation({
     mutationFn: async (downloadOnly: boolean = false) => {
       const node = cardRef.current;
@@ -248,7 +260,7 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
       const file = await exportCardImage(node, format);
 
       if (downloadOnly) {
-        return downloadFile(file);
+        return saveAndConfirm(file);
       }
 
       await onShare(file);
@@ -257,8 +269,11 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
   });
 
   // The template the card is drawn with and the area its media fills.
-  const activeTemplate: RecapMediaTemplate =
-    format === "feed" ? "summary" : template;
+  const activeTemplate: RecapMediaTemplate = TEMPLATES_BY_FORMAT[
+    format
+  ].includes(template)
+    ? template
+    : TEMPLATES_BY_FORMAT[format][0]!;
   const mediaRect = RECAP_MEDIA_RECTS[activeTemplate];
 
   const videoMutation = useMutation({
@@ -285,7 +300,7 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
       });
 
       if (downloadOnly) {
-        return downloadFile(file);
+        return saveAndConfirm(file);
       }
 
       await onShare(file);
@@ -324,9 +339,12 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
       custom,
     };
 
-    if (format === "feed" || target === "summary") {
-      return <RecapSummaryCard {...props} />;
+    // Each format only draws its own templates; anything else falls back.
+    if (!TEMPLATES_BY_FORMAT[format].includes(target)) {
+      target = TEMPLATES_BY_FORMAT[format][0]!;
     }
+    if (target === "summary") return <RecapSummaryCard {...props} />;
+    if (target === "mosaic") return <RecapMosaicCard {...props} />;
     if (target === "dash") return <RecapDashCard {...props} />;
     if (target === "bento") return <RecapBentoCard {...props} />;
     if (target === "aura") return <RecapAuraCard {...props} />;
@@ -756,7 +774,11 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
                 )}
                 {sheetTab === "backdrop" && backgroundControl}
                 {sheetTab === "style" && (
-                  <RecapCustomizePanel value={custom} onChange={setCustom} />
+                  <RecapCustomizePanel
+                    value={custom}
+                    onChange={setCustom}
+                    showExtraStat={activeTemplate !== "mosaic"}
+                  />
                 )}
               </div>
             </div>
@@ -767,7 +789,7 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
   }
 
   return (
-    <div className={"flex flex-col w-full max-w-6xl mx-auto p-4 mb-20 gap-6"}>
+    <div className={"flex flex-col w-full max-w-6xl mx-auto p-4 mb-20 md:mb-0 gap-6"}>
       <RecapCardFonts />
       <div className={"flex flex-wrap items-center justify-between gap-4"}>
         <Title order={2}>{t("mobile.wrapped.title")}</Title>
@@ -792,17 +814,7 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
           }}
         >
           <div className={"flex items-center justify-between gap-4"}>
-            <Text {...captionProps}>{t("mobile.wrapped.labels.preview")}</Text>
-            <Text {...captionProps}>
-              {cardSize.width} × {cardSize.height} · {hasVideo ? "MP4" : "JPG"}
-            </Text>
-          </div>
-
-          <div className={"flex flex-1 flex-col justify-center"}>
-            {previewContent}
-          </div>
-
-          <div className={"flex justify-center"}>
+            {/* The format sits with the preview it changes, like a canvas size. */}
             <fieldset
               disabled={exportPending}
               className={cn(
@@ -812,7 +824,8 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
             >
               <SegmentedControl
                 aria-label={t("mobile.wrapped.labels.format")}
-                className={"w-56"}
+                className={"w-52"}
+                size={"xs"}
                 data={[
                   { label: t("mobile.wrapped.formats.story"), value: "story" },
                   { label: t("mobile.wrapped.formats.feed"), value: "feed" },
@@ -822,6 +835,13 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
                 onChange={(value) => onFormatChange(value as RecapCardFormat)}
               />
             </fieldset>
+            <Text {...captionProps}>
+              {cardSize.width} × {cardSize.height} · {hasVideo ? "MP4" : "JPG"}
+            </Text>
+          </div>
+
+          <div className={"flex flex-1 flex-col justify-center"}>
+            {previewContent}
           </div>
         </div>
 
@@ -840,13 +860,43 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
               exportPending && "opacity-50",
             )}
           >
-            <Stack gap={"xl"}>
-              {templatePicker}
-              {backgroundControl}
-
-              <div className={"h-px bg-line/40"} />
-
-              <RecapCustomizePanel value={custom} onChange={setCustom} />
+            <Stack gap={"lg"}>
+              <SegmentedControl
+                fullWidth
+                aria-label={t("mobile.wrapped.labels.customize")}
+                data={[
+                  {
+                    value: "template",
+                    label: t("mobile.wrapped.labels.template"),
+                  },
+                  {
+                    value: "backdrop",
+                    label: t("mobile.wrapped.labels.backdrop"),
+                  },
+                  { value: "style", label: t("mobile.wrapped.labels.style") },
+                ]}
+                value={panelTab}
+                onChange={(next) => setPanelTab(next as typeof panelTab)}
+              />
+              {panelTab === "template" && (
+                <RecapTemplatePicker
+                  value={template}
+                  options={templateOptions}
+                  format={format}
+                  columns={format === "feed" ? 2 : 4}
+                  getLabel={(value) => t(`mobile.wrapped.templates.${value}`)}
+                  onChange={setTemplate}
+                  renderPreview={(option) => renderTemplate(option)}
+                />
+              )}
+              {panelTab === "backdrop" && backgroundControl}
+              {panelTab === "style" && (
+                <RecapCustomizePanel
+                    value={custom}
+                    onChange={setCustom}
+                    showExtraStat={activeTemplate !== "mosaic"}
+                  />
+              )}
             </Stack>
           </fieldset>
 

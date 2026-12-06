@@ -38,24 +38,28 @@ export interface RecapCustomization {
   extraStat: RecapExtraStat;
   /** Whether the change against the previous period is drawn. Off by default. */
   showComparison: boolean;
+  /** Hides the hours played of each game (the total stays). Off by default. */
+  hideGameHours: boolean;
 }
 
 /** Art opacity each template uses until the user moves the slider. */
 export const RECAP_BACKDROP_OPACITY = {
-  poster: 0.9,
-  dash: 0.9,
-  bento: 0.85,
-  aura: 0.4,
-  summary: 0.8,
+  poster: 0.5,
+  dash: 0.5,
+  bento: 0.5,
+  aura: 0.5,
+  summary: 0.5,
+  mosaic: 0.5,
 } as const;
 
 /** Blur of the art, in pixels, each template uses until the user moves the slider. */
 export const RECAP_BACKDROP_BLUR = {
-  poster: 35,
-  dash: 35,
-  bento: 50,
-  aura: 60,
-  summary: 80,
+  poster: 5,
+  dash: 5,
+  bento: 5,
+  aura: 5,
+  summary: 5,
+  mosaic: 5,
 } as const;
 
 /** Largest blur the user can pick, in pixels. */
@@ -85,6 +89,7 @@ export const DEFAULT_RECAP_CUSTOMIZATION: RecapCustomization = {
   accent: "brand",
   extraStat: "finished",
   showComparison: false,
+  hideGameHours: false,
 };
 
 export function getRecapAccent(custom?: RecapCustomization): string {

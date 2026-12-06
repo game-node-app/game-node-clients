@@ -941,12 +941,14 @@
   },
   "blog": {
     "buttons": {
+      "viewAuthorProfile": "Ver perfil",
       "browseBlog": "Explorar o blog",
       "seeMore": "Ver mais"
     },
     "contentNotice": "Sendo assim, estas postagens do blog podem não compartilhar ou refletir os ideais, visão ou opiniões da equipe principal do GameNode. O conteúdo é de responsabilidade do autor da postagem. Por favor, contate nossa equipe pelo Discord se notar algum problema.",
     "disclaimer": "Nossas postagens do blog são publicadas por colaboradores independentes como forma de dar visibilidade aos grandes escritores e editores da nossa comunidade. Você também pode escrever para nós se tiver interesse!",
     "labels": {
+      "aboutAuthor": "Sobre o autor",
       "draft": "Rascunho",
       "reviewedGame": "Jogo avaliado",
       "tags": "Tags",
@@ -1185,7 +1187,9 @@
   },
   "console": {
     "a11y": {
-      "row": "Use as setas esquerda e direita para navegar nesta fileira."
+      "row": "Use as setas esquerda e direita para navegar nesta fileira.",
+      "rowNext": "Rolar para a direita",
+      "rowPrevious": "Rolar para a esquerda"
     },
     "explore": {
       "bestRated": "Mais bem avaliados"
@@ -1795,6 +1799,7 @@
         "story": "Story"
       },
       "messages": {
+        "downloaded": "Imagem baixada!",
         "generateFailed": "Falha ao gerar a imagem final.",
         "linkCopied": "Link copiado para a área de transferência",
         "saved": "Imagem salva em Documentos!"
@@ -3696,6 +3701,7 @@
         "overlayHint": "Escurece a foto ou o clipe para o texto continuar legível.",
         "reset": "Restaurar",
         "resetOpacity": "Usar a opacidade padrão",
+        "hideGameHours": "Ocultar horas de cada jogo",
         "showComparison": "Comparar com o período anterior",
         "title": "Personalizar"
       },
@@ -3735,7 +3741,8 @@
         "bento": "Bento",
         "dash": "Dash",
         "poster": "Cartaz",
-        "summary": "Resumo"
+        "summary": "Resumo",
+        "mosaic": "Mosaico"
       },
       "title": "Wrapped",
       "video": {
@@ -3848,8 +3855,10 @@
       "collapse": "Recolher navegação",
       "expand": "Expandir navegação",
       "groups": {
+        "collection": "Sua coleção",
         "discover": "Descobrir",
-        "yourSpace": "Seu espaço"
+        "play": "Jogar",
+        "progress": "Progresso"
       },
       "title": "Navegar"
     },
