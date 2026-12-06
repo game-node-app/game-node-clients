@@ -1565,6 +1565,11 @@
         "endsInDays": "Fecha em {{days}} dias",
         "endsTomorrow": "Fecha amanhã",
         "eyebrow": "Awards {{year}}",
+        "eyebrowNominations": "Awards {{year}} · Indicações",
+        "eyebrowNominationsOpen": "Awards {{year}} · Indicações abertas",
+        "eyebrowResults": "Awards {{year}} · Resultado",
+        "eyebrowVoting": "Awards {{year}} · Votação",
+        "eyebrowVotingOpen": "Awards {{year}} · Votação aberta",
         "nominationSlot": "Sua indicação",
         "nominationsDescription": "Indique até 3 jogos por categoria. Os mais indicados vão para a cédula de {{date}}.",
         "nominationsHeadline": "Quais foram os jogos do ano?",
@@ -1586,6 +1591,8 @@
         "votingHeadlineSingle": "Falta 1 categoria na sua cédula",
         "votingPrimary": "Continuar votando",
         "votingProgress": "Sua cédula {{voted}} de {{total}} categorias",
+        "votingProgressCount": "{{voted}} de {{total}} categorias",
+        "votingProgressLabel": "Sua cédula",
         "votingSecondary": "Ver cédula"
       },
       "recap": {

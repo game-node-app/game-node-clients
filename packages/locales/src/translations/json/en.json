@@ -1565,6 +1565,11 @@
         "endsInDays": "Ends in {{days}} days",
         "endsTomorrow": "Ends tomorrow",
         "eyebrow": "Awards {{year}}",
+        "eyebrowNominations": "Awards {{year}} · Nominations",
+        "eyebrowNominationsOpen": "Awards {{year}} · Nominations open",
+        "eyebrowResults": "Awards {{year}} · Results",
+        "eyebrowVoting": "Awards {{year}} · Voting",
+        "eyebrowVotingOpen": "Awards {{year}} · Voting open",
         "nominationSlot": "Your nomination",
         "nominationsDescription": "Nominate up to 3 games per category. The most nominated go to the ballot on {{date}}.",
         "nominationsHeadline": "Which games defined the year?",
@@ -1586,6 +1591,8 @@
         "votingHeadlineSingle": "1 category left in your ballot",
         "votingPrimary": "Keep voting",
         "votingProgress": "Your ballot {{voted}} of {{total}} categories",
+        "votingProgressCount": "{{voted}} of {{total}} categories",
+        "votingProgressLabel": "Your ballot",
         "votingSecondary": "View ballot"
       },
       "recap": {

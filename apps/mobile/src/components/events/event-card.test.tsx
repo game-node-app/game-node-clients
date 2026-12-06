@@ -170,7 +170,10 @@ function gotyCategory(): VotableAwardsCategoryDto {
   } as unknown as VotableAwardsCategoryDto;
 }
 
-function ballot(categoriesVoted: number): AwardsBallotDto {
+function ballot(
+  categoriesVoted: number,
+  voteGameId: number | null = null,
+): AwardsBallotDto {
   return {
     eventId: 12,
     year: 2026,
@@ -184,7 +187,7 @@ function ballot(categoriesVoted: number): AwardsBallotDto {
         description: "",
         order: 1,
         isPersonalGOTY: false,
-        voteGameId: null,
+        voteGameId,
         playedNomineesCount: 4,
         suggestedGameId: null,
         nominees: Array.from({ length: 6 }, (_, index) => ({
@@ -396,7 +399,9 @@ describe("EventCard · Awards Indicações", () => {
 
     renderCard("awards-nominations");
 
-    await waitFor(() => expect(screen.getByText("Awards 2026")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText("Awards 2026 · Indicações abertas")).toBeTruthy(),
+    );
 
     expect(screen.getByText("Quais foram os jogos do ano?")).toBeTruthy();
     expect(
@@ -413,6 +418,14 @@ describe("EventCard · Awards Indicações", () => {
     expect(screen.getByText("Sua indicação")).toBeTruthy();
     expect(buttonHref("Indicar jogos")).toBe("/awards/2026/nominations");
     expect(buttonHref("Ver categorias")).toBe("/awards/2026/nominations");
+
+    // Wide fans four covers around the "Sua indicação" slot.
+    const art = screen.getByTestId("awards-event-art");
+    expect(art.dataset.phase).toBe("nominations");
+    expect(art.querySelectorAll('[data-slot="awards-art-cover"]')).toHaveLength(
+      4,
+    );
+    expect(art.querySelector('[data-slot="awards-art-slot"]')).toBeTruthy();
   });
 
   it("shows the Half art column and drops the reward line", async () => {
@@ -431,6 +444,11 @@ describe("EventCard · Awards Indicações", () => {
     await waitFor(() => expect(screen.getByText("Awards 2026")).toBeTruthy());
 
     expect(screen.getByTestId("event-card-art")).toBeTruthy();
+    expect(
+      screen
+        .getByTestId("awards-event-art")
+        .querySelectorAll('[data-slot="awards-art-cover"]'),
+    ).toHaveLength(2);
     expect(screen.getByText("Sua indicação")).toBeTruthy();
     expect(screen.queryByText("+1000 XP e medalha por participar")).toBeNull();
     expect(buttonHref("Indicar jogos")).toBe("/awards/2026/nominations");
@@ -449,9 +467,17 @@ describe("EventCard · Awards Indicações", () => {
 
     renderCard("awards-nominations", "mobile");
 
-    await waitFor(() => expect(screen.getByText("Awards 2026")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByText("Awards 2026 · Indicações")).toBeTruthy(),
+    );
 
-    expect(screen.getByText("Sua indicação")).toBeTruthy();
+    // The mobile band keeps the slot (just the +) between two covers.
+    const art = screen.getByTestId("awards-event-art");
+    expect(art.closest('[data-slot="event-card-band"]')).toBeTruthy();
+    expect(art.querySelector('[data-slot="awards-art-slot"]')).toBeTruthy();
+    expect(screen.queryByText("Sua indicação")).toBeNull();
+    expect(screen.queryByTestId("event-phase-timeline")).toBeNull();
+    expect(screen.getByText("Fecha amanhã")).toBeTruthy();
     expect(buttonHref("Indicar jogos")).toBe("/awards/2026/nominations");
   });
 
@@ -504,12 +530,49 @@ describe("EventCard · Awards Votação", () => {
     );
 
     expect(
-      screen.getByText("Você jogou 4 dos 6 indicados a Jogo do Ano"),
+      screen.getByText("Você jogou 4 dos 6 indicados a Jogo do Ano."),
     ).toBeTruthy();
-    expect(screen.getByText("Sua cédula 7 de 12 categorias")).toBeTruthy();
+    expect(screen.getByText("Sua cédula")).toBeTruthy();
+    expect(screen.getByText("7 de 12 categorias")).toBeTruthy();
+    expect(screen.getByText("Awards 2026 · Votação aberta")).toBeTruthy();
     expect(screen.getByText("Fecha em 5 dias")).toBeTruthy();
     expect(buttonHref("Continuar votando")).toBe("/awards/2026/vote");
     expect(buttonHref("Ver cédula")).toBe("/awards/2026/vote");
+
+    // No GOTY vote yet: a nominee sits in the middle, without the check mark.
+    const art = screen.getByTestId("awards-event-art");
+    expect(art.dataset.phase).toBe("voting");
+    expect(art.querySelectorAll('[data-slot="awards-art-cover"]')).toHaveLength(
+      5,
+    );
+    expect(art.querySelector('[data-slot="awards-art-vote"]')).toBeNull();
+  });
+
+  it("puts the user's GOTY vote in the middle with the check mark", async () => {
+    seasonState.value = season({
+      awardsEvent: awardsEvent("voting"),
+      awardsEntry: {
+        kind: "voting",
+        showHomeCard: true,
+        dockBadge: "live",
+        href: "/awards/2026/vote",
+      },
+      awardsBallot: ballot(7, 103) as unknown as SeasonEvents["awardsBallot"],
+      awardsCategories: [gotyCategory()],
+    });
+
+    renderCard("awards-voting", "half");
+
+    const art = await screen.findByTestId("awards-event-art");
+    expect(art.querySelector('[data-slot="awards-art-vote"]')).toBeTruthy();
+    const covers = art.querySelectorAll('[data-slot="awards-art-cover"]');
+    expect(covers).toHaveLength(3);
+    // The middle cover (drawn last) is the voted game.
+    await waitFor(() =>
+      expect(covers[2].querySelector("img")?.getAttribute("alt")).toBe(
+        "Game 103",
+      ),
+    );
   });
 
   it("keeps the visitor card free of ballot progress and authenticated actions", async () => {
@@ -565,8 +628,20 @@ describe("EventCard · Awards Resultado", () => {
       ).toBeTruthy(),
     );
 
-    expect(screen.getByText("4.812 votos em 12 categorias.")).toBeTruthy();
-    expect(screen.getByText("Você acertou 7 de 11")).toBeTruthy();
+    await waitFor(() =>
+      expect(
+        screen.getByText("4.812 votos em 12 categorias. Você acertou 7 de 11."),
+      ).toBeTruthy(),
+    );
+    expect(screen.getByText("Awards 2026 · Resultado")).toBeTruthy();
+
+    // Only the winner, with the medal.
+    const art = screen.getByTestId("awards-event-art");
+    expect(art.dataset.phase).toBe("results");
+    expect(art.querySelectorAll('[data-slot="awards-art-cover"]')).toHaveLength(
+      1,
+    );
+    expect(art.querySelector('[data-slot="awards-art-medal"]')).toBeTruthy();
     expect(buttonHref("Ver vencedores")).toBe("/awards/2026/result");
     expect(buttonHref("Compartilhar placar")).toBe("/awards/2026/result");
   });
@@ -605,14 +680,7 @@ describe("EventCard · Awards Resultado", () => {
 });
 
 describe("EventCard · Retrospectiva Atualizando", () => {
-  it("fills the mobile cover strip when only two games are available", async () => {
-    const recap = recapFixture(true);
-    vi.spyOn(RecapService, "recapControllerGetRecapByYearV1").mockResolvedValue(
-      {
-        ...recap,
-        topGames: recap.topGames.slice(0, 2),
-      },
-    );
+  it("puts the hours and the monthly strip in the mobile band", async () => {
     seasonState.value = season({
       recapEntry: { kind: "live", year: 2026 },
       recapYear: 2026,
@@ -621,9 +689,10 @@ describe("EventCard · Retrospectiva Atualizando", () => {
 
     renderCard("recap-live", "mobile");
 
-    const covers = await screen.findByTestId("event-card-covers");
-    expect(covers.children).toHaveLength(2);
-    expect(covers.style.gridTemplateColumns).toBe("repeat(2, minmax(0, 1fr))");
+    const stats = await screen.findByTestId("recap-live-art");
+    expect(stats.closest('[data-slot="event-card-band"]')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("412 h")).toBeTruthy());
+    expect(screen.getByTestId("recap-monthly-bars")).toBeTruthy();
   });
 
   it("renders hours, games, monthly bars and the top game sentence", async () => {

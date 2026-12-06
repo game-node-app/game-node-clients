@@ -14,21 +14,23 @@ import { useSeasonEvents } from "#@/components/events/hooks/useSeasonEvents";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { useRecap } from "#@/components/recap/hooks/useRecap";
 import { cn, Link } from "#@/util";
-import { Badge, Box, Group, Progress, Stack, Text } from "@mantine/core";
 import { IconAward } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import type { Game } from "@repo/wrapper/server";
 import type { ReactNode } from "react";
-import { EventCardCovers } from "./EventCardCovers";
 import {
+  type AwardsArtPhase,
+  AwardsEventArt,
+  useAwardsEventArtGames,
+} from "./AwardsEventArt";
+import {
+  EventCardBallotProgress,
   EventCardButton,
+  EventCardContent,
+  type EventCardContentProps,
   EventCardDeadline,
-  EventCardDescription,
-  EventCardEyebrow,
-  EventCardHeadline,
   EventCardShell,
 } from "./EventCardParts";
-import { EventNominationsArt } from "./EventNominationsArt";
 import { EventPhaseTimeline } from "./EventPhaseTimeline";
 import { RecapLiveArt } from "./RecapLiveArt";
 
@@ -54,13 +56,12 @@ export interface EventCardProps {
 }
 
 const DAY_IN_MS = 86_400_000;
-const COVERS_MAX = 4;
 
-function uniqueGameIds(ids: Array<number | null | undefined>): number[] {
-  return Array.from(
-    new Set(ids.filter((id): id is number => typeof id === "number")),
-  ).slice(0, COVERS_MAX);
-}
+const AWARDS_ART_PHASE: Partial<Record<EventCardKind, AwardsArtPhase>> = {
+  "awards-nominations": "nominations",
+  "awards-voting": "voting",
+  "awards-results": "results",
+};
 
 function isRecapKind(kind: EventCardKind): boolean {
   return kind === "recap-live" || kind === "recap-closed";
@@ -153,39 +154,61 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
         : "/wrapped";
   const storiesHref = `${recapHref}/stories`;
 
-  let coverIds: Array<number | null | undefined> = [];
-  if (kind === "awards-voting") {
-    coverIds =
-      gotyBallotCategory?.nominees.map((nominee) => nominee.gameId) ?? [];
-  } else if (kind === "awards-results") {
-    const orderedResults = [...(results ?? [])].sort(
-      (a, b) => (a.category?.order ?? 0) - (b.category?.order ?? 0),
-    );
-    coverIds = [
-      winner?.gameId,
-      ...orderedResults.flatMap((result) =>
-        [...result.winners]
-          .sort((a, b) => a.position - b.position)
-          .map((candidate) => candidate.gameId),
-      ),
-    ];
-  } else if (isRecap) {
-    coverIds = recap?.topGames.map((game) => game.gameId) ?? [];
-  }
+  const gotyVoteGameId = gotyBallotCategory?.voteGameId ?? null;
+  const orderedResults = [...(results ?? [])].sort(
+    (a, b) => (a.category?.order ?? 0) - (b.category?.order ?? 0),
+  );
+  const awardsArtPhase = AWARDS_ART_PHASE[kind] ?? "nominations";
+  const awardsArtGames = useAwardsEventArtGames({
+    phase: awardsArtPhase,
+    layout,
+    eventId: isRecap ? undefined : awardsEvent?.id,
+    centerGameId:
+      kind === "awards-voting"
+        ? gotyVoteGameId
+        : kind === "awards-results"
+          ? (winner?.gameId ?? null)
+          : null,
+    // The ballot only exists with a session; the public GOTY suggestions keep
+    // the voting art filled for visitors.
+    candidateGameIds:
+      kind === "awards-voting"
+        ? [
+            ...(gotyBallotCategory?.nominees.map((nominee) => nominee.gameId) ??
+              []),
+            ...(gotyCategory?.suggestions.map(
+              (suggestion) => suggestion.gameId,
+            ) ?? []),
+          ]
+        : kind === "awards-results"
+          ? orderedResults.flatMap((result) =>
+              [...result.winners]
+                .sort((a, b) => a.position - b.position)
+                .map((candidate) => candidate.gameId),
+            )
+          : [],
+  });
 
-  const uniqueCoverIds = uniqueGameIds(coverIds);
+  // Names of the Retrospectiva's top game (the description) and of the
+  // winner when the results did not embed it.
+  const namedGameIds = Array.from(
+    new Set(
+      [
+        isRecap ? topGame?.gameId : undefined,
+        kind === "awards-results" && !winner?.game ? winner?.gameId : undefined,
+      ].filter((id): id is number => typeof id === "number"),
+    ),
+  );
   const gamesQuery = useGames(
     {
-      gameIds: uniqueCoverIds.length > 0 ? uniqueCoverIds : undefined,
-      relations: { cover: true },
+      gameIds: namedGameIds.length > 0 ? namedGameIds : undefined,
     },
     false,
-    isRecap ? "off" : undefined,
+    "off",
   );
   const gamesById = new Map<number, Game>(
     (gamesQuery.data ?? []).map((game) => [game.id, game]),
   );
-  const covers = uniqueCoverIds.map((gameId) => gamesById.get(gameId));
 
   const hours = formatPlaytimeHours(recap?.totalPlaytimeSeconds, locale);
   const gamesCount = formatNumber(recap?.topGames.length, locale);
@@ -200,69 +223,94 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
     : null;
 
   const isHalf = layout === "half";
+  const isMobile = layout === "mobile";
   const longDate = (value: string | Date | null | undefined) =>
     formatUtcDate(value, locale, { day: "numeric", month: "long" }) ?? "";
 
-  const visualClassName = cn(
-    "flex shrink-0 flex-col justify-end gap-3",
-    layout === "wide" ? "md:w-64" : "w-full",
-  );
-
-  const renderVisual = (visual: ReactNode) => (
-    <Box className={visualClassName}>{visual}</Box>
-  );
-
-  const trophyVisual = (
-    <Box
+  const medalArt = (
+    <div
       aria-hidden={"true"}
       className={
-        "hidden min-h-24 items-center justify-center rounded-md bg-brand-5/10 text-brand-5 md:flex"
+        "flex size-full items-center justify-center text-brand-5 [&>svg]:size-[72px]"
       }
     >
-      <IconAward size={72} stroke={1.5} />
-    </Box>
+      <IconAward stroke={1.5} />
+    </div>
   );
 
-  /**
-   * Text column of a card. `visual` is the block that Wide keeps beside the
-   * text (and Mobile below it); Half moves its `halfArt` into the shell's art
-   * column.
-   */
+  const button = (
+    label: ReactNode,
+    options: {
+      href?: string;
+      onClick?: () => void;
+      tone?: "primary" | "secondary";
+    },
+  ) => {
+    const node = (
+      <EventCardButton
+        tone={options.tone}
+        fullWidth={isMobile}
+        onClick={options.onClick}
+      >
+        {label}
+      </EventCardButton>
+    );
+
+    return options.href ? (
+      <Link href={options.href} className={cn(isMobile && "block w-full")}>
+        {node}
+      </Link>
+    ) : (
+      node
+    );
+  };
+
   const renderCard = (
-    content: ReactNode,
-    visual: ReactNode,
-    halfArt?: ReactNode,
+    content: EventCardContentProps,
+    art: ReactNode,
+    band: "brand" | "raised" = "brand",
   ) => (
-    <EventCardShell
-      kind={kind}
-      layout={layout}
-      art={
-        halfArt ??
-        (visual ? (
-          <div className={"flex h-full w-full items-center justify-center"}>
-            {visual}
-          </div>
-        ) : undefined)
-      }
-    >
-      <div className={"flex min-w-0 flex-1 flex-col gap-[10px]"}>{content}</div>
-      {!isHalf && visual ? renderVisual(visual) : null}
+    <EventCardShell kind={kind} layout={layout} art={art} band={band}>
+      <EventCardContent {...content} />
     </EventCardShell>
   );
 
-  const actions = (
-    primary: ReactNode,
-    secondary?: ReactNode,
-    above?: ReactNode,
-  ) => (
-    <div className={"mt-auto flex flex-col gap-4 pt-1"}>
-      {above}
-      <Group gap={8} wrap={"wrap"}>
-        {primary}
-        {secondary}
-      </Group>
-    </div>
-  );
+  const awardsEyebrow = (phase: AwardsArtPhase) => {
+    const year = awardsEvent?.year;
+    if (isHalf) {
+      return t("events.card.awards.eyebrow", { year });
+    }
+    if (phase === "results") {
+      return t("events.card.awards.eyebrowResults", { year });
+    }
+    if (phase === "voting") {
+      return isMobile
+        ? t("events.card.awards.eyebrowVoting", { year })
+        : t("events.card.awards.eyebrowVotingOpen", { year });
+    }
+    return isMobile
+      ? t("events.card.awards.eyebrowNominations", { year })
+      : t("events.card.awards.eyebrowNominationsOpen", { year });
+  };
+
+  /** Awards art, centered in the mobile band. */
+  const awardsArt = (phase: AwardsArtPhase, voted = false) => {
+    const art = (
+      <AwardsEventArt
+        layout={layout}
+        phase={phase}
+        centerGame={awardsArtGames.centerGame}
+        sideGames={awardsArtGames.sideGames}
+        voted={voted}
+      />
+    );
+
+    return isMobile ? (
+      <div className={"absolute inset-0 flex justify-center"}>{art}</div>
+    ) : (
+      art
+    );
+  };
 
   if (kind === "awards-nominations") {
     if (!awardsEvent) {
@@ -273,70 +321,41 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
       season.awardsEntry?.href ??
       getAwardsScreenHref(awardsEvent.year, awardsEvent.phase);
     const chip = deadlineLabel(awardsEvent.nominationEndDate);
-    const nominationsArt = <EventNominationsArt eventId={awardsEvent.id} />;
 
     return renderCard(
-      <>
-        <EventCardEyebrow
-          trailing={chip && <EventCardDeadline>{chip}</EventCardDeadline>}
-        >
-          {t("events.card.awards.eyebrow", { year: awardsEvent.year })}
-        </EventCardEyebrow>
-        <EventCardHeadline layout={layout}>
-          {t("events.card.awards.nominationsHeadline")}
-        </EventCardHeadline>
-        <EventCardDescription>
-          {t("events.card.awards.nominationsDescription", {
-            date: longDate(awardsEvent.votingStartDate),
-          })}
-        </EventCardDescription>
-        {!isHalf && (
-          <Text size={"xs"} className={"text-dimmed-1"}>
-            {t("events.card.awards.participationReward")}
-          </Text>
-        )}
-        {isVisitor
-          ? actions(
-              <EventCardButton onClick={() => void redirectToAuth()}>
-                {t("events.card.awards.visitorNominationsAction")}
-              </EventCardButton>,
-              undefined,
-              <EventPhaseTimeline
-                nominationStartDate={awardsEvent.nominationStartDate}
-                nominationEndDate={awardsEvent.nominationEndDate}
-                votingStartDate={awardsEvent.votingStartDate}
-                votingEndDate={awardsEvent.votingEndDate}
-                resultsDate={awardsEvent.resultsDate}
-                active={"nominations"}
-              />,
-            )
-          : actions(
-              <Link href={href}>
-                <EventCardButton>
-                  {t("events.card.awards.nominationsPrimary")}
-                </EventCardButton>
-              </Link>,
-              <Link href={href}>
-                <EventCardButton tone={"secondary"}>
-                  {t("events.card.awards.nominationsSecondary")}
-                </EventCardButton>
-              </Link>,
-              <EventPhaseTimeline
-                nominationStartDate={awardsEvent.nominationStartDate}
-                nominationEndDate={awardsEvent.nominationEndDate}
-                votingStartDate={awardsEvent.votingStartDate}
-                votingEndDate={awardsEvent.votingEndDate}
-                resultsDate={awardsEvent.resultsDate}
-                active={"nominations"}
-              />,
-            )}
-      </>,
-      isHalf ? null : (
-        <div className={"relative min-h-[120px] w-full flex-1"}>
-          {nominationsArt}
-        </div>
-      ),
-      isHalf ? nominationsArt : undefined,
+      {
+        layout,
+        eyebrow: awardsEyebrow("nominations"),
+        chip: chip ? <EventCardDeadline>{chip}</EventCardDeadline> : null,
+        headline: t("events.card.awards.nominationsHeadline"),
+        description: t("events.card.awards.nominationsDescription", {
+          date: longDate(awardsEvent.votingStartDate),
+        }),
+        details: isMobile ? null : (
+          <EventPhaseTimeline
+            nominationStartDate={awardsEvent.nominationStartDate}
+            nominationEndDate={awardsEvent.nominationEndDate}
+            votingStartDate={awardsEvent.votingStartDate}
+            votingEndDate={awardsEvent.votingEndDate}
+            resultsDate={awardsEvent.resultsDate}
+            active={"nominations"}
+            inline={layout === "wide"}
+          />
+        ),
+        primary: isVisitor
+          ? button(t("events.card.awards.visitorNominationsAction"), {
+              onClick: () => void redirectToAuth(),
+            })
+          : button(t("events.card.awards.nominationsPrimary"), { href }),
+        secondary: isVisitor
+          ? undefined
+          : button(t("events.card.awards.nominationsSecondary"), {
+              href,
+              tone: "secondary",
+            }),
+        note: t("events.card.awards.participationReward"),
+      },
+      awardsArt("nominations"),
     );
   }
 
@@ -355,85 +374,49 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
         : 0;
 
     return renderCard(
-      <>
-        <EventCardEyebrow
-          trailing={chip && <EventCardDeadline>{chip}</EventCardDeadline>}
-        >
-          {t("events.card.awards.eyebrow", { year: awardsEvent.year })}
-        </EventCardEyebrow>
-        {isVisitor ? (
-          <>
-            <EventCardHeadline layout={layout}>
-              {t("events.card.awards.visitorVotingHeadline")}
-            </EventCardHeadline>
-            <EventCardDescription>
-              {t("events.card.awards.visitorVotingDescription")}
-            </EventCardDescription>
-          </>
-        ) : (
-          <>
-            {missingCategories != null && (
-              <EventCardHeadline layout={layout}>
-                {missingCategories === 1
-                  ? t("events.card.awards.votingHeadlineSingle")
-                  : t("events.card.awards.votingHeadline", {
-                      count: missingCategories,
-                    })}
-              </EventCardHeadline>
-            )}
-            {gotyBallotCategory && (
-              <EventCardDescription>
-                {t("events.card.awards.votingGoty", {
-                  played: gotyBallotCategory.playedNomineesCount,
-                  total: gotyBallotCategory.nominees.length,
-                })}
-              </EventCardDescription>
-            )}
-            {ballot && (
-              <Stack gap={4}>
-                <Text size={"xs"} className={"text-dimmed-1"}>
-                  {t("events.card.awards.votingProgress", {
-                    voted: categoriesVoted,
-                    total: categoriesTotal,
-                  })}
-                </Text>
-                <Progress
-                  value={progressValue}
-                  size={"md"}
-                  radius={"xl"}
-                  aria-label={t("events.card.awards.votingProgress", {
-                    voted: categoriesVoted,
-                    total: categoriesTotal,
-                  })}
-                />
-              </Stack>
-            )}
-          </>
-        )}
-        {isVisitor
-          ? actions(
-              <EventCardButton onClick={() => void redirectToAuth()}>
-                {t("events.card.awards.visitorVotingAction")}
-              </EventCardButton>,
-            )
-          : actions(
-              <Link href={href}>
-                <EventCardButton>
-                  {t("events.card.awards.votingPrimary")}
-                </EventCardButton>
-              </Link>,
-              <Link href={href}>
-                <EventCardButton tone={"secondary"}>
-                  {t("events.card.awards.votingSecondary")}
-                </EventCardButton>
-              </Link>,
-            )}
-      </>,
-      covers.some(Boolean) ? (
-        <EventCardCovers games={covers} stretch={layout === "mobile"} />
-      ) : (
-        trophyVisual
-      ),
+      {
+        layout,
+        eyebrow: awardsEyebrow("voting"),
+        chip: chip ? <EventCardDeadline>{chip}</EventCardDeadline> : null,
+        headline: isVisitor
+          ? t("events.card.awards.visitorVotingHeadline")
+          : missingCategories == null
+            ? undefined
+            : missingCategories === 1
+              ? t("events.card.awards.votingHeadlineSingle")
+              : t("events.card.awards.votingHeadline", {
+                  count: missingCategories,
+                }),
+        description: isVisitor
+          ? t("events.card.awards.visitorVotingDescription")
+          : gotyBallotCategory
+            ? `${t("events.card.awards.votingGoty", {
+                played: gotyBallotCategory.playedNomineesCount,
+                total: gotyBallotCategory.nominees.length,
+              })}.`
+            : undefined,
+        details:
+          !isVisitor && ballot ? (
+            <EventCardBallotProgress
+              voted={categoriesVoted}
+              total={categoriesTotal}
+              value={progressValue}
+            />
+          ) : null,
+        primary: isVisitor
+          ? button(t("events.card.awards.visitorVotingAction"), {
+              onClick: () => void redirectToAuth(),
+            })
+          : button(t("events.card.awards.votingPrimary"), { href }),
+        secondary: isVisitor
+          ? undefined
+          : button(t("events.card.awards.votingSecondary"), {
+              href,
+              tone: "secondary",
+            }),
+        note: t("events.card.awards.participationReward"),
+      },
+      awardsArt("voting", gotyVoteGameId != null),
     );
   }
 
@@ -447,55 +430,40 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
       getAwardsScreenHref(awardsEvent.year, awardsEvent.phase);
     const votes = formatNumber(gotyResult?.totalVotesCount, locale);
     const categoriesCount = formatNumber(awardsEvent.categoriesCount, locale);
+    const votesLine =
+      votes && categoriesCount
+        ? t("events.card.awards.resultsVotes", {
+            votes,
+            categories: categoriesCount,
+          })
+        : null;
+    const scoreLine =
+      !isVisitor && scoreboard
+        ? `${t("events.card.awards.resultsScore", {
+            hits: scoreboard.totals.hits,
+            scorable: scoreboard.totals.scorable,
+          })}.`
+        : null;
 
     return renderCard(
-      <>
-        <EventCardEyebrow>
-          {t("events.card.awards.eyebrow", { year: awardsEvent.year })}
-        </EventCardEyebrow>
-        {winnerName && (
-          <EventCardHeadline layout={layout}>
-            {t("events.card.awards.resultsWinner", { game: winnerName })}
-          </EventCardHeadline>
-        )}
-        <EventCardDescription>
-          {votes && categoriesCount
-            ? t("events.card.awards.resultsVotes", {
-                votes,
-                categories: categoriesCount,
-              })
-            : t("events.card.awards.resultsTitle", {
-                year: awardsEvent.year,
-              })}
-        </EventCardDescription>
-        {!isVisitor && scoreboard && (
-          <Badge variant={"light"} size={"md"} className={"self-start"}>
-            {t("events.card.awards.resultsScore", {
-              hits: scoreboard.totals.hits,
-              scorable: scoreboard.totals.scorable,
-            })}
-          </Badge>
-        )}
-        {actions(
-          <Link href={href}>
-            <EventCardButton>
-              {t("events.card.awards.resultsPrimary")}
-            </EventCardButton>
-          </Link>,
-          !isVisitor ? (
-            <Link href={href}>
-              <EventCardButton tone={"secondary"}>
-                {t("events.card.awards.resultsShare")}
-              </EventCardButton>
-            </Link>
-          ) : undefined,
-        )}
-      </>,
-      covers.some(Boolean) ? (
-        <EventCardCovers games={covers} stretch={layout === "mobile"} />
-      ) : (
-        trophyVisual
-      ),
+      {
+        layout,
+        live: false,
+        eyebrow: awardsEyebrow("results"),
+        headline: winnerName
+          ? t("events.card.awards.resultsWinner", { game: winnerName })
+          : t("events.card.awards.resultsTitle", { year: awardsEvent.year }),
+        description:
+          [votesLine, scoreLine].filter(Boolean).join(" ") || undefined,
+        primary: button(t("events.card.awards.resultsPrimary"), { href }),
+        secondary: !isVisitor
+          ? button(t("events.card.awards.resultsShare"), {
+              href,
+              tone: "secondary",
+            })
+          : undefined,
+      },
+      awardsArt("results"),
     );
   }
 
@@ -503,130 +471,109 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
     return null;
   }
 
-  const recapEyebrow = (
-    <EventCardEyebrow>
-      {t("events.card.recap.eyebrow", { year: recapYear })}
-    </EventCardEyebrow>
-  );
+  const recapEyebrow = t("events.card.recap.eyebrow", { year: recapYear });
+  /** Stats art: full art frame (Wide/Half), padded inside the band (Mobile). */
+  const recapStats = (caption: string | null, live: boolean) => {
+    const stats = (
+      <RecapLiveArt
+        layout={layout}
+        hours={hours}
+        caption={caption}
+        monthlyPlaytimeSeconds={recap?.calendar?.monthlyPlaytimeSeconds}
+        year={live ? recapYear : null}
+      />
+    );
+
+    return isMobile ? <div className={"absolute inset-5"}>{stats}</div> : stats;
+  };
 
   if (kind === "recap-live") {
     if (isVisitor) {
       return renderCard(
-        <>
-          {recapEyebrow}
-          <EventCardHeadline layout={layout}>
-            {t("events.card.recap.visitorHeadline")}
-          </EventCardHeadline>
-          <EventCardDescription>
-            {t("events.card.recap.visitorDescription")}
-          </EventCardDescription>
-          {actions(
-            <EventCardButton onClick={() => void redirectToAuth()}>
-              {t("events.card.recap.visitorAction")}
-            </EventCardButton>,
-          )}
-        </>,
-        trophyVisual,
+        {
+          layout,
+          eyebrow: recapEyebrow,
+          headline: t("events.card.recap.visitorHeadline"),
+          description: t("events.card.recap.visitorDescription"),
+          primary: button(t("events.card.recap.visitorAction"), {
+            onClick: () => void redirectToAuth(),
+          }),
+        },
+        medalArt,
+        "raised",
       );
     }
 
     const closesAt =
       season.recapWindow?.closesAt ??
       new Date(Date.UTC(recapYear, 11, 31)).toISOString();
-    const stats = (
-      <RecapLiveArt
-        hours={hours}
-        gamesCount={gamesCount}
-        monthlyPlaytimeSeconds={recap?.calendar?.monthlyPlaytimeSeconds}
-        year={recapYear}
-        fill={isHalf}
-        stretch={layout === "mobile"}
-      />
-    );
 
     return renderCard(
-      <>
-        {recapEyebrow}
-        <EventCardHeadline layout={layout}>
-          {t("events.card.recap.liveHeadline", { year: recapYear })}
-        </EventCardHeadline>
-        {topGameName && topGameShare && (
-          <EventCardDescription>
-            {t("events.card.recap.liveDescription", {
-              game: topGameName,
-              share: topGameShare,
-              date: longDate(closesAt),
-            })}
-          </EventCardDescription>
-        )}
-        {!isHalf && stats}
-        {actions(
-          <Link href={recapHref}>
-            <EventCardButton>
-              {t("events.card.recap.livePrimary")}
-            </EventCardButton>
-          </Link>,
-          !isHalf ? (
-            <Link href={storiesHref}>
-              <EventCardButton tone={"secondary"}>
-                {t("events.card.recap.liveShare")}
-              </EventCardButton>
-            </Link>
-          ) : undefined,
-        )}
-      </>,
-      !isHalf && covers.some(Boolean) ? (
-        <EventCardCovers games={covers} stretch={layout === "mobile"} />
-      ) : null,
-      isHalf ? stats : undefined,
+      {
+        layout,
+        eyebrow: recapEyebrow,
+        headline: t("events.card.recap.liveHeadline", { year: recapYear }),
+        description:
+          topGameName && topGameShare
+            ? t("events.card.recap.liveDescription", {
+                game: topGameName,
+                share: topGameShare,
+                date: longDate(closesAt),
+              })
+            : undefined,
+        primary: button(t("events.card.recap.livePrimary"), {
+          href: recapHref,
+        }),
+        secondary: !isHalf
+          ? button(t("events.card.recap.liveShare"), {
+              href: storiesHref,
+              tone: "secondary",
+            })
+          : undefined,
+      },
+      recapStats(
+        gamesCount
+          ? t("events.card.recap.liveGames", { games: gamesCount })
+          : null,
+        true,
+      ),
+      "raised",
     );
   }
 
   return renderCard(
-    <>
-      {recapEyebrow}
-      <EventCardHeadline layout={layout}>
-        {t("events.card.recap.closedHeadline", { year: recapYear })}
-      </EventCardHeadline>
-      <Group align={"flex-end"} gap={"xs"}>
-        {hours && (
-          <Text fz={32} fw={700} lh={1} className={"text-foreground"}>
-            {t("events.card.recap.hours", { hours })}
-          </Text>
-        )}
-        {gamesCount && (
-          <Text size={"sm"} className={"pb-0.5 text-nav-muted"}>
-            {t("events.card.recap.closedGames", {
+    {
+      layout,
+      live: false,
+      eyebrow: recapEyebrow,
+      headline: t("events.card.recap.closedHeadline", { year: recapYear }),
+      description:
+        hours && gamesCount && finishedCount
+          ? t("events.card.recap.closedSummary", {
+              hours,
               games: gamesCount,
-              year: recapYear,
-            })}
-          </Text>
-        )}
-      </Group>
-      {hours && gamesCount && finishedCount && (
-        <EventCardDescription>
-          {t("events.card.recap.closedSummary", {
-            hours,
+              finished: finishedCount,
+            })
+          : undefined,
+      primary: button(t("events.card.recap.closedPrimary"), {
+        href: storiesHref,
+      }),
+      secondary: !isHalf
+        ? button(t("events.card.recap.closedDownload"), {
+            href: `${storiesHref}?story=5`,
+            tone: "secondary",
+          })
+        : undefined,
+    },
+    recapStats(
+      gamesCount
+        ? t("events.card.recap.closedGames", {
             games: gamesCount,
-            finished: finishedCount,
-          })}
-        </EventCardDescription>
-      )}
-      {actions(
-        <Link href={storiesHref}>
-          <EventCardButton>
-            {t("events.card.recap.closedPrimary")}
-          </EventCardButton>
-        </Link>,
-        <Link href={`${storiesHref}?story=5`}>
-          <EventCardButton tone={"secondary"}>
-            {t("events.card.recap.closedDownload")}
-          </EventCardButton>
-        </Link>,
-      )}
-    </>,
-    covers.some(Boolean) ? (
-      <EventCardCovers games={covers} stretch={layout === "mobile"} />
-    ) : null,
+            year: recapYear,
+          })
+        : null,
+      false,
+    ),
+    "raised",
   );
 }
