@@ -1,0 +1,28 @@
+{
+  "source": "1e08f535ce7ae0bb910f9bd2d76973830575988b",
+  "changesets": [
+    ".changeset/explore-shelf-arrow-press.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[f70694bb2f52606cfea105b12f171084cf0c15ef...1e08f535ce7ae0bb910f9bd2d76973830575988b]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/1e08f535ce7ae0bb910f9bd2d76973830575988b",
+  "versions": {
+    "web": "1.34.6",
+    "mobile": "1.32.7"
+  }
+}
