@@ -1,0 +1,28 @@
+{
+  "source": "5b48bfe1e132416bdd41dd2ed859f1cb6df2932f",
+  "changesets": [
+    ".changeset/mobile-collection-checkbox-and-sheet-dismiss.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[385c1f7aa57ad16e10826ebc16bf2617474325d8...5b48bfe1e132416bdd41dd2ed859f1cb6df2932f]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch",
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/5b48bfe1e132416bdd41dd2ed859f1cb6df2932f",
+  "versions": {
+    "web": "1.34.3",
+    "mobile": "1.32.3"
+  }
+}
