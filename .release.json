@@ -1,0 +1,22 @@
+{
+  "source": "ce568015a04788ac726431100843ed8a13958e62",
+  "changesets": [
+    ".changeset/mobile-library-entry-back-and-date-picker.md"
+  ],
+  "apps": [
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[7d65ff152772e05bbb8d3f330871aad1cd860573...ce568015a04788ac726431100843ed8a13958e62]",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch"
+  },
+  "docker": [],
+  "mobile": true,
+  "ref": "releases/ce568015a04788ac726431100843ed8a13958e62",
+  "versions": {
+    "mobile": "1.35.1"
+  }
+}
