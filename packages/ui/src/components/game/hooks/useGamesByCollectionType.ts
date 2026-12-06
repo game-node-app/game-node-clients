@@ -3,12 +3,14 @@ import {
   type FindGamesByCollectionTypeResponseDto,
   GameRepositoryService,
 } from "@repo/wrapper/server";
-import { useQuery } from "@tanstack/react-query";
+import { type QueryMeta, useQuery } from "@tanstack/react-query";
 
 export function useGamesByCollectionType(
   dto: FindGamesByCollectionTypeRequestDto,
+  options: { meta?: QueryMeta } = {},
 ) {
   return useQuery({
+    meta: options.meta,
     queryKey: [
       "game",
       "all",

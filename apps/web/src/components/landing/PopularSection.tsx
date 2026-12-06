@@ -1,10 +1,10 @@
 import { Box, Container, Skeleton, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
-  DEFAULT_REVIEW_EDITOR_EXTENSIONS,
   GameRating,
   GAME_COVER_PLACEHOLDER,
   ImageSize,
+  RichTextContent,
   UserAvatarGroup,
   useGame,
   useGameCoverImage,
@@ -13,7 +13,6 @@ import {
   useTrendingReviews,
 } from "@repo/ui";
 import { StatisticsRankingsRequestDto } from "@repo/wrapper/server";
-import { EditorContent, useEditor } from "@tiptap/react";
 import Link from "next/link";
 import { ReactNode } from "react";
 import styles from "@/components/landing/Landing.module.css";
@@ -92,15 +91,6 @@ const ReviewCard = ({
   const gameQuery = useGame(review?.gameId, { relations: { cover: true } });
   const game = gameQuery.data;
   const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG);
-  const editor = useEditor(
-    {
-      extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
-      editable: false,
-      content: review?.content,
-      immediatelyRender: false,
-    },
-    [review?.content],
-  );
 
   if (!review || !game) return <Skeleton className={styles.reviewCard} />;
 
@@ -134,8 +124,8 @@ const ReviewCard = ({
       </Box>
       {/* The duplicate stays clickable through the card's stretched link; its
           own links must not join the tab order or repeat in the a11y tree. */}
-      <EditorContent
-        editor={editor}
+      <RichTextContent
+        content={review.content}
         className={`${styles.reviewContent} ${duplicate ? styles.reviewContentDuplicate : ""}`}
         inert={duplicate || undefined}
       />

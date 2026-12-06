@@ -13,7 +13,6 @@ import {
   LibrarySummaryResponseDto,
   LibraryView,
 } from "@repo/wrapper/server";
-import type { ExtendedUseQueryResult } from "#@/util/types/ExtendedUseQueryResult";
 import { useRouter } from "#@/util";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import {
@@ -65,7 +64,6 @@ export interface LibraryContextValue {
 
   /** Library-wide summary without the current filters (sidebar and header). */
   librarySummary: LibrarySummaryResponseDto | undefined;
-  librarySummaryQuery: ExtendedUseQueryResult<LibrarySummaryResponseDto>;
 
   /** Multi-selection of entries and its mode. */
   selection: LibrarySelection;
@@ -132,10 +130,11 @@ export function LibraryProvider({
     () => getLibrarySummaryFacets({ isOwner, isSignedIn: !!viewerId }),
     [isOwner, viewerId],
   );
-  const librarySummaryQuery = useLibrarySummary({
+  // only the data goes into the context: the query result is a new object every render
+  const librarySummary = useLibrarySummary({
     ownerId,
     facets: summaryFacets,
-  });
+  }).data;
   const viewsQuery = useLibraryViews();
 
   const applyView = useCallback(
@@ -251,8 +250,7 @@ export function LibraryProvider({
       patchQuery,
       resetFilters,
       applyView,
-      librarySummary: librarySummaryQuery.data,
-      librarySummaryQuery,
+      librarySummary,
       selection,
       setSelection,
       selectionMode,
@@ -281,7 +279,7 @@ export function LibraryProvider({
       patchQuery,
       resetFilters,
       applyView,
-      librarySummaryQuery,
+      librarySummary,
       selection,
       selectionMode,
       setSelectionMode,

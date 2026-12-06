@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   LIBRARY_DISPLAY_PREFS_STORAGE_KEYS,
   LIBRARY_GRID_DISPLAY_PREFS_DEFAULTS,
@@ -64,38 +64,49 @@ function removeStoredPrefs(key: string): void {
   }
 }
 
-/**
- * Display preferences of the library screen: kept on the device, one entry per
- * layout (grid and table), and restorable to the defaults. Reads on the client
- * after mount so SSR renders the defaults and hydration stays stable.
- */
-export function useLibraryDisplayPrefs(): UseLibraryDisplayPrefsResult {
-  const [grid, setGridState] = useState<LibraryGridDisplayPrefs>(
+const readGridPrefs = () =>
+  readStoredPrefs(
+    LIBRARY_DISPLAY_PREFS_STORAGE_KEYS.grid,
+    sanitizeLibraryGridDisplayPrefs,
     LIBRARY_GRID_DISPLAY_PREFS_DEFAULTS,
   );
-  const [table, setTableState] = useState<LibraryTableDisplayPrefs>(
+const readTablePrefs = () =>
+  readStoredPrefs(
+    LIBRARY_DISPLAY_PREFS_STORAGE_KEYS.table,
+    sanitizeLibraryTableDisplayPrefs,
     LIBRARY_TABLE_DISPLAY_PREFS_DEFAULTS,
+  );
+const subscribeNever = () => () => {};
+
+/**
+ * Display preferences of the library screen: kept on the device, one entry per
+ * layout (grid and table), and restorable to the defaults. The server render
+ * and hydration use the defaults and read storage after mount, so hydration
+ * stays stable; other renders (the mobile app, client navigation) read it
+ * right away instead of laying the grid out twice.
+ */
+export function useLibraryDisplayPrefs(): UseLibraryDisplayPrefsResult {
+  const isClientRender = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+  const [readOnMount] = useState(isClientRender);
+  const [grid, setGridState] = useState<LibraryGridDisplayPrefs>(() =>
+    readOnMount ? readGridPrefs() : LIBRARY_GRID_DISPLAY_PREFS_DEFAULTS,
+  );
+  const [table, setTableState] = useState<LibraryTableDisplayPrefs>(() =>
+    readOnMount ? readTablePrefs() : LIBRARY_TABLE_DISPLAY_PREFS_DEFAULTS,
   );
 
   useEffect(() => {
+    if (readOnMount) return;
     // Storage is an external store: reading it after mount keeps SSR on the defaults.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate device preferences after mount
-    setGridState(
-      readStoredPrefs(
-        LIBRARY_DISPLAY_PREFS_STORAGE_KEYS.grid,
-        sanitizeLibraryGridDisplayPrefs,
-        LIBRARY_GRID_DISPLAY_PREFS_DEFAULTS,
-      ),
-    );
+    setGridState(readGridPrefs());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate device preferences after mount
-    setTableState(
-      readStoredPrefs(
-        LIBRARY_DISPLAY_PREFS_STORAGE_KEYS.table,
-        sanitizeLibraryTableDisplayPrefs,
-        LIBRARY_TABLE_DISPLAY_PREFS_DEFAULTS,
-      ),
-    );
-  }, []);
+    setTableState(readTablePrefs());
+  }, [readOnMount]);
 
   const setGridPrefs = useCallback((prefs: LibraryGridDisplayPrefs) => {
     setGridState(prefs);

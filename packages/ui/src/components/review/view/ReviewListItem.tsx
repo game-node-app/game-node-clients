@@ -1,6 +1,6 @@
 import { GameRating, ReviewListItemDropdownButton } from "#@/components";
-import { createDefaultReviewEditorExtensions } from "#@/components/game/info/review/editor/GameInfoReviewEditor";
 import { UserAvatarGroup } from "#@/components/general/avatar/UserAvatarGroup";
+import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ItemLikesButton } from "#@/components/statistics/input/ItemLikesButton";
@@ -16,7 +16,6 @@ import {
   Review,
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
-import { EditorContent, useEditor } from "@tiptap/react";
 import { useState } from "react";
 
 interface IReviewListViewProps {
@@ -33,16 +32,6 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
     sourceId: review.id,
     content: review.content,
   });
-
-  const editor = useEditor(
-    {
-      extensions: createDefaultReviewEditorExtensions(""),
-      content: translation.content,
-      editable: false,
-      immediatelyRender: false,
-    },
-    [review, translation.content],
-  );
 
   const profileUserId = review.profileUserId;
 
@@ -88,7 +77,10 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
                 maxHeight={300}
               >
                 <ContentTranslationSwap translation={translation}>
-                  <EditorContent editor={editor} className={"w-full"} />
+                  <RichTextContent
+                    content={translation.content}
+                    className={"w-full"}
+                  />
                 </ContentTranslationSwap>
               </Spoiler>
               <ContentTranslationToggle translation={translation} />

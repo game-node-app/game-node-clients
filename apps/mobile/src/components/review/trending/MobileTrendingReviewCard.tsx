@@ -3,10 +3,10 @@ import { Box, Group, Image, Skeleton, Stack, Text } from "@mantine/core";
 import {
   ContentTranslationSwap,
   ContentTranslationToggle,
-  DEFAULT_REVIEW_EDITOR_EXTENSIONS,
   GAME_COVER_PLACEHOLDER,
   GameRating,
   hasReviewContent,
+  RichTextContent,
   ImageSize,
   Link,
   useGame,
@@ -16,7 +16,6 @@ import {
   useReview,
 } from "@repo/ui";
 import { FindTranslationsRequestDto } from "@repo/wrapper/server";
-import { EditorContent, useEditor } from "@tiptap/react";
 
 interface Props {
   reviewId: string;
@@ -46,16 +45,6 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
     sourceId: reviewId,
     content: reviewQuery.data?.content,
   });
-
-  const editor = useEditor(
-    {
-      extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
-      editable: false,
-      content: translation.content,
-      immediatelyRender: false,
-    },
-    [translation.content],
-  );
 
   if (reviewQuery.isLoading || gameQuery.isLoading) {
     return <Skeleton className={"w-full h-full"} />;
@@ -91,8 +80,8 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
           <GameRating value={reviewQuery.data.rating} size={"sm"} />
         </Group>
         <ContentTranslationSwap translation={translation}>
-          <EditorContent
-            editor={editor}
+          <RichTextContent
+            content={translation.content}
             className={
               translation.isAvailable
                 ? "w-full line-clamp-4 text-sm leading-relaxed [&_a]:relative [&_a]:z-10 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"

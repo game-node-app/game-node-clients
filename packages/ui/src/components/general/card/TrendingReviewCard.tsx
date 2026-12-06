@@ -4,13 +4,7 @@ import { Link } from "#@/util";
 import { MEDIA_BUTTON_STYLE } from "#@/theme/mediaSurface";
 import { Box, Button, Group, Paper, Skeleton } from "@mantine/core";
 import { FindTranslationsRequestDto } from "@repo/wrapper/server";
-import { EditorContent, useEditor } from "@tiptap/react";
-import {
-  DEFAULT_REVIEW_EDITOR_EXTENSIONS,
-  getSizedImageUrl,
-  ImageSize,
-  useGame,
-} from "../../game";
+import { getSizedImageUrl, ImageSize, useGame } from "../../game";
 import { useReview } from "../../review";
 import { useContentTranslation } from "../../translation/hooks/useContentTranslation";
 import {
@@ -18,6 +12,7 @@ import {
   ContentTranslationToggle,
 } from "../../translation/view/ContentTranslationToggle";
 import { UserAvatarGroup } from "../avatar";
+import { RichTextContent } from "../editor/RichTextContent";
 import { GameRating } from "../input";
 
 export interface ReviewCardProps {
@@ -51,16 +46,6 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
     sourceId: reviewId,
     content: reviewQuery.data?.content,
   });
-
-  const editor = useEditor(
-    {
-      extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
-      editable: false,
-      content: translation.content,
-      immediatelyRender: false,
-    },
-    [translation.content],
-  );
 
   if (reviewQuery.isLoading || gameQuery.isLoading) {
     return <Skeleton h={"100%"} />;
@@ -104,11 +89,12 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
           <GameRating value={reviewQuery.data.rating} size={"lg"} />
         </Group>
 
-        {editor && (
-          <ContentTranslationSwap translation={translation}>
-            <EditorContent className={"line-clamp-[8]"} editor={editor} />
-          </ContentTranslationSwap>
-        )}
+        <ContentTranslationSwap translation={translation}>
+          <RichTextContent
+            className={"line-clamp-[8]"}
+            content={translation.content}
+          />
+        </ContentTranslationSwap>
         <ContentTranslationToggle translation={translation} tone="media" />
       </div>
       <Link href={`/game/${gameId}`}>

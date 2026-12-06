@@ -1,7 +1,7 @@
-import { createCommentEditorExtensions } from "#@/components/comment/editor/CommentEditor";
 import { CommentsListItemActions } from "#@/components/comment/view/CommentsListItemActions";
 import { CommentsThreadListView } from "#@/components/comment/view/CommentsThreadListView";
 import { UserAvatarGroup } from "#@/components/general/avatar/UserAvatarGroup";
+import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { RelativeDate } from "#@/components/general/RelativeDate.tsx";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import {
@@ -15,7 +15,6 @@ import {
   CreateCommentDto,
   FindTranslationsRequestDto,
 } from "@repo/wrapper/server";
-import { EditorContent, useEditor } from "@tiptap/react";
 import { useState } from "react";
 import type { CommentSource, UserComment } from "../types";
 
@@ -50,19 +49,7 @@ const CommentsListItem = ({
     content: comment?.content,
   });
 
-  const nonEditableEditor = useEditor(
-    {
-      extensions: createCommentEditorExtensions(""),
-      editable: false,
-      content: translation.content,
-      immediatelyRender: window != undefined,
-    },
-    [comment, translation.content],
-  );
-
   const [commentThreadOpened, commentThreadUtils] = useDisclosure();
-
-  if (!nonEditableEditor) return;
 
   return (
     <Stack className={"w-full h-full"}>
@@ -101,7 +88,10 @@ const CommentsListItem = ({
             maxHeight={250}
           >
             <ContentTranslationSwap translation={translation}>
-              <EditorContent editor={nonEditableEditor} className={"w-full"} />
+              <RichTextContent
+                content={translation.content}
+                className={"w-full"}
+              />
             </ContentTranslationSwap>
           </Spoiler>
           <ContentTranslationToggle translation={translation} />

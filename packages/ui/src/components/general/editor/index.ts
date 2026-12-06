@@ -3,4 +3,5 @@
  */
 
 export * from "./EditorMentionList";
+export * from "./RichTextContent";
 export * from "./util/index";

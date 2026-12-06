@@ -1,8 +1,8 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { IonApp, setupIonicReact } from "@ionic/react";
-import { IonReactRouter } from "@ionic/react-router";
 import {
   defaultShouldDehydrateQuery,
+  dehydrate,
   MutationCache,
   onlineManager,
   QueryCache,
@@ -21,6 +21,7 @@ import LiveUpdateListener from "@/components/general/LiveUpdateListener";
 import WrappedWidgetSync from "@/components/wrapped/WrappedWidgetSync";
 import DailyWidgetSync from "@/components/daily/DailyWidgetSync";
 import EntrySplash from "@/components/general/splash/EntrySplash";
+import { whenSplashDone } from "@/components/general/splash/appReady";
 import {
   getAuthClientOptions,
   handleAuthError,
@@ -47,6 +48,8 @@ import {
   createCapacitorAsyncStorage,
   createDeferredPersister,
   holdWritesUntilSplashDone,
+  shouldPersistQuery,
+  SKIP_DEHYDRATION,
 } from "@/util/asyncStorage";
 import {
   markRestoredQueriesStale,
@@ -62,6 +65,7 @@ import { mobileThemeStorage } from "@/theme/theme-storage";
 import { IonicPaletteSync } from "@/theme/ionic-palette";
 import { NativeThemeChrome } from "@/theme/use-native-theme-chrome";
 import { PostHogProvider } from "@repo/analytics";
+import { TransitionIonReactRouter } from "@/components/general/TransitionIonReactRouter";
 
 /**
  * Should always be imported BEFORE tailwind.
@@ -196,6 +200,15 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
   const [persister] = useState(() =>
     createDeferredPersister(
       holdWritesUntilSplashDone(createCapacitorAsyncStorage()),
+      {
+        dehydrate: () =>
+          dehydrate(queryClient, {
+            shouldDehydrateQuery: (query) =>
+              query.meta?.persist !== false &&
+              shouldPersistQuery(query) &&
+              defaultShouldDehydrateQuery(query),
+          }),
+      },
     ),
   );
 
@@ -224,10 +237,8 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
         persister,
         // 30 days
         maxAge: 1000 * 60 * 60 * 24 * 30,
-        dehydrateOptions: {
-          shouldDehydrateQuery: (query) =>
-            query.meta?.persist !== false && defaultShouldDehydrateQuery(query),
-        },
+        // the persister dehydrates when it writes
+        dehydrateOptions: SKIP_DEHYDRATION,
       }}
     >
       <IonApp>
@@ -262,6 +273,12 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
                   posthogHost={import.meta.env.VITE_PUBLIC_POSTHOG_HOST!}
                   // CapacitorHttp sends binary bodies as text, which breaks gzip.
                   disableCompression={isNative}
+                  // The recorder's first DOM snapshot is over a second of main-thread work on a phone.
+                  deferSessionRecordingUntil={whenSplashDone()}
+                  // CapacitorCookies makes each cookie write a ~9 ms native call; PostHog saves per event.
+                  persistence={
+                    isNative ? "localStorage" : "localStorage+cookie"
+                  }
                 >
                   <ThemeOverlayHost />
                   {ContrastMonitor ? (
@@ -269,7 +286,7 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
                       <ContrastMonitor />
                     </Suspense>
                   ) : null}
-                  <IonReactRouter>
+                  <TransitionIonReactRouter>
                     <AppUrlListener />
                     <AppUpdateListener />
                     <LiveUpdateListener />
@@ -283,7 +300,7 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
                       modal once.
                     */}
                     <SettingsModal />
-                  </IonReactRouter>
+                  </TransitionIonReactRouter>
                 </PostHogProvider>
               </SupporterThemeProvider>
             </UIProvider>
