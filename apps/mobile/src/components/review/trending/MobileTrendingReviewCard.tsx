@@ -1,6 +1,7 @@
 import { IonRippleEffect } from "@ionic/react";
 import { Box, Group, Image, Skeleton, Stack, Text } from "@mantine/core";
 import {
+  cn,
   ContentTranslationSwap,
   ContentTranslationToggle,
   GAME_COVER_PLACEHOLDER,
@@ -16,6 +17,7 @@ import {
   useReview,
 } from "@repo/ui";
 import { FindTranslationsRequestDto } from "@repo/wrapper/server";
+import { useCallback, useState } from "react";
 
 interface Props {
   reviewId: string;
@@ -45,6 +47,26 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
     sourceId: reviewId,
     content: reviewQuery.data?.content,
   });
+
+  // The card keeps its height, so on a tight card the clamped text gives up
+  // space and its line-clamp ellipsis can fall outside the visible box. Measure
+  // it to fade the cut edge, which keeps the "more text" cue on screen.
+  const [isTextClipped, setIsTextClipped] = useState(false);
+  // A stable ref callback: the swap remounts when the shown version changes.
+  const observeText = useCallback((node: HTMLDivElement | null) => {
+    const viewport = node?.parentElement;
+    if (!node || !viewport) return;
+
+    const measure = () =>
+      setIsTextClipped(node.offsetHeight - viewport.clientHeight > 1);
+    measure();
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, []);
 
   if (reviewQuery.isLoading || gameQuery.isLoading) {
     return <Skeleton className={"w-full h-full"} />;
@@ -83,16 +105,22 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
             the translation line under the text can never reach the row below. */}
         <ContentTranslationSwap
           translation={translation}
-          className="min-h-0 overflow-hidden"
+          className={cn(
+            "min-h-0 overflow-hidden",
+            isTextClipped &&
+              "[mask-image:linear-gradient(to_bottom,black_calc(100%-1.5rem),transparent)]", // theme-exempt: mask alpha, paints no color
+          )}
         >
-          <RichTextContent
-            content={translation.content}
-            className={
-              translation.isAvailable
-                ? "w-full line-clamp-4 text-sm leading-relaxed [&_a]:relative [&_a]:z-10 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
-                : "w-full line-clamp-6 text-sm leading-relaxed [&_a]:relative [&_a]:z-10 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
-            }
-          />
+          <div ref={observeText}>
+            <RichTextContent
+              content={translation.content}
+              className={
+                translation.isAvailable
+                  ? "w-full line-clamp-4 text-sm leading-relaxed [&_a]:relative [&_a]:z-10 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
+                  : "w-full line-clamp-6 text-sm leading-relaxed [&_a]:relative [&_a]:z-10 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
+              }
+            />
+          </div>
         </ContentTranslationSwap>
         {/* Above the card-wide link overlay so the switch stays tappable. */}
         <ContentTranslationToggle
