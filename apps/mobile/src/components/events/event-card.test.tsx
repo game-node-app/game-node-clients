@@ -170,6 +170,14 @@ function gotyCategory(): VotableAwardsCategoryDto {
   } as unknown as VotableAwardsCategoryDto;
 }
 
+/** The public GOTY suggestions, which resolve covers for visitors. */
+function suggestedGotyCategory(): VotableAwardsCategoryDto {
+  return {
+    ...gotyCategory(),
+    suggestions: [201, 202, 203, 204].map((gameId) => ({ gameId })),
+  } as unknown as VotableAwardsCategoryDto;
+}
+
 function ballot(categoriesVoted: number): AwardsBallotDto {
   return {
     eventId: 12,
@@ -543,6 +551,57 @@ describe("EventCard · Awards Votação", () => {
       screen.queryByRole("button", { name: "Continuar votando" }),
     ).toBeNull();
   });
+
+  it("shows the GOTY covers to a visitor even without a ballot", async () => {
+    seasonState.value = season({
+      userId: undefined,
+      awardsEvent: awardsEvent("voting"),
+      awardsEntry: {
+        kind: "voting",
+        showHomeCard: true,
+        dockBadge: "live",
+        href: "/awards/2026/vote",
+      },
+      awardsCategories: [suggestedGotyCategory()],
+    });
+
+    renderCard("awards-voting", "half");
+
+    await waitFor(() =>
+      expect(screen.getByTestId("event-card-covers")).toBeTruthy(),
+    );
+
+    expect(screen.getByTestId("event-card-art")).toBeTruthy();
+    expect(screen.getByTestId("event-card-covers").children).toHaveLength(4);
+    expect(
+      screen.getByRole("button", { name: "Entrar para votar" }),
+    ).toBeTruthy();
+  });
+
+  it("falls back to the public suggestions when the ballot has no GOTY", async () => {
+    seasonState.value = season({
+      awardsEvent: awardsEvent("voting"),
+      awardsEntry: {
+        kind: "voting",
+        showHomeCard: true,
+        dockBadge: "live",
+        href: "/awards/2026/vote",
+      },
+      awardsBallot: {
+        ...ballot(7),
+        categories: [],
+      } as unknown as SeasonEvents["awardsBallot"],
+      awardsCategories: [suggestedGotyCategory()],
+    });
+
+    renderCard("awards-voting", "half");
+
+    await waitFor(() =>
+      expect(screen.getByTestId("event-card-covers")).toBeTruthy(),
+    );
+
+    expect(screen.getByTestId("event-card-covers").children).toHaveLength(4);
+  });
 });
 
 describe("EventCard · Awards Resultado", () => {
@@ -567,6 +626,7 @@ describe("EventCard · Awards Resultado", () => {
 
     expect(screen.getByText("4.812 votos em 12 categorias.")).toBeTruthy();
     expect(screen.getByText("Você acertou 7 de 11")).toBeTruthy();
+    expect(screen.getByTestId("event-card-covers").children).toHaveLength(1);
     expect(buttonHref("Ver vencedores")).toBe("/awards/2026/result");
     expect(buttonHref("Compartilhar placar")).toBe("/awards/2026/result");
   });

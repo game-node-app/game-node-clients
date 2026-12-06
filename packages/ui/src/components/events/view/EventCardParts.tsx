@@ -18,9 +18,13 @@ export interface EventCardShellProps {
   layout: EventCardLayout;
   /**
    * Art column of the Half layout (frame `5444:2034`: 196 px wide, right of the
-   * 308 px text column). It is hidden when the card is too narrow for it.
+   * 308 px text column). It is hidden when the card is too narrow for it,
+   * except for the Awards cards (`artOnNarrow`), whose cover art is always
+   * visible in a compact 96 px column.
    */
   art?: ReactNode;
+  /** Keeps the art column visible when the card is narrower than 560 px. */
+  artOnNarrow?: boolean;
   children: ReactNode;
 }
 
@@ -33,6 +37,7 @@ export function EventCardShell({
   kind,
   layout,
   art,
+  artOnNarrow = false,
   children,
 }: EventCardShellProps) {
   const isHalf = layout === "half";
@@ -63,7 +68,12 @@ export function EventCardShell({
           layout === "wide"
             ? "flex-col gap-5 md:flex-row md:items-stretch md:gap-8"
             : isHalf
-              ? "flex-row gap-8"
+              ? cn(
+                  "gap-4 @[560px]:gap-8",
+                  // The Awards art drops below the text in the narrowest
+                  // half cards, so it never squeezes the copy out.
+                  artOnNarrow ? "flex-col @[440px]:flex-row" : "flex-row",
+                )
               : "flex-col gap-5",
         )}
       >
@@ -71,9 +81,16 @@ export function EventCardShell({
         {isHalf && art ? (
           <div
             data-testid={"event-card-art"}
-            // Dropped below ~560 px of card width: the 196 px column would
-            // squeeze the text column.
-            className={"relative hidden w-[196px] shrink-0 @[560px]:block"}
+            // Below ~560 px there is no room for the 196 px column; the
+            // Awards cards keep a compact 96 px one (or a full-width row
+            // below 440 px) so the covers never disappear, and drop it only
+            // for the other cards.
+            className={cn(
+              "relative shrink-0 @container",
+              artOnNarrow
+                ? "block w-full @[440px]:w-[96px] @[560px]:w-[196px]"
+                : "hidden w-[196px] @[560px]:block",
+            )}
           >
             {art}
           </div>

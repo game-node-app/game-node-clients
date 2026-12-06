@@ -17,7 +17,9 @@ export interface EventCardCoversProps {
 
 /**
  * Cover strip of the event cards (frame `5444:2410`): the games the card is
- * about, overlapped so four of them fit in the narrow layouts.
+ * about, overlapped so four of them fit in the narrow layouts. Inside the
+ * compact Awards art column (below 160 px) the same covers become a 2x2
+ * mosaic instead of a strip, so they are always visible.
  */
 export function EventCardCovers({
   games,
@@ -44,7 +46,10 @@ export function EventCardCovers({
           : undefined
       }
       className={cn(
-        stretch ? "grid w-full gap-2" : "flex w-full items-end -space-x-6",
+        "w-full",
+        stretch
+          ? "grid gap-2"
+          : "grid grid-cols-2 gap-2 @[160px]:flex @[160px]:items-end @[160px]:-space-x-6",
         className,
       )}
     >
@@ -54,7 +59,7 @@ export function EventCardCovers({
           style={{ zIndex: visibleGames.length - index }}
           className={cn(
             "aspect-[3/4] overflow-hidden rounded-md border-2 border-paper-1 shadow-lg",
-            stretch ? "w-full" : "w-16 shrink-0",
+            stretch ? "w-full" : "w-full shrink-0 @[160px]:w-16",
             index > 0 &&
               "shadow-[0_8px_24px_color-mix(in_srgb,var(--gn-scrim)_40%,transparent)]",
           )}

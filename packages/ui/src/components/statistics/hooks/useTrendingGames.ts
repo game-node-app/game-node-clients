@@ -22,6 +22,17 @@ export function trendingGamesOptions(dto: TrendingGamesDto) {
   });
 }
 
-export function useTrendingGames(dto: TrendingGamesDto) {
-  return useQuery(trendingGamesOptions(dto));
+export interface UseTrendingGamesOptions {
+  /** Keeps the read off until the caller has a reason to show trending games. */
+  enabled?: boolean;
+}
+
+export function useTrendingGames(
+  dto: TrendingGamesDto,
+  options: UseTrendingGamesOptions = {},
+) {
+  return useQuery({
+    ...trendingGamesOptions(dto),
+    enabled: options.enabled ?? true,
+  });
 }
