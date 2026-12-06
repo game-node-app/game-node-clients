@@ -173,6 +173,7 @@ describe("useInfiniteImporterEntries", () => {
       .mockImplementation((async (
         _source: string,
         _excludeInLibrary: boolean,
+        _orderBy: string | undefined,
         _limit: number,
         offset?: number,
       ) => {
@@ -213,10 +214,10 @@ describe("useInfiniteImporterEntries", () => {
       1,
       "steam",
       false,
+      "playtime",
       50,
       0,
       undefined,
-      "playtime",
     );
 
     await act(async () => {
@@ -227,10 +228,10 @@ describe("useInfiniteImporterEntries", () => {
       2,
       "steam",
       false,
+      "playtime",
       50,
       50,
       undefined,
-      "playtime",
     );
     await waitFor(() => expect(result.current.data?.pages).toHaveLength(2));
   });

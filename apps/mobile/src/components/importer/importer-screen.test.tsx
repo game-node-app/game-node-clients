@@ -384,6 +384,7 @@ describe("ImporterScreen Web redesign", () => {
       .mockImplementation((async (
         _source: string,
         _excludeInLibrary: boolean,
+        _orderBy: string | undefined,
         _limit: number,
         offset?: number,
       ) => {
@@ -410,9 +411,9 @@ describe("ImporterScreen Web redesign", () => {
       2,
       "steam",
       false,
-      50,
-      50,
       undefined,
+      50,
+      50,
       undefined,
     );
   });

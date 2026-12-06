@@ -82,22 +82,10 @@ export function useImporterEntries({
       queryKey: queryKey,
       queryFn: async () => {
         try {
-          // Keep the legacy five-argument call when no explicit ordering is
-          // requested so existing consumers and tests stay untouched.
-          if (orderBy !== undefined) {
-            return await ImporterService.importerControllerFindUnprocessedEntriesV1(
-              source,
-              excludeInLibrary,
-              limit,
-              offset,
-              search,
-              orderBy,
-            );
-          }
-
           return await ImporterService.importerControllerFindUnprocessedEntriesV1(
             source,
             excludeInLibrary,
+            orderBy,
             limit,
             offset,
             search,
@@ -163,10 +151,10 @@ export function useInfiniteImporterEntries({
           return await ImporterService.importerControllerFindUnprocessedEntriesV1(
             source,
             excludeInLibrary,
+            orderBy,
             limit,
             pageParam,
             search || undefined,
-            orderBy,
           );
         } catch (err: unknown) {
           if (isNotFoundApiError(err)) {
