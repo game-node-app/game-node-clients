@@ -1,0 +1,28 @@
+{
+  "source": "8dbafcb487b94b92bcd296e197b2626c8cf778ea",
+  "changesets": [
+    ".changeset/mobile-startup-performance.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[5b48bfe1e132416bdd41dd2ed859f1cb6df2932f...8dbafcb487b94b92bcd296e197b2626c8cf778ea]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch",
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/8dbafcb487b94b92bcd296e197b2626c8cf778ea",
+  "versions": {
+    "web": "1.34.4",
+    "mobile": "1.32.4"
+  }
+}
