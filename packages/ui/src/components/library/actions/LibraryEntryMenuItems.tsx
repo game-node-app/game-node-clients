@@ -11,6 +11,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import type { CollectionEntryListItemDto } from "@repo/wrapper/server";
+import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
 import { LibraryShortcutHint } from "./LibraryStatusMenuItems";
 import { LibraryStatusSubmenu } from "./LibraryStatusSubmenu";
 import { LibraryVisibilitySubmenu } from "./LibraryVisibilitySubmenu";
@@ -25,14 +26,25 @@ export interface LibraryEntryMenuItemsProps {
  * Items of the cover/context menu (Figma "Menu da capa"), shared by the ⋯
  * button, the right-click menu and the table row menu:
  * status and visibility submenus, add to collection (`C`), favorite (`F`),
- * edit entry (`E`), change cover, open game page, copy link and remove.
+ * quick edit (`E`), change cover, open game page, copy link and remove.
  */
 export function LibraryEntryMenuItems({
   entry,
   actions,
 }: LibraryEntryMenuItemsProps) {
   const { t } = useTranslation();
+  const library = useLibraryOptional();
   const isFavorite = entry.isFavorite;
+
+  // Inside the library the explicit "Quick edit" opens the game panel; other
+  // surfaces (profile lists, game page) keep the standalone edit dialog.
+  const openQuickEdit = () => {
+    if (library != null) {
+      library.openPanel(entry);
+      return;
+    }
+    actions.openEdit();
+  };
 
   return (
     <>
@@ -70,10 +82,10 @@ export function LibraryEntryMenuItems({
       <Menu.Item
         leftSection={<IconPencil size={16} />}
         rightSection={<LibraryShortcutHint>E</LibraryShortcutHint>}
-        onClick={actions.openEdit}
+        onClick={openQuickEdit}
         data-slot="library-entry-menu-edit"
       >
-        {t("library.actions.editEntry")}
+        {t("library.actions.quickEdit")}
       </Menu.Item>
 
       <Menu.Item

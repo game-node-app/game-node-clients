@@ -4,5 +4,6 @@
 
 export * from "./contentTypes";
 export * from "./displayPrefs";
+export * from "./libraryEntryNavigation";
 export * from "./libraryQuery";
 export * from "./presets";

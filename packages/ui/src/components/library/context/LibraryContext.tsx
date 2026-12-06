@@ -87,6 +87,13 @@ export interface LibraryContextValue {
 
   displayPrefs: UseLibraryDisplayPrefsResult;
   breakpoint: LibraryBreakpoint;
+
+  /**
+   * Leaves the current route instead of patching its query. The entry page
+   * reuses the library rail but its URL is not a library listing, so every
+   * navigation there must push a real `/library/:userId` href.
+   */
+  onNavigate?: (href: string) => void;
 }
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
@@ -97,6 +104,16 @@ export interface LibraryProviderProps {
   collectionId?: string;
   /** Starts a collection page in reorder mode (mobile reorder route). */
   initialReorderMode?: boolean;
+  /**
+   * Navigation override for surfaces that render the library rail outside the
+   * listing (the entry page). Receives the full href to navigate to.
+   */
+  onNavigate?: (href: string) => void;
+  /**
+   * The saved-view URL defaults only make sense on the library route. Entry
+   * pages pass `false` so their own URL is never rewritten.
+   */
+  applyDefaultView?: boolean;
 }
 
 /**
@@ -108,6 +125,8 @@ export function LibraryProvider({
   ownerId,
   collectionId,
   initialReorderMode = false,
+  onNavigate,
+  applyDefaultView = true,
   children,
 }: PropsWithChildren<LibraryProviderProps>) {
   const router = useRouter();
@@ -155,7 +174,7 @@ export function LibraryProvider({
   const views = viewsQuery.data;
 
   useEffect(() => {
-    if (!isOwner || collectionId) return;
+    if (!applyDefaultView || !isOwner || collectionId) return;
 
     if (initialQueryString.current.length === 0) {
       if (defaultViewApplied.current) return;
@@ -177,7 +196,7 @@ export function LibraryProvider({
     if (!view) return;
     onlyViewApplied.current = viewId;
     applyView(view);
-  }, [isOwner, collectionId, queryString, views, applyView]);
+  }, [applyDefaultView, isOwner, collectionId, queryString, views, applyView]);
 
   const [selection, setSelection] = useState<LibrarySelection>(
     EMPTY_LIBRARY_SELECTION,
@@ -238,6 +257,20 @@ export function LibraryProvider({
   }, []);
   const closePanel = useCallback(() => setPanelEntry(null), []);
 
+  // Esc closes the quick-edit panel (the panel itself may also be a modal on
+  // mobile, which handles the key; this keeps the desktop surface in sync).
+  useEffect(() => {
+    if (panelEntry == null) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setPanelEntry(null);
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [panelEntry]);
+
   const value = useMemo<LibraryContextValue>(
     () => ({
       ownerId,
@@ -267,6 +300,7 @@ export function LibraryProvider({
       setReorderMode,
       displayPrefs,
       breakpoint,
+      onNavigate,
     }),
     [
       ownerId,
@@ -293,6 +327,7 @@ export function LibraryProvider({
       reorderMode,
       displayPrefs,
       breakpoint,
+      onNavigate,
     ],
   );
 
@@ -307,6 +342,16 @@ export function useLibrary(): LibraryContextValue {
     throw new Error("useLibrary must be used inside a LibraryProvider");
   }
   return context;
+}
+
+/**
+ * The library state when there is a `LibraryProvider`, or `null` outside one.
+ * Lets shared entry actions (cover menu, quick actions sheet) open the
+ * quick-edit panel when they are inside the library screen and fall back to
+ * their own dialogs elsewhere (profile, game page, standalone lists).
+ */
+export function useLibraryOptional(): LibraryContextValue | null {
+  return useContext(LibraryContext);
 }
 
 /** Display preferences of the active layout, with the resolver for it. */

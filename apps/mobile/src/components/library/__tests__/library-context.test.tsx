@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import React from "react";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -170,4 +177,38 @@ it("does not apply a view when the library opens with parameters", async () => {
   expect(push).not.toHaveBeenCalled();
   const probe = JSON.parse(screen.getByTestId("probe").textContent!);
   expect(probe.status).toEqual(["finished"]);
+});
+
+function PanelHost() {
+  const { panelEntry, openPanel } = useLibrary();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => openPanel({ id: "entry-1" } as never)}
+      >
+        Abrir painel
+      </button>
+      <div data-testid="panel-entry">{panelEntry?.id ?? ""}</div>
+    </>
+  );
+}
+
+it("opens the quick-edit panel and closes it with Escape", async () => {
+  render(
+    <LibraryProvider ownerId="owner-1">
+      <PanelHost />
+    </LibraryProvider>,
+    { wrapper: createWrapper("") },
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Abrir painel" }));
+  expect(screen.getByTestId("panel-entry").textContent).toBe("entry-1");
+
+  fireEvent.keyDown(document, { key: "Escape" });
+
+  await waitFor(() =>
+    expect(screen.getByTestId("panel-entry").textContent).toBe(""),
+  );
 });

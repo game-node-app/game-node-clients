@@ -5,6 +5,7 @@
 export type UserCumulativePlaytimeDto = {
     lastPlayedDate: string | null;
     firstPlayedDate: string | null;
+    sessionCount: number;
     /**
      * Total playtime for this game, in seconds.
      */

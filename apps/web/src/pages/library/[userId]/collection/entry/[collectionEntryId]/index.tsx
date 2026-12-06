@@ -1,4 +1,4 @@
-import { Stack } from "@mantine/core";
+import { Box } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
   CenteredLoading,
@@ -89,7 +89,7 @@ const JournalDetailPage = ({ seoProfile, seoGame }: Props) => {
   const values = { game: seoGame?.name, username: seoProfile?.username };
 
   return (
-    <Stack className={"w-full"}>
+    <Box className="w-full min-w-0">
       {seoGame && seoProfile ? (
         <OpenGraph
           title={t("seo.entry.title", values)}
@@ -116,7 +116,7 @@ const JournalDetailPage = ({ seoProfile, seoGame }: Props) => {
         collectionEntryId={collectionEntryId as string}
         onGoBack={handleGoBack}
       />
-    </Stack>
+    </Box>
   );
 };
 

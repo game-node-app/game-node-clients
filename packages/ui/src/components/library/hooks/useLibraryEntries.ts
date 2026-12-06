@@ -39,6 +39,32 @@ export type UseLibraryEntriesResult = ExtendedUseInfiniteQueryResult<
   totalItems: number;
 };
 
+export function getLibraryEntriesQueryKey({
+  ownerId,
+  collectionId,
+  query,
+  limit = LIBRARY_ENTRIES_DEFAULT_LIMIT,
+  viewerId,
+}: {
+  ownerId: string | undefined;
+  collectionId?: string;
+  query: LibraryQuery;
+  limit?: number;
+  viewerId: string | undefined;
+}) {
+  const scope = getLibraryScope(query, collectionId);
+  const request = toLibraryEntriesRequest(query, { limit });
+  return [
+    "library",
+    "entries",
+    scope,
+    ownerId ?? null,
+    collectionId ?? null,
+    request,
+    viewerId ?? null,
+  ] as const;
+}
+
 /**
  * Infinite listing of the library screen. Page size is always explicit (30 by
  * default) so pagination metadata is correct; the next page starts at
@@ -56,13 +82,13 @@ export function useLibraryEntries({
   const scope = getLibraryScope(query, collectionId);
   const request = toLibraryEntriesRequest(query, { limit });
   const queryKey = [
-    "library",
-    "entries",
-    scope,
-    ownerId ?? null,
-    collectionId ?? null,
-    request,
-    viewerId ?? null,
+    ...getLibraryEntriesQueryKey({
+      ownerId,
+      collectionId,
+      query,
+      limit,
+      viewerId,
+    }),
   ];
 
   const infiniteQuery = useInfiniteQuery({
