@@ -2667,6 +2667,134 @@
       "connect": "Conectar",
       "configure": "Configurar",
       "notConnected": "Não conectado"
+    },
+    "redesign": {
+      "title": "Importador de jogos",
+      "subtitle": "Traga os jogos da sua biblioteca {{source}} para o GameNode.",
+      "subtitleAllImported": "Sua biblioteca {{source}} já está sincronizada com o GameNode.",
+      "subtitlePrivate": "Ajuste a privacidade da {{source}} para continuar a importação.",
+      "mobileTitle": "Importar da {{source}}",
+      "sourceLibraryOf": "Biblioteca de {{username}}",
+      "sourceSynced": "{{source}} · sincronizado {{time}}",
+      "sourcePrivate": "{{source}} · biblioteca privada",
+      "sourcePrivateError": "Não foi possível acessar a biblioteca de {{username}}",
+      "sourcePrivateErrorFallback": "Não foi possível acessar a biblioteca",
+      "summary": {
+        "gamesFound_one": "{{count}} jogo encontrado",
+        "gamesFound_other": "{{count}} jogos encontrados",
+        "inLibrary": "{{count}} já na biblioteca",
+        "available_one": "{{count}} disponível",
+        "available_other": "{{count}} disponíveis",
+        "mobileLine": "{{available}} para importar · {{inLibrary}} já na biblioteca"
+      },
+      "toolbar": {
+        "selectAll": "Selecionar todos",
+        "deselectAll": "Desmarcar todos",
+        "selectedOfTotal": "{{selected}} de {{total}} selecionados",
+        "searchWebPlaceholder": "Buscar na biblioteca da {{source}}",
+        "searchMobilePlaceholder": "Buscar na {{source}}",
+        "sortLabel": "Ordenar jogos",
+        "sortPlaytime": "Mais jogados",
+        "sortLastPlayed": "Jogados recentemente",
+        "sortName": "Nome (A–Z)"
+      },
+      "columns": {
+        "game": "Jogo",
+        "playtime": "Tempo de jogo",
+        "status": "Situação"
+      },
+      "row": {
+        "playedAgo": "Jogado {{time}}",
+        "playedAgoLower": "jogado {{time}}",
+        "hours": "{{count}} h",
+        "lessThanOneHour": "< 1 h",
+        "inLibraryWeb": "Já na biblioteca",
+        "inLibraryMobile": "Na biblioteca",
+        "queued": "Na fila",
+        "importing": "Importando…",
+        "importedWeb": "Importado agora",
+        "importedMobile": "Importado",
+        "failed": "Falhou"
+      },
+      "footer": {
+        "initialStatus": "Status inicial",
+        "collections": "Coleções",
+        "collectionsNone": "Nenhuma",
+        "collectionsSelected_one": "{{count}} selecionada",
+        "collectionsSelected_other": "{{count}} selecionadas",
+        "ignore": "Ignorar",
+        "importCount_one": "Importar {{count}} jogo",
+        "importCount_other": "Importar {{count}} jogos",
+        "importAllCount": "Importar todos ({{count}})",
+        "importAll": "Importar todos"
+      },
+      "sheet": {
+        "title_one": "Importar {{count}} jogo",
+        "title_other": "Importar {{count}} jogos",
+        "subtitle": "Escolha como eles entram na sua biblioteca.",
+        "statusLabel": "Status",
+        "addToCollections": "Adicionar a coleções",
+        "skipDuplicatesHint": "Jogos que já estão na sua biblioteca são pulados, sem duplicar.",
+        "collectionsPickerTitle": "Selecionar coleções",
+        "done": "Concluir"
+      },
+      "progress": {
+        "importingCount_one": "Importando {{count}} jogo",
+        "importingCount_other": "Importando {{count}} jogos",
+        "completedOfWeb": "{{done}} de {{total}} concluídos",
+        "completedOfMobile": "{{done}} de {{total}}",
+        "stopAfterBatch": "Parar após o lote atual",
+        "stoppingAfterBatch": "Parando após o lote atual…",
+        "stopShort": "Parar",
+        "stoppingShort": "Parando…"
+      },
+      "result": {
+        "importedCount_one": "{{count}} jogo importado",
+        "importedCount_other": "{{count}} jogos importados",
+        "importedAsStatusWeb": "Adicionados à sua biblioteca como {{status}}.",
+        "importedCountAsStatusMobile_one": "{{count}} jogo importado como {{status}}",
+        "importedCountAsStatusMobile_other": "{{count}} jogos importados como {{status}}",
+        "singleFailedHint": "{{name}} falhou. Tente de novo ou pule.",
+        "multiFailedHint": "{{count}} jogos falharam. Tente de novo ou pule.",
+        "stoppedHint": "Importação interrompida. {{remaining}} restantes.",
+        "libraryUpdatedHint": "Sua biblioteca foi atualizada.",
+        "continueImporting": "Continuar importando",
+        "continueShort": "Continuar",
+        "retryFailed": "Tentar de novo",
+        "viewLibrary": "Ver biblioteca"
+      },
+      "allImported": {
+        "webTitle": "Tudo certo por aqui",
+        "webBody": "Todos os jogos públicos da biblioteca {{source}} de {{username}} já estão no GameNode.",
+        "webBodyNoUser": "Todos os jogos públicos da sua biblioteca {{source}} já estão no GameNode.",
+        "webTip": "Não encontrou um jogo? Confira se o perfil e os jogos estão públicos na {{source}}.",
+        "mobileTitle": "Tudo importado",
+        "mobileBody": "Os {{count}} jogos públicos de {{username}} já estão no GameNode. Jogos novos da {{source}} aparecem aqui na próxima sincronização.",
+        "mobileBodyNoUser": "Os {{count}} jogos públicos já estão no GameNode. Jogos novos da {{source}} aparecem aqui na próxima sincronização.",
+        "mobileBodyZero": "Todos os jogos públicos da {{source}} já estão no GameNode. Jogos novos aparecem aqui na próxima sincronização.",
+        "mobileTip": "Faltou algum jogo? Confira se ele está público na {{source}}."
+      },
+      "privateLibrary": {
+        "webTitle": "Não foi possível ler a biblioteca",
+        "webBody": "A biblioteca {{source}} de {{username}} está privada. Para importar, deixe o perfil e os jogos visíveis.",
+        "webBodyNoUser": "Sua biblioteca {{source}} está privada. Para importar, deixe o perfil e os jogos visíveis.",
+        "mobileTitle": "Não conseguimos ler sua biblioteca",
+        "mobileBody": "Seu perfil ou seus jogos estão privados na {{source}}. Deixe os dois públicos e tente de novo.",
+        "step1SteamWeb": "Abra as configurações de privacidade da Steam",
+        "step2SteamWeb": "Deixe “Meu perfil” e “Meus jogos” como Público",
+        "step3Web": "Volte aqui e tente novamente",
+        "step1SteamMobile": "Abra a privacidade do perfil na Steam",
+        "step2SteamMobile": "Deixe “Meu perfil” e “Detalhes de jogos” como Público",
+        "step3Mobile": "Volte aqui e toque em Tentar novamente",
+        "step1Generic": "Abra as configurações de privacidade da {{source}}",
+        "step2Generic": "Deixe seu perfil e sua lista de jogos como Público",
+        "openPrivacy": "Abrir privacidade da {{source}}",
+        "tryAgain": "Tentar novamente"
+      },
+      "mobileSelection": {
+        "selectedCount_one": "{{count}} selecionado",
+        "selectedCount_other": "{{count}} selecionados"
+      }
     }
   },
   "journal": {
@@ -3274,6 +3402,7 @@
       "addToFavorites": "Adicionar aos favoritos",
       "removeFromFavorites": "Remover dos favoritos",
       "editEntry": "Editar entrada",
+      "quickEdit": "Edição rápida",
       "changeCover": "Trocar capa",
       "visibility": "Visibilidade",
       "openGamePage": "Abrir página do jogo",
@@ -3526,6 +3655,129 @@
       "statusUpdated": "Status atualizado",
       "visibilityUpdated": "Visibilidade atualizada",
       "error": "Não foi possível concluir a ação."
+    },
+    "entryPage": {
+      "allGames": "Todos os jogos",
+      "ownerLibrary": "Biblioteca de {{username}}",
+      "position": "{{current}} de {{total}}",
+      "prevGame": "Jogo anterior (K)",
+      "nextGame": "Próximo jogo (J)",
+      "backTooltip": "Voltar à lista (Esc)",
+      "viewInCatalog": "Ver no catálogo",
+      "inYourLibrary": "Na sua biblioteca:",
+      "addToLibrary": "Adicionar à sua biblioteca",
+      "copyLink": "Copiar link",
+      "moreActions": "Mais ações",
+      "openPage": "Abrir página",
+      "playtime": {
+        "title": "Tempo de jogo",
+        "ownerTitle": "Tempo de jogo de {{username}}",
+        "syncedVia": "Sincronizado via {{source}} · {{ago}}",
+        "syncedViaShort": "{{source}} · {{ago}}",
+        "total": "Total",
+        "sessions": "Sessões",
+        "lastSession": "Última sessão",
+        "summaryMeta": "{{sessions}} sessões · última em {{date}}",
+        "summarySessionsOnly": "{{sessions}} sessões",
+        "summaryLastOnly": "última em {{date}}",
+        "empty": "Nenhum tempo de jogo registrado ainda."
+      },
+      "review": {
+        "ownTitle": "Sua avaliação",
+        "ownerTitle": "Avaliação de {{username}}",
+        "edit": "Editar",
+        "write": "Escrever avaliação",
+        "writtenOn": "Escrita em {{date}}",
+        "likes_one": "{{count}} curtida",
+        "likes_other": "{{count}} curtidas",
+        "commentsCount": "{{count}} comentários",
+        "readFull": "Ler avaliação completa",
+        "like": "Curtir",
+        "liked": "Curtido",
+        "emptyOwner": "Você ainda não avaliou este jogo.",
+        "emptyVisitor": "{{username}} ainda não avaliou este jogo."
+      },
+      "journal": {
+        "ownTitle": "Diário",
+        "ownerTitle": "Diário de {{username}}",
+        "viewFull": "Ver diário completo",
+        "empty": "Nenhuma entrada no diário ainda.",
+        "statusSet": "Marcou como {{status}}",
+        "startedPlaying": "Começou a jogar",
+        "addedToLibrary": "Adicionou à biblioteca",
+        "statusSubtitle": "Status: {{status}}",
+        "afterPlaytime": "Depois de {{hours}} · {{platforms}}",
+        "afterPlaytimeNoPlatforms": "Depois de {{hours}}",
+        "achievementUnlocked": "Conquistou {{name}}"
+      },
+      "dlcs": {
+        "title": "DLCs e expansões",
+        "countOwn": "{{owned}} de {{total}} na sua biblioteca",
+        "countVisitor": "{{owned}} de {{total}} na biblioteca de {{username}}",
+        "countMobileOwn": "{{owned}} de {{total}}",
+        "countMobileVisitor": "{{owned}} de {{total}} com {{username}}",
+        "expansion": "Expansão",
+        "dlc": "DLC",
+        "notInLibrary": "Fora da biblioteca",
+        "notInLibraryShort": "Fora",
+        "add": "Adicionar"
+      },
+      "franchise": {
+        "title": "Da franquia {{name}}",
+        "viewAll": "Ver franquia",
+        "viewAllMobile": "Ver tudo"
+      },
+      "record": {
+        "title": "Seu registro",
+        "dates": "Datas",
+        "started": "Começou",
+        "finished": "Concluiu",
+        "platforms": "Plataformas",
+        "collections": "Coleções",
+        "add": "Adicionar",
+        "privacy": "Privacidade",
+        "visibleOnProfile": "Visível no perfil",
+        "visibleHelper": "Qualquer pessoa vê este jogo na sua biblioteca",
+        "hiddenHelper": "Somente você vê este jogo na sua biblioteca",
+        "removePlatform": "Remover {{platform}}",
+        "removeCollection": "Remover {{collection}}",
+        "remove": "Remover da biblioteca",
+        "saved": "Salvo",
+        "saving": "Salvando…",
+        "saveError": "Erro ao salvar",
+        "none": "Nenhuma"
+      },
+      "comparison": {
+        "title": "Você e {{username}}",
+        "you": "Você",
+        "rating": "Nota",
+        "playtime": "Tempo",
+        "platforms": "Plataformas",
+        "started": "Começou",
+        "finished": "Concluiu",
+        "collections": "Coleções",
+        "editMine": "Editar meu registro",
+        "addToMine": "Adicionar à minha biblioteca"
+      },
+      "achievements": {
+        "title": "Conquistas",
+        "ownerTitle": "Conquistas de {{username}}",
+        "progress": "{{obtained}} de {{total}}",
+        "viewAll": "Ver todas as conquistas",
+        "empty": "Nenhuma conquista desbloqueada ainda."
+      },
+      "mobile": {
+        "played": "jogadas",
+        "playedBy": "jogadas por {{username}}",
+        "yourRating": "sua nota",
+        "ownerRating": "nota de {{username}}",
+        "achievements": "conquistas",
+        "tabs": {
+          "summary": "Resumo",
+          "journal": "Diário",
+          "achievements": "Conquistas"
+        }
+      }
     }
   },
   "libraryVisibility": {
@@ -3622,9 +3874,13 @@
     },
     "search": {
       "fetchFailed": "Falha ao buscar resultados.",
+      "games": "Jogos",
       "noResults": "Sem resultados.",
       "placeholder": "Buscar usuários ou jogos",
-      "startTyping": "Comece a digitar para ver resultados."
+      "startTyping": "Comece a digitar para ver resultados.",
+      "typeLabel": "Tipo de busca",
+      "users": "Usuários",
+      "usersPlaceholder": "Buscar usuários"
     },
     "wrapped": {
       "background": {

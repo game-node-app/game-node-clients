@@ -18,6 +18,5 @@ export * from "./useInfiniteSearchGames";
 export * from "./useOwnedPlatformIcons";
 export * from "./useRelatedGames";
 export * from "./useSearchGames";
-export * from "./useSearchGamesAutocomplete";
 export * from "./useSetGameCoverChoice";
 export * from "./useUserRecentGames";

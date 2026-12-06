@@ -3,9 +3,12 @@ import { useTranslation } from "@repo/locales";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { PropsWithChildren, useEffect, useRef, useState } from "react";
 
-// touch screens swipe; only a mouse or trackpad needs the buttons
+// Touch screens swipe; only a mouse or trackpad needs the buttons. The
+// positioning lives on a wrapper because the pressed state of Mantine's
+// ActionIcon sets `transform: translateY(1px)`, which would replace our
+// `-translate-y-1/2` and drop the button out from under the pointer mid-click.
 const ARROW_CLASS =
-  "absolute top-1/2 z-10 hidden -translate-y-1/2 shadow-md [@media(pointer:fine)]:flex";
+  "absolute top-1/2 z-10 hidden -translate-y-1/2 [@media(pointer:fine)]:flex";
 
 /** Horizontally scrolling row of covers, with buttons for pointer users. */
 const ShelfRail = ({ children }: PropsWithChildren) => {
@@ -44,6 +47,7 @@ const ShelfRail = ({ children }: PropsWithChildren) => {
       <div
         ref={ref}
         onScroll={updateEdges}
+        data-slot={"shelf-rail"}
         className={
           "flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         }
@@ -51,28 +55,32 @@ const ShelfRail = ({ children }: PropsWithChildren) => {
         {children}
       </div>
       {hasPrevious && (
-        <ActionIcon
-          variant={"default"}
-          radius={"xl"}
-          size={"lg"}
-          className={`${ARROW_CLASS} left-1`}
-          aria-label={t("explore.sections.scrollPrevious")}
-          onClick={() => scroll(-1)}
-        >
-          <IconChevronLeft size={20} />
-        </ActionIcon>
+        <div className={`${ARROW_CLASS} left-1`}>
+          <ActionIcon
+            variant={"default"}
+            radius={"xl"}
+            size={"lg"}
+            className={"shadow-md"}
+            aria-label={t("explore.sections.scrollPrevious")}
+            onClick={() => scroll(-1)}
+          >
+            <IconChevronLeft size={20} />
+          </ActionIcon>
+        </div>
       )}
       {hasNext && (
-        <ActionIcon
-          variant={"default"}
-          radius={"xl"}
-          size={"lg"}
-          className={`${ARROW_CLASS} right-1`}
-          aria-label={t("explore.sections.scrollNext")}
-          onClick={() => scroll(1)}
-        >
-          <IconChevronRight size={20} />
-        </ActionIcon>
+        <div className={`${ARROW_CLASS} right-1`}>
+          <ActionIcon
+            variant={"default"}
+            radius={"xl"}
+            size={"lg"}
+            className={"shadow-md"}
+            aria-label={t("explore.sections.scrollNext")}
+            onClick={() => scroll(1)}
+          >
+            <IconChevronRight size={20} />
+          </ActionIcon>
+        </div>
       )}
     </div>
   );

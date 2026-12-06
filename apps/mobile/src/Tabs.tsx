@@ -34,6 +34,10 @@ import { useEffect, useRef, useState } from "react";
 import { matchPath, Redirect, Route, useLocation } from "react-router-dom";
 import AuthPage from "./pages/auth";
 import { FreezeWhenInactive } from "@/pages/routes/FreezeWhenInactive";
+import {
+  TabBarVisibilityProvider,
+  useTabBarHidden,
+} from "@/components/general/TabBarVisibilityContext";
 
 /**
  * Ionic closes the menu on `touchend` (its swipe gesture), but the browser dispatches the click a
@@ -45,7 +49,7 @@ const BLOG_TAB_PATHS = Object.values(BLOG_ROUTES).map(
   (route) => `/:tab(${MOBILE_TABS.join("|")})${route}`,
 );
 
-const Tabs = () => {
+const TabsContent = () => {
   const { t } = useTranslation();
   const [dimmed, setDimmed] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -54,9 +58,11 @@ const Tabs = () => {
   const { outletRef, onIonTabsWillChange } = useTabSlideAnimation(
     location.pathname,
   );
-  const hideTabBar = Boolean(
+  const isTabBarHiddenByPage = useTabBarHidden();
+  const isBlogRoute = Boolean(
     matchPath(location.pathname, { path: BLOG_TAB_PATHS, exact: true }),
   );
+  const hideTabBar = isBlogRoute || isTabBarHiddenByPage;
 
   // The first route has rendered: the entry splash can reveal the app.
   useEffect(() => {
@@ -255,5 +261,15 @@ const Tabs = () => {
     </>
   );
 };
+
+/**
+ * Pages that replace the tab bar (importer bars, library selection) publish
+ * that through `useHideTabBar`, which needs the provider above them.
+ */
+const Tabs = () => (
+  <TabBarVisibilityProvider>
+    <TabsContent />
+  </TabBarVisibilityProvider>
+);
 
 export default Tabs;

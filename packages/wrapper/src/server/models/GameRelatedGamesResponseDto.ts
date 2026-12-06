@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { Game } from './Game';
+import type { GameRelatedFranchiseDto } from './GameRelatedFranchiseDto';
 export type GameRelatedGamesResponseDto = {
     similarGames: Array<Game>;
     dlcs: Array<Game>;
@@ -15,5 +16,7 @@ export type GameRelatedGamesResponseDto = {
     remakeOf: Array<Game>;
     remasters: Array<Game>;
     remasterOf: Array<Game>;
+    franchise?: GameRelatedFranchiseDto | null;
+    franchiseGames?: Array<Game>;
 };
 

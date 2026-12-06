@@ -7,6 +7,7 @@ export * from "./useLibraryBreakpoint";
 export * from "./useLibraryBulkAction";
 export * from "./useLibraryDisplayPrefs";
 export * from "./useLibraryEntries";
+export * from "./useLibraryEntryNavigation";
 export * from "./useLibraryItems";
 export * from "./useLibraryQueryState";
 export * from "./useLibrarySummary";

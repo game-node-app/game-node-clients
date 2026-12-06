@@ -1,28 +1,31 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { ActionIcon, Skeleton, Switch } from "@mantine/core";
-import { DatePickerInput, DatesProvider } from "@mantine/dates";
+import { useMemo, useState, type MouseEvent } from "react";
+import { Skeleton, Tooltip } from "@mantine/core";
 import {
-  IconBrandSteam,
-  IconCalendar,
-  IconClock,
-  IconExternalLink,
-  IconFolder,
-  IconPlus,
+  IconChevronRight,
+  IconCloudCheck,
+  IconPencil,
+  IconStar,
+  IconStarFilled,
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
-import dayjs from "dayjs";
-import "dayjs/locale/pt-br";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  type InfiniteData,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useTranslation } from "@repo/locales";
 import type {
+  CollectionEntriesPaginatedResponseDto,
   CollectionEntryListItemDto,
   CreateUpdateCollectionEntryDto,
   GamePlatform,
 } from "@repo/wrapper/server";
 import { CollectionsEntriesService } from "@repo/wrapper/server";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
+import { getLibraryEntriesQueryKey } from "#@/components/library/hooks/useLibraryEntries";
 import { useLibraryItems } from "#@/components/library/hooks/useLibraryItems";
+import { useLibraryEntryNavigation } from "#@/components/library/hooks/useLibraryEntryNavigation";
 import { useGame } from "#@/components/game/hooks/useGame";
 import { DEFAULT_GAME_INFO_VIEW_DTO } from "#@/components/game/info/GameInfoView";
 import {
@@ -30,56 +33,34 @@ import {
   useGameCoverImage,
 } from "#@/components/game/hooks/useGameCoverImage";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
-import { usePlaytimeForGame } from "#@/components/playtime/hooks/usePlaytimeForGame";
 import { useReviewForUserIdAndGameId } from "#@/components/review/hooks/useReviewForUserIdAndGameId";
 import { useCollectionEntryVisibilityMutation } from "#@/components/collection/collection-entry/visibility/useCollectionEntryVisibilityMutation";
 import type { LibraryVisibilityLevel } from "#@/components/collection/collection-entry/visibility/LibraryVisibilityLevel";
 import { toLibraryVisibilityLevel } from "#@/components/collection/collection-entry/visibility/LibraryVisibilityLevel";
+import {
+  EntryIconButton,
+  EntryRecordFields,
+  EntryStatusSelect,
+} from "#@/components/collection/collection-entry/detail/primitives";
 import type { LibraryEntryStatus } from "#@/components/library/state/libraryQuery";
 import { GameInfoReviewEditorView } from "#@/components/game/info/review/editor/GameInfoReviewEditorView";
-import { LibraryStatusPill } from "#@/components/library/primitives/LibraryStatusPill";
 import { LibraryStars } from "#@/components/library/primitives/LibraryStars";
 import { LibraryAddToCollectionPicker } from "#@/components/library/actions/LibraryAddToCollectionPicker";
 import { LibraryRemoveEntriesModal } from "#@/components/library/actions/LibraryRemoveEntriesModal";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import {
   getLibraryGameDeveloper,
-  getLibraryGameGenre,
   getLibraryGameYear,
-  getLibraryPlaytimeHours,
 } from "#@/components/library/util/formatLibraryEntry";
 import { cn, createErrorNotification, Link, Modal } from "#@/util";
-
-/** Display names of the sync sources of the read-only playtime. */
-const PLAYTIME_SOURCES: Record<string, string> = {
-  steam: "Steam",
-  psn: "PlayStation",
-  xbox: "Xbox",
-  epicgames: "Epic Games",
-  gog: "GOG",
-  battlenet: "Battle.net",
-  emulator: "Emulator",
-  nwii: "Nintendo Wii",
-  nwiiu: "Nintendo Wii U",
-  nswitch: "Nintendo Switch",
-};
 
 type SaveState = "saved" | "saving" | "error";
 
 /**
- * dayjs locale and display format of the panel dates. The calendar and the
- * input use the active language, so “02 fev 2022” and “Feb 02, 2022” follow
- * the UI instead of an ISO string.
- */
-function getDayjsDateLocale(language: string) {
-  return language.toLowerCase().startsWith("pt") ? "pt-br" : "en";
-}
-
-/**
- * Game side panel (design.md §1 panel/, Figma W4): reads the entry opened by
+ * Game side panel (design.md §1 panel/, Figma W9′): reads the entry opened by
  * `useLibrary().openPanel` and edits it inline, saving every change
- * immediately. It pushes the content at ≥ 1280 px and overlays it at
- * 1024–1279 px.
+ * immediately. It is a sticky column at ≥ 1280 px, an overlay at 1024–1279 px
+ * and a bottom-sheet modal below 1024 px.
  */
 export interface LibraryGamePanelProps {
   className?: string;
@@ -105,13 +86,11 @@ function LibraryGamePanelBody({
   initialEntry: CollectionEntryListItemDto;
   className?: string;
 }) {
-  const { t, i18n } = useTranslation();
-  const { ownerId, breakpoint, closePanel } = useLibrary();
+  const { t } = useTranslation();
+  const { ownerId, collectionId, query, viewerId, breakpoint, closePanel } =
+    useLibrary();
   const queryClient = useQueryClient();
-  const dateLocale = getDayjsDateLocale(
-    i18n.resolvedLanguage || i18n.language || "en",
-  );
-  const dateFormat = dateLocale === "pt-br" ? "DD MMM YYYY" : "MMM DD, YYYY";
+  const navigateToEntry = useLibraryEntryNavigation();
 
   const [entry, setEntry] = useState(initialEntry);
   const [saveState, setSaveState] = useState<SaveState>("saved");
@@ -120,32 +99,19 @@ function LibraryGamePanelBody({
   const [reviewOpened, setReviewOpened] = useState(false);
   const [removeOpened, setRemoveOpened] = useState(false);
 
+  const isSheet = breakpoint === "mobile" || breakpoint === "tablet";
+
   const entryItems = useMemo(() => [entry], [entry]);
   const { items } = useLibraryItems(entryItems, ownerId);
   const game = items[0]?.game;
   const year = getLibraryGameYear(game ?? entry.game);
   const developer = getLibraryGameDeveloper(game);
-  const genre = getLibraryGameGenre(game);
-  const subtitle = [year, developer, genre].filter(Boolean).join(" · ");
+  const subtitle = [year, developer].filter(Boolean).join(" · ");
 
   const gameQuery = useGame(entry.gameId, DEFAULT_GAME_INFO_VIEW_DTO);
-  const playtimeQuery = usePlaytimeForGame(ownerId, entry.gameId);
   const reviewQuery = useReviewForUserIdAndGameId(ownerId, entry.gameId);
   const visibilityMutation = useCollectionEntryVisibilityMutation();
   const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG_2X);
-
-  const playtimeHours = getLibraryPlaytimeHours(entry.playtimeSeconds);
-  const playtimeSource = useMemo(() => {
-    const sources = playtimeQuery.data ?? [];
-    if (sources.length === 0) return undefined;
-    const withPlaytime = sources.filter(
-      (source) => source.totalPlaytimeSeconds > 0,
-    );
-    const best = (withPlaytime.length > 0 ? withPlaytime : sources)
-      .slice()
-      .sort((a, b) => b.totalPlaytimeSeconds - a.totalPlaytimeSeconds)[0];
-    return best ? PLAYTIME_SOURCES[best.source] : undefined;
-  }, [playtimeQuery.data]);
 
   const visibility: LibraryVisibilityLevel =
     toLibraryVisibilityLevel(entry.visibility) ?? "public";
@@ -223,9 +189,13 @@ function LibraryGamePanelBody({
     });
   };
 
-  const handleDateChange = (startedAt: boolean, value: string | null) => {
-    const iso = value ? dayjs(value).toISOString() : null;
-    saveEntry(startedAt ? { startedAt: iso } : { finishedAt: iso });
+  const handleDateChange = (
+    field: "startedAt" | "finishedAt",
+    value: string | null,
+  ) => {
+    saveEntry(
+      field === "startedAt" ? { startedAt: value } : { finishedAt: value },
+    );
   };
 
   const toggleFavorite = async () => {
@@ -308,6 +278,14 @@ function LibraryGamePanelBody({
     });
   };
 
+  const removePlatform = (platformId: number) => {
+    saveEntry({
+      ownedPlatforms: entry.ownedPlatforms.filter(
+        (platform) => platform.id !== platformId,
+      ),
+    });
+  };
+
   const togglePlatform = (platform: GamePlatform) => {
     const selected = entry.ownedPlatforms.some(
       (owned) => owned.id === platform.id,
@@ -319,20 +297,63 @@ function LibraryGamePanelBody({
     });
   };
 
-  return (
-    <aside
+  /**
+   * "Abrir página" is the panel's single navigation path (Figma W9′ note 3):
+   * it stores the listing context so the entry page keeps "back", position and
+   * J/K, then opens `/library/:userId/collection/entry/:id`.
+   */
+  const openEntryPage = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    const cached = queryClient.getQueryData<
+      InfiniteData<CollectionEntriesPaginatedResponseDto>
+    >(
+      getLibraryEntriesQueryKey({
+        ownerId,
+        collectionId,
+        query,
+        viewerId,
+      }),
+    );
+    const entryIds =
+      cached?.pages.flatMap((page) => page.data.map((item) => item.id)) ?? [];
+    const totalCount =
+      cached?.pages[0]?.pagination?.totalItems ?? entryIds.length;
+
+    navigateToEntry(entry, { entryIds, totalCount });
+    closePanel();
+  };
+
+  const favoriteLabel = entry.isFavorite
+    ? t("library.actions.removeFromFavorites")
+    : t("library.actions.addToFavorites");
+  const saveLabel =
+    saveState === "saving"
+      ? t("library.entryPage.record.saving")
+      : saveState === "error"
+        ? t("library.entryPage.record.saveError")
+        : t("library.entryPage.record.saved");
+
+  const content = (
+    <div
       className={cn(
-        "flex flex-col overflow-clip rounded-2xl border border-nav-border bg-nav-surface",
-        breakpoint === "laptop"
-          ? "absolute inset-y-0 right-0 z-30 w-[376px]"
-          : "sticky top-0 max-h-[calc(100vh-2rem)] w-[376px] shrink-0",
+        "flex min-h-0 w-full flex-col bg-nav-surface",
+        isSheet ? "max-h-full" : "flex-1",
         className,
       )}
       data-slot="library-game-panel"
-      aria-label={t("library.panel.title")}
     >
-      <div className="flex w-full items-start gap-3 py-4 pl-4 pr-3">
-        <span className="h-24 w-[72px] shrink-0 overflow-hidden rounded-lg bg-nav-canvas">
+      <div className="flex w-full items-start gap-3 pb-4 pl-4 pr-3 pt-4">
+        <span className="h-[75px] w-[56px] shrink-0 overflow-hidden rounded-[6px] border border-nav-border bg-nav-canvas">
           {game ? (
             <img
               src={src ?? GAME_COVER_PLACEHOLDER}
@@ -343,287 +364,117 @@ function LibraryGamePanelBody({
               className="size-full object-cover"
             />
           ) : (
-            <Skeleton height={96} width={72} radius={8} />
+            <Skeleton height={75} width={56} radius={6} />
           )}
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p className="truncate text-base font-semibold text-nav-text">
+          <p className="truncate text-[16px] font-semibold text-nav-text">
             {game?.name ?? entry.game.name}
           </p>
-          <p className="truncate text-xs text-nav-muted">{subtitle}</p>
+          <p className="truncate text-[12px] text-dimmed-1">{subtitle}</p>
           <Link
-            href={`/game/${entry.gameId}`}
-            className="flex w-fit items-center gap-1 py-1 text-xs font-medium text-brand transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            href={`/library/${ownerId}/collection/entry/${entry.id}`}
+            onClick={openEntryPage}
+            className="inline-flex w-fit items-center gap-1 text-[13px] font-medium text-brand-4 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            data-slot="library-panel-open-page"
           >
-            {t("library.panel.openGamePage")}
-            <IconExternalLink size={12} aria-hidden />
+            {t("library.entryPage.openPage")}
+            <IconChevronRight size={14} aria-hidden />
           </Link>
         </div>
 
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size="sm"
-          aria-label={t("library.panel.close")}
-          onClick={closePanel}
-        >
-          <IconX size={16} aria-hidden />
-        </ActionIcon>
+        <Tooltip label="Esc">
+          <button
+            type="button"
+            onClick={closePanel}
+            aria-label={t("library.panel.close")}
+            className="shrink-0 rounded-[8px] p-[6px] text-nav-muted transition-colors hover:text-nav-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            <IconX size={16} aria-hidden />
+          </button>
+        </Tooltip>
+      </div>
+
+      <div className="flex w-full items-center gap-2 px-4 pb-4">
+        <div className="min-w-0 flex-1">
+          <EntryStatusSelect
+            value={entry.status as LibraryEntryStatus}
+            onChange={handleStatus}
+            size={isSheet ? "mobile" : "desktop"}
+            fullWidth
+          />
+        </div>
+        <EntryIconButton
+          icon={
+            entry.isFavorite ? (
+              <IconStarFilled size={16} aria-hidden />
+            ) : (
+              <IconStar size={16} aria-hidden />
+            )
+          }
+          label={favoriteLabel}
+          tooltip={favoriteLabel}
+          active={entry.isFavorite}
+          onClick={() => void toggleFavorite()}
+          size={isSheet ? "mobile" : "desktop"}
+          data-slot="library-panel-favorite"
+        />
       </div>
 
       <div className="h-px w-full bg-nav-border" aria-hidden />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto p-4">
-        <PanelField label={t("library.panel.sections.status")}>
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              ["playing", "finished", "planned", "dropped", "ongoing"] as const
-            ).map((status) => {
-              const selected = (entry.status as LibraryEntryStatus) === status;
-              return (
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+        <EntryRecordFields
+          entry={entry}
+          onDateChange={handleDateChange}
+          onRemovePlatform={removePlatform}
+          onOpenPlatforms={() => setPlatformsOpened(true)}
+          onRemoveCollection={removeCollection}
+          onOpenCollections={() => setCollectionsOpened(true)}
+          onVisibilityChange={(visible) =>
+            void changeVisibility(
+              visible
+                ? visibility === "private"
+                  ? "public"
+                  : visibility
+                : "private",
+            )
+          }
+          visibleHelper={t("library.entryPage.record.visibleHelper")}
+          hiddenHelper={t("library.entryPage.record.hiddenHelper")}
+          middleSlot={
+            <div className="flex w-full flex-col gap-2">
+              <div className="flex w-full items-center gap-2">
+                <p className="text-[12px] font-medium text-dimmed-1">
+                  {t("library.entryPage.review.ownTitle")}
+                </p>
+                <span className="flex-1" aria-hidden />
                 <button
-                  key={status}
                   type="button"
-                  onClick={() => handleStatus(status)}
-                  aria-pressed={selected}
-                  className="group/status rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  onClick={() => setReviewOpened(true)}
+                  className="inline-flex items-center gap-1 text-[13px] font-medium text-brand-4 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                  <LibraryStatusPill
-                    status={status}
-                    variant={selected ? "tinted" : "option"}
-                    className={cn(
-                      "h-7 px-2.5 transition-colors",
-                      selected
-                        ? "border border-current"
-                        : "group-hover/status:border-line-strong group-hover/status:text-nav-text",
-                    )}
-                  />
+                  {t("library.entryPage.review.edit")}
+                  <IconPencil size={14} aria-hidden />
                 </button>
-              );
-            })}
-          </div>
-        </PanelField>
-
-        <PanelField label={t("library.panel.sections.dates")}>
-          <DatesProvider settings={{ locale: dateLocale }}>
-            <div className="flex w-full gap-2">
-              <PanelDateField label={t("library.panel.started")}>
-                <DatePickerInput
-                  className="min-w-0"
-                  value={
-                    entry.startedAt
-                      ? dayjs(entry.startedAt).format("YYYY-MM-DD")
-                      : null
-                  }
-                  onChange={(value) => handleDateChange(true, value)}
-                  valueFormat="YYYY-MM-DD"
-                  valueFormatter={({ date }) =>
-                    typeof date === "string"
-                      ? dayjs(date).locale(dateLocale).format(dateFormat)
-                      : ""
-                  }
-                  placeholder={t("library.panel.pickDate")}
-                  aria-label={t("library.panel.started")}
-                  leftSection={<IconCalendar size={14} aria-hidden />}
-                  leftSectionWidth={20}
-                  clearable
-                  size="xs"
-                  styles={PANEL_DATE_INPUT_STYLES}
-                  classNames={{
-                    input: "text-sm text-nav-text",
-                    placeholder: "text-nav-muted",
-                  }}
-                />
-              </PanelDateField>
-              <PanelDateField label={t("library.panel.finished")}>
-                <DatePickerInput
-                  className="min-w-0"
-                  value={
-                    entry.finishedAt
-                      ? dayjs(entry.finishedAt).format("YYYY-MM-DD")
-                      : null
-                  }
-                  onChange={(value) => handleDateChange(false, value)}
-                  valueFormat="YYYY-MM-DD"
-                  valueFormatter={({ date }) =>
-                    typeof date === "string"
-                      ? dayjs(date).locale(dateLocale).format(dateFormat)
-                      : ""
-                  }
-                  placeholder={t("library.panel.pickDate")}
-                  aria-label={t("library.panel.finished")}
-                  leftSection={<IconCalendar size={14} aria-hidden />}
-                  leftSectionWidth={20}
-                  clearable
-                  size="xs"
-                  styles={PANEL_DATE_INPUT_STYLES}
-                  classNames={{
-                    input: "text-sm text-nav-text",
-                    placeholder: "text-nav-muted",
-                  }}
-                />
-              </PanelDateField>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReviewOpened(true)}
+                aria-label={t("library.entryPage.review.edit")}
+                className="w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                <LibraryStars rating={rating} size={20} />
+              </button>
+              <div className="w-full rounded-[8px] border border-nav-border bg-nav-raised px-3 py-2.5 text-[13px] leading-5 text-nav-muted">
+                <p className="line-clamp-2">
+                  {reviewPreview || t("library.entryPage.review.emptyOwner")}
+                </p>
+              </div>
             </div>
-          </DatesProvider>
-        </PanelField>
-
-        <PanelField
-          label={t("library.panel.sections.platforms")}
-          action={
-            <button
-              type="button"
-              onClick={() => setPlatformsOpened(true)}
-              className="text-xs font-medium text-brand transition-opacity hover:opacity-80"
-            >
-              {t("library.panel.edit")}
-            </button>
           }
-        >
-          <div className="flex flex-wrap items-center gap-1.5">
-            {entry.ownedPlatforms.map((platform) => (
-              <span
-                key={platform.id}
-                className="flex items-center gap-1.5 rounded-full border border-brand bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand"
-              >
-                {platform.abbreviation || platform.name}
-              </span>
-            ))}
-            <button
-              type="button"
-              onClick={() => setPlatformsOpened(true)}
-              aria-label={t("library.panel.edit")}
-              className="flex size-7 items-center justify-center rounded-full border border-nav-border text-nav-muted transition-colors hover:text-nav-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-            >
-              <IconPlus size={12} aria-hidden />
-            </button>
-          </div>
-        </PanelField>
-
-        <div className="flex w-full gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <p className="text-[10px] font-semibold uppercase text-dimmed-1">
-              {t("library.panel.sections.rating")}
-            </p>
-            <button
-              type="button"
-              onClick={() => setReviewOpened(true)}
-              aria-label={t("library.panel.editReview")}
-              className="w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-            >
-              <LibraryStars rating={rating} size={18} />
-            </button>
-          </div>
-
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="text-[10px] font-semibold uppercase text-dimmed-1">
-              {t("library.panel.sections.playtime")}
-            </p>
-            <p className="flex items-center gap-1.5 text-base font-semibold text-nav-text">
-              <IconClock size={14} className="text-nav-muted" aria-hidden />
-              {playtimeHours != null
-                ? t("library.cover.hours", { hours: playtimeHours })
-                : "—"}
-            </p>
-            {playtimeSource ? (
-              <p className="flex items-center gap-1 text-xs text-dimmed-1">
-                <IconBrandSteam size={12} aria-hidden />
-                {t("library.panel.syncedVia", { source: playtimeSource })}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        <PanelField
-          label={t("library.panel.sections.review")}
-          action={
-            <button
-              type="button"
-              onClick={() => setReviewOpened(true)}
-              className="text-xs font-medium text-brand transition-opacity hover:opacity-80"
-            >
-              {t("library.panel.edit")}
-            </button>
-          }
-        >
-          <div className="w-full rounded-lg border border-nav-border bg-nav-canvas px-3 py-2.5">
-            <p className="truncate text-sm text-nav-muted">
-              {reviewPreview || t("library.panel.noReview")}
-            </p>
-          </div>
-        </PanelField>
-
-        <PanelField label={t("library.panel.sections.collections")}>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {entry.collections.map((collection) => (
-              <span
-                key={collection.id}
-                className="flex items-center gap-1.5 rounded-full border border-nav-border bg-nav-canvas px-2.5 py-1 text-xs font-medium text-nav-text"
-              >
-                <IconFolder size={12} aria-hidden />
-                {collection.name}
-                <button
-                  type="button"
-                  onClick={() => removeCollection(collection.id)}
-                  aria-label={t("library.panel.removeFromCollection", {
-                    collection: collection.name,
-                  })}
-                  className="text-dimmed-1 transition-colors hover:text-nav-text"
-                >
-                  <IconX size={10} aria-hidden />
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              onClick={() => setCollectionsOpened(true)}
-              className="flex items-center gap-1 rounded-full border border-nav-border px-2.5 py-1 text-xs text-nav-muted transition-colors hover:text-nav-text"
-            >
-              <IconPlus size={12} aria-hidden />
-              {t("library.panel.add")}
-            </button>
-          </div>
-        </PanelField>
-
-        <div className="flex w-full flex-col gap-3 rounded-lg border border-nav-border bg-nav-canvas p-3">
-          <label className="flex items-center gap-3">
-            <span className="flex-1 text-sm text-nav-text">
-              {t("library.panel.favorite")}
-            </span>
-            <Switch
-              checked={entry.isFavorite}
-              onChange={toggleFavorite}
-              color="brand"
-              size="sm"
-              aria-label={t("library.panel.favorite")}
-            />
-          </label>
-          <label className="flex items-center gap-3">
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="text-sm text-nav-text">
-                {t("library.panel.visibleInProfile")}
-              </span>
-              <span className="text-xs text-dimmed-1">
-                {t(`library.panel.visibilityDescription.${visibility}`)}
-              </span>
-            </span>
-            <Switch
-              checked={visibility !== "private"}
-              onChange={(event) =>
-                void changeVisibility(
-                  event.currentTarget.checked
-                    ? visibility === "private"
-                      ? "public"
-                      : visibility
-                    : "private",
-                )
-              }
-              color="brand"
-              size="sm"
-              aria-label={t("library.panel.visibleInProfile")}
-            />
-          </label>
-        </div>
+        />
       </div>
 
       <div className="h-px w-full bg-nav-border" aria-hidden />
@@ -632,30 +483,29 @@ function LibraryGamePanelBody({
         <button
           type="button"
           onClick={() => setRemoveOpened(true)}
-          className="flex items-center gap-1.5 text-sm font-medium text-status-danger-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="flex items-center gap-1.5 text-[13px] font-medium text-status-danger-text transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <IconTrash size={14} aria-hidden />
-          {t("library.panel.remove")}
+          {t("library.entryPage.record.remove")}
         </button>
-        <span className="flex-1" />
-        <p
+        <span className="flex-1" aria-hidden />
+        <span
           className={cn(
-            "text-xs",
+            "flex items-center gap-1 text-[12px]",
             saveState === "error" ? "text-status-danger-text" : "text-dimmed-1",
           )}
+          data-slot="library-panel-save-state"
+          data-state={saveState}
         >
-          {saveState === "saving"
-            ? t("library.panel.saving")
-            : saveState === "error"
-              ? t("library.panel.saveError")
-              : t("library.panel.autoSaved")}
-        </p>
+          <IconCloudCheck size={14} aria-hidden />
+          {saveLabel}
+        </span>
       </div>
 
       <Modal
         opened={platformsOpened}
         onClose={() => setPlatformsOpened(false)}
-        title={t("library.panel.sections.platforms")}
+        title={t("library.entryPage.record.platforms")}
         size="md"
       >
         <div className="flex flex-wrap gap-2">
@@ -672,7 +522,7 @@ function LibraryGamePanelBody({
                 className={cn(
                   "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                   selected
-                    ? "border-brand bg-brand-tint text-brand"
+                    ? "border-brand bg-nav-accent-subtle text-brand"
                     : "border-nav-border bg-nav-canvas text-nav-muted hover:text-nav-text",
                 )}
               >
@@ -699,7 +549,7 @@ function LibraryGamePanelBody({
       <Modal
         opened={reviewOpened}
         onClose={closeReview}
-        title={t("library.panel.sections.review")}
+        title={t("library.entryPage.review.ownTitle")}
         size="xl"
       >
         <GameInfoReviewEditorView gameId={entry.gameId} />
@@ -714,63 +564,38 @@ function LibraryGamePanelBody({
           closePanel();
         }}
       />
-    </aside>
+    </div>
   );
-}
 
-/**
- * W4 date box: the label sits inside the framed box, above the calendar icon
- * and the localized date. The input keeps only its text, so the box is the
- * frame.
- */
-const PANEL_DATE_INPUT_STYLES = {
-  input: {
-    border: 0,
-    backgroundColor: "transparent",
-    height: "1.25rem",
-    minHeight: "1.25rem",
-    paddingBlock: 0,
-    paddingInlineStart: "1.25rem",
-    paddingInlineEnd: "1.5rem",
-  },
-} satisfies Partial<Record<string, CSSProperties>>;
+  if (isSheet) {
+    return (
+      <Modal
+        opened
+        onClose={closePanel}
+        withCloseButton={false}
+        padding={0}
+        breakpoints={[0.85, 1]}
+        initialBreakpoint={0.85}
+        classNames={{ body: "p-0" }}
+      >
+        {content}
+      </Modal>
+    );
+  }
 
-function PanelDateField({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
   return (
-    <div
-      className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-md border border-nav-border bg-nav-canvas px-2.5 py-2"
-      data-slot="library-panel-date"
+    <aside
+      className={cn(
+        "flex w-[376px] shrink-0 flex-col overflow-clip rounded-[16px] border border-nav-border bg-nav-surface",
+        breakpoint === "laptop"
+          ? "absolute inset-y-0 right-0 z-30"
+          : "sticky top-0 max-h-[calc(100vh-2rem)]",
+        className,
+      )}
+      aria-label={t("library.panel.title")}
+      data-slot="library-game-panel-aside"
     >
-      <span className="text-xs text-dimmed-1">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-function PanelField({
-  label,
-  action,
-  children,
-}: {
-  label: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex w-full flex-col gap-2">
-      <div className="flex items-center gap-1.5">
-        <p className="flex-1 text-[10px] font-semibold uppercase text-dimmed-1">
-          {label}
-        </p>
-        {action}
-      </div>
-      {children}
-    </div>
+      {content}
+    </aside>
   );
 }

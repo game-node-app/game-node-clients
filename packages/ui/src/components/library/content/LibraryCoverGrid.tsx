@@ -5,9 +5,10 @@ import {
   type CollectionEntry,
   type CollectionEntryListItemDto,
 } from "@repo/wrapper/server";
-import { cn, useRouter } from "#@/util";
+import { cn } from "#@/util";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
 import { useLibraryBulkAction } from "#@/components/library/hooks/useLibraryBulkAction";
+import { useLibraryEntryNavigation } from "#@/components/library/hooks/useLibraryEntryNavigation";
 import type { LibraryItem } from "#@/components/library/hooks/useLibraryItems";
 import { useOwnEntriesForGames } from "#@/components/library/hooks/useOwnEntriesForGames";
 import { LibraryCoverCard } from "#@/components/library/primitives/LibraryCoverCard";
@@ -68,6 +69,8 @@ interface LibraryCoverGridItemProps {
   /** 1-based position in a custom-ordered collection, when it is meaningful. */
   rank?: number;
   ownEntry: CollectionEntry | undefined;
+  /** Opens the entry page, saving the listing context first. */
+  onNavigate: (entry: CollectionEntryListItemDto) => void;
   onOpenContextMenu: (
     item: LibraryItem,
     position: { x: number; y: number },
@@ -78,8 +81,8 @@ interface LibraryCoverGridItemProps {
 }
 
 /**
- * One interactive cover: click behaviour (selection, panel or entry page),
- * hover quick actions, right-click/long-press menus and the owner keyboard
+ * One interactive cover: click behaviour (selection or entry page), hover
+ * quick actions, right-click/long-press menus and the owner keyboard
  * shortcuts. Presentational state comes from the display preferences.
  */
 function LibraryCoverGridItem({
@@ -87,22 +90,19 @@ function LibraryCoverGridItem({
   isMobile,
   rank,
   ownEntry,
+  onNavigate,
   onOpenContextMenu,
   onOpenQuickActions,
   onAddToLibrary,
   onChangeOwnStatus,
 }: LibraryCoverGridItemProps) {
-  const router = useRouter();
   const {
-    ownerId,
     isOwner,
     viewerId,
     selectionMode,
     isEntrySelected,
     toggleSelectedEntry,
-    openPanel,
     panelEntry,
-    breakpoint,
     displayPrefs,
   } = useLibrary();
   const gridPrefs = displayPrefs.grid;
@@ -146,14 +146,10 @@ function LibraryCoverGridItem({
       return;
     }
 
-    if (isOwner && (breakpoint === "laptop" || breakpoint === "desktop")) {
-      openPanel(entry);
-      return;
-    }
-
-    void router.push(`/library/${ownerId}/collection/entry/${entry.id}`, {
-      shallow: true,
-    });
+    // One click has one destination (Figma §05 W7′): the entry page. The
+    // quick-edit panel opens only from an explicit gesture (`E`/Space, the
+    // cover menu or the quick actions sheet).
+    onNavigate(entry);
   };
 
   const handleContextMenu = (event: MouseEvent<HTMLElement>) => {
@@ -244,6 +240,13 @@ export interface LibraryCoverGridProps {
   items: LibraryItem[];
   /** Number of skeleton covers appended while the next page loads. */
   loadingCount?: number;
+  /**
+   * Ids of every loaded entry for the entry-page navigation context. Defaults
+   * to the rendered items (grouped sections pass their own full section ids).
+   */
+  entryIds?: string[];
+  /** Total entries matching the listing. Defaults to the rendered item count. */
+  totalCount?: number;
   className?: string;
 }
 
@@ -255,12 +258,20 @@ export interface LibraryCoverGridProps {
 export function LibraryCoverGrid({
   items,
   loadingCount = 0,
+  entryIds,
+  totalCount,
   className,
 }: LibraryCoverGridProps) {
   const { breakpoint, displayPrefs, isOwner, collectionId, query } =
     useLibrary();
   const gridPrefs = displayPrefs.grid;
   const isMobile = breakpoint === "mobile";
+  const navigateToEntry = useLibraryEntryNavigation();
+  const loadedEntryIds = useMemo(
+    () => entryIds ?? items.map((item) => item.entry.id),
+    [entryIds, items],
+  );
+  const entryTotal = totalCount ?? items.length;
   // A custom-ordered collection is a ranked list ("in the order I finished
   // them"), so the position is information. It only holds for the unfiltered
   // list in its own order.
@@ -319,6 +330,12 @@ export function LibraryCoverGrid({
             isMobile={isMobile}
             rank={showRank ? index + 1 : undefined}
             ownEntry={ownEntries.entriesByGameId.get(item.entry.gameId)}
+            onNavigate={(entry) =>
+              navigateToEntry(entry, {
+                entryIds: loadedEntryIds,
+                totalCount: entryTotal,
+              })
+            }
             onOpenContextMenu={(target, position) =>
               setContextMenu({ item: target, position })
             }

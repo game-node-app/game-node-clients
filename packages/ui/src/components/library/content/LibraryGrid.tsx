@@ -63,6 +63,8 @@ export function LibraryGrid({ className }: LibraryGridProps) {
     <div className={cn("flex w-full flex-col gap-4", className)}>
       <LibraryCoverGrid
         items={items}
+        entryIds={entries.map((entry) => entry.id)}
+        totalCount={totalItems}
         loadingCount={isFetchingNextPage ? skeletonColumns : 0}
       />
       {hasNextPage ? (

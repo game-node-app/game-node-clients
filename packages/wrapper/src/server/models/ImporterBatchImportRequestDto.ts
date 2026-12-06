@@ -4,6 +4,7 @@
 /* eslint-disable */
 export type ImporterBatchImportRequestDto = {
     externalGameIds?: Array<number>;
+    excludeExternalGameIds?: Array<number>;
     importAll?: boolean;
     status?: ImporterBatchImportRequestDto.status;
     collectionIds?: Array<string>;

@@ -157,9 +157,7 @@ describe("Dock seasonal groups", () => {
 
     expect(findItem(groups, "awards")).toBeUndefined();
     expect(discover[0].id).toBe("home");
-    // Wrapped sits right above Explore.
-    expect(discover[1].id).toBe("wrapped");
-    expect(discover[2].id).toBe("explore");
+    expect(discover[1].id).toBe("explore");
   });
 
   it("adds Retrospectiva next to Wrapped with the Nova badge", () => {
@@ -175,11 +173,8 @@ describe("Dock seasonal groups", () => {
     expect(recap?.labelKey).toBe("navigation.recap");
     expect(recap?.badge).toBe("newFeminine");
     expect(linkedHref(recap)).toBe("/recap/2026/user-1");
-    const ids = groupItems(groups, "discover").map((item) => item.id);
+    const ids = groupItems(groups, "yourSpace").map((item) => item.id);
     expect(ids.indexOf("recap")).toBe(ids.indexOf("wrapped") + 1);
-    // Wrapped, then its Retrospectiva, both above Explore.
-    expect(ids.indexOf("wrapped")).toBeLessThan(ids.indexOf("explore"));
-    expect(ids.indexOf("recap")).toBeLessThan(ids.indexOf("explore"));
     expect(findItem(groups, "wrapped")?.labelKey).toBe("navigation.wrapped");
     expect(findItem(groups, "wrapped")?.badge).toBe("new");
   });

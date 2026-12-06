@@ -14,6 +14,7 @@ export class ImporterService {
     /**
      * @param source
      * @param excludeInLibrary
+     * @param orderBy
      * @param limit
      * @param offset
      * @param search
@@ -23,6 +24,7 @@ export class ImporterService {
     public static importerControllerFindUnprocessedEntriesV1(
         source: string,
         excludeInLibrary: boolean = false,
+        orderBy?: 'playtime' | 'lastPlayed' | 'name',
         limit: number = 20,
         offset?: number,
         search?: string,
@@ -35,6 +37,7 @@ export class ImporterService {
             },
             query: {
                 'excludeInLibrary': excludeInLibrary,
+                'orderBy': orderBy,
                 'limit': limit,
                 'offset': offset,
                 'search': search,

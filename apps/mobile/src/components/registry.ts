@@ -22,6 +22,7 @@ import {
 } from "@repo/ui";
 import { shareGeneratedFile } from "@/util/shareGeneratedFile";
 import { saveGeneratedFile } from "@/util/saveGeneratedFile";
+import { MobileImporterScreen } from "@/components/importer/mobile/MobileImporterScreen";
 import { LinkWrapper } from "@/components/general/LinkWrapper";
 import { useIonRouterWrapper } from "@/components/general/hooks/useIonRouterWrapper";
 import { IonModalWrapper } from "@/components/general/IonModalWrapper";
@@ -47,6 +48,7 @@ export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   JournalOverviewItem: MobileJournalOverviewItem,
   JournalMonthHeader: MobileJournalMonthHeader,
   JournalYearHeader: MobileJournalYearHeader,
+  ImporterScreen: MobileImporterScreen,
   ProfileReviewListItem: MobileProfileReviewListItem,
   ProfileReviewListEmpty: MobileProfileReviewListEmpty,
   Link: LinkWrapper,

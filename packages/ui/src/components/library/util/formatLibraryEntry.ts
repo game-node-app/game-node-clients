@@ -14,7 +14,9 @@ export function getLibraryEntryHref(
 }
 
 /** First-release year of a game, when the date is valid. */
-export function getLibraryGameYear(game: Game | undefined | null) {
+export function getLibraryGameYear(
+  game: Pick<Game, "firstReleaseDate"> | undefined | null,
+) {
   if (!game?.firstReleaseDate) return undefined;
   const date = new Date(game.firstReleaseDate);
   if (Number.isNaN(date.getTime())) return undefined;
@@ -22,13 +24,17 @@ export function getLibraryGameYear(game: Game | undefined | null) {
 }
 
 /** Developer credited first in the game's involved companies. */
-export function getLibraryGameDeveloper(game: Game | undefined | null) {
+export function getLibraryGameDeveloper(
+  game: Pick<Game, "involvedCompanies"> | undefined | null,
+) {
   return game?.involvedCompanies?.find((company) => company.developer)?.company
     ?.name;
 }
 
 /** First genre of the game, used by the table subtitle and the panel. */
-export function getLibraryGameGenre(game: Game | undefined | null) {
+export function getLibraryGameGenre(
+  game: Pick<Game, "genres"> | undefined | null,
+) {
   return game?.genres?.[0]?.name;
 }
 

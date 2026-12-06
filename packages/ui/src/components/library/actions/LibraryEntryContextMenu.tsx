@@ -5,6 +5,7 @@ import { LibraryEntryActionDialogs } from "./LibraryEntryActionDialogs";
 import { LibraryEntryMenuItems } from "./LibraryEntryMenuItems";
 import { LibraryEntryShortcutHost } from "./LibraryEntryShortcutHost";
 import { useLibraryEntryActions } from "./useLibraryEntryActions";
+import { useLibraryEntryMenuShortcuts } from "./useLibraryEntryMenuShortcuts";
 
 export interface LibraryEntryContextMenuProps {
   item: LibraryItem | null;
@@ -67,6 +68,12 @@ function LibraryEntryContextMenuBody({
   onClose,
 }: LibraryEntryContextMenuBodyProps) {
   const actions = useLibraryEntryActions(item.entry);
+
+  useLibraryEntryMenuShortcuts({
+    actions,
+    enabled: position != null && actions.isOwner,
+    closeMenu: onClose,
+  });
 
   if (!actions.isOwner) return null;
 

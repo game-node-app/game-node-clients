@@ -12,7 +12,11 @@ const CollectionEntryDetailPage = ({ userId, collectionEntryId }: Props) => {
   useUserProfile(userId);
 
   return (
-    <AppPage title={t("navigation.library")} withSearch>
+    <AppPage
+      title={t("navigation.library")}
+      withSearch
+      contentProps={{ className: "pb-6" }}
+    >
       <CollectionEntryDetailView
         userId={userId}
         collectionEntryId={collectionEntryId}

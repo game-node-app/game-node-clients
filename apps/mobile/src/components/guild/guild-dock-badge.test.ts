@@ -51,8 +51,8 @@ function findGuild(guildEarlyAccess: boolean) {
 describe("Guild Dock entry early-access badge", () => {
   it("links to the Guild right after Daily", () => {
     const guild = findGuild(false);
-    const play = DOCK_GROUPS.find((group) => group.id === "play");
-    const ids = play?.items.map((item) => item.id) ?? [];
+    const discover = DOCK_GROUPS.find((group) => group.id === "discover");
+    const ids = discover?.items.map((item) => item.id) ?? [];
 
     expect(guild?.kind).toBe("link");
     expect(guild?.labelKey).toBe("navigation.guild");

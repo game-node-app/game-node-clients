@@ -23,6 +23,7 @@ import { useGame } from "#@/components/game/hooks/useGame";
 import { DEFAULT_GAME_INFO_VIEW_DTO } from "#@/components/game/info/GameInfoView";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { LIBRARY_ENTRY_STATUSES } from "#@/components/library/state";
+import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
 import { LibraryStatusDot } from "#@/components/library/primitives/LibraryStatusDot";
 import { Modal, cn } from "#@/util";
 import { LibraryEntryActionDialogs } from "./LibraryEntryActionDialogs";
@@ -73,6 +74,7 @@ function LibraryQuickActionsSheetBody({
 }: LibraryQuickActionsSheetBodyProps) {
   const { t, i18n } = useTranslation();
   const actions = useLibraryEntryActions(entry);
+  const library = useLibraryOptional();
   const gameQuery = useGame(entry.gameId, DEFAULT_GAME_INFO_VIEW_DTO);
   const { src, onError } = useGameCoverImage(
     gameQuery.data ?? entry.game,
@@ -228,10 +230,20 @@ function LibraryQuickActionsSheetBody({
           <UnstyledButton
             type="button"
             className={rowClassName}
-            onClick={actions.openEdit}
+            onClick={() => {
+              // Inside the library, "Quick edit" opens the game panel (the
+              // mobile bottom sheet); other hosts keep the standalone dialog.
+              if (library != null) {
+                library.openPanel(entry);
+                onClose();
+                return;
+              }
+              actions.openEdit();
+            }}
+            data-slot="library-quick-edit"
           >
             <IconPencil size={18} aria-hidden className="text-nav-muted" />
-            <span className="flex-1">{t("library.quick.editEntry")}</span>
+            <span className="flex-1">{t("library.actions.quickEdit")}</span>
             <IconChevronRight size={14} aria-hidden className="text-dimmed-1" />
           </UnstyledButton>
 

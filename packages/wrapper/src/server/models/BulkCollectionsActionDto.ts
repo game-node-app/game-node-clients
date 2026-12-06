@@ -9,11 +9,7 @@ export type BulkCollectionsActionDto = {
 };
 export namespace BulkCollectionsActionDto {
     export enum type {
-        STATUS = 'status',
         COLLECTIONS = 'collections',
-        FAVORITE = 'favorite',
-        VISIBILITY = 'visibility',
-        REMOVE = 'remove',
     }
 }
 
