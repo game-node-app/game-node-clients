@@ -1,12 +1,12 @@
 import { Skeleton, Stack, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { StatisticsRankingsRequestDto } from "@repo/wrapper/server";
-import { EditorContent, useEditor } from "@tiptap/react";
 import { Link } from "#@/util";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { GameRating } from "#@/components/general/input/GameRating";
 import { useGame } from "#@/components/game/hooks/useGame";
-import { DEFAULT_REVIEW_EDITOR_EXTENSIONS } from "#@/components/game/info/review/editor/GameInfoReviewEditor";
+import { RichTextContent } from "#@/components/general/editor/RichTextContent";
+import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { useReview } from "#@/components/review/hooks/useReview";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
@@ -24,16 +24,6 @@ const ConsoleReviewCard = ({ reviewId }: { reviewId: string }) => {
   });
   const game = gameQuery.data;
   const profileQuery = useUserProfile(review?.profileUserId);
-
-  const editor = useEditor(
-    {
-      extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
-      editable: false,
-      content: review?.content,
-      immediatelyRender: false,
-    },
-    [review?.content],
-  );
 
   if (reviewQuery.isLoading || gameQuery.isLoading) {
     return <Skeleton className={classes.reviewCard} />;
@@ -67,8 +57,11 @@ const ConsoleReviewCard = ({ reviewId }: { reviewId: string }) => {
       </span>
       <span className={classes.reviewBody}>
         <span className={classes.reviewGame}>{game.name}</span>
-        {editor && !editor.isEmpty && (
-          <EditorContent className={classes.reviewText} editor={editor} />
+        {hasReviewContent(review.content) && (
+          <RichTextContent
+            className={classes.reviewText}
+            content={review.content}
+          />
         )}
       </span>
     </Link>

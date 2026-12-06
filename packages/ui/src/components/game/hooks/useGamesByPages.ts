@@ -3,7 +3,7 @@ import {
   GameRepositoryFindAllDto,
   GameRepositoryService,
 } from "@repo/wrapper/server";
-import { useQueries } from "@tanstack/react-query";
+import { QueryClient, useQueries, useQueryClient } from "@tanstack/react-query";
 import { GameCoverArg } from "#@/components/game/util/gameCoverRequest";
 import { useGameCoverRequest } from "#@/components/game/hooks/useGameCoverRequest";
 
@@ -13,6 +13,34 @@ export interface GamesByPagesResult {
   isFetching: boolean;
   isLoading: boolean;
   isError: boolean;
+}
+
+/**
+ * A page's games assembled from other `["game", "all", ids, ...]` reads with the same relations
+ * and cover context, so a re-sorted or re-filtered list shows the games it already has while its
+ * new pages load. `undefined` unless every id is found.
+ */
+function gamesFromCache(
+  queryClient: QueryClient,
+  gameIds: number[],
+  keyTail: string,
+): Game[] | undefined {
+  const missing = new Set(gameIds);
+  const found = new Map<number, Game>();
+  for (const query of queryClient
+    .getQueryCache()
+    .findAll({ queryKey: ["game", "all"] })) {
+    const data = query.state.data;
+    if (!Array.isArray(data)) continue;
+    if (JSON.stringify(query.queryKey.slice(3)) !== keyTail) continue;
+    for (const game of data as Game[]) {
+      if (!missing.delete(game.id)) continue;
+      found.set(game.id, game);
+    }
+    if (missing.size === 0) break;
+  }
+  if (missing.size > 0) return undefined;
+  return gameIds.map((id) => found.get(id)!);
 }
 
 /**
@@ -28,15 +56,23 @@ export function useGamesByPages(
   relations: GameRepositoryFindAllDto["relations"],
   cover?: GameCoverArg,
 ): GamesByPagesResult {
+  const queryClient = useQueryClient();
   const { fields, keyPart } = useGameCoverRequest(!!relations?.cover, cover);
 
   return useQueries({
     queries: (pages ?? []).map((gameIds) => {
       const defaultQueryKey = ["game", "all", gameIds, relations];
+      const queryKey = keyPart
+        ? [...defaultQueryKey, { coverContext: keyPart }]
+        : defaultQueryKey;
       return {
-        queryKey: keyPart
-          ? [...defaultQueryKey, { coverContext: keyPart }]
-          : defaultQueryKey,
+        queryKey,
+        placeholderData: () =>
+          gamesFromCache(
+            queryClient,
+            gameIds,
+            JSON.stringify(queryKey.slice(3)),
+          ),
         queryFn: () =>
           gameIds.length === 0
             ? []

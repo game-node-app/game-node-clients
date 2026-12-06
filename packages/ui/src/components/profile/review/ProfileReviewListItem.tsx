@@ -1,5 +1,4 @@
 import {
-  DEFAULT_REVIEW_EDITOR_EXTENSIONS,
   GameFigureImage,
   GameRating,
   ItemLikesButton,
@@ -8,6 +7,7 @@ import {
 } from "#@/components";
 import { RelativeDate } from "#@/components/general/RelativeDate";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
+import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
@@ -25,7 +25,6 @@ import {
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
 import type { ReactElement } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
 import sourceType = StatisticsSourceRequestDto.sourceType;
 
 interface Props {
@@ -69,16 +68,8 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
     enabled: !preview,
   });
 
-  const editor = useEditor(
-    {
-      extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
-      editable: false,
-      immediatelyRender: false,
-      content:
-        translation.content ?? `<p>${t("review.messages.noContent")}</p>`,
-    },
-    [translation.content, t],
-  );
+  const reviewContent =
+    translation.content ?? `<p>${t("review.messages.noContent")}</p>`;
 
   const gameReviewsHref = `/game/${review.gameId}?tab=reviews`;
   const reviewHref = `${gameReviewsHref}&reviewId=${review.id}`;
@@ -133,8 +124,8 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
           </Group>
           <Box px="xs" pb={6} className="flex-1 text-sm text-dimmed">
             {review.content ? (
-              <EditorContent
-                editor={editor}
+              <RichTextContent
+                content={reviewContent}
                 className="line-clamp-2 break-words"
               />
             ) : (
@@ -171,7 +162,10 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
       </Stack>
       <Stack className={"w-9/12 lg:w-10/12 px-2 gap-2 min-h-64"}>
         <ContentTranslationSwap translation={translation}>
-          <EditorContent editor={editor} className={"line-clamp-[12]"} />
+          <RichTextContent
+            content={reviewContent}
+            className={"line-clamp-[12]"}
+          />
         </ContentTranslationSwap>
         <ContentTranslationToggle translation={translation} />
         <Divider className={"w-full mt-auto"} />

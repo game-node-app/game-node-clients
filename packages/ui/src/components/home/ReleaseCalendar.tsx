@@ -43,15 +43,23 @@ export const useUpcomingReleasesByDay = () => {
   const today = dayjs().startOf("day");
   const lastStripDay = today.add(STRIP_DAYS, "day");
   const lastGridDay = today.endOf("month").endOf("week").startOf("day");
-  const lastDay = lastStripDay.isAfter(lastGridDay) ? lastStripDay : lastGridDay;
-  const query = useGamesByCollectionType({
-    collectionType: CollectionType.UPCOMING,
-    // `to` is inclusive at midnight UTC: one more day keeps the last day's releases
-    from: today.format(DAY_KEY),
-    to: lastDay.add(1, "day").format(DAY_KEY),
-    limit: CALENDAR_LIMIT,
-    relations: { cover: true, platforms: true },
-  });
+  const lastDay = lastStripDay.isAfter(lastGridDay)
+    ? lastStripDay
+    : lastGridDay;
+  const query = useGamesByCollectionType(
+    {
+      collectionType: CollectionType.UPCOMING,
+      // `to` is inclusive at midnight UTC: one more day keeps the last day's releases
+      from: today.format(DAY_KEY),
+      to: lastDay.add(1, "day").format(DAY_KEY),
+      limit: CALENDAR_LIMIT,
+      relations: { cover: true, platforms: true },
+    },
+    {
+      // keyed by today's date: an offline copy is useless once the day changes (mobile)
+      meta: { persist: "while-observed" },
+    },
+  );
 
   const gamesByDay = useMemo(() => {
     const map = new Map<string, Game[]>();
