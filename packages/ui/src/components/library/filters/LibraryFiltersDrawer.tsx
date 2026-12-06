@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { LibraryView } from "@repo/wrapper/server";
 import { Modal } from "#@/util";
 import { FiltersPanel } from "./FiltersPanel";
@@ -20,10 +21,15 @@ export function LibraryFiltersDrawer({
   onClose,
   onViewSaved,
 }: LibraryFiltersDrawerProps) {
+  // Modals close on a window-level Escape listener: keep this one open while
+  // the nested save-view dialog handles the key.
+  const [saveViewOpened, setSaveViewOpened] = useState(false);
+
   return (
     <Modal
       opened={opened}
       onClose={onClose}
+      closeOnEscape={!saveViewOpened}
       withCloseButton={false}
       padding={0}
       transitionProps={{ transition: "slide-left", duration: 200 }}
@@ -45,6 +51,7 @@ export function LibraryFiltersDrawer({
         opened={opened}
         onClose={onClose}
         onViewSaved={onViewSaved}
+        onNestedModalOpenChange={setSaveViewOpened}
       />
     </Modal>
   );

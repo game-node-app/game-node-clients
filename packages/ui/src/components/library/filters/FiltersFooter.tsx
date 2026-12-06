@@ -10,8 +10,12 @@ export interface FiltersFooterProps {
   onClear: () => void;
   onSaveView: () => void;
   onApply: () => void;
-  /** The mobile sheet keeps "Limpar (n)" in its header. */
-  variant?: "panel" | "sheet";
+  /**
+   * `panel`: one row (popover). `drawer`: the preview above a right-aligned
+   * actions row, since the 420 px drawer cannot fit both on one line.
+   * `sheet`: the mobile sheet keeps "Limpar (n)" in its header.
+   */
+  variant?: "panel" | "drawer" | "sheet";
   disabled?: boolean;
   className?: string;
 }
@@ -31,6 +35,7 @@ export function FiltersFooter({
   className,
 }: FiltersFooterProps) {
   const { t } = useTranslation();
+  const isPanel = variant === "panel" || variant === "drawer";
   const preview = t("library.filters.footer.preview", {
     count: filtered,
     filtered: "",
@@ -58,9 +63,10 @@ export function FiltersFooter({
         className={cn(
           "flex items-center gap-2",
           variant === "panel" && "shrink-0",
+          variant === "drawer" && "justify-end",
         )}
       >
-        {variant === "panel" ? (
+        {isPanel ? (
           <button
             type="button"
             onClick={onClear}
@@ -79,7 +85,7 @@ export function FiltersFooter({
           )}
           data-slot="library-filters-save"
         >
-          {variant === "panel" ? <IconBookmark size={16} aria-hidden /> : null}
+          {isPanel ? <IconBookmark size={16} aria-hidden /> : null}
           {t("library.filters.footer.saveAsView")}
         </button>
         <button

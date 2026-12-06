@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IconX } from "@tabler/icons-react";
-import { Switch, TextInput } from "@mantine/core";
+import { getDefaultZIndex, Switch, TextInput } from "@mantine/core";
 import type { LibraryView } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
@@ -95,6 +95,7 @@ export function LibrarySaveViewModal({
   const resetUpdate = updateMutation.reset;
   const [nameTouched, setNameTouched] = useState(false);
   const wasOpened = useRef(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   /** Chips describe what the view stores: the stored query or the current one. */
   const effectiveQuery = useMemo<LibraryQuery>(() => {
@@ -257,6 +258,16 @@ export function LibrarySaveViewModal({
       padding={0}
       size={420}
       centered
+      // Opened from the filters popover (z-index 300) and from menus; keep the
+      // dialog and its overlay above them instead of at the default modal layer.
+      zIndex={getDefaultZIndex("overlay")}
+      // A menu that opened the dialog (sidebar "Rename") returns focus to its
+      // target once it closes, after the focus trap ran: take it back.
+      onEnterTransitionEnd={() => {
+        const input = nameInputRef.current;
+        const dialog = input?.closest('[role="dialog"]');
+        if (input && !dialog?.contains(document.activeElement)) input.focus();
+      }}
       breakpoints={[0.85, 1]}
       initialBreakpoint={1}
       expandToScroll
@@ -286,6 +297,7 @@ export function LibrarySaveViewModal({
         </div>
 
         <TextInput
+          ref={nameInputRef}
           label={t("library.views.name")}
           placeholder={t("library.views.namePlaceholder")}
           value={name}
@@ -296,7 +308,8 @@ export function LibrarySaveViewModal({
           }}
           error={nameError}
           maxLength={80}
-          autoFocus
+          // The modal's focus trap focuses [data-autofocus], not autoFocus.
+          data-autofocus
           classNames={{
             label: "mb-1.5 text-xs font-medium text-nav-muted",
             input:

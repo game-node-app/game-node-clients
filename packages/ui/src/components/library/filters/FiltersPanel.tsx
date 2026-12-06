@@ -44,8 +44,14 @@ export interface FiltersPanelProps {
   onClose: () => void;
   onViewSaved?: (view: LibraryView) => void;
   /**
-   * The popover must not close on outside clicks while the save-view dialog
-   * (nested portal) is open. Containers pass their state down through this.
+   * Containers that render the save-view dialog themselves (the popover keeps
+   * it outside its dropdown) receive the draft to save here. Omitted = the
+   * panel renders the dialog.
+   */
+  onSaveView?: (query: LibraryQuery) => void;
+  /**
+   * Containers must not close (outside click, Escape) while the panel's own
+   * save-view dialog is open. They receive its state through this.
    */
   onNestedModalOpenChange?: (opened: boolean) => void;
   className?: string;
@@ -66,6 +72,7 @@ export function FiltersPanel({
   opened,
   onClose,
   onViewSaved,
+  onSaveView,
   onNestedModalOpenChange,
   className,
   width,
@@ -96,6 +103,10 @@ export function FiltersPanel({
   };
 
   const openSaveView = () => {
+    if (onSaveView) {
+      onSaveView(draft.draft);
+      return;
+    }
     setSaveViewOpened(true);
     onNestedModalOpenChange?.(true);
   };
@@ -117,7 +128,7 @@ export function FiltersPanel({
     source,
   };
 
-  const saveViewModal = (
+  const saveViewModal = onSaveView ? null : (
     <LibrarySaveViewModal
       opened={saveViewOpened}
       onClose={closeSaveView}
@@ -492,6 +503,7 @@ export function FiltersPanel({
         </div>
         <div className="h-px w-full shrink-0 bg-nav-border" />
         <FiltersFooter
+          variant={isPopover ? "panel" : "drawer"}
           filtered={filtered}
           total={total}
           onClear={draft.clearAll}
