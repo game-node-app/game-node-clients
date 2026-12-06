@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { MantineProvider, SegmentedControl } from "@mantine/core";
-import { render } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { createElement } from "react";
 import { DEFAULT_MANTINE_THEME } from "../../../../packages/ui/src/util/theme";
+
+// Unmount the rendered control so Mantine's floating-indicator timers are
+// cleared before the jsdom environment is torn down.
+afterEach(cleanup);
 
 const resolve = (color: string) =>
   DEFAULT_MANTINE_THEME.variantColorResolver({
