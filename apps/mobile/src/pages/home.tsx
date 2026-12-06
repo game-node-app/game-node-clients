@@ -135,7 +135,9 @@ const HomePage = () => {
           <TrendingGamesList />
           <TrendingReviewCarousel
             slideSize={210}
-            height={260}
+            // Tall enough for a full review plus its translation line above the
+            // game row; shorter cards made those labels overlap the row.
+            height={320}
             withIndicators={false}
             withControls={false}
           />
