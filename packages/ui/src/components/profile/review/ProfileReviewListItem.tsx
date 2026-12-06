@@ -10,11 +10,20 @@ import { RelativeDate } from "#@/components/general/RelativeDate";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
+import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
+import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
+} from "#@/components/translation/view/ContentTranslationToggle";
 import { buildPresenterComponent } from "#@/context";
 import { Link, useRouter } from "#@/util";
 import { Box, Divider, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { Review, StatisticsSourceRequestDto } from "@repo/wrapper/server";
+import {
+  FindTranslationsRequestDto,
+  Review,
+  StatisticsSourceRequestDto,
+} from "@repo/wrapper/server";
 import type { ReactElement } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import sourceType = StatisticsSourceRequestDto.sourceType;
@@ -52,15 +61,23 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
   const { t } = useTranslation();
   const router = useRouter();
   const gameQuery = useProfileReviewGame(review);
+  // The compact preview is two lines; only the full item offers a translation.
+  const translation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
+    sourceId: review.id,
+    content: review.content,
+    enabled: !preview,
+  });
 
   const editor = useEditor(
     {
       extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
       editable: false,
       immediatelyRender: false,
-      content: review.content ?? `<p>${t("review.messages.noContent")}</p>`,
+      content:
+        translation.content ?? `<p>${t("review.messages.noContent")}</p>`,
     },
-    [review.content, t],
+    [translation.content, t],
   );
 
   const gameReviewsHref = `/game/${review.gameId}?tab=reviews`;
@@ -153,7 +170,10 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
         </Title>
       </Stack>
       <Stack className={"w-9/12 lg:w-10/12 px-2 gap-2 min-h-64"}>
-        <EditorContent editor={editor} className={"line-clamp-[12]"} />
+        <ContentTranslationSwap translation={translation}>
+          <EditorContent editor={editor} className={"line-clamp-[12]"} />
+        </ContentTranslationSwap>
+        <ContentTranslationToggle translation={translation} />
         <Divider className={"w-full mt-auto"} />
         <Group className={"w-full justify-between flex-nowrap"}>
           <TextLink href={reviewHref} className={"text-dimmed"}>

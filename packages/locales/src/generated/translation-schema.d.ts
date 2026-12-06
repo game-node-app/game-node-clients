@@ -5310,6 +5310,24 @@ export type TranslationSchema = {
         title: string;
         description: string;
       };
+      contentTranslation: {
+        title: string;
+        description: string;
+        auto: {
+          title: string;
+          description: string;
+        };
+        languages: {
+          title: string;
+          description: string;
+          descriptionOff: string;
+          appLanguage: string;
+          add: string;
+          search: string;
+          nothingFound: string;
+          remove: string;
+        };
+      };
       theme: {
         title: string;
         description: string;
@@ -6053,6 +6071,16 @@ export type TranslationSchema = {
         skip: string;
         continue: string;
       };
+    };
+  };
+  contentTranslation: {
+    actions: {
+      show: string;
+      showOriginal: string;
+    };
+    labels: {
+      translatedFrom: string;
+      translated: string;
     };
   };
 };

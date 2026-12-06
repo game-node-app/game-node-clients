@@ -1,6 +1,8 @@
 import { IonRippleEffect } from "@ionic/react";
 import { Box, Group, Image, Skeleton, Stack, Text } from "@mantine/core";
 import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
   DEFAULT_REVIEW_EDITOR_EXTENSIONS,
   GAME_COVER_PLACEHOLDER,
   GameRating,
@@ -10,8 +12,10 @@ import {
   useGame,
   useGameCoverImage,
   UserAvatarGroup,
+  useContentTranslation,
   useReview,
 } from "@repo/ui";
+import { FindTranslationsRequestDto } from "@repo/wrapper/server";
 import { EditorContent, useEditor } from "@tiptap/react";
 
 interface Props {
@@ -37,14 +41,20 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
   );
   const cover = useGameCoverImage(gameQuery.data, ImageSize.COVER_BIG);
 
+  const translation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
+    sourceId: reviewId,
+    content: reviewQuery.data?.content,
+  });
+
   const editor = useEditor(
     {
       extensions: DEFAULT_REVIEW_EDITOR_EXTENSIONS,
       editable: false,
-      content: reviewQuery.data?.content,
+      content: translation.content,
       immediatelyRender: false,
     },
-    [reviewQuery.data?.content],
+    [translation.content],
   );
 
   if (reviewQuery.isLoading || gameQuery.isLoading) {
@@ -80,11 +90,20 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
           </Box>
           <GameRating value={reviewQuery.data.rating} size={"sm"} />
         </Group>
-        <EditorContent
-          editor={editor}
-          className={
-            "w-full line-clamp-6 text-sm leading-relaxed [&_a]:relative [&_a]:z-10"
-          }
+        <ContentTranslationSwap translation={translation}>
+          <EditorContent
+            editor={editor}
+            className={
+              translation.isAvailable
+                ? "w-full line-clamp-4 text-sm leading-relaxed [&_a]:relative [&_a]:z-10 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
+                : "w-full line-clamp-6 text-sm leading-relaxed [&_a]:relative [&_a]:z-10 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0"
+            }
+          />
+        </ContentTranslationSwap>
+        {/* Above the card-wide link overlay so the switch stays tappable. */}
+        <ContentTranslationToggle
+          translation={translation}
+          className="relative z-10"
         />
       </Stack>
       <Group

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -50,6 +51,15 @@ vi.mock(
   () => ({ useUserId: () => mocks.viewerId }),
 );
 
+vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
+  authClient: {
+    useSession: () => ({
+      data: mocks.viewerId ? { user: { id: mocks.viewerId } } : null,
+      isPending: false,
+    }),
+  },
+}));
+
 vi.mock(
   "../../../../../packages/ui/src/components/follow/hooks/useInfiniteFollowInfo",
   () => ({
@@ -96,22 +106,28 @@ function setProfile(
 }
 
 function renderHeader() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+
   return render(
-    <MantineProvider>
-      <UIProvider
-        hooks={{
-          useRouter: () => ({
-            pathname: "/profile/u1",
-            asPath: "/profile/u1",
-            back: () => {},
-            push: mocks.push,
-            query: new URLSearchParams(),
-          }),
-        }}
-      >
-        <ProfileUserInfoWithBanner userId={"u1"} />
-      </UIProvider>
-    </MantineProvider>,
+    <QueryClientProvider client={queryClient}>
+      <MantineProvider>
+        <UIProvider
+          hooks={{
+            useRouter: () => ({
+              pathname: "/profile/u1",
+              asPath: "/profile/u1",
+              back: () => {},
+              push: mocks.push,
+              query: new URLSearchParams(),
+            }),
+          }}
+        >
+          <ProfileUserInfoWithBanner userId={"u1"} />
+        </UIProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
   );
 }
 

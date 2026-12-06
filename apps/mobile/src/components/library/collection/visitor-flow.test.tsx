@@ -39,6 +39,15 @@ vi.mock(
   () => ({ useUserId: () => auth.userId }),
 );
 
+vi.mock("../../../../../../packages/ui/src/components/auth/authClient", () => ({
+  authClient: {
+    useSession: () => ({
+      data: auth.userId ? { user: { id: auth.userId } } : null,
+      isPending: false,
+    }),
+  },
+}));
+
 vi.mock(
   "../../../../../../packages/ui/src/components/game/hooks/useGameCoverRequest",
   () => ({

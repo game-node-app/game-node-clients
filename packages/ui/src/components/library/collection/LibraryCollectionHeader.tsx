@@ -10,10 +10,18 @@ import {
 } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@repo/locales";
-import { CollectionsService } from "@repo/wrapper/server";
+import {
+  CollectionsService,
+  FindTranslationsRequestDto,
+} from "@repo/wrapper/server";
 import { useOpenGameSearch } from "#@/context";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
 import { useCollection } from "#@/components/collection/hooks/useCollection";
+import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
+import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
+} from "#@/components/translation/view/ContentTranslationToggle";
 import { CollectionCreateOrUpdateModal } from "#@/components/collection/form/modal/CollectionCreateOrUpdateModal";
 import {
   LIBRARY_MENU_DIVIDER_CLASS,
@@ -61,6 +69,11 @@ export function LibraryCollectionHeader({
   } = useLibrary();
   const collectionQuery = useCollection(collectionId);
   const collection = collectionQuery.data;
+  const descriptionTranslation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.COLLECTION_DESCRIPTION,
+    sourceId: collectionId,
+    content: collectionQuery.data?.description,
+  });
   const [editOpened, setEditOpened] = useState(false);
   const [removeOpened, setRemoveOpened] = useState(false);
 
@@ -174,7 +187,14 @@ export function LibraryCollectionHeader({
           {collection?.name ?? ""}
         </h1>
         {collection?.description?.trim() ? (
-          <p className="text-sm text-nav-muted">{collection.description}</p>
+          <div className="flex flex-col gap-0.5">
+            <ContentTranslationSwap translation={descriptionTranslation}>
+              <p className="text-sm text-nav-muted">
+                {descriptionTranslation.content}
+              </p>
+            </ContentTranslationSwap>
+            <ContentTranslationToggle translation={descriptionTranslation} />
+          </div>
         ) : null}
         <p className="text-sm text-nav-muted">{meta}</p>
       </div>

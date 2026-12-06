@@ -58,6 +58,15 @@ vi.mock(
   }),
 );
 
+vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
+  authClient: {
+    useSession: () => ({
+      data: session.id ? { user: { id: session.id } } : null,
+      isPending: false,
+    }),
+  },
+}));
+
 function createTestQueryClient() {
   return new QueryClient({
     defaultOptions: {

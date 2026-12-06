@@ -50,7 +50,9 @@ jobs:
           key: modules-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ inputs.dependency-hash }}
       - run: pnpm install --frozen-lockfile --ignore-scripts
         if: steps.dependencies.outputs.cache-hit != 'true'
-      - run: pnpm build -F mobile
+      # `build` only produces `dist`; releases also need the native projects
+      # synchronized before the APK/AAB build.
+      - run: pnpm --filter mobile build:native
         env:
           VITE_PUBLIC_LIVE_UPDATE_URL: ${{ secrets.LIVE_UPDATE_PUBLIC_URL }}
       - name: Publish compatible live update

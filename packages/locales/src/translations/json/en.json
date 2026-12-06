@@ -5304,7 +5304,25 @@
     "appearance": {
       "language": {
         "title": "Language",
-        "description": "Changes menus, buttons and notices. Posts and reviews stay in the language they were written in."
+        "description": "Changes menus, buttons and notices."
+      },
+      "contentTranslation": {
+        "title": "Content translation",
+        "description": "Posts, reviews and comments written in another language.",
+        "auto": {
+          "title": "Translate automatically",
+          "description": "Show them in {{language}}. You can switch any of them back to the original."
+        },
+        "languages": {
+          "title": "Languages I read",
+          "description": "Content in these languages stays as it was written. Its translation is still one tap away.",
+          "descriptionOff": "Everything shows as it was written. Turn on automatic translation to choose languages.",
+          "appLanguage": "App language",
+          "add": "Add language",
+          "search": "Search languages",
+          "nothingFound": "No language found",
+          "remove": "Remove {{language}}"
+        }
       },
       "theme": {
         "title": "Theme",
@@ -6049,6 +6067,16 @@
         "skip": "Skip",
         "continue": "Continue"
       }
+    }
+  },
+  "contentTranslation": {
+    "actions": {
+      "show": "See translation",
+      "showOriginal": "See original"
+    },
+    "labels": {
+      "translatedFrom": "Auto-translated from {{language}}",
+      "translated": "Auto-translated"
     }
   }
 }

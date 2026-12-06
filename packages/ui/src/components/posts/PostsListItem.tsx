@@ -13,6 +13,10 @@ import {
 } from "#@/components";
 import { CommentsView } from "#@/components/comment/view/CommentsView.tsx";
 import { ActionConfirm } from "#@/components/general/ActionConfirm.tsx";
+import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
+} from "#@/components/translation/view/ContentTranslationToggle";
 import { RelativeDate } from "#@/components/general/RelativeDate.tsx";
 import { buildPresenterComponent } from "#@/context";
 import { Modal } from "#@/util";
@@ -41,6 +45,7 @@ const DEFAULT_PostsListItem = ({
   const onMobile = useOnMobile();
   const {
     editor,
+    translation,
     commentsOpened,
     commentsOpenedUtils,
     reportModalOpened,
@@ -148,9 +153,12 @@ const DEFAULT_PostsListItem = ({
           maxHeight={300}
         >
           <PostImageLightboxContext>
-            <EditorContent editor={editor} />
+            <ContentTranslationSwap translation={translation}>
+              <EditorContent editor={editor} />
+            </ContentTranslationSwap>
           </PostImageLightboxContext>
         </Spoiler>
+        <ContentTranslationToggle translation={translation} className="px-2" />
         <Group className={"w-full flex-nowrap"}>
           <RelativeDate
             date={item.createdAt}

@@ -27,10 +27,12 @@ release. Use a new CLI-generated changeset for each PR.
 Mobile builds require Node.js 22+, Java 21, and Android SDK 36. For IDE builds,
 use Android Studio Otter (2025.2.1) or newer. CI uses Node.js 24 and Java 21.
 
-The `Checks` job validates release intent, runs the release regression suite, and
-uses Turbo to lint, type-check, test, and build affected packages and consumers.
-The workflow combines a Git-range filter with explicit selected-app filters, so
-even a changeset-only release checks its selected app and dependencies.
+The `Checks` check validates release intent, runs the release regression suite,
+and uses Turbo to lint, type-check and build affected packages and consumers.
+Mobile tests run as six Vitest shards on separate runners (theme tests are an
+always-on guard and run once), and admin tests run in the core job. The workflow
+combines a Git-range filter with explicit selected-app filters, so even a
+changeset-only release checks its selected app and dependencies.
 For example, a shared UI change with a mobile-only changeset still checks affected
 web/admin code, but only the Android delivery job is eligible.
 

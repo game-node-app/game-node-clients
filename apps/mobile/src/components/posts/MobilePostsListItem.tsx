@@ -5,6 +5,8 @@ import {
   CommentEditorView,
   CommentsListView,
   CommentsView,
+  ContentTranslationSwap,
+  ContentTranslationToggle,
   GameTitleWithFigure,
   ItemCommentsButton,
   ItemDropdown,
@@ -37,6 +39,7 @@ const MobilePostsListItem = ({
   const { t } = useTranslation();
   const {
     editor,
+    translation,
     commentsOpened,
     commentsOpenedUtils,
     reportModalOpened,
@@ -128,9 +131,12 @@ const MobilePostsListItem = ({
         maxHeight={300}
       >
         <PostImageLightboxContext>
-          <EditorContent editor={editor} />
+          <ContentTranslationSwap translation={translation}>
+            <EditorContent editor={editor} />
+          </ContentTranslationSwap>
         </PostImageLightboxContext>
       </Spoiler>
+      <ContentTranslationToggle translation={translation} />
 
       <footer className="flex items-center justify-end gap-2 border-0 border-t border-solid border-line pt-3">
         <ItemCommentsButton
