@@ -1,0 +1,28 @@
+{
+  "source": "60c6f332eb3245cd02528c9bae3696609134fb2c",
+  "changesets": [
+    ".changeset/game-importer-redesign.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[8bf5ba386e300ac5ce343c2a8433685ec3bd7cc1...60c6f332eb3245cd02528c9bae3696609134fb2c]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/60c6f332eb3245cd02528c9bae3696609134fb2c",
+  "versions": {
+    "web": "1.36.0",
+    "mobile": "1.35.0"
+  }
+}
