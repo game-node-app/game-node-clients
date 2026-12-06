@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useReducer } from "react";
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import type {
   CollectionEntriesPaginatedResponseDto,
@@ -16,6 +16,24 @@ export function useLibrarySelectionEntries(
 ): CollectionEntryListItemDto[] {
   const queryClient = useQueryClient();
   const idsKey = entryIds.join("|");
+  const cache = queryClient.getQueryCache();
+  // A write invalidates and refetches the listing. Re-read the cache when that
+  // happens, otherwise the picker keeps the membership snapshot it read first
+  // (checkbox looks unchecked until a remount).
+  const [cacheVersion, bumpCacheVersion] = useReducer(
+    (version: number) => version + 1,
+    0,
+  );
+
+  useEffect(
+    () =>
+      cache.subscribe((event) => {
+        if (event.type !== "updated" && event.type !== "removed") return;
+        const [root, group] = event.query.queryKey;
+        if (root === "library" && group === "entries") bumpCacheVersion();
+      }),
+    [cache],
+  );
 
   return useMemo(() => {
     if (entryIds.length === 0) return [];
@@ -38,6 +56,7 @@ export function useLibrarySelectionEntries(
       .map((id) => found.get(id))
       .filter((entry): entry is CollectionEntryListItemDto => entry != null);
     // `idsKey` captures every id change; the arrays are recreated by callers.
+    // `cacheVersion` only exists to re-read the cache after a listing refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [queryClient, idsKey]);
+  }, [queryClient, idsKey, cacheVersion]);
 }

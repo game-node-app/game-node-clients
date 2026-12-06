@@ -75,7 +75,7 @@ function createClient() {
   });
 }
 
-function renderPicker(client: QueryClient) {
+function renderPicker(client: QueryClient, items: typeof ENTRIES = ENTRIES) {
   const router = {
     pathname: "/library/viewer-1",
     asPath: "/library/viewer-1",
@@ -90,8 +90,8 @@ function renderPicker(client: QueryClient) {
         <MantineProvider theme={DEFAULT_MANTINE_THEME} forceColorScheme="dark">
           <LibraryProvider ownerId="viewer-1">
             <LibraryAddToCollectionPicker
-              entryIds={ENTRIES.map((item) => item.id)}
-              entries={ENTRIES}
+              entryIds={items.map((item) => item.id)}
+              entries={items}
             />
           </LibraryProvider>
         </MantineProvider>
@@ -167,6 +167,25 @@ it("shows a mixed state for a collection that only part of the selection is in",
       addCollectionIds: ["c1"],
     },
   });
+});
+
+it("refreshes the checkbox when the library listing is refetched", async () => {
+  const client = createClient();
+  const items = [entry("e2", ["c2"])];
+  renderPicker(client, items);
+
+  const checkbox = (await screen.findByRole("checkbox", {
+    name: /Soulslike/,
+  })) as HTMLInputElement;
+  expect(checkbox.checked).toBe(false);
+
+  // What the invalidated listing looks like after a collection add.
+  client.setQueryData(["library", "entries", "library", "viewer-1"], {
+    pages: [{ data: [entry("e2", ["c1", "c2"])], pagination: {} }],
+    pageParams: [0],
+  });
+
+  await waitFor(() => expect(checkbox.checked).toBe(true));
 });
 
 it("removes the whole selection when a fully checked collection is unchecked", async () => {

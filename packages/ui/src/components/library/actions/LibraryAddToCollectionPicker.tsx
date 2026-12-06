@@ -71,7 +71,17 @@ export function LibraryAddToCollectionPicker({
   const queryClient = useQueryClient();
   const bulkAction = useLibraryBulkAction();
   const resolvedEntries = useLibrarySelectionEntries(entryIds);
-  const selectedEntries = entries ?? resolvedEntries;
+  // The `entries` prop is a snapshot taken when the host opened the picker and
+  // misses membership changes made after that. The listing cache is the same
+  // data refetched after the write, so it wins when it has the entry.
+  const selectedEntries = useMemo(() => {
+    const byId = new Map<string, CollectionEntryListItemDto>();
+    for (const entry of entries ?? []) byId.set(entry.id, entry);
+    for (const entry of resolvedEntries) byId.set(entry.id, entry);
+    return entryIds
+      .map((id) => byId.get(id))
+      .filter((entry): entry is CollectionEntryListItemDto => entry != null);
+  }, [entryIds, entries, resolvedEntries]);
 
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
@@ -119,11 +129,15 @@ export function LibraryAddToCollectionPicker({
       { ...buildTarget(), action },
       {
         onSuccess: (result) => {
-          notifications.show({
-            message: t("library.notifications.updated", {
-              count: result.changed,
-            }),
-          });
+          // A no-op (already in that state) follows with the checkbox
+          // refreshing; "0 entries updated" only reads like a failure.
+          if (result.changed > 0) {
+            notifications.show({
+              message: t("library.notifications.updated", {
+                count: result.changed,
+              }),
+            });
+          }
         },
       },
     );

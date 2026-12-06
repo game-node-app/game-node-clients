@@ -11,6 +11,18 @@ import { useTranslation } from "@repo/locales";
 import { cn, ModalComponentProps } from "@repo/ui";
 import type { CSSProperties } from "react";
 
+/**
+ * Ionic only allows a sheet to be dismissed by dragging when the breakpoints
+ * include 0. Shared components pass their visible sizes without it, so add it
+ * here instead of repeating it at every call site.
+ */
+export const toSheetBreakpoints = (
+  breakpoints?: number[],
+): number[] | undefined => {
+  if (breakpoints == null || breakpoints.includes(0)) return breakpoints;
+  return [0, ...breakpoints];
+};
+
 const IonModalWrapper = ({
   opened,
   onClose,
@@ -42,7 +54,7 @@ const IonModalWrapper = ({
       onDidDismiss={() => {
         onClose();
       }}
-      breakpoints={breakpoints}
+      breakpoints={toSheetBreakpoints(breakpoints)}
       initialBreakpoint={initialBreakpoint}
       expandToScroll={expandToScroll}
       onIonBreakpointDidChange={(evt) => {
