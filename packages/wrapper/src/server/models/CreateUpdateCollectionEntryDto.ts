@@ -11,7 +11,6 @@ export type CreateUpdateCollectionEntryDto = {
     startedAt?: string | null;
     status: CreateUpdateCollectionEntryDto.status;
     visibility?: CreateUpdateCollectionEntryDto.visibility;
-    isJournalPrivate?: boolean;
 };
 export namespace CreateUpdateCollectionEntryDto {
     export enum status {

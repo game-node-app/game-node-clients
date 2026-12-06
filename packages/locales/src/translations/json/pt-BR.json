@@ -3535,9 +3535,6 @@
       "addToLibrary": "Adicionar à sua biblioteca",
       "copyLink": "Copiar link",
       "moreActions": "Mais ações",
-      "makeJournalPrivate": "Deixar diário privado",
-      "makeJournalPublic": "Tornar diário público",
-      "journalPrivacyUpdated": "Privacidade do diário atualizada",
       "openPage": "Abrir página",
       "playtime": {
         "title": "Tempo de jogo",
@@ -3571,8 +3568,6 @@
         "ownTitle": "Diário",
         "ownerTitle": "Diário de {{username}}",
         "viewFull": "Ver diário completo",
-        "privateTitle": "Diário privado",
-        "privateDescription": "{{username}} deixou o diário deste jogo privado. Tempo de jogo, avaliação e conquistas continuam públicos.",
         "empty": "Nenhuma entrada no diário ainda.",
         "statusSet": "Marcou como {{status}}",
         "startedPlaying": "Começou a jogar",

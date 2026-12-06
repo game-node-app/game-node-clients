@@ -24,7 +24,6 @@ export type CollectionEntryListItemDto = {
     ownedPlatforms: Array<GamePlatform>;
     collectionsMap: Array<CollectionEntryToCollection>;
     isFavorite: boolean;
-    isJournalPrivate: boolean;
     status: CollectionEntryListItemDto.status;
     library: Library;
     libraryUserId: string;

@@ -13,7 +13,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MantineProvider } from "@mantine/core";
 import {
-  ApiError,
   CollectionEntry,
   CollectionEntryListItemDto,
   CollectionsEntriesService,
@@ -195,7 +194,6 @@ function makeEntry(overrides: Partial<CollectionEntry> = {}): CollectionEntry {
     collectionsMap: [],
     ownedPlatforms: [ownerPlatform],
     isFavorite: true,
-    isJournalPrivate: false,
     status: CollectionEntry.status.FINISHED,
     visibility: CollectionEntry.visibility.PUBLIC,
     startedAt: "2022-02-02T12:00:00.000Z",
@@ -226,7 +224,6 @@ function makeListItem(
     collectionsMap: [],
     ownedPlatforms: [ownerPlatform],
     isFavorite: false,
-    isJournalPrivate: false,
     status,
     visibility: CollectionEntryListItemDto.visibility.PUBLIC,
     startedAt: null,
@@ -368,20 +365,6 @@ function accumulated(userId: string): UserCumulativePlaytimeDto {
   };
 }
 
-function forbidden() {
-  return new ApiError(
-    {} as never,
-    {
-      url: "/v1/journal/playlog/owner-1/1029",
-      ok: false,
-      status: 403,
-      statusText: "Forbidden",
-      body: {},
-    } as never,
-    "Forbidden",
-  );
-}
-
 function setupServices() {
   vi.spyOn(
     CollectionsEntriesService,
@@ -402,10 +385,6 @@ function setupServices() {
   vi.spyOn(
     CollectionsEntriesService,
     "collectionsEntriesControllerChangeFavoriteStatusV1",
-  ).mockResolvedValue(undefined as never);
-  vi.spyOn(
-    CollectionsEntriesService,
-    "collectionsEntriesControllerChangeJournalVisibilityV1",
   ).mockResolvedValue(undefined as never);
   vi.spyOn(
     CollectionsEntriesService,
@@ -669,7 +648,7 @@ describe("CollectionEntryDetailView desktop visitor (W8′)", () => {
     auth.userId = "viewer-1";
   });
 
-  it("renders the owner identity, the own-status selector, the comparison and the private journal", async () => {
+  it("renders the owner identity, the own-status selector, and the comparison", async () => {
     const plannedEntry = makeEntry({
       id: "entry-viewer",
       libraryUserId: "viewer-1",
@@ -684,11 +663,6 @@ describe("CollectionEntryDetailView desktop visitor (W8′)", () => {
       CollectionsEntriesService,
       "collectionsEntriesControllerFindOwnEntryByGameIdV1",
     ).mockResolvedValue(plannedEntry);
-    vi.spyOn(
-      JournalService,
-      "journalControllerGetJournalPlaylogV1",
-    ).mockRejectedValue(forbidden());
-
     renderView();
 
     expect(
@@ -721,14 +695,6 @@ describe("CollectionEntryDetailView desktop visitor (W8′)", () => {
       screen.getByRole("button", {
         name: "library.entryPage.comparison.editMine",
       }),
-    ).toBeInTheDocument();
-
-    // Private journal: the 403 renders the locked state, never an error.
-    expect(
-      await screen.findByText("library.entryPage.journal.privateTitle"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("library.entryPage.journal.privateDescription"),
     ).toBeInTheDocument();
 
     // Visitor DLC rows never offer "Adicionar".

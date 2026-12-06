@@ -119,7 +119,6 @@ const entry: CollectionEntryListItemDto = {
     } as never,
   ],
   isFavorite: false,
-  isJournalPrivate: false,
   status: CollectionEntryListItemDto.status.PLAYING,
   visibility: CollectionEntryListItemDto.visibility.PUBLIC,
   library: {} as never,

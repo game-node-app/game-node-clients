@@ -10,7 +10,6 @@ import {
   IconChevronRight,
   IconCircleCheck,
   IconHistory,
-  IconLock,
   IconPlayerPlay,
   IconTrophy,
 } from "@tabler/icons-react";
@@ -211,7 +210,6 @@ export function CollectionEntryJournalCard({
   }
 
   const visibleItems = showAll ? items : items.slice(0, 4);
-  const isPrivate = !isOwner && playlogQuery.isPrivate;
 
   const header = (
     <div className="flex w-full items-center gap-2">
@@ -225,7 +223,7 @@ export function CollectionEntryJournalCard({
         {title}
       </p>
       <span className="flex-1" />
-      {!isPrivate && !showAll && items.length > 0 ? (
+      {!showAll && items.length > 0 ? (
         <button
           type="button"
           onClick={fullOpenedUtils.open}
@@ -238,23 +236,7 @@ export function CollectionEntryJournalCard({
     </div>
   );
 
-  const content = isPrivate ? (
-    <div className="flex w-full items-center gap-3 rounded-[8px] bg-nav-raised p-3">
-      <div className="flex shrink-0 items-start rounded-full bg-nav-surface p-2">
-        <IconLock size={16} className="text-dimmed-1" aria-hidden />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-[14px] font-medium text-nav-text">
-          {t("library.entryPage.journal.privateTitle")}
-        </p>
-        <p className="text-[12px] text-dimmed-1">
-          {t("library.entryPage.journal.privateDescription", {
-            username: ownerName ?? "",
-          })}
-        </p>
-      </div>
-    </div>
-  ) : playlogQuery.isLoading ? (
+  const content = playlogQuery.isLoading ? (
     <div className="flex w-full flex-col gap-2">
       <Skeleton height={36} radius="sm" />
       <Skeleton height={36} radius="sm" />

@@ -9,13 +9,7 @@ import { ExtendedUseQueryResult } from "#@/util/types/ExtendedUseQueryResult";
 
 export type UseEntryJournalPlaylogResult = ExtendedUseQueryResult<
   JournalPlaylogGroupDto[]
-> & {
-  /**
-   * The owner set the journal of this game to private. A 403 is expected and
-   * final: it is rendered as the private state, never retried or toasted.
-   */
-  isPrivate: boolean;
-};
+>;
 
 /**
  * Playlog of one game in the owner's journal. Shares its key with
@@ -38,19 +32,15 @@ export function useEntryJournalPlaylog(
     queryFn: () =>
       JournalService.journalControllerGetJournalPlaylogV1(userId!, gameId!),
     enabled: !!userId && gameId != undefined,
-    // A private journal answers 403 and a hidden game answers 404: both are
-    // final states that must not spend the retry budget or surface an error.
+    // A hidden game answers 404: a final state that must not spend the retry
+    // budget or surface an error.
     retry: (failureCount, error) =>
-      !(
-        error instanceof ApiError &&
-        (error.status === 403 || error.status === 404)
-      ) && failureCount < 2,
+      !(error instanceof ApiError && error.status === 404) && failureCount < 2,
   });
 
   return {
     ...query,
     queryKey,
     invalidate,
-    isPrivate: query.error instanceof ApiError && query.error.status === 403,
   };
 }

@@ -14,8 +14,6 @@ import {
   IconDots,
   IconExternalLink,
   IconLink,
-  IconLock,
-  IconLockOpen,
   IconPhoto,
   IconPlus,
   IconStar,
@@ -65,7 +63,6 @@ export interface CollectionEntryHeroProps {
   onOpenAddOwn: () => void;
   onCopyLink: () => void;
   onChangeCover: () => void;
-  onToggleJournalPrivacy: () => void;
   onRequestRemove: () => void;
   onGoBack: () => void;
   backLabel: string;
@@ -169,18 +166,14 @@ function OwnStatusMenu({
 }
 
 function OwnerMoreMenu({
-  entry,
   isPending,
   onChangeCover,
-  onToggleJournalPrivacy,
   onRequestRemove,
   onViewCatalog,
   trigger,
 }: {
-  entry: CollectionEntry;
   isPending?: boolean;
   onChangeCover: () => void;
-  onToggleJournalPrivacy: () => void;
   onRequestRemove: () => void;
   onViewCatalog: () => void;
   trigger: ReactNode;
@@ -203,21 +196,6 @@ function OwnerMoreMenu({
           className={LIBRARY_MENU_ITEM_CLASS}
         >
           {t("library.actions.changeCover")}
-        </Menu.Item>
-        <Menu.Item
-          leftSection={
-            entry.isJournalPrivate ? (
-              <IconLockOpen size={16} aria-hidden />
-            ) : (
-              <IconLock size={16} aria-hidden />
-            )
-          }
-          onClick={onToggleJournalPrivacy}
-          className={LIBRARY_MENU_ITEM_CLASS}
-        >
-          {entry.isJournalPrivate
-            ? t("library.entryPage.makeJournalPublic")
-            : t("library.entryPage.makeJournalPrivate")}
         </Menu.Item>
         <Menu.Item
           leftSection={<IconExternalLink size={16} aria-hidden />}
@@ -302,7 +280,6 @@ export function CollectionEntryHero({
   onOpenAddOwn,
   onCopyLink,
   onChangeCover,
-  onToggleJournalPrivacy,
   onRequestRemove,
   onGoBack,
   backLabel,
@@ -428,10 +405,8 @@ export function CollectionEntryHero({
           data-slot="entry-hero-copy-link"
         />
         <OwnerMoreMenu
-          entry={entry}
           isPending={isPending}
           onChangeCover={onChangeCover}
-          onToggleJournalPrivacy={onToggleJournalPrivacy}
           onRequestRemove={onRequestRemove}
           onViewCatalog={viewCatalog}
           trigger={
@@ -548,10 +523,8 @@ export function CollectionEntryHero({
             </button>
             {isOwner ? (
               <OwnerMoreMenu
-                entry={entry}
                 isPending={isPending}
                 onChangeCover={onChangeCover}
-                onToggleJournalPrivacy={onToggleJournalPrivacy}
                 onRequestRemove={onRequestRemove}
                 onViewCatalog={viewCatalog}
                 trigger={

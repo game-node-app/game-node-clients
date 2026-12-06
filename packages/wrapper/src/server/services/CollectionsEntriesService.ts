@@ -7,7 +7,6 @@ import type { BulkCollectionEntriesResponseDto } from '../models/BulkCollectionE
 import type { CollectionEntriesPaginatedResponseDto } from '../models/CollectionEntriesPaginatedResponseDto';
 import type { CollectionEntry } from '../models/CollectionEntry';
 import type { CollectionEntryFavoriteStatusDto } from '../models/CollectionEntryFavoriteStatusDto';
-import type { CollectionEntryJournalVisibilityDto } from '../models/CollectionEntryJournalVisibilityDto';
 import type { CollectionEntryListItemDto } from '../models/CollectionEntryListItemDto';
 import type { CollectionEntryVisibilityDto } from '../models/CollectionEntryVisibilityDto';
 import type { CreateUpdateCollectionEntryDto } from '../models/CreateUpdateCollectionEntryDto';
@@ -187,26 +186,6 @@ export class CollectionsEntriesService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/v1/collections-entries/game/{id}/visibility',
-            path: {
-                'id': id,
-            },
-            body: requestBody,
-            mediaType: 'application/json',
-        });
-    }
-    /**
-     * @param id
-     * @param requestBody
-     * @returns void
-     * @throws ApiError
-     */
-    public static collectionsEntriesControllerChangeJournalVisibilityV1(
-        id: number,
-        requestBody: CollectionEntryJournalVisibilityDto,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/v1/collections-entries/game/{id}/journal-visibility',
             path: {
                 'id': id,
             },

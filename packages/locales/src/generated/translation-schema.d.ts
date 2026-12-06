@@ -3539,9 +3539,6 @@ export type TranslationSchema = {
       addToLibrary: string;
       copyLink: string;
       moreActions: string;
-      makeJournalPrivate: string;
-      makeJournalPublic: string;
-      journalPrivacyUpdated: string;
       openPage: string;
       playtime: {
         title: string;
@@ -3575,8 +3572,6 @@ export type TranslationSchema = {
         ownTitle: string;
         ownerTitle: string;
         viewFull: string;
-        privateTitle: string;
-        privateDescription: string;
         empty: string;
         statusSet: string;
         startedPlaying: string;

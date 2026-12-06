@@ -3535,9 +3535,6 @@
       "addToLibrary": "Add to your library",
       "copyLink": "Copy link",
       "moreActions": "More actions",
-      "makeJournalPrivate": "Make journal private",
-      "makeJournalPublic": "Make journal public",
-      "journalPrivacyUpdated": "Journal privacy updated",
       "openPage": "Open page",
       "playtime": {
         "title": "Playtime",
@@ -3571,8 +3568,6 @@
         "ownTitle": "Journal",
         "ownerTitle": "{{username}}'s journal",
         "viewFull": "View full journal",
-        "privateTitle": "Private journal",
-        "privateDescription": "{{username}} set this game's journal to private. Playtime, review and achievements remain public.",
         "empty": "No journal entries yet.",
         "statusSet": "Marked as {{status}}",
         "startedPlaying": "Started playing",

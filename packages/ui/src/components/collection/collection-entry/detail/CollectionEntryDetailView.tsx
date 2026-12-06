@@ -255,9 +255,6 @@ const CollectionEntryDetailView = ({
               ...(next.visibility != null
                 ? { visibility: next.visibility }
                 : {}),
-              ...(next.isJournalPrivate !== undefined
-                ? { isJournalPrivate: next.isJournalPrivate }
-                : {}),
             };
           });
         }
@@ -298,24 +295,6 @@ const CollectionEntryDetailView = ({
   });
 
   const visibilityMutation = useCollectionEntryVisibilityMutation();
-
-  const journalPrivacyMutation = useMutation({
-    mutationFn: (isJournalPrivate: boolean) =>
-      CollectionsEntriesService.collectionsEntriesControllerChangeJournalVisibilityV1(
-        gameId!,
-        { isJournalPrivate },
-      ),
-    onSuccess: (_result, isJournalPrivate) => {
-      setLocalEntry((previous) =>
-        previous != null ? { ...previous, isJournalPrivate } : previous,
-      );
-      notifications.show({
-        message: t("library.entryPage.journalPrivacyUpdated"),
-      });
-      void queryClient.invalidateQueries({ queryKey: ["journal"] });
-    },
-    onError: createErrorNotification,
-  });
 
   const ownStatusMutation = useMutation({
     mutationFn: (status: LibraryEntryStatus) => {
@@ -443,11 +422,6 @@ const CollectionEntryDetailView = ({
   const toggleFavorite = () => {
     if (currentEntry == null) return;
     favoriteMutation.mutate(!currentEntry.isFavorite);
-  };
-
-  const toggleJournalPrivacy = () => {
-    if (currentEntry == null) return;
-    journalPrivacyMutation.mutate(!currentEntry.isJournalPrivate);
   };
 
   const copyLink = async () => {
@@ -641,7 +615,6 @@ const CollectionEntryDetailView = ({
       onOpenAddOwn={openOwnEditor}
       onCopyLink={() => void copyLink()}
       onChangeCover={coverUtils.open}
-      onToggleJournalPrivacy={toggleJournalPrivacy}
       onRequestRemove={removeUtils.open}
       onGoBack={handleGoBack}
       backLabel={backLabel}

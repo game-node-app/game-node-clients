@@ -82,7 +82,6 @@ function entry(id: string, gameId: number): CollectionEntryListItemDto {
     collectionsMap: [],
     ownedPlatforms: [],
     isFavorite: false,
-    isJournalPrivate: false,
     status: CollectionEntryListItemDto.status.PLAYING,
     visibility: CollectionEntryListItemDto.visibility.PUBLIC,
     library: {} as never,
