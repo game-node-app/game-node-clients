@@ -17,6 +17,7 @@ export class ImporterService {
      * @param limit
      * @param offset
      * @param search
+     * @param orderBy
      * @returns ImporterPaginatedResponseDto
      * @throws ApiError
      */
@@ -26,6 +27,7 @@ export class ImporterService {
         limit: number = 20,
         offset?: number,
         search?: string,
+        orderBy?: 'playtime' | 'lastPlayed' | 'name',
     ): CancelablePromise<ImporterPaginatedResponseDto> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -38,6 +40,7 @@ export class ImporterService {
                 'limit': limit,
                 'offset': offset,
                 'search': search,
+                'orderBy': orderBy,
             },
         });
     }

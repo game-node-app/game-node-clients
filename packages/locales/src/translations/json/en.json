@@ -2662,6 +2662,134 @@
       "connect": "Connect",
       "configure": "Configure",
       "notConnected": "Not connected"
+    },
+    "redesign": {
+      "title": "Game importer",
+      "subtitle": "Bring games from your {{source}} library into GameNode.",
+      "subtitleAllImported": "Your {{source}} library is already synced with GameNode.",
+      "subtitlePrivate": "Adjust your {{source}} privacy settings to continue importing.",
+      "mobileTitle": "Import from {{source}}",
+      "sourceLibraryOf": "{{username}}'s library",
+      "sourceSynced": "{{source}} · synced {{time}}",
+      "sourcePrivate": "{{source}} · private library",
+      "sourcePrivateError": "Could not access {{username}}'s library",
+      "sourcePrivateErrorFallback": "Could not access library",
+      "summary": {
+        "gamesFound_one": "{{count}} game found",
+        "gamesFound_other": "{{count}} games found",
+        "inLibrary": "{{count}} already in library",
+        "available_one": "{{count}} available",
+        "available_other": "{{count}} available",
+        "mobileLine": "{{available}} to import · {{inLibrary}} already in library"
+      },
+      "toolbar": {
+        "selectAll": "Select all",
+        "deselectAll": "Deselect all",
+        "selectedOfTotal": "{{selected}} of {{total}} selected",
+        "searchWebPlaceholder": "Search your {{source}} library",
+        "searchMobilePlaceholder": "Search {{source}}",
+        "sortLabel": "Sort games",
+        "sortPlaytime": "Most played",
+        "sortLastPlayed": "Recently played",
+        "sortName": "Name (A–Z)"
+      },
+      "columns": {
+        "game": "Game",
+        "playtime": "Playtime",
+        "status": "Status"
+      },
+      "row": {
+        "playedAgo": "Played {{time}}",
+        "playedAgoLower": "played {{time}}",
+        "hours": "{{count}} h",
+        "lessThanOneHour": "< 1 h",
+        "inLibraryWeb": "Already in library",
+        "inLibraryMobile": "In library",
+        "queued": "Queued",
+        "importing": "Importing…",
+        "importedWeb": "Imported now",
+        "importedMobile": "Imported",
+        "failed": "Failed"
+      },
+      "footer": {
+        "initialStatus": "Initial status",
+        "collections": "Collections",
+        "collectionsNone": "None",
+        "collectionsSelected_one": "{{count}} selected",
+        "collectionsSelected_other": "{{count}} selected",
+        "ignore": "Ignore",
+        "importCount_one": "Import {{count}} game",
+        "importCount_other": "Import {{count}} games",
+        "importAllCount": "Import all ({{count}})",
+        "importAll": "Import all"
+      },
+      "sheet": {
+        "title_one": "Import {{count}} game",
+        "title_other": "Import {{count}} games",
+        "subtitle": "Choose how they enter your library.",
+        "statusLabel": "Status",
+        "addToCollections": "Add to collections",
+        "skipDuplicatesHint": "Games already in your library are skipped, without duplicates.",
+        "collectionsPickerTitle": "Select collections",
+        "done": "Done"
+      },
+      "progress": {
+        "importingCount_one": "Importing {{count}} game",
+        "importingCount_other": "Importing {{count}} games",
+        "completedOfWeb": "{{done}} of {{total}} completed",
+        "completedOfMobile": "{{done}} of {{total}}",
+        "stopAfterBatch": "Stop after current batch",
+        "stoppingAfterBatch": "Stopping after current batch…",
+        "stopShort": "Stop",
+        "stoppingShort": "Stopping…"
+      },
+      "result": {
+        "importedCount_one": "{{count}} game imported",
+        "importedCount_other": "{{count}} games imported",
+        "importedAsStatusWeb": "Added to your library as {{status}}.",
+        "importedCountAsStatusMobile_one": "{{count}} game imported as {{status}}",
+        "importedCountAsStatusMobile_other": "{{count}} games imported as {{status}}",
+        "singleFailedHint": "{{name}} failed. Try again or skip.",
+        "multiFailedHint": "{{count}} games failed. Try again or skip.",
+        "stoppedHint": "Import stopped. {{remaining}} remaining.",
+        "libraryUpdatedHint": "Your library has been updated.",
+        "continueImporting": "Continue importing",
+        "continueShort": "Continue",
+        "retryFailed": "Try again",
+        "viewLibrary": "View library"
+      },
+      "allImported": {
+        "webTitle": "All caught up",
+        "webBody": "All public games from {{username}}'s {{source}} library are already in GameNode.",
+        "webBodyNoUser": "All public games from your {{source}} library are already in GameNode.",
+        "webTip": "Missing a game? Check that your profile and games are set to public on {{source}}.",
+        "mobileTitle": "All imported",
+        "mobileBody": "All {{count}} public games from {{username}} are already in GameNode. New {{source}} games appear here on the next sync.",
+        "mobileBodyNoUser": "All {{count}} public games are already in GameNode. New {{source}} games appear here on the next sync.",
+        "mobileBodyZero": "All public games from {{source}} are already in GameNode. New games appear here on the next sync.",
+        "mobileTip": "Missing a game? Check that it's public on {{source}}."
+      },
+      "privateLibrary": {
+        "webTitle": "Could not read your library",
+        "webBody": "{{username}}'s {{source}} library is private. To import, set your profile and games to public.",
+        "webBodyNoUser": "Your {{source}} library is private. To import, set your profile and games to public.",
+        "mobileTitle": "We couldn't read your library",
+        "mobileBody": "Your profile or games are private on {{source}}. Make both public and try again.",
+        "step1SteamWeb": "Open your Steam privacy settings",
+        "step2SteamWeb": "Set \"My profile\" and \"Game details\" to Public",
+        "step3Web": "Come back here and try again",
+        "step1SteamMobile": "Open your Steam profile privacy",
+        "step2SteamMobile": "Set \"My profile\" and \"Game details\" to Public",
+        "step3Mobile": "Come back here and tap Try again",
+        "step1Generic": "Open your {{source}} privacy settings",
+        "step2Generic": "Set your profile and game library to Public",
+        "openPrivacy": "Open {{source}} privacy",
+        "tryAgain": "Try again"
+      },
+      "mobileSelection": {
+        "selectedCount_one": "{{count}} selected",
+        "selectedCount_other": "{{count}} selected"
+      }
     }
   },
   "journal": {

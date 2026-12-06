@@ -7,6 +7,7 @@ export type ImporterBatchImportRequestDto = {
     importAll?: boolean;
     status?: ImporterBatchImportRequestDto.status;
     collectionIds?: Array<string>;
+    excludeExternalGameIds?: Array<number>;
 };
 export namespace ImporterBatchImportRequestDto {
     export enum status {
