@@ -22,8 +22,18 @@ export const getAuthClientOptions = (baseURL: string): AuthClientOptions => ({
   fetchOptions: { credentials: "include" },
 });
 
+/**
+ * A settled anonymous session, used until an app entry calls `setupAuthClient`.
+ * Shared views must stay renderable without one (unit tests mount them with
+ * their own providers), so the unconfigured client reports "no session, done
+ * loading" instead of throwing on `authClient.useSession`.
+ */
+const unconfiguredAuthClient = {
+  useSession: () => ({ data: null, isPending: false }),
+} as unknown as AuthClient;
+
 /** Set once by `setupAuthClient`, the same way apps call `setupWrapper`. */
-export let authClient: AuthClient = undefined as unknown as AuthClient;
+export let authClient: AuthClient = unconfiguredAuthClient;
 
 export function setupAuthClient(options: AuthClientOptions) {
   authClient = createAuthClient(options);

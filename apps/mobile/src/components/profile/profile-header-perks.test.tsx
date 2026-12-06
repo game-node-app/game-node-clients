@@ -7,6 +7,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProfileUserInfoWithBanner } from "../../../../../packages/ui/src/components/profile/view/ProfileUserInfoWithBanner";
 import { DEFAULT_SUPPORTER_PREFERENCES } from "../../../../../packages/ui/src/components/supporter/perks/supporterPerks";
@@ -96,22 +97,30 @@ function setProfile(
 }
 
 function renderHeader() {
+  // ProfileUserInfo reads the content translation preferences, so the shared
+  // view now expects the app's query client.
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
   return render(
-    <MantineProvider>
-      <UIProvider
-        hooks={{
-          useRouter: () => ({
-            pathname: "/profile/u1",
-            asPath: "/profile/u1",
-            back: () => {},
-            push: mocks.push,
-            query: new URLSearchParams(),
-          }),
-        }}
-      >
-        <ProfileUserInfoWithBanner userId={"u1"} />
-      </UIProvider>
-    </MantineProvider>,
+    <QueryClientProvider client={queryClient}>
+      <MantineProvider>
+        <UIProvider
+          hooks={{
+            useRouter: () => ({
+              pathname: "/profile/u1",
+              asPath: "/profile/u1",
+              back: () => {},
+              push: mocks.push,
+              query: new URLSearchParams(),
+            }),
+          }}
+        >
+          <ProfileUserInfoWithBanner userId={"u1"} />
+        </UIProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
   );
 }
 
