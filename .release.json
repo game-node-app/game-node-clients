@@ -1,0 +1,28 @@
+{
+  "source": "8bf5ba386e300ac5ce343c2a8433685ec3bd7cc1",
+  "changesets": [
+    ".changeset/library-entry-page-redesign.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[6b36ecfc2e793b2fbbb47662a6f463c83fa69f67...8bf5ba386e300ac5ce343c2a8433685ec3bd7cc1]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/8bf5ba386e300ac5ce343c2a8433685ec3bd7cc1",
+  "versions": {
+    "web": "1.35.0",
+    "mobile": "1.34.0"
+  }
+}
