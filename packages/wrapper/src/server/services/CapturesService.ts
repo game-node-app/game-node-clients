@@ -325,6 +325,7 @@ export class CapturesService {
      * @param albumId
      * @param search
      * @param sort
+     * @param cursor Opaque keyset cursor returned by the previous page's `nextCursor`. Takes precedence over `offset`.
      * @param offset
      * @param limit
      * @returns PaginatedCapturesResponseDto
@@ -337,6 +338,7 @@ export class CapturesService {
         albumId?: string,
         search?: string,
         sort: 'newest' | 'oldest' | 'most_liked' = 'newest',
+        cursor?: string,
         offset?: number,
         limit: number = 24,
     ): CancelablePromise<PaginatedCapturesResponseDto> {
@@ -352,6 +354,7 @@ export class CapturesService {
                 'albumId': albumId,
                 'search': search,
                 'sort': sort,
+                'cursor': cursor,
                 'offset': offset,
                 'limit': limit,
             },

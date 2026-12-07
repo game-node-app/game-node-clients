@@ -22,7 +22,7 @@ export interface UseUserCapturesParams {
 }
 
 /**
- * Offset-paginated captures of one profile. The viewer id belongs to the key
+ * Keyset-paginated captures of one profile. The viewer id belongs to the key
  * because likes, saves and spoiler reveals are viewer-specific.
  */
 export function useUserCaptures({
@@ -62,13 +62,14 @@ export function useUserCaptures({
           albumId ?? undefined,
           trimmedSearch,
           sort,
-          pageParam,
+          pageParam ?? undefined,
+          undefined,
           limit,
         ),
-      initialPageParam: 0,
-      getNextPageParam: (lastPage, _allPages, lastPageParam) =>
-        lastPage.hasNextPage && lastPage.data.length > 0
-          ? lastPageParam + lastPage.data.length
+      initialPageParam: null as string | null,
+      getNextPageParam: (lastPage) =>
+        lastPage.hasNextPage && lastPage.nextCursor
+          ? lastPage.nextCursor
           : undefined,
       enabled: enabled && !!userId,
     }),

@@ -232,7 +232,7 @@ describe("profile captures gallery pagination", () => {
   it("fills the first page with the gallery page size instead of the grid default", async () => {
     const page: PaginatedCapturesResponseDto = {
       data: [makeCapture({ id: "page-1-cap", caption: "First page shot" })],
-      total: 61,
+      nextCursor: null,
       hasNextPage: false,
     };
     const findAll = vi.fn().mockResolvedValue(page);
@@ -251,7 +251,8 @@ describe("profile captures gallery pagination", () => {
       undefined,
       undefined,
       "newest",
-      0,
+      undefined,
+      undefined,
       60,
     );
   });
@@ -260,12 +261,12 @@ describe("profile captures gallery pagination", () => {
     const observers = stubIntersectionObserver();
     const firstPage: PaginatedCapturesResponseDto = {
       data: [makeCapture({ id: "page-1-cap", caption: "First page shot" })],
-      total: 2,
+      nextCursor: "cursor-page-2",
       hasNextPage: true,
     };
     const secondPage: PaginatedCapturesResponseDto = {
       data: [makeCapture({ id: "page-2-cap", caption: "Second page shot" })],
-      total: 2,
+      nextCursor: null,
       hasNextPage: false,
     };
     const findAll = vi
@@ -340,7 +341,8 @@ describe("profile captures gallery pagination", () => {
       undefined,
       undefined,
       "newest",
-      1,
+      "cursor-page-2",
+      undefined,
       60,
     );
   });
