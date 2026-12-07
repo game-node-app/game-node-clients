@@ -1,0 +1,29 @@
+{
+  "source": "c3e6c590a4d654bc8cb4ed3d3c98017287c1b3d6",
+  "changesets": [
+    ".changeset/captures-system.md",
+    ".changeset/library-quick-add-invalidation.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ce568015a04788ac726431100843ed8a13958e62...c3e6c590a4d654bc8cb4ed3d3c98017287c1b3d6]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/c3e6c590a4d654bc8cb4ed3d3c98017287c1b3d6",
+  "versions": {
+    "web": "1.37.0",
+    "mobile": "1.36.0"
+  }
+}
