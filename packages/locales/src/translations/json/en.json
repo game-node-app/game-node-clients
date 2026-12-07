@@ -1033,6 +1033,8 @@
       "badgeNoHours": "Cover · {{game}}",
       "changeCover": "Change cover",
       "setAsCover": "Use as cover",
+      "isCover": "Profile cover",
+      "coverRemoved": "Profile cover removed",
       "coverUpdated": "Profile cover updated"
     },
     "showcase": {
@@ -4894,7 +4896,13 @@
       "help": "Drag the image to keep your subject in view. Check both previews before saving.",
       "verticalPosition": "Vertical position (top to bottom)",
       "web": "Web · desktop",
-      "mobile": "Mobile"
+      "mobile": "Mobile",
+      "sourceUpload": "Upload a file",
+      "sourceCaptures": "My captures",
+      "capturesHelp": "Pick one of your captures to use as your profile cover.",
+      "captureSearch": "Search by game or caption",
+      "captureEmpty": "No captures found.",
+      "videoBlocksCapture": "Your banner video is in use. Upload an image to replace it before choosing a capture."
     },
     "collections": {
       "featured": "Featured",

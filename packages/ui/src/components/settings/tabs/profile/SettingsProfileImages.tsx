@@ -1,7 +1,14 @@
+import { useContext } from "react";
 import { Box, Image, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconCamera } from "@tabler/icons-react";
+import { QueryClientContext } from "@tanstack/react-query";
+import { useCaptureShowcase } from "#@/components/captures/hooks/useCaptureShowcase";
+import {
+  getCaptureCropStyle,
+  getCaptureImageUrl,
+} from "#@/components/captures/util/captureConstants";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { ProfileEditAvatarUploader } from "#@/components/profile/edit/ProfileEditAvatarUploader";
 import { ProfileEditBannerUploader } from "#@/components/profile/edit/ProfileEditBannerUploader";
@@ -18,12 +25,35 @@ interface Props {
 }
 
 /**
+ * The cover can come from a capture instead of the uploaded banner. Guarded by
+ * the provider (like `ProfileBanner`) so previews without a query client keep
+ * rendering the static banner.
+ */
+function ShowcaseCoverPreview({ userId }: { userId: string }) {
+  const showcase = useCaptureShowcase(userId);
+  const cover = showcase.data?.coverCapture;
+  const src = getCaptureImageUrl(cover?.imageUrl);
+
+  if (!src) return null;
+
+  return (
+    <Image
+      src={src}
+      alt={""}
+      style={getCaptureCropStyle(cover?.crop)}
+      className={"absolute inset-0 h-full w-full object-cover"}
+    />
+  );
+}
+
+/**
  * Banner and avatar. Each image is uploaded right away by its own uploader
  * (crop + confirm), so it doesn't take part in "Save changes".
  */
 export function SettingsProfileImages({ userId }: Props) {
   const { t } = useTranslation();
   const profileQuery = useUserProfile(userId);
+  const queryClient = useContext(QueryClientContext);
   /*
    * Warm this before the uploader modal mounts: the uploader waits for the
    * status before rendering its dropzone, so it should not wait on every open.
@@ -37,6 +67,8 @@ export function SettingsProfileImages({ userId }: Props) {
   const bannerSrc = banner
     ? getS3StoredUpload(`${banner.filename}.${banner.extension}`)
     : undefined;
+  // Same precedence as the profile header: the video wins, then the cover.
+  const showCoverPreview = !!queryClient && !bannerVideo;
 
   return (
     <SettingsSection
@@ -79,6 +111,7 @@ export function SettingsProfileImages({ userId }: Props) {
                 className={"absolute inset-0 h-full w-full object-cover"}
               />
             )}
+            {showCoverPreview && <ShowcaseCoverPreview userId={userId} />}
             {bannerVideo && (
               <ProfileVideo
                 video={bannerVideo}

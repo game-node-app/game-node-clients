@@ -1033,6 +1033,8 @@
       "badgeNoHours": "Capa · {{game}}",
       "changeCover": "Trocar capa",
       "setAsCover": "Usar como capa",
+      "isCover": "Capa do perfil",
+      "coverRemoved": "Capa do perfil removida",
       "coverUpdated": "Capa do perfil atualizada"
     },
     "showcase": {
@@ -4894,7 +4896,13 @@
       "help": "Arraste a imagem para destacar o que importa. Confira as duas prévias antes de salvar.",
       "verticalPosition": "Posição vertical (de cima para baixo)",
       "web": "Web · computador",
-      "mobile": "Celular"
+      "mobile": "Celular",
+      "sourceUpload": "Enviar um arquivo",
+      "sourceCaptures": "Minhas capturas",
+      "capturesHelp": "Escolha uma das suas capturas para usar como capa do perfil.",
+      "captureSearch": "Buscar por jogo ou legenda",
+      "captureEmpty": "Nenhuma captura encontrada.",
+      "videoBlocksCapture": "Seu vídeo de banner está em uso. Envie uma imagem para substituí-lo antes de escolher uma captura."
     },
     "collections": {
       "featured": "Destaque",

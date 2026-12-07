@@ -1037,6 +1037,8 @@ export type TranslationSchema = {
       badgeNoHours: string;
       changeCover: string;
       setAsCover: string;
+      isCover: string;
+      coverRemoved: string;
       coverUpdated: string;
     };
     showcase: {
@@ -4899,6 +4901,12 @@ export type TranslationSchema = {
       verticalPosition: string;
       web: string;
       mobile: string;
+      sourceUpload: string;
+      sourceCaptures: string;
+      capturesHelp: string;
+      captureSearch: string;
+      captureEmpty: string;
+      videoBlocksCapture: string;
     };
     collections: {
       featured: string;

@@ -1,7 +1,15 @@
+import {
+  useSetCoverCaptureMutation,
+  useUpdateShowcaseMutation,
+} from "#@/components/captures/hooks/useCaptureMutations";
+import { useCaptureShowcase } from "#@/components/captures/hooks/useCaptureShowcase";
+import { getCaptureImageUrl } from "#@/components/captures/util/captureConstants";
+import { toClearedCoverUpdate } from "#@/components/captures/util/showcaseUpdate";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { DetailsBox } from "#@/components/general/DetailsBox";
 import { ImageDropzone } from "#@/components/general/ImageDropzone";
+import { ProfileBannerCapturePicker } from "#@/components/profile/edit/ProfileBannerCapturePicker";
 import { ProfileVideoCropStep } from "#@/components/profile/edit/ProfileVideoCropStep";
 import { ProfileVideoPreview } from "#@/components/profile/edit/ProfileVideoPreview";
 import { ProfileVideoProbe } from "#@/components/profile/edit/ProfileVideoProbe";
@@ -24,10 +32,20 @@ import { ProfileBannerPreview } from "#@/components/profile/edit/ProfileBannerPr
 import { createErrorNotification } from "#@/util";
 import { base64ToBlob, getCroppedImg } from "#@/util/imageUtils";
 import { BaseModalChildrenProps } from "#@/util/types/modal-props";
-import { Box, Button, Group, Slider, Stack, Text } from "@mantine/core";
+import {
+  Box,
+  Button,
+  Group,
+  SegmentedControl,
+  Slider,
+  Stack,
+  Text,
+} from "@mantine/core";
 import type { FileWithPath } from "@mantine/dropzone";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
+import { IconStar } from "@tabler/icons-react";
+import type { CaptureResponseDto } from "@repo/wrapper/server";
 import { ProfileService, UpdateProfileImageDto } from "@repo/wrapper/server";
 import { useMutation } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
@@ -46,6 +64,7 @@ const BANNER_SUPPORTER_ACCEPT: Accept = {
 
 type SelectedFileKind = "image" | "video";
 type VideoPreviewState = "probing" | "previewable" | "unpreviewable";
+type BannerSource = "upload" | "captures";
 
 const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
   const { t } = useTranslation();
@@ -64,7 +83,16 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
     (supporterStatus.isLoading || supporterStatus.isPending);
   const videoUpload = useProfileVideoUpload();
   const videoPreparation = useProfileVideoPreparation();
+  const setCoverMutation = useSetCoverCaptureMutation();
+  const clearCoverMutation = useUpdateShowcaseMutation();
+  const showcaseQuery = useCaptureShowcase(userId ?? undefined, {
+    enabled: !!userId,
+  });
+  const bannerVideo = profileQuery.data?.bannerVideo;
+  const canUseCapture = !!userId && !bannerVideo;
 
+  const [source, setSource] = useState<BannerSource>("upload");
+  const [selectedCapture, setSelectedCapture] = useState<CaptureResponseDto>();
   const [selectedFile, setSelectedFile] = useState<File>();
   const [uploadedFileSrc, setUploadedFileSrc] = useState<string>();
   const [selectedFileKind, setSelectedFileKind] = useState<SelectedFileKind>();
@@ -147,9 +175,28 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
     setSelectionError(undefined);
   };
 
+  const handleSourceChange = (value: string) => {
+    const next: BannerSource = value === "captures" ? "captures" : "upload";
+    if (next === source) return;
+
+    setSource(next);
+    setCurrentStep(0);
+    setSelectionError(undefined);
+  };
+
   const handleStepClick = (step: number) => {
     const isOutOfBonds = step < 0 || step > 2;
     if (isOutOfBonds) return;
+
+    if (source === "captures") {
+      // Captures are already framed, so the crop step does not apply.
+      if (step === 1) return;
+      if (step === 2 && !selectedCapture) return;
+      // Going back from the preview keeps the chosen capture.
+      setCurrentStep(step);
+      return;
+    }
+
     if (step === 2 && selectedFileKind === "image" && !isCropReady) return;
     // A video that cannot be previewed has no crop step.
     if (
@@ -181,11 +228,40 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
       });
     },
     onError: createErrorNotification,
-    onSuccess: () => {
+    onSuccess: async () => {
+      /*
+       * A capture cover sits above the uploaded banner, so it would hide the
+       * new image. The latest pick wins: clear the cover after the upload.
+       */
+      const showcase = showcaseQuery.data;
+      if (showcase?.coverCapture) {
+        try {
+          await clearCoverMutation.mutateAsync(toClearedCoverUpdate(showcase));
+        } catch {
+          // `useUpdateShowcaseMutation` already reported it.
+        }
+      }
       profileQuery.invalidate();
       if (onClose) onClose();
     },
   });
+
+  const handleCaptureConfirm = () => {
+    if (!selectedCapture) return;
+
+    setCoverMutation.mutate(
+      { captureId: selectedCapture.id },
+      {
+        onSuccess: () => {
+          notifications.show({
+            message: t("captures.cover.coverUpdated"),
+          });
+          profileQuery.invalidate();
+          if (onClose) onClose();
+        },
+      },
+    );
+  };
 
   const handleVideoProbeResult = (previewable: boolean) => {
     if (previewable) {
@@ -317,29 +393,70 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
 
         return (
           <Stack gap={"sm"}>
-            <ImageDropzone
-              maxFiles={1}
-              accept={
-                isSupporter
-                  ? BANNER_SUPPORTER_ACCEPT
-                  : PROFILE_BANNER_IMAGE_ACCEPT
-              }
-              maxSize={
-                isSupporter ? PROFILE_VIDEO_MAX_SIZE : BANNER_IMAGE_MAX_SIZE
-              }
-              onDrop={(files) => {
-                if (files.length > 0) {
-                  onReceivedFile(files[0]);
-                }
-              }}
-            />
-            {selectionError && (
-              <Text c={"red"} data-testid={"profile-upload-error"}>
-                {selectionError}
-              </Text>
+            {canUseCapture && (
+              <SegmentedControl
+                fullWidth
+                value={source}
+                onChange={handleSourceChange}
+                data={[
+                  {
+                    value: "upload",
+                    label: t("profile.bannerEditor.sourceUpload"),
+                  },
+                  {
+                    value: "captures",
+                    label: t("profile.bannerEditor.sourceCaptures"),
+                  },
+                ]}
+              />
             )}
-            {isSupporterStatusKnown && !isSupporter && (
-              <ProfileVideoSupporterNotice />
+            {source === "captures" && canUseCapture ? (
+              <>
+                <Text size={"sm"} c={"dimmed"}>
+                  {t("profile.bannerEditor.capturesHelp")}
+                </Text>
+                <ProfileBannerCapturePicker
+                  userId={userId!}
+                  selectedCaptureId={selectedCapture?.id ?? null}
+                  onSelect={(capture) => {
+                    // Captures are already framed: go straight to the preview.
+                    setSelectedCapture(capture);
+                    setCurrentStep(2);
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <ImageDropzone
+                  maxFiles={1}
+                  accept={
+                    isSupporter
+                      ? BANNER_SUPPORTER_ACCEPT
+                      : PROFILE_BANNER_IMAGE_ACCEPT
+                  }
+                  maxSize={
+                    isSupporter ? PROFILE_VIDEO_MAX_SIZE : BANNER_IMAGE_MAX_SIZE
+                  }
+                  onDrop={(files) => {
+                    if (files.length > 0) {
+                      onReceivedFile(files[0]);
+                    }
+                  }}
+                />
+                {selectionError && (
+                  <Text c={"red"} data-testid={"profile-upload-error"}>
+                    {selectionError}
+                  </Text>
+                )}
+                {bannerVideo && (
+                  <Text size={"sm"} c={"dimmed"}>
+                    {t("profile.bannerEditor.videoBlocksCapture")}
+                  </Text>
+                )}
+                {isSupporterStatusKnown && !isSupporter && (
+                  <ProfileVideoSupporterNotice />
+                )}
+              </>
             )}
           </Stack>
         );
@@ -448,6 +565,43 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
           </Stack>
         );
       case 2:
+        if (source === "captures") {
+          if (!selectedCapture || !userId) {
+            return <CenteredLoading />;
+          }
+
+          const captureImageUrl = getCaptureImageUrl(
+            selectedCapture.imageUrl || selectedCapture.storageKey,
+          );
+          if (!captureImageUrl) {
+            return <CenteredLoading />;
+          }
+
+          return (
+            <>
+              <DetailsBox
+                title={t("recap.labels.preview")}
+                description={t("profile.labels.previewBanner")}
+                withBorder
+              >
+                <ProfileBannerPreview userId={userId} src={captureImageUrl} />
+              </DetailsBox>
+              <Group justify={"center"} mb={10}>
+                <Button variant={"default"} onClick={() => handleStepClick(0)}>
+                  {t("actions.goBack")}
+                </Button>
+                <Button
+                  onClick={handleCaptureConfirm}
+                  loading={setCoverMutation.isPending}
+                  leftSection={<IconStar size={16} aria-hidden />}
+                >
+                  {t("captures.cover.setAsCover")}
+                </Button>
+              </Group>
+            </>
+          );
+        }
+
         if (selectedFileKind === "video") {
           return (
             <>
@@ -522,7 +676,10 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
               </Button>
               <Button
                 onClick={() => handleUpload()}
-                loading={profileBannerMutation.isPending}
+                loading={
+                  profileBannerMutation.isPending ||
+                  clearCoverMutation.isPending
+                }
               >
                 {t("actions.confirm")}
               </Button>
@@ -532,6 +689,10 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
     }
   };
 
+  // A capture skips the crop step: pick, then preview.
+  const steps = source === "captures" ? [0, 2] : [0, 1, 2];
+  const stepPosition = steps.filter((step) => step <= currentStep).length;
+
   return (
     <Stack className={"w-full"}>
       <Group
@@ -539,10 +700,10 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
         wrap={"nowrap"}
         role={"progressbar"}
         aria-valuemin={1}
-        aria-valuemax={3}
-        aria-valuenow={currentStep + 1}
+        aria-valuemax={steps.length}
+        aria-valuenow={stepPosition}
       >
-        {[0, 1, 2].map((step) => (
+        {steps.map((step) => (
           <Box
             key={step}
             className={
