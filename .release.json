@@ -1,0 +1,28 @@
+{
+  "source": "a04305e3d74ae49b750b383c8d5081a886784480",
+  "changesets": [
+    ".changeset/async-capture-uploads.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[a2b3aa562bdb336909c67f61121f763a03b903f6...a04305e3d74ae49b750b383c8d5081a886784480]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/a04305e3d74ae49b750b383c8d5081a886784480",
+  "versions": {
+    "web": "1.38.0",
+    "mobile": "1.37.0"
+  }
+}
