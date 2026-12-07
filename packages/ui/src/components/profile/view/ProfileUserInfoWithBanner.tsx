@@ -2,18 +2,37 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useSettingsModalState } from "#@/components/settings/hooks/useSettingsModalState";
+import { CaptureCropEditorModal } from "#@/components/captures/crop/CaptureCropEditorModal";
+import { useCaptureShowcase } from "#@/components/captures/hooks/useCaptureShowcase";
+import { CaptureShowcaseEditorModal } from "#@/components/captures/showcase/CaptureShowcaseEditorModal";
+import { getCaptureImageUrl } from "#@/components/captures/util/captureConstants";
 import { ProfileBanner } from "#@/components/profile/view/ProfileBanner";
 import { ProfileUserInfo } from "#@/components/profile/view/ProfileUserInfo";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { getActiveSupporterPerks } from "#@/components/supporter/perks/supporterPerks";
 import { Button, Group, Paper, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
+import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
 import { IconCrown, IconPhoto } from "@tabler/icons-react";
-import type { CSSProperties, PropsWithChildren, ReactNode } from "react";
+import {
+  useState,
+  type CSSProperties,
+  type PropsWithChildren,
+  type ReactNode,
+} from "react";
 
 export interface ProfileUserInfoWithBannerProps extends PropsWithChildren {
   userId: string;
   navigation?: ReactNode;
+}
+
+interface CoverCropRequest {
+  imageUrl: string;
+  originalWidth?: number;
+  originalHeight?: number;
+  slotNumber?: number;
+  initialCrop: CaptureCropDto | null;
+  onConfirm: (crop: CaptureCropDto) => void;
 }
 
 const ProfileUserInfoWithBanner = ({
@@ -27,6 +46,11 @@ const ProfileUserInfoWithBanner = ({
   const profileQuery = useUserProfile(userId);
   const profile = profileQuery.data;
   const perks = getActiveSupporterPerks(profile);
+  const showcase = useCaptureShowcase(userId);
+  const coverCapture = showcase.data?.coverCapture ?? null;
+
+  const [showcaseEditorOpened, setShowcaseEditorOpened] = useState(false);
+  const [cropRequest, setCropRequest] = useState<CoverCropRequest | null>(null);
 
   if (profileQuery.isLoading) return <CenteredLoading />;
   if (!profile) {
@@ -41,6 +65,32 @@ const ProfileUserInfoWithBanner = ({
       } as CSSProperties)
     : undefined;
 
+  const openShowcaseCrop = (
+    capture: CaptureResponseDto,
+    slotIndex: number,
+    currentCrop: CaptureCropDto | null,
+    onConfirm: (crop: CaptureCropDto) => void,
+  ) => {
+    const imageUrl = getCaptureImageUrl(capture.imageUrl);
+    if (!imageUrl) return;
+
+    setCropRequest({
+      imageUrl,
+      originalWidth: capture.width,
+      originalHeight: capture.height,
+      slotNumber: slotIndex + 1,
+      initialCrop: currentCrop,
+      onConfirm: (crop) => {
+        onConfirm(crop);
+        setCropRequest(null);
+      },
+    });
+  };
+
+  const showChangeCover = isOwner && !!coverCapture && !profile.bannerVideo;
+  const showAddBanner =
+    isOwner && !coverCapture && !profile.banner && !profile.bannerVideo;
+
   return (
     <Stack
       id="profile-user-info-banner"
@@ -49,7 +99,19 @@ const ProfileUserInfoWithBanner = ({
     >
       <Paper component="header" radius="lg" withBorder className="bg-body">
         <ProfileBanner userId={userId} layout="cover">
-          {isOwner && !profile.banner && !profile.bannerVideo && (
+          {showChangeCover && (
+            <Button
+              variant="unstyled"
+              radius="md"
+              size="compact-sm"
+              className="border-media/20 bg-media-scrim/80 text-media hover:bg-media-scrim absolute end-4 top-4 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium backdrop-blur-sm"
+              leftSection={<IconPhoto size={14} aria-hidden />}
+              onClick={() => setShowcaseEditorOpened(true)}
+            >
+              {t("captures.cover.changeCover")}
+            </Button>
+          )}
+          {showAddBanner && (
             <Button
               variant="default"
               radius="md"
@@ -80,6 +142,24 @@ const ProfileUserInfoWithBanner = ({
         </Stack>
       </Paper>
       {children}
+      <CaptureShowcaseEditorModal
+        opened={showcaseEditorOpened}
+        onClose={() => setShowcaseEditorOpened(false)}
+        userId={userId}
+        onRequestCrop={openShowcaseCrop}
+      />
+      {cropRequest && (
+        <CaptureCropEditorModal
+          opened
+          onClose={() => setCropRequest(null)}
+          imageUrl={cropRequest.imageUrl}
+          originalWidth={cropRequest.originalWidth}
+          originalHeight={cropRequest.originalHeight}
+          slotNumber={cropRequest.slotNumber}
+          initialCrop={cropRequest.initialCrop}
+          onConfirm={cropRequest.onConfirm}
+        />
+      )}
     </Stack>
   );
 };

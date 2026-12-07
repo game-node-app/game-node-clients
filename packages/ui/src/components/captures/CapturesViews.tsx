@@ -1,0 +1,337 @@
+import { useState } from "react";
+import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { useRouter } from "#@/util";
+import { CaptureAddToAlbumModal } from "./albums/CaptureAddToAlbumModal";
+import { CaptureAlbumView } from "./albums/CaptureAlbumView";
+import { CaptureCropEditorModal } from "./crop/CaptureCropEditorModal";
+import { CaptureFeedView } from "./feed/CaptureFeedView";
+import { HomeCapturesShowcase } from "./feed/HomeCapturesShowcase";
+import { ProfileCapturesGalleryView } from "./gallery/ProfileCapturesGalleryView";
+import { useUpdateCaptureMutation } from "./hooks/useCaptureMutations";
+import { CaptureSavedView } from "./saved/CaptureSavedView";
+import { CaptureShowcaseEditorModal } from "./showcase/CaptureShowcaseEditorModal";
+import { ProfileCapturesShowcase } from "./showcase/ProfileCapturesShowcase";
+import { CaptureUploadModal } from "./upload/CaptureUploadModal";
+import { getCaptureImageUrl } from "./util/captureConstants";
+import { CaptureViewerModal } from "./viewer/CaptureViewerModal";
+
+interface ViewerRequest {
+  captures: CaptureResponseDto[];
+  initialIndex: number;
+  contextTitle?: string;
+}
+
+interface CropRequest {
+  imageUrl: string;
+  originalWidth?: number;
+  originalHeight?: number;
+  slotNumber?: number;
+  initialCrop: CaptureCropDto | null;
+  onConfirm: (crop: CaptureCropDto) => void;
+}
+
+/**
+ * Owns every cross-modal interaction of the capture screens: the viewer, the
+ * upload surface, the showcase editor, the album picker and the crop editor.
+ *
+ * The screens stay presentational and only receive the callbacks they expose;
+ * the stack below is rendered next to the screen, so opening a modal never
+ * unmounts (or resets) the page underneath. Returns the stack as an element
+ * because it is always rendered in the same position as its caller.
+ */
+function useCaptureModalStack(userId: string) {
+  const router = useRouter();
+  const updateCapture = useUpdateCaptureMutation();
+
+  const [viewer, setViewer] = useState<ViewerRequest | null>(null);
+  const [uploadOpened, setUploadOpened] = useState(false);
+  const [editorOpened, setEditorOpened] = useState(false);
+  const [addToAlbumIds, setAddToAlbumIds] = useState<string[]>([]);
+  const [cropRequest, setCropRequest] = useState<CropRequest | null>(null);
+
+  const openViewer = (
+    captures: CaptureResponseDto[],
+    initialIndex: number,
+    contextTitle?: string,
+  ) => {
+    setViewer({ captures, initialIndex, contextTitle });
+  };
+
+  const openCropForCapture = (capture: CaptureResponseDto) => {
+    const imageUrl = getCaptureImageUrl(capture.imageUrl);
+    if (!imageUrl) return;
+
+    setCropRequest({
+      imageUrl,
+      originalWidth: capture.width,
+      originalHeight: capture.height,
+      initialCrop: capture.crop ?? null,
+      onConfirm: (crop) => {
+        updateCapture.mutate({ captureId: capture.id, update: { crop } });
+        setCropRequest(null);
+      },
+    });
+  };
+
+  const openUploadCrop = (
+    previewUrl: string,
+    initialCrop: CaptureCropDto | null,
+    onConfirm: (crop: CaptureCropDto) => void,
+  ) => {
+    if (!previewUrl) return;
+
+    setCropRequest({
+      imageUrl: previewUrl,
+      initialCrop,
+      onConfirm: (crop) => {
+        onConfirm(crop);
+        setCropRequest(null);
+      },
+    });
+  };
+
+  const openShowcaseCrop = (
+    capture: CaptureResponseDto,
+    slotIndex: number,
+    currentCrop: CaptureCropDto | null,
+    onConfirm: (crop: CaptureCropDto) => void,
+  ) => {
+    const imageUrl = getCaptureImageUrl(capture.imageUrl);
+    if (!imageUrl) return;
+
+    setCropRequest({
+      imageUrl,
+      originalWidth: capture.width,
+      originalHeight: capture.height,
+      slotNumber: slotIndex + 1,
+      initialCrop: currentCrop,
+      onConfirm: (crop) => {
+        onConfirm(crop);
+        setCropRequest(null);
+      },
+    });
+  };
+
+  const modals = (
+    <>
+      <CaptureViewerModal
+        opened={!!viewer}
+        onClose={() => setViewer(null)}
+        captures={viewer?.captures ?? []}
+        initialIndex={viewer?.initialIndex}
+        contextTitle={viewer?.contextTitle}
+        onOpenAddToAlbum={(capture) => setAddToAlbumIds([capture.id])}
+        onOpenCrop={openCropForCapture}
+      />
+      <CaptureUploadModal
+        opened={uploadOpened}
+        onClose={() => setUploadOpened(false)}
+        onRequestCrop={openUploadCrop}
+        onNavigateManageCaptures={() => {
+          void router.push(`/profile/${userId}/captures`);
+        }}
+        onNavigateSupporter={() => {
+          void router.push("/preferences/supporter");
+        }}
+      />
+      <CaptureShowcaseEditorModal
+        opened={editorOpened}
+        onClose={() => setEditorOpened(false)}
+        userId={userId}
+        onRequestCrop={openShowcaseCrop}
+      />
+      <CaptureAddToAlbumModal
+        opened={addToAlbumIds.length > 0}
+        onClose={() => setAddToAlbumIds([])}
+        userId={userId}
+        captureIds={addToAlbumIds}
+      />
+      {cropRequest && (
+        <CaptureCropEditorModal
+          opened
+          onClose={() => setCropRequest(null)}
+          imageUrl={cropRequest.imageUrl}
+          originalWidth={cropRequest.originalWidth}
+          originalHeight={cropRequest.originalHeight}
+          slotNumber={cropRequest.slotNumber}
+          initialCrop={cropRequest.initialCrop}
+          onConfirm={cropRequest.onConfirm}
+        />
+      )}
+    </>
+  );
+
+  return {
+    openViewer,
+    openUpload: () => setUploadOpened(true),
+    openEditor: () => setEditorOpened(true),
+    modals,
+  };
+}
+
+export interface ProfileCapturesSectionProps {
+  userId: string;
+  /** Defaults to the standalone `/profile/:id/captures` route. */
+  onViewAll?: () => void;
+}
+
+/**
+ * W1/M1 · profile showcase section wired to every capture surface. Rendered on
+ * the profile main page, right below the favorite games.
+ */
+export function ProfileCapturesSection({
+  userId,
+  onViewAll,
+}: ProfileCapturesSectionProps) {
+  const router = useRouter();
+  const profile = useUserProfile(userId);
+  const modals = useCaptureModalStack(userId);
+
+  return (
+    <div className={"flex w-full min-w-0 flex-col"}>
+      <ProfileCapturesShowcase
+        userId={userId}
+        username={profile.data?.username}
+        onOpenViewer={modals.openViewer}
+        onOpenUpload={modals.openUpload}
+        onOpenEditor={modals.openEditor}
+        onViewAll={() => {
+          if (onViewAll) onViewAll();
+          else void router.push(`/profile/${userId}/captures`);
+        }}
+      />
+      {modals.modals}
+    </div>
+  );
+}
+
+export interface ProfileCapturesPageViewProps {
+  userId: string;
+  /** See `ProfileCapturesGalleryViewProps.withBackLink`. */
+  withBackLink?: boolean;
+}
+
+/**
+ * W2 · standalone captures page (`/profile/:id/captures`): albums, filters,
+ * month-grouped gallery and the owner bulk actions.
+ */
+export function ProfileCapturesPageView({
+  userId,
+  withBackLink,
+}: ProfileCapturesPageViewProps) {
+  const router = useRouter();
+  const modals = useCaptureModalStack(userId);
+
+  return (
+    <div className={"flex w-full min-w-0 flex-col"}>
+      <ProfileCapturesGalleryView
+        userId={userId}
+        withBackLink={withBackLink}
+        onOpenViewer={modals.openViewer}
+        onOpenUpload={modals.openUpload}
+        onOpenAlbum={(albumId) => {
+          void router.push(`/profile/${userId}/captures/albums/${albumId}`);
+        }}
+      />
+      {modals.modals}
+    </div>
+  );
+}
+
+export interface ProfileCaptureAlbumPageViewProps {
+  userId: string;
+  albumId: string;
+}
+
+/** W2b · narrated album page (`/profile/:id/captures/albums/:albumId`). */
+export function ProfileCaptureAlbumPageView({
+  userId,
+  albumId,
+}: ProfileCaptureAlbumPageViewProps) {
+  const router = useRouter();
+  const modals = useCaptureModalStack(userId);
+
+  return (
+    <div className={"flex w-full min-w-0 flex-col"}>
+      <CaptureAlbumView
+        albumId={albumId}
+        profileUserId={userId}
+        onOpenViewer={modals.openViewer}
+        onBackToCaptures={() => {
+          void router.push(`/profile/${userId}/captures`);
+        }}
+      />
+      {modals.modals}
+    </div>
+  );
+}
+
+export interface CapturesFeedPageViewProps {
+  /** Home section mode: no tabs (Community only), three groups and a "see all" link. */
+  compact?: boolean;
+}
+
+/** M5 + web `/captures`: the community capture feed, with Following as an opt-in tab. */
+export function CapturesFeedPageView({ compact }: CapturesFeedPageViewProps) {
+  const viewerId = useUserId();
+  const modals = useCaptureModalStack(viewerId ?? "");
+
+  return (
+    <div className={"flex w-full min-w-0 flex-col"}>
+      <CaptureFeedView
+        compact={compact}
+        onOpenViewer={modals.openViewer}
+        onOpenUpload={viewerId ? modals.openUpload : undefined}
+      />
+      {modals.modals}
+    </div>
+  );
+}
+
+export interface CapturesSavedPageViewProps {
+  /** The mobile page shows the title in `AppPage`; web renders it in the view. */
+  showTitle?: boolean;
+  /** The mobile page has an `AppPage` back button; web keeps the link in the view. */
+  showBackLink?: boolean;
+}
+
+/** Web `/captures/saved` and mobile saved list: the viewer's private bookmarks. */
+export function CapturesSavedPageView({
+  showTitle,
+  showBackLink,
+}: CapturesSavedPageViewProps) {
+  const viewerId = useUserId();
+  const modals = useCaptureModalStack(viewerId ?? "");
+
+  return (
+    <div className={"flex w-full min-w-0 flex-col"}>
+      <CaptureSavedView
+        showTitle={showTitle}
+        showBackLink={showBackLink}
+        onOpenViewer={modals.openViewer}
+      />
+      {modals.modals}
+    </div>
+  );
+}
+
+/**
+ * Web Home captures entry point: asymmetric community mosaic that opens the
+ * capture viewer/uploader in place and links to `/captures`.
+ */
+export function HomeCapturesSection() {
+  const viewerId = useUserId();
+  const modals = useCaptureModalStack(viewerId ?? "");
+
+  return (
+    <div className={"flex w-full min-w-0 flex-col"}>
+      <HomeCapturesShowcase
+        onOpenViewer={modals.openViewer}
+        onOpenUpload={viewerId ? modals.openUpload : undefined}
+      />
+      {modals.modals}
+    </div>
+  );
+}

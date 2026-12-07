@@ -36,6 +36,12 @@ interface Props extends PropsWithChildren {
    * @default false
    */
   withMenuButton?: boolean;
+  /**
+   * Forces the back button, even on pages that would otherwise show the menu
+   * button. Useful for screens reached from a tab through a stack push.
+   * @default false
+   */
+  withBackButton?: boolean;
   contentProps?: React.ComponentProps<typeof ScrollableIonContent>;
   /** Extra toolbar buttons at the end, before the search button. */
   endButtons?: React.ReactNode;
@@ -52,6 +58,7 @@ interface Props extends PropsWithChildren {
  */
 const AppPage = ({
   withMenuButton = false,
+  withBackButton = false,
   withSearch = true,
   title,
   contentProps,
@@ -80,7 +87,9 @@ const AppPage = ({
           }
         >
           <IonButtons slot={"start"}>
-            {withMenuButton && signedOut ? (
+            {withBackButton ? (
+              <IonBackButton />
+            ) : withMenuButton && signedOut ? (
               <IonButton
                 fill={"solid"}
                 color={"primary"}

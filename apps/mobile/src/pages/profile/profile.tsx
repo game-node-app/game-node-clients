@@ -1,7 +1,9 @@
 import { AppPage } from "@/components/general/AppPage";
-import { IonRefresher, IonRefresherContent } from "@ionic/react";
+import { useMobileCaptureUpload } from "@/components/captures/useMobileCaptureUpload";
+import { IonFab, IonRefresher, IonRefresherContent } from "@ionic/react";
 import { useTranslation } from "@repo/locales";
 import { ProfileViewContent, SessionAuth, useUserId } from "@repo/ui";
+import { IconCamera } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 interface Props {
@@ -13,6 +15,8 @@ const ProfilePage = ({ userId }: Props) => {
   const queryClient = useQueryClient();
   const ownUserId = useUserId();
   const userIdToUse = userId ?? ownUserId;
+  const isOwnProfile = !!ownUserId && userIdToUse === ownUserId;
+  const captureUpload = useMobileCaptureUpload({ userId: userIdToUse });
 
   return (
     <AppPage
@@ -43,6 +47,7 @@ const ProfilePage = ({ userId }: Props) => {
             ["reviews", "all", userIdToUse],
             ["activities", "latest", userIdToUse],
             ["posts", "infinite", undefined, undefined, userIdToUse],
+            ["captures"],
           ];
 
           try {
@@ -65,6 +70,25 @@ const ProfilePage = ({ userId }: Props) => {
           <ProfileViewContent key={userIdToUse} userId={userIdToUse} />
         )}
       </SessionAuth>
+      {isOwnProfile && (
+        <IonFab
+          slot="fixed"
+          vertical="bottom"
+          horizontal="end"
+          className="ion-margin-end"
+          style={{ marginBottom: "calc(88px + env(safe-area-inset-bottom))" }}
+        >
+          <button
+            type="button"
+            onClick={captureUpload.openUpload}
+            className="bg-brand text-on-brand focus-visible:ring-focus flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-lg focus-visible:outline-none focus-visible:ring-2"
+          >
+            <IconCamera size={18} aria-hidden />
+            {t("captures.common.uploadShort")}
+          </button>
+        </IonFab>
+      )}
+      {isOwnProfile && captureUpload.modals}
     </AppPage>
   );
 };

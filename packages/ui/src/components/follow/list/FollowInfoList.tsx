@@ -40,7 +40,7 @@ const FollowInfoList = ({ criteria, targetUserId }: Props) => {
     return new Array(5).fill(0).map((v, i) => {
       return (
         <Group key={i} mb={"sm"}>
-          <Skeleton className={"rounded-xl h-9 w-9"} />
+          <Skeleton className={"h-9 w-9 rounded-full"} />
           <Skeleton className={"h-6 w-1/2"} />
         </Group>
       );

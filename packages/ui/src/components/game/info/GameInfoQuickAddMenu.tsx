@@ -3,9 +3,9 @@ import {
   TextLink,
   TGameOrSearchGame,
   useOnMobile,
-  useOwnCollectionEntryForGameId,
   usePreferredPlatforms,
 } from "#@/components";
+import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { createErrorNotification } from "#@/util/createErrorNotification.ts";
 import { Menu, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
@@ -15,7 +15,7 @@ import {
   CollectionEntry,
   CollectionsEntriesService,
 } from "@repo/wrapper/server";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React, { PropsWithChildren, useMemo } from "react";
 import CollectionEntryStatus = CollectionEntry.status;
 
@@ -38,13 +38,7 @@ const GameInfoQuickAddMenu = ({
 }: PropsWithChildren<Props>) => {
   const { t } = useTranslation();
   const onMobile = useOnMobile();
-
-  // Only used to invalidate the query after quick add, so we can refetch the collection entry with the updated data.
-  // We don't use the data from here to avoid unnecessary fetches.
-  const ownCollectionEntryQuery = useOwnCollectionEntryForGameId(
-    game.id!,
-    false,
-  );
+  const queryClient = useQueryClient();
 
   const [isPreferredPlatformsModalOpened, preferredPlatformsModalUtils] =
     useDisclosure();
@@ -170,16 +164,17 @@ const GameInfoQuickAddMenu = ({
     },
     onError: createErrorNotification,
     onSuccess: (isActionPerformed: boolean | undefined) => {
-      if (isActionPerformed) {
-        notifications.show({
-          title: t("notifications.titles.success"),
-          message: t("game.quickActions.statusUpdated"),
-          color: "green",
-        });
-      }
-    },
-    onSettled: () => {
-      ownCollectionEntryQuery.invalidate();
+      if (!isActionPerformed) return;
+
+      // The write creates or changes a library entry, so every read derived
+      // from the library (grids, sidebar counts, badges) has to refetch.
+      void invalidateLibraryContentQueries(queryClient);
+
+      notifications.show({
+        title: t("notifications.titles.success"),
+        message: t("game.quickActions.statusUpdated"),
+        color: "green",
+      });
     },
   });
 

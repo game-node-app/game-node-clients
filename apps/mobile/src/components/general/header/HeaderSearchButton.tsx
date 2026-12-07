@@ -9,7 +9,7 @@ const HeaderSearchButton = () => {
   return (
     <Link href={"/search"}>
       <Group className={"gap-1 p-3 relative ion-activatable"}>
-        <IonRippleEffect className={"rounded-xl"} />
+        <IonRippleEffect className={"rounded-full"} />
         <IconSearch
           strokeWidth={3}
           size={24}

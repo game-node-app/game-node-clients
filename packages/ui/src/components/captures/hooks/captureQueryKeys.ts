@@ -1,0 +1,136 @@
+import type { QueryClient } from "@tanstack/react-query";
+import type {
+  CaptureFeedCriteria,
+  CaptureMomentFilter,
+  CaptureSortValue,
+} from "../util/captureConstants";
+
+/** Page size shared by the gallery, albums and showcase picker. */
+export const CAPTURE_PAGE_SIZE = 24;
+export const CAPTURE_COMMENTS_PAGE_SIZE = 24;
+export const CAPTURE_FEED_PAGE_SIZE = 10;
+
+export interface CaptureListKeyParams {
+  gameId?: number | null;
+  moment?: CaptureMomentFilter | null;
+  albumId?: string | null;
+  search?: string | null;
+  sort?: CaptureSortValue;
+  limit?: number;
+}
+
+/**
+ * Hierarchical keys of every captures read. The viewer id is always part of
+ * the key: `isLikedByViewer`, `isSavedByViewer` and `viewerShouldBlur` change
+ * with the signed-in user, so signing in or out must not reuse a cache entry.
+ */
+export const capturesKeys = {
+  all: ["captures"],
+
+  userList: (
+    userId: string | null | undefined,
+    viewerId: string | null | undefined,
+    params: CaptureListKeyParams = {},
+  ) => [
+    "captures",
+    "user",
+    userId ?? null,
+    viewerId ?? null,
+    {
+      gameId: params.gameId ?? null,
+      moment: params.moment && params.moment !== "all" ? params.moment : null,
+      albumId: params.albumId ?? null,
+      search: params.search?.trim() || null,
+      sort: params.sort ?? "newest",
+      limit: params.limit ?? CAPTURE_PAGE_SIZE,
+    },
+  ],
+
+  userSummary: (
+    userId: string | null | undefined,
+    viewerId: string | null | undefined,
+  ) => ["captures", "user", userId ?? null, viewerId ?? null, "summary"],
+
+  detail: (
+    captureId: string | null | undefined,
+    viewerId: string | null | undefined,
+  ) => ["captures", "detail", captureId ?? null, viewerId ?? null],
+
+  quota: (userId: string | null | undefined) => [
+    "captures",
+    "quota",
+    userId ?? null,
+  ],
+
+  showcase: (
+    userId: string | null | undefined,
+    viewerId: string | null | undefined,
+  ) => ["captures", "showcase", userId ?? null, viewerId ?? null],
+
+  albums: (
+    userId: string | null | undefined,
+    viewerId: string | null | undefined,
+  ) => ["captures", "albums", userId ?? null, viewerId ?? null],
+
+  albumDetail: (
+    albumId: string | null | undefined,
+    viewerId: string | null | undefined,
+  ) => ["captures", "albums", "detail", albumId ?? null, viewerId ?? null],
+
+  feed: (
+    criteria: CaptureFeedCriteria,
+    viewerId: string | null | undefined,
+    limit: number = CAPTURE_FEED_PAGE_SIZE,
+  ) => ["captures", "feed", criteria, viewerId ?? null, { limit }],
+
+  /** The viewer's private saved list; only the person who saved sees it. */
+  saved: (
+    viewerId: string | null | undefined,
+    limit: number = CAPTURE_PAGE_SIZE,
+  ) => ["captures", "saved", viewerId ?? null, { limit }],
+
+  comments: (captureId: string | null | undefined) => [
+    "captures",
+    "comments",
+    captureId ?? null,
+  ],
+
+  steamImport: (userId: string | null | undefined) => [
+    "captures",
+    "steam-import",
+    userId ?? null,
+  ],
+};
+
+/**
+ * Drops every captures read. `userId` additionally refreshes the profile when
+ * the change can alter the header (cover capture, extracted accent).
+ */
+export function invalidateAllCaptureQueries(
+  queryClient: QueryClient,
+  userId?: string | null,
+): void {
+  void queryClient.invalidateQueries({ queryKey: capturesKeys.all });
+
+  if (userId) {
+    void queryClient.invalidateQueries({
+      queryKey: ["userProfile", userId],
+    });
+  }
+}
+
+/**
+ * Drops every captures read plus the Journal. The game Journal playlog lists
+ * the user's captures of that game, so writes that create, edit, move, hide or
+ * remove a capture must also drop `["journal"]`. Prefix invalidation is the
+ * established pattern and the journal reads are cheap.
+ *
+ * Showcase-only writes (ordering, cover capture, palette accent) keep
+ * `invalidateAllCaptureQueries`: they never change what the Journal shows.
+ */
+export function invalidateCaptureContentQueries(
+  queryClient: QueryClient,
+): void {
+  invalidateAllCaptureQueries(queryClient);
+  void queryClient.invalidateQueries({ queryKey: ["journal"] });
+}

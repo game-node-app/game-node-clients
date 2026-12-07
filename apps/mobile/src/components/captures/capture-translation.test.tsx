@@ -1,0 +1,499 @@
+// @vitest-environment jsdom
+import type { ReactElement, ReactNode } from "react";
+import { MantineProvider } from "@mantine/core";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  CancelablePromise,
+  CapturesService,
+  FindTranslationsRequestDto,
+  TranslationPreferencesResponseDto,
+  TranslationResponseDto,
+  TranslationsService,
+  type CaptureCommentResponseDto,
+  type CaptureResponseDto,
+  type CaptureShowcaseResponseDto,
+  type PaginatedCaptureCommentsResponseDto,
+  type ShowcaseSlotResponseDto,
+} from "@repo/wrapper/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CaptureFeedCard } from "../../../../../packages/ui/src/components/captures/feed/CaptureFeedCard";
+import { CaptureShowcaseGrid } from "../../../../../packages/ui/src/components/captures/showcase/CaptureShowcaseGrid";
+import { CaptureViewerModal } from "../../../../../packages/ui/src/components/captures/viewer/CaptureViewerModal";
+import { CaptureCommentsSection } from "../../../../../packages/ui/src/components/captures/viewer/CaptureViewerComments";
+import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
+import type { LinkComponentProps } from "../../../../../packages/ui/src/util/link";
+
+const { useSession } = vi.hoisted(() => ({
+  useSession: vi.fn<
+    [],
+    {
+      isPending: boolean;
+      data: { user: { id: string } } | null;
+    }
+  >(),
+}));
+
+vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
+  authClient: { useSession },
+}));
+
+vi.mock("@repo/locales", () => {
+  const messages: Record<string, string> = {
+    "contentTranslation.actions.show": "Ver tradução",
+    "contentTranslation.actions.showOriginal": "Ver original",
+    "contentTranslation.labels.translatedFrom":
+      "Traduzido automaticamente de {{language}}",
+    "captures.common.edit": "Editar",
+    "captures.common.unknownGame": "Nenhum jogo vinculado",
+    "captures.common.loading": "Carregando",
+    "captures.upload.captionPlaceholder": "Escreva uma legenda",
+    "captures.viewer.galleryOf": "Capturas de {{username}}",
+    "captures.viewer.publishedAgo": "publicada {{ago}}",
+    "captures.viewer.position": "{{current}} de {{total}}",
+    "captures.viewer.commentsTitle": "{{count}} comentários",
+    "captures.viewer.noComments": "Nenhum comentário ainda",
+    "captures.viewer.commentPlaceholder": "Escreva um comentário",
+    "captures.visibility.publicAdjective": "Pública",
+    "captures.visibility.followers": "Seguidores",
+    "captures.visibility.private": "Privada",
+    "captures.feed.publishedMultiple": "publicou {{count}} capturas",
+    "captures.feed.publishedOne": "publicou uma captura",
+  };
+
+  const translate = (key: string, values?: Record<string, unknown>): string => {
+    const template = messages[key] ?? key;
+
+    return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
+      String(values?.[name] ?? ""),
+    );
+  };
+
+  return {
+    useI18nContext: () => ({ language: "en-US" }),
+    useTranslation: () => ({
+      t: translate,
+      i18n: { resolvedLanguage: "en", language: "en" },
+    }),
+  };
+});
+
+const PresenterLink = ({ href, children, ...rest }: LinkComponentProps) => (
+  <a href={href} {...rest}>
+    {children}
+  </a>
+);
+
+const IMAGE_URL = "https://cdn.test/captures/one.png";
+
+/** Only these ids have a stored translation, so requests are proven per id. */
+const CAPTION_TRANSLATIONS: Record<string, string> = {
+  "pt-caption-1": "Legenda traduzida",
+};
+const COMMENT_TRANSLATIONS: Record<string, string> = {
+  "pt-comment-1": "Comentário traduzido",
+};
+
+const CAPTURE_CAPTION = FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION;
+const CAPTURE_COMMENT = FindTranslationsRequestDto.sourceType.CAPTURE_COMMENT;
+const TARGET_LOCALE = FindTranslationsRequestDto.targetLocale.EN;
+
+function makeCapture(
+  overrides: Partial<CaptureResponseDto> = {},
+): CaptureResponseDto {
+  return {
+    id: "capture-1",
+    profileUserId: "u1",
+    storageKey: "captures/one.png",
+    imageUrl: IMAGE_URL,
+    originalFilename: "one.png",
+    originalFormat: "png",
+    mimeType: "image/png",
+    sizeBytes: 1024,
+    width: 1920,
+    height: 1080,
+    moments: [],
+    palette: [],
+    isSpoiler: false,
+    communitySpoilerFlags: 0,
+    visibility: "public" as CaptureResponseDto["visibility"],
+    source: "upload" as CaptureResponseDto["source"],
+    likesCount: 12,
+    commentsCount: 0,
+    savesCount: 1,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    game: { id: 1, name: "Outer Wilds", coverUrl: null },
+    isLikedByViewer: false,
+    isSavedByViewer: false,
+    isPinnedInShowcase: false,
+    viewerShouldBlur: false,
+    hasViewerFlaggedSpoiler: false,
+    ...overrides,
+  };
+}
+
+function makeComment(
+  overrides: Partial<CaptureCommentResponseDto> = {},
+): CaptureCommentResponseDto {
+  return {
+    id: "comment-1",
+    captureId: "capture-1",
+    profileUserId: "u2",
+    content: "Comentário original",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    author: {
+      userId: "u2",
+      username: "bob",
+      avatarUrl: null,
+      isSupporter: false,
+    },
+    ...overrides,
+  };
+}
+
+function makeSlot(
+  capture: CaptureResponseDto,
+  position: number,
+): ShowcaseSlotResponseDto {
+  return { position, capture, crop: null };
+}
+
+function renderWithProviders(ui: ReactNode) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MantineProvider>
+        <UIProvider
+          presenters={{ Link: PresenterLink }}
+          hooks={{
+            useRouter: () => ({
+              pathname: "/captures",
+              asPath: "/captures",
+              back: () => {},
+              push: async () => {},
+              query: new URLSearchParams(),
+            }),
+          }}
+        >
+          {ui as ReactElement}
+        </UIProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
+  );
+}
+
+function mockTranslations() {
+  return vi
+    .spyOn(TranslationsService, "translationControllerFindTranslationsV1")
+    .mockImplementation((body) => {
+      const table =
+        body.sourceType === CAPTURE_CAPTION
+          ? CAPTION_TRANSLATIONS
+          : COMMENT_TRANSLATIONS;
+
+      return Promise.resolve(
+        body.sourceIds.flatMap((sourceId) => {
+          const content = table[sourceId];
+
+          return content
+            ? [
+                {
+                  sourceId,
+                  sourceLanguage: "pt",
+                  targetLocale: TARGET_LOCALE,
+                  content,
+                } as TranslationResponseDto,
+              ]
+            : [];
+        }),
+      ) as unknown as CancelablePromise<TranslationResponseDto[]>;
+    });
+}
+
+function mockComments(comments: CaptureCommentResponseDto[]) {
+  return vi
+    .spyOn(CapturesService, "capturesControllerListCommentsV1")
+    .mockResolvedValue({
+      data: comments,
+      total: comments.length,
+      hasNextPage: false,
+    } as PaginatedCaptureCommentsResponseDto);
+}
+
+function signIn(userId: string) {
+  useSession.mockReturnValue({
+    data: { user: { id: userId } },
+    isPending: false,
+  });
+}
+
+beforeEach(() => {
+  useSession.mockReturnValue({ data: null, isPending: false });
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+  });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  // jsdom has no FontFaceSet; Mantine's autosize textarea listens on it.
+  Object.defineProperty(document, "fonts", {
+    configurable: true,
+    value: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("capture caption translation", () => {
+  it("shows the translated caption in the viewer and switches back to the original", async () => {
+    const spy = mockTranslations();
+    mockComments([]);
+    const capture = makeCapture({
+      id: "pt-caption-1",
+      caption: "Legenda original",
+    });
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    // The full-screen gallery opts out of theme atmosphere layers, so the Ruins
+    // paper grid cannot be painted over the photographs.
+    expect(
+      document.querySelector("[data-gn-media-viewer]"),
+      "the capture viewer must mark itself as a full-bleed media surface",
+    ).not.toBeNull();
+
+    // The desktop and the mobile layouts both draw the caption.
+    await waitFor(() =>
+      expect(screen.getAllByText("“Legenda traduzida”").length).toBeGreaterThan(
+        0,
+      ),
+    );
+    expect(spy).toHaveBeenCalledWith({
+      sourceType: CAPTURE_CAPTION,
+      sourceIds: ["pt-caption-1"],
+      targetLocale: TARGET_LOCALE,
+    });
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Ver original" })[0]!,
+    );
+
+    expect(screen.getAllByText("“Legenda original”").length).toBeGreaterThan(0);
+    expect(screen.queryByText("“Legenda traduzida”")).toBeNull();
+    // The switch goes back to offering the translation.
+    expect(
+      screen.getAllByRole("button", { name: "Ver tradução" }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("keeps the original caption in the edit modal", async () => {
+    signIn("owner");
+    mockTranslations();
+    mockComments([]);
+    vi.spyOn(
+      TranslationsService,
+      "translationControllerGetPreferencesV1",
+    ).mockResolvedValue({
+      autoTranslate: true,
+      keepOriginal: [],
+    } as TranslationPreferencesResponseDto);
+    vi.spyOn(
+      CapturesService,
+      "capturesShowcaseControllerGetShowcaseV1",
+    ).mockResolvedValue({
+      profileUserId: "owner",
+      layout: "mosaic" as CaptureShowcaseResponseDto["layout"],
+      slots: [],
+      heroUsesAsCover: false,
+      dailyRotation: false,
+      isSupporter: false,
+    });
+    const capture = makeCapture({
+      id: "pt-caption-1",
+      profileUserId: "owner",
+      caption: "Legenda original",
+    });
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    await waitFor(() =>
+      expect(screen.getAllByText("“Legenda traduzida”").length).toBeGreaterThan(
+        0,
+      ),
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
+
+    const captionField = await screen.findByRole("textbox", {
+      name: "Escreva uma legenda",
+    });
+
+    expect((captionField as HTMLTextAreaElement).value).toBe(
+      "Legenda original",
+    );
+  });
+
+  it("follows the active capture of the feed card", async () => {
+    const spy = mockTranslations();
+    const first = makeCapture({ id: "capture-a", caption: "Primeira" });
+    const second = makeCapture({ id: "pt-caption-1", caption: "Segunda" });
+
+    renderWithProviders(
+      <CaptureFeedCard
+        group={{
+          id: "group-1",
+          author: {
+            userId: "u1",
+            username: "alice",
+            avatarUrl: null,
+            isSupporter: false,
+          },
+          game: { id: 1, name: "Outer Wilds", coverUrl: null },
+          createdAt: "2026-01-01T00:00:00.000Z",
+          playtimeMinutesAtCapture: 600,
+          captures: [first, second],
+        }}
+        onOpenViewer={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Primeira")).toBeTruthy();
+    // The first capture has no translation, so nothing was requested for it.
+    await waitFor(() => expect(spy).toHaveBeenCalled());
+    expect(spy).toHaveBeenCalledWith({
+      sourceType: CAPTURE_CAPTION,
+      sourceIds: ["capture-a"],
+      targetLocale: TARGET_LOCALE,
+    });
+
+    fireEvent.click(screen.getAllByRole("button", { name: "2 de 2" })[0]!);
+
+    expect(await screen.findByText("Legenda traduzida")).toBeTruthy();
+    expect(screen.queryByText("Primeira")).toBeNull();
+    expect(screen.queryByText("Segunda")).toBeNull();
+    expect(spy).toHaveBeenCalledWith({
+      sourceType: CAPTURE_CAPTION,
+      sourceIds: ["pt-caption-1"],
+      targetLocale: TARGET_LOCALE,
+    });
+  });
+
+  it("translates the showcase hero only while it shows the capture caption", async () => {
+    mockTranslations();
+    const slots = [
+      makeSlot(
+        makeCapture({ id: "pt-caption-1", caption: "Legenda original" }),
+        0,
+      ),
+    ];
+
+    const { unmount } = renderWithProviders(
+      <CaptureShowcaseGrid
+        layout="mosaic"
+        slots={slots}
+        heroCaptionOverride="Legenda escrita pelo dono"
+      />,
+    );
+
+    expect(
+      screen.getAllByText("Legenda escrita pelo dono").length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText("Legenda traduzida")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ver original" })).toBeNull();
+
+    unmount();
+
+    renderWithProviders(<CaptureShowcaseGrid layout="mosaic" slots={slots} />);
+
+    expect(await screen.findAllByText("Legenda traduzida")).not.toHaveLength(0);
+  });
+});
+
+describe("capture comment translation", () => {
+  it("shows the translated comment and requests it by capture comment id", async () => {
+    const spy = mockTranslations();
+    mockComments([
+      makeComment({ id: "pt-comment-1", content: "Comentário original" }),
+    ]);
+
+    renderWithProviders(
+      <CaptureCommentsSection captureId="capture-1" commentsCount={1} />,
+    );
+
+    expect(await screen.findByText("Comentário traduzido")).toBeTruthy();
+    expect(screen.queryByText("Comentário original")).toBeNull();
+    expect(screen.getByRole("button", { name: "Ver original" })).toBeTruthy();
+    expect(spy).toHaveBeenCalledWith({
+      sourceType: CAPTURE_COMMENT,
+      sourceIds: ["pt-comment-1"],
+      targetLocale: TARGET_LOCALE,
+    });
+  });
+});
+
+describe("capture viewer interactions", () => {
+  it("reflects a save even when the opener passed a frozen capture list", async () => {
+    signIn("u2");
+    mockTranslations();
+    mockComments([]);
+    const capture = makeCapture();
+    const saveSpy = vi
+      .spyOn(CapturesService, "capturesControllerSaveV1")
+      .mockResolvedValue({ isSavedByViewer: true });
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerFindOneByIdV1",
+    ).mockResolvedValue({ ...capture, savesCount: 2, isSavedByViewer: true });
+
+    // `CapturesViews` keeps the list it opened with in state; the viewer must
+    // not depend on that array changing.
+    const captures = [capture];
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={captures} />,
+    );
+
+    const saveButton = screen
+      .getAllByRole("button", { name: "captures.common.save" })
+      .find((button) => button.hasAttribute("aria-pressed"));
+    expect(saveButton).toBeDefined();
+    expect(saveButton?.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(saveButton!);
+
+    await waitFor(() => expect(saveSpy).toHaveBeenCalledWith(capture.id));
+    await waitFor(() => {
+      const pressed = screen
+        .getAllByRole("button", { name: "captures.common.save" })
+        .find((button) => button.hasAttribute("aria-pressed"));
+      expect(pressed?.getAttribute("aria-pressed")).toBe("true");
+    });
+  });
+});

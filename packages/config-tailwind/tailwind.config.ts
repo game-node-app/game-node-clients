@@ -36,12 +36,19 @@ const config: Omit<Config, "content"> = {
         "sticky-safe":
           "calc(var(--ion-safe-area-top, 56px) - var(--padding-top, 0px))",
       },
+      // Tailwind's own scale (v4 steps: 2/4/6/8/12/16/24px), one distinct step
+      // per size. It is NOT Mantine's: `radius="lg" | "xl"` (16px/32px) on
+      // Mantine components stay as they are. Square themes (Ruins) zero the
+      // `--gn-radius-*` variables. Pills and circles use `rounded-full`.
       borderRadius: {
-        xs: "var(--mantine-radius-xs)",
-        sm: "var(--mantine-radius-sm)",
-        md: "var(--mantine-radius-md)",
-        lg: "var(--mantine-radius-lg)",
-        xl: "var(--mantine-radius-xl)",
+        xs: "var(--gn-radius-xs, 0.125rem)",
+        sm: "var(--gn-radius-sm, 0.25rem)",
+        DEFAULT: "var(--gn-radius-base, 0.25rem)",
+        md: "var(--gn-radius-md, 0.375rem)",
+        lg: "var(--gn-radius-lg, 0.5rem)",
+        xl: "var(--gn-radius-xl, 0.75rem)",
+        "2xl": "var(--gn-radius-2xl, 1rem)",
+        "3xl": "var(--gn-radius-3xl, 1.5rem)",
       },
       screens: {
         xs: "36em",

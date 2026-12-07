@@ -60,7 +60,9 @@ vi.mock("../../../../packages/ui/src/components/game/hooks/useGame", () => ({
 }));
 vi.mock(
   "../../../../packages/ui/src/theme/experiences/console/ConsoleReviewRow",
-  () => ({ ConsoleReviewRow: () => null }),
+  () => ({
+    ConsoleReviewRow: () => <span data-slot="reviews">reviews</span>,
+  }),
 );
 
 const game = (id: number) =>
@@ -182,9 +184,7 @@ describe("console home", () => {
     ).toBeTruthy();
     await waitFor(() =>
       expect(
-        document
-          .querySelector("[data-console-backdrop]")
-          ?.getAttribute("src"),
+        document.querySelector("[data-console-backdrop]")?.getAttribute("src"),
       ).toContain("art2.jpg"),
     );
   });
@@ -224,6 +224,30 @@ describe("console home", () => {
     });
 
     expect(await screen.findByText("events-and-activity")).toBeTruthy();
+  });
+
+  it("places the captures feed right after the trending reviews row", async () => {
+    render(
+      <ConsoleHome
+        captures={<span data-slot="captures">captures-feed</span>}
+        extras={<span data-slot="extras">events-and-activity</span>}
+      />,
+      { wrapper },
+    );
+
+    await screen.findByText("captures-feed");
+    const order = [
+      ...document.querySelectorAll(
+        "[data-slot='reviews'], [data-slot='captures'], [data-slot='home-releases'], [data-slot='blog'], [data-slot='extras']",
+      ),
+    ].map((node) => node.getAttribute("data-slot"));
+    expect(order).toEqual([
+      "reviews",
+      "captures",
+      "home-releases",
+      "blog",
+      "extras",
+    ]);
   });
 
   it("starts the trailer only after the focus settles", async () => {

@@ -81,6 +81,10 @@ async function loadCommonRoutes() {
     "daily/practice",
     "guild",
     "mcp",
+    "captures/user_captures",
+    "captures/album",
+    "captures/feed",
+    "captures/saved",
   ]) {
     vi.doMock(`@/pages/${page}`, () => ({ default: () => null }));
   }
