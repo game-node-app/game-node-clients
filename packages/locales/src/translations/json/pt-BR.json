@@ -1005,6 +1005,11 @@
       "loading": "Carregando capturas...",
       "unknownGame": "Sem jogo vinculado"
     },
+    "permalink": {
+      "unavailableTitle": "Esta captura não está disponível",
+      "unavailableMessage": "Ela pode ter sido excluída, definida como privada ou o link está incorreto.",
+      "backToCaptures": "Ver capturas"
+    },
     "moments": {
       "all": "Todos",
       "landscape": "Paisagem",
@@ -6552,6 +6557,12 @@
     "captures": {
       "title": "Capturas de {{username}} - GameNode",
       "description": "Capturas de tela e momentos de {{username}} em seus jogos."
+    },
+    "capturePermalink": {
+      "title": "Captura de {{username}} - GameNode",
+      "titleWithGame": "Captura de {{game}} por {{username}} - GameNode",
+      "description": "Uma captura de tela compartilhada por {{username}} no GameNode.",
+      "descriptionWithGame": "Uma captura de tela de {{game}} compartilhada por {{username}} no GameNode."
     },
     "capturesFeed": {
       "title": "Capturas - GameNode",

@@ -89,6 +89,7 @@ import {
   formatCompactCount,
   formatCapturePlaytimeHours,
   getCaptureImageUrl,
+  getCaptureShareUrl,
   type CaptureVisibilityValue,
 } from "../util/captureConstants";
 import {
@@ -482,9 +483,7 @@ function CaptureViewerContent({
   };
 
   const share = async () => {
-    if (typeof window === "undefined") return;
-
-    const url = `${window.location.origin}/captures/${capture.id}`;
+    const url = getCaptureShareUrl(capture.id);
 
     try {
       await navigator.clipboard.writeText(url);

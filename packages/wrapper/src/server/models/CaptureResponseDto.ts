@@ -19,6 +19,10 @@ export type CaptureResponseDto = {
      * Renderable image URL (the storage key)
      */
     imageUrl: string;
+    /**
+     * Storage key of the link-preview JPEG (at most 1200px and 300 KB)
+     */
+    previewImageUrl?: string | null;
     originalFilename?: string | null;
     originalFormat: string;
     mimeType: string;

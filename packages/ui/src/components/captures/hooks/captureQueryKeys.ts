@@ -9,6 +9,12 @@ import type {
 export const CAPTURE_PAGE_SIZE = 24;
 export const CAPTURE_COMMENTS_PAGE_SIZE = 24;
 export const CAPTURE_FEED_PAGE_SIZE = 10;
+/**
+ * The profile gallery is a multi-row grid that keeps growing while the viewer
+ * scrolls, so its first page fills several screens instead of one. The API
+ * caps `limit` at 100.
+ */
+export const CAPTURE_GALLERY_PAGE_SIZE = 60;
 
 export interface CaptureListKeyParams {
   gameId?: number | null;

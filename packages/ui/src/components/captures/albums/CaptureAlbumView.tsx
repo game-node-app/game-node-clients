@@ -68,6 +68,7 @@ import { CaptureTile } from "../primitives/CaptureTile";
 import {
   formatCompactCount,
   formatCapturePlaytimeHours,
+  getCaptureAlbumShareUrl,
 } from "../util/captureConstants";
 
 const MOMENT_LABEL_KEYS = {
@@ -436,7 +437,11 @@ export function CaptureAlbumView({
         });
         return;
       }
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(
+        profileUserId
+          ? getCaptureAlbumShareUrl(profileUserId, albumId)
+          : window.location.href,
+      );
       notifications.show({ message: t("captures.common.linkCopied") });
     } catch {
       notifications.show({

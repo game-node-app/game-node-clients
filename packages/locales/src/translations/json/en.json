@@ -1005,6 +1005,11 @@
       "loading": "Loading captures...",
       "unknownGame": "No game linked"
     },
+    "permalink": {
+      "unavailableTitle": "This capture isn't available",
+      "unavailableMessage": "It may have been deleted, made private, or the link is wrong.",
+      "backToCaptures": "Browse captures"
+    },
     "moments": {
       "all": "All",
       "landscape": "Landscape",
@@ -6552,6 +6557,12 @@
     "captures": {
       "title": "{{username}}'s captures - GameNode",
       "description": "Screenshots and moments {{username}} captured in their games."
+    },
+    "capturePermalink": {
+      "title": "{{username}}'s capture - GameNode",
+      "titleWithGame": "{{game}} capture by {{username}} - GameNode",
+      "description": "A screenshot shared by {{username}} on GameNode.",
+      "descriptionWithGame": "A screenshot of {{game}} shared by {{username}} on GameNode."
     },
     "capturesFeed": {
       "title": "Captures - GameNode",

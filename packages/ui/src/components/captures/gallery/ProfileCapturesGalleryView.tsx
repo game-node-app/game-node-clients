@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import { useDebouncedValue } from "@mantine/hooks";
@@ -37,6 +37,7 @@ import type {
 } from "@repo/wrapper/server";
 import { BulkCaptureActionDto as BulkCaptureAction } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { SimpleInfiniteLoader } from "#@/components/feed/SimpleInfiniteLoader";
 import { ActionConfirm } from "#@/components/general/ActionConfirm";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
@@ -45,6 +46,7 @@ import { cn, Link } from "#@/util";
 import { CaptureCreateAlbumModal } from "../albums/CaptureCreateAlbumModal";
 import { CaptureAddToAlbumModal } from "../albums/CaptureAddToAlbumModal";
 import { useBulkCaptureActionMutation } from "../hooks/useCaptureMutations";
+import { CAPTURE_GALLERY_PAGE_SIZE } from "../hooks/captureQueryKeys";
 import { useUserCaptureAlbums } from "../hooks/useUserCaptureAlbums";
 import { useUserCaptures } from "../hooks/useUserCaptures";
 import { useUserCapturesSummary } from "../hooks/useUserCapturesSummary";
@@ -68,6 +70,9 @@ const VISIBILITY_LABEL_KEYS = {
 } as const;
 
 const SORT_VALUES: CaptureSortValue[] = ["newest", "most_liked", "oldest"];
+
+/** Start fetching the next page roughly one viewport before the end of the grid. */
+const GALLERY_PREFETCH_MARGIN = "0px 0px 100% 0px";
 
 type BulkVisibility = "public" | "followers" | "private";
 
@@ -330,6 +335,7 @@ export function ProfileCapturesGalleryView({
     moment,
     search: debouncedSearch,
     sort,
+    limit: CAPTURE_GALLERY_PAGE_SIZE,
   });
 
   const bulkMutation = useBulkCaptureActionMutation();
@@ -338,6 +344,30 @@ export function ProfileCapturesGalleryView({
     () => capturesQuery.data?.pages.flatMap((page) => page.data) ?? [],
     [capturesQuery.data],
   );
+
+  const capturesKey = useMemo(
+    () => captures.map((capture) => capture.id).join(","),
+    [captures],
+  );
+
+  // Mount the sentinel one frame after the tiles lay out so its first
+  // measurement sees the real grid height instead of chaining pages early.
+  const [preparedKey, setPreparedKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!capturesKey) return;
+    const frame = requestAnimationFrame(() => setPreparedKey(capturesKey));
+    return () => cancelAnimationFrame(frame);
+  }, [capturesKey]);
+  const loaderReady = !!capturesKey && preparedKey === capturesKey;
+  // Read the next-page flags once: the JSX below narrows `capturesQuery` by
+  // status, and the refetch-error flag only exists on the member that
+  // narrowing removes.
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = capturesQuery;
 
   const captureIndex = useMemo(
     () => new Map(captures.map((capture, index) => [capture.id, index])),
@@ -1137,16 +1167,30 @@ export function ProfileCapturesGalleryView({
                 );
               })}
 
-              {capturesQuery.hasNextPage && (
+              {isFetchNextPageError ? (
                 <div className={"flex justify-center"}>
                   <Button
                     variant={"default"}
-                    onClick={() => void capturesQuery.fetchNextPage()}
-                    loading={capturesQuery.isFetchingNextPage}
+                    onClick={() => void fetchNextPage()}
+                    loading={isFetchingNextPage}
                   >
-                    {t("actions.showMore")}
+                    {t("actions.retry")}
                   </Button>
                 </div>
+              ) : (
+                loaderReady &&
+                (hasNextPage || isFetchingNextPage) && (
+                  <SimpleInfiniteLoader
+                    key={capturesKey}
+                    rootMargin={GALLERY_PREFETCH_MARGIN}
+                    hasNextPage={Boolean(hasNextPage)}
+                    isFetching={isFetchingNextPage}
+                    fetchNextPage={async () => {
+                      if (isFetchingNextPage) return;
+                      await fetchNextPage();
+                    }}
+                  />
+                )
               )}
             </div>
           )}
