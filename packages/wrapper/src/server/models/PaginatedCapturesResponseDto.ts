@@ -5,7 +5,10 @@
 import type { CaptureResponseDto } from './CaptureResponseDto';
 export type PaginatedCapturesResponseDto = {
     data: Array<CaptureResponseDto>;
-    total: number;
+    /**
+     * Opaque cursor to pass as `cursor` for the next page
+     */
+    nextCursor: string | null;
     hasNextPage: boolean;
 };
 
