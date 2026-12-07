@@ -47,7 +47,10 @@ export function CaptureProcessingBanner({
 
   const processingCount = processingQuery.data?.processingCount ?? 0;
   const failedCount = processingQuery.data?.failedCount ?? 0;
-  const failedItems = processingQuery.data?.failed ?? [];
+  const failedItems = useMemo(
+    () => processingQuery.data?.failed ?? [],
+    [processingQuery.data?.failed],
+  );
 
   const invalidationThrottle = useMemo(
     () => createCaptureContentInvalidationThrottle(queryClient),
@@ -61,17 +64,29 @@ export function CaptureProcessingBanner({
   const peakCountRef = useRef(0);
   const [peakCount, setPeakCount] = useState(0);
 
-  // Failed count when the current batch started: captures that fail while it
-  // drains are not "ready".
-  const failedBaselineRef = useRef<number | null>(null);
+  // Failures when the current batch started, by identity, plus every failure
+  // observed while it drains. Counting them (instead of differencing counts)
+  // means dismissing an old failure cannot offset a new one, and a failure the
+  // owner dismisses mid-batch still keeps its capture out of the ready notice.
+  const failedBaselineIdsRef = useRef<Set<string> | null>(null);
+  const failedIdsSeenRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (processingCount <= peakCountRef.current) return;
 
-    if (peakCountRef.current === 0) failedBaselineRef.current = failedCount;
+    if (peakCountRef.current === 0) {
+      failedBaselineIdsRef.current = new Set(failedItems.map(({ id }) => id));
+      failedIdsSeenRef.current = new Set();
+    }
     peakCountRef.current = processingCount;
     setPeakCount(processingCount);
-  }, [failedCount, processingCount]);
+  }, [failedItems, processingCount]);
+
+  useEffect(() => {
+    if (peakCountRef.current === 0) return;
+
+    for (const item of failedItems) failedIdsSeenRef.current.add(item.id);
+  }, [failedItems]);
 
   const previousProcessingCountRef = useRef<number | null>(null);
 
@@ -108,16 +123,18 @@ export function CaptureProcessingBanner({
     }
 
     if (previous > 0 && processingCount === 0) {
-      const failedIds = new Set(
-        snapshot.status.failed.map((entry) => entry.id),
-      );
+      const baselineIds = failedBaselineIdsRef.current ?? new Set<string>();
+      const failedIds = new Set([
+        ...baselineIds,
+        ...failedIdsSeenRef.current,
+        ...snapshot.status.failed.map((entry) => entry.id),
+      ]);
       const trackedReadyCount = trackedIds.filter(
         (captureId) => !failedIds.has(captureId),
       ).length;
-      const newlyFailed = Math.max(
-        0,
-        failedCount - (failedBaselineRef.current ?? failedCount),
-      );
+      const newlyFailed = [...failedIds].filter(
+        (captureId) => !baselineIds.has(captureId),
+      ).length;
       const readyCount =
         trackedIds.length > 0
           ? trackedReadyCount
@@ -137,12 +154,12 @@ export function CaptureProcessingBanner({
       }
 
       peakCountRef.current = 0;
-      failedBaselineRef.current = null;
+      failedBaselineIdsRef.current = null;
+      failedIdsSeenRef.current = new Set();
       setPeakCount(0);
       invalidationThrottle.flush();
     }
   }, [
-    failedCount,
     invalidationThrottle,
     processingQuery.snapshot,
     processingCount,

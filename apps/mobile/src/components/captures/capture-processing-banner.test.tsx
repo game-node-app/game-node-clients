@@ -331,6 +331,89 @@ describe("CaptureProcessingBanner", () => {
     );
   });
 
+  it("does not offset a new failure with a dismissed old one", async () => {
+    const OLD_FAILURE_USER = "user-with-old-failure";
+
+    useSession.mockReturnValue({
+      data: { user: { id: OLD_FAILURE_USER } },
+      isPending: false,
+    });
+
+    const processingSpy = vi.spyOn(
+      CapturesService,
+      "capturesControllerGetProcessingStatusV1",
+    );
+
+    processingSpy.mockResolvedValue(
+      statusResponse({
+        processing: [processingItem("new-1", "dusk.png")],
+        failed: [failedItem("old-1", "broken.png")],
+        processingCount: 1,
+        failedCount: 1,
+      }),
+    );
+
+    const removeSpy = vi
+      .spyOn(CapturesService, "capturesControllerRemoveV1")
+      .mockResolvedValue(undefined);
+
+    const client = createClient();
+
+    renderBanner(client);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("captures.processing.failedTitle:1"),
+      ).toBeTruthy(),
+    );
+
+    // The owner dismisses the old failure while the batch keeps running.
+    fireEvent.click(screen.getByText("captures.processing.dismiss"));
+
+    await waitFor(() => expect(removeSpy).toHaveBeenCalledWith("old-1"));
+
+    processingSpy.mockResolvedValue(
+      statusResponse({
+        processing: [processingItem("new-1", "dusk.png")],
+        processingCount: 1,
+      }),
+    );
+
+    await act(async () => {
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(OLD_FAILURE_USER),
+      });
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText("captures.processing.failedTitle:1"),
+      ).toBeNull(),
+    );
+
+    // The remaining capture fails: nothing succeeded, so nothing is "ready".
+    processingSpy.mockResolvedValue(
+      statusResponse({
+        failed: [failedItem("new-1", "dusk.png")],
+        failedCount: 1,
+      }),
+    );
+
+    await act(async () => {
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(OLD_FAILURE_USER),
+      });
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("captures.processing.failedTitle:1"),
+      ).toBeTruthy(),
+    );
+
+    expect(notificationsShow).not.toHaveBeenCalled();
+  });
+
   it("drops accepted captures quietly when the batch already finished", async () => {
     trackAcceptedCaptureIds(
       USER_ID,
