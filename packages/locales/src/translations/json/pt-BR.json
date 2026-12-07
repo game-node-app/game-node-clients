@@ -1072,6 +1072,8 @@
       "supporterLayoutHint": "Colagem e Rodízio diário são extras Supporter",
       "yourCaptures": "Suas capturas · {{count}}",
       "searchPlaceholder": "Buscar por jogo, momento ou legenda",
+      "coverPickerHint": "Marque uma captura com a estrela para usá-la como capa do perfil.",
+      "pickerRefreshFailed": "Não foi possível atualizar suas capturas.",
       "optionsLabel": "Opções",
       "heroAsCover": "Destaque vira capa do perfil",
       "heroAsCoverHint": "A capa usa a captura nº 1",

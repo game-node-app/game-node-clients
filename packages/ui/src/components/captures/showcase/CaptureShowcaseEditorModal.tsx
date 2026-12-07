@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { arrayMove } from "@dnd-kit/sortable";
 import {
+  ActionIcon,
   Button,
   Loader,
   SegmentedControl,
@@ -17,6 +18,8 @@ import {
   IconLock,
   IconPhoto,
   IconSearch,
+  IconStar,
+  IconStarFilled,
   IconX,
 } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
@@ -97,6 +100,28 @@ function toLayout(
   }
 
   return serverLayout;
+}
+
+/**
+ * The read resolves an explicit cover first, but the update gives the featured
+ * capture precedence while `heroUsesAsCover` is on. Picking a cover from the
+ * viewer can leave that flag stale, so the draft keeps the switch on only when
+ * the featured capture really is the cover; otherwise saving would silently
+ * replace the pick with capture #1.
+ */
+function toDraftCover(showcase: CaptureShowcaseResponseDto): {
+  coverCaptureId: string | null;
+  heroUsesAsCover: boolean;
+} {
+  const coverCaptureId = showcase.coverCapture?.id ?? null;
+  const featuredCaptureId = showcase.slots[0]?.capture.id ?? null;
+
+  return {
+    coverCaptureId,
+    heroUsesAsCover:
+      showcase.heroUsesAsCover &&
+      (featuredCaptureId === null || featuredCaptureId === coverCaptureId),
+  };
 }
 
 /** Miniature CSS wireframe used by the layout picker. */
@@ -301,6 +326,7 @@ function CaptureShowcaseEditorContent({
   const capturesQuery = useUserCaptures({ userId, limit: 60 });
   const updateShowcase = useUpdateShowcaseMutation();
   const isSupporter = initialShowcase.isSupporter;
+  const initialCover = toDraftCover(initialShowcase);
 
   const [layout, setLayout] = useState<CaptureShowcaseLayoutValue>(() =>
     toLayout(initialShowcase),
@@ -312,7 +338,14 @@ function CaptureShowcaseEditorContent({
     initialShowcase.heroCaptionOverride ?? "",
   );
   const [heroUsesAsCover, setHeroUsesAsCover] = useState(
-    initialShowcase.heroUsesAsCover,
+    initialCover.heroUsesAsCover,
+  );
+  /**
+   * Explicit cover pick. The draft keeps it next to the switch so the star can
+   * turn "Featured becomes profile cover" off and the choice survives saving.
+   */
+  const [coverCaptureId, setCoverCaptureId] = useState<string | null>(
+    initialCover.coverCaptureId,
   );
   const [dailyRotation, setDailyRotation] = useState(
     isSupporter && initialShowcase.dailyRotation,
@@ -353,6 +386,11 @@ function CaptureShowcaseEditorContent({
     () => new Set(draftSlots.map((slot) => slot.capture.id)),
     [draftSlots],
   );
+
+  // The switch means "cover = featured capture", so it wins while checked.
+  const effectiveCoverId = heroUsesAsCover
+    ? (draftSlots[0]?.capture.id ?? coverCaptureId)
+    : coverCaptureId;
 
   const gridSlots = useMemo<ShowcaseSlotResponseDto[]>(
     () =>
@@ -408,6 +446,17 @@ function CaptureShowcaseEditorContent({
     markDirty();
   };
 
+  /**
+   * Picker star: any capture can be the profile cover, even one that is not a
+   * showcase slot. Picking one turns the featured switch off so saving cannot
+   * override the choice with capture #1.
+   */
+  const handleToggleCover = (capture: CaptureResponseDto) => {
+    setCoverCaptureId(effectiveCoverId === capture.id ? null : capture.id);
+    setHeroUsesAsCover(false);
+    markDirty();
+  };
+
   const handleCropSlot = (index: number) => {
     const slot = draftSlots[index];
     if (!slot || !onRequestCrop) return;
@@ -446,10 +495,12 @@ function CaptureShowcaseEditorContent({
   };
 
   const resetDraft = () => {
+    const cover = toDraftCover(initialShowcase);
     setLayout(toLayout(initialShowcase));
     setDraftSlots(toDraftSlots(initialShowcase));
     setHeroCaption(initialShowcase.heroCaptionOverride ?? "");
-    setHeroUsesAsCover(initialShowcase.heroUsesAsCover);
+    setHeroUsesAsCover(cover.heroUsesAsCover);
+    setCoverCaptureId(cover.coverCaptureId);
     setDailyRotation(isSupporter && initialShowcase.dailyRotation);
     setDirty(false);
   };
@@ -470,6 +521,9 @@ function CaptureShowcaseEditorContent({
           captureId: slot.capture.id,
           crop: slot.crop,
         })),
+        // The server replaces this with capture #1 while the featured switch is
+        // on, which keeps "The cover uses capture #1" true after saving.
+        coverCaptureId,
         heroUsesAsCover,
         dailyRotation: isSupporter ? dailyRotation : false,
         heroCaptionOverride: heroCaption.trim() ? heroCaption.trim() : null,
@@ -496,67 +550,138 @@ function CaptureShowcaseEditorContent({
         total: CAPTURE_MAX_SHOWCASE_SLOTS,
       });
 
-  const pickerContent = capturesQuery.isLoading ? (
+  const pickerContent = capturesQuery.isPending ? (
     <div className={"mt-2 grid grid-cols-3 gap-1.5"}>
       {Array.from({ length: 9 }, (_, index) => (
         <Skeleton key={index} className={"aspect-square rounded-md"} />
       ))}
     </div>
-  ) : filteredCaptures.length === 0 ? (
-    <p className={"text-muted m-0 mt-2 text-xs"}>{t("common.noResults")}</p>
-  ) : (
-    <div className={"mt-2 grid grid-cols-3 gap-1.5"}>
-      {filteredCaptures.map((capture) => {
-        const selected = selectedIds.has(capture.id);
-        const imageUrl = getCaptureImageUrl(
-          capture.imageUrl || capture.storageKey,
-        );
-        const full =
-          !selected && draftSlots.length >= CAPTURE_MAX_SHOWCASE_SLOTS;
-        const gameName = capture.game?.name ?? t("captures.common.unknownGame");
-
-        return (
-          <button
-            key={capture.id}
-            type={"button"}
-            aria-pressed={selected}
-            aria-label={gameName}
-            title={gameName}
-            onClick={() => toggleCapture(capture)}
-            className={cn(
-              "border-line bg-paper-3 focus-visible:ring-focus relative aspect-square overflow-hidden rounded-md border focus-visible:outline-none focus-visible:ring-2",
-              selected && "ring-brand ring-offset-paper-0 ring-2 ring-offset-2",
-              full && "opacity-40",
-            )}
-          >
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={""}
-                loading={"lazy"}
-                decoding={"async"}
-                className={"h-full w-full object-cover"}
-              />
-            ) : (
-              <span
-                className={"text-muted grid h-full w-full place-items-center"}
-              >
-                <IconPhoto size={16} aria-hidden />
-              </span>
-            )}
-            {selected && (
-              <span
-                className={
-                  "bg-brand text-on-brand absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full"
-                }
-              >
-                <IconCheck size={12} stroke={3} aria-hidden />
-              </span>
-            )}
-          </button>
-        );
-      })}
+  ) : capturesQuery.isError && allCaptures.length === 0 ? (
+    <div className={"mt-2 flex flex-col items-start gap-2"}>
+      <p className={"text-muted m-0 text-xs"}>{t("common.error")}</p>
+      <Button
+        variant={"default"}
+        size={"xs"}
+        loading={capturesQuery.isFetching}
+        onClick={() => void capturesQuery.refetch()}
+      >
+        {t("actions.retry")}
+      </Button>
     </div>
+  ) : (
+    <>
+      <p className={"text-muted m-0 mt-1 text-xs"}>
+        {t("captures.showcase.coverPickerHint")}
+      </p>
+      {/* A failed background refresh must not hide the cached captures. */}
+      {capturesQuery.isError && (
+        <div className={"mt-2 flex items-center justify-between gap-2"}>
+          <p className={"text-muted m-0 text-xs"}>
+            {t("captures.showcase.pickerRefreshFailed")}
+          </p>
+          <Button
+            variant={"subtle"}
+            size={"xs"}
+            loading={capturesQuery.isFetching}
+            onClick={() => void capturesQuery.refetch()}
+          >
+            {t("actions.retry")}
+          </Button>
+        </div>
+      )}
+      {filteredCaptures.length === 0 ? (
+        <p className={"text-muted m-0 mt-2 text-xs"}>{t("common.noResults")}</p>
+      ) : (
+        <div className={"mt-2 grid grid-cols-3 gap-1.5"}>
+          {filteredCaptures.map((capture) => {
+            const selected = selectedIds.has(capture.id);
+            const isCover = effectiveCoverId === capture.id;
+            const imageUrl = getCaptureImageUrl(
+              capture.imageUrl || capture.storageKey,
+            );
+            const full =
+              !selected && draftSlots.length >= CAPTURE_MAX_SHOWCASE_SLOTS;
+            const gameName =
+              capture.game?.name ?? t("captures.common.unknownGame");
+
+            return (
+              <div key={capture.id} className={"relative"}>
+                <button
+                  type={"button"}
+                  aria-pressed={selected}
+                  aria-label={gameName}
+                  title={gameName}
+                  onClick={() => toggleCapture(capture)}
+                  className={cn(
+                    "border-line bg-paper-3 focus-visible:ring-focus relative block aspect-square w-full overflow-hidden rounded-md border focus-visible:outline-none focus-visible:ring-2",
+                    selected &&
+                      "ring-brand ring-offset-paper-0 ring-2 ring-offset-2",
+                    full && "opacity-40",
+                  )}
+                >
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt={""}
+                      loading={"lazy"}
+                      decoding={"async"}
+                      className={"h-full w-full object-cover"}
+                    />
+                  ) : (
+                    <span
+                      className={
+                        "text-muted grid h-full w-full place-items-center"
+                      }
+                    >
+                      <IconPhoto size={16} aria-hidden />
+                    </span>
+                  )}
+                  {selected && (
+                    <span
+                      className={
+                        "bg-brand text-on-brand absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full"
+                      }
+                    >
+                      <IconCheck size={12} stroke={3} aria-hidden />
+                    </span>
+                  )}
+                </button>
+                <ActionIcon
+                  size={"sm"}
+                  radius={"xl"}
+                  variant={isCover ? "filled" : "default"}
+                  color={isCover ? "brand" : undefined}
+                  aria-pressed={isCover}
+                  aria-label={`${t("captures.cover.setAsCover")}: ${gameName}`}
+                  title={t("captures.cover.setAsCover")}
+                  onClick={() => handleToggleCover(capture)}
+                  className={
+                    "border-line absolute bottom-1 left-1 border shadow-sm"
+                  }
+                >
+                  {isCover ? (
+                    <IconStarFilled size={14} aria-hidden />
+                  ) : (
+                    <IconStar size={14} aria-hidden />
+                  )}
+                </ActionIcon>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {capturesQuery.hasNextPage && (
+        <Button
+          className={"mt-2 w-full"}
+          variant={"default"}
+          size={"xs"}
+          loading={capturesQuery.isFetchingNextPage}
+          onClick={() => void capturesQuery.fetchNextPage()}
+        >
+          {t("actions.showMore")}
+        </Button>
+      )}
+    </>
   );
 
   return (
@@ -756,13 +881,7 @@ function CaptureShowcaseEditorContent({
               onChange={(event) => setSearch(event.currentTarget.value)}
               aria-label={t("captures.showcase.searchPlaceholder")}
             />
-            {capturesQuery.isError ? (
-              <p className={"text-muted m-0 mt-2 text-xs"}>
-                {t("common.error")}
-              </p>
-            ) : (
-              pickerContent
-            )}
+            {pickerContent}
           </section>
 
           <section className={"border-line mt-4 border-t pt-4"}>

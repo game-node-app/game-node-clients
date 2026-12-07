@@ -1072,6 +1072,8 @@
       "supporterLayoutHint": "Collage and Daily rotation are Supporter perks",
       "yourCaptures": "Your captures · {{count}}",
       "searchPlaceholder": "Search by game, moment, or caption",
+      "coverPickerHint": "Star a capture to use it as your profile cover.",
+      "pickerRefreshFailed": "Couldn't refresh your captures.",
       "optionsLabel": "Options",
       "heroAsCover": "Featured becomes profile cover",
       "heroAsCoverHint": "The cover uses capture #1",

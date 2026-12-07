@@ -1076,6 +1076,8 @@ export type TranslationSchema = {
       supporterLayoutHint: string;
       yourCaptures: string;
       searchPlaceholder: string;
+      coverPickerHint: string;
+      pickerRefreshFailed: string;
       optionsLabel: string;
       heroAsCover: string;
       heroAsCoverHint: string;
