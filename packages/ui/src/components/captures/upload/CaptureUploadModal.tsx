@@ -181,7 +181,7 @@ function CaptureUploadDesktopContent({
   const { t } = useTranslation();
   const { language } = useI18nContext();
   const queue = useCaptureUploadQueue();
-  const { reset: resetQueue, addFiles } = queue;
+  const { addFiles } = queue;
 
   const [pinToShowcase, setPinToShowcase] = useState(defaultPinToShowcase);
   const [steamPanel, setSteamPanel] = useState<SteamPanelState>({
@@ -290,6 +290,21 @@ function CaptureUploadDesktopContent({
 
   const showQuotaCard = queue.isQuotaFull || queue.quotaBlocked;
   const hasPartialFailure = queue.failedItems.length > 0;
+  // While uploads are still being sent (or paused by the backlog) the panel
+  // must stay open; once the bytes are in, processing continues server-side
+  // and the user can close it with "Done".
+  const isSettling = queue.isPublishing || queue.isUploadingOrWaiting;
+  const hasBackgroundWork =
+    queue.processingCount > 0 ||
+    queue.publishedItems.length > 0 ||
+    queue.failedItems.length > 0;
+  const showPublishButton =
+    !showQuotaCard && !isSettling && queue.publishableItems.length > 0;
+  const showDoneButton =
+    !showQuotaCard &&
+    !isSettling &&
+    queue.publishableItems.length === 0 &&
+    hasBackgroundWork;
 
   // The whole modal is a drop target; the small dropzone tile is only a hint.
   // `dragenter`/`dragleave` fire once per descendant, so a depth counter keeps
@@ -467,20 +482,11 @@ function CaptureUploadDesktopContent({
 
     notifications.show({
       color: "brand",
-      message: t("captures.upload.publishedSuccess", {
+      message: t("captures.upload.acceptedSuccess", {
         count: outcome.published.length,
       }),
     });
     onPublished?.(outcome.published);
-
-    if (
-      outcome.failed.length === 0 &&
-      !outcome.quotaBlocked &&
-      outcome.remainingCount === 0
-    ) {
-      resetQueue();
-      onClose();
-    }
   };
 
   const handlePublish = async () => {
@@ -546,6 +552,7 @@ function CaptureUploadDesktopContent({
         </div>
         <CloseButton
           onClick={onClose}
+          disabled={isSettling}
           aria-label={t("actions.close")}
           className={"text-muted hover:text-foreground"}
         />
@@ -1152,9 +1159,75 @@ function CaptureUploadDesktopContent({
           )}
           <p className={"text-muted m-0 mt-1 text-xs"}>
             {t("captures.upload.quotaPendingHint", {
-              pending: queue.items.length,
+              pending: queue.items.filter(
+                (item) =>
+                  item.status !== "published" && item.status !== "processing",
+              ).length,
             })}
           </p>
+
+          {queue.items.length > 0 && (
+            <div
+              className={
+                "text-muted mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"
+              }
+            >
+              {queue.uploadingCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryUploading", {
+                    count: queue.uploadingCount,
+                  })}
+                </span>
+              )}
+              {queue.waitingCount > 0 && (
+                <span className={"text-status-warning-text"}>
+                  {t("captures.upload.summaryWaiting", {
+                    count: queue.waitingCount,
+                  })}
+                </span>
+              )}
+              {queue.processingCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryProcessing", {
+                    count: queue.processingCount,
+                  })}
+                </span>
+              )}
+              {queue.publishableItems.length > 0 && (
+                <span>
+                  {t("captures.upload.summaryReady", {
+                    count: queue.publishableItems.length,
+                  })}
+                </span>
+              )}
+              {queue.publishedCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryPublished", {
+                    count: queue.publishedCount,
+                  })}
+                </span>
+              )}
+              {queue.failedItems.length > 0 && (
+                <span className={"text-status-danger-text"}>
+                  {t("captures.upload.summaryFailed", {
+                    count: queue.failedItems.length,
+                  })}
+                </span>
+              )}
+            </div>
+          )}
+
+          {queue.waitingCount > 0 && queue.uploadingCount === 0 && (
+            <p className={"text-muted m-0 mt-1 text-xs"}>
+              {t("captures.upload.waitingHint")}
+            </p>
+          )}
+
+          {!isSettling && queue.processingCount > 0 && (
+            <p className={"text-muted m-0 mt-1 text-xs"}>
+              {t("captures.upload.backgroundHint")}
+            </p>
+          )}
         </div>
 
         <div className={"flex items-center gap-2"}>
@@ -1162,11 +1235,11 @@ function CaptureUploadDesktopContent({
             type={"button"}
             variant={"default"}
             onClick={onClose}
-            disabled={queue.isPublishing}
+            disabled={isSettling}
           >
             {t("actions.cancel")}
           </Button>
-          {!showQuotaCard && (
+          {showPublishButton && (
             <Button
               type={"button"}
               color={"brand"}
@@ -1177,6 +1250,18 @@ function CaptureUploadDesktopContent({
               {t("captures.upload.publishReady", {
                 count: queue.publishableItems.length,
               })}
+            </Button>
+          )}
+          {!showQuotaCard && isSettling && (
+            <Button type={"button"} color={"brand"} loading disabled>
+              {queue.waitingCount > 0 && queue.uploadingCount === 0
+                ? t("captures.upload.statusWaiting")
+                : t("captures.upload.footerPublishing")}
+            </Button>
+          )}
+          {showDoneButton && (
+            <Button type={"button"} color={"brand"} onClick={onClose}>
+              {t("captures.upload.done")}
             </Button>
           )}
         </div>

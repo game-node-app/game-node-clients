@@ -45,6 +45,7 @@ import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { cn, Link } from "#@/util";
 import { CaptureCreateAlbumModal } from "../albums/CaptureCreateAlbumModal";
 import { CaptureAddToAlbumModal } from "../albums/CaptureAddToAlbumModal";
+import { CaptureProcessingBanner } from "./CaptureProcessingBanner";
 import { useBulkCaptureActionMutation } from "../hooks/useCaptureMutations";
 import { CAPTURE_GALLERY_PAGE_SIZE } from "../hooks/captureQueryKeys";
 import { useUserCaptureAlbums } from "../hooks/useUserCaptureAlbums";
@@ -578,6 +579,8 @@ export function ProfileCapturesGalleryView({
           )}
         </div>
       </div>
+
+      {isOwner && <CaptureProcessingBanner />}
 
       <div
         className={

@@ -79,15 +79,20 @@ describe("capture writes and the Journal playlog", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["captures"] });
   });
 
-  it("invalidates the Journal after an upload", async () => {
+  it("does not invalidate anything per asynchronous upload", async () => {
     const client = createClient();
     const invalidateSpy = vi.spyOn(client, "invalidateQueries");
 
     class FakeXMLHttpRequest {
       upload = { onprogress: null as ((event: unknown) => void) | null };
-      status = 200;
-      statusText = "OK";
-      responseText = JSON.stringify(capture);
+      status = 202;
+      statusText = "Accepted";
+      responseText = JSON.stringify({
+        id: "capture-1",
+        processingStatus: "processing",
+        originalFilename: "radiance.webp",
+        sizeBytes: 7,
+      });
       withCredentials = false;
       onload: (() => void) | null = null;
       onerror: (() => void) | null = null;
@@ -106,17 +111,20 @@ describe("capture writes and the Journal playlog", () => {
       wrapper: wrapperFor(client),
     });
 
-    await act(async () => {
-      await result.current.mutateAsync({
+    const accepted = await act(async () =>
+      result.current.mutateAsync({
         file: new File(["capture"], "radiance.webp", {
           type: "image/webp",
         }),
         gameId: 42,
-      });
-    });
+      }),
+    );
 
-    expect(journalWasInvalidated(invalidateSpy)).toBe(true);
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["captures"] });
+    expect(accepted.id).toBe("capture-1");
+    expect(accepted.processingStatus).toBe("processing");
+    // Processing is asynchronous: the queue batches the invalidations once
+    // captures are actually ready, never per upload.
+    expect(invalidateSpy).not.toHaveBeenCalled();
   });
 
   it("invalidates the Journal after an edit", async () => {
