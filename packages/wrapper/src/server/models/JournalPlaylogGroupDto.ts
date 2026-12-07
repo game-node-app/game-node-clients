@@ -30,6 +30,7 @@ export namespace JournalPlaylogGroupDto {
     export enum type {
         COLLECTION_ENTRY_STATUS = 'collection_entry_status',
         OBTAINED_ACHIEVEMENT = 'obtained_achievement',
+        CAPTURE = 'capture',
     }
 }
 

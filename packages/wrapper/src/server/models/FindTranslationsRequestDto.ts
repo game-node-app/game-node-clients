@@ -19,6 +19,10 @@ export namespace FindTranslationsRequestDto {
         POST_COMMENT = 'post_comment',
         PROFILE_BIO = 'profile_bio',
         COLLECTION_DESCRIPTION = 'collection_description',
+        CAPTURE_CAPTION = 'capture_caption',
+        CAPTURE_COMMENT = 'capture_comment',
+        CAPTURE_ALBUM_INTRO = 'capture_album_intro',
+        CAPTURE_ALBUM_ITEM_NARRATIVE = 'capture_album_item_narrative',
     }
     export enum targetLocale {
         EN = 'en',

@@ -13,6 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MantineProvider } from "@mantine/core";
 import {
+  CaptureResponseDto,
+  CapturesService,
   CollectionEntry,
   CollectionEntryListItemDto,
   CollectionsEntriesService,
@@ -21,6 +23,7 @@ import {
   GameAchievementService,
   GameRelatedGamesResponseDto,
   GameRepositoryService,
+  JournalPlaylogEntryDto,
   JournalPlaylogGroupDto,
   JournalService,
   LibrariesService,
@@ -65,6 +68,13 @@ const messages: Record<string, string> = {
   "library.entryPage.mobile.tabs.summary": "Resumo",
   "library.entryPage.mobile.tabs.journal": "Diário",
   "library.entryPage.mobile.tabs.achievements": "Conquistas",
+  "library.entryPage.journal.captureTitle": "Adicionou {{count}} capturas",
+  "library.entryPage.journal.captureSubtitle": "Captura de {{game}}",
+  "library.entryPage.journal.captureMore": "mais {{count}} capturas",
+  "captures.common.unknownGame": "Nenhum jogo vinculado",
+  "captures.common.close": "Fechar",
+  "captures.viewer.position": "{{current}} de {{total}}",
+  "captures.moments.landscape": "Paisagem",
 };
 
 function interpolate(template: string, values?: Record<string, unknown>) {
@@ -74,6 +84,7 @@ function interpolate(template: string, values?: Record<string, unknown>) {
 }
 
 vi.mock("@repo/locales", () => ({
+  useI18nContext: () => ({ language: "pt-BR" }),
   useTranslation: () => ({
     t: (key: string, values?: Record<string, unknown>) =>
       interpolate(messages[key] ?? key, values),
@@ -351,6 +362,55 @@ const journalGroups: JournalPlaylogGroupDto[] = [
     ],
   },
 ];
+
+function makeCapture(
+  overrides: Partial<CaptureResponseDto> = {},
+): CaptureResponseDto {
+  return {
+    id: "capture-1",
+    profileUserId: "author-1",
+    storageKey: "captures/one.png",
+    imageUrl: "https://cdn.example.com/captures/one.png",
+    originalFormat: "png",
+    mimeType: "image/png",
+    sizeBytes: 1024,
+    width: 1920,
+    height: 1080,
+    moments: [],
+    palette: [],
+    isSpoiler: false,
+    communitySpoilerFlags: 0,
+    visibility: "public" as CaptureResponseDto["visibility"],
+    source: "upload" as CaptureResponseDto["source"],
+    likesCount: 0,
+    commentsCount: 0,
+    savesCount: 0,
+    createdAt: "2022-04-26T12:00:00.000Z",
+    updatedAt: "2022-04-26T12:00:00.000Z",
+    game: { id: 1029, name: "Elden Ring", coverUrl: null },
+    isLikedByViewer: false,
+    isSavedByViewer: false,
+    isPinnedInShowcase: false,
+    viewerShouldBlur: false,
+    hasViewerFlaggedSpoiler: false,
+    ...overrides,
+  };
+}
+
+function captureGroup(captures: CaptureResponseDto[]): JournalPlaylogGroupDto {
+  return {
+    date: "2022-04-26",
+    type: JournalPlaylogGroupDto.type.CAPTURE,
+    platformIds: [6],
+    entries: captures.map((capture) => ({
+      gameId: 1029,
+      type: JournalPlaylogEntryDto.type.CAPTURE,
+      capture,
+      platformIds: [6],
+      date: "2022-04-26",
+    })),
+  };
+}
 
 function accumulated(userId: string): UserCumulativePlaytimeDto {
   return {
@@ -872,6 +932,31 @@ describe("CollectionEntryDetailView mobile owner (M8′)", () => {
   });
 });
 
+describe("CollectionEntryDetailView mobile web (M8′)", () => {
+  beforeEach(() => {
+    mockViewport("mobile");
+    setProjectContext({
+      client: "web",
+      s3BucketUrl: "https://cdn.example.com",
+      serverUrl: "https://api.example.com",
+      searchUrl: "https://search.example.com",
+    });
+  });
+
+  it("keeps an in-page back link to the library, since the web has no native header", async () => {
+    renderView();
+
+    await screen.findByRole("heading", { level: 1, name: "Elden Ring" });
+    const back = await screen.findByRole("button", {
+      name: "library.entryPage.allGames",
+    });
+    expect(back).toHaveAttribute("data-slot", "entry-hero-back");
+
+    fireEvent.click(back);
+    expect(push).toHaveBeenCalledWith("/library/owner-1");
+  });
+});
+
 describe("CollectionEntryDetailView keyboard navigation and position", () => {
   beforeEach(() => {
     mockViewport("desktop");
@@ -928,5 +1013,118 @@ describe("CollectionEntryDetailView keyboard navigation and position", () => {
     fireEvent.keyDown(input, { key: "j" });
     expect(push).not.toHaveBeenCalled();
     input.remove();
+  });
+});
+
+describe("CollectionEntryDetailView journal captures (W7′)", () => {
+  beforeEach(() => {
+    mockViewport("desktop");
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerListCommentsV1",
+    ).mockResolvedValue({
+      data: [],
+      total: 0,
+      hasNextPage: false,
+    } as never);
+  });
+
+  it("renders a capture day with thumbnails, caption, moments and the spoiler veil", async () => {
+    const radahn = makeCapture({
+      id: "capture-1",
+      caption: "Encontro com Radahn",
+      imageUrl: "https://cdn.example.com/captures/radahn.png",
+    });
+    const boss = makeCapture({
+      id: "capture-2",
+      caption: null,
+      moments: ["boss"],
+      imageUrl: "https://cdn.example.com/captures/boss.png",
+    });
+    const spoiler = makeCapture({
+      id: "capture-3",
+      caption: "Final secreto",
+      viewerShouldBlur: true,
+      imageUrl: "https://cdn.example.com/captures/final.png",
+    });
+    const landscape = makeCapture({
+      id: "capture-4",
+      caption: null,
+      moments: ["landscape"],
+      imageUrl: "https://cdn.example.com/captures/landscape.png",
+    });
+
+    vi.spyOn(
+      JournalService,
+      "journalControllerGetJournalPlaylogV1",
+    ).mockResolvedValue([
+      captureGroup([radahn, boss, spoiler]),
+      { ...captureGroup([landscape]), date: "2022-04-27" },
+    ]);
+
+    renderView();
+
+    expect(await screen.findByText("Adicionou 3 capturas")).toBeInTheDocument();
+    expect(screen.getByText("Encontro com Radahn")).toBeInTheDocument();
+    expect(screen.getByText("Paisagem")).toBeInTheDocument();
+
+    const radahnThumbnail = screen.getByRole("button", {
+      name: "Encontro com Radahn · 1 de 3",
+    });
+    expect(
+      within(radahnThumbnail).getByAltText("Encontro com Radahn"),
+    ).toHaveAttribute("src", "https://cdn.example.com/captures/radahn.png");
+
+    const bossThumbnail = screen.getByRole("button", {
+      name: "Captura de Elden Ring · 2 de 3",
+    });
+    expect(
+      within(bossThumbnail).getByAltText("Captura de Elden Ring"),
+    ).toHaveAttribute("src", "https://cdn.example.com/captures/boss.png");
+
+    const spoilerThumbnail = screen.getByRole("button", {
+      name: "Final secreto · 3 de 3",
+    });
+    expect(spoilerThumbnail).toHaveAttribute("data-spoiler-hidden", "true");
+    const spoilerImage = within(spoilerThumbnail).getByAltText("Final secreto");
+    expect(spoilerImage.parentElement?.className).toContain("blur-xl");
+    expect(
+      spoilerThumbnail.querySelector(".tabler-icon-eye-off"),
+    ).not.toBeNull();
+
+    fireEvent.click(bossThumbnail);
+
+    const positionLabels = await screen.findAllByText("2 de 3");
+    expect(positionLabels.length).toBeGreaterThan(0);
+  });
+
+  it("caps the row at four tiles and opens the viewer from the +N tile", async () => {
+    const captures = Array.from({ length: 6 }, (_, index) =>
+      makeCapture({
+        id: `capture-${index + 1}`,
+        imageUrl: `https://cdn.example.com/captures/${index + 1}.png`,
+      }),
+    );
+    vi.spyOn(
+      JournalService,
+      "journalControllerGetJournalPlaylogV1",
+    ).mockResolvedValue([captureGroup(captures)]);
+
+    renderView();
+
+    expect(await screen.findByText("Adicionou 6 capturas")).toBeInTheDocument();
+    // Three plain tiles; the fourth carries the `+3` overlay (captures 4–6).
+    expect(screen.getAllByRole("button", { name: /· \d de 6$/ })).toHaveLength(
+      3,
+    );
+    const overflowTile = screen.getByRole("button", {
+      name: "mais 3 capturas",
+    });
+    expect(overflowTile).toHaveTextContent("+3");
+
+    fireEvent.click(overflowTile);
+
+    const positionLabels = await screen.findAllByText("4 de 6");
+    expect(positionLabels.length).toBeGreaterThan(0);
   });
 });

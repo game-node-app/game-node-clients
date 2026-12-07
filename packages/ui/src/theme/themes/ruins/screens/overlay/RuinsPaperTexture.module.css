@@ -11,6 +11,15 @@
   mix-blend-mode: multiply;
 }
 
+/*
+ * Paper atmosphere never paints over a full-bleed media viewer: the capture
+ * viewer is its own dark gallery surface (`data-gn-media-viewer`) and the 28px
+ * grid reads as a rendering glitch over photographs and their thumbnails.
+ */
+:global(:root:has([data-gn-media-viewer])) .texture {
+  display: none;
+}
+
 .grid {
   position: absolute;
   inset: 0;

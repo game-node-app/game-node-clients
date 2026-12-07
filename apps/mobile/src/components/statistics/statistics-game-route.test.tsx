@@ -75,6 +75,10 @@ it("rejects malformed mobile game routes before source reads or views", async ()
     "daily/weekly",
     "guild",
     "mcp",
+    "captures/user_captures",
+    "captures/album",
+    "captures/feed",
+    "captures/saved",
   ])
     vi.doMock(`@/pages/${page}`, () => ({ default: () => null }));
   const { getCommonRoutes } = await import(

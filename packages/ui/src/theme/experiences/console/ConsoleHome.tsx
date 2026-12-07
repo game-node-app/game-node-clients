@@ -144,11 +144,12 @@ const RecentBlogPostsPresenter = buildPresenterComponent(
  *
  * `search` sits under the hero row so searching starts in the first viewport.
  * Releases and the blog section come from their presenters (so a theme screen
- * pack can override them); `extras` keeps platform-only sections such as
- * events and activities. The rest of `children` is intentionally not rendered:
- * the console composition replaces those sections instead of duplicating them.
+ * pack can override them); `captures` follows the trending reviews row and
+ * `extras` keeps platform-only sections such as events and activities. The
+ * rest of `children` is intentionally not rendered: the console composition
+ * replaces those sections instead of duplicating them.
  */
-const ConsoleHome = ({ search, extras }: HomeViewProps) => {
+const ConsoleHome = ({ search, extras, captures }: HomeViewProps) => {
   const { t } = useTranslation();
   const userId = useUserId();
   const reduceMotion = useReducedMotion();
@@ -261,6 +262,7 @@ const ConsoleHome = ({ search, extras }: HomeViewProps) => {
       {userId && trendingRow()}
       {userId && <RecommendedRow onFocusGame={onFocusGame} />}
       <ConsoleReviewRow />
+      {captures}
       <HomeReleasesPresenter />
       <RecentBlogPostsPresenter />
       {extras}

@@ -10,6 +10,7 @@ import {
   IconBookmark,
   IconCheck,
   IconChevronDown,
+  IconChevronLeft,
   IconDots,
   IconExternalLink,
   IconLink,
@@ -63,6 +64,12 @@ export interface CollectionEntryHeroProps {
   onCopyLink: () => void;
   onChangeCover: () => void;
   onRequestRemove: () => void;
+  /**
+   * In-page back link, shown only when both are set. The mobile layout on the
+   * web passes them; the Capacitor app relies on its native header back button.
+   */
+  onGoBack?: () => void;
+  backLabel?: string;
   isPending?: boolean;
   /** Backdrop screenshot size; falls back to the cover. */
   backdropImageSize?: ImageSize;
@@ -278,6 +285,8 @@ export function CollectionEntryHero({
   onCopyLink,
   onChangeCover,
   onRequestRemove,
+  onGoBack,
+  backLabel,
   isPending = false,
   backdropImageSize = ImageSize.SCREENSHOT_HUGE,
 }: CollectionEntryHeroProps) {
@@ -496,8 +505,19 @@ export function CollectionEntryHero({
           <div className="absolute inset-0 bg-gradient-to-b from-nav-canvas/25 to-nav-canvas" />
         </div>
 
-        <div className="relative z-10 flex items-center justify-end gap-2 pb-2">
-          <div className="flex shrink-0 items-center gap-2">
+        <div className="relative z-10 flex items-center justify-between gap-2 pb-2">
+          {onGoBack && backLabel ? (
+            <button
+              type="button"
+              onClick={onGoBack}
+              className="inline-flex min-w-0 items-center gap-1 rounded-[8px] py-1.5 pl-1 pr-2 text-[14px] font-medium text-nav-text transition-colors hover:bg-nav-surface/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              data-slot="entry-hero-back"
+            >
+              <IconChevronLeft size={18} aria-hidden />
+              <span className="max-w-[200px] truncate">{backLabel}</span>
+            </button>
+          ) : null}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onCopyLink}

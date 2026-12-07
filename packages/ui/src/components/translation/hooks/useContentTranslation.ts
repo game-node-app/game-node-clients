@@ -90,8 +90,15 @@ export function useContentTranslation({
 }: UseContentTranslationOptions): ContentTranslationState {
   const locale = useContentTranslationLocale();
   const { preferences, isReady } = useContentTranslationPreferences();
-  // The reader's own pick for this item; `null` follows the preferences.
-  const [choice, setChoice] = useState<"original" | "translation" | null>(null);
+  // The reader's own pick, scoped to the item it was made on: views that reuse
+  // one hook while paging between items (capture viewer, feed carousel) start
+  // each item from the preferences again. `null` follows the preferences.
+  const itemKey = sourceId ?? "";
+  const [picked, setPicked] = useState<{
+    itemKey: string;
+    choice: "original" | "translation";
+  } | null>(null);
+  const choice = picked?.itemKey === itemKey ? picked.choice : null;
   const text = content ?? "";
   const canTranslate = enabled && !!sourceId && hasVisibleText(text);
 
@@ -117,8 +124,12 @@ export function useContentTranslation({
     translation != null &&
     (choice ? choice === "translation" : translateByDefault);
   const viewKey = showTranslation ? "translation" : "original";
-  // The version on screen at mount: a cached translation shows without a fade.
-  const [initialViewKey] = useState(viewKey);
+  // The version on screen when the item first rendered: a cached translation
+  // shows without a fade, also after paging to another item.
+  const [initial, setInitial] = useState({ itemKey, viewKey });
+  if (initial.itemKey !== itemKey) setInitial({ itemKey, viewKey });
+  const initialViewKey =
+    initial.itemKey === itemKey ? initial.viewKey : viewKey;
 
   return {
     content: showTranslation ? translation.content : content,
@@ -128,6 +139,10 @@ export function useContentTranslation({
     locale,
     viewKey,
     animate: choice != null || viewKey !== initialViewKey,
-    toggle: () => setChoice(showTranslation ? "original" : "translation"),
+    toggle: () =>
+      setPicked({
+        itemKey,
+        choice: showTranslation ? "original" : "translation",
+      }),
   };
 }

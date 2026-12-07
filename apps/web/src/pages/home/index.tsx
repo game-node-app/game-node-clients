@@ -12,6 +12,7 @@ import {
   GameView,
   GameViewLayoutOption,
   getErrorMessage,
+  HomeCapturesSection,
   HomeEventsSection,
   HomeView,
   RecentActivityList,
@@ -135,6 +136,7 @@ const HomePage = () => {
       </DetailsCard>
     </SimpleGrid>
   );
+  const capturesSection = <HomeCapturesSection />;
   // The console home renders its own rows/releases/blog, so only the sections
   // it does not replace are passed through as extras.
   const platformExtras = (
@@ -152,6 +154,7 @@ const HomePage = () => {
       <HomeViewPresenter
         search={searchContent}
         extras={extraItemsEnabled ? platformExtras : undefined}
+        captures={extraItemsEnabled ? capturesSection : undefined}
       >
         <Stack mih={"100%"} pos={"relative"} className="mt-12 mb-8">
           <BackToTopButton />
@@ -172,6 +175,7 @@ const HomePage = () => {
                 {userId && <RecommendationCarousel criteria="played" />}
                 <TrendingReviewCarousel />
                 <RecentBlogPostsPresenter />
+                {capturesSection}
                 {activitySection}
                 <HomeReleasesPresenter />
               </Stack>

@@ -5,6 +5,10 @@ import GamePage from "@/pages/game";
 import ProfilePage from "@/pages/profile/profile";
 import ProfileStatsPage from "@/pages/profile/stats";
 import ProfileReviewListPage from "@/pages/profile/review_list";
+import UserCapturesPage from "@/pages/captures/user_captures";
+import CaptureAlbumPage from "@/pages/captures/album";
+import CapturesFeedPage from "@/pages/captures/feed";
+import CapturesSavedPage from "@/pages/captures/saved";
 import AchievementsPage from "@/pages/feats";
 import AuthPage from "@/pages/auth";
 import ImporterPage from "@/pages/importer/importer";
@@ -202,6 +206,42 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
 
         return <ProfileReviewListPage userId={userId} />;
       }}
+    />,
+    // Captures routes are exact and registered after `/profile/:userId` (which
+    // is also exact), so an album or gallery URL never falls back to the
+    // profile overview. Ionic's outlet keeps the last matching route.
+    <Route
+      exact
+      key={`${prefix}-profile-captures-album`}
+      path={`${prefix}/profile/:userId/captures/albums/:albumId`}
+      render={(props) => {
+        return (
+          <CaptureAlbumPage
+            userId={props.match.params.userId}
+            albumId={props.match.params.albumId}
+          />
+        );
+      }}
+    />,
+    <Route
+      exact
+      key={`${prefix}-profile-captures`}
+      path={`${prefix}/profile/:userId/captures`}
+      render={(props) => {
+        return <UserCapturesPage userId={props.match.params.userId} />;
+      }}
+    />,
+    <Route
+      exact
+      key={`${prefix}-captures-saved`}
+      path={`${prefix}/captures/saved`}
+      render={() => <CapturesSavedPage />}
+    />,
+    <Route
+      exact
+      key={`${prefix}-captures-feed`}
+      path={`${prefix}/captures`}
+      render={() => <CapturesFeedPage />}
     />,
     <Route
       key={`${prefix}-journal-achievements`}

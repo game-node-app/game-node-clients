@@ -50,6 +50,7 @@ Run from the repo root; filter with `-F <name>` (`web`, `admin`, `mobile`, `@rep
 ## Mantine + Tailwind
 
 - Mantine v9 components first (`Stack`, `Group`, `Flex`, `Text`, `Button`, …); Tailwind utilities (`className`, merged with `cn` from `#@/util`) for spacing/layout tweaks and the `bg-paper-*`/`brand-*` scales. Mantine stylesheets must be imported before Tailwind in `_app.tsx`.
+- Radius: Tailwind `rounded-xs/sm/md/lg/xl/2xl/3xl` follow Tailwind's own scale (2/4/6/8/12/16/24px) through `--gn-radius-*` (square themes such as Ruins zero them); it is not Mantine's scale, where `radius="lg" | "xl"` is 16px/32px. Cards and panels use `rounded-lg`/`rounded-xl`, nested pieces `rounded-md`/`rounded-sm`; pills and circles use `rounded-full` (or Mantine `radius="xl"`), never a large `rounded-*` step.
 - Theme: every app uses `DEFAULT_MANTINE_THEME` from `@repo/ui` (merge only a `fontFamily`). Apps are dark-only (`forceColorScheme="dark"`). Colour rules are in "UI colors" above.
 - Notifications via `@mantine/notifications`; modals via the injected `Modal` (`ModalComponentProps`, `BaseModalProps`) so mobile renders an `ion-modal`. Dates via `dayjs`, icons via `@tabler/icons-react`.
 - Forms: `react-hook-form` + `zodResolver` with a schema factory taking `t` for translated messages (`PlaytimeSubmitForm`); `@mantine/form` is not used.

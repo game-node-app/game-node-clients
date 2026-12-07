@@ -225,4 +225,36 @@ describe("UserAvatar profile video", () => {
       expect(screen.getByTestId("profile-video")).toBeTruthy();
     });
   });
+
+  it("uses fallback src while profile is loading and lets avatarVideo take over once loaded", () => {
+    mocks.profile = { data: undefined, isLoading: true };
+
+    const { rerender } = renderAvatar(
+      <UserAvatar userId={"u1"} src={"https://cdn.test/fallback.png"} size={38}>
+        A
+      </UserAvatar>,
+    );
+
+    expect(document.querySelector("img")?.getAttribute("src")).toBe(
+      "https://cdn.test/fallback.png",
+    );
+
+    setProfile({ avatarVideo: AVATAR_VIDEO });
+    rerender(
+      <MantineProvider>
+        <UserAvatar
+          userId={"u1"}
+          src={"https://cdn.test/fallback.png"}
+          size={38}
+        >
+          A
+        </UserAvatar>
+      </MantineProvider>,
+    );
+
+    triggerIntersection(true);
+    expect(screen.getByTestId("profile-video").getAttribute("src")).toBe(
+      "avatar-video.mp4",
+    );
+  });
 });

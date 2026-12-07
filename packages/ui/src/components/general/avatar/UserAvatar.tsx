@@ -16,7 +16,13 @@ interface UserAvatarProps extends AvatarProps {
   profile?: UserAvatarProfile | null;
 }
 
-export function UserAvatar({ userId, profile, ...others }: UserAvatarProps) {
+export function UserAvatar({
+  userId,
+  profile,
+  src,
+  children,
+  ...others
+}: UserAvatarProps) {
   const hasEmbeddedProfile = profile !== undefined;
   const profileQuery = useUserProfile(userId, {
     enabled: !hasEmbeddedProfile,
@@ -26,16 +32,20 @@ export function UserAvatar({ userId, profile, ...others }: UserAvatarProps) {
   const avatarVideo = resolvedProfile?.avatarVideo;
   const avatarFileSrc = avatar
     ? getS3StoredUpload(`${avatar.filename}.${avatar.extension}`)
-    : undefined;
+    : resolvedProfile === undefined
+      ? (src ?? undefined)
+      : undefined;
 
   return (
     <Avatar src={avatarVideo ? undefined : avatarFileSrc} {...others}>
-      {avatarVideo && (
+      {avatarVideo ? (
         <ProfileVideo
           video={avatarVideo}
           poster={avatarFileSrc}
           className={"absolute inset-0"}
         />
+      ) : (
+        children
       )}
     </Avatar>
   );

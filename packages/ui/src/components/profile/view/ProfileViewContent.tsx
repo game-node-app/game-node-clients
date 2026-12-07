@@ -20,6 +20,8 @@ import { ProfileUserInfoWithBanner } from "#@/components/profile/view/ProfileUse
 import { ProfileViewNavbarItem } from "#@/components/profile/view/navbar/ProfileViewNavbarItem";
 import { ProfileViewMainPage } from "#@/components/profile/view/pages/ProfileViewMainPage";
 import { ProfileStatsView } from "#@/components/profile/view/stats/ProfileStatsView";
+import { ProfileCapturesPageView } from "#@/components/captures/CapturesViews";
+import { useUserCapturesSummary } from "#@/components/captures/hooks/useUserCapturesSummary";
 import { useRouter } from "#@/util";
 import { buildPresenterComponent } from "#@/context";
 import { Box, Button, Divider, Stack } from "@mantine/core";
@@ -43,6 +45,7 @@ const ProfileStatsPresenter = buildPresenterComponent(
 const PROFILE_TABS = [
   "games",
   "reviews",
+  "captures",
   "posts",
   "collections",
   "achievements",
@@ -83,6 +86,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
     limit: 1,
   });
   const reviews = useReviewsForUserId(userId, 0, REVIEW_PREVIEW_LIMIT);
+  const capturesSummary = useUserCapturesSummary(userId);
   const posts = useInfinitePosts({ profileUserId: userId });
   const postsPage = posts.data?.pages[0];
   const count = (value?: number) => value?.toLocaleString(language);
@@ -124,6 +128,11 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
       count: count(reviews.data?.pagination.totalItems),
     },
     {
+      tab: "captures",
+      label: t("profile.tabs.captures"),
+      count: count(capturesSummary.data?.totalCaptures),
+    },
+    {
       tab: "posts",
       label: t("profile.tabs.posts"),
       count:
@@ -145,6 +154,8 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
   const panels = {
     games: <ProfileGamesListView userId={userId} />,
     reviews: <ProfileReviewListView userId={userId} />,
+    // The tab already renders "Back to profile" above the panel.
+    captures: <ProfileCapturesPageView userId={userId} withBackLink={false} />,
     posts: <PostsListView profileUserId={userId} withUserProfile={false} />,
     collections: <ProfileCollectionsPage userId={userId} />,
     achievements: <JournalObtainedAchievementsView userId={userId} />,
@@ -166,7 +177,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
           <Box
             component="nav"
             aria-label={t("profile.overview.sections")}
-            className="grid grid-cols-5 gap-0.5 sm:flex sm:flex-wrap sm:gap-2"
+            className="grid grid-cols-6 gap-0.5 sm:flex sm:flex-wrap sm:gap-2"
           >
             {navigation.map(({ tab: value, label, count }) => (
               <ProfileNavbarItemPresenter

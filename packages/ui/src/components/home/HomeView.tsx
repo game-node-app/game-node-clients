@@ -21,6 +21,12 @@ export interface HomeViewProps {
    * duplicating the sections it replaces.
    */
   extras?: ReactNode;
+  /**
+   * The captures feed, kept out of `extras` so an experience can place it on
+   * its own (the console home shows it right after the trending reviews row).
+   * The default already renders it inside `children`.
+   */
+  captures?: ReactNode;
 }
 
 /**
@@ -28,11 +34,12 @@ export interface HomeViewProps {
  * sections as children; the `console` experience provides its own `HomeView`
  * and recomposes them from the optional slots.
  */
-const HomeView = ({ children, search, extras }: HomeViewProps) => (
+const HomeView = ({ children, search, extras, captures }: HomeViewProps) => (
   <>
     {children ?? (
       <>
         {search}
+        {captures}
         {extras}
       </>
     )}

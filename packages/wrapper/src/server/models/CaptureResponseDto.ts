@@ -1,0 +1,85 @@
+/* generated using openapi-typescript-codegen -- do not edit */
+/* istanbul ignore file */
+/* tslint:disable */
+/* eslint-disable */
+import type { CaptureAuthorSummaryDto } from './CaptureAuthorSummaryDto';
+import type { CaptureCropDto } from './CaptureCropDto';
+import type { CaptureGameSummaryDto } from './CaptureGameSummaryDto';
+export type CaptureResponseDto = {
+    id: string;
+    profileUserId: string;
+    gameId?: number | null;
+    platformId?: number | null;
+    platformLabel?: string | null;
+    /**
+     * Object key of the stored image
+     */
+    storageKey: string;
+    /**
+     * Renderable image URL (the storage key)
+     */
+    imageUrl: string;
+    originalFilename?: string | null;
+    originalFormat: string;
+    mimeType: string;
+    /**
+     * Stored file size in bytes
+     */
+    sizeBytes: number;
+    width: number;
+    height: number;
+    capturedAt?: string | null;
+    playtimeMinutesAtCapture?: number | null;
+    playtimeSource?: string | null;
+    achievementName?: string | null;
+    achievementUnlockedOffsetMinutes?: number | null;
+    caption?: string | null;
+    moments: Array<'landscape' | 'boss' | 'photo_mode' | 'build' | 'achievement' | 'funny' | 'endgame'>;
+    crop?: CaptureCropDto | null;
+    /**
+     * Six dominant colors as `#RRGGBB`
+     */
+    palette: Array<string>;
+    isSpoiler: boolean;
+    spoilerThresholdMinutes?: number | null;
+    communitySpoilerFlags: number;
+    visibility: CaptureResponseDto.visibility;
+    source: CaptureResponseDto.source;
+    detectionNote?: string | null;
+    likesCount: number;
+    commentsCount: number;
+    /**
+     * Only the capture's owner sees this; null for everyone else
+     */
+    savesCount: number | null;
+    createdAt: string;
+    updatedAt: string;
+    game?: CaptureGameSummaryDto | null;
+    author?: CaptureAuthorSummaryDto | null;
+    isLikedByViewer: boolean;
+    isSavedByViewer: boolean;
+    isPinnedInShowcase: boolean;
+    /**
+     * True when the viewer still has to reveal a spoiler before seeing the image
+     */
+    viewerShouldBlur: boolean;
+    /**
+     * Viewer's playtime in the game, so spoiler thresholds can be compared
+     */
+    viewerPlaytimeMinutes?: number | null;
+    hasViewerFlaggedSpoiler: boolean;
+};
+export namespace CaptureResponseDto {
+    export enum visibility {
+        PUBLIC = 'public',
+        FOLLOWERS = 'followers',
+        PRIVATE = 'private',
+    }
+    export enum source {
+        UPLOAD = 'upload',
+        STEAM_PUBLIC = 'steam_public',
+        CONSOLE = 'console',
+        MOBILE = 'mobile',
+    }
+}
+
