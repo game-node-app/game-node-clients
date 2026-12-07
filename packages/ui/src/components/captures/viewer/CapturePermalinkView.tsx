@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button, Center, Loader, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useRouter } from "#@/util";
@@ -15,12 +16,13 @@ export interface CapturePermalinkViewProps {
  * comments, spoiler gates and the owner actions all keep working. Closing the
  * viewer opens the author's captures page.
  */
-export function CapturePermalinkView({
-  captureId,
-}: CapturePermalinkViewProps) {
+export function CapturePermalinkView({ captureId }: CapturePermalinkViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const captureQuery = useCapture(captureId);
+  // Mobile keeps this page mounted after navigating away, so the viewer must
+  // close itself instead of staying presented over the next page.
+  const [closed, setClosed] = useState(false);
 
   if (captureQuery.isError) {
     return (
@@ -52,15 +54,16 @@ export function CapturePermalinkView({
 
   return (
     <CaptureViewerModal
-      opened
+      opened={!closed}
       captures={[capture]}
-      onClose={() =>
+      onClose={() => {
+        setClosed(true);
         void router.push(
           `/profile/${encodeURIComponent(
             capture.author?.userId ?? capture.profileUserId,
           )}/captures`,
-        )
-      }
+        );
+      }}
     />
   );
 }
