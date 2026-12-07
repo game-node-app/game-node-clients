@@ -1278,6 +1278,7 @@
       "summaryWaiting": "{{count}} waiting",
       "summaryProcessing": "{{count}} processing",
       "summaryReady": "{{count}} ready",
+      "summaryPublished": "{{count}} published",
       "summaryFailed": "{{count}} failed",
       "waitingHint": "Waiting for processing to catch up…",
       "backgroundHint": "You can close this window. Processing continues in the background and captures appear in your gallery as they finish.",

@@ -1159,7 +1159,10 @@ function CaptureUploadDesktopContent({
           )}
           <p className={"text-muted m-0 mt-1 text-xs"}>
             {t("captures.upload.quotaPendingHint", {
-              pending: queue.items.length,
+              pending: queue.items.filter(
+                (item) =>
+                  item.status !== "published" && item.status !== "processing",
+              ).length,
             })}
           </p>
 
@@ -1194,6 +1197,13 @@ function CaptureUploadDesktopContent({
                 <span>
                   {t("captures.upload.summaryReady", {
                     count: queue.publishableItems.length,
+                  })}
+                </span>
+              )}
+              {queue.publishedCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryPublished", {
+                    count: queue.publishedCount,
                   })}
                 </span>
               )}

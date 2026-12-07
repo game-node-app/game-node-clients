@@ -1282,6 +1282,7 @@ export type TranslationSchema = {
       summaryWaiting: string;
       summaryProcessing: string;
       summaryReady: string;
+      summaryPublished: string;
       summaryFailed: string;
       waitingHint: string;
       backgroundHint: string;

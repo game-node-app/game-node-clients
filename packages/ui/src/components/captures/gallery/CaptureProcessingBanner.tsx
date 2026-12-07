@@ -55,12 +55,17 @@ export function CaptureProcessingBanner({
   const peakCountRef = useRef(0);
   const [peakCount, setPeakCount] = useState(0);
 
+  // Failed count when the current batch started: captures that fail while it
+  // drains are not "ready".
+  const failedBaselineRef = useRef<number | null>(null);
+
   useEffect(() => {
     if (processingCount <= peakCountRef.current) return;
 
+    if (peakCountRef.current === 0) failedBaselineRef.current = failedCount;
     peakCountRef.current = processingCount;
     setPeakCount(processingCount);
-  }, [processingCount]);
+  }, [failedCount, processingCount]);
 
   const previousProcessingCountRef = useRef<number | null>(null);
 
@@ -77,7 +82,11 @@ export function CaptureProcessingBanner({
     }
 
     if (previous > 0 && processingCount === 0) {
-      const readyCount = peakCountRef.current;
+      const newlyFailed = Math.max(
+        0,
+        failedCount - (failedBaselineRef.current ?? failedCount),
+      );
+      const readyCount = Math.max(0, peakCountRef.current - newlyFailed);
 
       if (readyCount > 0) {
         notifications.show({
@@ -89,10 +98,11 @@ export function CaptureProcessingBanner({
       }
 
       peakCountRef.current = 0;
+      failedBaselineRef.current = null;
       setPeakCount(0);
       invalidationThrottle.flush();
     }
-  }, [invalidationThrottle, processingCount, t]);
+  }, [failedCount, invalidationThrottle, processingCount, t]);
 
   const dismissFailed = async () => {
     if (failedItems.length === 0 || isDismissing) return;
@@ -159,7 +169,7 @@ export function CaptureProcessingBanner({
                   size={"xs"}
                   className={"text-muted shrink-0 tabular-nums"}
                 >
-                  {`${processingCount}/${peakCount}`}
+                  {`${Math.max(0, peakCount - processingCount)}/${peakCount}`}
                 </Text>
               )}
             </Group>

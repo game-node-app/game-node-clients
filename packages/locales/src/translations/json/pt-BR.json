@@ -1278,6 +1278,7 @@
       "summaryWaiting": "{{count}} aguardando",
       "summaryProcessing": "{{count}} processando",
       "summaryReady": "{{count}} prontas",
+      "summaryPublished": "{{count}} publicadas",
       "summaryFailed": "{{count}} com falha",
       "waitingHint": "Aguardando o processamento acompanhar…",
       "backgroundHint": "Você pode fechar esta janela. O processamento continua em segundo plano e as capturas aparecem na sua galeria conforme ficam prontas.",

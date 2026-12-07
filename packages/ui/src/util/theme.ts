@@ -46,7 +46,9 @@ function getContrastToken(color: string, variant: "filled" | "light") {
 export const variantColorResolver: VariantColorsResolver = (input) => {
   const defaults = defaultVariantColorsResolver(input);
   if (
-    (input.variant !== "light" && input.variant !== "filled") ||
+    (input.variant !== "light" &&
+      input.variant !== "filled" &&
+      input.variant !== "subtle") ||
     !input.color
   ) {
     return defaults;
@@ -55,6 +57,18 @@ export const variantColorResolver: VariantColorsResolver = (input) => {
     getFlatPaletteColor(input.color, input.theme) ??
     (getContrastToken(input.color, "filled") ? input.color : null);
   if (!flat) return defaults;
+
+  if (input.variant === "subtle") {
+    // Mantine derives the subtle hover from `--mantine-color-<c>-light-hover`,
+    // which cannot apply alpha to a flat `var(--gn-…)` palette: the hover
+    // would be the solid token behind same-colored text.
+    return {
+      ...defaults,
+      background: "transparent",
+      hover: alpha(flat, LIGHT_TINT_ALPHA),
+      color: getContrastToken(flat, "light") ?? flat,
+    };
+  }
 
   const color = getContrastToken(flat, input.variant);
   if (input.variant === "filled") {

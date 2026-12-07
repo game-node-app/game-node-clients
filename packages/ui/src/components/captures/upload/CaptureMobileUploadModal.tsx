@@ -879,6 +879,13 @@ function CaptureMobileUploadContent({
                   {t("captures.upload.summaryReady", { count: readyCount })}
                 </span>
               )}
+              {queue.publishedCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryPublished", {
+                    count: queue.publishedCount,
+                  })}
+                </span>
+              )}
               {queue.failedItems.length > 0 && (
                 <span className={"text-status-danger-text"}>
                   {t("captures.upload.summaryFailed", {
