@@ -20,6 +20,7 @@ import {
 } from "../util/captureConstants";
 import { saveCaptureUploadDraft } from "../util/captureDraftStorage";
 import { createCaptureContentInvalidationThrottle } from "../util/captureContentInvalidation";
+import { trackAcceptedCaptureIds } from "../util/captureProcessingTracker";
 import { useCaptureQuota } from "../hooks/useCaptureQuota";
 import { useCaptureProcessingStatus } from "../hooks/useCaptureProcessingStatus";
 import { capturesKeys } from "../hooks/captureQueryKeys";
@@ -761,14 +762,17 @@ export function useCaptureUploadQueue(
             },
           });
 
+          const acceptedAt = Date.now();
+
           accepted.push(capture);
           acceptedIds.add(item.localId);
+          trackAcceptedCaptureIds(userId, [capture.id], acceptedAt);
           updateItem(item.localId, {
             status: "processing",
             progress: 100,
             uploadedBytes: item.file.size,
             captureId: capture.id,
-            acceptedAt: Date.now(),
+            acceptedAt,
             errorMessage: undefined,
           });
 

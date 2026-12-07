@@ -15,8 +15,13 @@ import { useTranslation } from "@repo/locales";
 import { ApiError, CapturesService } from "@repo/wrapper/server";
 import { IconAlertTriangle } from "@tabler/icons-react";
 import { cn, createErrorNotification } from "#@/util";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useCaptureProcessingStatus } from "../hooks/useCaptureProcessingStatus";
 import { createCaptureContentInvalidationThrottle } from "../util/captureContentInvalidation";
+import {
+  getTrackedCaptureIdsSeenBy,
+  settleTrackedCaptureIds,
+} from "../util/captureProcessingTracker";
 
 export interface CaptureProcessingBannerProps {
   className?: string;
@@ -34,6 +39,7 @@ export function CaptureProcessingBanner({
   className,
 }: CaptureProcessingBannerProps) {
   const { t } = useTranslation();
+  const userId = useUserId();
   const queryClient = useQueryClient();
   const processingQuery = useCaptureProcessingStatus();
   const [showFailedFiles, setShowFailedFiles] = useState(false);
@@ -72,21 +78,54 @@ export function CaptureProcessingBanner({
   // Every finished capture changes the gallery; throttle those refreshes and
   // notify once the whole queue observed since mount has drained.
   useEffect(() => {
+    const snapshot = processingQuery.snapshot;
+
+    if (!snapshot) return;
+
     const previous = previousProcessingCountRef.current;
     previousProcessingCountRef.current = processingCount;
 
-    if (previous == null) return;
+    // Captures the upload queue accepted, including the ones the server
+    // finished before this banner mounted. Without them the notice would only
+    // count the remainder (for example "13 uploaded", then "8 ready").
+    const trackedIds = getTrackedCaptureIdsSeenBy(
+      userId,
+      snapshot.requestStartedAt,
+    );
+
+    if (previous == null) {
+      // Mounted after the batch was already handled elsewhere: drop it
+      // silently instead of announcing it on a later drain.
+      if (processingCount === 0 && trackedIds.length > 0) {
+        settleTrackedCaptureIds(userId, trackedIds);
+      }
+
+      return;
+    }
 
     if (previous > processingCount) {
       invalidationThrottle.request();
     }
 
     if (previous > 0 && processingCount === 0) {
+      const failedIds = new Set(
+        snapshot.status.failed.map((entry) => entry.id),
+      );
+      const trackedReadyCount = trackedIds.filter(
+        (captureId) => !failedIds.has(captureId),
+      ).length;
       const newlyFailed = Math.max(
         0,
         failedCount - (failedBaselineRef.current ?? failedCount),
       );
-      const readyCount = Math.max(0, peakCountRef.current - newlyFailed);
+      const readyCount =
+        trackedIds.length > 0
+          ? trackedReadyCount
+          : Math.max(0, peakCountRef.current - newlyFailed);
+
+      if (trackedIds.length > 0) {
+        settleTrackedCaptureIds(userId, trackedIds);
+      }
 
       if (readyCount > 0) {
         notifications.show({
@@ -102,7 +141,14 @@ export function CaptureProcessingBanner({
       setPeakCount(0);
       invalidationThrottle.flush();
     }
-  }, [failedCount, invalidationThrottle, processingCount, t]);
+  }, [
+    failedCount,
+    invalidationThrottle,
+    processingQuery.snapshot,
+    processingCount,
+    t,
+    userId,
+  ]);
 
   const dismissFailed = async () => {
     if (failedItems.length === 0 || isDismissing) return;

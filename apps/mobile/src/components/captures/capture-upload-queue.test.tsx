@@ -15,6 +15,10 @@ import {
 import type { CapturePublishOutcome } from "../../../../../packages/ui/src/components/captures/upload/captureUploadTypes";
 import { useCaptureUploadQueue } from "../../../../../packages/ui/src/components/captures/upload/useCaptureUploadQueue";
 import { createCaptureContentInvalidationThrottle } from "../../../../../packages/ui/src/components/captures/util/captureContentInvalidation";
+import {
+  getTrackedCaptureIdsSeenBy,
+  settleTrackedCaptureIds,
+} from "../../../../../packages/ui/src/components/captures/util/captureProcessingTracker";
 import { capturesKeys } from "../../../../../packages/ui/src/components/captures/hooks/captureQueryKeys";
 
 const { useSession } = vi.hoisted(() => ({
@@ -260,6 +264,14 @@ describe("capture upload queue pool", () => {
     expect(published.published).toHaveLength(6);
     expect(published.failed).toHaveLength(0);
     expect(published.quotaBlocked).toBe(false);
+
+    // The gallery banner announces the whole batch even if it mounts after
+    // some captures were already processed.
+    const trackedIds = getTrackedCaptureIdsSeenBy(USER_ID, Date.now() + 1);
+    expect(new Set(trackedIds)).toEqual(
+      new Set(Array.from({ length: 6 }, (_, index) => `capture-${index}`)),
+    );
+    settleTrackedCaptureIds(USER_ID, trackedIds);
 
     // The first poll can start in the same millisecond as the last accept and
     // is skipped; the 2 s interval then confirms every capture is ready.

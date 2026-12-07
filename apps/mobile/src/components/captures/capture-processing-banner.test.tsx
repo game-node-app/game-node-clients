@@ -18,6 +18,10 @@ import {
 } from "@repo/wrapper/server";
 import { CaptureProcessingBanner } from "../../../../../packages/ui/src/components/captures/gallery/CaptureProcessingBanner";
 import { capturesKeys } from "../../../../../packages/ui/src/components/captures/hooks/captureQueryKeys";
+import {
+  getTrackedCaptureIdsSeenBy,
+  trackAcceptedCaptureIds,
+} from "../../../../../packages/ui/src/components/captures/util/captureProcessingTracker";
 
 const { useSession, notificationsShow } = vi.hoisted(() => ({
   useSession: vi.fn(),
@@ -224,5 +228,127 @@ describe("CaptureProcessingBanner", () => {
     );
 
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ["captures"] });
+  });
+
+  it("counts captures the upload queue accepted before the banner mounted", async () => {
+    const trackedIds = Array.from(
+      { length: 13 },
+      (_, index) => `accepted-${index}`,
+    );
+
+    trackAcceptedCaptureIds(USER_ID, trackedIds, Date.now() - 60_000);
+
+    const processingSpy = vi.spyOn(
+      CapturesService,
+      "capturesControllerGetProcessingStatusV1",
+    );
+
+    processingSpy.mockResolvedValue(
+      statusResponse({
+        processing: trackedIds
+          .slice(0, 8)
+          .map((id, index) => processingItem(id, `shot-${index}.png`)),
+        processingCount: 8,
+      }),
+    );
+
+    const client = createClient();
+
+    renderBanner(client);
+
+    await waitFor(() =>
+      expect(screen.getByText("captures.processing.title:8")).toBeTruthy(),
+    );
+
+    processingSpy.mockResolvedValue(statusResponse());
+
+    await act(async () => {
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(USER_ID),
+      });
+    });
+
+    await waitFor(() =>
+      expect(notificationsShow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "captures.processing.readyNotification:13",
+        }),
+      ),
+    );
+  });
+
+  it("does not count accepted captures that failed as ready", async () => {
+    const trackedIds = Array.from(
+      { length: 5 },
+      (_, index) => `accepted-failed-${index}`,
+    );
+
+    trackAcceptedCaptureIds(USER_ID, trackedIds, Date.now() - 60_000);
+
+    const processingSpy = vi.spyOn(
+      CapturesService,
+      "capturesControllerGetProcessingStatusV1",
+    );
+
+    processingSpy.mockResolvedValue(
+      statusResponse({
+        processing: trackedIds.map((id, index) =>
+          processingItem(id, `shot-${index}.png`),
+        ),
+        processingCount: trackedIds.length,
+      }),
+    );
+
+    const client = createClient();
+
+    renderBanner(client);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(`captures.processing.title:${trackedIds.length}`),
+      ).toBeTruthy(),
+    );
+
+    processingSpy.mockResolvedValue(
+      statusResponse({
+        failed: [failedItem(trackedIds[0], "broken.png")],
+        failedCount: 1,
+      }),
+    );
+
+    await act(async () => {
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(USER_ID),
+      });
+    });
+
+    await waitFor(() =>
+      expect(notificationsShow).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: "captures.processing.readyNotification:4",
+        }),
+      ),
+    );
+  });
+
+  it("drops accepted captures quietly when the batch already finished", async () => {
+    trackAcceptedCaptureIds(
+      USER_ID,
+      ["finished-before-mount"],
+      Date.now() - 60_000,
+    );
+
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerGetProcessingStatusV1",
+    ).mockResolvedValue(statusResponse());
+
+    renderBanner(createClient());
+
+    await waitFor(() =>
+      expect(getTrackedCaptureIdsSeenBy(USER_ID, Date.now())).toEqual([]),
+    );
+
+    expect(notificationsShow).not.toHaveBeenCalled();
   });
 });
