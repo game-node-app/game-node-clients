@@ -1,4 +1,7 @@
-import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
+import type {
+  CaptureCropDto,
+  CaptureUploadAcceptedDto,
+} from "@repo/wrapper/server";
 import {
   CAPTURE_MAX_CAPTION_LENGTH,
   CAPTURE_MAX_FILE_SIZE_BYTES,
@@ -20,8 +23,16 @@ export type CaptureUploadStatus =
   | "too_large"
   | "optimizing"
   | "uploading"
+  /** Bytes sent; the server is transcoding and the capture is not listed yet. */
+  | "processing"
+  /** Paused by the server's processing backlog limit; retried automatically. */
+  | "waiting"
+  /** Accepted and processed: the capture is ready in the gallery. */
   | "published"
   | "failed";
+
+/** Uploads the queue keeps in flight at the same time. */
+export const CAPTURE_UPLOAD_CONCURRENCY = 3;
 
 export type CaptureDetectionMethod =
   | "steam_filename"
@@ -38,6 +49,10 @@ export interface QueuedCaptureItem {
   progress: number;
   uploadedBytes: number;
   errorMessage?: string;
+  /** Server id returned by the asynchronous upload (202). */
+  captureId: string | null;
+  /** Client clock when the server accepted the upload; guards the poll. */
+  acceptedAt: number | null;
   gameId: number | null;
   gameName: string | null;
   gameCoverUrl: string | null;
@@ -140,6 +155,8 @@ export function createQueuedCaptureItem(
     progress: 0,
     uploadedBytes: 0,
     errorMessage: undefined,
+    captureId: null,
+    acceptedAt: null,
     gameId: null,
     gameName: null,
     gameCoverUrl: null,
@@ -164,7 +181,13 @@ export interface CaptureUploadModalProps {
   opened: boolean;
   onClose: () => void;
   defaultPinToShowcase?: boolean;
-  onPublished?: (captures: CaptureResponseDto[]) => void;
+  /**
+   * Called with the captures the server accepted (HTTP 202). They are still
+   * processing at this point, so callers must not expect a full
+   * `CaptureResponseDto`; refresh the lists and let the processing banner/queue
+   * surface them as they become ready.
+   */
+  onPublished?: (captures: CaptureUploadAcceptedDto[]) => void;
   /**
    * Wires the non-destructive 16:9 crop editor. Omit to hide the "Crop 16:9"
    * action when the host app has no crop surface available.
@@ -181,7 +204,11 @@ export interface CaptureUploadModalProps {
 export type CaptureUploadModalVariant = "auto" | "desktop" | "mobile";
 
 export interface CapturePublishOutcome {
-  published: CaptureResponseDto[];
+  /**
+   * Captures accepted by the asynchronous upload endpoint. They are still
+   * processing on the server and only appear in the lists when ready.
+   */
+  published: CaptureUploadAcceptedDto[];
   failed: QueuedCaptureItem[];
   quotaBlocked: boolean;
   /** Queue items still unpublished after the attempt (needs game, failed…). */

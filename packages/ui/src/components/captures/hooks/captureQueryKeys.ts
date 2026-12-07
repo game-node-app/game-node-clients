@@ -68,6 +68,16 @@ export const capturesKeys = {
     userId ?? null,
   ],
 
+  /**
+   * Background processing state of the owner's recent uploads. Lives under the
+   * `["captures"]` prefix so the content invalidations also refresh it.
+   */
+  processing: (userId: string | null | undefined) => [
+    "captures",
+    "processing",
+    userId ?? null,
+  ],
+
   showcase: (
     userId: string | null | undefined,
     viewerId: string | null | undefined,

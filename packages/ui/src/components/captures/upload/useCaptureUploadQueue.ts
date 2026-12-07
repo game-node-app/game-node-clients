@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@repo/locales";
 import type {
   CaptureGameSummaryDto,
+  CaptureProcessingItemDto,
+  CaptureProcessingStatusResponseDto,
   CaptureQuotaResponseDto,
-  CaptureResponseDto,
+  CaptureUploadAcceptedDto,
   DetectedCaptureFileDto,
 } from "@repo/wrapper/server";
+import { ApiError, CapturesService } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { getErrorMessage } from "#@/util/getErrorMessage";
 import { optimizeCaptureFile } from "../util/captureClientOptimize";
@@ -15,16 +19,22 @@ import {
   type CaptureSourceValue,
 } from "../util/captureConstants";
 import { saveCaptureUploadDraft } from "../util/captureDraftStorage";
+import { createCaptureContentInvalidationThrottle } from "../util/captureContentInvalidation";
 import { useCaptureQuota } from "../hooks/useCaptureQuota";
+import { useCaptureProcessingStatus } from "../hooks/useCaptureProcessingStatus";
+import { capturesKeys } from "../hooks/captureQueryKeys";
 import {
   getCaptureUploadErrorBody,
   isCaptureAlreadyImportedError,
   isCaptureDailyLimitError,
+  isCaptureInvalidImageError,
+  isCaptureProcessingBacklogError,
   isCaptureQuotaExceededError,
   useDetectCaptureContextMutation,
   useUploadCaptureMutation,
 } from "../hooks/useCaptureMutations";
 import {
+  CAPTURE_UPLOAD_CONCURRENCY,
   createCapturePreviewUrl,
   createQueuedCaptureItem,
   isCaptureItemPublishable,
@@ -53,6 +63,19 @@ function isFileStillTooLarge(file: File): boolean {
   return file.size > CAPTURE_MAX_FILE_SIZE_BYTES;
 }
 
+type UploadAttemptResult = "accepted" | "failed" | "waiting" | "blocked";
+
+interface UploadGate {
+  paused: boolean;
+  pauseUntil: number;
+  waiters: Array<() => void>;
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
+function createUploadGate(): UploadGate {
+  return { paused: false, pauseUntil: 0, waiters: [], timer: null };
+}
+
 /**
  * State machine of the capture upload queue shared by W4 (desktop modal) and
  * M3/M4 (mobile picker + publish sheet).
@@ -60,14 +83,17 @@ function isFileStillTooLarge(file: File): boolean {
  * - Adds files with object-URL previews (revoked on remove/reset/unmount).
  * - Detects Steam AppIDs, playtime and quick suggestions in one batch call.
  * - Optimizes oversized files client-side to WebP under the 25 MB limit.
- * - Publishes sequentially with live progress, keeping every metadata field
- *   for retries after a partial failure or a full quota.
+ * - Uploads with a bounded pool (`CAPTURE_UPLOAD_CONCURRENCY` in flight) and
+ *   pauses it when the server's processing backlog is full.
+ * - Tracks the server-side processing of accepted captures and only then
+ *   declares them published, batching the list invalidations.
  */
 export function useCaptureUploadQueue(
   options: UseCaptureUploadQueueOptions = {},
 ) {
   const { t } = useTranslation();
   const userId = useUserId();
+  const queryClient = useQueryClient();
   const [items, setItems] = useState<QueuedCaptureItem[]>([]);
   const [quickSuggestions, setQuickSuggestions] = useState<
     CaptureGameSummaryDto[]
@@ -76,12 +102,61 @@ export function useCaptureUploadQueue(
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const objectUrls = useRef<Set<string>>(new Set());
   const publishingRef = useRef(false);
+  const itemsRef = useRef<QueuedCaptureItem[]>([]);
+  const disposedRef = useRef(false);
+  const gateRef = useRef<UploadGate>(createUploadGate());
+  const invalidationThrottle = useMemo(
+    () => createCaptureContentInvalidationThrottle(queryClient),
+    [queryClient],
+  );
 
   const quotaQuery = useCaptureQuota({ enabled: options.enabled ?? true });
   const detectMutation = useDetectCaptureContextMutation();
   const uploadMutation = useUploadCaptureMutation();
   const detectAsync = detectMutation.mutateAsync;
   const uploadAsync = uploadMutation.mutateAsync;
+
+  const hasPendingProcessing = useMemo(
+    () =>
+      items.some(
+        (item) => item.status === "processing" || item.status === "waiting",
+      ),
+    [items],
+  );
+
+  const processingQuery = useCaptureProcessingStatus({
+    enabled: (options.enabled ?? true) && hasPendingProcessing,
+    active: hasPendingProcessing,
+  });
+
+  /**
+   * Items are the source of truth for the async loops and the poll effect, so
+   * keep a ref that is updated right after every committed state change.
+   */
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
+  useEffect(() => {
+    disposedRef.current = false;
+    const gate = gateRef.current;
+
+    return () => {
+      disposedRef.current = true;
+      invalidationThrottle.dispose();
+
+      if (gate.timer != null) {
+        clearTimeout(gate.timer);
+        gate.timer = null;
+      }
+
+      // Wake paused workers so they can observe the disposed flag and stop.
+      gate.paused = false;
+      const waiters = gate.waiters;
+      gate.waiters = [];
+      waiters.forEach((resolve) => resolve());
+    };
+  }, [invalidationThrottle]);
 
   const updateItems = useCallback(
     (updater: (current: QueuedCaptureItem[]) => QueuedCaptureItem[]) => {
@@ -407,10 +482,185 @@ export function useCaptureUploadQueue(
     [items, revokePreviewUrl, trackPreviewUrl, updateItem],
   );
 
+  /**
+   * Backlog gate: when the server answers `CAPTURE_PROCESSING_BACKLOG` every
+   * worker stops starting uploads until the processing poll reports room again
+   * or the server's `retryAfterSeconds` elapses, whichever comes first.
+   */
+  const releaseUploadGate = useCallback(() => {
+    const gate = gateRef.current;
+
+    if (gate.timer != null) {
+      clearTimeout(gate.timer);
+      gate.timer = null;
+    }
+
+    gate.paused = false;
+    gate.pauseUntil = 0;
+
+    const waiters = gate.waiters;
+    gate.waiters = [];
+    waiters.forEach((resolve) => resolve());
+  }, []);
+
+  const waitForUploadGate = useCallback(() => {
+    const gate = gateRef.current;
+
+    if (!gate.paused) return Promise.resolve();
+
+    return new Promise<void>((resolve) => gate.waiters.push(resolve));
+  }, []);
+
+  const pauseUploadGate = useCallback(
+    (retryAfterSeconds: number) => {
+      const gate = gateRef.current;
+      const until = Date.now() + Math.max(1, retryAfterSeconds) * 1000;
+
+      gate.paused = true;
+      gate.pauseUntil = Math.max(gate.pauseUntil, until);
+
+      if (gate.timer != null) clearTimeout(gate.timer);
+
+      gate.timer = setTimeout(
+        () => {
+          gateRef.current.timer = null;
+          releaseUploadGate();
+        },
+        Math.max(0, gate.pauseUntil - Date.now()),
+      );
+    },
+    [releaseUploadGate],
+  );
+
+  const resumeUploadGateWhenCaughtUp = useCallback(
+    (status: CaptureProcessingStatusResponseDto) => {
+      const gate = gateRef.current;
+
+      if (!gate.paused) return;
+
+      if (status.processingCount < status.maxProcessing) {
+        releaseUploadGate();
+      }
+    },
+    [releaseUploadGate],
+  );
+
+  const processingErrorLabel = useCallback(
+    (entry: CaptureProcessingItemDto) =>
+      entry.processingError === "invalid_image"
+        ? t("captures.upload.processingErrorInvalidImage")
+        : t("captures.upload.processingErrorFailed"),
+    [t],
+  );
+
+  /**
+   * A capture the poll does not list as processing or failed is ready. The
+   * `acceptedAt`/request-start comparison guards against a response requested
+   * before the upload was accepted (the id could still be missing).
+   */
+  useEffect(() => {
+    const snapshot = processingQuery.snapshot;
+
+    if (!snapshot) return;
+
+    const { status, requestStartedAt } = snapshot;
+
+    resumeUploadGateWhenCaughtUp(status);
+
+    const processingIds = new Set(status.processing.map((entry) => entry.id));
+    const failedById = new Map(status.failed.map((entry) => [entry.id, entry]));
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fold each poll snapshot into the queue state machine
+    updateItems((current) => {
+      let changed = false;
+
+      const next = current.map((item) => {
+        if (item.status !== "processing" || !item.captureId) return item;
+
+        const failedEntry = failedById.get(item.captureId);
+
+        if (failedEntry) {
+          changed = true;
+          return {
+            ...item,
+            status: "failed" as const,
+            progress: 0,
+            errorMessage: processingErrorLabel(failedEntry),
+          };
+        }
+
+        if (processingIds.has(item.captureId)) return item;
+
+        // A request that started before (or in the same millisecond as) the
+        // accept may not list the capture yet; the next poll decides.
+        if (item.acceptedAt != null && requestStartedAt <= item.acceptedAt) {
+          return item;
+        }
+
+        changed = true;
+        return {
+          ...item,
+          status: "published" as const,
+          progress: 100,
+          uploadedBytes: item.file.size,
+        };
+      });
+
+      return changed ? next : current;
+    });
+  }, [
+    processingQuery.snapshot,
+    processingErrorLabel,
+    resumeUploadGateWhenCaughtUp,
+    updateItems,
+  ]);
+
+  const publishedCount = useMemo(
+    () => items.filter((item) => item.status === "published").length,
+    [items],
+  );
+  const previousPublishedCountRef = useRef(0);
+
+  // Each capture that becomes ready changes the gallery and the Journal, but
+  // the requests are throttled: leading + trailing, once per 5 s.
+  useEffect(() => {
+    if (publishedCount > previousPublishedCountRef.current) {
+      invalidationThrottle.request();
+    }
+
+    previousPublishedCountRef.current = publishedCount;
+  }, [invalidationThrottle, publishedCount]);
+
+  const pendingCount = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          item.status === "uploading" ||
+          item.status === "waiting" ||
+          item.status === "processing",
+      ).length,
+    [items],
+  );
+  const hadPendingWorkRef = useRef(false);
+
+  // The end of a batch flushes the pending trailing invalidation once, so the
+  // gallery and the quota card are correct even if the user stays in the modal.
+  useEffect(() => {
+    if (pendingCount > 0) {
+      hadPendingWorkRef.current = true;
+      return;
+    }
+
+    if (!hadPendingWorkRef.current) return;
+
+    hadPendingWorkRef.current = false;
+    invalidationThrottle.flushPending();
+  }, [invalidationThrottle, pendingCount]);
+
   const publishItems = useCallback(
     async (
       targets: QueuedCaptureItem[],
-      allItems: QueuedCaptureItem[],
+      _allItems: QueuedCaptureItem[],
       pinToShowcase = false,
     ): Promise<CapturePublishOutcome> => {
       if (targets.length === 0 || publishingRef.current) {
@@ -426,21 +676,64 @@ export function useCaptureUploadQueue(
       setIsPublishing(true);
       setQuotaBlocked(false);
 
-      const published: CaptureResponseDto[] = [];
+      const accepted: CaptureUploadAcceptedDto[] = [];
       const failed: QueuedCaptureItem[] = [];
-      const publishedIds = new Set<string>();
+      const acceptedIds = new Set<string>();
+      const failedIds = new Set<string>();
       let blockedByQuota = false;
       // The rest of the queue would fail too; keep it for a later retry.
       let blockedByDailyLimit = false;
+      // First accepted capture of this batch triggers an immediate poll, so
+      // the queue does not wait for the cached status query to go stale.
+      let requestedProcessingStatus = false;
 
-      for (const item of targets) {
-        if (blockedByQuota || blockedByDailyLimit) break;
+      const isBlocked = () => blockedByQuota || blockedByDailyLimit;
+
+      // A capture that failed during server processing must be removed before
+      // it is uploaded again, otherwise the retry would create a duplicate.
+      const dismissCaptureIds = new Map<string, string>();
+
+      targets.forEach((item) => {
+        if (item.status === "failed" && item.captureId) {
+          dismissCaptureIds.set(item.localId, item.captureId);
+        }
+      });
+
+      const uploadOne = async (
+        item: QueuedCaptureItem,
+      ): Promise<UploadAttemptResult> => {
+        const dismissCaptureId = dismissCaptureIds.get(item.localId);
+
+        dismissCaptureIds.delete(item.localId);
+
+        if (dismissCaptureId) {
+          try {
+            await CapturesService.capturesControllerRemoveV1(dismissCaptureId);
+          } catch (error) {
+            // The failed capture may already be gone; that is fine. Anything
+            // else blocks the retry so we don't duplicate it.
+            if (!(error instanceof ApiError && error.status === 404)) {
+              const message = getErrorMessage(error) || undefined;
+
+              failed.push({ ...item, status: "failed", errorMessage: message });
+              failedIds.add(item.localId);
+              updateItem(item.localId, {
+                status: "failed",
+                progress: 0,
+                errorMessage: message,
+              });
+              return "failed";
+            }
+          }
+        }
 
         updateItem(item.localId, {
           status: "uploading",
           progress: 0,
           uploadedBytes: 0,
           errorMessage: undefined,
+          captureId: null,
+          acceptedAt: null,
         });
 
         try {
@@ -468,15 +761,43 @@ export function useCaptureUploadQueue(
             },
           });
 
-          published.push(capture);
-          publishedIds.add(item.localId);
+          accepted.push(capture);
+          acceptedIds.add(item.localId);
           updateItem(item.localId, {
-            status: "published",
+            status: "processing",
             progress: 100,
             uploadedBytes: item.file.size,
+            captureId: capture.id,
+            acceptedAt: Date.now(),
             errorMessage: undefined,
           });
+
+          if (!requestedProcessingStatus) {
+            requestedProcessingStatus = true;
+            void queryClient.invalidateQueries({
+              queryKey: capturesKeys.processing(userId),
+            });
+          }
+
+          return "accepted";
         } catch (error) {
+          if (isCaptureProcessingBacklogError(error)) {
+            const retryAfterSeconds =
+              getCaptureUploadErrorBody(error)?.retryAfterSeconds ?? 5;
+
+            updateItem(item.localId, {
+              status: "waiting",
+              progress: 0,
+              uploadedBytes: 0,
+              captureId: null,
+              acceptedAt: null,
+              errorMessage: undefined,
+            });
+            pauseUploadGate(retryAfterSeconds);
+
+            return "waiting";
+          }
+
           const quotaError = isCaptureQuotaExceededError(error);
           const dailyLimitError = isCaptureDailyLimitError(error);
           const message = quotaError
@@ -485,42 +806,96 @@ export function useCaptureUploadQueue(
               ? t("captures.upload.errorDailyLimit", {
                   count: getCaptureUploadErrorBody(error)?.dailyLimit ?? 300,
                 })
-              : isCaptureAlreadyImportedError(error)
-                ? t("captures.upload.errorAlreadyImported")
-                : getErrorMessage(error) || undefined;
+              : isCaptureInvalidImageError(error)
+                ? t("captures.upload.errorInvalidImage")
+                : isCaptureAlreadyImportedError(error)
+                  ? t("captures.upload.errorAlreadyImported")
+                  : getErrorMessage(error) || undefined;
 
-          if (quotaError) blockedByQuota = true;
-          if (dailyLimitError) blockedByDailyLimit = true;
+          if (quotaError) {
+            blockedByQuota = true;
+            releaseUploadGate();
+          }
+          if (dailyLimitError) {
+            blockedByDailyLimit = true;
+            releaseUploadGate();
+          }
 
           failed.push({ ...item, status: "failed", errorMessage: message });
+          failedIds.add(item.localId);
           updateItem(item.localId, {
             status: "failed",
             progress: 0,
             errorMessage: message,
           });
+
+          return quotaError || dailyLimitError ? "blocked" : "failed";
         }
-      }
+      };
+
+      const pending: QueuedCaptureItem[] = [...targets];
+
+      const runWorker = async () => {
+        while (!disposedRef.current) {
+          if (isBlocked()) return;
+
+          await waitForUploadGate();
+
+          if (disposedRef.current || isBlocked()) return;
+
+          const item = pending.shift();
+
+          if (!item) return;
+
+          // Another worker may have hit the backlog while this one was
+          // between iterations: put the item back and wait for the resume.
+          if (gateRef.current.paused) {
+            pending.unshift(item);
+            await waitForUploadGate();
+            continue;
+          }
+
+          const result = await uploadOne(item);
+
+          if (result === "waiting") {
+            pending.unshift(item);
+          }
+        }
+      };
+
+      const workerCount = Math.min(CAPTURE_UPLOAD_CONCURRENCY, targets.length);
+
+      await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
 
       if (blockedByQuota) setQuotaBlocked(true);
 
       publishingRef.current = false;
       setIsPublishing(false);
 
-      const remainingCount = allItems.filter(
+      const remainingCount = itemsRef.current.filter(
         (item) =>
           item.selected &&
-          item.status !== "published" &&
-          !publishedIds.has(item.localId),
+          !acceptedIds.has(item.localId) &&
+          !failedIds.has(item.localId),
       ).length;
 
       return {
-        published,
+        published: accepted,
         failed,
         quotaBlocked: blockedByQuota,
         remainingCount,
       };
     },
-    [t, updateItem, uploadAsync],
+    [
+      pauseUploadGate,
+      queryClient,
+      releaseUploadGate,
+      t,
+      updateItem,
+      uploadAsync,
+      userId,
+      waitForUploadGate,
+    ],
   );
 
   const publishSelected = useCallback(
@@ -547,7 +922,9 @@ export function useCaptureUploadQueue(
     const draft = saveCaptureUploadDraft({
       userId: userId ?? null,
       files: items
-        .filter((item) => item.status !== "published")
+        .filter(
+          (item) => item.status !== "published" && item.status !== "processing",
+        )
         .map((item) => ({
           filename: item.file.name,
           sizeBytes: item.file.size,
@@ -597,6 +974,21 @@ export function useCaptureUploadQueue(
     [items],
   );
 
+  const uploadingItems = useMemo(
+    () => items.filter((item) => item.status === "uploading"),
+    [items],
+  );
+
+  const waitingItems = useMemo(
+    () => items.filter((item) => item.status === "waiting"),
+    [items],
+  );
+
+  const processingItems = useMemo(
+    () => items.filter((item) => item.status === "processing"),
+    [items],
+  );
+
   const quota: CaptureQuotaResponseDto | undefined = quotaQuery.data;
   const isQuotaFull =
     quota != null &&
@@ -609,6 +1001,14 @@ export function useCaptureUploadQueue(
     publishableItems,
     failedItems,
     publishedItems,
+    uploadingItems,
+    waitingItems,
+    processingItems,
+    uploadingCount: uploadingItems.length,
+    waitingCount: waitingItems.length,
+    processingCount: processingItems.length,
+    publishedCount,
+    isUploadingOrWaiting: uploadingItems.length > 0 || waitingItems.length > 0,
     quickSuggestions,
     quota,
     isQuotaFull,

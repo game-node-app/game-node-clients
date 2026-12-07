@@ -1,5 +1,8 @@
 import { useState } from "react";
-import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
+import type {
+  CaptureCropDto,
+  CaptureUploadAcceptedDto,
+} from "@repo/wrapper/server";
 import {
   CaptureCropEditorModal,
   CaptureUploadModal,
@@ -18,7 +21,7 @@ interface CropRequest {
 interface Options {
   /** Owner of the captures being uploaded; empty while signed out. */
   userId?: string;
-  onPublished?: (captures: CaptureResponseDto[]) => void;
+  onPublished?: (captures: CaptureUploadAcceptedDto[]) => void;
 }
 
 /**
@@ -33,7 +36,7 @@ export function useMobileCaptureUpload({ userId, onPublished }: Options) {
   const [opened, setOpened] = useState(false);
   const [cropRequest, setCropRequest] = useState<CropRequest | null>(null);
 
-  const handlePublished = (captures: CaptureResponseDto[]) => {
+  const handlePublished = (captures: CaptureUploadAcceptedDto[]) => {
     void queryClient.invalidateQueries({ queryKey: ["captures"] });
 
     if (userId) {

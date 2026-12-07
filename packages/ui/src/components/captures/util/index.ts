@@ -4,4 +4,5 @@
 
 export * from "./captureClientOptimize";
 export * from "./captureConstants";
+export * from "./captureContentInvalidation";
 export * from "./captureDraftStorage";

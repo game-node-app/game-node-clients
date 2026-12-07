@@ -9,6 +9,7 @@ export * from "./useCaptureAlbum";
 export * from "./useCaptureComments";
 export * from "./useCaptureFeed";
 export * from "./useCaptureMutations";
+export * from "./useCaptureProcessingStatus";
 export * from "./useCaptureQuota";
 export * from "./useCaptureShowcase";
 export * from "./useSavedCaptures";
