@@ -3,6 +3,7 @@
  */
 
 export * from "./CaptureEditModal";
+export * from "./CapturePermalinkView";
 export * from "./CaptureReportModal";
 export * from "./CaptureViewerComments";
 export * from "./CaptureViewerModal";

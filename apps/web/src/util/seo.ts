@@ -24,6 +24,39 @@ export function localizedUrl(locale: string, path: string): string {
 const MAX_PREVIEW_IMAGE_BYTES = 300_000;
 const PREVIEW_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+/**
+ * Absolute URL of a stored upload (`bucket/key`); absolute URLs pass through.
+ */
+export function storedUploadUrl(
+  keyOrUrl: string | null | undefined,
+): string | null {
+  if (!keyOrUrl) return null;
+  const value = keyOrUrl.trim();
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+  const bucket = process.env.NEXT_PUBLIC_S3_BUCKET_URL?.replace(/\/$/, "");
+  return bucket ? `${bucket}/${value}` : null;
+}
+
+/**
+ * Absolute URL of a stored upload for link previews; `null` when the file is
+ * too heavy or in a format the chat apps reject.
+ */
+export function storedUploadPreviewUrl(
+  keyOrUrl: string | null | undefined,
+  image: { size: number; mimetype: string | null | undefined },
+): string | null {
+  if (!keyOrUrl || image.size > MAX_PREVIEW_IMAGE_BYTES) {
+    return null;
+  }
+  if (!image.mimetype || !PREVIEW_IMAGE_TYPES.includes(image.mimetype)) {
+    return null;
+  }
+  return storedUploadUrl(keyOrUrl);
+}
+
 /** Data of a profile that pages need for their title and link preview. */
 export type SeoProfile = {
   userId: string;
@@ -37,15 +70,11 @@ export type SeoProfile = {
 type StoredImage = Profile["avatar"] | Profile["banner"];
 
 function previewImageUrl(image: StoredImage): string | null {
-  if (
-    !image ||
-    image.size > MAX_PREVIEW_IMAGE_BYTES ||
-    !PREVIEW_IMAGE_TYPES.includes(image.mimetype)
-  ) {
-    return null;
-  }
-  const bucket = process.env.NEXT_PUBLIC_S3_BUCKET_URL;
-  return bucket ? `${bucket}/${image.filename}.${image.extension}` : null;
+  if (!image) return null;
+  return storedUploadPreviewUrl(`${image.filename}.${image.extension}`, {
+    size: image.size,
+    mimetype: image.mimetype,
+  });
 }
 
 export function toSeoProfile(profile: Profile): SeoProfile {

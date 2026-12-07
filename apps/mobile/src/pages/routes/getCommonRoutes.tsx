@@ -9,6 +9,7 @@ import UserCapturesPage from "@/pages/captures/user_captures";
 import CaptureAlbumPage from "@/pages/captures/album";
 import CapturesFeedPage from "@/pages/captures/feed";
 import CapturesSavedPage from "@/pages/captures/saved";
+import CapturePage from "@/pages/captures/capture";
 import AchievementsPage from "@/pages/feats";
 import AuthPage from "@/pages/auth";
 import ImporterPage from "@/pages/importer/importer";
@@ -230,6 +231,16 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       render={(props) => {
         return <UserCapturesPage userId={props.match.params.userId} />;
       }}
+    />,
+    // Before `/captures/saved`: Ionic keeps the last match, and `saved` also
+    // matches `:captureId`.
+    <Route
+      exact
+      key={`${prefix}-captures-capture`}
+      path={`${prefix}/captures/:captureId`}
+      render={(props) => (
+        <CapturePage captureId={props.match.params.captureId} />
+      )}
     />,
     <Route
       exact

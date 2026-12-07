@@ -22,6 +22,11 @@ const nextConfig = {
     ],
   },
   reactStrictMode: true,
+  // Nothing renders through `next/image`, and capture link previews come
+  // pre-resized from the server (`previewImageUrl`). `unoptimized` turns
+  // `/_next/image` into a 404 so it cannot be used to make the server fetch
+  // and resize arbitrary uploads.
+  images: { unoptimized: true },
   i18n: {
     locales: ["en", "pt-BR"],
     defaultLocale: "en",

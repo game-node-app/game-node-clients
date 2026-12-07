@@ -61,6 +61,28 @@ export type CaptureSourceValue =
   | "console"
   | "mobile";
 
+/** Public website origin; share links must not depend on the app's origin (mobile). */
+const CAPTURE_PUBLIC_ORIGIN = "https://gamenode.app";
+
+/**
+ * Permalink of a capture, i.e. the URL the viewer's Share action copies. It
+ * points at the website (`/captures/:id`) even when copied from the mobile app,
+ * whose `window.location.origin` is the Capacitor scheme.
+ */
+export function getCaptureShareUrl(captureId: string): string {
+  return `${CAPTURE_PUBLIC_ORIGIN}/captures/${encodeURIComponent(captureId)}`;
+}
+
+/** Public website permalink of a narrated capture album. */
+export function getCaptureAlbumShareUrl(
+  profileUserId: string,
+  albumId: string,
+): string {
+  return `${CAPTURE_PUBLIC_ORIGIN}/profile/${encodeURIComponent(
+    profileUserId,
+  )}/captures/albums/${encodeURIComponent(albumId)}`;
+}
+
 const ABSOLUTE_URL_PREFIXES = [
   "http://",
   "https://",

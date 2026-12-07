@@ -1009,6 +1009,11 @@ export type TranslationSchema = {
       loading: string;
       unknownGame: string;
     };
+    permalink: {
+      unavailableTitle: string;
+      unavailableMessage: string;
+      backToCaptures: string;
+    };
     moments: {
       all: string;
       landscape: string;
@@ -6556,6 +6561,12 @@ export type TranslationSchema = {
     captures: {
       title: string;
       description: string;
+    };
+    capturePermalink: {
+      title: string;
+      titleWithGame: string;
+      description: string;
+      descriptionWithGame: string;
     };
     capturesFeed: {
       title: string;
