@@ -64,7 +64,11 @@ export function GameInfoOverviewDetails({
 }: GameInfoOverviewDetailsProps) {
   const { t } = useTranslation();
   const game = useGame(gameId, DEFAULT_GAME_INFO_VIEW_DTO).data;
-  const stores = useGameExternalStores(gameId).data ?? [];
+  // Stores without a name or icon have nothing to show (the icon-only list
+  // skips them too).
+  const stores = (useGameExternalStores(gameId).data ?? []).filter(
+    (store) => store.storeName != undefined && store.icon != undefined,
+  );
 
   const releaseDate = game?.firstReleaseDate
     ? getReleaseDay(game.firstReleaseDate).format("DD/MM/YYYY")
@@ -72,8 +76,6 @@ export function GameInfoOverviewDetails({
   const developer = getCompanyNames(game, "developer");
   const publisher = getCompanyNames(game, "publisher");
   const platforms = game?.platforms ?? [];
-
-  const notAvailable = t("game.details.notAvailable");
 
   return (
     <div className={className} data-slot="overview-details">
@@ -144,7 +146,6 @@ export function GameInfoOverviewDetails({
             </div>
             <div className="hidden flex-wrap items-center gap-3.5 lg:flex">
               {stores.map((store) => {
-                const label = store.storeName ?? notAvailable;
                 return (
                   <a
                     key={store.id}
@@ -162,7 +163,7 @@ export function GameInfoOverviewDetails({
                       />
                     )}
                     <span className="text-[13px] font-normal text-dimmed-2">
-                      {label}
+                      {store.storeName}
                     </span>
                   </a>
                 );
