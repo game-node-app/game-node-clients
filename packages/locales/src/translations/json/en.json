@@ -1177,6 +1177,7 @@
       "narrativeLabel": "Story / paragraph",
       "narrativePlaceholder": "Write what happened in this moment...",
       "emptyChapters": "No chapters in this album yet.",
+      "allCapturesInAlbum": "Every capture is already in this album.",
       "created": "Album created",
       "updated": "Album updated",
       "deleted": "Album deleted",

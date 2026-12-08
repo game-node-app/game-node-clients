@@ -1181,6 +1181,7 @@ export type TranslationSchema = {
       narrativeLabel: string;
       narrativePlaceholder: string;
       emptyChapters: string;
+      allCapturesInAlbum: string;
       created: string;
       updated: string;
       deleted: string;

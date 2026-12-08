@@ -13,10 +13,12 @@ import {
   CancelablePromise,
   CapturesService,
   type CaptureAlbumDetailDto,
+  type CaptureAlbumItemResponseDto,
   type CaptureResponseDto,
   FindTranslationsRequestDto,
   ProfileService,
   type ProfileResponseDto,
+  type PaginatedCapturesResponseDto,
   type TranslationPreferencesResponseDto,
   TranslationsService,
   type TranslationResponseDto,
@@ -44,6 +46,10 @@ vi.mock("@repo/locales", () => {
   const messages: Record<string, string> = {
     "actions.delete": "Excluir",
     "actions.edit": "Editar",
+    "actions.showMore": "Mostrar mais",
+    "captures.albums.addCapture": "Adicionar captura",
+    "captures.albums.allCapturesInAlbum":
+      "Todas as capturas já estão neste álbum.",
     "captures.albums.chapterPrefix": "Capítulo {{number}}",
     "captures.albums.chapterTitleLabel": "Título do capítulo",
     "captures.albums.introLabel": "Introdução",
@@ -57,6 +63,7 @@ vi.mock("@repo/locales", () => {
     "captures.common.save": "Salvar",
     "captures.common.title": "Capturas",
     "captures.common.unknownGame": "Nenhum jogo vinculado",
+    "captures.edge.emptyTitle": "Nenhuma captura ainda",
     "captures.gallery.albumsTitle": "Álbuns",
     "contentTranslation.actions.show": "Ver tradução",
     "contentTranslation.actions.showOriginal": "Ver original",
@@ -225,6 +232,39 @@ function mockPreferences(
     );
 }
 
+function makeAlbumItem(
+  capture: CaptureResponseDto,
+  position = 0,
+): CaptureAlbumItemResponseDto {
+  return {
+    id: `item-${position + 1}`,
+    albumId: "album-1",
+    captureId: capture.id,
+    position,
+    chapterTitle: null,
+    narrativeText: null,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    capture,
+  };
+}
+
+function capturePage(
+  data: CaptureResponseDto[],
+  nextCursor: string | null,
+): PaginatedCapturesResponseDto {
+  return { data, nextCursor, hasNextPage: nextCursor !== null };
+}
+
+function mockCapturePage(page: PaginatedCapturesResponseDto) {
+  return vi
+    .spyOn(CapturesService, "capturesControllerFindAllForUserV1")
+    .mockReturnValue(
+      Promise.resolve(
+        page,
+      ) as unknown as CancelablePromise<PaginatedCapturesResponseDto>,
+    );
+}
+
 function renderAlbum(album: CaptureAlbumDetailDto) {
   vi.spyOn(
     CapturesService,
@@ -389,5 +429,51 @@ describe("narrated album translations", () => {
     expect(editor.value).toBe(ALBUM_INTRO);
     // The toggle belongs to the read view; the editor works on the original.
     expect(screen.queryByText("Ver original")).toBeNull();
+  });
+});
+
+describe("add chapter capture picker", () => {
+  beforeEach(() => {
+    useSession.mockReturnValue({
+      data: { user: { id: "u1" } },
+      isPending: false,
+    });
+    mockPreferences();
+    mockTranslations();
+  });
+
+  it("asks the server to leave out the album's own captures", async () => {
+    const narrated = makeCapture({ id: "capture-1", caption: "Já narrada" });
+    const available = makeCapture({ id: "capture-2", caption: "Disponível" });
+    const findSpy = mockCapturePage(capturePage([available], null));
+
+    renderAlbum(makeAlbum({ items: [makeAlbumItem(narrated)], itemCount: 1 }));
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Adicionar captura" }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Disponível" }),
+    ).toBeTruthy();
+    // excludeAlbumId is the last positional argument of the generated client.
+    expect(findSpy.mock.calls[0]?.[9]).toBe("album-1");
+  });
+
+  it("tells every capture is already in the album when none is left", async () => {
+    const narrated = makeCapture({ id: "capture-1", caption: "Já narrada" });
+    mockCapturePage(capturePage([], null));
+
+    renderAlbum(makeAlbum({ items: [makeAlbumItem(narrated)], itemCount: 1 }));
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Adicionar captura" }),
+    );
+
+    expect(
+      await screen.findByText("Todas as capturas já estão neste álbum."),
+    ).toBeTruthy();
+    expect(screen.queryByText("Nenhuma captura ainda")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Mostrar mais" })).toBeNull();
   });
 });

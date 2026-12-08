@@ -15,6 +15,8 @@ export interface UseUserCapturesParams {
   gameId?: number | null;
   moment?: CaptureMomentFilter | null;
   albumId?: string | null;
+  /** Leaves out the captures already in this album (the album picker). */
+  excludeAlbumId?: string | null;
   search?: string | null;
   sort?: CaptureSortValue;
   limit?: number;
@@ -30,6 +32,7 @@ export function useUserCaptures({
   gameId,
   moment,
   albumId,
+  excludeAlbumId,
   search,
   sort = "newest",
   limit = CAPTURE_PAGE_SIZE,
@@ -42,6 +45,7 @@ export function useUserCaptures({
     gameId,
     moment,
     albumId,
+    excludeAlbumId,
     search,
     sort,
     limit,
@@ -65,6 +69,7 @@ export function useUserCaptures({
           pageParam ?? undefined,
           undefined,
           limit,
+          excludeAlbumId ?? undefined,
         ),
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage) =>
