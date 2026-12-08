@@ -11,11 +11,14 @@ import {
 interface IReviewListItemDropdownProps {
   review: Review;
   onEditStart?: () => void;
+  /** Smaller dots trigger for compact cards. */
+  compact?: boolean;
 }
 
 const ReviewListItemDropdownButton = ({
   review,
   onEditStart,
+  compact,
 }: IReviewListItemDropdownProps) => {
   const ownUserId = useUserId();
   const isOwnReview =
@@ -37,7 +40,10 @@ const ReviewListItemDropdownButton = ({
         sourceId={review.id}
         sourceType={CreateReportRequestDto.sourceType.REVIEW}
       />
-      <ItemDropdown>
+      <ItemDropdown
+        size={compact ? "sm" : undefined}
+        iconSize={compact ? 18 : undefined}
+      >
         {isOwnReview ? (
           <>
             <ItemDropdown.EditButton

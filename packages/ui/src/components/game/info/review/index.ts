@@ -4,4 +4,7 @@
 
 export * from "./GameInfoReviewList";
 export * from "./GameInfoReviewScreen";
+export * from "./GameReviewCard";
+export * from "./GameReviewPagination";
 export * from "./editor/index";
+export * from "./util/index";

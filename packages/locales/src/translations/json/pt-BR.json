@@ -2163,6 +2163,29 @@
       },
       "panel": {
         "viewAll": "Ver todas"
+      },
+      "reviews": {
+        "about": {
+          "description": "A sua avaliação fica fora da lista da comunidade. Toque no balão para ver e escrever comentários em cada avaliação.",
+          "title": "Sobre as avaliações"
+        },
+        "caption": "{{count}} avaliações · {{order}}",
+        "empty": "Nenhuma avaliação ainda.",
+        "loadFailed": "Não foi possível carregar as avaliações. Tente novamente.",
+        "order": {
+          "rating": "maior nota primeiro",
+          "recent": "mais recentes primeiro",
+          "trending": "em alta primeiro"
+        },
+        "pageLabel": "Página {{page}}",
+        "paginationLabel": "Páginas de avaliações",
+        "sort": {
+          "rating": "Nota",
+          "recent": "Recentes",
+          "trending": "Em alta"
+        },
+        "sortLabel": "Ordenar avaliações",
+        "title": "Avaliações da comunidade"
       }
     },
     "progress": {

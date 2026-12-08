@@ -2168,6 +2168,29 @@ export type TranslationSchema = {
       panel: {
         viewAll: string;
       };
+      reviews: {
+        about: {
+          description: string;
+          title: string;
+        };
+        caption: string;
+        empty: string;
+        loadFailed: string;
+        order: {
+          rating: string;
+          recent: string;
+          trending: string;
+        };
+        pageLabel: string;
+        paginationLabel: string;
+        sort: {
+          rating: string;
+          recent: string;
+          trending: string;
+        };
+        sortLabel: string;
+        title: string;
+      };
     };
     progress: {
       added: string;

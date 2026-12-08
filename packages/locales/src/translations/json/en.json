@@ -2163,6 +2163,29 @@
       },
       "panel": {
         "viewAll": "View all"
+      },
+      "reviews": {
+        "about": {
+          "description": "Your own review stays out of the community list. Tap the speech bubble to read and write comments on each review.",
+          "title": "About reviews"
+        },
+        "caption": "{{count}} reviews · {{order}}",
+        "empty": "No reviews yet.",
+        "loadFailed": "Could not load reviews. Please try again.",
+        "order": {
+          "rating": "highest rated first",
+          "recent": "newest first",
+          "trending": "trending first"
+        },
+        "pageLabel": "Page {{page}}",
+        "paginationLabel": "Review pages",
+        "sort": {
+          "rating": "Rating",
+          "recent": "Recent",
+          "trending": "Trending"
+        },
+        "sortLabel": "Sort reviews",
+        "title": "Community reviews"
       }
     },
     "progress": {

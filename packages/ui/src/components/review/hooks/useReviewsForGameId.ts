@@ -6,9 +6,22 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TBasePaginationRequest } from "#@/util/types/pagination";
 
+/**
+ * Columns of the review entity the listing accepts in `orderBy` (see the
+ * server's `FindReviewDto`, which extends `BaseFindDto`).
+ */
+export type TReviewsOrderBy = Partial<
+  Record<"createdAt" | "updatedAt" | "rating", "ASC" | "DESC">
+>;
+
+export interface TReviewsForGameIdRequest extends TBasePaginationRequest {
+  orderBy?: TReviewsOrderBy;
+}
+
 export default function useReviewsForGameId(
   gameId: number,
-  dto?: TBasePaginationRequest,
+  dto?: TReviewsForGameIdRequest,
+  enabled = true,
 ): ExtendedUseQueryResult<FindReviewPaginatedDto> {
   const queryClient = useQueryClient();
   const queryKey = ["review", gameId, dto];
@@ -23,9 +36,10 @@ export default function useReviewsForGameId(
           gameId!,
           dto?.offset,
           dto?.limit,
+          dto?.orderBy,
         );
       },
-      enabled: !!gameId,
+      enabled: enabled && !!gameId,
     }),
 
     queryKey,
