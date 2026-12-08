@@ -54,7 +54,7 @@ export function GameCapturesSidebar({
           <p className="text-foreground m-0 text-[16px] font-semibold">
             {t("game.page.captures.shareMomentTitle")}
           </p>
-          <p className="text-dimmed-2 m-0 text-[13px]">
+          <p className="text-dimmed-2 m-0 text-[13px] leading-4">
             {t("game.page.captures.shareMomentDescription", {
               game: gameName ?? "",
             })}
@@ -87,7 +87,7 @@ export function GameCapturesSidebar({
               {t("game.page.captures.noSpoilersTitle")}
             </p>
             {viewerHours != null && (
-              <p className="text-dimmed-2 m-0 text-[12px]">
+              <p className="text-dimmed-2 m-0 text-[12px] leading-4">
                 {t("game.page.captures.noSpoilersReached", {
                   hours: viewerHours,
                 })}
@@ -104,7 +104,7 @@ export function GameCapturesSidebar({
             styles={CAPTURE_SPOILER_SWITCH_STYLES}
           />
         </div>
-        <p className="text-dimmed-2 m-0 text-[13px]">
+        <p className="text-dimmed-2 m-0 text-[13px] leading-4">
           {t("game.page.captures.noSpoilersDescription")}
         </p>
       </GamePanel>

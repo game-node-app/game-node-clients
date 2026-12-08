@@ -63,13 +63,21 @@ const GameAchievementsListItem = ({
   return (
     <article
       className={cn(
-        "flex w-full items-center gap-4 rounded-xl border border-solid border-line bg-paper-7 p-4",
-        !achievement.isObtained && "opacity-45",
+        "flex w-full items-center gap-4 rounded-xl border border-solid border-line bg-paper-0 p-4",
       )}
       data-slot="game-achievement"
       data-obtained={achievement.isObtained || undefined}
     >
-      <div className="flex h-[47px] w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-paper-4">
+      {/*
+        Locked entries are dimmed like the design, but only the artwork fades:
+        the text switches to the muted token so it keeps AA contrast.
+      */}
+      <div
+        className={cn(
+          "flex h-[47px] w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-paper-4",
+          !achievement.isObtained && "opacity-45 grayscale",
+        )}
+      >
         {achievement.iconUrl ? (
           <Image
             src={achievement.iconUrl}
@@ -81,16 +89,31 @@ const GameAchievementsListItem = ({
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-[14px] leading-tight font-semibold text-foreground">
+        <p
+          className={cn(
+            "text-[14px] leading-tight font-semibold",
+            achievement.isObtained ? "text-foreground" : "text-muted",
+          )}
+        >
           {achievement.name}
         </p>
         {achievement.description && (
-          <p className="text-[12px] leading-snug text-dimmed-2">
+          <p
+            className={cn(
+              "text-[12px] leading-snug",
+              achievement.isObtained ? "text-dimmed-2" : "text-muted",
+            )}
+          >
             {achievement.description}
           </p>
         )}
         {details.length > 0 && (
-          <p className="flex flex-wrap items-center text-[12px] text-brand-3">
+          <p
+            className={cn(
+              "flex flex-wrap items-center text-[12px]",
+              achievement.isObtained ? "text-brand-3" : "text-muted",
+            )}
+          >
             {isTrophyType(trophyType) && (
               <span
                 role="img"

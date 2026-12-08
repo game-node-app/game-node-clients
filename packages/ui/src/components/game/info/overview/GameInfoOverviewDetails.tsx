@@ -64,10 +64,10 @@ function DetailsRow({ label, children, className }: DetailsRowProps) {
       className={`flex items-center justify-between gap-3 border-b border-solid border-line pb-2 lg:flex-col lg:items-start lg:gap-1.5 lg:pb-3 ${className ?? ""}`}
       data-slot="overview-details-row"
     >
-      <span className="shrink-0 text-[12px] text-dimmed-1 lg:font-medium">
+      <span className="shrink-0 text-[12px] text-dimmed-1 lg:leading-[14px] lg:font-medium">
         {label}
       </span>
-      <div className="min-w-0 text-right text-[13px] font-medium text-foreground lg:w-full lg:text-left lg:text-[14px]">
+      <div className="min-w-0 text-right text-[13px] font-medium text-foreground lg:w-full lg:text-left lg:text-[14px] lg:leading-4">
         {children}
       </div>
     </div>

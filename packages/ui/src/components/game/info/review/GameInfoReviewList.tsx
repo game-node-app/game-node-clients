@@ -188,7 +188,8 @@ export function GameInfoReviewList({
           {totalReviews > 0 && (
             <p className="hidden text-[12px] leading-4 text-dimmed-1 lg:block">
               {t("game.page.reviews.caption", {
-                count: new Intl.NumberFormat(locale).format(totalReviews),
+                count: totalReviews,
+                label: new Intl.NumberFormat(locale).format(totalReviews),
                 order: t(`game.page.reviews.order.${sort}`),
               })}
             </p>

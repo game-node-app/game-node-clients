@@ -44,7 +44,11 @@ export function GameInfoOverviewGamesRow({
               game={game}
               ratio={COVER_RATIO}
               imageSize={ImageSize.COVER_BIG_2X}
-              imageProps={{ radius: "lg" }}
+              imageProps={{
+                radius: undefined,
+                className:
+                  "h-auto max-h-full w-full [--image-radius:8px] lg:[--image-radius:4px]",
+              }}
             />
           </div>
         ))}

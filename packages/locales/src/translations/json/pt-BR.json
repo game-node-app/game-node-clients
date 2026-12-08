@@ -2169,7 +2169,8 @@
           "description": "A sua avaliação fica fora da lista da comunidade. Toque no balão para ver e escrever comentários em cada avaliação.",
           "title": "Sobre as avaliações"
         },
-        "caption": "{{count}} avaliações · {{order}}",
+        "caption_one": "{{label}} avaliação · {{order}}",
+        "caption_other": "{{label}} avaliações · {{order}}",
         "empty": "Nenhuma avaliação ainda.",
         "loadFailed": "Não foi possível carregar as avaliações. Tente novamente.",
         "order": {
@@ -2191,7 +2192,8 @@
         "editorPlaceholder": "Compartilhe algo sobre {{game}}…",
         "mobileEditorPlaceholder": "Compartilhe algo sobre o jogo…",
         "communityPosts": "Postagens da comunidade",
-        "postsCount": "{{count}} postagens",
+        "postsCount_one": "{{label}} postagem",
+        "postsCount_other": "{{label}} postagens",
         "image": "Imagem",
         "loadingMore": "Carregando mais postagens…",
         "commentsEmpty": "Nenhum comentário ainda.",

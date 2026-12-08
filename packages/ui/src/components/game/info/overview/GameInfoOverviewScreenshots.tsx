@@ -66,7 +66,7 @@ export function GameInfoOverviewScreenshots({
         }
         // The design puts this section straight on the page on mobile and
         // inside a card from `lg` up.
-        className="border-transparent bg-transparent p-0 lg:border-line lg:bg-paper-7 lg:p-6"
+        className="border-transparent bg-transparent p-0 lg:border-line lg:bg-paper-0 lg:p-6"
       >
         <div
           className={cn(

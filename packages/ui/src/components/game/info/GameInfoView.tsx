@@ -85,7 +85,7 @@ function GameInfoHeroBackdrop({ game }: { game: Game }) {
           "absolute inset-x-0 top-0 h-[300px]",
           "bg-gradient-to-b from-[color-mix(in_srgb,var(--gn-media-scrim)_55%,transparent)] via-[color-mix(in_srgb,var(--gn-media-scrim)_10%,transparent)] via-35% to-paper-7",
           "lg:inset-0 lg:h-full",
-          "lg:from-[color-mix(in_srgb,var(--gn-media-scrim)_25%,transparent)] lg:via-[color-mix(in_srgb,var(--gn-media-scrim)_60%,transparent)] lg:via-45% lg:to-paper-7 lg:to-75%",
+          "lg:from-[color-mix(in_srgb,var(--gn-media-scrim)_25%,transparent)] lg:via-[color-mix(in_srgb,var(--gn-media-scrim)_60%,transparent)] lg:via-45% lg:to-paper-0 lg:to-75%",
         )}
       />
       {/* Lateral scrim of the desktop panel, where the cover text sits. */}
@@ -145,7 +145,7 @@ function GameInfoHero({ game }: { game: Game }) {
   return (
     <section
       className={cn(
-        "media-ink relative isolate w-full overflow-clip bg-paper-7",
+        "media-ink relative isolate w-full overflow-clip bg-paper-7 lg:bg-paper-0",
         "lg:min-h-[440px] lg:rounded-2xl",
       )}
       data-slot="game-info-hero"

@@ -52,7 +52,8 @@ const GameInfoPostsScreen = ({ gameId }: Props) => {
         {posts.length > 0 && (
           <span className="text-[12px] leading-normal text-dimmed-1">
             {t("game.page.discussion.postsCount", {
-              count: postsQuery.hasNextPage
+              count: posts.length,
+              label: postsQuery.hasNextPage
                 ? `${posts.length}+`
                 : `${posts.length}`,
             })}

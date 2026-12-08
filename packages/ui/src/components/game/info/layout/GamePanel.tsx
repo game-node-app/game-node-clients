@@ -31,7 +31,7 @@ export function GamePanel({
   return (
     <section
       className={cn(
-        "flex w-full flex-col gap-3 overflow-clip rounded-xl bg-paper-7 lg:gap-4 lg:rounded-2xl",
+        "flex w-full flex-col gap-3 overflow-clip rounded-xl bg-paper-0 lg:gap-4 lg:rounded-2xl",
         !noPadding && "p-4 lg:p-6",
         className,
       )}

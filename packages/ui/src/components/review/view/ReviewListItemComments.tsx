@@ -7,13 +7,19 @@ import { Modal } from "#@/util";
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { FindAllCommentsDto, Review } from "@repo/wrapper/server";
+import type { ReactNode } from "react";
 import sourceType = FindAllCommentsDto.sourceType;
 
 interface ReviewListItemCommentsProps {
   review: Review;
+  /** Optional icon for the comments button. */
+  commentsIcon?: ReactNode;
 }
 
-const ReviewListItemComments = ({ review }: ReviewListItemCommentsProps) => {
+const ReviewListItemComments = ({
+  review,
+  commentsIcon,
+}: ReviewListItemCommentsProps) => {
   const { t } = useTranslation();
   const onMobile = useOnMobile();
   const [commentsModalOpened, commentsModalUtils] = useDisclosure();
@@ -46,6 +52,7 @@ const ReviewListItemComments = ({ review }: ReviewListItemCommentsProps) => {
         onClick={commentsModalUtils.open}
         sourceId={review.id}
         sourceType={FindAllCommentsDto.sourceType.REVIEW}
+        icon={commentsIcon}
       />
     </>
   );

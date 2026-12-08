@@ -16,6 +16,7 @@ import {
   Post,
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
+import { IconMessages } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { EditorContent } from "@tiptap/react";
 import classes from "./GameDiscussion.module.css";
@@ -121,6 +122,7 @@ const GameDiscussionPostCard = ({ item, selected, onSelectPost }: Props) => {
             sourceId={item.id}
             sourceType={FindAllCommentsDto.sourceType.POST}
             size={"md"}
+            icon={<IconMessages size={18} stroke={1.5} />}
             data-testid="discussion-post-comments"
           />
           <ItemLikesButton

@@ -30,7 +30,7 @@ export function GameInfoAchievementProgressPanel({
 
   return (
     <section
-      className="flex w-full flex-col gap-2.5 rounded-xl bg-paper-7 p-4 lg:rounded-2xl lg:p-6"
+      className="flex w-full flex-col gap-2.5 rounded-xl bg-paper-0 p-4 lg:rounded-2xl lg:p-6"
       data-slot="game-achievement-progress"
     >
       <div className="flex items-end justify-between gap-3">

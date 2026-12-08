@@ -2173,7 +2173,8 @@ export type TranslationSchema = {
           description: string;
           title: string;
         };
-        caption: string;
+        caption_one: string;
+        caption_other: string;
         empty: string;
         loadFailed: string;
         order: {
@@ -2195,7 +2196,8 @@ export type TranslationSchema = {
         editorPlaceholder: string;
         mobileEditorPlaceholder: string;
         communityPosts: string;
-        postsCount: string;
+        postsCount_one: string;
+        postsCount_other: string;
         image: string;
         loadingMore: string;
         commentsEmpty: string;

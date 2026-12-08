@@ -214,7 +214,7 @@ export function GameInfoCapturesScreen({
       <div
         role="group"
         aria-label={t("game.page.captures.momentsLabel")}
-        className="flex items-start gap-3 overflow-x-auto [scrollbar-width:none] lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden"
+        className="flex items-start gap-2 overflow-x-auto [scrollbar-width:none] lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
         <MomentPill
           label={t("captures.moments.all")}
@@ -231,7 +231,7 @@ export function GameInfoCapturesScreen({
         ))}
       </div>
 
-      <div className="bg-paper-7 flex items-center gap-3 rounded-xl px-4 py-3 lg:hidden">
+      <div className="bg-paper-0 flex items-center gap-3 rounded-xl px-4 py-3 lg:hidden">
         <IconEyeOff size={20} className="text-dimmed-2 shrink-0" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-foreground m-0 text-[14px] font-semibold">

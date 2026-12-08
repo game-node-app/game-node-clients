@@ -1,6 +1,7 @@
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
+import { IconMessages } from "@tabler/icons-react";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
@@ -107,7 +108,10 @@ export function GameReviewCard({
       <footer className="flex h-10 items-center justify-between gap-2 border-t border-solid border-line px-2">
         <GameStarRating value={review.rating} size={16} className="gap-2" />
         <div className="-mr-2 flex flex-nowrap items-center [&_svg]:size-5">
-          <ReviewListItemComments review={review} />
+          <ReviewListItemComments
+            review={review}
+            commentsIcon={<IconMessages size={18} stroke={1.5} />}
+          />
           <ItemLikesButton
             sourceId={review.id}
             sourceType={StatisticsSourceRequestDto.sourceType.REVIEW}

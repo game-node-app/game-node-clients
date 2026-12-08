@@ -14,6 +14,7 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { cn } from "#@/util";
 import { useDisclosure } from "@mantine/hooks";
 import { Group } from "@mantine/core";
+import { IconMessages } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import classes from "./GameDiscussion.module.css";
 
@@ -89,7 +90,10 @@ const GameDiscussionCommentCard = ({
           </span>
         </Group>
         <Group gap={32} wrap="nowrap">
-          <CommentsReplyButton comment={comment} />
+          <CommentsReplyButton
+            comment={comment}
+            icon={<IconMessages size={18} stroke={1.5} />}
+          />
           <ItemLikesButton
             sourceId={comment.id}
             sourceType={getCommentStatisticsType(sourceType)}

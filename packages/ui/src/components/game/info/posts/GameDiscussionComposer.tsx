@@ -129,7 +129,7 @@ const GameDiscussionComposer = ({ gameId }: Props) => {
   return (
     <PostImageLightboxContext>
       <section
-        className="flex w-full flex-col gap-3 overflow-clip rounded-xl bg-paper-7 p-4 lg:rounded-2xl lg:p-6"
+        className="flex w-full flex-col gap-3 overflow-clip rounded-xl bg-paper-0 p-4 lg:rounded-2xl lg:p-6"
         data-slot="discussion-composer"
       >
         <GameSearchSelectModal
@@ -186,7 +186,7 @@ const GameDiscussionComposer = ({ gameId }: Props) => {
               className={classes.linkControl}
               data-label={t("game.page.discussion.toolbar.link")}
             >
-              <RichTextEditor.Link className={classes.linkButton} />
+              <RichTextEditor.Link />
             </span>
             <ToolbarButton
               label={t("game.page.discussion.toolbar.unlink")}

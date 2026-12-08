@@ -2169,7 +2169,8 @@
           "description": "Your own review stays out of the community list. Tap the speech bubble to read and write comments on each review.",
           "title": "About reviews"
         },
-        "caption": "{{count}} reviews · {{order}}",
+        "caption_one": "{{label}} review · {{order}}",
+        "caption_other": "{{label}} reviews · {{order}}",
         "empty": "No reviews yet.",
         "loadFailed": "Could not load reviews. Please try again.",
         "order": {
@@ -2191,7 +2192,8 @@
         "editorPlaceholder": "Share something about {{game}}…",
         "mobileEditorPlaceholder": "Share something about the game…",
         "communityPosts": "Community posts",
-        "postsCount": "{{count}} posts",
+        "postsCount_one": "{{label}} post",
+        "postsCount_other": "{{label}} posts",
         "image": "Image",
         "loadingMore": "Loading more posts…",
         "commentsEmpty": "No comments yet.",

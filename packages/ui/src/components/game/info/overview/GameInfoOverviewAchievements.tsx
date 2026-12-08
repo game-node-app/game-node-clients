@@ -142,7 +142,7 @@ export function GameInfoOverviewAchievements({
               <article
                 key={`${achievement.source}-${achievement.externalId}`}
                 className={cn(
-                  "flex items-center gap-4 rounded-xl border border-solid border-line bg-paper-7 p-4",
+                  "flex items-center gap-4 rounded-xl border border-solid border-line bg-paper-0 p-4",
                   index > 0 && "hidden lg:flex",
                 )}
                 data-slot="overview-achievement-card"

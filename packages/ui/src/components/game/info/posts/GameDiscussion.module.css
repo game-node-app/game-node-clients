@@ -76,7 +76,7 @@
   background: color-mix(in srgb, var(--gn-text-emphasis) 12%, transparent);
 }
 
-.linkButton.linkButton {
+.linkControl > :global(button) {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -88,7 +88,7 @@
   color: transparent;
 }
 
-.linkButton :global(svg) {
+.linkControl > :global(button) :global(svg) {
   display: none;
 }
 
@@ -222,7 +222,7 @@
   width: 100%;
   padding: 12px;
   border-radius: var(--gn-radius-xl);
-  background: var(--gn-paper-7);
+  background: var(--gn-paper-0);
 }
 
 .collapsedField {
