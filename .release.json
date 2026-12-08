@@ -1,0 +1,28 @@
+{
+  "source": "ca0ed1fab409087f9255deaf731c47c8f6543928",
+  "changesets": [
+    ".changeset/showcase-cover-selection.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[a04305e3d74ae49b750b383c8d5081a886784480...ca0ed1fab409087f9255deaf731c47c8f6543928]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/ca0ed1fab409087f9255deaf731c47c8f6543928",
+  "versions": {
+    "web": "1.38.1",
+    "mobile": "1.37.1"
+  }
+}
