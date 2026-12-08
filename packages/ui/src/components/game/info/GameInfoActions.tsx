@@ -229,7 +229,7 @@ const DEFAULT_GameInfoActions = ({
           {/* Secondary actions: labelled circles on mobile, icon squares on desktop. */}
           <div
             className={cn(
-              "flex w-full items-start gap-2 lg:w-auto lg:items-center",
+              "mt-4 flex w-full items-start gap-2 lg:mt-0 lg:w-auto lg:items-center",
               !gameInLibrary && "justify-start",
             )}
           >
@@ -287,7 +287,7 @@ const DEFAULT_GameInfoActions = ({
                   STATUS_DOT_CLASSES[entry.status],
                 )}
               />
-              <span className="text-[13px] font-medium text-media-muted">
+              <span className="text-[13px] leading-[15px] font-medium text-media-muted lg:leading-normal">
                 {t("game.page.hero.inLibraryWithStatus", {
                   status: statusLabel,
                 })}
@@ -471,7 +471,7 @@ function HeroAction({
           {icon}
         </button>
       </Tooltip>
-      <span className="max-w-full truncate text-[11px] text-media-muted lg:hidden">
+      <span className="max-w-full truncate text-[11px] leading-[13px] text-media-muted lg:hidden">
         {caption}
       </span>
     </div>

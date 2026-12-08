@@ -174,9 +174,9 @@ function GameInfoHero({ game }: { game: Game }) {
         </div>
 
         {/* Credit, title, theming */}
-        <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 pt-[58px] lg:row-start-1 lg:gap-1.5 lg:pt-0">
+        <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 pt-[60px] lg:row-start-1 lg:gap-1.5 lg:pt-0">
           {credit && (
-            <p className="text-[12px] font-medium text-media-muted lg:text-[14px] lg:leading-4">
+            <p className="text-[12px] leading-[14px] font-medium text-media-muted lg:text-[14px] lg:leading-4">
               {credit}
             </p>
           )}

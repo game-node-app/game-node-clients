@@ -29,7 +29,7 @@ interface Props extends PropsWithChildren<Omit<TabsProps, "onChange">> {
 const TAB_SCROLL_MARGIN = 16;
 
 const TAB_BASE_CLASS =
-  "shrink-0 px-0 py-2.5 text-[14px] font-semibold whitespace-nowrap text-muted hover:bg-transparent hover:text-foreground data-[active]:text-foreground";
+  "h-9 shrink-0 px-0 py-2.5 text-[14px] font-semibold whitespace-nowrap text-muted hover:bg-transparent hover:text-foreground data-[active]:text-foreground";
 
 /**
  * Underline tab bar of the game page: overview, reviews, captures, discussion
