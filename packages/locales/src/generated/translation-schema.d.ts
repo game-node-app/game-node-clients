@@ -2168,6 +2168,33 @@ export type TranslationSchema = {
       panel: {
         viewAll: string;
       };
+      achievements: {
+        storesLabel: string;
+        filters: {
+          label: string;
+          all: string;
+          obtained: string;
+          locked: string;
+          empty: string;
+        };
+        progressOn: string;
+        availableOn: string;
+        obtainedOfTotal: string;
+        totalCount_one: string;
+        totalCount_other: string;
+        ownedByPlayers: string;
+        gamerscore: string;
+        gamerscoreShort: string;
+        platformProgress: string;
+        storeProgressLabel: string;
+        trophies: {
+          platinum: string;
+          gold: string;
+          silver: string;
+          bronze: string;
+        };
+        empty: string;
+      };
     };
     progress: {
       added: string;

@@ -2163,6 +2163,33 @@
       },
       "panel": {
         "viewAll": "Ver todas"
+      },
+      "achievements": {
+        "storesLabel": "Lojas com conquistas",
+        "filters": {
+          "label": "Filtrar conquistas",
+          "all": "Todas",
+          "obtained": "Obtidas",
+          "locked": "Bloqueadas",
+          "empty": "Nenhuma conquista corresponde a este filtro."
+        },
+        "progressOn": "Seu progresso na {{store}}",
+        "availableOn": "Conquistas na {{store}}",
+        "obtainedOfTotal": "{{obtained}} de {{total}}",
+        "totalCount_one": "{{count}} conquista",
+        "totalCount_other": "{{count}} conquistas",
+        "ownedByPlayers": "{{percent}}% dos jogadores",
+        "gamerscore": "Gamerscore {{obtained}} de {{total}}",
+        "gamerscoreShort": "+{{score}} G",
+        "platformProgress": "Progresso por plataforma",
+        "storeProgressLabel": "Progresso de conquistas em {{store}}",
+        "trophies": {
+          "platinum": "Platina",
+          "gold": "Ouro",
+          "silver": "Prata",
+          "bronze": "Bronze"
+        },
+        "empty": "Este jogo não tem conquistas."
       }
     },
     "progress": {

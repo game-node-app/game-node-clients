@@ -4,4 +4,6 @@
 
 export * from "./GameInfoAchievementOverview";
 export * from "./GameInfoAchievementOverviewItem";
+export * from "./GameInfoAchievementPlatformPanel";
+export * from "./GameInfoAchievementProgressPanel";
 export * from "./GameInfoAchievementsScreen";
