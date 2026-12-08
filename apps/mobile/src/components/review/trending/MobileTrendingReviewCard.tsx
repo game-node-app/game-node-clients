@@ -46,6 +46,7 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: reviewId,
     content: reviewQuery.data?.content,
+    authorId: reviewQuery.data?.profileUserId,
   });
 
   // The card keeps its height, so on a tight card the clamped text gives up

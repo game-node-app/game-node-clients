@@ -25,6 +25,7 @@ export function usePostsListItem(item: Post) {
     sourceType: FindTranslationsRequestDto.sourceType.POST,
     sourceId: item.id,
     content: item.content,
+    authorId: item.profileUserId,
   });
 
   const editor = useEditor(

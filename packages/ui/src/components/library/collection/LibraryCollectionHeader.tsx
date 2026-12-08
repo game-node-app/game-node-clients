@@ -73,6 +73,7 @@ export function LibraryCollectionHeader({
     sourceType: FindTranslationsRequestDto.sourceType.COLLECTION_DESCRIPTION,
     sourceId: collectionId,
     content: collectionQuery.data?.description,
+    authorId: ownerId,
   });
   const [editOpened, setEditOpened] = useState(false);
   const [removeOpened, setRemoveOpened] = useState(false);

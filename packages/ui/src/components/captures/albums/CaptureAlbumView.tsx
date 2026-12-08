@@ -147,12 +147,14 @@ function ChapterCardContent({
       FindTranslationsRequestDto.sourceType.CAPTURE_ALBUM_ITEM_NARRATIVE,
     sourceId: item.id,
     content: item.narrativeText,
+    authorId: item.capture.profileUserId,
     enabled: hasNarrativeText,
   });
   const captionTranslation = useContentTranslation({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION,
     sourceId: item.capture.id,
     content: item.capture.caption,
+    authorId: item.capture.profileUserId,
     enabled: !hasNarrativeText,
   });
   const narrativeTranslation = hasNarrativeText
@@ -360,6 +362,7 @@ export function CaptureAlbumView({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_ALBUM_INTRO,
     sourceId: albumId,
     content: album?.intro,
+    authorId: album?.profileUserId,
   });
 
   const updateAlbum = useUpdateAlbumMutation();

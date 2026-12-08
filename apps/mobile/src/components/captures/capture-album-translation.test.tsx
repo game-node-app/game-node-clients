@@ -408,19 +408,24 @@ describe("narrated album translations", () => {
     ).toBe(false);
   });
 
-  it("starts the owner's intro editor from the original text, not the translation", async () => {
+  it("shows the owner their own album untranslated, editor included", async () => {
     useSession.mockReturnValue({
       data: { user: { id: "u1" } },
       isPending: false,
     });
     mockPreferences();
-    mockTranslations();
-    // No chapters: the intro is the only translated text with an editor.
-    renderAlbum(makeAlbum({ items: [] }));
+    const translationsSpy = mockTranslations();
+    renderAlbum(makeAlbum());
 
-    expect(await screen.findByText(`“A journey through space”`)).toBeTruthy();
+    expect(await screen.findByText(`“${ALBUM_INTRO}”`)).toBeTruthy();
+    expect(await screen.findByText(`“${ITEM_NARRATIVE}”`)).toBeTruthy();
+    expect(screen.queryByText(`“A journey through space”`)).toBeNull();
+    expect(screen.queryByText("Ver tradução")).toBeNull();
+    // Intro, chapter narratives and captions are the owner's: none is requested.
+    expect(translationsSpy).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
+    // The intro's edit action comes before the chapter cards' ones.
+    fireEvent.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
 
     const editor = (await screen.findByLabelText(
       "Introdução",
