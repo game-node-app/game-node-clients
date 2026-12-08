@@ -1,6 +1,7 @@
 import { GameFigureImage } from "#@/components/game/figure/GameFigureImage";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { Game } from "@repo/wrapper/server";
+import { cn } from "#@/util";
 import { ReactNode } from "react";
 
 export interface GameInfoOverviewGamesRowProps {
@@ -9,12 +10,22 @@ export interface GameInfoOverviewGamesRowProps {
   action?: ReactNode;
   /** `data-slot` of the section, used by the tests. */
   slot: string;
+  /** Extra classes per cover, e.g. to hide previews past the row's columns. */
+  getItemClassName?: (index: number) => string | undefined;
 }
 
-/** Cover aspect of the design: 5 columns of ≈222 × 263 px. */
-const COVER_RATIO = 222 / 263;
+/**
+ * IGDB covers are 264 × 354 (3:4). The design's 222 × 263 frame is wider than
+ * that, which clipped the bottom of every cover (titles, logos), so the row
+ * keeps the covers' own proportion.
+ */
+const COVER_RATIO = 264 / 354;
 
 /**
+ * Wide screens get more, smaller columns (5 → 7 from 1920 px → 8 from
+ * 2560 px) so the covers keep roughly the design's size instead of growing
+ * with the container.
+ *
  * "Jogos similares" and relation rows: section title, optional action and a
  * row of equal covers on desktop, a horizontal scroller on mobile.
  */
@@ -23,6 +34,7 @@ export function GameInfoOverviewGamesRow({
   games,
   action,
   slot,
+  getItemClassName,
 }: GameInfoOverviewGamesRowProps) {
   if (games.length === 0) return null;
 
@@ -35,11 +47,17 @@ export function GameInfoOverviewGamesRow({
         {action != undefined && <div className="shrink-0">{action}</div>}
       </header>
       <div
-        className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible"
+        className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-5 lg:overflow-visible 2xl:grid-cols-7 3xl:grid-cols-8"
         data-slot={`${slot}-row`}
       >
-        {games.map((game) => (
-          <div key={game.id} className="w-[140px] shrink-0 lg:w-auto">
+        {games.map((game, index) => (
+          <div
+            key={game.id}
+            className={cn(
+              "w-[140px] shrink-0 lg:w-auto",
+              getItemClassName?.(index),
+            )}
+          >
             <GameFigureImage
               game={game}
               ratio={COVER_RATIO}
