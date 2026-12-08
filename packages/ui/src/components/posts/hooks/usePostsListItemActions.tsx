@@ -18,6 +18,8 @@ import type { ReactNode } from "react";
 export interface PostsListItemActions {
   /** Read-only editor with the post content, or null while Tiptap mounts. */
   editor: Editor | null;
+  /** Translation state of the post content, for `ContentTranslationSwap`. */
+  translation: ReturnType<typeof usePostsListItem>["translation"];
   isOwnPost: boolean;
   /** Report and remove dialogs (the comments modal is included as well). */
   dialogs: ReactNode;
@@ -39,6 +41,7 @@ export function usePostsListItemActions(item: Post): PostsListItemActions {
   const onMobile = useOnMobile();
   const {
     editor,
+    translation,
     commentsOpened,
     commentsOpenedUtils,
     reportModalOpened,
@@ -92,6 +95,7 @@ export function usePostsListItemActions(item: Post): PostsListItemActions {
 
   return {
     editor,
+    translation,
     isOwnPost,
     dialogs,
     openComments: () => commentsOpenedUtils.toggle(),

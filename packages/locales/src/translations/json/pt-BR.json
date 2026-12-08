@@ -2163,6 +2163,16 @@
       },
       "panel": {
         "viewAll": "Ver todas"
+      },
+      "discussion": {
+        "editorPlaceholder": "Compartilhe algo sobre {{game}}…",
+        "mobileEditorPlaceholder": "Compartilhe algo sobre o jogo…",
+        "communityPosts": "Postagens da comunidade",
+        "postsCount": "{{count}} postagens",
+        "image": "Imagem",
+        "loadingMore": "Carregando mais postagens…",
+        "commentsEmpty": "Nenhum comentário ainda.",
+        "selectPost": "Selecione uma postagem para ver os comentários."
       }
     },
     "progress": {

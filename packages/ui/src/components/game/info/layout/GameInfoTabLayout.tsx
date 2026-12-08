@@ -13,6 +13,11 @@ export interface GameInfoTabLayoutProps {
    * @default "main-first"
    */
   mobileOrder?: "main-first" | "side-first";
+  /**
+   * Keeps the side column in the viewport while the main column scrolls, for
+   * panels that follow a selected item (e.g. the discussion comments).
+   */
+  sideSticky?: boolean;
   className?: string;
 }
 
@@ -24,6 +29,7 @@ export function GameInfoTabLayout({
   main,
   side,
   mobileOrder = "main-first",
+  sideSticky = false,
   className,
 }: GameInfoTabLayoutProps) {
   if (side == undefined) {
@@ -59,6 +65,8 @@ export function GameInfoTabLayout({
         className={cn(
           "w-full min-w-0 shrink-0 lg:w-[360px]",
           mobileOrder === "side-first" ? "order-1 lg:order-2" : "order-2",
+          sideSticky &&
+            "lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto",
         )}
         data-slot="game-tab-side"
       >
