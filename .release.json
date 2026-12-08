@@ -1,0 +1,28 @@
+{
+  "source": "0cbeaec8c10bfa7931e752623100e97d1e3b10c6",
+  "changesets": [
+    ".changeset/profile-cover-capture.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ca0ed1fab409087f9255deaf731c47c8f6543928...0cbeaec8c10bfa7931e752623100e97d1e3b10c6]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/0cbeaec8c10bfa7931e752623100e97d1e3b10c6",
+  "versions": {
+    "web": "1.38.2",
+    "mobile": "1.37.2"
+  }
+}
