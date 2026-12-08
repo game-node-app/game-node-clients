@@ -2191,6 +2191,16 @@ export type TranslationSchema = {
         sortLabel: string;
         title: string;
       };
+      discussion: {
+        editorPlaceholder: string;
+        mobileEditorPlaceholder: string;
+        communityPosts: string;
+        postsCount: string;
+        image: string;
+        loadingMore: string;
+        commentsEmpty: string;
+        selectPost: string;
+      };
     };
     progress: {
       added: string;

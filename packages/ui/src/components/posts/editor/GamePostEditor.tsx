@@ -1,11 +1,5 @@
-import {
-  GameSearchSelectModal,
-  POST_EDITOR_EXTENSIONS,
-  POST_EDITOR_PUBLISH_MUTATION_KEY,
-  PostImageLightboxContext,
-  useInfinitePostsFeed,
-} from "#@/components";
-import { createErrorNotification, getS3StoredUpload } from "#@/util";
+import { GameSearchSelectModal, PostImageLightboxContext } from "#@/components";
+import { usePostEditor } from "#@/components/posts/editor/usePostEditor";
 import {
   ActionIcon,
   Button,
@@ -15,13 +9,9 @@ import {
   Stack,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { notifications } from "@mantine/notifications";
 import { RichTextEditor, RichTextEditorContentProps } from "@mantine/tiptap";
 import { useTranslation } from "@repo/locales";
-import { PostsService } from "@repo/wrapper/server";
 import { IconPhoto, IconPlus } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEditor } from "@tiptap/react";
 import { useState } from "react";
 
 interface GamePostEditorProps {
@@ -50,111 +40,20 @@ const GamePostEditor = (props: GamePostEditorProps) => {
   );
   const editorEnabled = props.enabled ?? internalEnabled;
 
-  const editor = useEditor({
-    immediatelyRender: false,
-    extensions: POST_EDITOR_EXTENSIONS,
-    onDrop: async (event) => {
-      event.preventDefault();
-      const files = event.dataTransfer?.files;
-
-      if (!files) {
-        return;
-      }
-
-      for (const file of files) {
-        if (file.type.includes("image")) {
-          uploadImageMutation.mutate(file);
-        }
-      }
-    },
-    onPaste: async (event) => {
-      const items = event.clipboardData?.items;
-      if (!items) return;
-
-      for (const item of items) {
-        if (item.type.includes("image")) {
-          event.preventDefault();
-          const file = item.getAsFile();
-          if (file) {
-            uploadImageMutation.mutate(file);
-          }
-        }
-      }
-    },
-    onUpdate: ({ editor }) => {
-      setContent(editor.getHTML());
-    },
+  const {
+    editor,
+    selectedGameId,
+    setSelectedGameId,
+    uploadImageMutation,
+    publishPostMutation,
+  } = usePostEditor({
+    gameId: props.gameId,
+    onPublish: props.onPublish,
   });
-
-  const queryClient = useQueryClient();
 
   const [showActions, setShowActions] = useState(false);
-  const [content, setContent] = useState("");
-  const [selectedGameId, setSelectedGameId] = useState<number | undefined>(
-    props.gameId,
-  );
 
   const [gameSelectModalOpened, gameSelectModalUtils] = useDisclosure();
-  const postsFeedQuery = useInfinitePostsFeed({});
-
-  const resetEditor = () => {
-    editor?.commands.clearContent();
-  };
-
-  const uploadImageMutation = useMutation({
-    gcTime: 0,
-    retry: 2,
-    mutationFn: async (file: File) => {
-      const response = await PostsService.postsControllerUploadPostImageV1({
-        file: file,
-      });
-
-      const { filename } = response;
-
-      // Insert the image at the current cursor position
-      editor
-        ?.chain()
-        .focus()
-        .setImage({
-          src: getS3StoredUpload(filename),
-          alt: "User provided image",
-        })
-        .createParagraphNear()
-        .run();
-
-      return response;
-    },
-    onError: createErrorNotification,
-  });
-
-  const publishPostMutation = useMutation({
-    mutationKey: POST_EDITOR_PUBLISH_MUTATION_KEY,
-    mutationFn: async () => {
-      if (selectedGameId == undefined) {
-        throw new Error("An associated game must be set.");
-      }
-
-      return PostsService.postsControllerCreateV1({
-        gameId: selectedGameId,
-        content,
-      });
-    },
-    onSuccess: () => {
-      notifications.show({
-        color: "green",
-        message: t("posts.messages.published"),
-      });
-      postsFeedQuery.invalidate();
-      props.onPublish?.();
-      resetEditor();
-    },
-    onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["posts"],
-      });
-    },
-    onError: createErrorNotification,
-  });
 
   if (!editorEnabled) {
     return (

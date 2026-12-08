@@ -1,4 +1,5 @@
 import { CenteredLoading, InfiniteLoaderProps } from "#@/components";
+import { Text } from "@mantine/core";
 import { useIntersection } from "@mantine/hooks";
 import { useEffect, useRef } from "react";
 
@@ -7,6 +8,7 @@ const SimpleInfiniteLoader = ({
   isFetching,
   fetchNextPage,
   rootMargin,
+  message,
 }: InfiniteLoaderProps) => {
   const { ref, entry } = useIntersection({
     threshold: 0.5,
@@ -41,7 +43,14 @@ const SimpleInfiniteLoader = ({
 
   return (
     <div ref={ref} id={"last-element-tracker"}>
-      {isFetching && <CenteredLoading />}
+      {isFetching &&
+        (message != undefined ? (
+          <Text fz={13} ta={"center"} py={8} className={"text-dimmed-1"}>
+            {message}
+          </Text>
+        ) : (
+          <CenteredLoading />
+        ))}
     </div>
   );
 };

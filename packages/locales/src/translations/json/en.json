@@ -2186,6 +2186,16 @@
         },
         "sortLabel": "Sort reviews",
         "title": "Community reviews"
+      },
+      "discussion": {
+        "editorPlaceholder": "Share something about {{game}}…",
+        "mobileEditorPlaceholder": "Share something about the game…",
+        "communityPosts": "Community posts",
+        "postsCount": "{{count}} posts",
+        "image": "Image",
+        "loadingMore": "Loading more posts…",
+        "commentsEmpty": "No comments yet.",
+        "selectPost": "Select a post to see its comments."
       }
     },
     "progress": {
