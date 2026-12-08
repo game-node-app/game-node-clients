@@ -34,9 +34,11 @@ import { DEFAULT_GAME_INFO_VIEW_DTO } from "#@/components/game/info/GameInfoView
 import { useGame } from "#@/components/game/hooks/useGame";
 import { useRouter, cn } from "#@/util";
 import { GameInfoTabLayout } from "../layout/GameInfoTabLayout";
-import { GamePillTabs } from "../layout/GamePillTabs";
 import { GameCaptureCard } from "./GameCaptureCard";
-import { GameCapturesSidebar } from "./GameCapturesSidebar";
+import {
+  CAPTURE_SPOILER_SWITCH_STYLES,
+  GameCapturesSidebar,
+} from "./GameCapturesSidebar";
 
 export interface GameInfoCapturesScreenProps {
   gameId: number;
@@ -85,6 +87,32 @@ function MomentPill({
   );
 }
 
+function SortChip({
+  label,
+  active,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center rounded-sm px-6 text-[14px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+        active
+          ? "bg-brand text-[var(--gn-brand-filled-text)]"
+          : "bg-nav-raised text-foreground hover:bg-panel-rail",
+      )}
+    >
+      {label}
+    </button>
+  );
+}
+
 /**
  * CAPTURES tab of the game page. Desktop pairs the community masonry with the
  * upload/no-spoilers/moment panels; mobile keeps the compact filters, the
@@ -100,7 +128,9 @@ export function GameInfoCapturesScreen({
   const router = useRouter();
   const redirectToAuth = useRedirectToAuth();
   const onMobilePlatform = useOnMobilePlatform();
-  const isDesktopLayout = useMediaQuery("(min-width: 64em)", true);
+  // Tailwind `lg` (75em) is the breakpoint where the tab becomes two columns;
+  // the side panels must appear with it, not earlier.
+  const isDesktopLayout = useMediaQuery("(min-width: 75em)", true);
 
   const [moment, setMoment] = useState<CaptureMomentFilter>("all");
   const [sort, setSort] = useState<CaptureGameSortValue>("trending");
@@ -184,7 +214,7 @@ export function GameInfoCapturesScreen({
       <div
         role="group"
         aria-label={t("game.page.captures.momentsLabel")}
-        className="flex items-start gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden"
+        className="flex items-start gap-3 overflow-x-auto [scrollbar-width:none] lg:flex-wrap lg:overflow-visible [&::-webkit-scrollbar]:hidden"
       >
         <MomentPill
           label={t("captures.moments.all")}
@@ -201,7 +231,7 @@ export function GameInfoCapturesScreen({
         ))}
       </div>
 
-      <div className="bg-paper-7 flex items-center gap-3 rounded-xl px-4 py-3.5 lg:hidden">
+      <div className="bg-paper-7 flex items-center gap-3 rounded-xl px-4 py-3 lg:hidden">
         <IconEyeOff size={20} className="text-dimmed-2 shrink-0" aria-hidden />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="text-foreground m-0 text-[14px] font-semibold">
@@ -220,6 +250,7 @@ export function GameInfoCapturesScreen({
           checked={noSpoilers}
           onChange={(event) => setNoSpoilers(event.currentTarget.checked)}
           aria-label={t("game.page.captures.noSpoilersTitle")}
+          styles={CAPTURE_SPOILER_SWITCH_STYLES}
         />
       </div>
 
@@ -244,23 +275,26 @@ export function GameInfoCapturesScreen({
           )}
         </div>
 
-        <div className="hidden lg:block">
-          <GamePillTabs
-            label={t("game.page.captures.sortMenuLabel")}
-            options={SORT_OPTIONS.map((option) => ({
-              value: option.value,
-              label: t(option.key),
-            }))}
-            value={sort}
-            onChange={setSort}
-          />
+        <div
+          role="group"
+          aria-label={t("game.page.captures.sortMenuLabel")}
+          className="hidden shrink-0 items-center gap-2 lg:flex"
+        >
+          {SORT_OPTIONS.map((option) => (
+            <SortChip
+              key={option.value}
+              label={t(option.key)}
+              active={option.value === sort}
+              onClick={() => setSort(option.value)}
+            />
+          ))}
         </div>
 
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
             <UnstyledButton
               aria-label={t("game.page.captures.sortMenuLabel")}
-              className="bg-nav-raised text-foreground inline-flex h-9 items-center gap-1.5 rounded-lg pl-3 pr-2.5 text-[13px] font-medium lg:hidden"
+              className="bg-nav-raised text-foreground inline-flex h-8 shrink-0 items-center gap-1 rounded-lg pr-2 pl-2.5 text-[14px] font-medium lg:hidden"
             >
               {t(
                 SORT_OPTIONS.find((option) => option.value === sort)?.key ??
@@ -285,7 +319,7 @@ export function GameInfoCapturesScreen({
 
       {hasCaptures ? (
         <div
-          className="columns-2 gap-3 lg:columns-3 lg:gap-4"
+          className="columns-2 gap-2 lg:columns-3 lg:gap-3"
           data-slot="game-captures-masonry"
         >
           {captures.map((capture) => (
@@ -310,12 +344,12 @@ export function GameInfoCapturesScreen({
       )}
 
       {capturesQuery.hasNextPage && (
-        <div className="flex justify-center pt-2">
+        <div className="flex justify-center">
           <button
             type="button"
             disabled={capturesQuery.isFetchingNextPage}
             onClick={() => void capturesQuery.fetchNextPage()}
-            className="bg-nav-raised text-foreground hover:bg-panel-rail inline-flex h-11 w-full items-center justify-center rounded-lg px-6 text-[14px] font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 lg:w-auto"
+            className="bg-nav-raised text-foreground hover:bg-panel-rail inline-flex w-full items-center justify-center rounded-lg px-6 py-[13px] text-[14px] leading-4 font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 lg:w-auto"
           >
             {t("game.page.captures.loadMore")}
           </button>

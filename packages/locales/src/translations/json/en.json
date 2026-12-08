@@ -2195,7 +2195,19 @@
         "image": "Image",
         "loadingMore": "Loading more posts…",
         "commentsEmpty": "No comments yet.",
-        "selectPost": "Select a post to see its comments."
+        "selectPost": "Select a post to see its comments.",
+        "toolbar": {
+          "bold": "B",
+          "boldLabel": "Bold",
+          "italic": "I",
+          "italicLabel": "Italic",
+          "underline": "U",
+          "underlineLabel": "Underline",
+          "strike": "S",
+          "strikeLabel": "Strikethrough",
+          "link": "Link",
+          "unlink": "Remove link"
+        }
       },
       "captures": {
         "count_one": "{{count}} capture",
@@ -2242,6 +2254,11 @@
         "sessionsSource": "Imported from {{source}}",
         "achievementRarity": "Rare · {{percent}}% of players",
         "details": "Details",
+        "detailDeveloper": "Developer",
+        "detailPublisher": "Publisher",
+        "progressAddedDesc": "Game in your collection",
+        "progressReviewedDesc": "You published a review",
+        "progressFinishedDesc": "Mark as finished",
         "timeToBeat": "Time to beat",
         "seeMore": "See more",
         "seeLess": "See less"

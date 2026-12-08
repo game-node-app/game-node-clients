@@ -5,7 +5,7 @@ import { GameProgressBar } from "#@/components/game/info/layout/GameProgressBar"
 import { useReviewForUserIdAndGameId } from "#@/components/review/hooks/useReviewForUserIdAndGameId";
 import { cn } from "#@/util";
 import { useTranslation } from "@repo/locales";
-import { IconCheck, IconPlus, IconStarFilled } from "@tabler/icons-react";
+import { IconCheck, IconPlus, IconStar } from "@tabler/icons-react";
 import { ReactNode } from "react";
 
 /**
@@ -43,6 +43,12 @@ const STEP_LABEL_KEYS = {
   finished: "game.progress.finished",
 } as const;
 
+const STEP_DESCRIPTION_KEYS = {
+  added: "game.page.overview.progressAddedDesc",
+  reviewed: "game.page.overview.progressReviewedDesc",
+  finished: "game.page.overview.progressFinishedDesc",
+} as const;
+
 /**
  * "Seu progresso" panel (signed-in viewers): XP balance, progress bar and the
  * added → reviewed → finished steps.
@@ -66,19 +72,19 @@ export function GameInfoOverviewProgress({
     {
       key: "added",
       done: isAdded,
-      icon: <IconPlus size={16} aria-hidden />,
+      icon: <IconPlus size={18} aria-hidden />,
       xp: OVERVIEW_XP_AWARDS.collectionEntry,
     },
     {
       key: "reviewed",
       done: isReviewed,
-      icon: <IconStarFilled size={16} aria-hidden />,
+      icon: <IconStar size={18} aria-hidden />,
       xp: OVERVIEW_XP_AWARDS.review,
     },
     {
       key: "finished",
       done: isFinished,
-      icon: <IconCheck size={16} aria-hidden />,
+      icon: <IconCheck size={18} aria-hidden />,
       xp: OVERVIEW_XP_AWARDS.finished,
     },
   ];
@@ -119,25 +125,17 @@ export function GameInfoOverviewProgress({
             >
               <span
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-full lg:size-9",
-                  step.done
-                    ? "bg-brand text-[var(--gn-brand-filled-text)]"
-                    : "border border-solid border-line bg-paper-4 text-dimmed-1",
+                  "flex size-9 shrink-0 items-center justify-center rounded-full text-emphasis",
+                  step.done ? "bg-brand" : "bg-nav-raised",
                 )}
               >
-                {step.done ? step.icon : <IconCheck size={16} aria-hidden />}
+                {step.done ? step.icon : <IconCheck size={18} aria-hidden />}
               </span>
-              <span className="text-[13px] font-semibold text-foreground lg:text-[15px]">
+              <span className="text-[14px] font-semibold text-foreground lg:text-[15px]">
                 {t(STEP_LABEL_KEYS[step.key])}
               </span>
               <span className="hidden text-[13px] text-dimmed-2 lg:block">
-                {t(
-                  step.key === "added"
-                    ? "game.timeline.added"
-                    : step.key === "reviewed"
-                      ? "game.timeline.reviewed"
-                      : "game.timeline.finished",
-                )}
+                {t(STEP_DESCRIPTION_KEYS[step.key])}
               </span>
               <span
                 className={cn(

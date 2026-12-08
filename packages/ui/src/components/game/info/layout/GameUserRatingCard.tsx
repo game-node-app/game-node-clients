@@ -48,60 +48,71 @@ export function GameUserRatingCard({
       title={t("game.page.rating.title")}
       action={
         hasReviews ? (
-          <span className="text-[13px] font-medium text-brand">
+          <span className="text-[14px] font-medium text-brand">
             {formatNumber(total)}
           </span>
         ) : undefined
       }
-      className={className}
+      className={cn("lg:gap-3", className)}
     >
       {hasReviews ? (
         <>
-          <div className="flex items-center gap-2.5">
+          {/* Figma: 32 bold median, 12 gap, 16 px stars with a 3 gap. */}
+          <div
+            className="flex items-center gap-3"
+            data-slot="game-rating-average"
+          >
             <span className="text-[32px] leading-none font-bold text-foreground">
               {formatAverage(score.median)}
             </span>
-            <GameStarRating value={score.median} size={16} />
+            <GameStarRating
+              value={score.median}
+              size={16}
+              className="gap-[3px]"
+            />
           </div>
-          {variant === "reviews" && (
-            <p className="text-[12px] text-dimmed-1">
-              {t("game.page.rating.medianCaption")}
-            </p>
-          )}
-          <div className="flex flex-col gap-2.5">
-            {RATING_VALUES.map((rating) => {
-              const count = distribution?.[rating] ?? 0;
-              const percentage = total > 0 ? (count / total) * 100 : 0;
+          <div className="flex flex-col gap-2">
+            {variant === "reviews" && (
+              <p className="text-[12px] leading-4 text-dimmed-1">
+                {t("game.page.rating.medianCaption")}
+              </p>
+            )}
+            {/* Figma: 24 px rows (12/16 digit and count, 6 px track, 8 gaps). */}
+            <div className="flex flex-col gap-2">
+              {RATING_VALUES.map((rating) => {
+                const count = distribution?.[rating] ?? 0;
+                const percentage = total > 0 ? (count / total) * 100 : 0;
 
-              return (
-                <div
-                  key={rating}
-                  className={cn("flex items-center gap-2.5")}
-                  data-slot="game-rating-row"
-                >
-                  <span className="w-2.5 shrink-0 text-[12px] text-dimmed-2">
-                    {rating}
-                  </span>
-                  <GameProgressBar
-                    value={percentage}
-                    height={6}
-                    label={t("game.page.rating.distributionLabel", {
-                      rating,
-                      count,
-                    })}
-                    className="flex-1"
-                  />
-                  <span className="shrink-0 text-[12px] text-dimmed-1">
-                    {formatNumber(count)}
-                  </span>
-                </div>
-              );
-            })}
+                return (
+                  <div
+                    key={rating}
+                    className={cn("flex items-center gap-2.5")}
+                    data-slot="game-rating-row"
+                  >
+                    <span className="w-2.5 shrink-0 text-[12px] leading-4 text-dimmed-2">
+                      {rating}
+                    </span>
+                    <GameProgressBar
+                      value={percentage}
+                      height={6}
+                      label={t("game.page.rating.distributionLabel", {
+                        rating,
+                        count,
+                      })}
+                      className="w-60 shrink-0"
+                    />
+                    <span className="shrink-0 text-[12px] leading-4 text-dimmed-1">
+                      {formatNumber(count)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </>
       ) : (
         !scoreQuery.isLoading && (
-          <p className="text-[13px] text-dimmed-2">
+          <p className="text-[13px] leading-5 text-dimmed-2">
             {t("game.messages.notEnoughReviews")}
           </p>
         )

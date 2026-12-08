@@ -51,11 +51,12 @@ export function GameReviewCard({
   return (
     <article
       className={cn(
-        "flex w-full min-w-0 flex-col gap-2 rounded-sm bg-paper-2",
+        "flex w-full min-w-0 flex-col gap-2 overflow-clip rounded-sm bg-paper-2",
         className,
       )}
       data-slot="game-review-card"
     >
+      {/* Figma: p4 header with a 24 px avatar, 8 gap and the actions menu. */}
       <header className="flex items-center justify-between gap-2 p-1">
         <Link
           href={`/profile/${review.profileUserId}`}
@@ -67,7 +68,7 @@ export function GameReviewCard({
             size={24}
             radius="xl"
           />
-          <span className="truncate text-[14px] font-medium text-chalk">
+          <span className="truncate text-[14px] leading-4 font-medium text-foreground">
             {username}
           </span>
         </Link>
@@ -88,9 +89,11 @@ export function GameReviewCard({
             maxHeight={260}
           >
             <ContentTranslationSwap translation={translation}>
+              {/* Editors inject paragraphs (`all: revert` gives them 1em
+                  margins); the Figma card is a plain 12/14 text block. */}
               <RichTextContent
                 content={translation.content}
-                className="text-[12px] leading-relaxed text-chalk"
+                className="text-[12px] leading-[14px] text-foreground [&_.ProseMirror>*]:my-0 [&_.ProseMirror>*+*]:mt-3.5"
               />
             </ContentTranslationSwap>
           </Spoiler>
@@ -98,9 +101,12 @@ export function GameReviewCard({
         </div>
       )}
 
-      <footer className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t border-solid border-paper-1 px-2 py-1">
-        <GameStarRating value={review.rating} size={16} />
-        <div className="flex flex-nowrap items-center gap-4">
+      {/* Figma: 40 px footer, 8 px gutters, 16 px stars and 20 px action icons
+          with a 16 gap. The shared action buttons carry their own hit area, so
+          the row cancels it to keep the icons at the design distance. */}
+      <footer className="flex h-10 items-center justify-between gap-2 border-t border-solid border-line px-2">
+        <GameStarRating value={review.rating} size={16} className="gap-2" />
+        <div className="-mr-2 flex flex-nowrap items-center [&_svg]:size-5">
           <ReviewListItemComments review={review} />
           <ItemLikesButton
             sourceId={review.id}

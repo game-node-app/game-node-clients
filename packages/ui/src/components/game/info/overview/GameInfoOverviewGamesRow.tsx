@@ -27,7 +27,7 @@ export function GameInfoOverviewGamesRow({
   if (games.length === 0) return null;
 
   return (
-    <section className="flex w-full flex-col gap-3" data-slot={slot}>
+    <section className="flex w-full flex-col gap-3 lg:gap-4" data-slot={slot}>
       <header className="flex items-center justify-between gap-3">
         <h2 className="min-w-0 text-[16px] leading-snug font-semibold text-foreground">
           {title}
@@ -44,7 +44,7 @@ export function GameInfoOverviewGamesRow({
               game={game}
               ratio={COVER_RATIO}
               imageSize={ImageSize.COVER_BIG_2X}
-              imageProps={{ radius: "md" }}
+              imageProps={{ radius: "lg" }}
             />
           </div>
         ))}

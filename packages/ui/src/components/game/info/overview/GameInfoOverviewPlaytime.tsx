@@ -133,7 +133,7 @@ export function GameInfoOverviewPlaytime({
           {/* Desktop pushes the source chip and the button to the right. */}
           <div className="hidden lg:block lg:flex-1" />
           {sourceLabel != undefined && (
-            <div className="flex items-center gap-2 lg:rounded-lg lg:bg-paper-4 lg:px-3 lg:py-2">
+            <div className="flex items-center gap-2 lg:rounded-lg lg:bg-nav-raised lg:px-3 lg:py-2">
               <img
                 src={getServerStoredIcon(mainSource!.toLowerCase())}
                 alt=""

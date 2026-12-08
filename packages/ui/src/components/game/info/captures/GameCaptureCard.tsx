@@ -1,3 +1,4 @@
+import { useState, type SyntheticEvent } from "react";
 import { Avatar } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
@@ -27,17 +28,23 @@ export interface GameCaptureCardProps {
   onLikeToggle: (capture: CaptureResponseDto) => void;
 }
 
-function formatAspectRatio(capture: CaptureResponseDto): string {
+/**
+ * Aspect ratio of the stored file. The API dimensions are the first guess;
+ * the loaded image corrects them when the served file differs from the
+ * original upload. Never a cosmetic crop: the tile keeps the capture's own
+ * proportions.
+ */
+function getCaptureAspectRatio(capture: CaptureResponseDto): number | null {
   if (
     Number.isFinite(capture.width) &&
     Number.isFinite(capture.height) &&
     capture.width > 0 &&
     capture.height > 0
   ) {
-    return `${capture.width} / ${capture.height}`;
+    return capture.width / capture.height;
   }
 
-  return "16 / 9";
+  return null;
 }
 
 function getInitials(name: string): string {
@@ -65,6 +72,9 @@ export function GameCaptureCard({
 }: GameCaptureCardProps) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
+  const [loadedAspectRatio, setLoadedAspectRatio] = useState<number | null>(
+    null,
+  );
 
   const imageSource = getCaptureImageUrl(
     capture.imageUrl || capture.storageKey,
@@ -112,6 +122,18 @@ export function GameCaptureCard({
 
   const likesLabel = formatCompactCount(capture.likesCount, language);
   const commentsLabel = formatCompactCount(capture.commentsCount, language);
+  const aspectRatio =
+    loadedAspectRatio ?? getCaptureAspectRatio(capture) ?? 16 / 9;
+
+  const handleImageLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth, naturalHeight } = event.currentTarget;
+    if (naturalWidth <= 0 || naturalHeight <= 0) return;
+
+    const nextRatio = naturalWidth / naturalHeight;
+    if (Math.abs(nextRatio - aspectRatio) > 0.01) {
+      setLoadedAspectRatio(nextRatio);
+    }
+  };
 
   return (
     <article
@@ -120,8 +142,8 @@ export function GameCaptureCard({
       data-capture-id={capture.id}
     >
       <div
-        className="bg-paper-3 relative isolate w-full overflow-hidden rounded-lg"
-        style={{ aspectRatio: formatAspectRatio(capture) }}
+        className="bg-nav-raised relative isolate w-full overflow-hidden rounded-lg"
+        style={{ aspectRatio }}
       >
         {imageSource ? (
           <img
@@ -129,10 +151,11 @@ export function GameCaptureCard({
             alt={capture.caption ?? capture.game?.name ?? authorName}
             loading="lazy"
             decoding="async"
+            onLoad={handleImageLoad}
             className={cn(
               "absolute inset-0 h-full w-full object-cover transition-[filter,transform] duration-300",
               spoilerHidden
-                ? "scale-110 blur-xl"
+                ? "scale-105 blur-[12px]"
                 : "group-hover/tile:scale-[1.02]",
             )}
           />
@@ -142,16 +165,28 @@ export function GameCaptureCard({
           <button
             type="button"
             onClick={() => onReveal(capture)}
-            className="bg-media-scrim/90 text-media absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 px-4 text-center backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+            className="bg-media-scrim/70 text-media absolute inset-0 z-20 flex flex-col items-center justify-center gap-1.5 px-4 text-center backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <IconEyeOff size={20} aria-hidden />
             <span className="text-[13px] font-semibold">
-              {momentLabel != undefined
-                ? t("game.page.captures.spoilerVeil", { moment: momentLabel })
-                : t("captures.viewer.spoilerLabel")}
+              <span className="hidden lg:inline">
+                {momentLabel != undefined
+                  ? t("game.page.captures.spoilerVeil", { moment: momentLabel })
+                  : t("captures.viewer.spoilerLabel")}
+              </span>
+              <span className="lg:hidden">
+                {momentLabel ?? t("captures.viewer.spoilerLabel")}
+              </span>
             </span>
             <span className="text-[12px]">
-              {spoilerSubtitle ?? (
+              {spoilerSubtitle != null ? (
+                <>
+                  <span className="hidden lg:inline">{spoilerSubtitle}</span>
+                  <span className="lg:hidden">
+                    {t("captures.viewer.spoilerTapReveal")}
+                  </span>
+                </>
+              ) : (
                 <>
                   <span className="hidden lg:inline">
                     {t("captures.viewer.spoilerClickReveal")}
@@ -180,8 +215,8 @@ export function GameCaptureCard({
 
         {!spoilerHidden && contextText != undefined && (
           <CaptureContextBadge
-            icon={<IconClock size={12} aria-hidden />}
-            className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-sm"
+            icon={<IconClock size={14} aria-hidden />}
+            className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[6px] border-0 py-[5px] pl-2 pr-2.5 text-[12px] leading-4 font-medium"
           >
             {contextText}
           </CaptureContextBadge>
@@ -189,7 +224,7 @@ export function GameCaptureCard({
 
         {!spoilerHidden && capture.isPinnedInShowcase && (
           <span
-            className="bg-media-scrim/80 text-media pointer-events-none absolute right-2.5 top-2.5 z-20 grid h-8 w-8 place-items-center rounded-full backdrop-blur-sm"
+            className="bg-media-scrim/80 text-media pointer-events-none absolute right-2.5 top-2.5 z-20 grid h-[30px] w-[30px] place-items-center rounded-full backdrop-blur-sm"
             aria-label={t("captures.showcase.pinned")}
           >
             <IconPin size={16} aria-hidden />
@@ -197,7 +232,7 @@ export function GameCaptureCard({
         )}
 
         {!spoilerHidden && (
-          <div className="from-media-scrim/85 text-media pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden flex-col gap-1 bg-gradient-to-t to-transparent px-3 pb-3 pt-10 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 lg:flex">
+          <div className="from-media-scrim/85 text-media pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-[110px] flex-col justify-end gap-1 bg-gradient-to-t to-transparent px-3 pb-3 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 lg:flex">
             <span className="text-[13px] font-semibold">
               {capture.commentsCount > 0
                 ? t("game.page.captures.openCapture", {
@@ -205,7 +240,7 @@ export function GameCaptureCard({
                   })
                 : t("game.page.captures.openCaptureNoComments")}
             </span>
-            <span className="text-media-muted flex items-center gap-2.5 text-[12px]">
+            <span className="flex items-center gap-2.5 text-[12px] font-medium">
               <span className="inline-flex items-center gap-1">
                 <IconHeart size={14} aria-hidden />
                 {likesLabel}

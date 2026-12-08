@@ -5,7 +5,6 @@ import {
 import { GamePanel } from "#@/components/game/info/layout/GamePanel";
 import { GameProgressBar } from "#@/components/game/info/layout/GameProgressBar";
 import { getServerStoredIcon } from "#@/util";
-import { Image } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { GameAchievementGroupDto } from "@repo/wrapper/server";
 
@@ -33,20 +32,62 @@ const TROPHY_LABEL_KEYS = {
 } as const;
 
 /**
- * "Progresso por plataforma" side panel of the achievements tab: every store
- * that has achievements for the game, its progress and, for PlayStation, the
- * trophy breakdown.
+ * Store logo of the panel, painted with the row's text colour as a solid
+ * silhouette (the design uses monochrome store marks).
+ */
+function StoreMark({ iconName }: { iconName: string }) {
+  const src = getServerStoredIcon(iconName);
+
+  return (
+    <span
+      aria-hidden
+      className="block size-4 shrink-0 bg-current"
+      data-slot="game-achievement-store-mark"
+      data-icon={iconName}
+      style={{
+        maskImage: `url("${src}")`,
+        maskSize: "contain",
+        maskRepeat: "no-repeat",
+        maskPosition: "center",
+        WebkitMaskImage: `url("${src}")`,
+        WebkitMaskSize: "contain",
+        WebkitMaskRepeat: "no-repeat",
+        WebkitMaskPosition: "center",
+      }}
+    />
+  );
+}
+
+/**
+ * "Progresso por plataforma" side panel of the achievements tab: one block per
+ * store whose progress is known (signed in and store linked), with the store
+ * total and, for PlayStation, the trophy breakdown. When no store has progress
+ * to show (signed out, nothing imported) it falls back to the public catalogue
+ * totals without progress bars, mirroring the progress card of the tab.
  */
 export function GameInfoAchievementPlatformPanel({
   stores,
 }: GameInfoAchievementPlatformPanelProps) {
   const { t } = useTranslation();
 
-  if (stores.length === 0) return null;
+  const hasLinkedProgress = stores.some((store) => store.linked);
+  const visibleStores = hasLinkedProgress
+    ? stores.filter((store) => store.linked)
+    : stores;
+
+  if (visibleStores.length === 0) return null;
 
   return (
-    <GamePanel title={t("game.page.achievements.platformProgress")}>
-      {stores.map((store) => {
+    <GamePanel
+      title={
+        <span className="text-[15px]">
+          {t("game.page.achievements.platformProgress")}
+        </span>
+      }
+      className="lg:p-5"
+      contentClassName="gap-4"
+    >
+      {visibleStores.map((store) => {
         const source = Number(store.group.source);
         const { progress, linked } = store;
         const value = !linked
@@ -70,11 +111,7 @@ export function GameInfoAchievementPlatformPanel({
             data-linked={linked || undefined}
           >
             <div className="flex items-center gap-2">
-              <Image
-                src={getServerStoredIcon(store.group.iconName)}
-                alt=""
-                className="size-4 shrink-0 object-contain"
-              />
+              <StoreMark iconName={store.group.iconName} />
               <span className="min-w-0 truncate text-[14px] font-medium text-foreground">
                 {store.label}
               </span>
@@ -93,7 +130,7 @@ export function GameInfoAchievementPlatformPanel({
               />
             )}
             {linked && source === GameAchievementGroupDto.source._36 && (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-2">
                 {progress.trophies.map((trophy) => (
                   <div
                     key={trophy.type}

@@ -10,6 +10,7 @@ import { usePostEditor } from "#@/components/posts/editor/usePostEditor";
 import { useDisclosure } from "@mantine/hooks";
 import { FileButton, Group, LoadingOverlay } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
+import { useEditorState } from "@tiptap/react";
 import { useTranslation } from "@repo/locales";
 import { useState } from "react";
 import { IconPlus } from "@tabler/icons-react";
@@ -18,6 +19,38 @@ import classes from "./GameDiscussion.module.css";
 interface Props {
   gameId: number;
 }
+
+interface ToolbarButtonProps {
+  label: string;
+  ariaLabel: string;
+  active?: boolean;
+  onClick: () => void;
+}
+
+/**
+ * Text control of the composer toolbar (Figma uses "B, I, U, S" labels
+ * instead of the editor's icon controls).
+ */
+const ToolbarButton = ({
+  label,
+  ariaLabel,
+  active,
+  onClick,
+}: ToolbarButtonProps) => (
+  <button
+    type="button"
+    className={classes.toolbarButton}
+    aria-label={ariaLabel}
+    title={ariaLabel}
+    aria-pressed={active}
+    data-active={active ? "true" : undefined}
+    // Keep the editor selection while the command runs.
+    onMouseDown={(event) => event.preventDefault()}
+    onClick={onClick}
+  >
+    {label}
+  </button>
+);
 
 /**
  * "Nova postagem" composer of the discussion tab. Always expanded on desktop;
@@ -56,6 +89,16 @@ const GameDiscussionComposer = ({ gameId }: Props) => {
 
   const [gameSelectModalOpened, gameSelectModalUtils] = useDisclosure();
 
+  const activeFormats = useEditorState({
+    editor,
+    selector: ({ editor: currentEditor }) => ({
+      bold: currentEditor?.isActive("bold") ?? false,
+      italic: currentEditor?.isActive("italic") ?? false,
+      underline: currentEditor?.isActive("underline") ?? false,
+      strike: currentEditor?.isActive("strike") ?? false,
+    }),
+  });
+
   if (!userId) {
     return null;
   }
@@ -86,7 +129,7 @@ const GameDiscussionComposer = ({ gameId }: Props) => {
   return (
     <PostImageLightboxContext>
       <section
-        className="flex w-full flex-col gap-3 overflow-clip rounded-xl border border-solid border-line bg-paper-7 p-4 lg:rounded-2xl lg:p-6"
+        className="flex w-full flex-col gap-3 overflow-clip rounded-xl bg-paper-7 p-4 lg:rounded-2xl lg:p-6"
         data-slot="discussion-composer"
       >
         <GameSearchSelectModal
@@ -98,7 +141,7 @@ const GameDiscussionComposer = ({ gameId }: Props) => {
           opened={gameSelectModalOpened}
           onClose={gameSelectModalUtils.close}
         />
-        <h2 className="m-0 text-[16px] leading-normal font-semibold text-foreground">
+        <h2 className="m-0 text-[16px] leading-snug font-semibold text-foreground">
           {t("posts.titles.create")}
         </h2>
         <RichTextEditor
@@ -106,23 +149,50 @@ const GameDiscussionComposer = ({ gameId }: Props) => {
           className={classes.editorRoot}
           classNames={{
             toolbar: classes.editorToolbar,
-            controlsGroup: classes.editorControlsGroup,
-            control: classes.editorControl,
             content: classes.editorContent,
           }}
         >
           <RichTextEditor.Toolbar>
-            <RichTextEditor.ControlsGroup>
-              <RichTextEditor.Bold />
-              <RichTextEditor.Italic />
-              <RichTextEditor.Underline />
-              <RichTextEditor.Strikethrough />
-            </RichTextEditor.ControlsGroup>
-            <div className="mx-1 h-[18px] w-px shrink-0 self-center bg-line" />
-            <RichTextEditor.ControlsGroup>
-              <RichTextEditor.Link />
-              <RichTextEditor.Unlink />
-            </RichTextEditor.ControlsGroup>
+            <ToolbarButton
+              label={t("game.page.discussion.toolbar.bold")}
+              ariaLabel={t("game.page.discussion.toolbar.boldLabel")}
+              active={activeFormats?.bold}
+              onClick={() => editor?.chain().focus().toggleBold().run()}
+            />
+            <ToolbarButton
+              label={t("game.page.discussion.toolbar.italic")}
+              ariaLabel={t("game.page.discussion.toolbar.italicLabel")}
+              active={activeFormats?.italic}
+              onClick={() => editor?.chain().focus().toggleItalic().run()}
+            />
+            <ToolbarButton
+              label={t("game.page.discussion.toolbar.underline")}
+              ariaLabel={t("game.page.discussion.toolbar.underlineLabel")}
+              active={activeFormats?.underline}
+              onClick={() => editor?.chain().focus().toggleUnderline().run()}
+            />
+            <ToolbarButton
+              label={t("game.page.discussion.toolbar.strike")}
+              ariaLabel={t("game.page.discussion.toolbar.strikeLabel")}
+              active={activeFormats?.strike}
+              onClick={() => editor?.chain().focus().toggleStrike().run()}
+            />
+            <span className={classes.toolbarDivider} />
+            {/*
+              Figma draws the link control as a text label: Mantine's link
+              control keeps its URL popover but is overlaid on the label.
+            */}
+            <span
+              className={classes.linkControl}
+              data-label={t("game.page.discussion.toolbar.link")}
+            >
+              <RichTextEditor.Link className={classes.linkButton} />
+            </span>
+            <ToolbarButton
+              label={t("game.page.discussion.toolbar.unlink")}
+              ariaLabel={t("game.page.discussion.toolbar.unlink")}
+              onClick={() => editor?.chain().focus().unsetLink().run()}
+            />
           </RichTextEditor.Toolbar>
 
           <RichTextEditor.Content />

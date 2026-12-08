@@ -328,7 +328,11 @@ it("shows the GOG store pill, icon and group", async () => {
     wrapper,
   });
   expect(await screen.findByRole("button", { name: /GOG/ })).toBeTruthy();
-  expect(container.querySelector('img[src*="/gog.png"]')).not.toBeNull();
+  expect(
+    container.querySelector(
+      '[data-slot="game-store-pill-icon"][data-icon="gog"]',
+    ),
+  ).not.toBeNull();
   expect(await screen.findByText("GOG achievement")).toBeTruthy();
 });
 

@@ -39,7 +39,7 @@ const GameDiscussionCommentsPanel = ({ selectedPostId }: Props) => {
           {t("comment.titles.commentsInPost")}
         </span>
       }
-      className="p-4 lg:p-5"
+      className="gap-3 p-4 lg:gap-3 lg:p-5"
     >
       {selectedPostId == undefined ? (
         <Text fz={12} className={"text-dimmed-1"}>
@@ -57,7 +57,7 @@ const GameDiscussionCommentsPanel = ({ selectedPostId }: Props) => {
             </Text>
           ) : (
             <div
-              className="flex w-full flex-col gap-2"
+              className="flex w-full flex-col gap-3"
               data-testid="discussion-comments-list"
             >
               {comments.map((comment) => (

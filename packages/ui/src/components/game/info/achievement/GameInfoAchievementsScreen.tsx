@@ -6,7 +6,6 @@ import {
   GameInfoAchievementPlatformPanel,
   GameInfoAchievementProgressPanel,
   GameInfoTabLayout,
-  GamePillTabs,
   GameStorePill,
   useGameAchievementsV2,
   useOwnUserConnections,
@@ -20,7 +19,7 @@ import {
   getAchievementStoreLabel,
 } from "#@/components/game/achievement/util/achievementStore";
 import { cn, getServerStoredIcon } from "#@/util";
-import { Button, Image } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useState } from "react";
 
@@ -29,27 +28,19 @@ export interface GameInfoAchievementsScreenProps {
 }
 
 /**
- * Store logo of a pill. The active pill paints the logo with its own text
- * colour (the theme's filled-text token) so it stays readable on the brand
- * fill in every theme; the inactive pill keeps the coloured brand logo.
+ * Store logo of a pill, painted with the pill's own text colour (the design
+ * uses monochrome store marks) so it stays readable on the brand fill and on
+ * the raised surface in every theme.
  */
-function StorePillLogo({
-  iconName,
-  active,
-}: {
-  iconName: string;
-  active: boolean;
-}) {
+function StorePillLogo({ iconName }: { iconName: string }) {
   const src = getServerStoredIcon(iconName);
-
-  if (!active) {
-    return <Image src={src} alt="" className="size-4 object-contain" />;
-  }
 
   return (
     <span
       aria-hidden
       className="block size-4 bg-current"
+      data-slot="game-store-pill-icon"
+      data-icon={iconName}
       style={{
         maskImage: `url("${src}")`,
         maskSize: "contain",
@@ -61,6 +52,57 @@ function StorePillLogo({
         WebkitMaskPosition: "center",
       }}
     />
+  );
+}
+
+interface AchievementFilterChipsProps {
+  options: { value: AchievementFilter; label: string }[];
+  value: AchievementFilter;
+  onChange: (value: AchievementFilter) => void;
+  /** Accessible name of the group. */
+  label: string;
+}
+
+/**
+ * "Badge/Tag filter" chips of the achievements tab: 32 px tall, 24 px side
+ * padding, 4 px radius; the selected chip is brand-filled.
+ */
+function AchievementFilterChips({
+  options,
+  value,
+  onChange,
+  label,
+}: AchievementFilterChipsProps) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex shrink-0 items-center gap-2"
+      data-slot="game-achievement-filters"
+    >
+      {options.map((option) => {
+        const active = option.value === value;
+
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "inline-flex h-8 shrink-0 items-center justify-center rounded-sm px-6 text-[14px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60",
+              active
+                ? "bg-brand text-[var(--gn-brand-filled-text)]"
+                : "bg-nav-raised text-foreground hover:bg-panel-rail",
+            )}
+            data-slot="game-achievement-filter"
+            data-active={active || undefined}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -163,8 +205,8 @@ export function GameInfoAchievementsScreen({
               role="group"
               aria-label={t("game.page.achievements.storesLabel")}
               className={cn(
-                "flex items-center gap-2 overflow-x-auto pb-1",
-                "lg:flex-wrap lg:overflow-visible lg:pb-0",
+                "flex items-center gap-2 overflow-x-auto",
+                "lg:flex-wrap lg:overflow-visible",
                 "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
               )}
               data-slot="game-achievement-stores"
@@ -177,24 +219,22 @@ export function GameInfoAchievementsScreen({
                     key={store.group.source}
                     active={active}
                     label={store.label}
-                    icon={
-                      <StorePillLogo
-                        iconName={store.group.iconName}
-                        active={active}
-                      />
-                    }
+                    icon={<StorePillLogo iconName={store.group.iconName} />}
                     onClick={() => setSelectedSource(store.group.source)}
+                    className={cn(
+                      "gap-2 px-3.5 text-[14px]",
+                      !active && "font-medium text-dimmed-2",
+                    )}
                   />
                 );
               })}
             </div>
             <div className="hidden shrink-0 lg:block">
-              <GamePillTabs
+              <AchievementFilterChips
                 options={filterOptions}
                 value={filter}
                 onChange={setFilter}
                 label={t("game.page.achievements.filters.label")}
-                className="w-auto"
               />
             </div>
           </div>

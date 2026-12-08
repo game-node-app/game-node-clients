@@ -79,7 +79,7 @@ const GameDiscussionPostCard = ({ item, selected, onSelectPost }: Props) => {
           }}
         />
         <div>
-          <ItemDropdown>
+          <ItemDropdown size={20} iconSize={16}>
             <ItemDropdown.ReportButton
               onClick={openReport}
               disabled={isOwnPost}
@@ -88,7 +88,7 @@ const GameDiscussionPostCard = ({ item, selected, onSelectPost }: Props) => {
           </ItemDropdown>
         </div>
       </header>
-      <div className={cn("flex w-full flex-col px-2", classes.postContent)}>
+      <div className={cn("w-full px-2", classes.cardBody, classes.postContent)}>
         <Spoiler
           hideLabel={t("actions.showLess")}
           showLabel={t("actions.showMore")}
@@ -101,11 +101,21 @@ const GameDiscussionPostCard = ({ item, selected, onSelectPost }: Props) => {
           </PostImageLightboxContext>
         </Spoiler>
       </div>
-      <footer className="mt-1 flex h-10 w-full items-center justify-between border-0 border-t border-solid border-line px-2 py-[10px]">
-        <span className="text-[10px] leading-normal text-chalk">
-          {dayjs(item.createdAt).format("DD/MM/YYYY HH:mm")}
-        </span>
-        <Group gap={2} wrap="nowrap">
+      <footer
+        className={cn(
+          "flex h-10 w-full items-center justify-between border-0 border-t border-solid border-line px-2 py-[10px]",
+          classes.cardFooter,
+        )}
+      >
+        <Group gap={12} wrap="nowrap">
+          <span className="text-[10px] leading-normal text-chalk">
+            {dayjs(item.createdAt).format("DD/MM/YYYY")}
+          </span>
+          <span className="text-[10px] leading-normal text-chalk">
+            {dayjs(item.createdAt).format("HH:mm")}
+          </span>
+        </Group>
+        <Group gap={32} wrap="nowrap">
           <ItemCommentsButton
             onClick={handleCommentClick}
             sourceId={item.id}

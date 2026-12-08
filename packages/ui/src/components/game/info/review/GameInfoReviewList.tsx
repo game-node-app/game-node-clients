@@ -7,9 +7,9 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { GameReviewCard } from "#@/components/game/info/review/GameReviewCard";
 import { GameReviewPagination } from "#@/components/game/info/review/GameReviewPagination";
 import {
-  GamePillTabs,
-  type GamePillOption,
-} from "#@/components/game/info/layout/GamePillTabs";
+  GameInfoReviewSortTabs,
+  type GameReviewSortOption,
+} from "#@/components/game/info/review/GameInfoReviewSortTabs";
 import useReviewsForGameId, {
   TReviewsOrderBy,
 } from "#@/components/review/hooks/useReviewsForGameId";
@@ -125,7 +125,7 @@ export function GameInfoReviewList({
     ? trendingQuery.isError || reviewsByIdQuery.isError
     : reviewsQuery.isError;
 
-  const sortOptions: GamePillOption<GameReviewsSort>[] = [
+  const sortOptions: GameReviewSortOption<GameReviewsSort>[] = [
     {
       value: "trending",
       label: t("game.page.reviews.sort.trending"),
@@ -178,13 +178,15 @@ export function GameInfoReviewList({
     >
       <ReviewListItemModal reviewId={targetReviewId} />
 
-      <header className="flex w-full flex-col gap-3 pt-2 lg:flex-row lg:items-center lg:justify-between">
+      {/* Figma: title 18 semibold + caption 12 dimmed, filter chips right
+          aligned on desktop and stacked under the title on mobile. */}
+      <header className="flex w-full flex-col gap-2 pt-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h2 className="text-[16px] leading-tight font-semibold text-foreground lg:text-[18px]">
+          <h2 className="text-[18px] leading-6 font-semibold text-foreground">
             {t("game.page.reviews.title")}
           </h2>
           {totalReviews > 0 && (
-            <p className="text-[12px] text-dimmed-1">
+            <p className="hidden text-[12px] leading-4 text-dimmed-1 lg:block">
               {t("game.page.reviews.caption", {
                 count: new Intl.NumberFormat(locale).format(totalReviews),
                 order: t(`game.page.reviews.order.${sort}`),
@@ -192,8 +194,7 @@ export function GameInfoReviewList({
             </p>
           )}
         </div>
-        <GamePillTabs
-          className="shrink-0 lg:w-auto"
+        <GameInfoReviewSortTabs
           options={sortOptions}
           value={sort}
           onChange={handleSortChange}
@@ -210,7 +211,7 @@ export function GameInfoReviewList({
           page={currentPage}
           totalPages={totalPages}
           onChange={setPage}
-          className="pt-1"
+          className="pt-0 lg:pt-1"
         />
       )}
     </section>

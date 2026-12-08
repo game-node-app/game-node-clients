@@ -150,7 +150,7 @@ export function GameInfoOverviewAchievements({
                 <img
                   src={achievement.iconUrl}
                   alt=""
-                  className="size-10 shrink-0 rounded-sm object-cover"
+                  className="h-[47px] w-10 shrink-0 rounded-sm object-cover"
                   loading="lazy"
                   decoding="async"
                 />
@@ -162,7 +162,7 @@ export function GameInfoOverviewAchievements({
                     {[game?.name, sourceName].filter(Boolean).join(" · ")}
                   </span>
                   {rarityPercent != undefined && (
-                    <span className="text-[12px] text-brand">
+                    <span className="text-[12px] text-brand-3">
                       {t("game.page.overview.achievementRarity", {
                         percent: rarityPercent,
                       })}

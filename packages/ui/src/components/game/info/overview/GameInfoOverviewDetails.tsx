@@ -16,6 +16,38 @@ export interface GameInfoOverviewDetailsProps {
   className?: string;
 }
 
+/**
+ * IGDB abbreviations that read poorly in the design's short platform list
+ * (`XONE` would be shown as is), keyed by the API abbreviation.
+ */
+const PLATFORM_LABEL_OVERRIDES: Record<string, string> = {
+  XONE: "Xbox One",
+  XSX: "Xbox Series X|S",
+  XSX_S: "Xbox Series X|S",
+};
+
+/** Store names the design shortens in the "Onde comprar" row. */
+const STORE_LABEL_OVERRIDES: Record<string, string> = {
+  "PlayStation Store": "PS Store",
+  "Microsoft Store": "Microsoft",
+  "Epic Games Store": "Epic Games",
+  "Xbox Game Pass Cloud": "Game Pass",
+  "Amazon Games": "Amazon",
+};
+
+const getStoreLabel = (storeName: string | null | undefined) =>
+  storeName ? (STORE_LABEL_OVERRIDES[storeName] ?? storeName) : storeName;
+
+/** Short label of the "Onde jogar" row (abbreviation, e.g. `PS4`, `PC`). */
+const getPlatformLabel = (platform: {
+  name: string;
+  abbreviation?: string | null;
+}) => {
+  const abbreviation = platform.abbreviation;
+  if (!abbreviation) return platform.name;
+  return PLATFORM_LABEL_OVERRIDES[abbreviation] ?? abbreviation;
+};
+
 interface DetailsRowProps {
   label: string;
   children: ReactNode;
@@ -29,10 +61,10 @@ interface DetailsRowProps {
 function DetailsRow({ label, children, className }: DetailsRowProps) {
   return (
     <div
-      className={`flex items-center justify-between gap-3 border-b border-solid border-line pb-2.5 lg:flex-col lg:items-start lg:gap-1.5 lg:pb-3 ${className ?? ""}`}
+      className={`flex items-center justify-between gap-3 border-b border-solid border-line pb-2 lg:flex-col lg:items-start lg:gap-1.5 lg:pb-3 ${className ?? ""}`}
       data-slot="overview-details-row"
     >
-      <span className="shrink-0 text-[13px] text-dimmed-1 lg:text-[12px] lg:font-medium">
+      <span className="shrink-0 text-[12px] text-dimmed-1 lg:font-medium">
         {label}
       </span>
       <div className="min-w-0 text-right text-[13px] font-medium text-foreground lg:w-full lg:text-left lg:text-[14px]">
@@ -89,12 +121,12 @@ export function GameInfoOverviewDetails({
           </DetailsRow>
         )}
         {developer.length > 0 && (
-          <DetailsRow label={t("game.details.developers")}>
+          <DetailsRow label={t("game.page.overview.detailDeveloper")}>
             {developer}
           </DetailsRow>
         )}
         {publisher.length > 0 && (
-          <DetailsRow label={t("game.details.publishers")}>
+          <DetailsRow label={t("game.page.overview.detailPublisher")}>
             {publisher}
           </DetailsRow>
         )}
@@ -126,7 +158,7 @@ export function GameInfoOverviewDetails({
                       />
                     )}
                     <span className="text-[13px] font-normal text-dimmed-2">
-                      {platform.name}
+                      {getPlatformLabel(platform)}
                     </span>
                   </span>
                 );
@@ -163,7 +195,7 @@ export function GameInfoOverviewDetails({
                       />
                     )}
                     <span className="text-[13px] font-normal text-dimmed-2">
-                      {store.storeName}
+                      {getStoreLabel(store.storeName)}
                     </span>
                   </a>
                 );

@@ -1,6 +1,9 @@
 /* Game discussion tab: post composer and the comments side panel. */
 
 .editorRoot.editorRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   border: 0;
   background: transparent;
 }
@@ -15,31 +18,87 @@
   background: var(--gn-panel-raised);
 }
 
-.editorControlsGroup.editorControlsGroup {
-  gap: 2px;
-  padding: 0;
-  margin: 0;
-  background: transparent;
-}
-
-.editorControl.editorControl {
+/* Text controls of the composer toolbar (B, I, U, S, Link, Remover link). */
+.toolbarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 32px;
-  min-width: 32px;
   padding: 0 10px;
   border: 0;
   border-radius: var(--gn-radius-md);
-  color: var(--gn-dimmed-2);
   background: transparent;
+  color: var(--gn-dimmed-2);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
 }
 
-.editorControl.editorControl:hover {
+.toolbarButton:hover {
   color: var(--gn-text-emphasis);
   background: color-mix(in srgb, var(--gn-text-emphasis) 8%, transparent);
 }
 
-.editorControl.editorControl[data-active] {
+.toolbarButton[data-active] {
   color: var(--gn-text-emphasis);
   background: color-mix(in srgb, var(--gn-text-emphasis) 12%, transparent);
+}
+
+/* Mantine's link control drawn as a text control: the icon control sits
+   invisible on top of the localized label so the label opens the URL editor. */
+.linkControl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--gn-radius-md);
+  color: var(--gn-dimmed-2);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.linkControl::after {
+  content: attr(data-label);
+}
+
+.linkControl:hover {
+  color: var(--gn-text-emphasis);
+  background: color-mix(in srgb, var(--gn-text-emphasis) 8%, transparent);
+}
+
+.linkControl:has([data-active]) {
+  color: var(--gn-text-emphasis);
+  background: color-mix(in srgb, var(--gn-text-emphasis) 12%, transparent);
+}
+
+.linkButton.linkButton {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+}
+
+.linkButton :global(svg) {
+  display: none;
+}
+
+.toolbarDivider {
+  flex-shrink: 0;
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--gn-line);
 }
 
 .editorContent.editorContent {
@@ -66,6 +125,16 @@
 .editorContent.editorContent :global(.ProseMirror p) {
   margin: 0;
   font-size: 14px;
+}
+
+.editorContent.editorContent :global(.ProseMirror p.is-editor-empty:first-of-type)::before {
+  height: 0;
+  color: var(--gn-dimmed-1);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: inherit;
+  float: left;
+  pointer-events: none;
 }
 
 /* Read-only post body, already rendered by Tiptap. */
@@ -128,15 +197,16 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 12px 0 10px;
+  padding: 8px 12px 8px 10px;
   border: 0;
   border-radius: var(--gn-radius-lg);
   background: var(--gn-panel-raised);
   color: var(--gn-dimmed-2);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 16px;
+  cursor: pointer;
 }
 
 .imageButton:hover {
@@ -187,26 +257,40 @@
 }
 
 /* Posts / comments list cards. */
-.postCard {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid transparent;
-  border-radius: var(--gn-radius-base);
-  background: var(--gn-paper-2);
-  transition: border-color 150ms ease;
-}
-
-.postCard[data-selected="true"] {
-  border-color: var(--gn-brand);
-}
-
+.postCard,
 .commentCard {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--gn-radius-base);
+  border-radius: var(--gn-radius-sm, 4px);
   background: var(--gn-paper-2);
+}
+
+/* Figma's card body keeps a two-line rhythm and centres short bodies. */
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 70px;
+}
+
+/* Footer actions: 20px hit areas, 18px icons and 32px between them. */
+.cardFooter :global(button) {
+  width: auto;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+}
+
+.cardFooter :global(svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.cardFooter :global(p) {
+  font-size: 11px;
+  line-height: 1;
 }

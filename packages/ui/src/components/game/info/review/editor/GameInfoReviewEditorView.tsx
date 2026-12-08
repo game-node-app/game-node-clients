@@ -193,43 +193,48 @@ const GameInfoReviewEditorView = ({
     return (
       <GamePanel
         title={t("review.titles.yourReview")}
+        className={"lg:gap-3"}
         action={
           <>
-            {/* Desktop: outlined tertiary button. Mobile: plain brand label. */}
+            {/* Figma desktop: outlined brand button, 36 tall (120 for
+                "Editar"), radius 8. */}
             <Button
               variant={"outline"}
               color={"brand"}
-              size={"sm"}
               radius={"md"}
-              className={"hidden lg:inline-block"}
+              className={
+                "hidden h-9 min-w-[7.5rem] px-4 text-[15px] font-semibold lg:inline-flex"
+              }
               onClick={() => setIsEditMode((previous) => !previous)}
             >
               {panelActionLabel}
             </Button>
-            <Button
-              variant={"transparent"}
-              color={"brand"}
-              size={"compact-md"}
-              px={0}
-              className={"text-[13px] font-medium lg:hidden"}
+            {/* Mobile: plain brand label on the panel title row, so the row
+                keeps the design height (the padded hit area is visual only). */}
+            <button
+              type="button"
+              className="-my-2 shrink-0 rounded-sm py-2 text-[13px] font-medium text-brand transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-focus/60 focus-visible:outline-none lg:hidden"
               onClick={() => setIsEditMode((previous) => !previous)}
             >
               {panelActionLabel}
-            </Button>
+            </button>
           </>
         }
       >
-        <p className="text-[13px] text-dimmed-1">
-          {t("review.descriptions.writePublic")}
-        </p>
-        {isEditMode
-          ? renderEditor()
-          : reviewQuery.data != undefined && (
-              <GameReviewCard
-                review={reviewQuery.data}
-                onEditStart={() => setIsEditMode(true)}
-              />
-            )}
+        <div className="flex flex-col gap-2">
+          {/* The helper line only exists in the desktop frame. */}
+          <p className="hidden text-[13px] leading-5 text-dimmed-1 lg:block">
+            {t("review.descriptions.writePublic")}
+          </p>
+          {isEditMode
+            ? renderEditor()
+            : reviewQuery.data != undefined && (
+                <GameReviewCard
+                  review={reviewQuery.data}
+                  onEditStart={() => setIsEditMode(true)}
+                />
+              )}
+        </div>
       </GamePanel>
     );
   }

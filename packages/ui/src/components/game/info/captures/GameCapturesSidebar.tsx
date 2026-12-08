@@ -19,6 +19,13 @@ export interface GameCapturesSidebarProps {
   onUpload: () => void;
 }
 
+/** 36x20 switch track of the design, shared by the side panel and mobile card. */
+export const CAPTURE_SPOILER_SWITCH_STYLES = {
+  root: { width: 36, flexShrink: 0 },
+  track: { width: 36, minWidth: 36, height: 20 },
+  thumb: { width: 16, height: 16 },
+} as const;
+
 /**
  * Desktop right column of the captures tab: the upload invitation, the
  * "No spoilers" switch with the viewer's playtime and the moment breakdown of
@@ -42,7 +49,7 @@ export function GameCapturesSidebar({
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <GamePanel className="gap-4 p-5 lg:p-5" contentClassName="gap-4">
+      <GamePanel className="lg:p-5" contentClassName="gap-4">
         <div className="flex flex-col gap-1.5">
           <p className="text-foreground m-0 text-[16px] font-semibold">
             {t("game.page.captures.shareMomentTitle")}
@@ -57,7 +64,7 @@ export function GameCapturesSidebar({
           color="brand"
           fullWidth
           onClick={onUpload}
-          className="h-11 rounded-lg text-[15px] font-semibold"
+          className="h-11 rounded-lg text-[14px] font-semibold"
         >
           {t("captures.common.upload")}
         </Button>
@@ -68,7 +75,7 @@ export function GameCapturesSidebar({
         </p>
       </GamePanel>
 
-      <GamePanel className="gap-4 p-5 lg:p-5" contentClassName="gap-4">
+      <GamePanel className="lg:p-5" contentClassName="gap-4">
         <div className="flex items-center gap-3">
           <IconEyeOff
             size={20}
@@ -89,12 +96,12 @@ export function GameCapturesSidebar({
           </div>
           <Switch
             color="brand"
-            size="md"
             checked={noSpoilers}
             onChange={(event) =>
               onNoSpoilersChange(event.currentTarget.checked)
             }
             aria-label={t("game.page.captures.noSpoilersTitle")}
+            styles={CAPTURE_SPOILER_SWITCH_STYLES}
           />
         </div>
         <p className="text-dimmed-2 m-0 text-[13px]">
@@ -103,10 +110,11 @@ export function GameCapturesSidebar({
       </GamePanel>
 
       {topMoments.length > 0 && (
-        <GamePanel className="gap-4 p-5 lg:p-5" contentClassName="gap-3">
-          <p className="text-foreground m-0 text-[16px] font-semibold">
-            {t("game.page.captures.topMomentsTitle")}
-          </p>
+        <GamePanel
+          className="lg:p-5"
+          contentClassName="gap-3"
+          title={t("game.page.captures.topMomentsTitle")}
+        >
           {topMoments.slice(0, 5).map((entry) => (
             <div
               key={entry.moment}
@@ -121,9 +129,9 @@ export function GameCapturesSidebar({
                   {entry.count}
                 </span>
               </div>
-              <div className="bg-nav-raised h-1.5 overflow-hidden rounded-full">
+              <div className="bg-nav-raised h-1.5 overflow-hidden rounded-[3px]">
                 <div
-                  className="bg-brand h-full rounded-full"
+                  className="bg-brand h-full rounded-[3px]"
                   style={{
                     width: `${
                       maxMomentCount > 0

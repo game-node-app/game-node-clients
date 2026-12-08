@@ -46,9 +46,18 @@ const GameInfoPostsScreen = ({ gameId }: Props) => {
   const list = (
     <>
       <header className="flex flex-col gap-0.5 pt-2">
-        <h2 className="m-0 text-[16px] leading-normal font-semibold text-foreground lg:text-[18px]">
+        <h2 className="m-0 text-[16px] leading-snug font-semibold text-foreground lg:text-[18px]">
           {t("game.page.discussion.communityPosts")}
         </h2>
+        {posts.length > 0 && (
+          <span className="text-[12px] leading-normal text-dimmed-1">
+            {t("game.page.discussion.postsCount", {
+              count: postsQuery.hasNextPage
+                ? `${posts.length}+`
+                : `${posts.length}`,
+            })}
+          </span>
+        )}
       </header>
       {postsQuery.isLoading ? (
         <CenteredLoading />
@@ -61,7 +70,7 @@ const GameInfoPostsScreen = ({ gameId }: Props) => {
           {postsQuery.isError && (
             <CenteredErrorMessage error={postsQuery.error} />
           )}
-          <Stack className={"w-full gap-2"}>
+          <Stack className={"w-full gap-3"}>
             {posts.map((post) => (
               <GameDiscussionPostCard
                 key={post.id}

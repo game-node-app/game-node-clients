@@ -28,7 +28,7 @@ export function GameInfoReviewScreen({
     <GameInfoTabLayout
       mobileOrder="side-first"
       main={
-        <div className="flex w-full min-w-0 flex-col gap-4">
+        <div className="flex w-full min-w-0 flex-col gap-3 lg:gap-4">
           <GameInfoReviewEditorView
             key={`own-review-${gameId}`}
             gameId={gameId}
@@ -46,9 +46,9 @@ export function GameInfoReviewScreen({
           <GameUserRatingCard gameId={gameId} variant="reviews" />
           <GamePanel
             title={t("game.page.reviews.about.title")}
-            className="hidden lg:flex"
+            className="hidden lg:flex lg:gap-2"
           >
-            <p className="text-[13px] leading-5 text-dimmed-2">
+            <p className="text-[13px] leading-5 text-muted">
               {t("game.page.reviews.about.description")}
             </p>
           </GamePanel>

@@ -328,7 +328,11 @@ describe("game overview tab", () => {
     expect(screen.getByText("Arkane Studios")).toBeTruthy();
     expect(screen.getByText("Bethesda Softworks")).toBeTruthy();
     expect(screen.getByText("Where to play")).toBeTruthy();
-    expect(screen.getByText("PC (Microsoft Windows)")).toBeTruthy();
+    // Short platform labels of the design, not the full IGDB names.
+    expect(screen.getByText("PC")).toBeTruthy();
+    expect(screen.getByText("PS4")).toBeTruthy();
+    expect(screen.getByText("Xbox One")).toBeTruthy();
+    expect(screen.queryByText("PC (Microsoft Windows)")).toBeNull();
     expect(screen.getByText("Where to buy")).toBeTruthy();
 
     // User rating and time to beat

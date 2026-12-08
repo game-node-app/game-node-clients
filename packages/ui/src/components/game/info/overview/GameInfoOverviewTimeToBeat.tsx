@@ -45,7 +45,7 @@ export function GameInfoOverviewTimeToBeat({
     <div className={className} data-slot="overview-time-to-beat">
       <GamePanel
         title={t("game.page.overview.timeToBeat")}
-        contentClassName="gap-3.5"
+        contentClassName="gap-3 lg:gap-3.5"
       >
         {rows.map((row) => (
           <div

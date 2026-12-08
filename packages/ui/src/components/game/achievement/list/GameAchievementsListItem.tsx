@@ -25,9 +25,10 @@ const TROPHY_LABEL_KEYS = {
 } as const;
 
 /**
- * Achievement row of the game page: 40 px icon, name, description and a
- * brand-coloured meta line with the rarity, the gamerscore and the obtained
- * date (or the player share of a locked achievement).
+ * Achievement card of the game page (design `Profile/Achievement`): 40x47
+ * icon, name, description and a brand-coloured meta line with the rarity, the
+ * gamerscore and the obtained date (or the player share of a locked
+ * achievement). Locked cards are dimmed as a whole.
  */
 const GameAchievementsListItem = ({
   achievement,
@@ -62,40 +63,25 @@ const GameAchievementsListItem = ({
   return (
     <article
       className={cn(
-        "flex w-full items-center gap-4 rounded-lg border border-solid border-line bg-paper-7 p-4",
+        "flex w-full items-center gap-4 rounded-xl border border-solid border-line bg-paper-7 p-4",
+        !achievement.isObtained && "opacity-45",
       )}
       data-slot="game-achievement"
       data-obtained={achievement.isObtained || undefined}
     >
-      {/* Locked achievements dim the artwork and the title instead of the
-          whole card: card-wide opacity drops the text below AA contrast on
-          light themes. */}
-      <div
-        className={cn(
-          "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-paper-4",
-          !achievement.isObtained && "opacity-50",
-        )}
-      >
+      <div className="flex h-[47px] w-10 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-paper-4">
         {achievement.iconUrl ? (
           <Image
             src={achievement.iconUrl}
             alt={achievement.name}
-            className={cn(
-              "size-10 object-cover",
-              !achievement.isObtained && "grayscale",
-            )}
+            className="size-full object-cover"
           />
         ) : (
           <IconTrophy size={20} aria-hidden className="text-dimmed-2" />
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-1">
-        <p
-          className={cn(
-            "text-[14px] leading-tight font-semibold",
-            achievement.isObtained ? "text-foreground" : "text-dimmed-2",
-          )}
-        >
+        <p className="text-[14px] leading-tight font-semibold text-foreground">
           {achievement.name}
         </p>
         {achievement.description && (
@@ -117,11 +103,7 @@ const GameAchievementsListItem = ({
             )}
             {details.map((detail, index) => (
               <Fragment key={`${detail}-${index}`}>
-                {index > 0 && (
-                  <span aria-hidden className="text-dimmed-1">
-                    {DETAIL_SEPARATOR}
-                  </span>
-                )}
+                {index > 0 && <span aria-hidden>{DETAIL_SEPARATOR}</span>}
                 <span>{detail}</span>
               </Fragment>
             ))}

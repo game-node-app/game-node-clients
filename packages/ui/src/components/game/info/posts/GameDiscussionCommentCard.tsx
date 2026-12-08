@@ -11,6 +11,7 @@ import { getCommentReportType } from "#@/components/comment/util/getCommentRepor
 import { getCommentStatisticsType } from "#@/components/comment/util/getCommentStatisticsType";
 import { ReportCreateFormModal } from "#@/components/report/modal/ReportCreateFormModal";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { cn } from "#@/util";
 import { useDisclosure } from "@mantine/hooks";
 import { Group } from "@mantine/core";
 import dayjs from "dayjs";
@@ -62,7 +63,7 @@ const GameDiscussionCommentCard = ({
             lh: "normal",
           }}
         />
-        <ItemDropdown>
+        <ItemDropdown size={20} iconSize={16}>
           {isOwnComment ? (
             <ItemDropdown.RemoveButton onClick={removeModalUtils.open} />
           ) : (
@@ -70,14 +71,24 @@ const GameDiscussionCommentCard = ({
           )}
         </ItemDropdown>
       </header>
-      <div className={`px-2 ${classes.postContent}`}>
+      <div className={cn("w-full px-2", classes.cardBody, classes.postContent)}>
         <RichTextContent content={comment.content} />
       </div>
-      <footer className="mt-1 flex h-10 w-full items-center justify-between border-0 border-t border-solid border-line px-2 py-[10px]">
-        <span className="text-[10px] leading-normal text-chalk">
-          {dayjs(comment.createdAt).format("DD/MM/YYYY HH:mm")}
-        </span>
-        <Group gap={2} wrap="nowrap">
+      <footer
+        className={cn(
+          "flex h-10 w-full items-center justify-between border-0 border-t border-solid border-line px-2 py-[10px]",
+          classes.cardFooter,
+        )}
+      >
+        <Group gap={12} wrap="nowrap">
+          <span className="text-[10px] leading-normal text-chalk">
+            {dayjs(comment.createdAt).format("DD/MM/YYYY")}
+          </span>
+          <span className="text-[10px] leading-normal text-chalk">
+            {dayjs(comment.createdAt).format("HH:mm")}
+          </span>
+        </Group>
+        <Group gap={32} wrap="nowrap">
           <CommentsReplyButton comment={comment} />
           <ItemLikesButton
             sourceId={comment.id}

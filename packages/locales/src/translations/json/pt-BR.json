@@ -2195,7 +2195,19 @@
         "image": "Imagem",
         "loadingMore": "Carregando mais postagens…",
         "commentsEmpty": "Nenhum comentário ainda.",
-        "selectPost": "Selecione uma postagem para ver os comentários."
+        "selectPost": "Selecione uma postagem para ver os comentários.",
+        "toolbar": {
+          "bold": "B",
+          "boldLabel": "Negrito",
+          "italic": "I",
+          "italicLabel": "Itálico",
+          "underline": "U",
+          "underlineLabel": "Sublinhado",
+          "strike": "S",
+          "strikeLabel": "Tachado",
+          "link": "Link",
+          "unlink": "Remover link"
+        }
       },
       "captures": {
         "count_one": "{{count}} captura",
@@ -2242,6 +2254,11 @@
         "sessionsSource": "Importado da {{source}}",
         "achievementRarity": "Rara · {{percent}}% dos jogadores",
         "details": "Detalhes",
+        "detailDeveloper": "Desenvolvedora",
+        "detailPublisher": "Editora",
+        "progressAddedDesc": "Jogo na sua coleção",
+        "progressReviewedDesc": "Você publicou uma avaliação",
+        "progressFinishedDesc": "Marque como concluído",
         "timeToBeat": "Tempo para zerar",
         "seeMore": "Ver mais",
         "seeLess": "Ver menos"

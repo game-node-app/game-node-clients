@@ -321,6 +321,9 @@ describe("game achievements screen", () => {
     ).toBeTruthy();
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByText(/Obtida em/)).toBeNull();
+    // The panel keeps the public catalogue totals, without progress bars.
+    expect(storeRow(container, 1)).toBeTruthy();
+    expect(storeRow(container, 1).getAttribute("data-linked")).toBeNull();
     // Catalogue and rarity are still public.
     expect(screen.getByText("The Good Doctor")).toBeTruthy();
     expect(screen.getByText("72.4% dos jogadores")).toBeTruthy();
@@ -343,6 +346,8 @@ describe("game achievements screen", () => {
       within(progressPanel(container)).getByText("2 conquistas"),
     ).toBeTruthy();
     expect(within(progressPanel(container)).queryByText("1 de 2")).toBeNull();
-    expect(storeRow(container, 11).getAttribute("data-linked")).toBeNull();
+    // The panel only lists stores whose progress is known.
+    expect(storeRow(container, 11)).toBeNull();
+    expect(storeRow(container, 1)).toBeTruthy();
   });
 });

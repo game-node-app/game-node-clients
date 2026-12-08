@@ -2200,6 +2200,18 @@ export type TranslationSchema = {
         loadingMore: string;
         commentsEmpty: string;
         selectPost: string;
+        toolbar: {
+          bold: string;
+          boldLabel: string;
+          italic: string;
+          italicLabel: string;
+          underline: string;
+          underlineLabel: string;
+          strike: string;
+          strikeLabel: string;
+          link: string;
+          unlink: string;
+        };
       };
       captures: {
         count_one: string;
@@ -2246,6 +2258,11 @@ export type TranslationSchema = {
         sessionsSource: string;
         achievementRarity: string;
         details: string;
+        detailDeveloper: string;
+        detailPublisher: string;
+        progressAddedDesc: string;
+        progressReviewedDesc: string;
+        progressFinishedDesc: string;
         timeToBeat: string;
         seeMore: string;
         seeLess: string;
