@@ -1,6 +1,7 @@
 import { cn, useUserId } from "@repo/ui";
 import { AppPage } from "@/components/general/AppPage.tsx";
-import { IonRefresher, IonRefresherContent } from "@ionic/react";
+import { useMobileCaptureUpload } from "@/components/captures/useMobileCaptureUpload";
+import { IonButton, IonRefresher, IonRefresherContent } from "@ionic/react";
 import { Stack } from "@mantine/core";
 import ConsoleHero from "@repo/ui/theme/console-hero";
 import { useTranslation } from "@repo/locales";
@@ -8,6 +9,7 @@ import {
   BackToTopButton,
   buildPresenterComponent,
   HomeActivityShelf,
+  CapturesFeedPageView,
   HomeEventsSection,
   HomeView,
   RecentBlogPostsCarousel,
@@ -16,6 +18,7 @@ import {
   TrendingReviewCarousel,
 } from "@repo/ui";
 import { Activity } from "@repo/wrapper/server";
+import { IconCamera } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useRef } from "react";
@@ -49,6 +52,7 @@ const HomePage = () => {
   const queryClient = useQueryClient();
 
   const userId = useUserId();
+  const captureUpload = useMobileCaptureUpload({ userId });
 
   const eventsSection = <HomeEventsSection />;
   const recentActivityShelf = (
@@ -63,6 +67,9 @@ const HomePage = () => {
       type={ActivityType.REVIEW}
     />
   );
+  // M5: the compact Community feed carries its own title + "see all" link to
+  // /captures; the camera quick entry lives in the page toolbar.
+  const capturesShelf = <CapturesFeedPageView compact />;
   // The console home renders its own rows/releases/blog, so only the sections
   // it does not replace are passed through as extras.
   const platformExtras = (
@@ -78,6 +85,16 @@ const HomePage = () => {
       title={t("navigation.home")}
       withMenuButton
       withSearch
+      endButtons={
+        userId ? (
+          <IonButton
+            onClick={captureUpload.openUpload}
+            aria-label={t("captures.common.uploadShort")}
+          >
+            <IconCamera size={20} aria-hidden />
+          </IonButton>
+        ) : undefined
+      }
       contentProps={{
         ref: contentRef,
         fixedSlotPlacement: "before",
@@ -112,6 +129,9 @@ const HomePage = () => {
             queryClient.invalidateQueries({
               queryKey: ["recap"],
             }),
+            queryClient.invalidateQueries({
+              queryKey: ["captures"],
+            }),
           ];
 
           await Promise.all(promises);
@@ -123,7 +143,7 @@ const HomePage = () => {
       </IonRefresher>
       {/*<HomeFab contentRef={contentRef} />*/}
       <BackToTopButton />
-      <HomeViewPresenter extras={platformExtras}>
+      <HomeViewPresenter extras={platformExtras} captures={capturesShelf}>
         <Stack
           className={cn(
             "w-full gap-8 my-4",
@@ -142,11 +162,13 @@ const HomePage = () => {
             withControls={false}
           />
           <RecentBlogPostsPresenter />
+          {capturesShelf}
           {recentActivityShelf}
           {lastReviewsShelf}
           <HomeReleasesPresenter />
         </Stack>
       </HomeViewPresenter>
+      {captureUpload.modals}
     </AppPage>
   );
 };

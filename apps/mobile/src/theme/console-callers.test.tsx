@@ -36,6 +36,19 @@ vi.mock("@/components/general/AppPage.tsx", () => ({
 }));
 
 vi.mock("@ionic/react", () => ({
+  IonButton: ({
+    children,
+    onClick,
+    "aria-label": ariaLabel,
+  }: {
+    children?: ReactNode;
+    onClick?: () => void;
+    "aria-label"?: string;
+  }) => (
+    <button type="button" onClick={onClick} aria-label={ariaLabel}>
+      {children}
+    </button>
+  ),
   IonRefresher: ({ children }: { children?: ReactNode }) => <>{children}</>,
   IonRefresherContent: () => null,
   IonSelect: ({ "aria-label": label }: { "aria-label"?: string }) => (
@@ -60,6 +73,11 @@ vi.mock("@repo/ui", async () => {
         "div",
         { "data-slot": "extras" },
         props.extras as ReactNode,
+      ),
+      React.createElement(
+        "div",
+        { "data-slot": "captures" },
+        props.captures as ReactNode,
       ),
       React.createElement(
         "div",
@@ -102,6 +120,14 @@ vi.mock("@repo/ui", async () => {
   return {
     BackToTopButton: () => null,
     buildPresenterComponent: () => Probe,
+    CaptureCropEditorModal: () => null,
+    CapturesFeedPageView: () =>
+      React.createElement(
+        "span",
+        { "data-slot": "captures-feed" },
+        "captures-feed",
+      ),
+    CaptureUploadModal: () => null,
     cn: (...classes: Array<string | false>) =>
       classes.filter(Boolean).join(" "),
     CenteredErrorMessage: ({ message }: { message: string }) =>
@@ -144,6 +170,12 @@ vi.mock("@repo/ui", async () => {
       isError: false,
       hasNextPage: false,
       fetchNextPage: vi.fn(),
+    }),
+    useRouter: () => ({
+      pathname: "/",
+      back: () => {},
+      push: async () => {},
+      query: new URLSearchParams(),
     }),
     useUserId: () => state.userId,
   };
@@ -279,5 +311,11 @@ describe("mobile home caller under the console experience", () => {
     // the caller passes each platform-only section once
     expect(screen.getAllByText("events")).toHaveLength(1);
     expect(document.querySelectorAll("[data-slot='activity']")).toHaveLength(2);
+    // The captures feed has its own slot so the console home can place it
+    // right after the trending reviews row.
+    expect(screen.getAllByText("captures-feed")).toHaveLength(1);
+    expect(document.querySelector("[data-slot='captures']")?.textContent).toBe(
+      "captures-feed",
+    );
   });
 });

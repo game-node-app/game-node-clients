@@ -129,6 +129,31 @@ describe("useContentTranslation", () => {
     expect(result.current.content).toBe("translated pt-1");
   });
 
+  it("starts each item from the preferences when one hook pages between items", async () => {
+    mockTranslations();
+    const { result, rerender } = renderHook(
+      ({ sourceId }: { sourceId: string }) =>
+        useContentTranslation({
+          sourceType: REVIEW,
+          sourceId,
+          content: `original ${sourceId}`,
+        }),
+      {
+        wrapper: createWrapper(newQueryClient()),
+        initialProps: { sourceId: "pt-1" },
+      },
+    );
+
+    await waitFor(() => expect(result.current.content).toBe("translated pt-1"));
+    act(() => result.current.toggle());
+    expect(result.current.content).toBe("original pt-1");
+
+    // The pick on the first item does not carry over to the next one.
+    rerender({ sourceId: "pt-2" });
+    await waitFor(() => expect(result.current.content).toBe("translated pt-2"));
+    expect(result.current.isShowingTranslation).toBe(true);
+  });
+
   it("keeps the original and hides the switch when no translation exists", async () => {
     const spy = mockTranslations();
     const { result } = renderHook(

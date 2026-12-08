@@ -64,14 +64,15 @@ export const useGameBackdrop = (game: Game | undefined) => {
     ? getGameBackdropCandidates(game, ImageSize.FULL_HD)
     : undefined;
   const artworksKey = candidates?.artworks.join("|");
+  const gameId = game?.id;
 
   useEffect(() => {
-    if (!game || !artworksKey) return;
+    if (gameId == null || !artworksKey) return;
     let cancelled = false;
     (async () => {
       for (const url of artworksKey.split("|")) {
         if (await isScene(url)) {
-          if (!cancelled) setChosen({ id: game.id, url });
+          if (!cancelled) setChosen({ id: gameId, url });
           return;
         }
       }
@@ -79,7 +80,7 @@ export const useGameBackdrop = (game: Game | undefined) => {
     return () => {
       cancelled = true;
     };
-  }, [game?.id, artworksKey]);
+  }, [gameId, artworksKey]);
 
   if (!game || !candidates) return undefined;
   return chosen?.id === game.id ? chosen.url : candidates.fallback;

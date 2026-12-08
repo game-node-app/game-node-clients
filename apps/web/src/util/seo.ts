@@ -1,5 +1,9 @@
 import { getSizedImageUrl, ImageSize } from "@repo/ui";
-import { Profile, ProfileService } from "@repo/wrapper/server";
+import {
+  Profile,
+  ProfileResponseDto,
+  ProfileService,
+} from "@repo/wrapper/server";
 import type { GetServerSidePropsContext } from "next";
 
 /** Public origin of the website. Link previews and sitemaps need absolute URLs. */
@@ -24,39 +28,82 @@ export function localizedUrl(locale: string, path: string): string {
 const MAX_PREVIEW_IMAGE_BYTES = 300_000;
 const PREVIEW_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+/**
+ * Absolute URL of a stored upload (`bucket/key`); absolute URLs pass through.
+ */
+export function storedUploadUrl(
+  keyOrUrl: string | null | undefined,
+): string | null {
+  if (!keyOrUrl) return null;
+  const value = keyOrUrl.trim();
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+  const bucket = process.env.NEXT_PUBLIC_S3_BUCKET_URL?.replace(/\/$/, "");
+  return bucket ? `${bucket}/${value}` : null;
+}
+
+/**
+ * Absolute URL of a stored upload for link previews; `null` when the file is
+ * too heavy or in a format the chat apps reject.
+ */
+export function storedUploadPreviewUrl(
+  keyOrUrl: string | null | undefined,
+  image: { size: number; mimetype: string | null | undefined },
+): string | null {
+  if (!keyOrUrl || image.size > MAX_PREVIEW_IMAGE_BYTES) {
+    return null;
+  }
+  if (!image.mimetype || !PREVIEW_IMAGE_TYPES.includes(image.mimetype)) {
+    return null;
+  }
+  return storedUploadUrl(keyOrUrl);
+}
+
 /** Data of a profile that pages need for their title and link preview. */
 export type SeoProfile = {
   userId: string;
   username: string;
   bio: string | null;
   imageUrl: string | null;
-  /** The image is the (landscape) banner rather than the (square) avatar. */
+  /** The image is a landscape one (cover capture or banner), not the square avatar. */
   wideImage: boolean;
 };
 
 type StoredImage = Profile["avatar"] | Profile["banner"];
 
 function previewImageUrl(image: StoredImage): string | null {
-  if (
-    !image ||
-    image.size > MAX_PREVIEW_IMAGE_BYTES ||
-    !PREVIEW_IMAGE_TYPES.includes(image.mimetype)
-  ) {
-    return null;
-  }
-  const bucket = process.env.NEXT_PUBLIC_S3_BUCKET_URL;
-  return bucket ? `${bucket}/${image.filename}.${image.extension}` : null;
+  if (!image) return null;
+  return storedUploadPreviewUrl(`${image.filename}.${image.extension}`, {
+    size: image.size,
+    mimetype: image.mimetype,
+  });
 }
 
-export function toSeoProfile(profile: Profile): SeoProfile {
+export function toSeoProfile(
+  profile: Profile & {
+    coverCapture?: ProfileResponseDto["coverCapture"];
+    bannerVideo?: ProfileResponseDto["bannerVideo"];
+  },
+): SeoProfile {
   const banner = previewImageUrl(profile.banner);
   const avatar = previewImageUrl(profile.avatar);
+  // The profile's cover capture wins over the stored banner, exactly like the
+  // header does; a published banner video takes over and has no still image.
+  const cover =
+    !profile.bannerVideo && profile.coverCapture
+      ? storedUploadUrl(
+          profile.coverCapture.previewImageUrl ?? profile.coverCapture.imageUrl,
+        )
+      : null;
+  const wide = cover ?? banner;
   return {
     userId: profile.userId,
     username: profile.username,
     bio: profile.bio || null,
-    imageUrl: banner ?? avatar,
-    wideImage: banner != undefined,
+    imageUrl: wide ?? avatar,
+    wideImage: wide != null,
   };
 }
 

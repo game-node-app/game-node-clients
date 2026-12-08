@@ -17,6 +17,7 @@ import type { Area } from "react-easy-crop";
 import type { FileWithPath } from "@mantine/dropzone";
 import { UIProvider, type UIHookRegistry } from "@repo/ui";
 import {
+  CapturesService,
   ProfileService,
   UploadProfileVideoResponseDto,
 } from "@repo/wrapper/server";
@@ -34,6 +35,7 @@ const mocks = vi.hoisted(() => ({
   profileData: undefined as Record<string, unknown> | undefined,
   dropzoneProps: undefined as Record<string, unknown> | undefined,
   cropperProps: undefined as Record<string, unknown> | undefined,
+  captures: [] as Record<string, unknown>[],
 }));
 
 vi.mock("@repo/locales", () => ({
@@ -41,6 +43,7 @@ vi.mock("@repo/locales", () => ({
     t: (key: string, options?: Record<string, unknown>) =>
       options ? `${key}:${JSON.stringify(options)}` : key,
   }),
+  useI18nContext: () => ({ language: "en" }),
 }));
 
 vi.mock(
@@ -55,6 +58,30 @@ vi.mock(
       data: mocks.profileData,
       isLoading: false,
       invalidate: mocks.profileInvalidate,
+    }),
+  }),
+);
+
+vi.mock(
+  "../../../../../packages/ui/src/components/captures/hooks/useUserCaptures",
+  () => ({
+    useUserCaptures: () => ({
+      data: {
+        pages: [
+          {
+            data: mocks.captures,
+            nextCursor: null,
+            hasNextPage: false,
+          },
+        ],
+      },
+      isPending: false,
+      isError: false,
+      isFetching: false,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage: vi.fn(),
+      refetch: vi.fn(),
     }),
   }),
 );
@@ -207,6 +234,39 @@ const dropFile = (file: File) => {
 
 const mp4File = () => new File(["video"], "clip.mp4", { type: "video/mp4" });
 
+function makeCapture() {
+  return {
+    id: "capture-1",
+    profileUserId: "user-1",
+    storageKey: "capture.webp",
+    imageUrl: "https://cdn.test/capture.webp",
+    originalFilename: "capture.webp",
+    originalFormat: "WEBP",
+    mimeType: "image/webp",
+    sizeBytes: 1024,
+    width: 1920,
+    height: 1080,
+    moments: [],
+    palette: [],
+    isSpoiler: false,
+    communitySpoilerFlags: 0,
+    visibility: "public",
+    source: "upload",
+    likesCount: 0,
+    commentsCount: 0,
+    savesCount: 0,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    game: { id: 1, name: "DragonSword: Awakening", coverUrl: null },
+    isLikedByViewer: false,
+    isSavedByViewer: false,
+    isPinnedInShowcase: false,
+    viewerShouldBlur: false,
+    hasViewerFlaggedSpoiler: false,
+    caption: "Golden hour",
+  };
+}
+
 const mockUploadAccepted = () =>
   vi
     .spyOn(ProfileService, "profileVideoControllerUploadV1")
@@ -227,6 +287,7 @@ beforeEach(() => {
   mocks.cropperProps = undefined;
   mocks.profileInvalidate.mockReset();
   mocks.profileData = undefined;
+  mocks.captures = [];
 
   window.matchMedia = vi.fn().mockReturnValue({
     matches: false,
@@ -373,6 +434,37 @@ describe("ProfileEditAvatarUploader", () => {
 });
 
 describe("ProfileEditBannerUploader", () => {
+  it("uses a capture as the banner from the captures source", async () => {
+    mocks.profileData = {
+      username: "alice",
+      banner: null,
+      bannerVideo: null,
+    };
+    mocks.captures = [makeCapture()];
+    const setCover = vi
+      .spyOn(CapturesService, "capturesShowcaseControllerSetCoverCaptureV1")
+      .mockResolvedValue({} as never);
+    const onClose = vi.fn();
+
+    renderUploader(<ProfileEditBannerUploader onClose={onClose} />);
+
+    fireEvent.click(screen.getByText("profile.bannerEditor.sourceCaptures"));
+    expect(screen.getByText("profile.bannerEditor.capturesHelp")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Golden hour" }));
+
+    expect(screen.getByText("profile.bannerEditor.web")).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "captures.cover.setAsCover" }),
+      );
+    });
+
+    await waitFor(() => expect(setCover).toHaveBeenCalledWith("capture-1"));
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("previews the saved framing on both devices and blocks stale crops", async () => {
     const blob = new Blob(["cropped"], { type: "image/jpeg" });
     const convert = vi

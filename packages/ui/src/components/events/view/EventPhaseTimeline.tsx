@@ -18,6 +18,8 @@ export interface EventPhaseTimelineProps {
   resultsDate: string;
   /** The step of the current phase; its bar is painted in the brand color. */
   active: EventTimelineStep;
+  /** Label and dates side by side (Wide); stacked otherwise. */
+  inline?: boolean;
   className?: string;
 }
 
@@ -43,6 +45,7 @@ export function EventPhaseTimeline({
   votingEndDate,
   resultsDate,
   active,
+  inline = false,
   className,
 }: EventPhaseTimelineProps) {
   const { t } = useTranslation();
@@ -100,13 +103,21 @@ export function EventPhaseTimeline({
                 isActive || isDone ? "bg-brand-5" : "bg-line-strong",
               )}
             />
-            <Stack gap={2}>
+            <div
+              className={cn(
+                "flex min-w-0",
+                inline ? "flex-row items-baseline gap-1.5" : "flex-col gap-0.5",
+              )}
+            >
               <Text
                 fz={12}
                 lh={"normal"}
                 fw={isActive ? 600 : 500}
                 truncate
-                className={isActive ? "text-foreground" : "text-nav-muted"}
+                className={cn(
+                  "shrink-0",
+                  isActive ? "text-foreground" : "text-nav-muted",
+                )}
               >
                 {step.label}
               </Text>
@@ -120,7 +131,7 @@ export function EventPhaseTimeline({
                   {step.range}
                 </Text>
               )}
-            </Stack>
+            </div>
           </Stack>
         );
       })}

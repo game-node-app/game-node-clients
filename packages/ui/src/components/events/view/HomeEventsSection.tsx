@@ -9,6 +9,19 @@ import { EventCard, type EventCardKind } from "./EventCard";
 /** Below `md` the cards become the mobile carousel (frame `5445:2032`). */
 export const HOME_EVENTS_CAROUSEL_QUERY = "(max-width: 62em)";
 
+/**
+ * A Half card is 592 px; with the 16 px gap counted in the slide, two fill a
+ * 1200 px column. Wider columns split evenly.
+ */
+const HALF_SLIDE_SIZE = "clamp(608px, 50%, 100%)";
+
+/**
+ * Raised round arrow over the peeking card. An inactive arrow keeps its slot
+ * (`invisible`, not `hidden`) so "next" stays on the right edge.
+ */
+const DUO_CONTROL_CLASS =
+  "border border-line bg-paper-5 text-foreground opacity-100 shadow-[0_6px_16px_color-mix(in_srgb,var(--gn-scrim)_55%,transparent)] data-[inactive]:invisible";
+
 export interface HomeEventsSectionProps {
   className?: string;
 }
@@ -26,7 +39,8 @@ const AWARDS_CARD_KIND: Record<string, EventCardKind> = {
  *
  * - 0 cards: the section is not rendered at all (no empty gap);
  * - 1 card: Wide on web;
- * - 2 cards: Half + Half on web, Awards first;
+ * - 2 cards: Half + Half on web, Awards first, in a carousel so both keep the
+ *   design's size when the column is narrower than two Half cards;
  * - below `md`: horizontal carousel with a 300 px card and a peek of the next
  *   (a single card fills the full width instead).
  *
@@ -98,11 +112,26 @@ export function HomeEventsSection({ className }: HomeEventsSectionProps) {
             ))}
           </Carousel>
         ) : kinds.length === 2 ? (
-          <div className={"grid w-full grid-cols-1 gap-4 md:grid-cols-2"}>
+          // Two Half cards keep the design's 592 px; when the column is
+          // narrower than both, the second one peeks and scrolls in.
+          <Carousel
+            data-testid={"home-events-duo"}
+            aria-label={t("events.home.carouselLabel")}
+            slideSize={HALF_SLIDE_SIZE}
+            slideGap={"md"}
+            withControls
+            withIndicators={false}
+            emblaOptions={{ align: "start", containScroll: "trimSnaps" }}
+            controlSize={36}
+            classNames={{ control: DUO_CONTROL_CLASS }}
+            className={"w-full"}
+          >
             {kinds.map((kind) => (
-              <EventCard key={kind} kind={kind} layout={"half"} />
+              <Carousel.Slide key={kind}>
+                <EventCard kind={kind} layout={"half"} />
+              </Carousel.Slide>
             ))}
-          </div>
+          </Carousel>
         ) : (
           <EventCard kind={kinds[0]} layout={"wide"} />
         )}

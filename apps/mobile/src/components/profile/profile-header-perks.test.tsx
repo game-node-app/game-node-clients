@@ -80,9 +80,19 @@ const baseProfile = {
   banner: null,
   avatarVideo: null,
   bannerVideo: null,
+  coverCapture: null,
   usernameLastUpdatedAt: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",
+};
+
+const COVER_CAPTURE = {
+  id: "cover-1",
+  imageUrl: "cover-file.png",
+  previewImageUrl: null,
+  crop: null,
+  game: { id: 42, name: "Elden Ring" },
+  playtimeMinutesAtCapture: 300,
 };
 
 function setProfile(
@@ -154,6 +164,62 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe("ProfileUserInfoWithBanner cover actions", () => {
+  function setCoverProfile(overrides: Record<string, unknown>) {
+    mocks.profile = {
+      ...baseProfile,
+      isSupporter: false,
+      supporterPreferences: null,
+      ...overrides,
+    };
+  }
+
+  it("offers Change cover when the profile carries a cover capture", () => {
+    mocks.viewerId = "u1";
+    setCoverProfile({ coverCapture: COVER_CAPTURE });
+
+    renderHeader();
+
+    expect(
+      screen.getByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeNull();
+  });
+
+  it("offers Add banner when there is no cover capture, banner or video", () => {
+    mocks.viewerId = "u1";
+    setCoverProfile({});
+
+    renderHeader();
+
+    expect(
+      screen.getByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeNull();
+  });
+
+  it("offers no cover action when a banner video takes over", () => {
+    mocks.viewerId = "u1";
+    setCoverProfile({
+      coverCapture: COVER_CAPTURE,
+      bannerVideo: { filename: "banner", extension: "mp4" },
+    });
+
+    renderHeader();
+
+    expect(
+      screen.queryByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeNull();
+  });
 });
 
 describe("ProfileUserInfoWithBanner supporter perks", () => {
@@ -256,6 +322,55 @@ describe("ProfileUserInfoWithBanner supporter perks", () => {
       "/profile/u1?settings=profile&section=images",
       expect.objectContaining({ replace: false }),
     );
+  });
+
+  it("offers the owner one banner control that opens the images settings", () => {
+    mocks.viewerId = "u1";
+    renderHeader();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "profile.overview.addBanner" }),
+    );
+
+    expect(mocks.push).toHaveBeenCalledWith(
+      "/profile/u1?settings=profile&section=images",
+      expect.objectContaining({ replace: false }),
+    );
+    expect(
+      screen.queryByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeNull();
+  });
+
+  it("names the control after the uploaded banner when there is one", () => {
+    mocks.viewerId = "u1";
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES);
+    mocks.profile = {
+      ...mocks.profile,
+      banner: { id: 1, filename: "banner", extension: "jpg" },
+    } as never;
+    renderHeader();
+
+    expect(
+      screen.getByRole("button", {
+        name: "settings.profile.images.changeBanner",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeNull();
+  });
+
+  it("keeps the banner control away from visitors", () => {
+    mocks.viewerId = "viewer-2";
+    renderHeader();
+
+    for (const name of [
+      "profile.overview.addBanner",
+      "settings.profile.images.changeBanner",
+      "captures.cover.changeCover",
+    ]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
   });
 
   it("puts the accent CSS variables on the root only for active perks", () => {

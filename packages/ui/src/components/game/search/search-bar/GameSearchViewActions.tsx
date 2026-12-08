@@ -8,7 +8,7 @@ import {
   IconLayoutColumns,
   IconLayoutList,
 } from "@tabler/icons-react";
-import { useContext } from "react";
+import { type ReactNode, useContext } from "react";
 
 interface Props {
   includeExtraContent: boolean;
@@ -17,7 +17,7 @@ interface Props {
   className?: string;
 }
 
-const optionLabel = (icon: React.ReactNode, label: string) => (
+const optionLabel = (icon: ReactNode, label: string) => (
   <span className={"inline-flex items-center gap-1.5"}>
     {icon}
     {label}

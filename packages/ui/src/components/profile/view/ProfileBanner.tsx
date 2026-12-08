@@ -7,18 +7,89 @@ import {
 import { ProfileEditBannerUploader } from "#@/components/profile/edit/ProfileEditBannerUploader";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { ProfileVideo } from "#@/components/profile/view/ProfileVideo";
+import { CaptureContextBadge } from "#@/components/captures/primitives/CaptureContextBadge";
+import {
+  formatCapturePlaytimeHours,
+  getCaptureCropStyle,
+  getCaptureImageUrl,
+} from "#@/components/captures/util/captureConstants";
 import { Modal, cn } from "#@/util";
 import { getS3StoredUpload } from "#@/util/getServerStoredImages";
 import { ActionIcon, Box, Center, Paper } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconCameraPlus } from "@tabler/icons-react";
-import type { CSSProperties, PropsWithChildren } from "react";
+import { useI18nContext, useTranslation } from "@repo/locales";
+import type { ProfileCoverCaptureResponseDto } from "@repo/wrapper/server";
+import { IconCameraPlus, IconPhoto } from "@tabler/icons-react";
+import { type CSSProperties, type PropsWithChildren } from "react";
 
 interface ProfileBannerProps extends PropsWithChildren {
   userId: string;
   showEditButton?: boolean;
   customSource?: string;
   layout?: "cover" | "compact";
+}
+
+/**
+ * Capture chosen as the profile cover. It arrives with the profile itself, so
+ * the banner never needs a second request (which used to paint the old banner
+ * first and then swap it out).
+ */
+function ProfileCoverCaptureLayer({
+  cover,
+  imageUrl,
+}: {
+  cover: ProfileCoverCaptureResponseDto;
+  imageUrl: string;
+}) {
+  const { t } = useTranslation();
+  const { language } = useI18nContext();
+
+  const gameName = cover.game?.name ?? t("captures.common.unknownGame");
+  const hours = formatCapturePlaytimeHours(cover.playtimeMinutesAtCapture);
+  const formattedHours = hours?.toLocaleString(language);
+  const compactLabel =
+    formattedHours != null
+      ? t("captures.cover.badgeShort", {
+          game: gameName,
+          hours: formattedHours,
+        })
+      : t("captures.cover.badgeNoHours", { game: gameName });
+
+  return (
+    <>
+      <img
+        data-testid={"profile-cover-capture"}
+        src={imageUrl}
+        alt={""}
+        style={getCaptureCropStyle(cover.crop)}
+        className={"absolute inset-0 h-full w-full"}
+      />
+      {/* Sits above the supporter strip (h-6/h-7 at the bottom edge). */}
+      <div
+        className={
+          "pointer-events-none absolute end-3 bottom-8 z-10 flex max-w-[calc(100%-1.5rem)] justify-end sm:end-4 sm:bottom-9"
+        }
+      >
+        <CaptureContextBadge
+          className={"hidden sm:inline-flex"}
+          icon={<IconPhoto size={12} aria-hidden />}
+        >
+          {formattedHours != null
+            ? t("captures.cover.badge", {
+                game: gameName,
+                hours: formattedHours,
+              })
+            : t("captures.cover.badgeNoHours", { game: gameName })}
+        </CaptureContextBadge>
+        <CaptureContextBadge
+          className={"sm:hidden"}
+          icon={<IconPhoto size={12} aria-hidden />}
+        >
+          {compactLabel}
+        </CaptureContextBadge>
+      </div>
+    </>
+  );
 }
 
 const ProfileBanner = ({
@@ -35,6 +106,13 @@ const ProfileBanner = ({
   const bannerSrc = banner
     ? getS3StoredUpload(`${banner.filename}.${banner.extension}`)
     : undefined;
+  const coverCapture = profile.data?.coverCapture ?? null;
+  // A local preview or a published video takes over, so the cover capture (and
+  // the banner underneath it) must not paint.
+  const coverImageUrl =
+    !customSource && !bannerVideo
+      ? getCaptureImageUrl(coverCapture?.imageUrl)
+      : undefined;
   const image = customSource ?? bannerSrc;
 
   const coverSizes = {
@@ -55,7 +133,8 @@ const ProfileBanner = ({
         style={{
           ...PROFILE_BANNER_IMAGE_STYLE,
           ...(layout === "cover" && coverSizes),
-          backgroundImage: image ? `url(${image})` : undefined,
+          backgroundImage:
+            !coverImageUrl && image ? `url(${image})` : undefined,
         }}
         className={cn(
           "relative w-full",
@@ -71,6 +150,12 @@ const ProfileBanner = ({
             video={bannerVideo}
             poster={bannerSrc}
             className={"absolute inset-0"}
+          />
+        )}
+        {coverCapture && coverImageUrl && (
+          <ProfileCoverCaptureLayer
+            cover={coverCapture}
+            imageUrl={coverImageUrl}
           />
         )}
         {layout === "cover" && (
@@ -96,7 +181,7 @@ const ProfileBanner = ({
           >
             <ActionIcon
               size={"xl"}
-              radius="xl"
+              radius={"xl"}
               variant={"default"}
               onClick={editBannerModalUtils.open}
               className={""}

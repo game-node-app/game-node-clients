@@ -5,7 +5,6 @@ import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
 import type { Game } from "@repo/wrapper/server";
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -55,7 +54,9 @@ vi.mock("../../../../packages/ui/src/components/game/hooks/useGames", () => ({
 }));
 vi.mock(
   "../../../../packages/ui/src/theme/experiences/console/ConsoleReviewRow",
-  () => ({ ConsoleReviewRow: () => null }),
+  () => ({
+    ConsoleReviewRow: () => <span data-slot="reviews">reviews</span>,
+  }),
 );
 
 const game = (id: number) =>
@@ -217,5 +218,29 @@ describe("console home", () => {
     });
 
     expect(await screen.findByText("events-and-activity")).toBeTruthy();
+  });
+
+  it("places the captures feed right after the trending reviews row", async () => {
+    render(
+      <ConsoleHome
+        captures={<span data-slot="captures">captures-feed</span>}
+        extras={<span data-slot="extras">events-and-activity</span>}
+      />,
+      { wrapper },
+    );
+
+    await screen.findByText("captures-feed");
+    const order = [
+      ...document.querySelectorAll(
+        "[data-slot='reviews'], [data-slot='captures'], [data-slot='home-releases'], [data-slot='blog'], [data-slot='extras']",
+      ),
+    ].map((node) => node.getAttribute("data-slot"));
+    expect(order).toEqual([
+      "reviews",
+      "captures",
+      "home-releases",
+      "blog",
+      "extras",
+    ]);
   });
 });

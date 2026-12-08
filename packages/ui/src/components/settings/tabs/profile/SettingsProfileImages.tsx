@@ -2,6 +2,10 @@ import { Box, Image, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconCamera } from "@tabler/icons-react";
+import {
+  getCaptureCropStyle,
+  getCaptureImageUrl,
+} from "#@/components/captures/util/captureConstants";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { ProfileEditAvatarUploader } from "#@/components/profile/edit/ProfileEditAvatarUploader";
 import { ProfileEditBannerUploader } from "#@/components/profile/edit/ProfileEditBannerUploader";
@@ -37,6 +41,11 @@ export function SettingsProfileImages({ userId }: Props) {
   const bannerSrc = banner
     ? getS3StoredUpload(`${banner.filename}.${banner.extension}`)
     : undefined;
+  // Same precedence as the profile header: the video wins, then the cover capture.
+  const coverCapture = !bannerVideo
+    ? (profileQuery.data?.coverCapture ?? null)
+    : null;
+  const coverCaptureSrc = getCaptureImageUrl(coverCapture?.imageUrl);
 
   return (
     <SettingsSection
@@ -72,10 +81,18 @@ export function SettingsProfileImages({ userId }: Props) {
               "group relative block h-[140px] w-full cursor-pointer overflow-hidden border-0 bg-nav-raised p-0"
             }
           >
-            {bannerSrc && (
+            {!coverCaptureSrc && bannerSrc && (
               <Image
                 src={bannerSrc}
                 alt={""}
+                className={"absolute inset-0 h-full w-full object-cover"}
+              />
+            )}
+            {coverCaptureSrc && (
+              <Image
+                src={coverCaptureSrc}
+                alt={""}
+                style={getCaptureCropStyle(coverCapture?.crop)}
                 className={"absolute inset-0 h-full w-full object-cover"}
               />
             )}

@@ -311,7 +311,7 @@ function injectStyle(doc: Document) {
 
   const style = doc.createElement("style");
   style.id = CONTRAST_STYLE_ID;
-  style.textContent = `[${CONTRAST_ATTRIBUTE}] { outline: 2px dashed var(--gn-state-danger, red) !important; outline-offset: -2px; }`;
+  style.textContent = `[${CONTRAST_ATTRIBUTE}] { outline: 2px dashed var(--gn-danger, red) !important; outline-offset: -2px; }`;
   doc.head.appendChild(style);
 }
 

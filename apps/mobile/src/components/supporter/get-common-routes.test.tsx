@@ -81,6 +81,11 @@ async function loadCommonRoutes() {
     "daily/practice",
     "guild",
     "mcp",
+    "captures/user_captures",
+    "captures/album",
+    "captures/feed",
+    "captures/saved",
+    "captures/capture",
   ]) {
     vi.doMock(`@/pages/${page}`, () => ({ default: () => null }));
   }
@@ -227,6 +232,24 @@ it.each(["/home", "/library"])(
     ).toBe(`${prefix}/daily/${DAILY_MODE_PARAM}/practice`);
     expect(lastMatchingRoutePath(routes, `${prefix}/daily/cover/archive`)).toBe(
       `${prefix}/daily/${DAILY_MODE_PARAM}/archive`,
+    );
+  },
+);
+
+it.each(["/home", "/library"])(
+  "routes %s/captures/:captureId to the shared capture without shadowing saved",
+  async (prefix) => {
+    const { getCommonRoutes } = await loadCommonRoutes();
+    const routes = getCommonRoutes(prefix);
+
+    expect(lastMatchingRoutePath(routes, `${prefix}/captures/abc`)).toBe(
+      `${prefix}/captures/:captureId`,
+    );
+    expect(lastMatchingRoutePath(routes, `${prefix}/captures/saved`)).toBe(
+      `${prefix}/captures/saved`,
+    );
+    expect(lastMatchingRoutePath(routes, `${prefix}/captures`)).toBe(
+      `${prefix}/captures`,
     );
   },
 );

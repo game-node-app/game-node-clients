@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   season: null as unknown as SeasonEvents,
   userId: "user-1" as string | undefined,
   recapVisited: false,
+  profile: undefined as Record<string, unknown> | undefined,
 }));
 
 vi.mock("@repo/ui", () => ({
@@ -22,8 +23,17 @@ vi.mock("@repo/ui", () => ({
   useSeasonEvents: () => state.season,
   useRecapVisited: () => state.recapVisited,
   useGuildAccess: () => ({ data: undefined }),
-  useUserProfile: () => ({ data: undefined }),
+  useUserProfile: () => ({ data: state.profile }),
   getS3StoredUpload: (name: string) => `/uploads/${name}`,
+  getCaptureImageUrl: (value?: string | null) =>
+    value ? `/uploads/${value}` : undefined,
+  getCaptureCropStyle: (crop?: Record<string, number> | null) =>
+    crop
+      ? {
+          objectFit: "cover" as const,
+          objectPosition: `${crop.x + crop.width / 2}% ${crop.y + crop.height / 2}%`,
+        }
+      : { objectFit: "cover" as const },
   signOut: vi.fn(async () => {}),
   cn: (...values: Array<string | false | null | undefined>) =>
     values.filter(Boolean).join(" "),
@@ -52,8 +62,26 @@ vi.mock("@ionic/react", () => ({
   IonContent: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
   ),
-  IonHeader: ({ children }: { children?: React.ReactNode }) => (
-    <div>{children}</div>
+  IonHeader: ({
+    children,
+    className,
+    style,
+  }: {
+    children?: React.ReactNode;
+    className?: string;
+    style?: React.CSSProperties;
+  }) => (
+    // jsdom drops `var()`/gradient values from `style`, so the raw prop values
+    // go through data attributes for the assertions.
+    <div
+      data-testid={"sidebar-header"}
+      className={className}
+      style={style}
+      data-bg-color={style?.backgroundColor}
+      data-bg-image={style?.backgroundImage}
+    >
+      {children}
+    </div>
   ),
   IonRippleEffect: () => null,
 }));
@@ -133,6 +161,7 @@ beforeEach(() => {
   window.history.replaceState({}, "", "/");
   state.userId = "user-1";
   state.recapVisited = false;
+  state.profile = undefined;
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
@@ -232,6 +261,87 @@ describe("MobileSidebarMenu · seasonal entries", () => {
     // Wrapped, Daily and GameNode + AI carry their own "Novo" badge, next to the Awards one.
     expect(screen.getAllByText("Novo")).toHaveLength(4);
     expect(menuHref("Awards 2026")).toBe("/home/awards/2026/result");
+  });
+});
+
+describe("MobileSidebarMenu · profile header", () => {
+  const COVER_CAPTURE = {
+    id: "cover-1",
+    imageUrl: "cover-file.png",
+    previewImageUrl: null,
+    crop: { x: 10, y: 20, width: 60, height: 40, zoom: 1 },
+    game: { id: 42, name: "Elden Ring" },
+    playtimeMinutesAtCapture: 300,
+  };
+  const BANNER = { filename: "banner", extension: "png" };
+  const BANNER_VIDEO = { filename: "banner-video", extension: "mp4" };
+
+  it("paints the cover capture with its crop and no banner gradient", () => {
+    state.profile = {
+      banner: BANNER,
+      bannerVideo: null,
+      coverCapture: COVER_CAPTURE,
+    };
+
+    renderMenu();
+
+    const cover = screen.getByTestId("mobile-sidebar-cover-capture");
+    expect(cover.getAttribute("src")).toBe("/uploads/cover-file.png");
+    expect(cover.style.objectFit).toBe("cover");
+    expect(cover.style.objectPosition).toBe("40% 40%");
+
+    const header = screen.getByTestId("sidebar-header");
+    expect(header.getAttribute("data-bg-image")).toBeNull();
+    expect(header.getAttribute("data-bg-color")).toBe("var(--gn-media-fade)");
+    expect(header.className).toContain("overflow-hidden");
+    expect(header.className).toContain("media-ink");
+  });
+
+  it("falls back to the stored banner when there is no cover capture", () => {
+    state.profile = {
+      banner: BANNER,
+      bannerVideo: null,
+      coverCapture: null,
+    };
+
+    renderMenu();
+
+    expect(screen.queryByTestId("mobile-sidebar-cover-capture")).toBeNull();
+    const header = screen.getByTestId("sidebar-header");
+    expect(header.getAttribute("data-bg-image")).toContain(
+      "/uploads/banner.png",
+    );
+    expect(header.className).toContain("media-ink");
+  });
+
+  it("falls back to the stored banner when a banner video is published", () => {
+    state.profile = {
+      banner: BANNER,
+      bannerVideo: BANNER_VIDEO,
+      coverCapture: COVER_CAPTURE,
+    };
+
+    renderMenu();
+
+    expect(screen.queryByTestId("mobile-sidebar-cover-capture")).toBeNull();
+    expect(
+      screen.getByTestId("sidebar-header").getAttribute("data-bg-image"),
+    ).toContain("/uploads/banner.png");
+  });
+
+  it("keeps the surface background with no banner media at all", () => {
+    state.profile = {
+      banner: null,
+      bannerVideo: null,
+      coverCapture: null,
+    };
+
+    renderMenu();
+
+    const header = screen.getByTestId("sidebar-header");
+    expect(header.getAttribute("data-bg-color")).toBe("var(--gn-surface)");
+    expect(header.getAttribute("data-bg-image")).toBeNull();
+    expect(header.className).not.toContain("media-ink");
   });
 });
 

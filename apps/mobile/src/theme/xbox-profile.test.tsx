@@ -169,8 +169,18 @@ const baseProfile = {
   supporterPreferences: null,
   banner: null,
   bannerVideo: null,
+  coverCapture: null,
   avatar: null,
   createdAt: "2024-03-04T00:00:00.000Z",
+};
+
+const COVER_CAPTURE = {
+  id: "cover-1",
+  imageUrl: "cover-file.png",
+  previewImageUrl: null,
+  crop: { x: 10, y: 20, width: 60, height: 40, zoom: 1 },
+  game: { id: 42, name: "Elden Ring" },
+  playtimeMinutesAtCapture: 300,
 };
 
 const hooks = {
@@ -312,6 +322,50 @@ describe("Xbox profile gamercard", () => {
     expect(screen.getByTestId("supporter-presence")).toBeTruthy();
     expect(screen.getByTestId("supporter-frame")).toBeTruthy();
     expect(screen.getByTestId("profile-video")).toBeTruthy();
+  });
+});
+
+describe("Xbox profile cover capture", () => {
+  it("renders the cover capture and hides Add banner", () => {
+    state.profile = { ...baseProfile, coverCapture: COVER_CAPTURE };
+
+    renderProfile();
+
+    const cover = screen.getByTestId("profile-cover-capture");
+    expect(cover.getAttribute("src")).toBe("cover-file.png");
+    expect(cover.style.objectFit).toBe("cover");
+    expect(cover.style.objectPosition).toBe("40% 40%");
+    // The stored banner must not be painted underneath the cover.
+    expect(cover.parentElement?.style.backgroundImage).toBe("");
+    expect(screen.queryByRole("button", { name: "Add banner" })).toBeNull();
+  });
+
+  it("lets the banner video take over the cover capture", () => {
+    state.profile = {
+      ...baseProfile,
+      coverCapture: COVER_CAPTURE,
+      bannerVideo: { filename: "banner", extension: "mp4" },
+    };
+
+    renderProfile();
+
+    expect(screen.queryByTestId("profile-cover-capture")).toBeNull();
+    expect(screen.getByTestId("profile-video")).toBeTruthy();
+  });
+
+  it("falls back to the stored banner when there is no cover capture", () => {
+    state.profile = {
+      ...baseProfile,
+      banner: { filename: "banner", extension: "png" },
+    };
+
+    renderProfile();
+
+    expect(screen.queryByTestId("profile-cover-capture")).toBeNull();
+    const art = screen
+      .getByTestId("xbox-profile-gamercard")
+      .querySelector<HTMLElement>('[style*="background-image"]');
+    expect(art?.style.backgroundImage).toContain("banner.png");
   });
 });
 

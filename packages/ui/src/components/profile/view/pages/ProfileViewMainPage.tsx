@@ -1,5 +1,6 @@
 import { RecentActivityList } from "#@/components/activity/RecentActivityList";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { ProfileCapturesSection } from "#@/components/captures/CapturesViews";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { JournalHeatmap } from "#@/components/journal/heatmap/view/JournalHeatmap";
 import { useIsLibraryHidden } from "#@/components/library/hooks/useIsLibraryHidden";
@@ -44,26 +45,32 @@ const ProfileViewMainPage = ({ userId, reviews, onNavigate }: Props) => {
       {isHidden ? (
         <LibraryHiddenState profile={profile} />
       ) : (
-        <>
-          <ProfileFavoriteGames userId={userId} />
-          <Stack gap="xs">
-            <JournalHeatmap userId={userId} />
-            <Group gap="md" justify="flex-end">
-              <UnstyledButton
-                className={TEXT_LINK}
-                onClick={() => onNavigate("journal")}
-              >
-                {t("profile.tabs.journal")}
-              </UnstyledButton>
-              <UnstyledButton
-                className={TEXT_LINK}
-                onClick={() => onNavigate("stats")}
-              >
-                {t("profile.labels.stats")}
-              </UnstyledButton>
-            </Group>
-          </Stack>
-        </>
+        <ProfileFavoriteGames userId={userId} />
+      )}
+      {/* Captures carry their own per-capture visibility, so the showcase is
+          shown even when the library is hidden. */}
+      <ProfileCapturesSection
+        userId={userId}
+        onViewAll={() => onNavigate("captures")}
+      />
+      {!isHidden && (
+        <Stack gap="xs">
+          <JournalHeatmap userId={userId} />
+          <Group gap="md" justify="flex-end">
+            <UnstyledButton
+              className={TEXT_LINK}
+              onClick={() => onNavigate("journal")}
+            >
+              {t("profile.tabs.journal")}
+            </UnstyledButton>
+            <UnstyledButton
+              className={TEXT_LINK}
+              onClick={() => onNavigate("stats")}
+            >
+              {t("profile.labels.stats")}
+            </UnstyledButton>
+          </Group>
+        </Stack>
       )}
 
       <Box className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

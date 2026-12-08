@@ -16,8 +16,9 @@
 /* ------------------------------------------------------------------ base */
 
 /*
- * Ruins has no rounded corners: Tailwind `rounded-*` and Mantine `radius="…"`
- * both read these variables. Mantine's own shadows become hard or none.
+ * Ruins has no rounded corners: Mantine `radius="…"` reads `--mantine-radius-*`
+ * and Tailwind `rounded-*` reads `--gn-radius-*`. Mantine's own shadows become
+ * hard or none.
  */
 :global(:root[data-theme="ruins"]) {
   --mantine-radius-xs: 0;
@@ -25,6 +26,15 @@
   --mantine-radius-md: 0;
   --mantine-radius-lg: 0;
   --mantine-radius-xl: 0;
+  /* Tailwind `rounded-*` scale (see config-tailwind). */
+  --gn-radius-xs: 0;
+  --gn-radius-sm: 0;
+  --gn-radius-base: 0;
+  --gn-radius-md: 0;
+  --gn-radius-lg: 0;
+  --gn-radius-xl: 0;
+  --gn-radius-2xl: 0;
+  --gn-radius-3xl: 0;
   --mantine-shadow-xs: none;
   --mantine-shadow-sm: none;
   --mantine-shadow-md: none;

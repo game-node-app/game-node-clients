@@ -363,12 +363,11 @@ export function RecapMosaicCard({
           style={{ background: RECAP_COLORS.panel, opacity: 0.88 }}
         />
         {(() => {
-          let y = PANEL.pad;
           return top5.map(({ game, seconds }, index) => {
             const hero = index === 0;
             const h = hero ? HERO_H : ROW_H;
-            const top = y;
-            y += h;
+            const top =
+              PANEL.pad + (index > 0 ? HERO_H + (index - 1) * ROW_H : 0);
             const coverH = h - 16;
             const coverW = Math.round(coverH * 0.78);
             const nameX = 64 + coverW + 22;

@@ -1,3 +1,24 @@
+/*
+ * The apps force Mantine's dark scheme, whose active and hovered labels are
+ * white. The indicator and the track come from the theme, which light themes
+ * (Ruins) map to light surfaces, so those labels use the theme's text token.
+ */
+.segmentedControlLabel[data-active] {
+  color: var(--sc-label-color, var(--gn-text));
+}
+
+@media (hover: hover) {
+  .segmentedControlLabel:not([data-disabled], [data-active], [data-read-only]):hover {
+    color: var(--gn-text);
+  }
+}
+
+@media (hover: none) {
+  .segmentedControlLabel:not([data-disabled], [data-active], [data-read-only]):active {
+    color: var(--gn-text);
+  }
+}
+
 .segmentedControlLabel[data-active][style*="--gn-segmented-label-color"] {
   color: var(--gn-segmented-label-color);
 }

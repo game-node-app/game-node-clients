@@ -34,6 +34,7 @@ import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { useGameAchievementsV2 } from "#@/components/game/achievement/hooks/useGameAchievementsV2";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { useOnMobilePlatform } from "#@/components/general/hooks/useOnMobilePlatform";
 import { useLibraryBreakpoint } from "#@/components/library/hooks/useLibraryBreakpoint";
 import { LibraryProvider } from "#@/components/library/context/LibraryContext";
 import { LibrarySidebar } from "#@/components/library/desktop/LibrarySidebar";
@@ -140,6 +141,9 @@ const CollectionEntryDetailView = ({
   const redirectToAuth = useRedirectToAuth();
   const breakpoint = useLibraryBreakpoint();
   const isMobile = breakpoint === "mobile";
+  const onMobilePlatform = useOnMobilePlatform();
+  // The Capacitor app has a native header back button; mobile web needs its own.
+  const showMobileBackLink = isMobile && !onMobilePlatform;
 
   const profileQuery = useUserProfile(userId);
   const collectionEntryQuery = useCollectionEntry(collectionEntryId);
@@ -616,8 +620,8 @@ const CollectionEntryDetailView = ({
       onCopyLink={() => void copyLink()}
       onChangeCover={coverUtils.open}
       onRequestRemove={removeUtils.open}
-      onGoBack={handleGoBack}
-      backLabel={backLabel}
+      onGoBack={showMobileBackLink ? handleGoBack : undefined}
+      backLabel={showMobileBackLink ? backLabel : undefined}
       isPending={updateMutation.isPending || favoriteMutation.isPending}
       backdropImageSize={backgroundImageSize}
     />

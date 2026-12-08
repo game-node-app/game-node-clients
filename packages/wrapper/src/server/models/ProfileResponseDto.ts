@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { ProfileAvatar } from './ProfileAvatar';
 import type { ProfileBanner } from './ProfileBanner';
+import type { ProfileCoverCaptureResponseDto } from './ProfileCoverCaptureResponseDto';
 import type { ProfileVideoResponseDto } from './ProfileVideoResponseDto';
 import type { ProfileVideoUploadsResponseDto } from './ProfileVideoUploadsResponseDto';
 import type { SupporterPreferencesResponseDto } from './SupporterPreferencesResponseDto';
@@ -29,6 +30,10 @@ export type ProfileResponseDto = {
     supporterPreferences: SupporterPreferencesResponseDto | null;
     avatarVideo: ProfileVideoResponseDto | null;
     bannerVideo: ProfileVideoResponseDto | null;
+    /**
+     * Active cover capture chosen in the profile's showcase, when visible to the viewer.
+     */
+    coverCapture: ProfileCoverCaptureResponseDto | null;
     /**
      * Owner-only; absent from `GET /v1/profile/:id`.
      */

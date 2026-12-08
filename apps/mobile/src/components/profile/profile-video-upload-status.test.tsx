@@ -37,6 +37,7 @@ const profileWith = (
   banner: null,
   avatarVideo: null,
   bannerVideo: null,
+  coverCapture: null,
   usernameLastUpdatedAt: null,
   guildTitleKey: null,
   guildFrameKey: null,

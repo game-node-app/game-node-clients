@@ -52,16 +52,22 @@ export function stripEntryHtml(content: string | null | undefined): string {
 }
 
 /**
- * Journal dates arrive as `DD-MM-YYYY` (see `JournalPlaylogGroupDto`), which
- * `Date` does not parse reliably. Converts them to an ISO date for formatting.
+ * Journal dates arrive as `YYYY-MM-DD` (see `JournalPlaylogGroupDto`) or the
+ * legacy `DD-MM-YYYY`, which `Date` does not parse reliably. Converts them to
+ * an ISO date for formatting.
  */
 export function parseEntryJournalDate(
   value: string | null | undefined,
 ): string | undefined {
   if (!value) return undefined;
-  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
+  const dayFirst = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
+  const yearFirst = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   // Local midnight keeps the calendar day in every timezone; a bare
   // `YYYY-MM-DD` is parsed as UTC and shifts a day west of Greenwich.
-  const iso = match ? `${match[3]}-${match[2]}-${match[1]}T00:00:00` : value;
+  const iso = dayFirst
+    ? `${dayFirst[3]}-${dayFirst[2]}-${dayFirst[1]}T00:00:00`
+    : yearFirst
+      ? `${value}T00:00:00`
+      : value;
   return dayjs(iso).isValid() ? iso : undefined;
 }
