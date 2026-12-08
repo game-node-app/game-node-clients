@@ -1,0 +1,29 @@
+{
+  "source": "a4109d8ff83e01f8ea540ae5eec12257747fcf56",
+  "changesets": [
+    ".changeset/capture-album-picker-refill.md",
+    ".changeset/own-content-untranslated.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[0cbeaec8c10bfa7931e752623100e97d1e3b10c6...a4109d8ff83e01f8ea540ae5eec12257747fcf56]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/a4109d8ff83e01f8ea540ae5eec12257747fcf56",
+  "versions": {
+    "web": "1.38.3",
+    "mobile": "1.37.3"
+  }
+}
