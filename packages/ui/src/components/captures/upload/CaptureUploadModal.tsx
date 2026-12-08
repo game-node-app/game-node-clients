@@ -174,13 +174,14 @@ function CaptureUploadDesktopModal(props: CaptureUploadModalProps) {
 function CaptureUploadDesktopContent({
   onClose,
   defaultPinToShowcase = false,
+  defaultGame,
   onPublished,
   onNavigateManageCaptures,
   onNavigateSupporter,
 }: CaptureUploadModalProps) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
-  const queue = useCaptureUploadQueue();
+  const queue = useCaptureUploadQueue({ defaultGame });
   const { addFiles } = queue;
 
   const [pinToShowcase, setPinToShowcase] = useState(defaultPinToShowcase);

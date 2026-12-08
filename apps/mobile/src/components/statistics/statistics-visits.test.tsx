@@ -59,6 +59,7 @@ vi.mock("@repo/ui", () => {
     },
     useAppExperience: () => "default",
     useGame: () => ({}),
+    useGameCapturesSummary: () => ({ data: undefined }),
     useUrlState: () => [{ tab: "overview" }, vi.fn()],
     useUserView: () => [0, false, state.increment],
     getSizedImageUrl: vi.fn(),

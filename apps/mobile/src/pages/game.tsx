@@ -19,6 +19,7 @@ import {
   GameInfoView,
   buildPresenterComponent,
   useGame,
+  useGameCapturesSummary,
   useUrlState,
   useUserView,
 } from "@repo/ui";
@@ -39,6 +40,7 @@ const GamePage = ({ gameId }: Props) => {
   const queryClient = useQueryClient();
 
   const { data: game } = useGame(gameId, DEFAULT_GAME_INFO_VIEW_DTO);
+  const capturesSummary = useGameCapturesSummary(gameId);
 
   const [params, setParams] = useUrlState({
     tab: GameInfoTabValue.overview,
@@ -121,6 +123,7 @@ const GamePage = ({ gameId }: Props) => {
         currentTab={currentTab}
         onChange={onChange}
         gameId={gameId}
+        capturesCount={capturesSummary.data?.total}
         keepMounted={false}
       >
         <Tabs.Panel
