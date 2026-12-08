@@ -1,4 +1,4 @@
-import { GameFigureImage } from "#@/components/game/figure/GameFigureImage";
+import { GameGridItem } from "#@/components/game/figure/GameGridItem";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { Game } from "@repo/wrapper/server";
 import { cn } from "#@/util";
@@ -13,13 +13,6 @@ export interface GameInfoOverviewGamesRowProps {
   /** Extra classes per cover, e.g. to hide previews past the row's columns. */
   getItemClassName?: (index: number) => string | undefined;
 }
-
-/**
- * IGDB covers are 264 × 354 (3:4). The design's 222 × 263 frame is wider than
- * that, which clipped the bottom of every cover (titles, logos), so the row
- * keeps the covers' own proportion.
- */
-const COVER_RATIO = 264 / 354;
 
 /**
  * Wide screens get more, smaller columns (5 → 7 from 1920 px → 8 from
@@ -58,14 +51,19 @@ export function GameInfoOverviewGamesRow({
               getItemClassName?.(index),
             )}
           >
-            <GameFigureImage
+            {/* Same cover as the carousels and grids: hover title + quick
+                add ("…") on desktop, long-press quick add on mobile. Keeps
+                the covers' own 3:4 ratio so nothing is cropped. */}
+            <GameGridItem
               game={game}
-              ratio={COVER_RATIO}
-              imageSize={ImageSize.COVER_BIG_2X}
-              imageProps={{
-                radius: undefined,
-                className:
-                  "h-auto max-h-full w-full [--image-radius:8px] lg:[--image-radius:4px]",
+              figureProps={{
+                withHoverTitle: true,
+                imageSize: ImageSize.COVER_BIG_2X,
+                imageProps: {
+                  radius: undefined,
+                  className:
+                    "h-auto max-h-full w-full [--image-radius:8px] lg:[--image-radius:4px]",
+                },
               }}
             />
           </div>
