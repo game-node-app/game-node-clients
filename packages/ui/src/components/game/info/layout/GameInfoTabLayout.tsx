@@ -25,6 +25,12 @@ export interface GameInfoTabLayoutProps {
    * which mixes main and side panels. Columns stay intact from `lg` up.
    */
   flattenOnMobile?: boolean;
+  /**
+   * Extra classes of the side column. Tabs whose side panel only exists on
+   * desktop pass `"hidden lg:block"`; a hidden column takes no gap in the
+   * stacked layout.
+   */
+  sideClassName?: string;
   className?: string;
 }
 
@@ -38,6 +44,7 @@ export function GameInfoTabLayout({
   mobileOrder = "main-first",
   sideSticky = false,
   flattenOnMobile = false,
+  sideClassName,
   className,
 }: GameInfoTabLayoutProps) {
   if (side == undefined) {
@@ -81,6 +88,7 @@ export function GameInfoTabLayout({
             (mobileOrder === "side-first" ? "order-1 lg:order-2" : "order-2"),
           sideSticky &&
             "lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto",
+          sideClassName,
         )}
         data-slot="game-tab-side"
       >

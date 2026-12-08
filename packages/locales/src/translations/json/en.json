@@ -2245,6 +2245,33 @@
         "timeToBeat": "Time to beat",
         "seeMore": "See more",
         "seeLess": "See less"
+      },
+      "achievements": {
+        "storesLabel": "Stores with achievements",
+        "filters": {
+          "label": "Filter achievements",
+          "all": "All",
+          "obtained": "Obtained",
+          "locked": "Locked",
+          "empty": "No achievements match this filter."
+        },
+        "progressOn": "Your progress on {{store}}",
+        "availableOn": "Achievements on {{store}}",
+        "obtainedOfTotal": "{{obtained}} of {{total}}",
+        "totalCount_one": "{{count}} achievement",
+        "totalCount_other": "{{count}} achievements",
+        "ownedByPlayers": "{{percent}}% of players",
+        "gamerscore": "Gamerscore {{obtained}} of {{total}}",
+        "gamerscoreShort": "+{{score}} G",
+        "platformProgress": "Progress by platform",
+        "storeProgressLabel": "{{store}} achievement progress",
+        "trophies": {
+          "platinum": "Platinum",
+          "gold": "Gold",
+          "silver": "Silver",
+          "bronze": "Bronze"
+        },
+        "empty": "This game has no achievements."
       }
     },
     "progress": {

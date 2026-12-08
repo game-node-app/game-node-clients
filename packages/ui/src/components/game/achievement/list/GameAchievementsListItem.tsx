@@ -1,117 +1,123 @@
-import { GameAchievementWithObtainedInfo } from "#@/components";
-import { buildPresenterComponent } from "#@/context";
-import { getServerStoredIcon } from "#@/util";
 import {
-  AspectRatio,
-  Box,
-  Group,
-  Image,
-  Overlay,
-  Stack,
-  Text,
-} from "@mantine/core";
+  ACHIEVEMENT_TROPHY_COLORS,
+  formatAchievementDate,
+  formatAchievementRarity,
+  isTrophyType,
+} from "#@/components/game/achievement/util/achievementStore";
+import { cn } from "#@/util";
+import { Image } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { GameAchievementDto } from "@repo/wrapper/server";
-import { useCallback } from "react";
-import { match } from "ts-pattern";
+import { GameAchievementWithObtainedInfo } from "@repo/wrapper/server";
+import { IconTrophy } from "@tabler/icons-react";
+import { Fragment } from "react";
 
 export interface GameAchievementsListItemProps {
   achievement: GameAchievementWithObtainedInfo;
 }
 
-const DEFAULT_GameAchievementsListItem = ({
+const DETAIL_SEPARATOR = " · ";
+
+const TROPHY_LABEL_KEYS = {
+  platinum: "game.page.achievements.trophies.platinum",
+  gold: "game.page.achievements.trophies.gold",
+  silver: "game.page.achievements.trophies.silver",
+  bronze: "game.page.achievements.trophies.bronze",
+} as const;
+
+/**
+ * Achievement row of the game page: 40 px icon, name, description and a
+ * brand-coloured meta line with the rarity, the gamerscore and the obtained
+ * date (or the player share of a locked achievement).
+ */
+const GameAchievementsListItem = ({
   achievement,
 }: GameAchievementsListItemProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n?.resolvedLanguage || i18n?.language;
+  const trophyType = achievement.psnDetails?.trophyType;
+  const rarity = achievement.steamDetails?.globalPercentage;
+  const gamerscore = achievement.xboxDetails?.gamerScore;
+  const obtainedAt = achievement.isObtained
+    ? formatAchievementDate(achievement.obtainedAt, language)
+    : undefined;
 
-  const renderRightSideDetail = useCallback(() => {
-    return match(achievement.source)
-      .with(GameAchievementDto.source._1, () => {
-        const details = achievement.steamDetails;
-        if (!details) return null;
-
-        return (
-          <Stack className={"gap-1"}>
-            <Text className={"text-md text-center"}>
-              {details.globalPercentage}%
-            </Text>
-            <Text className={"text-center text-xs text-dimmed"}>
-              {t("game.achievement.ownedBy")}
-            </Text>
-          </Stack>
-        );
-      })
-      .with(GameAchievementDto.source._36, () => {
-        const details = achievement.psnDetails;
-        if (!details) return null;
-        return (
-          <AspectRatio ratio={1} className={"min-w-12 w-12 min-h-12 h-12"}>
-            <Image
-              src={getServerStoredIcon(details.trophyIcon)}
-              alt={achievement.name + details.trophyType}
-              className={"w-full h-full object-contain"}
-            />
-          </AspectRatio>
-        );
-      })
-      .with(GameAchievementDto.source._11, () => {
-        const details = achievement.xboxDetails;
-        if (!details) return null;
-
-        return (
-          <Group className={"items-center gap-1"}>
-            <Image
-              src={getServerStoredIcon("xbox_achievement")}
-              alt={"Gamerscore icon"}
-              className={"w-10 h-10 object-contain"}
-            />
-            <Text className={"text-lg font-bold"}>{details.gamerScore}</Text>
-          </Group>
-        );
-      })
-      .otherwise(() => null);
-  }, [achievement, t]);
+  const details: string[] = [];
+  if (typeof rarity === "number" && Number.isFinite(rarity)) {
+    const percent = formatAchievementRarity(rarity, language);
+    details.push(
+      achievement.isObtained
+        ? `${percent}%`
+        : t("game.page.achievements.ownedByPlayers", { percent }),
+    );
+  }
+  if (typeof gamerscore === "number" && Number.isFinite(gamerscore)) {
+    details.push(
+      t("game.page.achievements.gamerscoreShort", { score: gamerscore }),
+    );
+  }
+  if (obtainedAt) {
+    details.push(t("game.achievement.obtainedAt", { date: obtainedAt }));
+  }
 
   return (
-    <Group className={"w-full p-4 bg-paper"}>
-      <Group className={"w-full justify-between lg:justify-start lg:w-fit"}>
-        <AspectRatio ratio={1} className={"relative w-12 h-12"}>
+    <article
+      className={cn(
+        "flex w-full items-center gap-4 rounded-lg border border-solid border-line bg-paper-7 p-4",
+        !achievement.isObtained && "opacity-50",
+      )}
+      data-slot="game-achievement"
+      data-obtained={achievement.isObtained || undefined}
+    >
+      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-paper-4">
+        {achievement.iconUrl ? (
           <Image
-            className={"w-full h-full"}
             src={achievement.iconUrl}
             alt={achievement.name}
-          ></Image>
-          {!achievement.isObtained && (
-            <Overlay
-              className={"z-0"}
-              color="var(--gn-media-scrim)"
-              backgroundOpacity={0.5}
-            />
-          )}
-        </AspectRatio>
-        <Box className={"block lg:hidden"}>{renderRightSideDetail()}</Box>
-      </Group>
-
-      <Group className={"grow justify-between lg:justify-start"}>
-        <Stack className={"grow gap-1"}>
-          <Text
-            className={achievement.isObtained ? "text-foreground" : undefined}
-          >
-            {achievement.name}
-          </Text>
-          <Text className={"text-dimmed max-w-60"}>
+            className={cn(
+              "size-10 object-cover",
+              !achievement.isObtained && "grayscale",
+            )}
+          />
+        ) : (
+          <IconTrophy size={20} aria-hidden className="text-dimmed-2" />
+        )}
+      </div>
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-[14px] leading-tight font-semibold text-foreground">
+          {achievement.name}
+        </p>
+        {achievement.description && (
+          <p className="text-[12px] leading-snug text-dimmed-2">
             {achievement.description}
-          </Text>
-        </Stack>
-        <Box className={"hidden lg:block"}>{renderRightSideDetail()}</Box>
-      </Group>
-    </Group>
+          </p>
+        )}
+        {details.length > 0 && (
+          <p className="flex flex-wrap items-center text-[12px] text-brand-3">
+            {isTrophyType(trophyType) && (
+              <span
+                role="img"
+                aria-label={t(TROPHY_LABEL_KEYS[trophyType])}
+                className="me-1.5 size-2 shrink-0 rounded-full"
+                style={{
+                  backgroundColor: ACHIEVEMENT_TROPHY_COLORS[trophyType],
+                }}
+              />
+            )}
+            {details.map((detail, index) => (
+              <Fragment key={`${detail}-${index}`}>
+                {index > 0 && (
+                  <span aria-hidden className="text-dimmed-1">
+                    {DETAIL_SEPARATOR}
+                  </span>
+                )}
+                <span>{detail}</span>
+              </Fragment>
+            ))}
+          </p>
+        )}
+      </div>
+    </article>
   );
 };
-
-const GameAchievementsListItem = buildPresenterComponent(
-  "GameAchievementsListItem",
-  DEFAULT_GameAchievementsListItem,
-);
 
 export { GameAchievementsListItem };
