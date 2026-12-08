@@ -33,7 +33,7 @@ import {
   IconDots,
   IconHeart,
   IconHeartFilled,
-  IconPencil,
+  IconPhotoEdit,
   IconSend,
   IconTrash,
 } from "@tabler/icons-react";
@@ -255,7 +255,7 @@ const DEFAULT_GameInfoActions = ({
               label={t("game.coverPicker.open")}
               caption={t("game.page.actions.changeCover")}
               onClick={coverPickerUtils.open}
-              icon={<IconPencil size={20} />}
+              icon={<IconPhotoEdit size={20} />}
               className={heroIconButtonClass}
             />
 
@@ -359,7 +359,7 @@ const DEFAULT_GameInfoActions = ({
               className="flex-1 w-auto"
               onClick={coverPickerUtils.open}
             >
-              <IconPencil size={"1.05rem"} />
+              <IconPhotoEdit size={"1.05rem"} />
             </ActionIcon>
           </Tooltip>
 
