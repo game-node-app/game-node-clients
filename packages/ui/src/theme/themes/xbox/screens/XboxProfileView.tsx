@@ -1,4 +1,8 @@
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import {
+  getCaptureCropStyle,
+  getCaptureImageUrl,
+} from "#@/components/captures/util/captureConstants";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
@@ -72,6 +76,8 @@ const XboxProfileView = ({
         `${profile.banner.filename}.${profile.banner.extension}`,
       )
     : undefined;
+  const coverCapture = !profile.bannerVideo ? profile.coverCapture : null;
+  const coverCaptureUrl = getCaptureImageUrl(coverCapture?.imageUrl);
   const joined = profile.createdAt ? new Date(profile.createdAt) : null;
   const memberSince =
     joined && Number.isFinite(joined.getTime())
@@ -99,12 +105,21 @@ const XboxProfileView = ({
         <div
           className={classes.heroArt}
           style={
-            !profile.bannerVideo && bannerSrc
+            !coverCaptureUrl && !profile.bannerVideo && bannerSrc
               ? { backgroundImage: `url(${bannerSrc})` }
               : undefined
           }
           aria-hidden
         >
+          {coverCaptureUrl && coverCapture && (
+            <img
+              data-testid={"profile-cover-capture"}
+              src={coverCaptureUrl}
+              alt={""}
+              style={getCaptureCropStyle(coverCapture.crop)}
+              className={"absolute inset-0 h-full w-full"}
+            />
+          )}
           {profile.bannerVideo && (
             <ProfileVideo
               video={profile.bannerVideo}
@@ -114,18 +129,21 @@ const XboxProfileView = ({
           )}
         </div>
 
-        {isOwner && !profile.banner && !profile.bannerVideo && (
-          <Button
-            variant={"default"}
-            radius={"md"}
-            size={"compact-sm"}
-            className={classes.addBanner}
-            leftSection={<IconPhoto size={14} aria-hidden />}
-            onClick={() => settings.open("profile", "images")}
-          >
-            {t("profile.overview.addBanner")}
-          </Button>
-        )}
+        {isOwner &&
+          !coverCaptureUrl &&
+          !profile.banner &&
+          !profile.bannerVideo && (
+            <Button
+              variant={"default"}
+              radius={"md"}
+              size={"compact-sm"}
+              className={classes.addBanner}
+              leftSection={<IconPhoto size={14} aria-hidden />}
+              onClick={() => settings.open("profile", "images")}
+            >
+              {t("profile.overview.addBanner")}
+            </Button>
+          )}
 
         <div className={classes.avatar}>
           {perks?.border ? (

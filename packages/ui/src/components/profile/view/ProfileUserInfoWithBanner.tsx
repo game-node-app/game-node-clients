@@ -3,7 +3,6 @@ import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useSettingsModalState } from "#@/components/settings/hooks/useSettingsModalState";
 import { CaptureCropEditorModal } from "#@/components/captures/crop/CaptureCropEditorModal";
-import { useCaptureShowcase } from "#@/components/captures/hooks/useCaptureShowcase";
 import { CaptureShowcaseEditorModal } from "#@/components/captures/showcase/CaptureShowcaseEditorModal";
 import { getCaptureImageUrl } from "#@/components/captures/util/captureConstants";
 import { cn } from "#@/util";
@@ -47,8 +46,6 @@ const ProfileUserInfoWithBanner = ({
   const profileQuery = useUserProfile(userId);
   const profile = profileQuery.data;
   const perks = getActiveSupporterPerks(profile);
-  const showcase = useCaptureShowcase(userId);
-  const coverCapture = showcase.data?.coverCapture ?? null;
 
   const [showcaseEditorOpened, setShowcaseEditorOpened] = useState(false);
   const [cropRequest, setCropRequest] = useState<CoverCropRequest | null>(null);
@@ -87,6 +84,8 @@ const ProfileUserInfoWithBanner = ({
       },
     });
   };
+
+  const coverCapture = profile.coverCapture ?? null;
 
   /*
    * One owner control on the banner. A capture cover is edited where it lives,

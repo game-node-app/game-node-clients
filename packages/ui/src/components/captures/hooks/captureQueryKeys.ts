@@ -136,10 +136,12 @@ export function invalidateAllCaptureQueries(
 }
 
 /**
- * Drops every captures read plus the Journal. The game Journal playlog lists
- * the user's captures of that game, so writes that create, edit, move, hide or
- * remove a capture must also drop `["journal"]`. Prefix invalidation is the
- * established pattern and the journal reads are cheap.
+ * Drops every captures read plus the Journal and the profiles. The game
+ * Journal playlog lists the user's captures of that game, so writes that
+ * create, edit, move, hide or remove a capture must also drop `["journal"]`.
+ * Visibility, crop or game changes (and deletions) can alter or clear the
+ * profile cover capture, which the profile header, the mobile sidebar and the
+ * cards of the viewers read from `["userProfile"]`, so those are dropped too.
  *
  * Showcase-only writes (ordering, cover capture, palette accent) keep
  * `invalidateAllCaptureQueries`: they never change what the Journal shows.
@@ -149,4 +151,5 @@ export function invalidateCaptureContentQueries(
 ): void {
   invalidateAllCaptureQueries(queryClient);
   void queryClient.invalidateQueries({ queryKey: ["journal"] });
+  void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
 }
