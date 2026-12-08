@@ -17,6 +17,8 @@ export const GameViewContext = createContext<IGameViewContext>({
   cols: {
     base: 4,
     lg: 6,
+    "2xl": 8,
+    "3xl": 10,
   },
 });
 
@@ -35,6 +37,8 @@ const GameView = ({
   cols = {
     base: 4,
     lg: 6,
+    "2xl": 8,
+    "3xl": 10,
   },
 }: Partial<IGameViewProps>) => {
   return (

@@ -64,7 +64,11 @@ const TrendingShelf = ({
 
   const featured = games?.[0];
   const rest = games?.slice(1);
-  const cardWidth = ranked ? "w-32 md:w-40" : "w-28 md:w-32";
+  // On wide screens the ranked rail stretches its cards to fill the row
+  // (never below the md width, so narrower containers still scroll).
+  const cardWidth = ranked
+    ? "w-32 md:w-40 2xl:w-auto 2xl:min-w-40 2xl:max-w-72 2xl:flex-1"
+    : "w-28 md:w-32";
 
   return (
     <section className={"flex w-full min-w-0 flex-col gap-3"}>
@@ -100,7 +104,9 @@ const TrendingShelf = ({
         <Skeleton
           className={cn(
             "aspect-[4/3] w-full rounded-xl sm:aspect-video",
-            ranked ? "lg:aspect-[21/8]" : "lg:aspect-[4/3] xl:aspect-[3/2]",
+            ranked
+              ? "lg:aspect-[21/8] 2xl:aspect-[3/1] 3xl:aspect-[4/1]"
+              : "lg:aspect-[4/3] xl:aspect-[3/2] 2xl:aspect-video 3xl:aspect-[2/1]",
           )}
           h={"auto"}
         />

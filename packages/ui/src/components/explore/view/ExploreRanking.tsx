@@ -10,7 +10,7 @@ import { useGamesByPages } from "#@/components/game/hooks/useGamesByPages";
 import { GameView } from "#@/components/game/view/GameView";
 import { useInfiniteTrendingGames } from "#@/components/statistics/hooks/useInfiniteTrendingGames";
 
-const RANKING_COLS = { base: 4, lg: 6, xl: 8 };
+const RANKING_COLS = { base: 4, lg: 6, xl: 8, "2xl": 10, "3xl": 12 };
 
 /**
  * Start fetching the next page about one and a half viewports before its

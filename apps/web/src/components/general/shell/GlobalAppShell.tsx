@@ -135,7 +135,13 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           isConsole && pathname === "/home" && "[container-type:inline-size]",
         )}
       >
-        <Container fluid className={"max-w-screen-xl"}>
+        {/* Grows past `xl` on wide monitors so ultrawide screens are not mostly
+            empty, but stays close to the familiar card size: the container and
+            the grid column counts grow together (`2xl`/`3xl`). */}
+        <Container
+          fluid
+          className={"max-w-screen-xl 2xl:max-w-[110rem] 3xl:max-w-[130rem]"}
+        >
           {children}
         </Container>
       </AppShell.Main>

@@ -21,7 +21,7 @@ import { useTranslation } from "@repo/locales";
 import { IconPlus } from "@tabler/icons-react";
 
 const GRID =
-  "grid grid-flow-col auto-cols-[39%] gap-2 overflow-x-auto pb-1 motion-safe:scroll-smooth snap-x sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-5 sm:overflow-visible";
+  "grid grid-flow-col auto-cols-[39%] gap-2 overflow-x-auto pb-1 motion-safe:scroll-smooth snap-x sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-5 sm:overflow-visible 2xl:grid-cols-10";
 const SLOT = "aspect-[224/264] snap-start rounded-md";
 
 const ProfileFavoriteGames = ({

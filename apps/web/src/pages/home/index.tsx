@@ -87,7 +87,10 @@ const HomePage = () => {
   const extraItemsEnabled = !isQueryEnabled;
 
   const searchContent = (
-    <GameView layout={layout} cols={{ base: 4, md: 6, lg: 8 }}>
+    <GameView
+      layout={layout}
+      cols={{ base: 4, md: 6, lg: 8, "2xl": 10, "3xl": 12 }}
+    >
       <GameSearchBar
         onChange={(query) => {
           // a new (or cleared) query always starts from the first page
