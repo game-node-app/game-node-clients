@@ -19,6 +19,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { GameReviewCard } from "#@/components/game/info/review/GameReviewCard";
+import { GamePanel } from "#@/components/game/info/layout/GamePanel";
 import { GuildReviewLengthHint } from "#@/components/guild/view/GuildReviewLengthHint";
 import { getReviewPlainTextLength } from "#@/components/guild/util/getReviewPlainTextLength";
 
@@ -31,14 +33,23 @@ export type TReviewFormValues = z.infer<typeof ReviewFormSchema>;
 
 interface IGameInfoReviewEditorViewProps {
   gameId: number;
+  /**
+   * `panel` renders the game page "Sua avaliação" panel (title, outlined action
+   * button, helper text and the compact review card); `default` keeps the
+   * DetailsBox used by the library and collection entry pages.
+   * @default "default"
+   */
+  variant?: "default" | "panel";
 }
 
 const GameInfoReviewEditorView = ({
   gameId,
+  variant = "default",
 }: IGameInfoReviewEditorViewProps) => {
   const { t } = useTranslation();
   const editReviewId = useRouter().query.get("editReviewId");
-  const [isEditMode, setIsEditMode] = useState<boolean>(true);
+  const isPanel = variant === "panel";
+  const [isEditMode, setIsEditMode] = useState<boolean>(!isPanel);
   const hasSetEditMode = useRef<boolean>(false);
   const [editorContentLength, setEditorContentLength] = useState<number>();
 
@@ -96,7 +107,10 @@ const GameInfoReviewEditorView = ({
 
   const ownReviewId = reviewQuery.data?.id;
   useEffect(() => {
-    if (ownReviewId && (!hasSetEditMode.current || ownReviewId === editReviewId)) {
+    if (
+      ownReviewId &&
+      (!hasSetEditMode.current || ownReviewId === editReviewId)
+    ) {
       setIsEditMode(ownReviewId === editReviewId);
       hasSetEditMode.current = true;
     }
@@ -118,16 +132,7 @@ const GameInfoReviewEditorView = ({
     return null;
   }
 
-  const renderInnerContent = () => {
-    if (!isEditMode && reviewQuery.data != undefined) {
-      return (
-        <ReviewListItem
-          review={reviewQuery.data}
-          onEditStart={() => setIsEditMode(true)}
-        />
-      );
-    }
-
+  const renderEditor = () => {
     return (
       <form className={"w-full h-full"} onSubmit={handleSubmit(onSubmit)}>
         <GameInfoReviewEditor
@@ -156,7 +161,7 @@ const GameInfoReviewEditorView = ({
               readOnly={false}
               size={"lg"}
             />
-            {reviewQuery.data != undefined && (
+            {!isPanel && reviewQuery.data != undefined && (
               <Tooltip label={t("actions.cancel")}>
                 <ActionIcon
                   size={"lg"}
@@ -176,6 +181,70 @@ const GameInfoReviewEditorView = ({
         </Group>
       </form>
     );
+  };
+
+  if (isPanel) {
+    const panelActionLabel = isEditMode
+      ? t("actions.cancel")
+      : reviewQuery.data != undefined
+        ? t("actions.edit")
+        : t("library.entryPage.review.write");
+
+    return (
+      <GamePanel
+        title={t("review.titles.yourReview")}
+        action={
+          <>
+            {/* Desktop: outlined tertiary button. Mobile: plain brand label. */}
+            <Button
+              variant={"outline"}
+              color={"brand"}
+              size={"sm"}
+              radius={"md"}
+              className={"max-lg:hidden"}
+              onClick={() => setIsEditMode((previous) => !previous)}
+            >
+              {panelActionLabel}
+            </Button>
+            <Button
+              variant={"transparent"}
+              color={"brand"}
+              size={"compact-md"}
+              px={0}
+              className={"text-[13px] font-medium lg:hidden"}
+              onClick={() => setIsEditMode((previous) => !previous)}
+            >
+              {panelActionLabel}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[13px] text-dimmed-1">
+          {t("review.descriptions.writePublic")}
+        </p>
+        {isEditMode
+          ? renderEditor()
+          : reviewQuery.data != undefined && (
+              <GameReviewCard
+                review={reviewQuery.data}
+                onEditStart={() => setIsEditMode(true)}
+              />
+            )}
+      </GamePanel>
+    );
+  }
+
+  const renderInnerContent = () => {
+    if (!isEditMode && reviewQuery.data != undefined) {
+      return (
+        <ReviewListItem
+          review={reviewQuery.data}
+          onEditStart={() => setIsEditMode(true)}
+        />
+      );
+    }
+
+    return renderEditor();
   };
 
   return (
