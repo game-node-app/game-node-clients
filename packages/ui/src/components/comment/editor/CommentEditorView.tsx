@@ -123,18 +123,27 @@ const CommentEditorView = ({
     }
   }, [context.repliedCommentId]);
 
+  const submitComment = () => {
+    const editor = editorRef.current;
+    if (editor && !editor.isDestroyed && !editor.isEmpty) {
+      commentMutation.mutate(editor.getHTML());
+    }
+  };
+
+  const replyingTo = childOfProfileQuery.data != undefined && (
+    <UnstyledButton onClick={clearTargetComment}>
+      <Text className={"text-sm text-dimmed text-start underline"}>
+        {t("comment.labels.replyingTo", {
+          username: childOfProfileQuery.data.username,
+        })}
+      </Text>
+    </UnstyledButton>
+  );
+
   return (
     <Stack className={"w-full sticky py-1 bottom-0 left-0 gap-1.5 mt-auto"}>
       <LoadingOverlay visible={isLoading} />
-      {childOfProfileQuery.data != undefined && (
-        <UnstyledButton onClick={clearTargetComment}>
-          <Text className={"text-sm text-dimmed text-start underline"}>
-            {t("comment.labels.replyingTo", {
-              username: childOfProfileQuery.data.username,
-            })}
-          </Text>
-        </UnstyledButton>
-      )}
+      {replyingTo}
 
       <Group className={"w-full flex-nowrap items-center"}>
         <Box className={"w-10/12 lg:flex-grow"}>
@@ -152,12 +161,7 @@ const CommentEditorView = ({
         <ActionIcon
           size={"xl"}
           aria-label={t("actions.submit")}
-          onClick={() => {
-            const editor = editorRef.current;
-            if (editor && !editor.isDestroyed && !editor.isEmpty) {
-              commentMutation.mutate(editor.getHTML());
-            }
-          }}
+          onClick={submitComment}
           loading={commentMutation.isPending}
         >
           <IconArrowRight />

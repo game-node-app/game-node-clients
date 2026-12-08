@@ -46,7 +46,9 @@ const FeaturedGame = ({ game, label, wide }: FeaturedGameProps) => {
       href={`/game/${game.id}`}
       className={cn(
         "relative flex aspect-[4/3] w-full flex-col justify-end overflow-hidden rounded-xl bg-media-fade sm:aspect-video",
-        wide ? "lg:aspect-[21/8]" : "lg:aspect-[4/3] xl:aspect-[3/2]",
+        wide
+          ? "lg:aspect-[21/8] 2xl:aspect-[3/1] 3xl:aspect-[4/1]"
+          : "lg:aspect-[4/3] xl:aspect-[3/2] 2xl:aspect-video 3xl:aspect-[2/1]",
       )}
     >
       {backdrop && (

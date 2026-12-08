@@ -65,6 +65,7 @@ const RecentBlogPostsCarousel = () => {
         slideSize={{
           base: "100%",
           lg: "35%",
+          "2xl": "25%",
         }}
         emblaOptions={{
           dragFree: true,

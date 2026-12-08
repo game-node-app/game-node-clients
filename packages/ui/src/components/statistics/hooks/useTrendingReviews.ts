@@ -7,6 +7,7 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 
 export function useTrendingReviews(
   dto: Omit<StatisticsRankingsRequestDto, "sourceType" | "mode">,
+  options?: { enabled?: boolean },
 ) {
   const actor = useUserId();
   const request = {
@@ -24,5 +25,6 @@ export function useTrendingReviews(
     ],
     queryFn: () =>
       StatisticsService.statisticsControllerFindRankingsV1(request),
+    enabled: options?.enabled ?? true,
   });
 }

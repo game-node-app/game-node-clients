@@ -378,3 +378,11 @@
     max-width: 96px;
   }
 }
+
+/* Wide screens (Tailwind/Mantine `2xl`): let thumbnails grow so a short list
+   still spans the rail instead of leaving gaps between covers. */
+@media (min-width: 120em) {
+  .responsiveThumbs .thumb {
+    max-width: 128px;
+  }
+}

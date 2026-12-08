@@ -2145,6 +2145,153 @@
       "noEntry": "Nenhuma entrada encontrada.",
       "notEnoughReviews": "Não temos avaliações suficientes para este jogo."
     },
+    "page": {
+      "hero": {
+        "ratingCount": "Avaliação dos usuários · {{count}}",
+        "ratingCountShort": "· {{count}} avaliações",
+        "inLibraryWithStatus": "Na sua biblioteca · {{status}}"
+      },
+      "actions": {
+        "favorite": "Favorito",
+        "changeCover": "Trocar capa",
+        "share": "Compartilhar",
+        "remove": "Remover"
+      },
+      "rating": {
+        "title": "Avaliação dos usuários",
+        "medianCaption": "Mediana das notas",
+        "distributionLabel": "{{count}} avaliações com {{rating}} estrelas"
+      },
+      "panel": {
+        "viewAll": "Ver todas"
+      },
+      "reviews": {
+        "about": {
+          "description": "A sua avaliação fica fora da lista da comunidade. Toque no balão para ver e escrever comentários em cada avaliação.",
+          "title": "Sobre as avaliações"
+        },
+        "caption_one": "{{label}} avaliação · {{order}}",
+        "caption_other": "{{label}} avaliações · {{order}}",
+        "empty": "Nenhuma avaliação ainda.",
+        "loadFailed": "Não foi possível carregar as avaliações. Tente novamente.",
+        "order": {
+          "rating": "maior nota primeiro",
+          "recent": "mais recentes primeiro",
+          "trending": "em alta primeiro"
+        },
+        "pageLabel": "Página {{page}}",
+        "paginationLabel": "Páginas de avaliações",
+        "sort": {
+          "rating": "Nota",
+          "recent": "Recentes",
+          "trending": "Em alta"
+        },
+        "sortLabel": "Ordenar avaliações",
+        "title": "Avaliações da comunidade"
+      },
+      "discussion": {
+        "editorPlaceholder": "Compartilhe algo sobre {{game}}…",
+        "mobileEditorPlaceholder": "Compartilhe algo sobre o jogo…",
+        "communityPosts": "Postagens da comunidade",
+        "postsCount_one": "{{label}} postagem",
+        "postsCount_other": "{{label}} postagens",
+        "image": "Imagem",
+        "loadingMore": "Carregando mais postagens…",
+        "toolbar": {
+          "bold": "B",
+          "boldLabel": "Negrito",
+          "italic": "I",
+          "italicLabel": "Itálico",
+          "underline": "U",
+          "underlineLabel": "Sublinhado",
+          "strike": "S",
+          "strikeLabel": "Tachado",
+          "link": "Link",
+          "unlink": "Remover link"
+        }
+      },
+      "captures": {
+        "count_one": "{{count}} captura",
+        "count_other": "{{count}} capturas",
+        "hiddenSpoilers_one": "· {{count}} oculta por spoiler",
+        "hiddenSpoilers_other": "· {{count}} ocultas por spoiler",
+        "hiddenSpoilersShort_one": "· {{count}} oculta",
+        "hiddenSpoilersShort_other": "· {{count}} ocultas",
+        "sortTrending": "Em alta",
+        "sortNewest": "Recentes",
+        "sortMostLiked": "Mais curtidas",
+        "sortMenuLabel": "Ordenar capturas",
+        "momentsLabel": "Filtrar por momento",
+        "loadMore": "Carregar mais capturas",
+        "openCapture": "Abrir captura · {{count}} comentários",
+        "openCaptureNoComments": "Abrir captura",
+        "contextBadge": "{{moment}} · {{hours}} h de jogo",
+        "contextBadgeHours": "{{hours}} h de jogo",
+        "spoilerVeil": "Spoiler · {{moment}}",
+        "spoilerVeilCompare": "Depois de {{threshold}} h · você está em {{viewer}} h",
+        "spoilerVeilThreshold": "Depois de {{threshold}} h",
+        "shareMomentTitle": "Compartilhe um momento",
+        "shareMomentDescription": "Envie capturas de {{game}} da sua galeria. Detectamos o jogo e marcamos as horas jogadas em cada uma.",
+        "uploadFormats": "PNG, JPG ou WebP · até {{size}} · envio em lote",
+        "noSpoilersTitle": "Sem spoilers",
+        "noSpoilersReached": "Até onde você chegou: {{hours}} h",
+        "noSpoilersDescription": "Capturas marcadas como fim de jogo ou feitas depois do seu tempo de jogo ficam desfocadas até você revelar.",
+        "topMomentsTitle": "Momentos mais capturados",
+        "emptyTitle": "Nenhuma captura ainda",
+        "emptyDescription": "Seja a primeira pessoa a compartilhar um momento deste jogo.",
+        "mobileFabLabel": "Enviar capturas",
+        "like": "Curtir captura",
+        "unlike": "Remover curtida"
+      },
+      "overview": {
+        "readMore": "Ler mais",
+        "readLess": "Ler menos",
+        "screenshots": "Capturas de tela",
+        "screenshotLabel": "Abrir captura {{index}}",
+        "progressXp": "{{current}} de {{total}} XP",
+        "sessionsTotal": "Tempo total",
+        "sessionsRecent": "Últimas 2 semanas",
+        "sessionsLastPlayed": "Última vez jogado",
+        "sessionsSource": "Importado da {{source}}",
+        "achievementRarity": "Rara · {{percent}}% dos jogadores",
+        "details": "Detalhes",
+        "detailDeveloper": "Desenvolvedora",
+        "detailPublisher": "Editora",
+        "progressAddedDesc": "Jogo na sua coleção",
+        "progressReviewedDesc": "Você publicou uma avaliação",
+        "progressFinishedDesc": "Marque como concluído",
+        "timeToBeat": "Tempo para zerar",
+        "seeMore": "Ver mais",
+        "seeLess": "Ver menos"
+      },
+      "achievements": {
+        "storesLabel": "Lojas com conquistas",
+        "filters": {
+          "label": "Filtrar conquistas",
+          "all": "Todas",
+          "obtained": "Obtidas",
+          "locked": "Bloqueadas",
+          "empty": "Nenhuma conquista corresponde a este filtro."
+        },
+        "progressOn": "Seu progresso na {{store}}",
+        "availableOn": "Conquistas na {{store}}",
+        "obtainedOfTotal": "{{obtained}} de {{total}}",
+        "totalCount_one": "{{count}} conquista",
+        "totalCount_other": "{{count}} conquistas",
+        "ownedByPlayers": "{{percent}}% dos jogadores",
+        "gamerscore": "Gamerscore {{obtained}} de {{total}}",
+        "gamerscoreShort": "+{{score}} G",
+        "platformProgress": "Progresso por plataforma",
+        "storeProgressLabel": "Progresso de conquistas em {{store}}",
+        "trophies": {
+          "platinum": "Platina",
+          "gold": "Ouro",
+          "silver": "Prata",
+          "bronze": "Bronze"
+        },
+        "empty": "Este jogo não tem conquistas."
+      }
+    },
     "progress": {
       "added": "Adicionado",
       "finished": "Concluído",
@@ -2216,6 +2363,7 @@
     },
     "tabs": {
       "achievements": "Conquistas",
+      "captures": "Capturas",
       "discussion": "Discussão",
       "overview": "Visão Geral",
       "reviews": "Avaliações"

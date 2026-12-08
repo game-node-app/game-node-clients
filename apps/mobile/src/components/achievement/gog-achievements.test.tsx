@@ -22,10 +22,8 @@ import { useGameAchievementsV2 } from "../../../../../packages/ui/src/components
 import { GameAchievementProgressOverview } from "../../../../../packages/ui/src/components/game/achievement/view/GameAchievementProgressOverview";
 import { GameAchievementsListItem } from "../../../../../packages/ui/src/components/game/achievement/list/GameAchievementsListItem";
 import { GameAchievementsList } from "../../../../../packages/ui/src/components/game/achievement/list/GameAchievementsList";
-import { GameInfoAchievementOverview } from "../../../../../packages/ui/src/components/game/info/achievement/GameInfoAchievementOverview";
 import { GameInfoAchievementsScreen } from "../../../../../packages/ui/src/components/game/info/achievement/GameInfoAchievementsScreen";
 import { CollectionEntryAchievementTracker } from "../../../../../packages/ui/src/components/collection/collection-entry/detail/CollectionEntryAchievementTracker";
-import { MobileGameAchievementListItem } from "./MobileGameAchievementListItem";
 
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({
@@ -33,11 +31,21 @@ vi.mock("@repo/locales", () => ({
       key === "game.achievement.totalCount"
         ? `${args?.totalObtained}/${args?.total}`
         : key,
+    i18n: { language: "en", resolvedLanguage: "en" },
   }),
 }));
 vi.mock(
   "../../../../../packages/ui/src/components/auth/hooks/useUserId",
   () => ({ useUserId: () => "owner" }),
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/connections/hooks/useOwnUserConnections",
+  () => ({
+    useOwnUserConnections: () => ({
+      data: [{ type: "gog" }],
+      isPending: false,
+    }),
+  }),
 );
 vi.mock(
   "../../../../../packages/ui/src/components/game/hooks/useGamesResource",
@@ -273,39 +281,34 @@ it.each([36, 11])("retains source %s summary decorations", async (source) => {
   else expect(await screen.findByText("1 / 1")).toBeTruthy();
 });
 
-it.each([GameAchievementsListItem, MobileGameAchievementListItem])(
-  "preserves hidden empty text and absent dates",
-  (Component) => {
-    const { wrapper } = setup();
-    const { container } = render(
-      <Component
-        achievement={
-          {
-            ...achievement,
-            name: "",
-            description: "",
-            isObtained: true,
-            obtainedAt: null,
-          } as GameAchievementWithObtainedInfo
-        }
-      />,
-      { wrapper },
-    );
-    fireEvent.click(container.querySelector("img")!);
-    for (const text of container.querySelectorAll(".mantine-Text-root"))
-      expect(text.textContent).toBe("");
-    expect(
-      screen.queryByText(
-        /obtainedAt|Invalid Date|platinum|gamerscore|ownedBy/i,
-      ),
-    ).toBeNull();
-  },
-);
+it("preserves hidden empty text and absent dates", () => {
+  const { wrapper } = setup();
+  const { container } = render(
+    <GameAchievementsListItem
+      achievement={
+        {
+          ...achievement,
+          name: "",
+          description: "",
+          isObtained: true,
+          obtainedAt: null,
+        } as GameAchievementWithObtainedInfo
+      }
+    />,
+    { wrapper },
+  );
+  expect(
+    container.querySelector('[data-slot="game-achievement"]')?.textContent,
+  ).toBe("");
+  expect(
+    screen.queryByText(/obtainedAt|Invalid Date|platinum|gamerscore|ownedBy/i),
+  ).toBeNull();
+});
 
-it("shows valid mobile obtained dates", async () => {
+it("shows the obtained date of an obtained achievement", async () => {
   const { wrapper } = setup();
   render(
-    <MobileGameAchievementListItem
+    <GameAchievementsListItem
       achievement={
         {
           ...achievement,
@@ -316,20 +319,24 @@ it("shows valid mobile obtained dates", async () => {
     />,
     { wrapper },
   );
-  fireEvent.click(screen.getByText("GOG achievement"));
   expect(await screen.findByText("game.achievement.obtainedAt")).toBeTruthy();
 });
 
-it("shows the GOG tab, icon and PC group", async () => {
+it("shows the GOG store pill, icon and group", async () => {
   const { wrapper } = setup();
-  render(<GameInfoAchievementsScreen gameId={7} />, { wrapper });
-  expect(await screen.findByRole("tab", { name: /GOG/ })).toBeTruthy();
-  expect(screen.getByAltText("GOG").getAttribute("src")).toContain("/gog.png");
+  const { container } = render(<GameInfoAchievementsScreen gameId={7} />, {
+    wrapper,
+  });
+  expect(await screen.findByRole("button", { name: /GOG/ })).toBeTruthy();
+  expect(
+    container.querySelector(
+      '[data-slot="game-store-pill-icon"][data-icon="gog"]',
+    ),
+  ).not.toBeNull();
   expect(await screen.findByText("GOG achievement")).toBeTruthy();
 });
 
 const views = [
-  ["overview", () => <GameInfoAchievementOverview gameId={7} />],
   ["screen", () => <GameInfoAchievementsScreen gameId={7} />],
   [
     "tracker",

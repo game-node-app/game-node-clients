@@ -102,6 +102,14 @@ const darkColors = [
 
 const themeOverride = createTheme({
   fontFamily: "var(--gn-font)",
+  // Mantine's defaults stop at `xl` (88em). The extra steps let grids and
+  // carousels add columns on wide/ultrawide monitors; they match the Tailwind
+  // `2xl`/`3xl` screens in `packages/config-tailwind`.
+  breakpoints: {
+    ...DEFAULT_THEME.breakpoints,
+    "2xl": "120em",
+    "3xl": "160em",
+  },
   defaultRadius: "var(--gn-radius)",
   colors: {
     brand: colorsTuple("var(--gn-brand)"),

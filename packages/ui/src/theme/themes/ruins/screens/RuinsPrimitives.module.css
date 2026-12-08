@@ -642,6 +642,11 @@
   color: inherit;
 }
 
+/* Muted extras inside a tab (counts) take the ink tile's colour when active. */
+:global(:root[data-theme="ruins"] .mantine-Tabs-tab[data-active] *) {
+  color: inherit;
+}
+
 :global(:root[data-theme="ruins"] .mantine-SegmentedControl-root) {
   padding: 2px;
   border: 1px solid var(--gn-line-strong);

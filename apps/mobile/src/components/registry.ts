@@ -8,7 +8,6 @@ import { MobileDetailsBox } from "@/components/general/MobileDetailsBox.tsx";
 import { MobileExplorePeriodSelect } from "@/components/explore/MobileExplorePeriodSelect";
 import { MobileTrendingReviewCard } from "@/components/review/trending/MobileTrendingReviewCard.tsx";
 import { MobileCollectionThumbnailCard } from "@/components/collection/MobileCollectionThumbnailCard.tsx";
-import { MobileGameAchievementListItem } from "@/components/achievement/MobileGameAchievementListItem.tsx";
 import { MobileUserLevelHeader } from "@/components/general/MobileUserLevelHeader";
 import { MobileJournalAchievementsGameGroup } from "@/components/journal/MobileJournalAchievementsGameGroup";
 import { MobileProfileStatsView } from "@/components/profile/MobileProfileStatsView";
@@ -38,7 +37,6 @@ export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   ExplorePeriodSelect: MobileExplorePeriodSelect,
   TrendingReviewCard: MobileTrendingReviewCard,
   CollectionThumbnailCard: MobileCollectionThumbnailCard,
-  GameAchievementsListItem: MobileGameAchievementListItem,
   BlogArticleLanguageLink: MobileBlogArticleLanguageLink,
   McpGuideScreen: MobileMcpGuideScreen,
   PostsFeedLayout: MobilePostsFeedLayout,

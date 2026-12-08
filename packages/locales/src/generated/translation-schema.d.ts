@@ -2149,6 +2149,153 @@ export type TranslationSchema = {
       noEntry: string;
       notEnoughReviews: string;
     };
+    page: {
+      hero: {
+        ratingCount: string;
+        ratingCountShort: string;
+        inLibraryWithStatus: string;
+      };
+      actions: {
+        favorite: string;
+        changeCover: string;
+        share: string;
+        remove: string;
+      };
+      rating: {
+        title: string;
+        medianCaption: string;
+        distributionLabel: string;
+      };
+      panel: {
+        viewAll: string;
+      };
+      reviews: {
+        about: {
+          description: string;
+          title: string;
+        };
+        caption_one: string;
+        caption_other: string;
+        empty: string;
+        loadFailed: string;
+        order: {
+          rating: string;
+          recent: string;
+          trending: string;
+        };
+        pageLabel: string;
+        paginationLabel: string;
+        sort: {
+          rating: string;
+          recent: string;
+          trending: string;
+        };
+        sortLabel: string;
+        title: string;
+      };
+      discussion: {
+        editorPlaceholder: string;
+        mobileEditorPlaceholder: string;
+        communityPosts: string;
+        postsCount_one: string;
+        postsCount_other: string;
+        image: string;
+        loadingMore: string;
+        toolbar: {
+          bold: string;
+          boldLabel: string;
+          italic: string;
+          italicLabel: string;
+          underline: string;
+          underlineLabel: string;
+          strike: string;
+          strikeLabel: string;
+          link: string;
+          unlink: string;
+        };
+      };
+      captures: {
+        count_one: string;
+        count_other: string;
+        hiddenSpoilers_one: string;
+        hiddenSpoilers_other: string;
+        hiddenSpoilersShort_one: string;
+        hiddenSpoilersShort_other: string;
+        sortTrending: string;
+        sortNewest: string;
+        sortMostLiked: string;
+        sortMenuLabel: string;
+        momentsLabel: string;
+        loadMore: string;
+        openCapture: string;
+        openCaptureNoComments: string;
+        contextBadge: string;
+        contextBadgeHours: string;
+        spoilerVeil: string;
+        spoilerVeilCompare: string;
+        spoilerVeilThreshold: string;
+        shareMomentTitle: string;
+        shareMomentDescription: string;
+        uploadFormats: string;
+        noSpoilersTitle: string;
+        noSpoilersReached: string;
+        noSpoilersDescription: string;
+        topMomentsTitle: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        mobileFabLabel: string;
+        like: string;
+        unlike: string;
+      };
+      overview: {
+        readMore: string;
+        readLess: string;
+        screenshots: string;
+        screenshotLabel: string;
+        progressXp: string;
+        sessionsTotal: string;
+        sessionsRecent: string;
+        sessionsLastPlayed: string;
+        sessionsSource: string;
+        achievementRarity: string;
+        details: string;
+        detailDeveloper: string;
+        detailPublisher: string;
+        progressAddedDesc: string;
+        progressReviewedDesc: string;
+        progressFinishedDesc: string;
+        timeToBeat: string;
+        seeMore: string;
+        seeLess: string;
+      };
+      achievements: {
+        storesLabel: string;
+        filters: {
+          label: string;
+          all: string;
+          obtained: string;
+          locked: string;
+          empty: string;
+        };
+        progressOn: string;
+        availableOn: string;
+        obtainedOfTotal: string;
+        totalCount_one: string;
+        totalCount_other: string;
+        ownedByPlayers: string;
+        gamerscore: string;
+        gamerscoreShort: string;
+        platformProgress: string;
+        storeProgressLabel: string;
+        trophies: {
+          platinum: string;
+          gold: string;
+          silver: string;
+          bronze: string;
+        };
+        empty: string;
+      };
+    };
     progress: {
       added: string;
       finished: string;
@@ -2220,6 +2367,7 @@ export type TranslationSchema = {
     };
     tabs: {
       achievements: string;
+      captures: string;
       discussion: string;
       overview: string;
       reviews: string;

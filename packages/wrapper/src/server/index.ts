@@ -199,6 +199,7 @@ export type { GameAlternativeName } from './models/GameAlternativeName';
 export type { GameArtwork } from './models/GameArtwork';
 export type { GameAutocompleteRequestDto } from './models/GameAutocompleteRequestDto';
 export type { GameAutocompleteResponseDto } from './models/GameAutocompleteResponseDto';
+export type { GameCapturesSummaryResponseDto } from './models/GameCapturesSummaryResponseDto';
 export type { GameCompany } from './models/GameCompany';
 export type { GameCompanyLogo } from './models/GameCompanyLogo';
 export type { GameCompletionStatus } from './models/GameCompletionStatus';

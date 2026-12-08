@@ -1,0 +1,295 @@
+/* Game discussion tab: post composer and the community post cards. */
+
+.editorRoot.editorRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+}
+
+.editorToolbar.editorToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--gn-radius-lg);
+  background: var(--gn-panel-raised);
+}
+
+/* Text controls of the composer toolbar (B, I, U, S, Link, Remover link). */
+.toolbarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--gn-radius-md);
+  background: transparent;
+  color: var(--gn-dimmed-2);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toolbarButton:hover {
+  color: var(--gn-text-emphasis);
+  background: color-mix(in srgb, var(--gn-text-emphasis) 8%, transparent);
+}
+
+.toolbarButton[data-active] {
+  color: var(--gn-text-emphasis);
+  background: color-mix(in srgb, var(--gn-text-emphasis) 12%, transparent);
+}
+
+/* Mantine's link control drawn as a text control: the icon control sits
+   invisible on top of the localized label so the label opens the URL editor. */
+.linkControl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--gn-radius-md);
+  color: var(--gn-dimmed-2);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.linkControl::after {
+  content: attr(data-label);
+}
+
+.linkControl:hover {
+  color: var(--gn-text-emphasis);
+  background: color-mix(in srgb, var(--gn-text-emphasis) 8%, transparent);
+}
+
+.linkControl:has([data-active]) {
+  color: var(--gn-text-emphasis);
+  background: color-mix(in srgb, var(--gn-text-emphasis) 12%, transparent);
+}
+
+.linkControl > :global(button) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+}
+
+.linkControl > :global(button) :global(svg) {
+  display: none;
+}
+
+.toolbarDivider {
+  flex-shrink: 0;
+  align-self: center;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--gn-line);
+}
+
+.editorContent.editorContent {
+  min-height: 120px;
+  border: 1px solid var(--gn-line);
+  border-radius: var(--gn-radius-lg);
+  background: var(--gn-nav-canvas);
+  padding: 12px;
+}
+
+.editorContent.editorContent:focus-within {
+  border-color: var(--gn-brand);
+}
+
+.editorContent.editorContent :global(div.ProseMirror) {
+  min-height: 94px;
+  padding: 0;
+  outline: 0;
+  color: var(--gn-text-color);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.editorContent.editorContent :global(.ProseMirror p) {
+  margin: 0;
+  font-size: 14px;
+}
+
+.editorContent.editorContent :global(.ProseMirror p.is-editor-empty:first-of-type)::before {
+  height: 0;
+  color: var(--gn-dimmed-1);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: inherit;
+  float: left;
+  pointer-events: none;
+}
+
+/* Read-only post body, already rendered by Tiptap. */
+.postContent :global(.tiptap) {
+  color: var(--gn-text-chalk);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.postContent :global(.tiptap p) {
+  margin: 0 0 0.6em;
+  color: var(--gn-text-chalk);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.postContent :global(.tiptap p:last-child) {
+  margin-bottom: 0;
+}
+
+.postContent :global(.tiptap h1),
+.postContent :global(.tiptap h2),
+.postContent :global(.tiptap h3),
+.postContent :global(.tiptap h4) {
+  margin: 0 0 0.4em;
+  color: var(--gn-text-emphasis);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.postContent :global(.tiptap ul),
+.postContent :global(.tiptap ol) {
+  margin: 0 0 0.6em;
+  padding-left: 1.25em;
+  font-size: 12px;
+}
+
+.postContent :global(.tiptap a) {
+  color: var(--gn-brand-4);
+  text-decoration: underline;
+}
+
+.postContent :global(.tiptap img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--gn-radius-md);
+}
+
+.postContent :global(.tiptap blockquote) {
+  margin: 0 0 0.6em;
+  padding-left: 10px;
+  border-left: 2px solid var(--gn-line-strong);
+  color: var(--gn-dimmed-2);
+  font-size: 12px;
+}
+
+/* Raised "+ Imagem" action of the composer. */
+.imageButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 10px;
+  border: 0;
+  border-radius: var(--gn-radius-lg);
+  background: var(--gn-panel-raised);
+  color: var(--gn-dimmed-2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.imageButton:hover {
+  color: var(--gn-text-emphasis);
+  background: color-mix(in srgb, var(--gn-panel-raised) 82%, var(--gn-text-emphasis));
+}
+
+/* "Create post" bar shown collapsed on mobile. */
+.collapsedBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--gn-radius-xl);
+  background: var(--gn-paper-0);
+}
+
+.collapsedField {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--gn-line);
+  border-radius: 999px;
+  background: var(--gn-nav-canvas);
+  color: var(--gn-dimmed-1);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.collapsedCreate {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Post cards. */
+.postCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--gn-radius-sm, 4px);
+  background: var(--gn-paper-2);
+}
+
+/* Figma's card body keeps a two-line rhythm and centres short bodies. */
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 70px;
+}
+
+/* Footer actions: 20px hit areas, 18px icons and 32px between them. */
+.cardFooter :global(button) {
+  width: auto;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+}
+
+.cardFooter :global(svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.cardFooter :global(p) {
+  font-size: 11px;
+  line-height: 1;
+}

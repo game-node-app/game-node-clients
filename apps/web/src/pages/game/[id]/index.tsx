@@ -1,10 +1,9 @@
-import { Box, Container, Stack, Tabs } from "@mantine/core";
-import { useTranslation } from "@repo/locales";
+import { Box, Tabs } from "@mantine/core";
 import {
   DEFAULT_GAME_INFO_VIEW_DTO,
-  GameExtraInfoView,
   GameInfoAchievementsScreen,
-  GameInfoContentTitle,
+  GameInfoCapturesScreen,
+  GameInfoOverviewScreen,
   GameInfoPostsScreen,
   GameInfoReviewScreen,
   GameInfoTabs,
@@ -13,6 +12,7 @@ import {
   buildPresenterComponent,
   useAppExperience,
   useGame,
+  useGameCapturesSummary,
   useUrlState,
   useUserView,
 } from "@repo/ui";
@@ -144,7 +144,6 @@ const GameInfoPage = ({
 }: {
   reviewScore?: SeoReviewScore | null;
 }) => {
-  const { t } = useTranslation();
   const router = useRouter();
   const experience = useAppExperience();
   const { id, reviewId } = router.query;
@@ -181,24 +180,24 @@ const GameInfoPage = ({
   }, [id, router]);
 
   const idAsNumber = parseInt(id as string, 10);
+  const hasGameId = Number.isSafeInteger(idAsNumber) && idAsNumber > 0;
 
   const gameQuery = useGame(idAsNumber, DEFAULT_GAME_INFO_VIEW_DTO);
+  const capturesSummary = useGameCapturesSummary(
+    hasGameId ? idAsNumber : undefined,
+  );
 
   const onChange = (tab: GameInfoTabValue) => {
     setParams({ tab: tab });
   };
 
-  const onGoBack = () => onChange(GameInfoTabValue.overview);
-
   const coverUrl = gameCoverUrl(gameQuery.data?.cover?.url);
 
   return (
-    <Container
-      fluid
+    <Box
       pos={"relative"}
       className="mb-12 mt-4"
       mih={"100vh"}
-      p={0}
       data-xbox-focus-scope={experience === "console" ? "true" : undefined}
     >
       {gameQuery.data != undefined && (
@@ -215,47 +214,59 @@ const GameInfoPage = ({
           )}
         />
       )}
-      <Stack className={"w-full h-full"}>
-        <GameInfoViewPresenter id={idAsNumber} />
-        <GameInfoTabs currentTab={currentTab} onChange={onChange}>
-          <Tabs.Panel value={GameInfoTabValue.overview}>
-            <Box className={"w-full mt-4"}>
-              <GameExtraInfoView gameId={idAsNumber} />
-            </Box>
-          </Tabs.Panel>
-          <Tabs.Panel value={GameInfoTabValue.reviews}>
-            <Stack className={"w-full h-full gap-xl mt-4"}>
-              <GameInfoContentTitle
-                title={t("game.tabs.reviews")}
-                onGoBack={onGoBack}
+      {/* The Figma frame is 1144 px; on wide monitors the page fills the shell
+          container (1760 px, 2080 px from 2560 px) like the other pages. */}
+      <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-2 lg:gap-4 2xl:max-w-none">
+        {hasGameId && <GameInfoViewPresenter id={idAsNumber} />}
+        <GameInfoTabs
+          currentTab={currentTab}
+          onChange={onChange}
+          gameId={hasGameId ? idAsNumber : undefined}
+          capturesCount={capturesSummary.data?.total}
+        >
+          <Tabs.Panel
+            value={GameInfoTabValue.overview}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && (
+              <GameInfoOverviewScreen
+                gameId={idAsNumber}
+                onNavigate={onChange}
               />
+            )}
+          </Tabs.Panel>
+          <Tabs.Panel
+            value={GameInfoTabValue.reviews}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && (
               <GameInfoReviewScreen
                 gameId={idAsNumber}
                 targetReviewId={reviewId as string | undefined}
               />
-            </Stack>
+            )}
           </Tabs.Panel>
-          <Tabs.Panel value={GameInfoTabValue.discussion}>
-            <Stack className={"w-full h-full gap-xl mt-4"}>
-              <GameInfoContentTitle
-                title={t("game.tabs.discussion")}
-                onGoBack={onGoBack}
-              />
-              <GameInfoPostsScreen gameId={idAsNumber} />
-            </Stack>
+          <Tabs.Panel
+            value={GameInfoTabValue.captures}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && <GameInfoCapturesScreen gameId={idAsNumber} />}
           </Tabs.Panel>
-          <Tabs.Panel value={GameInfoTabValue.achievements}>
-            <Stack className={"w-full h-full gap-sm mt-4"}>
-              <GameInfoContentTitle
-                title={t("game.tabs.achievements")}
-                onGoBack={onGoBack}
-              />
-              <GameInfoAchievementsScreen gameId={idAsNumber} />
-            </Stack>
+          <Tabs.Panel
+            value={GameInfoTabValue.discussion}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && <GameInfoPostsScreen gameId={idAsNumber} />}
+          </Tabs.Panel>
+          <Tabs.Panel
+            value={GameInfoTabValue.achievements}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && <GameInfoAchievementsScreen gameId={idAsNumber} />}
           </Tabs.Panel>
         </GameInfoTabs>
-      </Stack>
-    </Container>
+      </div>
+    </Box>
   );
 };
 

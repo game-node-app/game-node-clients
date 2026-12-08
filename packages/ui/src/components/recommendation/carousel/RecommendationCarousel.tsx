@@ -68,7 +68,9 @@ const RecommendationCarousel = ({ criteria, limit = 15, ...others }: Props) => {
         isLoading={recommendationsQuery.isLoading || gamesQuery.isLoading}
         isError={recommendationsQuery.isError || gamesQuery.isLoading}
         withControls={!onMobile}
-        slideSize={onMobile ? "45%" : "20%"}
+        slideSize={
+          onMobile ? "45%" : { base: "20%", "2xl": "12.5%", "3xl": "10%" }
+        }
       />
     </DetailsBox>
   );

@@ -1,50 +1,9 @@
 // @vitest-environment jsdom
-import React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { MantineProvider } from "@mantine/core";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  Game,
-  GameRelatedGamesResponseDto,
-  GameRepositoryService,
-} from "@repo/wrapper/server";
+import { describe, expect, it } from "vitest";
+import { Game, GameRelatedGamesResponseDto } from "@repo/wrapper/server";
 import { buildGameCategoryFilters } from "../../../../../packages/ui/src/components/game/search/search-bar/utils";
 import { EGameCategory } from "../../../../../packages/ui/src/components/game/util/types";
-import { GameRelatedGamesCarousel } from "../../../../../packages/ui/src/components/game/info/GameRelatedGamesCarousel";
-import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
-
-vi.mock("@repo/locales", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
-
-vi.mock(
-  "../../../../../packages/ui/src/components/game/info/carousel/GameInfoCarousel",
-  () => ({
-    GameInfoCarousel: ({ games }: { games: Game[] }) => (
-      <ul>
-        {games.map((game) => (
-          <li key={game.id}>{game.name}</li>
-        ))}
-      </ul>
-    ),
-  }),
-);
-
-beforeEach(() => {
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-  });
-});
-
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+import { getRelatedGamesForRelations } from "../../../../../packages/ui/src/components/game/info/overview/getRelatedGamesForRelations";
 
 const emptyRelated = (): GameRelatedGamesResponseDto => ({
   similarGames: [],
@@ -59,33 +18,6 @@ const emptyRelated = (): GameRelatedGamesResponseDto => ({
   remasters: [],
   remasterOf: [],
 });
-
-const renderCarousel = (
-  props: React.ComponentProps<typeof GameRelatedGamesCarousel>,
-) => {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-
-  return render(
-    <QueryClientProvider client={client}>
-      <UIProvider
-        hooks={{
-          useRouter: () => ({
-            pathname: "",
-            back: () => {},
-            push: async () => {},
-            query: new URLSearchParams(),
-          }),
-        }}
-      >
-        <MantineProvider>
-          <GameRelatedGamesCarousel {...props} />
-        </MantineProvider>
-      </UIProvider>
-    </QueryClientProvider>,
-  );
-};
 
 describe("expanded games support", () => {
   it("includes ExpandedGame in default search categories without duplicating it for extra content", () => {
@@ -104,7 +36,7 @@ describe("expanded games support", () => {
     ).toHaveLength(1);
   });
 
-  it("loads and renders expandedGames and expandedGameOf from the /related endpoint without duplicates", async () => {
+  it("merges expandedGames with the other versions without duplicates, in both directions", () => {
     const expanded = {
       id: 106850,
       name: "Ketsui Deathtiny: Kizuna Jigoku Tachi",
@@ -114,43 +46,20 @@ describe("expanded games support", () => {
       name: "Ketsui: Kizuna Jigoku-tachi",
     } as Game;
 
-    const spy = vi
-      .spyOn(GameRepositoryService, "gameRepositoryControllerGetRelatedGamesV1")
-      .mockImplementation(
-        (id) =>
-          Promise.resolve(
-            id === 7035
-              ? {
-                  ...emptyRelated(),
-                  remasters: [expanded],
-                  expandedGames: [expanded],
-                }
-              : {
-                  ...emptyRelated(),
-                  expandedGameOf: [original],
-                },
-          ) as never,
-      );
+    const forward = getRelatedGamesForRelations(
+      {
+        ...emptyRelated(),
+        remasters: [expanded],
+        expandedGames: [expanded],
+      },
+      ["remasters", "remakes", "expandedGames"],
+    );
+    expect(forward.map((game) => game.id)).toEqual([expanded.id]);
 
-    renderCarousel({
-      title: "Other versions of this game",
-      gameId: 7035,
-      relationProperty: ["remasters", "remakes", "expandedGames"],
-    });
-
-    const matches = await screen.findAllByText(expanded.name);
-    expect(matches).toHaveLength(1);
-    expect(spy).toHaveBeenCalledWith(7035);
-
-    cleanup();
-
-    renderCarousel({
-      title: "Expanded version of",
-      gameId: 106850,
-      relationProperty: "expandedGameOf",
-    });
-
-    expect(await screen.findByText(original.name)).toBeTruthy();
-    expect(spy).toHaveBeenCalledWith(106850);
+    const backward = getRelatedGamesForRelations(
+      { ...emptyRelated(), expandedGameOf: [original] },
+      "expandedGameOf",
+    );
+    expect(backward.map((game) => game.id)).toEqual([original.id]);
   });
 });

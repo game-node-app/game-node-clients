@@ -190,13 +190,14 @@ export function CaptureMobileUploadModal(props: CaptureUploadModalProps) {
 
 function CaptureMobileUploadContent({
   onClose,
+  defaultGame,
   onPublished,
   onRequestCrop,
   onNavigateManageCaptures,
   onNavigateSupporter,
 }: CaptureUploadModalProps) {
   const { t } = useTranslation();
-  const queue = useCaptureUploadQueue();
+  const queue = useCaptureUploadQueue({ defaultGame });
 
   const [step, setStep] = useState<MobileStep>("picker");
   const [activeLocalId, setActiveLocalId] = useState<string | null>(null);

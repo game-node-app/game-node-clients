@@ -4,7 +4,6 @@ import {
   ActivityItemProps,
   CollectionThumbnailCardProps,
   DetailsBoxProps,
-  GameAchievementsListItemProps,
   GameInfoActionsProps,
   GameInfoTitleFigureProps,
   JournalMonthHeaderProps,
@@ -51,7 +50,6 @@ export type UIPresenterRegistry = {
   GameInfoActions: React.ComponentType<GameInfoActionsProps>;
   TrendingReviewCard: React.ComponentType<ReviewCardProps>;
   CollectionThumbnailCard: React.ComponentType<CollectionThumbnailCardProps>;
-  GameAchievementsListItem: React.ComponentType<GameAchievementsListItemProps>;
   /**
    * Themeable screens. The defaults are today's components; an experience or
    * theme screen pack loaded by `AppThemeProvider` can replace any of them.

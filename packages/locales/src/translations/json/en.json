@@ -2145,6 +2145,153 @@
       "noEntry": "No entry found.",
       "notEnoughReviews": "We do not have enough reviews for this game."
     },
+    "page": {
+      "hero": {
+        "ratingCount": "User rating · {{count}}",
+        "ratingCountShort": "· {{count}} ratings",
+        "inLibraryWithStatus": "In your library · {{status}}"
+      },
+      "actions": {
+        "favorite": "Favorite",
+        "changeCover": "Change cover",
+        "share": "Share",
+        "remove": "Remove"
+      },
+      "rating": {
+        "title": "User ratings",
+        "medianCaption": "Median of scores",
+        "distributionLabel": "{{count}} reviews with {{rating}} stars"
+      },
+      "panel": {
+        "viewAll": "View all"
+      },
+      "reviews": {
+        "about": {
+          "description": "Your own review stays out of the community list. Tap the speech bubble to read and write comments on each review.",
+          "title": "About reviews"
+        },
+        "caption_one": "{{label}} review · {{order}}",
+        "caption_other": "{{label}} reviews · {{order}}",
+        "empty": "No reviews yet.",
+        "loadFailed": "Could not load reviews. Please try again.",
+        "order": {
+          "rating": "highest rated first",
+          "recent": "newest first",
+          "trending": "trending first"
+        },
+        "pageLabel": "Page {{page}}",
+        "paginationLabel": "Review pages",
+        "sort": {
+          "rating": "Rating",
+          "recent": "Recent",
+          "trending": "Trending"
+        },
+        "sortLabel": "Sort reviews",
+        "title": "Community reviews"
+      },
+      "discussion": {
+        "editorPlaceholder": "Share something about {{game}}…",
+        "mobileEditorPlaceholder": "Share something about the game…",
+        "communityPosts": "Community posts",
+        "postsCount_one": "{{label}} post",
+        "postsCount_other": "{{label}} posts",
+        "image": "Image",
+        "loadingMore": "Loading more posts…",
+        "toolbar": {
+          "bold": "B",
+          "boldLabel": "Bold",
+          "italic": "I",
+          "italicLabel": "Italic",
+          "underline": "U",
+          "underlineLabel": "Underline",
+          "strike": "S",
+          "strikeLabel": "Strikethrough",
+          "link": "Link",
+          "unlink": "Remove link"
+        }
+      },
+      "captures": {
+        "count_one": "{{count}} capture",
+        "count_other": "{{count}} captures",
+        "hiddenSpoilers_one": "· {{count}} hidden for spoiler",
+        "hiddenSpoilers_other": "· {{count}} hidden for spoilers",
+        "hiddenSpoilersShort_one": "· {{count}} hidden",
+        "hiddenSpoilersShort_other": "· {{count}} hidden",
+        "sortTrending": "Trending",
+        "sortNewest": "Newest",
+        "sortMostLiked": "Most liked",
+        "sortMenuLabel": "Sort captures",
+        "momentsLabel": "Filter by moment",
+        "loadMore": "Load more captures",
+        "openCapture": "Open capture · {{count}} comments",
+        "openCaptureNoComments": "Open capture",
+        "contextBadge": "{{moment}} · {{hours}} h played",
+        "contextBadgeHours": "{{hours}} h played",
+        "spoilerVeil": "Spoiler · {{moment}}",
+        "spoilerVeilCompare": "After {{threshold}} h · you're at {{viewer}} h",
+        "spoilerVeilThreshold": "After {{threshold}} h",
+        "shareMomentTitle": "Share a moment",
+        "shareMomentDescription": "Send captures of {{game}} from your gallery. We detect the game and tag the hours played on each one.",
+        "uploadFormats": "PNG, JPG or WebP · up to {{size}} · batch upload",
+        "noSpoilersTitle": "No spoilers",
+        "noSpoilersReached": "How far you've got: {{hours}} h",
+        "noSpoilersDescription": "Captures marked as endgame or taken after your playtime stay blurred until you reveal them.",
+        "topMomentsTitle": "Most captured moments",
+        "emptyTitle": "No captures yet",
+        "emptyDescription": "Be the first to share a moment from this game.",
+        "mobileFabLabel": "Upload captures",
+        "like": "Like capture",
+        "unlike": "Remove like"
+      },
+      "overview": {
+        "readMore": "Read more",
+        "readLess": "Read less",
+        "screenshots": "Screenshots",
+        "screenshotLabel": "Open screenshot {{index}}",
+        "progressXp": "{{current}} of {{total}} XP",
+        "sessionsTotal": "Total time",
+        "sessionsRecent": "Last 2 weeks",
+        "sessionsLastPlayed": "Last played",
+        "sessionsSource": "Imported from {{source}}",
+        "achievementRarity": "Rare · {{percent}}% of players",
+        "details": "Details",
+        "detailDeveloper": "Developer",
+        "detailPublisher": "Publisher",
+        "progressAddedDesc": "Game in your collection",
+        "progressReviewedDesc": "You published a review",
+        "progressFinishedDesc": "Mark as finished",
+        "timeToBeat": "Time to beat",
+        "seeMore": "See more",
+        "seeLess": "See less"
+      },
+      "achievements": {
+        "storesLabel": "Stores with achievements",
+        "filters": {
+          "label": "Filter achievements",
+          "all": "All",
+          "obtained": "Obtained",
+          "locked": "Locked",
+          "empty": "No achievements match this filter."
+        },
+        "progressOn": "Your progress on {{store}}",
+        "availableOn": "Achievements on {{store}}",
+        "obtainedOfTotal": "{{obtained}} of {{total}}",
+        "totalCount_one": "{{count}} achievement",
+        "totalCount_other": "{{count}} achievements",
+        "ownedByPlayers": "{{percent}}% of players",
+        "gamerscore": "Gamerscore {{obtained}} of {{total}}",
+        "gamerscoreShort": "+{{score}} G",
+        "platformProgress": "Progress by platform",
+        "storeProgressLabel": "{{store}} achievement progress",
+        "trophies": {
+          "platinum": "Platinum",
+          "gold": "Gold",
+          "silver": "Silver",
+          "bronze": "Bronze"
+        },
+        "empty": "This game has no achievements."
+      }
+    },
     "progress": {
       "added": "Added",
       "finished": "Finished",
@@ -2216,6 +2363,7 @@
     },
     "tabs": {
       "achievements": "Achievements",
+      "captures": "Captures",
       "discussion": "Discussion",
       "overview": "Overview",
       "reviews": "Reviews"

@@ -2,12 +2,15 @@ import { UserComment } from "#@/components";
 import { useCommentsContext } from "#@/components/comment/view/context.ts";
 import { ActionIcon } from "@mantine/core";
 import { IconMessageReply } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 
 interface Props {
   comment: UserComment;
+  /** Replaces the default reply icon. */
+  icon?: ReactNode;
 }
 
-const CommentsReplyButton = ({ comment }: Props) => {
+const CommentsReplyButton = ({ comment, icon }: Props) => {
   const context = useCommentsContext();
 
   if (comment.childOfId != undefined) {
@@ -26,7 +29,7 @@ const CommentsReplyButton = ({ comment }: Props) => {
         });
       }}
     >
-      <IconMessageReply></IconMessageReply>
+      {icon ?? <IconMessageReply />}
     </ActionIcon>
   );
 };
