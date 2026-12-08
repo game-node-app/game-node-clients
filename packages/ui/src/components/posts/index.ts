@@ -7,5 +7,4 @@ export * from "./PostsListItem";
 export * from "./editor/index";
 export * from "./feed/index";
 export * from "./hooks/index";
-export * from "./mobile/index";
 export * from "./view/index";

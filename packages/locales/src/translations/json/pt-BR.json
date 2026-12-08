@@ -4512,10 +4512,8 @@
       "collapse": "Recolher navegação",
       "expand": "Expandir navegação",
       "groups": {
-        "collection": "Sua coleção",
         "discover": "Descobrir",
-        "play": "Jogar",
-        "progress": "Progresso"
+        "yourSpace": "Seu espaço"
       },
       "title": "Navegar"
     },

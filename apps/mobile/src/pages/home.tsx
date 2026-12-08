@@ -1,5 +1,6 @@
 import { cn, useUserId } from "@repo/ui";
 import { AppPage } from "@/components/general/AppPage.tsx";
+import { HomeActivityShelf } from "@/components/home/HomeActivityShelf";
 import { useMobileCaptureUpload } from "@/components/captures/useMobileCaptureUpload";
 import { IonButton, IonRefresher, IonRefresherContent } from "@ionic/react";
 import { Stack } from "@mantine/core";
@@ -8,7 +9,6 @@ import { useTranslation } from "@repo/locales";
 import {
   BackToTopButton,
   buildPresenterComponent,
-  HomeActivityShelf,
   CapturesFeedPageView,
   HomeEventsSection,
   HomeView,

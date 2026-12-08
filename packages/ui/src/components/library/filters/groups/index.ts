@@ -15,6 +15,6 @@ export * from "./PlatformsFilterGroup";
 export * from "./PlaytimeFilterGroup";
 export * from "./RatingFilterGroup";
 export * from "./StatusFilterGroup";
-export * from "./types";
 export * from "./VisibilityFilterGroup";
 export * from "./YearRangeFilterGroup";
+export * from "./types";

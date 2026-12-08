@@ -13,7 +13,7 @@ import { Fragment, type ReactElement } from "react";
 import { renderToString as renderServer } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { BlogArticleDto, BlogListResponseDto } from "@repo/wrapper/server";
-import { MobileBlogArticleLanguageLink } from "../../../../../packages/ui/src/components/blog/mobile/MobileBlogArticleLanguageLink";
+import { MobileBlogArticleLanguageLink } from "./MobileBlogArticleLanguageLink";
 import { BlogPostDetailView } from "../../../../../packages/ui/src/components/blog/view/BlogPostDetailView";
 import { BlogArticleView } from "../../../../../packages/ui/src/components/blog/view/BlogArticleView";
 import { BlogPostsCategorySection } from "../../../../../packages/ui/src/components/blog/feed/BlogPostsCategorySection";

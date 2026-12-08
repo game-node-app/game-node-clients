@@ -12,10 +12,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock(
-  "../../../../../../packages/ui/src/components/supporter/hooks/useSupporterStatus",
-  () => ({ useSupporterStatus: () => mocks.status }),
-);
+vi.mock("@repo/ui", () => ({
+  // Preferences primitives merge class names with the shared `cn`.
+  cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
+  useSupporterStatus: () => mocks.status,
+}));
 
 function renderItems() {
   return render(

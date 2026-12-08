@@ -27,7 +27,7 @@ export const GAMENODE_ANDROID_URL =
 
 export type DockLabelKey =
   | "navigation.dock.groups.discover"
-  | "navigation.sidebar.groups.yourSpace"
+  | "navigation.dock.groups.yourSpace"
   | "navigation.dock.badgeLive"
   | "navigation.dock.badgeNewFeminine"
   | "navigation.home"
@@ -89,7 +89,7 @@ export interface DockGroupDefinition {
   id: "discover" | "yourSpace";
   labelKey: Extract<
     DockLabelKey,
-    "navigation.dock.groups.discover" | "navigation.sidebar.groups.yourSpace"
+    "navigation.dock.groups.discover" | "navigation.dock.groups.yourSpace"
   >;
   items: DockItemDefinition[];
 }
@@ -159,7 +159,7 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
   },
   {
     id: "yourSpace",
-    labelKey: "navigation.sidebar.groups.yourSpace",
+    labelKey: "navigation.dock.groups.yourSpace",
     items: [
       {
         kind: "link",

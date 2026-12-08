@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createI18nInstance } from "@repo/locales";
 import { MCP_CLIENTS } from "../../../../../packages/ui/src/components/mcp/connection";
 import { setProjectContext } from "../../../../../packages/ui/src/util/projectContext";
-import { MobileMcpGuideScreen } from "@repo/ui";
+import { MobileMcpGuideScreen } from "./MobileMcpGuideScreen";
 import { renderMcp, setupDom } from "./testUtils";
 
 vi.mock(

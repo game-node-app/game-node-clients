@@ -4516,10 +4516,8 @@ export type TranslationSchema = {
       collapse: string;
       expand: string;
       groups: {
-        collection: string;
         discover: string;
-        play: string;
-        progress: string;
+        yourSpace: string;
       };
       title: string;
     };

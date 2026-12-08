@@ -8,7 +8,6 @@ export * from "./collection/index";
 export * from "./figure/index";
 export * from "./hooks/index";
 export * from "./info/index";
-export * from "./mobile/index";
 export * from "./platform/index";
 export * from "./search/index";
 export * from "./share/index";

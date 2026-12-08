@@ -15,25 +15,7 @@ vi.mock("@repo/ui", async (importOriginal) => ({
   ),
 }));
 
-vi.mock(
-  "../../../../../../packages/ui/src/components/game/figure/GameFigureImage",
-  () => ({
-    GameFigureImage: ({ game }: { game?: { name: string } }) => (
-      <img alt={game?.name} />
-    ),
-  }),
-);
-
-vi.mock("../../../../../../packages/ui/src/util/link", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  Link: ({ href, children, className }: React.HTMLProps<HTMLAnchorElement>) => (
-    <a href={href} className={className}>
-      {children}
-    </a>
-  ),
-}));
-
-import { GameRow } from "../../../../../../packages/ui/src/components/general/card/GameRow";
+import { GameRow } from "./GameRow";
 import { ListEmptyState } from "@repo/ui";
 
 describe("GameRow", () => {
