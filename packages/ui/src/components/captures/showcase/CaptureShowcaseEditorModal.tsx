@@ -121,7 +121,8 @@ type CoverMode = "featured" | "capture" | "none";
  * capture precedence while `heroUsesAsCover` is on. Picking a cover from the
  * viewer can leave that flag stale, so the draft only starts in `featured` when
  * the featured capture really is the cover; otherwise saving would silently
- * replace the pick with capture #1.
+ * replace the pick with capture #1. A flag with no explicit cover is not a
+ * conflict, so it still follows the featured capture.
  */
 function toDraftCover(showcase: CaptureShowcaseResponseDto): {
   mode: CoverMode;
@@ -131,7 +132,9 @@ function toDraftCover(showcase: CaptureShowcaseResponseDto): {
   const featuredCaptureId = showcase.slots[0]?.capture.id ?? null;
   const followsFeatured =
     showcase.heroUsesAsCover &&
-    (featuredCaptureId === null || featuredCaptureId === cover?.id);
+    (cover === null ||
+      featuredCaptureId === null ||
+      featuredCaptureId === cover.id);
 
   if (followsFeatured) return { mode: "featured", chosen: null };
   if (cover) return { mode: "capture", chosen: cover };
@@ -418,6 +421,8 @@ function CaptureShowcaseEditorContent({
     initialCover.chosen,
   );
   const [coverPickerOpened, setCoverPickerOpened] = useState(false);
+  /** Whether the cover changed in this draft; see `handleSave`. */
+  const [coverEdited, setCoverEdited] = useState(false);
   const [dailyRotation, setDailyRotation] = useState(
     isSupporter && initialShowcase.dailyRotation,
   );
@@ -534,6 +539,7 @@ function CaptureShowcaseEditorContent({
     }
 
     setCoverMode(value as CoverMode);
+    setCoverEdited(true);
     markDirty();
   };
 
@@ -541,6 +547,7 @@ function CaptureShowcaseEditorContent({
     setChosenCover(capture);
     setCoverMode("capture");
     setCoverPickerOpened(false);
+    setCoverEdited(true);
     markDirty();
   };
 
@@ -555,6 +562,7 @@ function CaptureShowcaseEditorContent({
       setChosenCover(capture);
       setCoverMode("capture");
     }
+    setCoverEdited(true);
     markDirty();
   };
 
@@ -602,6 +610,7 @@ function CaptureShowcaseEditorContent({
     setHeroCaption(initialShowcase.heroCaptionOverride ?? "");
     setCoverMode(cover.mode);
     setChosenCover(cover.chosen);
+    setCoverEdited(false);
     setDailyRotation(isSupporter && initialShowcase.dailyRotation);
     setDirty(false);
   };
@@ -615,6 +624,33 @@ function CaptureShowcaseEditorContent({
     const safeLayout =
       !isSupporter && SUPPORTER_ONLY_LAYOUTS.has(layout) ? "mosaic" : layout;
 
+    /*
+     * The update sets the cover whenever it is sent, so an untouched draft
+     * leaves it out and cannot overwrite a cover changed elsewhere while the
+     * editor was open. A stale server flag (normalized by `toDraftCover`) is
+     * still written, or the server would hand the cover back to slot #1.
+     */
+    const serverFlagIsStale =
+      initialShowcase.heroUsesAsCover !==
+      (toDraftCover(initialShowcase).mode === "featured");
+    const coverFields: Pick<
+      UpdateShowcaseDto,
+      "coverCaptureId" | "heroUsesAsCover"
+    > =
+      coverEdited || serverFlagIsStale
+        ? {
+            // While the cover follows the featured capture the server resolves
+            // it to slot #1 on every save, so reordering keeps the two in step.
+            coverCaptureId:
+              coverMode === "capture"
+                ? (chosenCover?.id ?? null)
+                : coverMode === "featured"
+                  ? (draftSlots[0]?.capture.id ?? null)
+                  : null,
+            heroUsesAsCover: coverMode === "featured",
+          }
+        : {};
+
     updateShowcase.mutate(
       {
         layout: safeLayout as unknown as UpdateShowcaseDto.layout,
@@ -622,15 +658,7 @@ function CaptureShowcaseEditorContent({
           captureId: slot.capture.id,
           crop: slot.crop,
         })),
-        // While the cover follows the featured capture the server resolves it to
-        // slot #1 on every save, so reordering keeps the two in step.
-        coverCaptureId:
-          coverMode === "capture"
-            ? (chosenCover?.id ?? null)
-            : coverMode === "featured"
-              ? (draftSlots[0]?.capture.id ?? null)
-              : null,
-        heroUsesAsCover: coverMode === "featured",
+        ...coverFields,
         dailyRotation: isSupporter ? dailyRotation : false,
         heroCaptionOverride: heroCaption.trim() ? heroCaption.trim() : null,
       },

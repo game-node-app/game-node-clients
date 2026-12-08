@@ -204,6 +204,11 @@ const coverMode = (mode: string) =>
 const slotCoverButtons = () =>
   screen.getAllByRole("button", { name: "captures.cover.setAsCover" });
 
+const editCaption = (value: string) =>
+  fireEvent.change(screen.getByLabelText("captures.showcase.featuredCaption"), {
+    target: { value },
+  });
+
 const save = () =>
   fireEvent.click(
     screen.getByRole("button", { name: "captures.showcase.saveShowcase" }),
@@ -302,6 +307,45 @@ describe("showcase editor profile cover", () => {
 
     // Untouched drafts keep the save disabled; nothing is sent.
     expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("writes the cover with any save while the featured flag is stale", () => {
+    mocks.showcase = {
+      ...mocks.showcase!,
+      coverCapture: mocks.captures[2],
+      heroUsesAsCover: true,
+    };
+
+    renderEditor();
+    editCaption("New caption");
+    save();
+
+    // Left out, the server would hand the cover back to slot #1.
+    expect(savedPayload()).toMatchObject({
+      coverCaptureId: "c3",
+      heroUsesAsCover: false,
+    });
+  });
+
+  it("follows the featured capture when the flag has no explicit cover", () => {
+    mocks.showcase = { ...mocks.showcase!, coverCapture: null };
+
+    renderEditor();
+
+    expect(coverMode("featured").checked).toBe(true);
+  });
+
+  it("leaves the cover out of a save that did not change it", () => {
+    renderEditor();
+
+    editCaption("New caption");
+    save();
+
+    const payload = savedPayload();
+    expect(payload).toMatchObject({ heroCaptionOverride: "New caption" });
+    // A cover changed elsewhere while the editor was open stays as it is.
+    expect(payload).not.toHaveProperty("coverCaptureId");
+    expect(payload).not.toHaveProperty("heroUsesAsCover");
   });
 
   it("keeps the cached captures when a background refresh fails", () => {
