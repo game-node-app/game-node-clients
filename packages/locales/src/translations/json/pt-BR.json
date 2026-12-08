@@ -1028,11 +1028,13 @@
       "private": "Só eu"
     },
     "cover": {
-      "badge": "Capa · {{game}} · capturada com {{hours}} h",
-      "badgeShort": "Capa · {{game}} · {{hours}} h",
-      "badgeNoHours": "Capa · {{game}}",
+      "badge": "{{game}} · capturada com {{hours}} h",
+      "badgeShort": "{{game}} · {{hours}} h",
+      "badgeNoHours": "{{game}}",
       "changeCover": "Trocar capa",
       "setAsCover": "Usar como capa",
+      "isCover": "Capa do perfil",
+      "coverRemoved": "Capa do perfil removida",
       "coverUpdated": "Capa do perfil atualizada"
     },
     "showcase": {
@@ -1054,10 +1056,31 @@
       "saveShowcase": "Salvar vitrine",
       "livePreview": "Prévia ao vivo",
       "livePreviewHint": "como visitantes veem seu perfil · arraste ou use ↑ ↓ para reordenar",
+      "cover": {
+        "title": "Capa do perfil",
+        "modes": {
+          "featured": "Destaque",
+          "capture": "Escolhida",
+          "banner": "Banner",
+          "none": "Nenhuma"
+        },
+        "hints": {
+          "featured": "Usa a captura nº 1 da vitrine, então reordenar a vitrine troca a capa.",
+          "capture": "Não muda quando você reordena a vitrine e não precisa estar nela.",
+          "banner": "Mostra o banner que você enviou.",
+          "none": "O cabeçalho fica sem imagem."
+        },
+        "choose": "Escolher captura",
+        "change": "Trocar",
+        "pickerTitle": "Escolher a capa do perfil",
+        "videoNotice": "Seu vídeo de banner aparece no lugar da capa.",
+        "emptyFeatured": "Adicione uma captura à vitrine para vê-la aqui.",
+        "empty": "Sem capa",
+        "slotBadge": "Capa"
+      },
       "dropHere": "Soltar aqui",
       "swapWithSlot": "troca com o espaço {{slot}}",
       "dragCaptureHint": "Arraste uma captura",
-      "coverTip": "Dica: a captura em destaque também pode virar a capa do seu perfil. As cores extraídas dela tingem o cabeçalho.",
       "featuredCaption": "Legenda do destaque",
       "featuredCaptionPlaceholder": "Adicione uma legenda para sua captura em destaque...",
       "layoutLabel": "Layout",
@@ -1072,9 +1095,8 @@
       "supporterLayoutHint": "Colagem e Rodízio diário são extras Supporter",
       "yourCaptures": "Suas capturas · {{count}}",
       "searchPlaceholder": "Buscar por jogo, momento ou legenda",
+      "pickerRefreshFailed": "Não foi possível atualizar suas capturas.",
       "optionsLabel": "Opções",
-      "heroAsCover": "Destaque vira capa do perfil",
-      "heroAsCoverHint": "A capa usa a captura nº 1",
       "dailyRotation": "Rodízio diário",
       "dailyRotationHint": "Alterna o destaque entre suas salvas · Supporter",
       "saveSuccess": "Vitrine salva"
@@ -4923,7 +4945,13 @@
       "help": "Arraste a imagem para destacar o que importa. Confira as duas prévias antes de salvar.",
       "verticalPosition": "Posição vertical (de cima para baixo)",
       "web": "Web · computador",
-      "mobile": "Celular"
+      "mobile": "Celular",
+      "sourceUpload": "Enviar um arquivo",
+      "sourceCaptures": "Minhas capturas",
+      "capturesHelp": "Escolha uma das suas capturas para usar como capa do perfil.",
+      "captureSearch": "Buscar por jogo ou legenda",
+      "captureEmpty": "Nenhuma captura encontrada.",
+      "videoBlocksCapture": "Seu vídeo de banner está em uso. Envie uma imagem para substituí-lo antes de escolher uma captura."
     },
     "collections": {
       "featured": "Destaque",

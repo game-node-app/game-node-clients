@@ -6,6 +6,7 @@ import { CaptureCropEditorModal } from "#@/components/captures/crop/CaptureCropE
 import { useCaptureShowcase } from "#@/components/captures/hooks/useCaptureShowcase";
 import { CaptureShowcaseEditorModal } from "#@/components/captures/showcase/CaptureShowcaseEditorModal";
 import { getCaptureImageUrl } from "#@/components/captures/util/captureConstants";
+import { cn } from "#@/util";
 import { ProfileBanner } from "#@/components/profile/view/ProfileBanner";
 import { ProfileUserInfo } from "#@/components/profile/view/ProfileUserInfo";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
@@ -87,9 +88,27 @@ const ProfileUserInfoWithBanner = ({
     });
   };
 
-  const showChangeCover = isOwner && !!coverCapture && !profile.bannerVideo;
-  const showAddBanner =
-    isOwner && !coverCapture && !profile.banner && !profile.bannerVideo;
+  /*
+   * One owner control on the banner. A capture cover is edited where it lives,
+   * in the showcase editor (its "Profile cover" block). Otherwise the banner
+   * editor opens, which takes an upload or one of the owner's captures. A
+   * banner video wins over both, so its owner manages it from Settings.
+   */
+  const bannerControl =
+    isOwner && !profile.bannerVideo
+      ? coverCapture
+        ? {
+            label: t("captures.cover.changeCover"),
+            onClick: () => setShowcaseEditorOpened(true),
+          }
+        : {
+            label: profile.banner
+              ? t("settings.profile.images.changeBanner")
+              : t("profile.overview.addBanner"),
+            onClick: () => settings.open("profile", "images"),
+          }
+      : null;
+  const hasBannerImage = !!coverCapture || !!profile.banner;
 
   return (
     <Stack
@@ -99,28 +118,22 @@ const ProfileUserInfoWithBanner = ({
     >
       <Paper component="header" radius="lg" withBorder className="bg-body">
         <ProfileBanner userId={userId} layout="cover">
-          {showChangeCover && (
+          {bannerControl && (
             <Button
-              variant="unstyled"
+              // Over imagery it needs the media pair; an empty banner is a
+              // theme surface, so it takes the theme's own button.
+              variant={hasBannerImage ? "unstyled" : "default"}
               radius="md"
               size="compact-sm"
-              className="border-media/20 bg-media-scrim/80 text-media hover:bg-media-scrim absolute end-4 top-4 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium backdrop-blur-sm"
+              className={cn(
+                "absolute end-4 top-4",
+                hasBannerImage &&
+                  "border-media/20 bg-media-scrim/80 text-media hover:bg-media-scrim inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium backdrop-blur-sm",
+              )}
               leftSection={<IconPhoto size={14} aria-hidden />}
-              onClick={() => setShowcaseEditorOpened(true)}
+              onClick={bannerControl.onClick}
             >
-              {t("captures.cover.changeCover")}
-            </Button>
-          )}
-          {showAddBanner && (
-            <Button
-              variant="default"
-              radius="md"
-              size="compact-sm"
-              className="absolute end-4 top-4"
-              leftSection={<IconPhoto size={14} aria-hidden />}
-              onClick={() => settings.open("profile", "images")}
-            >
-              {t("profile.overview.addBanner")}
+              {bannerControl.label}
             </Button>
           )}
           {perks?.theme && (

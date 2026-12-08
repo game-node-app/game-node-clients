@@ -20,6 +20,7 @@ import {
   IconHeart,
   IconMessageCircle,
   IconPhoto,
+  IconPhotoStar,
   IconScissors,
   IconSparkles,
   IconX,
@@ -66,11 +67,34 @@ export interface CaptureShowcaseGridProps {
   onCropSlot?: (index: number) => void;
   onRemoveSlot?: (index: number) => void;
   onMoveSlot?: (fromIndex: number, toIndex: number) => void;
+  /** Editor mode: the capture shown as profile cover gets a "Cover" badge. */
+  coverCaptureId?: string | null;
+  /** Editor mode: per-slot "Use as cover" toggle. */
+  onToggleCoverSlot?: (index: number) => void;
   className?: string;
 }
 
-const CONTROL_CLASS =
-  "bg-media-scrim/85 text-media media-ink hover:bg-media-scrim focus-visible:ring-focus grid h-5 w-5 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2";
+const CONTROL_BASE_CLASS =
+  "focus-visible:ring-focus grid h-5 w-5 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2";
+const CONTROL_CLASS = `${CONTROL_BASE_CLASS} bg-media-scrim/85 text-media media-ink hover:bg-media-scrim`;
+const CONTROL_ACTIVE_CLASS = `${CONTROL_BASE_CLASS} bg-brand text-on-brand`;
+
+/** "Cover" badge on the slot that is the profile cover (editor only). */
+function CoverBadge({ className }: { className?: string }) {
+  const { t } = useTranslation();
+
+  return (
+    <span
+      className={cn(
+        "bg-media-scrim/85 text-media media-ink pointer-events-none inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+        className,
+      )}
+    >
+      <IconPhotoStar size={11} aria-hidden />
+      {t("captures.showcase.cover.slotBadge")}
+    </span>
+  );
+}
 
 interface HeroVisualProps {
   capture: CaptureResponseDto;
@@ -84,6 +108,8 @@ interface HeroVisualProps {
   onClick?: () => void;
   /** Panorama/ultrawide heroes keep only caption + game + playtime. */
   compact?: boolean;
+  /** Editor: this capture is the profile cover. */
+  isCover?: boolean;
 }
 
 /**
@@ -98,6 +124,7 @@ function ShowcaseHeroVisual({
   captionFromCapture = false,
   onClick,
   compact = false,
+  isCover = false,
 }: HeroVisualProps) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
@@ -141,11 +168,18 @@ function ShowcaseHeroVisual({
 
       <span
         className={
-          "bg-brand text-on-brand pointer-events-none absolute left-3 top-3 z-30 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold"
+          "pointer-events-none absolute left-3 top-3 z-30 flex flex-wrap items-center gap-1.5"
         }
       >
-        <IconSparkles size={12} aria-hidden />
-        {t("captures.showcase.featured")}
+        <span
+          className={
+            "bg-brand text-on-brand inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold"
+          }
+        >
+          <IconSparkles size={12} aria-hidden />
+          {t("captures.showcase.featured")}
+        </span>
+        {isCover && <CoverBadge className={"py-1 text-xs"} />}
       </span>
 
       <div
@@ -258,6 +292,8 @@ interface SlotControlsProps {
   onCropSlot?: (index: number) => void;
   onRemoveSlot?: (index: number) => void;
   onMoveSlot?: (fromIndex: number, toIndex: number) => void;
+  isCover?: boolean;
+  onToggleCoverSlot?: (index: number) => void;
 }
 
 function SlotControls({
@@ -267,6 +303,8 @@ function SlotControls({
   onCropSlot,
   onRemoveSlot,
   onMoveSlot,
+  isCover = false,
+  onToggleCoverSlot,
 }: SlotControlsProps) {
   const { t } = useTranslation();
 
@@ -320,6 +358,22 @@ function SlotControls({
           <IconScissors size={12} aria-hidden />
         </button>
       )}
+      {onToggleCoverSlot && (
+        <button
+          type={"button"}
+          aria-pressed={isCover}
+          onClick={() => onToggleCoverSlot(slotIndex)}
+          aria-label={t("captures.cover.setAsCover")}
+          title={
+            isCover
+              ? t("captures.cover.isCover")
+              : t("captures.cover.setAsCover")
+          }
+          className={isCover ? CONTROL_ACTIVE_CLASS : CONTROL_CLASS}
+        >
+          <IconPhotoStar size={12} aria-hidden />
+        </button>
+      )}
       {onRemoveSlot && (
         <button
           type={"button"}
@@ -337,12 +391,22 @@ function SlotControls({
 interface SlotFrameProps extends SlotControlsProps {
   className?: string;
   children: ReactNode;
+  /** Tiles show the cover badge in the frame; the hero shows it by its own badge. */
+  showCoverBadge?: boolean;
 }
 
-function StaticSlotFrame({ className, children, ...controls }: SlotFrameProps) {
+function StaticSlotFrame({
+  className,
+  children,
+  showCoverBadge = false,
+  ...controls
+}: SlotFrameProps) {
   return (
     <div className={cn("relative min-w-0", className)}>
       {children}
+      {showCoverBadge && (
+        <CoverBadge className={"absolute bottom-1.5 left-1.5 z-40"} />
+      )}
       <SlotControls {...controls} />
     </div>
   );
@@ -352,6 +416,7 @@ function SortableSlotFrame({
   id,
   className,
   children,
+  showCoverBadge = false,
   ...controls
 }: SlotFrameProps & { id: string }) {
   const {
@@ -379,6 +444,9 @@ function SortableSlotFrame({
       )}
     >
       {children}
+      {showCoverBadge && (
+        <CoverBadge className={"absolute bottom-1.5 left-1.5 z-40"} />
+      )}
       <SlotControls {...controls} />
     </div>
   );
@@ -406,6 +474,8 @@ export function CaptureShowcaseGrid({
   onCropSlot,
   onRemoveSlot,
   onMoveSlot,
+  coverCaptureId = null,
+  onToggleCoverSlot,
   className,
 }: CaptureShowcaseGridProps) {
   const { t } = useTranslation();
@@ -440,6 +510,7 @@ export function CaptureShowcaseGrid({
       className: frameClass,
     } = options;
     const capture = slot.capture;
+    const isCover = editable && coverCaptureId === capture.id;
     const visual = hero ? (
       <ShowcaseHeroVisual
         capture={capture}
@@ -448,6 +519,7 @@ export function CaptureShowcaseGrid({
         // The editor previews the owner's own text, never a translation.
         captionFromCapture={!editable && !heroCaptionOverride?.trim()}
         compact={compactHero}
+        isCover={isCover}
         onClick={
           editable || !onSlotClick
             ? undefined
@@ -477,7 +549,10 @@ export function CaptureShowcaseGrid({
       onCropSlot,
       onRemoveSlot,
       onMoveSlot,
+      isCover,
+      onToggleCoverSlot,
     };
+    const showCoverBadge = isCover && !hero;
 
     if (sortable) {
       return (
@@ -485,6 +560,7 @@ export function CaptureShowcaseGrid({
           key={`${capture.id}-${index}`}
           id={capture.id}
           className={frameClass}
+          showCoverBadge={showCoverBadge}
           {...controls}
         >
           {visual}
@@ -496,6 +572,7 @@ export function CaptureShowcaseGrid({
       <StaticSlotFrame
         key={`${capture.id}-${index}`}
         className={frameClass}
+        showCoverBadge={showCoverBadge}
         {...controls}
       >
         {visual}

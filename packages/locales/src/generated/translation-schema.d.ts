@@ -1037,6 +1037,8 @@ export type TranslationSchema = {
       badgeNoHours: string;
       changeCover: string;
       setAsCover: string;
+      isCover: string;
+      coverRemoved: string;
       coverUpdated: string;
     };
     showcase: {
@@ -1058,10 +1060,31 @@ export type TranslationSchema = {
       saveShowcase: string;
       livePreview: string;
       livePreviewHint: string;
+      cover: {
+        title: string;
+        modes: {
+          featured: string;
+          capture: string;
+          banner: string;
+          none: string;
+        };
+        hints: {
+          featured: string;
+          capture: string;
+          banner: string;
+          none: string;
+        };
+        choose: string;
+        change: string;
+        pickerTitle: string;
+        videoNotice: string;
+        emptyFeatured: string;
+        empty: string;
+        slotBadge: string;
+      };
       dropHere: string;
       swapWithSlot: string;
       dragCaptureHint: string;
-      coverTip: string;
       featuredCaption: string;
       featuredCaptionPlaceholder: string;
       layoutLabel: string;
@@ -1076,9 +1099,8 @@ export type TranslationSchema = {
       supporterLayoutHint: string;
       yourCaptures: string;
       searchPlaceholder: string;
+      pickerRefreshFailed: string;
       optionsLabel: string;
-      heroAsCover: string;
-      heroAsCoverHint: string;
       dailyRotation: string;
       dailyRotationHint: string;
       saveSuccess: string;
@@ -4928,6 +4950,12 @@ export type TranslationSchema = {
       verticalPosition: string;
       web: string;
       mobile: string;
+      sourceUpload: string;
+      sourceCaptures: string;
+      capturesHelp: string;
+      captureSearch: string;
+      captureEmpty: string;
+      videoBlocksCapture: string;
     };
     collections: {
       featured: string;

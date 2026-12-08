@@ -7,3 +7,4 @@ export * from "./captureConstants";
 export * from "./captureContentInvalidation";
 export * from "./captureDraftStorage";
 export * from "./captureProcessingTracker";
+export * from "./showcaseUpdate";
