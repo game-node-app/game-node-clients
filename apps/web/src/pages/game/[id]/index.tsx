@@ -1,10 +1,9 @@
-import { Box, Container, Stack, Tabs } from "@mantine/core";
-import { useTranslation } from "@repo/locales";
+import { Box, Tabs } from "@mantine/core";
 import {
   DEFAULT_GAME_INFO_VIEW_DTO,
   GameExtraInfoView,
   GameInfoAchievementsScreen,
-  GameInfoContentTitle,
+  GameInfoCapturesScreen,
   GameInfoPostsScreen,
   GameInfoReviewScreen,
   GameInfoTabs,
@@ -144,7 +143,6 @@ const GameInfoPage = ({
 }: {
   reviewScore?: SeoReviewScore | null;
 }) => {
-  const { t } = useTranslation();
   const router = useRouter();
   const experience = useAppExperience();
   const { id, reviewId } = router.query;
@@ -181,6 +179,7 @@ const GameInfoPage = ({
   }, [id, router]);
 
   const idAsNumber = parseInt(id as string, 10);
+  const hasGameId = Number.isSafeInteger(idAsNumber) && idAsNumber > 0;
 
   const gameQuery = useGame(idAsNumber, DEFAULT_GAME_INFO_VIEW_DTO);
 
@@ -188,17 +187,13 @@ const GameInfoPage = ({
     setParams({ tab: tab });
   };
 
-  const onGoBack = () => onChange(GameInfoTabValue.overview);
-
   const coverUrl = gameCoverUrl(gameQuery.data?.cover?.url);
 
   return (
-    <Container
-      fluid
+    <Box
       pos={"relative"}
       className="mb-12 mt-4"
       mih={"100vh"}
-      p={0}
       data-xbox-focus-scope={experience === "console" ? "true" : undefined}
     >
       {gameQuery.data != undefined && (
@@ -215,47 +210,51 @@ const GameInfoPage = ({
           )}
         />
       )}
-      <Stack className={"w-full h-full"}>
-        <GameInfoViewPresenter id={idAsNumber} />
-        <GameInfoTabs currentTab={currentTab} onChange={onChange}>
-          <Tabs.Panel value={GameInfoTabValue.overview}>
-            <Box className={"w-full mt-4"}>
-              <GameExtraInfoView gameId={idAsNumber} />
-            </Box>
+      <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-2 lg:gap-3">
+        {hasGameId && <GameInfoViewPresenter id={idAsNumber} />}
+        <GameInfoTabs
+          currentTab={currentTab}
+          onChange={onChange}
+          gameId={hasGameId ? idAsNumber : undefined}
+        >
+          <Tabs.Panel
+            value={GameInfoTabValue.overview}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && <GameExtraInfoView gameId={idAsNumber} />}
           </Tabs.Panel>
-          <Tabs.Panel value={GameInfoTabValue.reviews}>
-            <Stack className={"w-full h-full gap-xl mt-4"}>
-              <GameInfoContentTitle
-                title={t("game.tabs.reviews")}
-                onGoBack={onGoBack}
-              />
+          <Tabs.Panel
+            value={GameInfoTabValue.reviews}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && (
               <GameInfoReviewScreen
                 gameId={idAsNumber}
                 targetReviewId={reviewId as string | undefined}
               />
-            </Stack>
+            )}
           </Tabs.Panel>
-          <Tabs.Panel value={GameInfoTabValue.discussion}>
-            <Stack className={"w-full h-full gap-xl mt-4"}>
-              <GameInfoContentTitle
-                title={t("game.tabs.discussion")}
-                onGoBack={onGoBack}
-              />
-              <GameInfoPostsScreen gameId={idAsNumber} />
-            </Stack>
+          <Tabs.Panel
+            value={GameInfoTabValue.captures}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && <GameInfoCapturesScreen gameId={idAsNumber} />}
           </Tabs.Panel>
-          <Tabs.Panel value={GameInfoTabValue.achievements}>
-            <Stack className={"w-full h-full gap-sm mt-4"}>
-              <GameInfoContentTitle
-                title={t("game.tabs.achievements")}
-                onGoBack={onGoBack}
-              />
-              <GameInfoAchievementsScreen gameId={idAsNumber} />
-            </Stack>
+          <Tabs.Panel
+            value={GameInfoTabValue.discussion}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && <GameInfoPostsScreen gameId={idAsNumber} />}
+          </Tabs.Panel>
+          <Tabs.Panel
+            value={GameInfoTabValue.achievements}
+            className="w-full pt-4 lg:pt-6"
+          >
+            {hasGameId && <GameInfoAchievementsScreen gameId={idAsNumber} />}
           </Tabs.Panel>
         </GameInfoTabs>
-      </Stack>
-    </Container>
+      </div>
+    </Box>
   );
 };
 

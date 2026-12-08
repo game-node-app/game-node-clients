@@ -2148,6 +2148,27 @@ export type TranslationSchema = {
       noEntry: string;
       notEnoughReviews: string;
     };
+    page: {
+      hero: {
+        ratingCount: string;
+        ratingCountShort: string;
+        inLibraryWithStatus: string;
+      };
+      actions: {
+        favorite: string;
+        changeCover: string;
+        share: string;
+        remove: string;
+      };
+      rating: {
+        title: string;
+        medianCaption: string;
+        distributionLabel: string;
+      };
+      panel: {
+        viewAll: string;
+      };
+    };
     progress: {
       added: string;
       finished: string;
@@ -2219,6 +2240,7 @@ export type TranslationSchema = {
     };
     tabs: {
       achievements: string;
+      captures: string;
       discussion: string;
       overview: string;
       reviews: string;

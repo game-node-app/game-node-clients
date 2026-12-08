@@ -2144,6 +2144,27 @@
       "noEntry": "Nenhuma entrada encontrada.",
       "notEnoughReviews": "Não temos avaliações suficientes para este jogo."
     },
+    "page": {
+      "hero": {
+        "ratingCount": "Avaliação dos usuários · {{count}}",
+        "ratingCountShort": "· {{count}} avaliações",
+        "inLibraryWithStatus": "Na sua biblioteca · {{status}}"
+      },
+      "actions": {
+        "favorite": "Favorito",
+        "changeCover": "Trocar capa",
+        "share": "Compartilhar",
+        "remove": "Remover"
+      },
+      "rating": {
+        "title": "Avaliação dos usuários",
+        "medianCaption": "Mediana das notas",
+        "distributionLabel": "{{count}} avaliações com {{rating}} estrelas"
+      },
+      "panel": {
+        "viewAll": "Ver todas"
+      }
+    },
     "progress": {
       "added": "Adicionado",
       "finished": "Concluído",
@@ -2215,6 +2236,7 @@
     },
     "tabs": {
       "achievements": "Conquistas",
+      "captures": "Capturas",
       "discussion": "Discussão",
       "overview": "Visão Geral",
       "reviews": "Avaliações"

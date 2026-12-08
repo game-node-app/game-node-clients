@@ -1,0 +1,69 @@
+import { cn } from "#@/util";
+import { ReactNode } from "react";
+
+export interface GameInfoTabLayoutProps {
+  /** Wide left column (760 px on the design, fluid below that). */
+  main: ReactNode;
+  /** Fixed 360 px right column. Omitted for single-column tabs. */
+  side?: ReactNode;
+  /**
+   * Which column comes first when the tab is stacked below `lg`. The design
+   * puts the score/section panels after the main list on most tabs, but some
+   * tabs lead with a summary card.
+   * @default "main-first"
+   */
+  mobileOrder?: "main-first" | "side-first";
+  className?: string;
+}
+
+/**
+ * Two-column body of a game tab: 760 px main + 360 px side with a 24 px gap,
+ * collapsing to a single column below `lg`.
+ */
+export function GameInfoTabLayout({
+  main,
+  side,
+  mobileOrder = "main-first",
+  className,
+}: GameInfoTabLayoutProps) {
+  if (side == undefined) {
+    return (
+      <div
+        className={cn("w-full min-w-0", className)}
+        data-slot="game-tab-layout"
+      >
+        {main}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:gap-6",
+        className,
+      )}
+      data-slot="game-tab-layout"
+      data-mobile-order={mobileOrder}
+    >
+      <div
+        className={cn(
+          "min-w-0 flex-1",
+          mobileOrder === "side-first" ? "order-2 lg:order-1" : "order-1",
+        )}
+        data-slot="game-tab-main"
+      >
+        {main}
+      </div>
+      <div
+        className={cn(
+          "w-full min-w-0 shrink-0 lg:w-[360px]",
+          mobileOrder === "side-first" ? "order-1 lg:order-2" : "order-2",
+        )}
+        data-slot="game-tab-side"
+      >
+        {side}
+      </div>
+    </div>
+  );
+}

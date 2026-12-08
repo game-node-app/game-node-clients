@@ -2144,6 +2144,27 @@
       "noEntry": "No entry found.",
       "notEnoughReviews": "We do not have enough reviews for this game."
     },
+    "page": {
+      "hero": {
+        "ratingCount": "User rating · {{count}}",
+        "ratingCountShort": "· {{count}} ratings",
+        "inLibraryWithStatus": "In your library · {{status}}"
+      },
+      "actions": {
+        "favorite": "Favorite",
+        "changeCover": "Change cover",
+        "share": "Share",
+        "remove": "Remove"
+      },
+      "rating": {
+        "title": "User ratings",
+        "medianCaption": "Median of scores",
+        "distributionLabel": "{{count}} reviews with {{rating}} stars"
+      },
+      "panel": {
+        "viewAll": "View all"
+      }
+    },
     "progress": {
       "added": "Added",
       "finished": "Finished",
@@ -2215,6 +2236,7 @@
     },
     "tabs": {
       "achievements": "Achievements",
+      "captures": "Captures",
       "discussion": "Discussion",
       "overview": "Overview",
       "reviews": "Reviews"

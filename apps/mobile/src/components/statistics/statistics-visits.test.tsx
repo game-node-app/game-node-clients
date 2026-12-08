@@ -45,7 +45,7 @@ vi.mock("@repo/ui", () => {
     ) => Fallback,
     GameExtraInfoView: C,
     GameInfoAchievementsScreen: C,
-    GameInfoContentTitle: C,
+    GameInfoCapturesScreen: C,
     GameInfoPostsScreen: C,
     GameInfoReviewScreen: C,
     GameInfoTabs: C,
@@ -53,6 +53,7 @@ vi.mock("@repo/ui", () => {
     GameInfoTabValue: {
       overview: "overview",
       reviews: "reviews",
+      captures: "captures",
       discussion: "discussion",
       achievements: "achievements",
     },

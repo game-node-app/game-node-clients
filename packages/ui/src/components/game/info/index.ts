@@ -5,7 +5,6 @@
 export * from "./GameCoverPickerModal";
 export * from "./GameExtraInfoView";
 export * from "./GameInfoActions";
-export * from "./GameInfoContentTitle";
 export * from "./GameInfoDetails";
 export * from "./GameInfoDetailsDeveloperInfo";
 export * from "./GameInfoDetailsTags";
@@ -21,7 +20,9 @@ export * from "./GameInfoTitleFigure";
 export * from "./GameInfoView";
 export * from "./GameRelatedGamesCarousel";
 export * from "./achievement/index";
+export * from "./captures/index";
 export * from "./carousel/index";
+export * from "./layout/index";
 export * from "./posts/index";
 export * from "./review/index";
 export * from "./ttb/index";
