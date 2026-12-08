@@ -66,7 +66,8 @@ const GameInfoTabs = ({
       delta = tabRect.left - TAB_SCROLL_MARGIN - listRect.left;
     }
     if (delta !== 0) {
-      list.scrollBy({
+      // Optional call: jsdom (tests) has no Element.scrollBy.
+      list.scrollBy?.({
         left: delta,
         behavior: hasScrolledRef.current ? "smooth" : "auto",
       });
