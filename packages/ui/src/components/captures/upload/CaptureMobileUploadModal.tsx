@@ -197,7 +197,6 @@ function CaptureMobileUploadContent({
 }: CaptureUploadModalProps) {
   const { t } = useTranslation();
   const queue = useCaptureUploadQueue();
-  const { reset: resetQueue } = queue;
 
   const [step, setStep] = useState<MobileStep>("picker");
   const [activeLocalId, setActiveLocalId] = useState<string | null>(null);
@@ -250,6 +249,17 @@ function CaptureMobileUploadContent({
 
   const showQuotaCard = queue.isQuotaFull || queue.quotaBlocked;
   const hasPartialFailure = queue.failedItems.length > 0;
+  const isSettling = queue.isPublishing || queue.isUploadingOrWaiting;
+  const hasBackgroundWork =
+    queue.processingCount > 0 ||
+    queue.publishedItems.length > 0 ||
+    queue.failedItems.length > 0;
+  const canPublish =
+    !isSettling &&
+    !showQuotaCard &&
+    readyCount > 0 &&
+    readyCount === selectedCount;
+  const showDoneButton = !isSettling && !canPublish && hasBackgroundWork;
 
   const totalBytes = selectedItems.reduce(
     (total, item) => total + item.file.size,
@@ -265,26 +275,15 @@ function CaptureMobileUploadContent({
       : 0;
 
   const handleOutcome = (outcome: CapturePublishOutcome) => {
-    if (outcome.published.length === 0 && !outcome.quotaBlocked) return;
+    if (outcome.published.length === 0) return;
 
-    if (outcome.published.length > 0) {
-      notifications.show({
-        color: "brand",
-        message: t("captures.upload.publishedSuccess", {
-          count: outcome.published.length,
-        }),
-      });
-      onPublished?.(outcome.published);
-    }
-
-    if (
-      outcome.failed.length === 0 &&
-      !outcome.quotaBlocked &&
-      outcome.remainingCount === 0
-    ) {
-      resetQueue();
-      onClose();
-    }
+    notifications.show({
+      color: "brand",
+      message: t("captures.upload.acceptedSuccess", {
+        count: outcome.published.length,
+      }),
+    });
+    onPublished?.(outcome.published);
   };
 
   const handlePublish = async () => {
@@ -371,6 +370,7 @@ function CaptureMobileUploadContent({
         <CloseButton
           aria-label={t("actions.close")}
           onClick={onClose}
+          disabled={isSettling}
           className={"text-muted hover:text-foreground"}
         />
       </header>
@@ -848,23 +848,102 @@ function CaptureMobileUploadContent({
               </div>
             )}
 
-            <Button
-              type={"button"}
-              color={"brand"}
-              radius={"xl"}
-              fullWidth
-              size={"md"}
-              className={"mt-3"}
-              onClick={() => void handlePublish()}
-              loading={queue.isPublishing}
-              disabled={
-                readyCount === 0 || readyCount < selectedCount || showQuotaCard
+            <div
+              className={
+                "text-muted mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs"
               }
             >
-              {t("captures.upload.mobilePublishTitle", {
-                count: selectedCount,
-              })}
-            </Button>
+              {queue.uploadingCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryUploading", {
+                    count: queue.uploadingCount,
+                  })}
+                </span>
+              )}
+              {queue.waitingCount > 0 && (
+                <span className={"text-status-warning-text"}>
+                  {t("captures.upload.summaryWaiting", {
+                    count: queue.waitingCount,
+                  })}
+                </span>
+              )}
+              {queue.processingCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryProcessing", {
+                    count: queue.processingCount,
+                  })}
+                </span>
+              )}
+              {readyCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryReady", { count: readyCount })}
+                </span>
+              )}
+              {queue.publishedCount > 0 && (
+                <span>
+                  {t("captures.upload.summaryPublished", {
+                    count: queue.publishedCount,
+                  })}
+                </span>
+              )}
+              {queue.failedItems.length > 0 && (
+                <span className={"text-status-danger-text"}>
+                  {t("captures.upload.summaryFailed", {
+                    count: queue.failedItems.length,
+                  })}
+                </span>
+              )}
+            </div>
+
+            {!isSettling && queue.processingCount > 0 && (
+              <p className={"text-muted m-0 mt-1 text-center text-xs"}>
+                {t("captures.upload.backgroundHint")}
+              </p>
+            )}
+
+            {isSettling ? (
+              <Button
+                type={"button"}
+                color={"brand"}
+                radius={"xl"}
+                fullWidth
+                size={"md"}
+                className={"mt-3"}
+                loading
+                disabled
+              >
+                {queue.waitingCount > 0 && queue.uploadingCount === 0
+                  ? t("captures.upload.statusWaiting")
+                  : t("captures.upload.footerPublishing")}
+              </Button>
+            ) : showDoneButton ? (
+              <Button
+                type={"button"}
+                color={"brand"}
+                radius={"xl"}
+                fullWidth
+                size={"md"}
+                className={"mt-3"}
+                onClick={onClose}
+              >
+                {t("captures.upload.done")}
+              </Button>
+            ) : (
+              <Button
+                type={"button"}
+                color={"brand"}
+                radius={"xl"}
+                fullWidth
+                size={"md"}
+                className={"mt-3"}
+                onClick={() => void handlePublish()}
+                disabled={!canPublish}
+              >
+                {t("captures.upload.mobilePublishTitle", {
+                  count: selectedCount,
+                })}
+              </Button>
+            )}
           </div>
         </div>
       )}

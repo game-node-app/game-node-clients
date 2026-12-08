@@ -24,6 +24,7 @@ import type {
   CaptureSaveResponseDto,
   CaptureShowcaseResponseDto,
   CaptureSpoilerFlagResponseDto,
+  CaptureUploadAcceptedDto,
   CreateCaptureAlbumDto,
   DetectCaptureContextRequestDto,
   DetectCaptureContextResponseDto,
@@ -65,6 +66,8 @@ export type CaptureUploadErrorCode =
   | "CAPTURE_FILE_TOO_LARGE"
   | "CAPTURE_ALREADY_IMPORTED"
   | "CAPTURE_DAILY_LIMIT_REACHED"
+  | "CAPTURE_INVALID_IMAGE"
+  | "CAPTURE_PROCESSING_BACKLOG"
   | "CAPTURE_UPLOAD_NETWORK_ERROR"
   | "CAPTURE_UPLOAD_ABORTED";
 
@@ -79,6 +82,12 @@ export interface CaptureUploadErrorBody {
   isSupporter?: boolean;
   /** Free-account uploads allowed per rolling 24 hours (daily limit error). */
   dailyLimit?: number;
+  /** Captures already processing when the backlog limit was hit. */
+  processingCount?: number;
+  /** Owner-wide cap of captures processing at the same time. */
+  maxProcessing?: number;
+  /** Delay the client should wait before retrying a backlogged upload. */
+  retryAfterSeconds?: number;
 }
 
 export interface UploadCaptureVariables {
@@ -180,6 +189,27 @@ export function isCaptureAlreadyImportedError(error: unknown): boolean {
   );
 }
 
+/** 400 from the upload endpoint when the file is not a decodable image. */
+export function isCaptureInvalidImageError(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 400 &&
+    getCaptureUploadErrorBody(error)?.code === "CAPTURE_INVALID_IMAGE"
+  );
+}
+
+/**
+ * 429 from the upload endpoint when the owner already has `maxProcessing`
+ * captures in the background queue. The queue pauses and retries automatically.
+ */
+export function isCaptureProcessingBacklogError(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status === 429 &&
+    getCaptureUploadErrorBody(error)?.code === "CAPTURE_PROCESSING_BACKLOG"
+  );
+}
+
 function appendUploadFields(
   formData: FormData,
   body: Omit<UploadCaptureVariables, "file" | "onProgress" | "signal">,
@@ -213,10 +243,13 @@ async function resolveUploadToken(): Promise<string | undefined> {
  * Multipart upload through `XMLHttpRequest` (fetch cannot report upload
  * progress). Cookies ride along via `withCredentials`; on native builds the
  * wrapper's bearer token is forwarded the same way the generated client does.
+ *
+ * The endpoint answers 202 with the accepted capture: transcoding happens in a
+ * background queue, so this only means "the server has the bytes".
  */
 async function uploadCaptureWithProgress(
   variables: UploadCaptureVariables,
-): Promise<CaptureResponseDto> {
+): Promise<CaptureUploadAcceptedDto> {
   if (typeof XMLHttpRequest === "undefined") {
     throw new Error("Capture uploads require a browser.");
   }
@@ -244,7 +277,7 @@ async function uploadCaptureWithProgress(
       "Capture upload aborted.",
     );
 
-  return new Promise<CaptureResponseDto>((resolve, reject) => {
+  return new Promise<CaptureUploadAcceptedDto>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
 
     xhr.open("POST", url, true);
@@ -314,8 +347,19 @@ async function uploadCaptureWithProgress(
         return;
       }
 
+      if (typeof responseBody.id !== "string") {
+        reject(
+          new ApiError(
+            requestOptions,
+            apiResult,
+            "The upload response did not include the accepted capture id.",
+          ),
+        );
+        return;
+      }
+
       reportProgress(file.size, file.size);
-      resolve(responseBody as CaptureResponseDto);
+      resolve(responseBody as CaptureUploadAcceptedDto);
     };
 
     xhr.onerror = () => {
@@ -372,16 +416,21 @@ async function uploadCaptureWithProgress(
  * `variables.onProgress` for the real `3,2 de 5,1 MB · 62%` bar. Structured
  * 413 quota errors are rethrown untouched so the surface can show
  * `CaptureQuotaFullCard` instead of a generic toast.
+ *
+ * The endpoint is asynchronous: it resolves with the accepted capture (HTTP
+ * 202) and never invalidates the lists per upload. The queue batches those
+ * invalidations once captures become ready.
  */
 export function useUploadCaptureMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<CaptureResponseDto, ApiError, UploadCaptureVariables>({
+  return useMutation<
+    CaptureUploadAcceptedDto,
+    ApiError,
+    UploadCaptureVariables
+  >({
     mutationKey: ["captures", "upload"],
     mutationFn: (variables) => uploadCaptureWithProgress(variables),
-    onSuccess: () => {
-      invalidateCaptureContentQueries(queryClient);
-    },
     onError: (error) => {
       const body = getCaptureUploadErrorBody(error);
 

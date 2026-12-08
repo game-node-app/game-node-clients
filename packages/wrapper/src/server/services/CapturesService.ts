@@ -11,12 +11,14 @@ import type { CaptureAlbumSummaryDto } from '../models/CaptureAlbumSummaryDto';
 import type { CaptureCommentRemovedResponseDto } from '../models/CaptureCommentRemovedResponseDto';
 import type { CaptureCommentResponseDto } from '../models/CaptureCommentResponseDto';
 import type { CaptureLikeResponseDto } from '../models/CaptureLikeResponseDto';
+import type { CaptureProcessingStatusResponseDto } from '../models/CaptureProcessingStatusResponseDto';
 import type { CaptureQuotaResponseDto } from '../models/CaptureQuotaResponseDto';
 import type { CaptureReportReceiptResponseDto } from '../models/CaptureReportReceiptResponseDto';
 import type { CaptureResponseDto } from '../models/CaptureResponseDto';
 import type { CaptureSaveResponseDto } from '../models/CaptureSaveResponseDto';
 import type { CaptureShowcaseResponseDto } from '../models/CaptureShowcaseResponseDto';
 import type { CaptureSpoilerFlagResponseDto } from '../models/CaptureSpoilerFlagResponseDto';
+import type { CaptureUploadAcceptedDto } from '../models/CaptureUploadAcceptedDto';
 import type { CreateCaptureAlbumDto } from '../models/CreateCaptureAlbumDto';
 import type { CreateCaptureCommentDto } from '../models/CreateCaptureCommentDto';
 import type { DetectCaptureContextRequestDto } from '../models/DetectCaptureContextRequestDto';
@@ -223,12 +225,12 @@ export class CapturesService {
     }
     /**
      * @param formData
-     * @returns CaptureResponseDto
+     * @returns CaptureUploadAcceptedDto
      * @throws ApiError
      */
     public static capturesControllerUploadV1(
         formData: UploadCaptureBodyDto,
-    ): CancelablePromise<CaptureResponseDto> {
+    ): CancelablePromise<CaptureUploadAcceptedDto> {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/v1/captures/upload',
@@ -259,6 +261,16 @@ export class CapturesService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/v1/captures/quota',
+        });
+    }
+    /**
+     * @returns CaptureProcessingStatusResponseDto
+     * @throws ApiError
+     */
+    public static capturesControllerGetProcessingStatusV1(): CancelablePromise<CaptureProcessingStatusResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/captures/processing',
         });
     }
     /**

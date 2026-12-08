@@ -1292,6 +1292,37 @@ export type TranslationSchema = {
       mobileChange: string;
       mobileCaptionLabel: string;
       mobileSpoilerHint: string;
+      statusProcessing: string;
+      statusWaiting: string;
+      statusWaitingShort: string;
+      processingErrorInvalidImage: string;
+      processingErrorFailed: string;
+      errorInvalidImage: string;
+      acceptedSuccess_one: string;
+      acceptedSuccess_other: string;
+      summaryUploading: string;
+      summaryWaiting: string;
+      summaryProcessing: string;
+      summaryReady: string;
+      summaryPublished: string;
+      summaryFailed: string;
+      waitingHint: string;
+      backgroundHint: string;
+      footerPublishing: string;
+      done: string;
+    };
+    processing: {
+      title_one: string;
+      title_other: string;
+      failedTitle_one: string;
+      failedTitle_other: string;
+      showFiles: string;
+      hideFiles: string;
+      dismiss: string;
+      dismissing: string;
+      readyNotification_one: string;
+      readyNotification_other: string;
+      untitled: string;
     };
     edge: {
       emptyTitle: string;

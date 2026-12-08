@@ -92,6 +92,19 @@ export function CaptureUploadRow({
           className: "border-brand/30 bg-brand/10 text-brand-4",
           icon: <IconCloudUpload size={12} aria-hidden />,
         };
+      case "processing":
+        return {
+          label: t("captures.upload.statusProcessing"),
+          className: "border-brand/30 bg-brand/10 text-brand-4",
+          icon: <Loader size={10} aria-hidden />,
+        };
+      case "waiting":
+        return {
+          label: t("captures.upload.statusWaitingShort"),
+          className:
+            "border-status-warning-text/40 bg-status-warning-text/10 text-status-warning-text",
+          icon: <Loader size={10} aria-hidden />,
+        };
       case "published":
         return {
           label: t("captures.edge.itemPublished"),
@@ -136,7 +149,7 @@ export function CaptureUploadRow({
   })();
 
   const toneClassName =
-    item.status === "needs_game"
+    item.status === "needs_game" || item.status === "waiting"
       ? "border-status-warning-text/45 bg-status-warning-text/5"
       : item.status === "too_large" || item.status === "failed"
         ? "border-status-danger-strong/45 bg-status-danger-strong/5"
@@ -149,7 +162,10 @@ export function CaptureUploadRow({
       : t("captures.common.unknownGame"));
 
   const showRemove =
-    item.status !== "uploading" && item.status !== "optimizing";
+    item.status !== "uploading" &&
+    item.status !== "waiting" &&
+    item.status !== "processing" &&
+    item.status !== "optimizing";
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
@@ -338,6 +354,30 @@ export function CaptureUploadRow({
               })}
             />
           </div>
+        )}
+
+        {item.status === "processing" && (
+          <div className={"mt-1.5"}>
+            <p className={"text-muted m-0 text-xs"}>
+              {t("captures.upload.statusProcessing")}
+            </p>
+            <Progress
+              value={100}
+              animated
+              striped
+              size={"xs"}
+              radius={"xl"}
+              color={"brand"}
+              className={"mt-1"}
+              aria-label={t("captures.upload.statusProcessing")}
+            />
+          </div>
+        )}
+
+        {item.status === "waiting" && (
+          <p className={"text-muted m-0 mt-0.5 truncate text-xs"}>
+            {t("captures.upload.waitingHint")}
+          </p>
         )}
 
         {item.status === "published" && (
