@@ -86,7 +86,9 @@ const GamePage = ({ gameId }: Props) => {
       withSearch
       transparentHeader="media"
       title={game?.name}
-      contentProps={{ fullscreen: true, className: "game-page-content" }}
+      // The header floats over the hero (see `transparentHeader="media"`),
+      // so the content starts at the top of the page.
+      contentProps={{ className: "game-page-content" }}
     >
       <IonRefresher
         slot={"fixed"}
