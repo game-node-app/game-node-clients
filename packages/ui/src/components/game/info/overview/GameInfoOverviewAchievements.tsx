@@ -36,8 +36,8 @@ export interface GameInfoOverviewAchievementsProps {
 }
 
 /**
- * "Conquistas" block (signed-in viewers): the preferred store's progress plus
- * the viewer's rarest obtained achievements.
+ * "Conquistas" block (signed-in viewers): one progress row per store the game
+ * has achievements on, plus the viewer's rarest obtained achievements.
  */
 export function GameInfoOverviewAchievements({
   gameId,
@@ -52,15 +52,20 @@ export function GameInfoOverviewAchievements({
 
   if (!userId) return null;
 
-  const preferredGroup = groups?.at(0);
-  if (!preferredGroup) return null;
-
-  const total = preferredGroup.achievements.length;
-  if (total === 0) return null;
-
-  const obtained = preferredGroup.achievements.filter(
-    (achievement) => achievement.isObtained,
-  ).length;
+  // One row per store (Steam, Xbox, PlayStation…): stores list the same game
+  // separately, so each keeps its own progress. Stores where the viewer has
+  // the most obtained achievements come first; ties keep the API order.
+  const stores = (groups ?? [])
+    .filter((group) => group.achievements.length > 0)
+    .map((group) => ({
+      group,
+      total: group.achievements.length,
+      obtained: group.achievements.filter(
+        (achievement) => achievement.isObtained,
+      ).length,
+    }))
+    .sort((a, b) => b.obtained - a.obtained);
+  if (stores.length === 0) return null;
 
   const obtainedWithSource: AchievementWithSource[] = (groups ?? [])
     .flatMap((group: GameAchievementExtendedGroup) =>
@@ -90,38 +95,45 @@ export function GameInfoOverviewAchievements({
             {t("game.page.panel.viewAll")}
           </button>
         }
-        contentClassName="gap-3"
+        contentClassName="gap-4"
       >
-        <div className="flex items-center gap-2">
-          {preferredGroup.iconName ? (
-            <Image
-              src={getServerStoredIcon(preferredGroup.iconName)}
-              alt={
-                preferredGroup.sourceName ??
-                preferredGroup.sourceAbbreviatedName
-              }
-              className="size-4 object-contain lg:size-[18px]"
-            />
-          ) : null}
-          <span className="text-[13px] font-medium text-foreground">
-            {preferredGroup.sourceName ?? preferredGroup.sourceAbbreviatedName}
-          </span>
-          <div className="flex-1" />
-          <span className="text-[13px] font-semibold text-foreground">
-            {t("game.achievement.totalCount", {
-              totalObtained: obtained,
-              total,
-            })}
-          </span>
-        </div>
-        <GameProgressBar
-          value={total > 0 ? (obtained / total) * 100 : 0}
-          height={6}
-          label={t("game.achievement.totalCount", {
+        {stores.map(({ group, total, obtained }) => {
+          const storeName = group.sourceName ?? group.sourceAbbreviatedName;
+          const countLabel = t("game.achievement.totalCount", {
             totalObtained: obtained,
             total,
-          })}
-        />
+          });
+
+          return (
+            <div
+              key={group.source}
+              className="flex flex-col gap-3"
+              data-slot="overview-achievement-store"
+            >
+              <div className="flex items-center gap-2">
+                {group.iconName ? (
+                  <Image
+                    src={getServerStoredIcon(group.iconName)}
+                    alt={storeName}
+                    className="size-4 object-contain lg:size-[18px]"
+                  />
+                ) : null}
+                <span className="text-[13px] font-medium text-foreground">
+                  {storeName}
+                </span>
+                <div className="flex-1" />
+                <span className="text-[13px] font-semibold text-foreground">
+                  {countLabel}
+                </span>
+              </div>
+              <GameProgressBar
+                value={(obtained / total) * 100}
+                height={6}
+                label={`${storeName}: ${countLabel}`}
+              />
+            </div>
+          );
+        })}
       </GamePanel>
 
       {obtainedWithSource.length > 0 && (

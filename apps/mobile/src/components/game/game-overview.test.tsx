@@ -404,6 +404,44 @@ describe("game overview tab", () => {
     expect(onNavigate).toHaveBeenCalledWith(GameInfoTabValue.achievements);
   });
 
+  it("shows one achievement progress row per store, most progress first", async () => {
+    const xboxGroup = {
+      source: GameAchievementGroupDto.source._11,
+      sourceName: "Microsoft Store",
+      sourceAbbreviatedName: "Microsoft",
+      iconName: "xbox",
+      achievements: [
+        {
+          name: "Xbox Only",
+          externalId: "xbox-1",
+          source: GameAchievementGroupDto.source._11,
+          externalGameId: 99,
+          gameId: game.id,
+          iconUrl: "https://cdn.example.com/xbox-1.jpg",
+          platformIds: [1],
+        },
+      ],
+    } as unknown as GameAchievementGroupDto;
+    // The API lists Xbox first; the viewer only has Steam progress.
+    vi.spyOn(
+      GameAchievementService,
+      "gameAchievementV2ControllerFindAllByGameIdV2",
+    ).mockResolvedValue([xboxGroup, achievementGroup]);
+
+    renderOverviewScreen();
+
+    expect(await screen.findByText("0 of 1")).toBeTruthy();
+    const rows = document.querySelectorAll(
+      '[data-slot="overview-achievement-store"]',
+    );
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0] as HTMLElement).getByText("Steam")).toBeTruthy();
+    expect(within(rows[0] as HTMLElement).getByText("1 of 2")).toBeTruthy();
+    expect(
+      within(rows[1] as HTMLElement).getByText("Microsoft Store"),
+    ).toBeTruthy();
+  });
+
   it("hides the personal panels for signed-out visitors", async () => {
     session.user = null;
     renderOverviewScreen();
