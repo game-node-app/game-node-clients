@@ -40,7 +40,7 @@ export function GameInfoOverviewSummary({
       >
         <p
           className={cn(
-            "text-[14px] leading-[22px] text-dimmed-2 lg:text-[15px] lg:leading-6",
+            "text-[14px] leading-[22px] text-dimmed-2 lg:max-w-[88ch] lg:text-[15px] lg:leading-6",
             canClamp && !expanded && "line-clamp-4 lg:line-clamp-none",
           )}
           data-slot="overview-summary-text"

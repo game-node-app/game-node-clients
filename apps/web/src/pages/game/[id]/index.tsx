@@ -214,7 +214,10 @@ const GameInfoPage = ({
           )}
         />
       )}
-      <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-2 lg:gap-4">
+      {/* The Figma frame is 1144 px; on wide monitors let the page use more of
+          the shell width (the tab layout keeps the 360 px side column, so the
+          extra space goes to the main column). */}
+      <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-2 lg:gap-4 2xl:max-w-[1280px] 3xl:max-w-[1408px]">
         {hasGameId && <GameInfoViewPresenter id={idAsNumber} />}
         <GameInfoTabs
           currentTab={currentTab}

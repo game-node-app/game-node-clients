@@ -25,7 +25,7 @@ export interface GameInfoOverviewScreenProps {
  * Desktop: a 760 px main column (summary, screenshots, your progress, your
  * sessions, achievements + rarest cards) and a 360 px side column (details,
  * user rating, time to beat), with similar games and the other relations full
- * width below.
+ * width below. From `2xl` the page is wider and the side column grows to 400 px.
  *
  * Mobile: one column in the design's order, which interleaves both desktop
  * columns — summary, screenshots, time to beat, details, user rating, progress,

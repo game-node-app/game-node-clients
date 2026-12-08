@@ -4,7 +4,7 @@ import { ReactNode } from "react";
 export interface GameInfoTabLayoutProps {
   /** Wide left column (760 px on the design, fluid below that). */
   main: ReactNode;
-  /** Fixed 360 px right column. Omitted for single-column tabs. */
+  /** Fixed 360 px right column (400 px from `2xl`). Omitted for single-column tabs. */
   side?: ReactNode;
   /**
    * Which column comes first when the tab is stacked below `lg`. The design
@@ -35,8 +35,8 @@ export interface GameInfoTabLayoutProps {
 }
 
 /**
- * Two-column body of a game tab: 760 px main + 360 px side with a 24 px gap,
- * collapsing to a single column below `lg`.
+ * Two-column body of a game tab: 760 px main + 360 px side (400 px from `2xl`)
+ * with a 24 px gap, collapsing to a single column below `lg`.
  */
 export function GameInfoTabLayout({
   main,
@@ -82,7 +82,7 @@ export function GameInfoTabLayout({
       </div>
       <div
         className={cn(
-          "w-full min-w-0 shrink-0 lg:w-[360px]",
+          "w-full min-w-0 shrink-0 lg:w-[360px] 2xl:w-[400px]",
           flattenOnMobile && "contents lg:flex lg:flex-col lg:gap-4",
           !flattenOnMobile &&
             (mobileOrder === "side-first" ? "order-1 lg:order-2" : "order-2"),
