@@ -361,6 +361,8 @@ export type { PreferredPlatformDto } from './models/PreferredPlatformDto';
 export { Profile } from './models/Profile';
 export type { ProfileAvatar } from './models/ProfileAvatar';
 export type { ProfileBanner } from './models/ProfileBanner';
+export type { ProfileCoverCaptureGameDto } from './models/ProfileCoverCaptureGameDto';
+export type { ProfileCoverCaptureResponseDto } from './models/ProfileCoverCaptureResponseDto';
 export type { ProfileMetricsOverviewDto } from './models/ProfileMetricsOverviewDto';
 export type { ProfileMetricsReportResponseDto } from './models/ProfileMetricsReportResponseDto';
 export type { ProfileMetricsSummaryGameDto } from './models/ProfileMetricsSummaryGameDto';

@@ -236,6 +236,9 @@ export class CapturesService {
             url: '/v1/captures/upload',
             formData: formData,
             mediaType: 'multipart/form-data',
+            errors: {
+                429: `The daily upload limit or the processing backlog limit was reached.`,
+            },
         });
     }
     /**

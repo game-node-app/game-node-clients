@@ -1,5 +1,9 @@
 import { getSizedImageUrl, ImageSize } from "@repo/ui";
-import { Profile, ProfileService } from "@repo/wrapper/server";
+import {
+  Profile,
+  ProfileResponseDto,
+  ProfileService,
+} from "@repo/wrapper/server";
 import type { GetServerSidePropsContext } from "next";
 
 /** Public origin of the website. Link previews and sitemaps need absolute URLs. */
@@ -63,7 +67,7 @@ export type SeoProfile = {
   username: string;
   bio: string | null;
   imageUrl: string | null;
-  /** The image is the (landscape) banner rather than the (square) avatar. */
+  /** The image is a landscape one (cover capture or banner), not the square avatar. */
   wideImage: boolean;
 };
 
@@ -77,15 +81,29 @@ function previewImageUrl(image: StoredImage): string | null {
   });
 }
 
-export function toSeoProfile(profile: Profile): SeoProfile {
+export function toSeoProfile(
+  profile: Profile & {
+    coverCapture?: ProfileResponseDto["coverCapture"];
+    bannerVideo?: ProfileResponseDto["bannerVideo"];
+  },
+): SeoProfile {
   const banner = previewImageUrl(profile.banner);
   const avatar = previewImageUrl(profile.avatar);
+  // The profile's cover capture wins over the stored banner, exactly like the
+  // header does; a published banner video takes over and has no still image.
+  const cover =
+    !profile.bannerVideo && profile.coverCapture
+      ? storedUploadUrl(
+          profile.coverCapture.previewImageUrl ?? profile.coverCapture.imageUrl,
+        )
+      : null;
+  const wide = cover ?? banner;
   return {
     userId: profile.userId,
     username: profile.username,
     bio: profile.bio || null,
-    imageUrl: banner ?? avatar,
-    wideImage: banner != undefined,
+    imageUrl: wide ?? avatar,
+    wideImage: wide != null,
   };
 }
 

@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   cn,
+  getCaptureCropStyle,
+  getCaptureImageUrl,
   getS3StoredUpload,
   Link,
   useGuildAccess,
@@ -69,6 +71,13 @@ const MobileSidebarMenu = () => {
   const bannerSrc = banner
     ? getS3StoredUpload(`${banner.filename}.${banner.extension}`)
     : undefined;
+  // The profile carries its cover capture, so the menu never waits on a second
+  // request; a published banner video still wins over it.
+  const coverCapture = !profile.data?.bannerVideo
+    ? (profile.data?.coverCapture ?? null)
+    : null;
+  const coverCaptureUrl = getCaptureImageUrl(coverCapture?.imageUrl);
+  const hasBannerMedia = Boolean(coverCaptureUrl || bannerSrc);
 
   // The native build version replaces the bundled one once known; on web/PWA
   // `App.getInfo` fails, so the version the bundle was built from stays.
@@ -88,22 +97,45 @@ const MobileSidebarMenu = () => {
       {userId && (
         <IonHeader
           className={cn(
-            "relative ion-activatable ion-no-border",
-            bannerSrc && "media-ink",
+            "relative ion-activatable ion-no-border overflow-hidden",
+            hasBannerMedia && "media-ink",
           )}
           style={{
-            backgroundColor: bannerSrc
+            backgroundColor: hasBannerMedia
               ? "var(--gn-media-fade)"
               : "var(--gn-surface)",
-            backgroundImage: bannerSrc
-              ? `linear-gradient(var(--gn-media-content-scrim), var(--gn-media-content-scrim)), url(${bannerSrc})`
-              : undefined,
+            // The cover capture paints as an `<img>`; only a plain banner stays
+            // as the header background.
+            backgroundImage:
+              !coverCaptureUrl && bannerSrc
+                ? `linear-gradient(var(--gn-media-content-scrim), var(--gn-media-content-scrim)), url(${bannerSrc})`
+                : undefined,
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
         >
+          {coverCaptureUrl && (
+            <>
+              <img
+                data-testid={"mobile-sidebar-cover-capture"}
+                src={coverCaptureUrl}
+                alt={""}
+                style={getCaptureCropStyle(coverCapture?.crop)}
+                className={"pointer-events-none absolute inset-0 h-full w-full"}
+              />
+              <div
+                aria-hidden
+                className={"pointer-events-none absolute inset-0"}
+                style={{ background: "var(--gn-media-content-scrim)" }}
+              />
+            </>
+          )}
           <IonRippleEffect onClick={closeMenu} />
-          <Link href={`/profile/${userId}`} onClick={closeMenu}>
+          <Link
+            href={`/profile/${userId}`}
+            onClick={closeMenu}
+            className={"relative z-10 block"}
+          >
             <UserButton
               userId={userId}
               count={"viewProfile"}
@@ -117,7 +149,9 @@ const MobileSidebarMenu = () => {
           {/* soft fade into the menu background below the banner */}
           <div
             aria-hidden
-            className={"pointer-events-none absolute inset-x-0 bottom-0 h-8"}
+            className={
+              "pointer-events-none absolute inset-x-0 bottom-0 z-10 h-8"
+            }
             style={{
               background:
                 "linear-gradient(to bottom, transparent, var(--gn-mobile-menu-canvas))",

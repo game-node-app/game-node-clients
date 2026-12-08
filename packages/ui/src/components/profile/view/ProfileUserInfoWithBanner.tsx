@@ -3,7 +3,6 @@ import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useSettingsModalState } from "#@/components/settings/hooks/useSettingsModalState";
 import { CaptureCropEditorModal } from "#@/components/captures/crop/CaptureCropEditorModal";
-import { useCaptureShowcase } from "#@/components/captures/hooks/useCaptureShowcase";
 import { CaptureShowcaseEditorModal } from "#@/components/captures/showcase/CaptureShowcaseEditorModal";
 import { getCaptureImageUrl } from "#@/components/captures/util/captureConstants";
 import { ProfileBanner } from "#@/components/profile/view/ProfileBanner";
@@ -46,8 +45,6 @@ const ProfileUserInfoWithBanner = ({
   const profileQuery = useUserProfile(userId);
   const profile = profileQuery.data;
   const perks = getActiveSupporterPerks(profile);
-  const showcase = useCaptureShowcase(userId);
-  const coverCapture = showcase.data?.coverCapture ?? null;
 
   const [showcaseEditorOpened, setShowcaseEditorOpened] = useState(false);
   const [cropRequest, setCropRequest] = useState<CoverCropRequest | null>(null);
@@ -87,9 +84,10 @@ const ProfileUserInfoWithBanner = ({
     });
   };
 
-  const showChangeCover = isOwner && !!coverCapture && !profile.bannerVideo;
+  const showChangeCover =
+    isOwner && !!profile.coverCapture && !profile.bannerVideo;
   const showAddBanner =
-    isOwner && !coverCapture && !profile.banner && !profile.bannerVideo;
+    isOwner && !profile.coverCapture && !profile.banner && !profile.bannerVideo;
 
   return (
     <Stack

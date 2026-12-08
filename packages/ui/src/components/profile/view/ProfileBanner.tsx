@@ -7,7 +7,6 @@ import {
 import { ProfileEditBannerUploader } from "#@/components/profile/edit/ProfileEditBannerUploader";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { ProfileVideo } from "#@/components/profile/view/ProfileVideo";
-import { useCaptureShowcase } from "#@/components/captures/hooks/useCaptureShowcase";
 import { CaptureContextBadge } from "#@/components/captures/primitives/CaptureContextBadge";
 import {
   formatCapturePlaytimeHours,
@@ -18,10 +17,10 @@ import { Modal, cn } from "#@/util";
 import { getS3StoredUpload } from "#@/util/getServerStoredImages";
 import { ActionIcon, Box, Center, Paper } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { QueryClientContext } from "@tanstack/react-query";
 import { useI18nContext, useTranslation } from "@repo/locales";
+import type { ProfileCoverCaptureResponseDto } from "@repo/wrapper/server";
 import { IconCameraPlus, IconPhoto } from "@tabler/icons-react";
-import { useContext, type CSSProperties, type PropsWithChildren } from "react";
+import { type CSSProperties, type PropsWithChildren } from "react";
 
 interface ProfileBannerProps extends PropsWithChildren {
   userId: string;
@@ -31,21 +30,19 @@ interface ProfileBannerProps extends PropsWithChildren {
 }
 
 /**
- * Capture used as the profile cover (W1/M1). Reads the showcase once the
- * profile confirms there is no local preview or banner video taking over.
- *
- * Kept as its own component so `ProfileBanner` can render in embedders that do
- * not mount a query client (standalone previews/tests) without throwing on the
- * showcase hook.
+ * Capture chosen as the profile cover. It arrives with the profile itself, so
+ * the banner never needs a second request (which used to paint the old banner
+ * first and then swap it out).
  */
-function ProfileShowcaseCoverLayer({ userId }: { userId: string }) {
+function ProfileCoverCaptureLayer({
+  cover,
+  imageUrl,
+}: {
+  cover: ProfileCoverCaptureResponseDto;
+  imageUrl: string;
+}) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
-  const showcase = useCaptureShowcase(userId);
-  const cover = showcase.data?.coverCapture;
-  const imageUrl = getCaptureImageUrl(cover?.imageUrl);
-
-  if (!cover || !imageUrl) return null;
 
   const gameName = cover.game?.name ?? t("captures.common.unknownGame");
   const hours = formatCapturePlaytimeHours(cover.playtimeMinutesAtCapture);
@@ -103,17 +100,20 @@ const ProfileBanner = ({
   children,
 }: ProfileBannerProps) => {
   const profile = useUserProfile(userId);
-  // QueryClientContext returns undefined outside a provider, which lets the
-  // banner keep working on standalone previews (edit form, tests).
-  const queryClient = useContext(QueryClientContext);
 
   const banner = profile.data?.banner;
   const bannerVideo = profile.data?.bannerVideo;
   const bannerSrc = banner
     ? getS3StoredUpload(`${banner.filename}.${banner.extension}`)
     : undefined;
+  const coverCapture = profile.data?.coverCapture ?? null;
+  // A local preview or a published video takes over, so the cover capture (and
+  // the banner underneath it) must not paint.
+  const coverImageUrl =
+    !customSource && !bannerVideo
+      ? getCaptureImageUrl(coverCapture?.imageUrl)
+      : undefined;
   const image = customSource ?? bannerSrc;
-  const showShowcaseCover = !!queryClient && !customSource && !bannerVideo;
 
   const coverSizes = {
     "--profile-banner-mobile-height": `${PROFILE_BANNER_MOBILE_SIZE.height}px`,
@@ -133,7 +133,8 @@ const ProfileBanner = ({
         style={{
           ...PROFILE_BANNER_IMAGE_STYLE,
           ...(layout === "cover" && coverSizes),
-          backgroundImage: image ? `url(${image})` : undefined,
+          backgroundImage:
+            !coverImageUrl && image ? `url(${image})` : undefined,
         }}
         className={cn(
           "relative w-full",
@@ -151,7 +152,12 @@ const ProfileBanner = ({
             className={"absolute inset-0"}
           />
         )}
-        {showShowcaseCover && <ProfileShowcaseCoverLayer userId={userId} />}
+        {coverCapture && coverImageUrl && (
+          <ProfileCoverCaptureLayer
+            cover={coverCapture}
+            imageUrl={coverImageUrl}
+          />
+        )}
         {layout === "cover" && (
           <Box
             aria-hidden

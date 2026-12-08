@@ -80,9 +80,19 @@ const baseProfile = {
   banner: null,
   avatarVideo: null,
   bannerVideo: null,
+  coverCapture: null,
   usernameLastUpdatedAt: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",
+};
+
+const COVER_CAPTURE = {
+  id: "cover-1",
+  imageUrl: "cover-file.png",
+  previewImageUrl: null,
+  crop: null,
+  game: { id: 42, name: "Elden Ring" },
+  playtimeMinutesAtCapture: 300,
 };
 
 function setProfile(
@@ -154,6 +164,62 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
+});
+
+describe("ProfileUserInfoWithBanner cover actions", () => {
+  function setCoverProfile(overrides: Record<string, unknown>) {
+    mocks.profile = {
+      ...baseProfile,
+      isSupporter: false,
+      supporterPreferences: null,
+      ...overrides,
+    };
+  }
+
+  it("offers Change cover when the profile carries a cover capture", () => {
+    mocks.viewerId = "u1";
+    setCoverProfile({ coverCapture: COVER_CAPTURE });
+
+    renderHeader();
+
+    expect(
+      screen.getByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeNull();
+  });
+
+  it("offers Add banner when there is no cover capture, banner or video", () => {
+    mocks.viewerId = "u1";
+    setCoverProfile({});
+
+    renderHeader();
+
+    expect(
+      screen.getByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeNull();
+  });
+
+  it("offers no cover action when a banner video takes over", () => {
+    mocks.viewerId = "u1";
+    setCoverProfile({
+      coverCapture: COVER_CAPTURE,
+      bannerVideo: { filename: "banner", extension: "mp4" },
+    });
+
+    renderHeader();
+
+    expect(
+      screen.queryByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeNull();
+  });
 });
 
 describe("ProfileUserInfoWithBanner supporter perks", () => {
