@@ -254,6 +254,7 @@ describe("profile captures gallery pagination", () => {
       undefined,
       undefined,
       60,
+      undefined,
     );
   });
 
@@ -344,6 +345,7 @@ describe("profile captures gallery pagination", () => {
       "cursor-page-2",
       undefined,
       60,
+      undefined,
     );
   });
 });

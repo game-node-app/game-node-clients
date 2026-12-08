@@ -31,6 +31,7 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: review.id,
     content: review.content,
+    authorId: review.profileUserId,
   });
 
   const profileUserId = review.profileUserId;

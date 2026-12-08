@@ -37,6 +37,7 @@ const MobileProfileReviewListItem = ({
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: review.id,
     content: review.content,
+    authorId: review.profileUserId,
   });
   const excerpt = getReviewExcerpt(translation.content);
   const reviewHref = `/game/${review.gameId}?tab=reviews&reviewId=${review.id}`;

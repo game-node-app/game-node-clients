@@ -45,6 +45,7 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: reviewId,
     content: reviewQuery.data?.content,
+    authorId: reviewQuery.data?.profileUserId,
   });
 
   if (reviewQuery.isLoading || gameQuery.isLoading) {

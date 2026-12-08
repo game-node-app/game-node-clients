@@ -234,6 +234,7 @@ function CaptureViewerContent({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION,
     sourceId: currentCapture?.id,
     content: currentCapture?.caption,
+    authorId: currentCapture?.profileUserId,
   });
 
   const showcaseQuery = useCaptureShowcase(currentCapture?.profileUserId, {

@@ -154,6 +154,43 @@ describe("useContentTranslation", () => {
     expect(result.current.isShowingTranslation).toBe(true);
   });
 
+  it("never translates the signed-in author's own text", async () => {
+    signIn();
+    mockPreferences({ autoTranslate: true, keepOriginal: [] });
+    const spy = mockTranslations();
+    const wrapper = createWrapper(newQueryClient());
+
+    const own = renderHook(
+      () =>
+        useContentTranslation({
+          sourceType: REVIEW,
+          sourceId: "pt-own",
+          content: "meu texto",
+          authorId: "viewer",
+        }),
+      { wrapper },
+    );
+    const other = renderHook(
+      () =>
+        useContentTranslation({
+          sourceType: REVIEW,
+          sourceId: "pt-other",
+          content: "texto de outra pessoa",
+          authorId: "someone-else",
+        }),
+      { wrapper },
+    );
+
+    await waitFor(() =>
+      expect(other.result.current.content).toBe("translated pt-other"),
+    );
+    expect(own.result.current.content).toBe("meu texto");
+    expect(own.result.current.isAvailable).toBe(false);
+    expect(
+      spy.mock.calls.some(([body]) => body.sourceIds.includes("pt-own")),
+    ).toBe(false);
+  });
+
   it("keeps the original and hides the switch when no translation exists", async () => {
     const spy = mockTranslations();
     const { result } = renderHook(

@@ -312,9 +312,9 @@ describe("capture caption translation", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("keeps the original caption in the edit modal", async () => {
+  it("shows the owner their own caption untranslated, also in the edit modal", async () => {
     signIn("owner");
-    mockTranslations();
+    const translationsSpy = mockTranslations();
     mockComments([]);
     vi.spyOn(
       TranslationsService,
@@ -345,10 +345,17 @@ describe("capture caption translation", () => {
     );
 
     await waitFor(() =>
-      expect(screen.getAllByText("“Legenda traduzida”").length).toBeGreaterThan(
+      expect(screen.getAllByText("“Legenda original”").length).toBeGreaterThan(
         0,
       ),
     );
+    expect(screen.queryByText("“Legenda traduzida”")).toBeNull();
+    // The author's own text never asks for a translation.
+    expect(
+      translationsSpy.mock.calls.some(([body]) =>
+        body.sourceIds.includes("pt-caption-1"),
+      ),
+    ).toBe(false);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
 
