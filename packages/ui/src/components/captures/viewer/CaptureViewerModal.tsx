@@ -11,6 +11,7 @@ import {
   Button,
   Divider,
   Group,
+  Loader,
   Menu,
   Stack,
   Text,
@@ -18,10 +19,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useI18nContext, useTranslation } from "@repo/locales";
-import type {
-  CaptureResponseDto,
-  UpdateShowcaseDto,
-} from "@repo/wrapper/server";
+import type { CaptureResponseDto } from "@repo/wrapper/server";
 import {
   BulkCaptureActionDto,
   FindTranslationsRequestDto,
@@ -50,6 +48,7 @@ import {
   IconPalette,
   IconPencil,
   IconPhoto,
+  IconPhotoStar,
   IconPin,
   IconPinFilled,
   IconShare,
@@ -96,6 +95,7 @@ import {
   CaptureCommentsSection,
   CaptureCommentsPreview,
 } from "./CaptureViewerComments";
+import { toClearedCoverUpdate, toShowcaseUpdate } from "../util/showcaseUpdate";
 import { CaptureEditModal } from "./CaptureEditModal";
 import { CaptureReportModal } from "./CaptureReportModal";
 import {
@@ -247,6 +247,8 @@ function CaptureViewerContent({
   const setCoverMutation = useSetCoverCaptureMutation();
   const bulkActionMutation = useBulkCaptureActionMutation();
   const updateShowcaseMutation = useUpdateShowcaseMutation();
+  // Its own instance so removing the cover spins only the cover action.
+  const clearCoverMutation = useUpdateShowcaseMutation();
   const applyAccentMutation = useApplyPaletteAccentMutation();
 
   const goTo = useCallback(
@@ -519,7 +521,27 @@ function CaptureViewerContent({
     );
   };
 
-  const setAsCover = () => {
+  const isShowcaseCover = showcaseQuery.data?.coverCapture?.id === capture.id;
+
+  /**
+   * Toggles this capture as the profile cover, like the pin next to it: a
+   * second tap on the current cover removes it and the banner shows again.
+   */
+  const toggleCover = () => {
+    if (isShowcaseCover) {
+      const showcase = showcaseQuery.data;
+      if (!showcase) return;
+
+      clearCoverMutation.mutate(toClearedCoverUpdate(showcase), {
+        onSuccess: () => {
+          notifications.show({
+            message: t("captures.cover.coverRemoved"),
+          });
+        },
+      });
+      return;
+    }
+
     setCoverMutation.mutate(
       { captureId: capture.id },
       {
@@ -541,21 +563,13 @@ function CaptureViewerContent({
         return;
       }
 
+      const update = toShowcaseUpdate(showcase);
       updateShowcaseMutation.mutate({
-        layout: showcase.layout as UpdateShowcaseDto.layout,
-        slots: showcase.slots
-          .filter((slot) => slot.capture.id !== capture.id)
-          .map((slot) => ({
-            captureId: slot.capture.id,
-            crop: slot.crop,
-          })),
+        ...update,
+        slots: update.slots.filter((slot) => slot.captureId !== capture.id),
+        // An unpinned capture can no longer be the cover.
         coverCaptureId:
-          showcase.coverCapture?.id === capture.id
-            ? null
-            : (showcase.coverCapture?.id ?? null),
-        heroUsesAsCover: showcase.heroUsesAsCover,
-        dailyRotation: showcase.dailyRotation,
-        heroCaptionOverride: showcase.heroCaptionOverride ?? null,
+          update.coverCaptureId === capture.id ? null : update.coverCaptureId,
       });
       return;
     }
@@ -602,6 +616,64 @@ function CaptureViewerContent({
       },
     );
   };
+
+  /**
+   * Owner-only highlight actions, shared by the desktop rail and the mobile
+   * sheet so both surfaces offer the same pin/cover/album/spoiler controls.
+   */
+  const highlightActions: {
+    key: string;
+    icon: ReactNode;
+    label: string;
+    active?: boolean;
+    loading?: boolean;
+    onClick: () => void;
+  }[] = [
+    {
+      key: "pin",
+      icon: capture.isPinnedInShowcase ? (
+        <IconPinFilled size={16} />
+      ) : (
+        <IconPin size={16} />
+      ),
+      label: capture.isPinnedInShowcase
+        ? t("captures.showcase.pinned")
+        : t("captures.showcase.pin"),
+      active: capture.isPinnedInShowcase,
+      loading: bulkActionMutation.isPending || updateShowcaseMutation.isPending,
+      onClick: togglePin,
+    },
+    {
+      key: "cover",
+      icon: <IconPhotoStar size={16} />,
+      label: isShowcaseCover
+        ? t("captures.cover.isCover")
+        : t("captures.cover.setAsCover"),
+      active: isShowcaseCover,
+      loading: setCoverMutation.isPending || clearCoverMutation.isPending,
+      onClick: toggleCover,
+    },
+    ...(onOpenAddToAlbum
+      ? [
+          {
+            key: "album",
+            icon: <IconAlbum size={16} />,
+            label: t("captures.viewer.addToAlbum"),
+            onClick: () => onOpenAddToAlbum(capture),
+          },
+        ]
+      : []),
+    {
+      key: "spoiler",
+      icon: <IconEyeOff size={16} />,
+      label: capture.isSpoiler
+        ? t("captures.viewer.unmarkSpoiler")
+        : t("captures.viewer.markSpoiler"),
+      active: capture.isSpoiler,
+      loading: updateCaptureMutation.isPending,
+      onClick: toggleSpoiler,
+    },
+  ];
 
   const scrollToComments = () => {
     commentsAnchorRef.current?.scrollIntoView({
@@ -1009,48 +1081,16 @@ function CaptureViewerContent({
                   {t("captures.viewer.highlightSection")}
                 </Text>
                 <div className={"mt-2 grid grid-cols-2 gap-2"}>
-                  <HighlightAction
-                    active={capture.isPinnedInShowcase}
-                    icon={
-                      capture.isPinnedInShowcase ? (
-                        <IconPinFilled size={16} />
-                      ) : (
-                        <IconPin size={16} />
-                      )
-                    }
-                    label={
-                      capture.isPinnedInShowcase
-                        ? t("captures.showcase.pinned")
-                        : t("captures.showcase.pin")
-                    }
-                    loading={
-                      bulkActionMutation.isPending ||
-                      updateShowcaseMutation.isPending
-                    }
-                    onClick={togglePin}
-                  />
-                  <HighlightAction
-                    icon={<IconPhoto size={16} />}
-                    label={t("captures.cover.setAsCover")}
-                    loading={setCoverMutation.isPending}
-                    onClick={setAsCover}
-                  />
-                  <HighlightAction
-                    icon={<IconAlbum size={16} />}
-                    label={t("captures.viewer.addToAlbum")}
-                    disabled={!onOpenAddToAlbum}
-                    onClick={() => onOpenAddToAlbum?.(capture)}
-                  />
-                  <HighlightAction
-                    icon={<IconEyeOff size={16} />}
-                    label={
-                      capture.isSpoiler
-                        ? t("captures.viewer.unmarkSpoiler")
-                        : t("captures.viewer.markSpoiler")
-                    }
-                    loading={updateCaptureMutation.isPending}
-                    onClick={toggleSpoiler}
-                  />
+                  {highlightActions.map((action) => (
+                    <HighlightAction
+                      key={action.key}
+                      active={action.active}
+                      icon={action.icon}
+                      label={action.label}
+                      loading={action.loading}
+                      onClick={action.onClick}
+                    />
+                  ))}
                 </div>
               </div>
             )}
@@ -1567,6 +1607,26 @@ function CaptureViewerContent({
                 )}
               </div>
 
+              {isOwner && (
+                <div
+                  role={"group"}
+                  aria-label={t("captures.viewer.highlightSection")}
+                  className={"mt-3 grid grid-cols-2 gap-2"}
+                >
+                  {highlightActions.map((action) => (
+                    <HighlightAction
+                      key={action.key}
+                      layout={"inline"}
+                      active={action.active}
+                      icon={action.icon}
+                      label={action.label}
+                      loading={action.loading}
+                      onClick={action.onClick}
+                    />
+                  ))}
+                </div>
+              )}
+
               <Group gap={"xs"} mt={"sm"} grow>
                 <MobileAction
                   icon={
@@ -1767,8 +1827,12 @@ interface HighlightActionProps {
   icon: ReactNode;
   label: string;
   active?: boolean;
-  disabled?: boolean;
   loading?: boolean;
+  /**
+   * `stacked` (icon over label) fills the desktop rail; `inline` keeps the
+   * mobile sheet to two short rows so the capture stays in view.
+   */
+  layout?: "stacked" | "inline";
   onClick: () => void;
 }
 
@@ -1776,25 +1840,41 @@ function HighlightAction({
   icon,
   label,
   active = false,
-  disabled = false,
   loading = false,
+  layout = "stacked",
   onClick,
 }: HighlightActionProps) {
   return (
     <button
       type={"button"}
       aria-pressed={active}
-      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      disabled={loading}
       onClick={onClick}
       className={cn(
-        "focus-visible:ring-focus flex min-h-16 flex-col items-start gap-1 rounded-md border p-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60",
+        "focus-visible:ring-focus flex rounded-md border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-wait",
+        layout === "stacked"
+          ? "min-h-16 flex-col items-start gap-1 p-2.5"
+          : "min-h-11 min-w-0 items-center gap-2 px-3 py-2",
         active
           ? "border-brand bg-brand/10 text-brand-4"
-          : "border-line bg-paper-1 text-foreground hover:border-line-strong",
+          : cn(
+              "border-line text-foreground hover:border-line-strong",
+              layout === "stacked" ? "bg-paper-1" : "bg-paper-2",
+            ),
       )}
     >
-      <span className={active ? "text-brand-4" : "text-muted"}>{icon}</span>
-      <span className={"text-xs font-medium leading-tight"}>{label}</span>
+      <span
+        className={cn(
+          "inline-flex shrink-0",
+          active ? "text-brand-4" : "text-muted",
+        )}
+      >
+        {loading ? <Loader size={16} color={"currentColor"} /> : icon}
+      </span>
+      <span className={"min-w-0 text-xs font-medium leading-tight"}>
+        {label}
+      </span>
     </button>
   );
 }

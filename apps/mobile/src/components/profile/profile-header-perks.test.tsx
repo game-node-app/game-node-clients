@@ -324,6 +324,55 @@ describe("ProfileUserInfoWithBanner supporter perks", () => {
     );
   });
 
+  it("offers the owner one banner control that opens the images settings", () => {
+    mocks.viewerId = "u1";
+    renderHeader();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "profile.overview.addBanner" }),
+    );
+
+    expect(mocks.push).toHaveBeenCalledWith(
+      "/profile/u1?settings=profile&section=images",
+      expect.objectContaining({ replace: false }),
+    );
+    expect(
+      screen.queryByRole("button", { name: "captures.cover.changeCover" }),
+    ).toBeNull();
+  });
+
+  it("names the control after the uploaded banner when there is one", () => {
+    mocks.viewerId = "u1";
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES);
+    mocks.profile = {
+      ...mocks.profile,
+      banner: { id: 1, filename: "banner", extension: "jpg" },
+    } as never;
+    renderHeader();
+
+    expect(
+      screen.getByRole("button", {
+        name: "settings.profile.images.changeBanner",
+      }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "profile.overview.addBanner" }),
+    ).toBeNull();
+  });
+
+  it("keeps the banner control away from visitors", () => {
+    mocks.viewerId = "viewer-2";
+    renderHeader();
+
+    for (const name of [
+      "profile.overview.addBanner",
+      "settings.profile.images.changeBanner",
+      "captures.cover.changeCover",
+    ]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+  });
+
   it("puts the accent CSS variables on the root only for active perks", () => {
     setProfile({
       ...DEFAULT_SUPPORTER_PREFERENCES,

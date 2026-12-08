@@ -1028,11 +1028,13 @@
       "private": "Only me"
     },
     "cover": {
-      "badge": "Cover · {{game}} · captured at {{hours}} h",
-      "badgeShort": "Cover · {{game}} · {{hours}} h",
-      "badgeNoHours": "Cover · {{game}}",
+      "badge": "{{game}} · captured at {{hours}} h",
+      "badgeShort": "{{game}} · {{hours}} h",
+      "badgeNoHours": "{{game}}",
       "changeCover": "Change cover",
       "setAsCover": "Use as cover",
+      "isCover": "Profile cover",
+      "coverRemoved": "Profile cover removed",
       "coverUpdated": "Profile cover updated"
     },
     "showcase": {
@@ -1054,10 +1056,31 @@
       "saveShowcase": "Save showcase",
       "livePreview": "Live preview",
       "livePreviewHint": "how visitors see your profile · drag or use ↑ ↓ to reorder",
+      "cover": {
+        "title": "Profile cover",
+        "modes": {
+          "featured": "Featured",
+          "capture": "Chosen",
+          "banner": "Banner",
+          "none": "None"
+        },
+        "hints": {
+          "featured": "Uses capture #1 of the showcase, so reordering it changes the cover.",
+          "capture": "Stays put when you reorder the showcase, and it doesn't need to be in it.",
+          "banner": "Shows the banner you uploaded.",
+          "none": "The header stays without an image."
+        },
+        "choose": "Choose capture",
+        "change": "Change",
+        "pickerTitle": "Choose the profile cover",
+        "videoNotice": "Your banner video plays in place of the cover.",
+        "emptyFeatured": "Add a capture to the showcase to see it here.",
+        "empty": "No cover",
+        "slotBadge": "Cover"
+      },
       "dropHere": "Drop here",
       "swapWithSlot": "swaps with slot {{slot}}",
       "dragCaptureHint": "Drag a capture",
-      "coverTip": "Tip: the featured capture can also become your profile cover. Its extracted colors tint the header.",
       "featuredCaption": "Featured caption",
       "featuredCaptionPlaceholder": "Add a caption for your featured capture...",
       "layoutLabel": "Layout",
@@ -1072,9 +1095,8 @@
       "supporterLayoutHint": "Collage and Daily rotation are Supporter perks",
       "yourCaptures": "Your captures · {{count}}",
       "searchPlaceholder": "Search by game, moment, or caption",
+      "pickerRefreshFailed": "Couldn't refresh your captures.",
       "optionsLabel": "Options",
-      "heroAsCover": "Featured becomes profile cover",
-      "heroAsCoverHint": "The cover uses capture #1",
       "dailyRotation": "Daily rotation",
       "dailyRotationHint": "Rotates featured among your saved captures · Supporter",
       "saveSuccess": "Showcase saved"
@@ -4923,7 +4945,13 @@
       "help": "Drag the image to keep your subject in view. Check both previews before saving.",
       "verticalPosition": "Vertical position (top to bottom)",
       "web": "Web · desktop",
-      "mobile": "Mobile"
+      "mobile": "Mobile",
+      "sourceUpload": "Upload a file",
+      "sourceCaptures": "My captures",
+      "capturesHelp": "Pick one of your captures to use as your profile cover.",
+      "captureSearch": "Search by game or caption",
+      "captureEmpty": "No captures found.",
+      "videoBlocksCapture": "Your banner video is in use. Upload an image to replace it before choosing a capture."
     },
     "collections": {
       "featured": "Featured",
