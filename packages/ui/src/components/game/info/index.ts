@@ -3,26 +3,21 @@
  */
 
 export * from "./GameCoverPickerModal";
-export * from "./GameExtraInfoView";
 export * from "./GameInfoActions";
-export * from "./GameInfoDetails";
 export * from "./GameInfoDetailsDeveloperInfo";
 export * from "./GameInfoDetailsTags";
 export * from "./GameInfoExternalStores";
 export * from "./GameInfoOwnedPlatforms";
 export * from "./GameInfoPlatforms";
-export * from "./GameInfoPlaytimeTracker";
-export * from "./GameInfoProgressTimeline";
 export * from "./GameInfoQuickAddMenu";
-export * from "./GameInfoScore";
 export * from "./GameInfoTabs";
 export * from "./GameInfoTitleFigure";
 export * from "./GameInfoView";
-export * from "./GameRelatedGamesCarousel";
 export * from "./achievement/index";
 export * from "./captures/index";
 export * from "./carousel/index";
 export * from "./layout/index";
+export * from "./overview/index";
 export * from "./posts/index";
 export * from "./review/index";
 export * from "./ttb/index";

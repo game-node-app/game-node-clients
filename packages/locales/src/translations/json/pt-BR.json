@@ -2163,6 +2163,22 @@
       },
       "panel": {
         "viewAll": "Ver todas"
+      },
+      "overview": {
+        "readMore": "Ler mais",
+        "readLess": "Ler menos",
+        "screenshots": "Capturas de tela",
+        "screenshotLabel": "Abrir captura {{index}}",
+        "progressXp": "{{current}} de {{total}} XP",
+        "sessionsTotal": "Tempo total",
+        "sessionsRecent": "Últimas 2 semanas",
+        "sessionsLastPlayed": "Última vez jogado",
+        "sessionsSource": "Importado da {{source}}",
+        "achievementRarity": "Rara · {{percent}}% dos jogadores",
+        "details": "Detalhes",
+        "timeToBeat": "Tempo para zerar",
+        "seeMore": "Ver mais",
+        "seeLess": "Ver menos"
       }
     },
     "progress": {

@@ -40,3 +40,19 @@ export function getSizedImageUrl(
 
   return undefined;
 }
+
+/**
+ * `getSizedImageUrl` for images that may live outside the IGDB CDN (external
+ * store artwork, user-provided URLs): the original URL is returned when it
+ * can't be resized instead of the helper's error string.
+ */
+export function getSafeSizedImageUrl(
+  imageUrl: string | undefined,
+  size: ImageSize,
+) {
+  const sized = getSizedImageUrl(imageUrl, size);
+  if (!sized || sized === "URL does not match the expected pattern") {
+    return imageUrl;
+  }
+  return sized;
+}

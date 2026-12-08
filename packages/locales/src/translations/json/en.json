@@ -2163,6 +2163,22 @@
       },
       "panel": {
         "viewAll": "View all"
+      },
+      "overview": {
+        "readMore": "Read more",
+        "readLess": "Read less",
+        "screenshots": "Screenshots",
+        "screenshotLabel": "Open screenshot {{index}}",
+        "progressXp": "{{current}} of {{total}} XP",
+        "sessionsTotal": "Total time",
+        "sessionsRecent": "Last 2 weeks",
+        "sessionsLastPlayed": "Last played",
+        "sessionsSource": "Imported from {{source}}",
+        "achievementRarity": "Rare · {{percent}}% of players",
+        "details": "Details",
+        "timeToBeat": "Time to beat",
+        "seeMore": "See more",
+        "seeLess": "See less"
       }
     },
     "progress": {

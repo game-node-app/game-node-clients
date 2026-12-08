@@ -1,0 +1,176 @@
+import { useGame } from "#@/components/game/hooks/useGame";
+import { useGameExternalStores } from "#@/components/game/hooks/useGameExternalStores";
+import { DEFAULT_GAME_INFO_VIEW_DTO } from "#@/components/game/info/GameInfoView";
+import { GameInfoExternalStores } from "#@/components/game/info/GameInfoExternalStores";
+import { GameInfoPlatforms } from "#@/components/game/info/GameInfoPlatforms";
+import { GamePanel } from "#@/components/game/info/layout/GamePanel";
+import { getReleaseDay } from "#@/components/game/util/getLocalizedFirstReleaseDate";
+import { getPlatformIconName } from "#@/components/wrapped/util/recapPlatform";
+import { getServerStoredIcon } from "#@/util";
+import { useTranslation } from "@repo/locales";
+import { Game } from "@repo/wrapper/server";
+import { ReactNode } from "react";
+
+export interface GameInfoOverviewDetailsProps {
+  gameId: number;
+  className?: string;
+}
+
+interface DetailsRowProps {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * One "Detalhes" row: label above the value on desktop, label and value on the
+ * same line on mobile, always separated by a line.
+ */
+function DetailsRow({ label, children, className }: DetailsRowProps) {
+  return (
+    <div
+      className={`flex items-center justify-between gap-3 border-b border-solid border-line pb-2.5 lg:flex-col lg:items-start lg:gap-1.5 lg:pb-3 ${className ?? ""}`}
+      data-slot="overview-details-row"
+    >
+      <span className="shrink-0 text-[13px] text-dimmed-1 lg:text-[12px] lg:font-medium">
+        {label}
+      </span>
+      <div className="min-w-0 text-right text-[13px] font-medium text-foreground lg:w-full lg:text-left lg:text-[14px]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function getCompanyNames(
+  game: Game | null | undefined,
+  role: "developer" | "publisher",
+) {
+  return (game?.involvedCompanies ?? [])
+    .filter((involved) => involved[role])
+    .map((involved) => involved.company?.name)
+    .filter((name): name is string => !!name)
+    .join(", ");
+}
+
+/**
+ * "Detalhes" side panel: release date, developer, publisher, where to play and
+ * where to buy. Platform and store names are shown on desktop, icons only on
+ * mobile, as the design.
+ */
+export function GameInfoOverviewDetails({
+  gameId,
+  className,
+}: GameInfoOverviewDetailsProps) {
+  const { t } = useTranslation();
+  const game = useGame(gameId, DEFAULT_GAME_INFO_VIEW_DTO).data;
+  const stores = useGameExternalStores(gameId).data ?? [];
+
+  const releaseDate = game?.firstReleaseDate
+    ? getReleaseDay(game.firstReleaseDate).format("DD/MM/YYYY")
+    : undefined;
+  const developer = getCompanyNames(game, "developer");
+  const publisher = getCompanyNames(game, "publisher");
+  const platforms = game?.platforms ?? [];
+
+  const notAvailable = t("game.details.notAvailable");
+
+  return (
+    <div className={className} data-slot="overview-details">
+      <GamePanel
+        title={t("game.page.overview.details")}
+        contentClassName="gap-3"
+      >
+        {releaseDate != undefined && (
+          <DetailsRow label={t("game.details.launchDate")}>
+            {releaseDate}
+          </DetailsRow>
+        )}
+        {developer.length > 0 && (
+          <DetailsRow label={t("game.details.developers")}>
+            {developer}
+          </DetailsRow>
+        )}
+        {publisher.length > 0 && (
+          <DetailsRow label={t("game.details.publishers")}>
+            {publisher}
+          </DetailsRow>
+        )}
+
+        {platforms.length > 0 && (
+          <DetailsRow label={t("game.details.whereToPlay")}>
+            <div className="flex justify-end lg:hidden">
+              <GameInfoPlatforms
+                gameId={gameId}
+                withNotAvailableText={false}
+                iconsProps={{ w: 18, h: 18 }}
+                className="gap-2.5"
+              />
+            </div>
+            <div className="hidden flex-wrap items-center gap-3.5 lg:flex">
+              {platforms.map((platform) => {
+                const iconName = getPlatformIconName(platform.name);
+                return (
+                  <span
+                    key={platform.id}
+                    className="flex items-center gap-1.5"
+                    data-slot="overview-detail-platform"
+                  >
+                    {iconName != undefined && (
+                      <img
+                        src={getServerStoredIcon(iconName)}
+                        alt=""
+                        className="size-[18px] object-contain"
+                      />
+                    )}
+                    <span className="text-[13px] font-normal text-dimmed-2">
+                      {platform.name}
+                    </span>
+                  </span>
+                );
+              })}
+            </div>
+          </DetailsRow>
+        )}
+
+        {stores.length > 0 && (
+          <DetailsRow label={t("game.details.whereToBuy")}>
+            <div className="flex justify-end lg:hidden">
+              <GameInfoExternalStores
+                gameId={gameId}
+                iconsProps={{ w: 18, h: 18 }}
+                className="gap-2.5"
+              />
+            </div>
+            <div className="hidden flex-wrap items-center gap-3.5 lg:flex">
+              {stores.map((store) => {
+                const label = store.storeName ?? notAvailable;
+                return (
+                  <a
+                    key={store.id}
+                    href={store.url}
+                    target={"_blank"}
+                    rel="noreferrer"
+                    className="flex items-center gap-1.5"
+                    data-slot="overview-detail-store"
+                  >
+                    {store.icon != undefined && (
+                      <img
+                        src={getServerStoredIcon(store.icon)}
+                        alt=""
+                        className="size-[18px] object-contain"
+                      />
+                    )}
+                    <span className="text-[13px] font-normal text-dimmed-2">
+                      {label}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </DetailsRow>
+        )}
+      </GamePanel>
+    </div>
+  );
+}

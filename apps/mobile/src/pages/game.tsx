@@ -9,9 +9,9 @@ import {
 import { Tabs } from "@mantine/core";
 import {
   DEFAULT_GAME_INFO_VIEW_DTO,
-  GameExtraInfoView,
   GameInfoAchievementsScreen,
   GameInfoCapturesScreen,
+  GameInfoOverviewScreen,
   GameInfoPostsScreen,
   GameInfoReviewScreen,
   GameInfoTabs,
@@ -127,7 +127,7 @@ const GamePage = ({ gameId }: Props) => {
           value={GameInfoTabValue.overview}
           className="w-full px-4 pt-4 pb-6"
         >
-          <GameExtraInfoView gameId={gameId} />
+          <GameInfoOverviewScreen gameId={gameId} onNavigate={onChange} />
         </Tabs.Panel>
         <Tabs.Panel
           value={GameInfoTabValue.reviews}
