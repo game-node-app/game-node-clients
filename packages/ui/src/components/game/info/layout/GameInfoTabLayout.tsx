@@ -14,11 +14,6 @@ export interface GameInfoTabLayoutProps {
    */
   mobileOrder?: "main-first" | "side-first";
   /**
-   * Keeps the side column in the viewport while the main column scrolls, for
-   * panels that follow a selected item (e.g. the discussion comments).
-   */
-  sideSticky?: boolean;
-  /**
    * Below `lg`, dissolve both columns (`display: contents`) so their children
    * share a single column and can be interleaved with `order-*` utilities. The
    * overview tab uses it to follow the mobile section order of the design,
@@ -42,7 +37,6 @@ export function GameInfoTabLayout({
   main,
   side,
   mobileOrder = "main-first",
-  sideSticky = false,
   flattenOnMobile = false,
   sideClassName,
   className,
@@ -86,8 +80,6 @@ export function GameInfoTabLayout({
           flattenOnMobile && "contents lg:flex lg:flex-col lg:gap-4",
           !flattenOnMobile &&
             (mobileOrder === "side-first" ? "order-1 lg:order-2" : "order-2"),
-          sideSticky &&
-            "lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto",
           sideClassName,
         )}
         data-slot="game-tab-side"

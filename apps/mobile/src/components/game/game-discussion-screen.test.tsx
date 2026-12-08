@@ -145,54 +145,6 @@ vi.mock(
 );
 
 vi.mock(
-  "../../../../../packages/ui/src/components/report/modal/ReportCreateFormModal",
-  () => ({ ReportCreateFormModal: () => null }),
-);
-
-vi.mock(
-  "../../../../../packages/ui/src/components/comment/view/CommentsView",
-  () => ({
-    CommentsView: ({ children }: { children: React.ReactNode }) => children,
-  }),
-);
-
-vi.mock(
-  "../../../../../packages/ui/src/components/comment/editor/CommentEditorView",
-  () => ({ CommentEditorView: () => null }),
-);
-
-vi.mock(
-  "../../../../../packages/ui/src/components/comment/hooks/useComments",
-  () => ({
-    useComments: ({ sourceId }: { sourceId: string }) => ({
-      data: {
-        data: [
-          {
-            id: `comment-${sourceId}`,
-            profileUserId: "u3",
-            content: `comment for ${sourceId}`,
-            createdAt: "2026-11-16T15:00:00.000Z",
-          },
-        ],
-      },
-      isLoading: false,
-      isError: false,
-    }),
-  }),
-);
-
-vi.mock(
-  "../../../../../packages/ui/src/components/game/info/posts/GameDiscussionCommentCard",
-  () => ({
-    GameDiscussionCommentCard: ({
-      comment,
-    }: {
-      comment: { content: string };
-    }) => <div data-testid="discussion-comment">{comment.content}</div>,
-  }),
-);
-
-vi.mock(
   "../../../../../packages/ui/src/components/feed/SimpleInfiniteLoader",
   () => ({
     SimpleInfiniteLoader: () => null,
@@ -220,7 +172,7 @@ afterEach(() => {
 });
 
 describe("Game discussion tab", () => {
-  it("selects the first post by default and moves the comments panel to the clicked post", () => {
+  it("lists the community posts and opens the comments modal from a card", () => {
     renderScreen();
 
     expect(screen.getByTestId("discussion-composer")).toBeTruthy();
@@ -230,35 +182,22 @@ describe("Game discussion tab", () => {
 
     const cards = screen.getAllByTestId("discussion-post-card");
     expect(cards).toHaveLength(2);
-    expect(cards[0].getAttribute("data-selected")).toBe("true");
-    expect(cards[1].getAttribute("data-selected")).toBe("false");
-    expect(screen.getByTestId("discussion-comment").textContent).toBe(
-      "comment for p1",
-    );
+    // There is no desktop side panel anymore, so no card is pre-selected.
+    for (const card of cards) {
+      expect(card.hasAttribute("data-selected")).toBe(false);
+    }
+    expect(screen.queryByText("Comments in this post")).toBeNull();
 
     fireEvent.click(screen.getAllByTestId("discussion-post-comments")[1]);
 
-    expect(state.openComments).not.toHaveBeenCalled();
-    expect(
-      screen
-        .getAllByTestId("discussion-post-card")[1]
-        .getAttribute("data-selected"),
-    ).toBe("true");
-    expect(screen.getByTestId("discussion-comment").textContent).toBe(
-      "comment for p2",
-    );
+    expect(state.openComments).toHaveBeenCalledWith("p2");
   });
 
-  it("keeps the comments modal on mobile and hides the side panel", () => {
+  it("keeps the comments modal on mobile", () => {
     state.onMobile = true;
     renderScreen();
 
-    expect(screen.queryByTestId("discussion-comment")).toBeNull();
-    expect(screen.queryByText("Comments in this post")).toBeNull();
-    // Without the side panel there is no selection to highlight.
-    for (const card of screen.getAllByTestId("discussion-post-card")) {
-      expect(card.getAttribute("data-selected")).toBe("false");
-    }
+    expect(screen.getAllByTestId("discussion-post-card")).toHaveLength(2);
 
     fireEvent.click(screen.getAllByTestId("discussion-post-comments")[0]);
 

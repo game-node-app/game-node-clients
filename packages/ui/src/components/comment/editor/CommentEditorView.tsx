@@ -16,11 +16,10 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
 import { CommentService, CreateCommentDto } from "@repo/wrapper/server";
-import { IconArrowRight, IconBrandTelegram } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Editor } from "@tiptap/core";
 import { useEffect, useRef } from "react";
-import classes from "./CommentEditorView.module.css";
 
 interface Props {
   /**
@@ -34,11 +33,6 @@ interface Props {
   onEditEnd?: () => void;
   sourceType: CreateCommentDto.sourceType;
   sourceId: string;
-  /**
-   * `compact` renders the single-line field with the square brand send button
-   * used by the game discussion side panel; `default` keeps the full editor.
-   */
-  variant?: "default" | "compact";
 }
 
 const CommentEditorView = ({
@@ -46,7 +40,6 @@ const CommentEditorView = ({
   sourceType,
   sourceId,
   onEditEnd,
-  variant = "default",
 }: Props) => {
   const { t } = useTranslation();
   const context = useCommentsContext();
@@ -137,17 +130,6 @@ const CommentEditorView = ({
     }
   };
 
-  const editorNode = (variant: "default" | "compact") => (
-    <CommentEditor
-      className={variant === "compact" ? classes.compactEditor : undefined}
-      content={previousContent}
-      onCreate={(props) => {
-        // eslint-disable-next-line react/prop-types
-        editorRef.current = props.editor;
-      }}
-    />
-  );
-
   const replyingTo = childOfProfileQuery.data != undefined && (
     <UnstyledButton onClick={clearTargetComment}>
       <Text className={"text-sm text-dimmed text-start underline"}>
@@ -158,33 +140,6 @@ const CommentEditorView = ({
     </UnstyledButton>
   );
 
-  if (variant === "compact") {
-    return (
-      <Stack className={"w-full gap-1.5"}>
-        <LoadingOverlay visible={isLoading} />
-        {replyingTo}
-        <Group className={"w-full flex-nowrap items-center"} gap={8}>
-          <div className={classes.compactField}>
-            <ScrollArea.Autosize mah={80} type={"never"}>
-              {editorNode("compact")}
-            </ScrollArea.Autosize>
-          </div>
-          <ActionIcon
-            size={40}
-            radius={"md"}
-            color={"brand"}
-            variant={"filled"}
-            aria-label={t("actions.submit")}
-            onClick={submitComment}
-            loading={commentMutation.isPending}
-          >
-            <IconBrandTelegram size={18} />
-          </ActionIcon>
-        </Group>
-      </Stack>
-    );
-  }
-
   return (
     <Stack className={"w-full sticky py-1 bottom-0 left-0 gap-1.5 mt-auto"}>
       <LoadingOverlay visible={isLoading} />
@@ -193,7 +148,13 @@ const CommentEditorView = ({
       <Group className={"w-full flex-nowrap items-center"}>
         <Box className={"w-10/12 lg:flex-grow"}>
           <ScrollArea.Autosize mah={100}>
-            {editorNode("default")}
+            <CommentEditor
+              content={previousContent}
+              onCreate={(props) => {
+                // eslint-disable-next-line react/prop-types
+                editorRef.current = props.editor;
+              }}
+            />
           </ScrollArea.Autosize>
         </Box>
 

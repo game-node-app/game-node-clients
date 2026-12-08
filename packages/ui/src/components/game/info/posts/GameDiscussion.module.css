@@ -1,4 +1,4 @@
-/* Game discussion tab: post composer and the comments side panel. */
+/* Game discussion tab: post composer and the community post cards. */
 
 .editorRoot.editorRoot {
   display: flex;
@@ -256,9 +256,8 @@
   line-height: 1;
 }
 
-/* Posts / comments list cards. */
-.postCard,
-.commentCard {
+/* Post cards. */
+.postCard {
   display: flex;
   flex-direction: column;
   gap: 8px;

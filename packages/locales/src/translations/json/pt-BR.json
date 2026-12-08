@@ -2196,8 +2196,6 @@
         "postsCount_other": "{{label}} postagens",
         "image": "Imagem",
         "loadingMore": "Carregando mais postagens…",
-        "commentsEmpty": "Nenhum comentário ainda.",
-        "selectPost": "Selecione uma postagem para ver os comentários.",
         "toolbar": {
           "bold": "B",
           "boldLabel": "Negrito",

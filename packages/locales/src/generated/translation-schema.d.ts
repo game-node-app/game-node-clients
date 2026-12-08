@@ -2200,8 +2200,6 @@ export type TranslationSchema = {
         postsCount_other: string;
         image: string;
         loadingMore: string;
-        commentsEmpty: string;
-        selectPost: string;
         toolbar: {
           bold: string;
           boldLabel: string;

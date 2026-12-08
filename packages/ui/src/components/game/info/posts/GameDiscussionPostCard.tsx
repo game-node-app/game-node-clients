@@ -5,7 +5,6 @@ import {
   ItemLikesButton,
   PostImageLightboxContext,
   UserAvatarGroup,
-  useOnMobile,
 } from "#@/components";
 import { usePostsListItemActions } from "#@/components/posts/hooks/usePostsListItemActions";
 import { cn } from "#@/util";
@@ -23,22 +22,15 @@ import classes from "./GameDiscussion.module.css";
 
 interface Props {
   item: Post;
-  selected?: boolean;
-  /**
-   * Selected-post comments live in the desktop side panel. When provided the
-   * comment button selects the post instead of opening the comments modal.
-   */
-  onSelectPost?: (postId: string) => void;
 }
 
 /**
  * Community post card of the discussion tab: author row with the actions menu,
  * the post body (rich text and images) and a footer with the date and the
- * comment/like buttons.
+ * comment/like buttons. The comment button opens the post's comments modal.
  */
-const GameDiscussionPostCard = ({ item, selected, onSelectPost }: Props) => {
+const GameDiscussionPostCard = ({ item }: Props) => {
   const { t } = useTranslation();
-  const onMobile = useOnMobile();
   const {
     editor,
     translation,
@@ -51,18 +43,9 @@ const GameDiscussionPostCard = ({ item, selected, onSelectPost }: Props) => {
 
   if (!editor) return null;
 
-  const handleCommentClick = () => {
-    if (!onMobile && onSelectPost) {
-      onSelectPost(item.id);
-      return;
-    }
-    openComments();
-  };
-
   return (
     <article
       className={classes.postCard}
-      data-selected={selected ? "true" : "false"}
       data-testid="discussion-post-card"
       data-post-id={item.id}
     >
@@ -118,7 +101,7 @@ const GameDiscussionPostCard = ({ item, selected, onSelectPost }: Props) => {
         </Group>
         <Group gap={32} wrap="nowrap">
           <ItemCommentsButton
-            onClick={handleCommentClick}
+            onClick={openComments}
             sourceId={item.id}
             sourceType={FindAllCommentsDto.sourceType.POST}
             size={"md"}

@@ -2196,8 +2196,6 @@
         "postsCount_other": "{{label}} posts",
         "image": "Image",
         "loadingMore": "Loading more posts…",
-        "commentsEmpty": "No comments yet.",
-        "selectPost": "Select a post to see its comments.",
         "toolbar": {
           "bold": "B",
           "boldLabel": "Bold",
