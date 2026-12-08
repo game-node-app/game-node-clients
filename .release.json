@@ -1,0 +1,29 @@
+{
+  "source": "22d1778cfaa92da96a6a623418ecf88999f61ecd",
+  "changesets": [
+    ".changeset/game-page-redesign.md",
+    ".changeset/ultrawide-layout-width.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[a4109d8ff83e01f8ea540ae5eec12257747fcf56...22d1778cfaa92da96a6a623418ecf88999f61ecd]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/22d1778cfaa92da96a6a623418ecf88999f61ecd",
+  "versions": {
+    "web": "1.39.0",
+    "mobile": "1.38.0"
+  }
+}
