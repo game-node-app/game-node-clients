@@ -44,7 +44,7 @@ import {
 import type { FileWithPath } from "@mantine/dropzone";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
-import { IconStar } from "@tabler/icons-react";
+import { IconPhotoStar } from "@tabler/icons-react";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
 import { ProfileService, UpdateProfileImageDto } from "@repo/wrapper/server";
 import { useMutation } from "@tanstack/react-query";
@@ -593,7 +593,7 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
                 <Button
                   onClick={handleCaptureConfirm}
                   loading={setCoverMutation.isPending}
-                  leftSection={<IconStar size={16} aria-hidden />}
+                  leftSection={<IconPhotoStar size={16} aria-hidden />}
                 >
                   {t("captures.cover.setAsCover")}
                 </Button>

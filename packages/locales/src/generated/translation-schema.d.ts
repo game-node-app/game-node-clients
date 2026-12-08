@@ -1060,10 +1060,31 @@ export type TranslationSchema = {
       saveShowcase: string;
       livePreview: string;
       livePreviewHint: string;
+      cover: {
+        title: string;
+        modes: {
+          featured: string;
+          capture: string;
+          banner: string;
+          none: string;
+        };
+        hints: {
+          featured: string;
+          capture: string;
+          banner: string;
+          none: string;
+        };
+        choose: string;
+        change: string;
+        pickerTitle: string;
+        videoNotice: string;
+        emptyFeatured: string;
+        empty: string;
+        slotBadge: string;
+      };
       dropHere: string;
       swapWithSlot: string;
       dragCaptureHint: string;
-      coverTip: string;
       featuredCaption: string;
       featuredCaptionPlaceholder: string;
       layoutLabel: string;
@@ -1078,11 +1099,8 @@ export type TranslationSchema = {
       supporterLayoutHint: string;
       yourCaptures: string;
       searchPlaceholder: string;
-      coverPickerHint: string;
       pickerRefreshFailed: string;
       optionsLabel: string;
-      heroAsCover: string;
-      heroAsCoverHint: string;
       dailyRotation: string;
       dailyRotationHint: string;
       saveSuccess: string;

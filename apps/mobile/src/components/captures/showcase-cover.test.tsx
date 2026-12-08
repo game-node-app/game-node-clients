@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CaptureShowcaseEditorModal } from "../../../../../packages/ui/src/components/captures/showcase/CaptureShowcaseEditorModal";
@@ -16,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   capturesError: false,
   showcase: null as CaptureShowcaseResponseDto | null,
   update: vi.fn(),
+  banner: null as { filename: string; extension: string } | null,
 }));
 
 vi.mock("@repo/locales", () => ({
@@ -54,6 +61,15 @@ vi.mock(
       isFetchingNextPage: false,
       fetchNextPage: vi.fn(),
       refetch: vi.fn(),
+    }),
+  }),
+);
+
+vi.mock(
+  "../../../../../packages/ui/src/components/profile/hooks/useUserProfile",
+  () => ({
+    useUserProfile: () => ({
+      data: { banner: mocks.banner, bannerVideo: null },
     }),
   }),
 );
@@ -132,6 +148,7 @@ const savedPayload = () => mocks.update.mock.calls[0]?.[0];
 beforeEach(() => {
   mocks.showcase = null;
   mocks.capturesError = false;
+  mocks.banner = null;
   mocks.captures = [
     makeCapture("c1", "DragonSword"),
     makeCapture("c2", "Stellar Blade"),
@@ -140,7 +157,10 @@ beforeEach(() => {
   mocks.showcase = {
     profileUserId: "u1",
     layout: "mosaic" as CaptureShowcaseResponseDto["layout"],
-    slots: [{ position: 0, capture: mocks.captures[0], crop: null }],
+    slots: [
+      { position: 0, capture: mocks.captures[0], crop: null },
+      { position: 1, capture: mocks.captures[1], crop: null },
+    ],
     coverCapture: mocks.captures[0],
     heroUsesAsCover: true,
     dailyRotation: false,
@@ -176,35 +196,41 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const coverMode = (mode: string) =>
+  screen.getByRole("radio", {
+    name: `captures.showcase.cover.modes.${mode}`,
+  }) as HTMLInputElement;
+
+const slotCoverButtons = () =>
+  screen.getAllByRole("button", { name: "captures.cover.setAsCover" });
+
+const save = () =>
+  fireEvent.click(
+    screen.getByRole("button", { name: "captures.showcase.saveShowcase" }),
+  );
+
 describe("showcase editor profile cover", () => {
-  it("marks the featured capture as the current cover", () => {
+  it("starts on the featured source and marks slot #1 as the cover", () => {
     renderEditor();
 
-    const stars = screen.getAllByRole("button", {
-      name: /captures\.cover\.setAsCover/,
-    });
-
-    expect(stars).toHaveLength(3);
-    expect(stars[0].getAttribute("aria-pressed")).toBe("true");
-    expect(stars[1].getAttribute("aria-pressed")).toBe("false");
+    expect(coverMode("featured").checked).toBe(true);
+    const slotButtons = slotCoverButtons();
+    expect(slotButtons).toHaveLength(2);
+    expect(slotButtons[0].getAttribute("aria-pressed")).toBe("true");
+    expect(slotButtons[1].getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByTestId("showcase-editor-cover-strip")).not.toBeNull();
   });
 
-  it("saves a starred capture as the profile cover and turns the feature rule off", () => {
+  it("makes a slot the chosen cover from its own control", () => {
     renderEditor();
 
-    const stars = screen.getAllByRole("button", {
-      name: /captures\.cover\.setAsCover/,
-    });
-    fireEvent.click(stars[1]);
+    fireEvent.click(slotCoverButtons()[1]);
 
-    expect(stars[0].getAttribute("aria-pressed")).toBe("false");
-    expect(stars[1].getAttribute("aria-pressed")).toBe("true");
+    expect(coverMode("capture").checked).toBe(true);
+    expect(slotCoverButtons()[1].getAttribute("aria-pressed")).toBe("true");
+    expect(slotCoverButtons()[0].getAttribute("aria-pressed")).toBe("false");
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "captures.showcase.saveShowcase",
-      }),
-    );
+    save();
 
     expect(savedPayload()).toMatchObject({
       coverCaptureId: "c2",
@@ -212,21 +238,70 @@ describe("showcase editor profile cover", () => {
     });
   });
 
+  it("opens the picker for a chosen cover and saves the pick", async () => {
+    renderEditor();
+
+    fireEvent.click(coverMode("capture"));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "captures.showcase.cover.pickerTitle",
+    });
+    // Nothing is chosen yet, so the source waits for the pick.
+    expect(coverMode("featured").checked).toBe(true);
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Elden Ring" }));
+
+    expect(coverMode("capture").checked).toBe(true);
+
+    save();
+
+    expect(savedPayload()).toMatchObject({
+      coverCaptureId: "c3",
+      heroUsesAsCover: false,
+    });
+  });
+
+  it("clears the cover with the none source", () => {
+    renderEditor();
+
+    fireEvent.click(coverMode("none"));
+    save();
+
+    expect(savedPayload()).toMatchObject({
+      coverCaptureId: null,
+      heroUsesAsCover: false,
+    });
+  });
+
+  it("names the third source after the uploaded banner", () => {
+    mocks.banner = { filename: "banner", extension: "png" };
+
+    renderEditor();
+
+    expect(coverMode("banner")).not.toBeNull();
+    expect(
+      screen.queryByRole("radio", {
+        name: "captures.showcase.cover.modes.none",
+      }),
+    ).toBeNull();
+  });
+
   it("keeps an explicit cover that disagrees with the stale featured flag", () => {
     mocks.showcase = {
       ...mocks.showcase!,
-      coverCapture: mocks.captures[1],
+      coverCapture: mocks.captures[2],
       heroUsesAsCover: true,
     };
 
     renderEditor();
 
-    const stars = screen.getAllByRole("button", {
-      name: /captures\.cover\.setAsCover/,
-    });
+    expect(coverMode("capture").checked).toBe(true);
+    expect(screen.getByText("Elden Ring", { selector: "p" })).not.toBeNull();
 
-    expect(stars[0].getAttribute("aria-pressed")).toBe("false");
-    expect(stars[1].getAttribute("aria-pressed")).toBe("true");
+    save();
+
+    // Untouched drafts keep the save disabled; nothing is sent.
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 
   it("keeps the cached captures when a background refresh fails", () => {

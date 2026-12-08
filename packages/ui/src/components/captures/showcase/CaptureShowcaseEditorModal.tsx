@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { arrayMove } from "@dnd-kit/sortable";
 import {
-  ActionIcon,
   Button,
   Loader,
   SegmentedControl,
@@ -18,8 +17,6 @@ import {
   IconLock,
   IconPhoto,
   IconSearch,
-  IconStar,
-  IconStarFilled,
   IconX,
 } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
@@ -31,10 +28,20 @@ import type {
   UpdateShowcaseDto,
 } from "@repo/wrapper/server";
 import { cn, Modal } from "#@/util";
+import { getS3StoredUpload } from "#@/util/getServerStoredImages";
+import { ProfileBannerCapturePicker } from "#@/components/profile/edit/ProfileBannerCapturePicker";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import {
+  PROFILE_BANNER_DESKTOP_SIZE,
+  PROFILE_BANNER_MOBILE_SIZE,
+} from "#@/components/profile/util/profileBannerLayout";
 import { useCaptureShowcase } from "../hooks/useCaptureShowcase";
 import { useUpdateShowcaseMutation } from "../hooks/useCaptureMutations";
 import { useUserCaptures } from "../hooks/useUserCaptures";
-import { getCaptureImageUrl } from "../util/captureConstants";
+import {
+  getCaptureCropStyle,
+  getCaptureImageUrl,
+} from "../util/captureConstants";
 import {
   CAPTURE_MAX_SHOWCASE_SLOTS,
   CAPTURE_SHOWCASE_LAYOUTS,
@@ -103,25 +110,92 @@ function toLayout(
 }
 
 /**
+ * Where the profile cover comes from. `featured` follows showcase slot #1,
+ * `capture` is one picked capture (in the showcase or not), `none` leaves the
+ * header to the uploaded banner, if any.
+ */
+type CoverMode = "featured" | "capture" | "none";
+
+/**
  * The read resolves an explicit cover first, but the update gives the featured
  * capture precedence while `heroUsesAsCover` is on. Picking a cover from the
- * viewer can leave that flag stale, so the draft keeps the switch on only when
+ * viewer can leave that flag stale, so the draft only starts in `featured` when
  * the featured capture really is the cover; otherwise saving would silently
  * replace the pick with capture #1.
  */
 function toDraftCover(showcase: CaptureShowcaseResponseDto): {
-  coverCaptureId: string | null;
-  heroUsesAsCover: boolean;
+  mode: CoverMode;
+  chosen: CaptureResponseDto | null;
 } {
-  const coverCaptureId = showcase.coverCapture?.id ?? null;
+  const cover = showcase.coverCapture ?? null;
   const featuredCaptureId = showcase.slots[0]?.capture.id ?? null;
+  const followsFeatured =
+    showcase.heroUsesAsCover &&
+    (featuredCaptureId === null || featuredCaptureId === cover?.id);
 
-  return {
-    coverCaptureId,
-    heroUsesAsCover:
-      showcase.heroUsesAsCover &&
-      (featuredCaptureId === null || featuredCaptureId === coverCaptureId),
-  };
+  if (followsFeatured) return { mode: "featured", chosen: null };
+  if (cover) return { mode: "capture", chosen: cover };
+  return { mode: "none", chosen: null };
+}
+
+/**
+ * The profile header banner at the real ratio of the previewed device, so a
+ * cover pick shows how it will be cropped before saving. It lives in the
+ * "Profile cover" block, apart from the live preview, because it is not part
+ * of the showcase layout.
+ */
+function EditorCoverStrip({
+  capture,
+  bannerSrc,
+  mobile,
+  emptyLabel,
+}: {
+  capture: CaptureResponseDto | null;
+  bannerSrc: string | null;
+  mobile: boolean;
+  emptyLabel: string;
+}) {
+  const size = mobile
+    ? PROFILE_BANNER_MOBILE_SIZE
+    : PROFILE_BANNER_DESKTOP_SIZE;
+  const captureSrc = capture
+    ? getCaptureImageUrl(capture.imageUrl || capture.storageKey)
+    : null;
+  const hasImage = !!captureSrc || !!bannerSrc;
+
+  return (
+    <div
+      data-testid={"showcase-editor-cover-strip"}
+      className={cn(
+        "relative overflow-hidden rounded-md",
+        hasImage ? "bg-paper-3" : "border-line bg-paper-2 border border-dashed",
+      )}
+      style={{ aspectRatio: `${size.width} / ${size.height}` }}
+    >
+      {captureSrc ? (
+        <img
+          src={captureSrc}
+          alt={""}
+          style={getCaptureCropStyle(capture?.crop)}
+          className={"absolute inset-0 h-full w-full"}
+        />
+      ) : bannerSrc ? (
+        <img
+          src={bannerSrc}
+          alt={""}
+          className={"absolute inset-0 h-full w-full object-cover"}
+        />
+      ) : (
+        <p
+          className={
+            "text-muted absolute inset-0 m-0 grid place-items-center px-4 text-center text-xs"
+          }
+        >
+          {emptyLabel}
+        </p>
+      )}
+    </div>
+  );
 }
 
 /** Miniature CSS wireframe used by the layout picker. */
@@ -326,6 +400,7 @@ function CaptureShowcaseEditorContent({
   const capturesQuery = useUserCaptures({ userId, limit: 60 });
   const updateShowcase = useUpdateShowcaseMutation();
   const isSupporter = initialShowcase.isSupporter;
+  const profileQuery = useUserProfile(userId);
   const initialCover = toDraftCover(initialShowcase);
 
   const [layout, setLayout] = useState<CaptureShowcaseLayoutValue>(() =>
@@ -337,16 +412,12 @@ function CaptureShowcaseEditorContent({
   const [heroCaption, setHeroCaption] = useState(
     initialShowcase.heroCaptionOverride ?? "",
   );
-  const [heroUsesAsCover, setHeroUsesAsCover] = useState(
-    initialCover.heroUsesAsCover,
+  const [coverMode, setCoverMode] = useState<CoverMode>(initialCover.mode);
+  /** Last picked capture; kept while another mode is active so it can return. */
+  const [chosenCover, setChosenCover] = useState<CaptureResponseDto | null>(
+    initialCover.chosen,
   );
-  /**
-   * Explicit cover pick. The draft keeps it next to the switch so the star can
-   * turn "Featured becomes profile cover" off and the choice survives saving.
-   */
-  const [coverCaptureId, setCoverCaptureId] = useState<string | null>(
-    initialCover.coverCaptureId,
-  );
+  const [coverPickerOpened, setCoverPickerOpened] = useState(false);
   const [dailyRotation, setDailyRotation] = useState(
     isSupporter && initialShowcase.dailyRotation,
   );
@@ -387,10 +458,19 @@ function CaptureShowcaseEditorContent({
     [draftSlots],
   );
 
-  // The switch means "cover = featured capture", so it wins while checked.
-  const effectiveCoverId = heroUsesAsCover
-    ? (draftSlots[0]?.capture.id ?? coverCaptureId)
-    : coverCaptureId;
+  const effectiveCover =
+    coverMode === "featured"
+      ? (draftSlots[0]?.capture ?? null)
+      : coverMode === "capture"
+        ? chosenCover
+        : null;
+  const uploadedBanner = profileQuery.data?.banner;
+  const uploadedBannerSrc = uploadedBanner
+    ? getS3StoredUpload(
+        `${uploadedBanner.filename}.${uploadedBanner.extension}`,
+      )
+    : null;
+  const hasBannerVideo = !!profileQuery.data?.bannerVideo;
 
   const gridSlots = useMemo<ShowcaseSlotResponseDto[]>(
     () =>
@@ -446,14 +526,35 @@ function CaptureShowcaseEditorContent({
     markDirty();
   };
 
-  /**
-   * Picker star: any capture can be the profile cover, even one that is not a
-   * showcase slot. Picking one turns the featured switch off so saving cannot
-   * override the choice with capture #1.
-   */
-  const handleToggleCover = (capture: CaptureResponseDto) => {
-    setCoverCaptureId(effectiveCoverId === capture.id ? null : capture.id);
-    setHeroUsesAsCover(false);
+  const handleCoverModeChange = (value: string) => {
+    if (value === "capture" && !chosenCover) {
+      // Nothing picked yet: the mode switches once a capture is chosen.
+      setCoverPickerOpened(true);
+      return;
+    }
+
+    setCoverMode(value as CoverMode);
+    markDirty();
+  };
+
+  const handlePickCover = (capture: CaptureResponseDto) => {
+    setChosenCover(capture);
+    setCoverMode("capture");
+    setCoverPickerOpened(false);
+    markDirty();
+  };
+
+  /** Slot shortcut: makes that capture the cover, or clears it when it is. */
+  const handleToggleCoverSlot = (index: number) => {
+    const capture = draftSlots[index]?.capture;
+    if (!capture) return;
+
+    if (effectiveCover?.id === capture.id) {
+      setCoverMode("none");
+    } else {
+      setChosenCover(capture);
+      setCoverMode("capture");
+    }
     markDirty();
   };
 
@@ -499,8 +600,8 @@ function CaptureShowcaseEditorContent({
     setLayout(toLayout(initialShowcase));
     setDraftSlots(toDraftSlots(initialShowcase));
     setHeroCaption(initialShowcase.heroCaptionOverride ?? "");
-    setHeroUsesAsCover(cover.heroUsesAsCover);
-    setCoverCaptureId(cover.coverCaptureId);
+    setCoverMode(cover.mode);
+    setChosenCover(cover.chosen);
     setDailyRotation(isSupporter && initialShowcase.dailyRotation);
     setDirty(false);
   };
@@ -521,10 +622,15 @@ function CaptureShowcaseEditorContent({
           captureId: slot.capture.id,
           crop: slot.crop,
         })),
-        // The server replaces this with capture #1 while the featured switch is
-        // on, which keeps "The cover uses capture #1" true after saving.
-        coverCaptureId,
-        heroUsesAsCover,
+        // While the cover follows the featured capture the server resolves it to
+        // slot #1 on every save, so reordering keeps the two in step.
+        coverCaptureId:
+          coverMode === "capture"
+            ? (chosenCover?.id ?? null)
+            : coverMode === "featured"
+              ? (draftSlots[0]?.capture.id ?? null)
+              : null,
+        heroUsesAsCover: coverMode === "featured",
         dailyRotation: isSupporter ? dailyRotation : false,
         heroCaptionOverride: heroCaption.trim() ? heroCaption.trim() : null,
       },
@@ -570,9 +676,6 @@ function CaptureShowcaseEditorContent({
     </div>
   ) : (
     <>
-      <p className={"text-muted m-0 mt-1 text-xs"}>
-        {t("captures.showcase.coverPickerHint")}
-      </p>
       {/* A failed background refresh must not hide the cached captures. */}
       {capturesQuery.isError && (
         <div className={"mt-2 flex items-center justify-between gap-2"}>
@@ -595,7 +698,6 @@ function CaptureShowcaseEditorContent({
         <div className={"mt-2 grid grid-cols-3 gap-1.5"}>
           {filteredCaptures.map((capture) => {
             const selected = selectedIds.has(capture.id);
-            const isCover = effectiveCoverId === capture.id;
             const imageUrl = getCaptureImageUrl(
               capture.imageUrl || capture.storageKey,
             );
@@ -605,67 +707,47 @@ function CaptureShowcaseEditorContent({
               capture.game?.name ?? t("captures.common.unknownGame");
 
             return (
-              <div key={capture.id} className={"relative"}>
-                <button
-                  type={"button"}
-                  aria-pressed={selected}
-                  aria-label={gameName}
-                  title={gameName}
-                  onClick={() => toggleCapture(capture)}
-                  className={cn(
-                    "border-line bg-paper-3 focus-visible:ring-focus relative block aspect-square w-full overflow-hidden rounded-md border focus-visible:outline-none focus-visible:ring-2",
-                    selected &&
-                      "ring-brand ring-offset-paper-0 ring-2 ring-offset-2",
-                    full && "opacity-40",
-                  )}
-                >
-                  {imageUrl ? (
-                    <img
-                      src={imageUrl}
-                      alt={""}
-                      loading={"lazy"}
-                      decoding={"async"}
-                      className={"h-full w-full object-cover"}
-                    />
-                  ) : (
-                    <span
-                      className={
-                        "text-muted grid h-full w-full place-items-center"
-                      }
-                    >
-                      <IconPhoto size={16} aria-hidden />
-                    </span>
-                  )}
-                  {selected && (
-                    <span
-                      className={
-                        "bg-brand text-on-brand absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full"
-                      }
-                    >
-                      <IconCheck size={12} stroke={3} aria-hidden />
-                    </span>
-                  )}
-                </button>
-                <ActionIcon
-                  size={"sm"}
-                  radius={"xl"}
-                  variant={isCover ? "filled" : "default"}
-                  color={isCover ? "brand" : undefined}
-                  aria-pressed={isCover}
-                  aria-label={`${t("captures.cover.setAsCover")}: ${gameName}`}
-                  title={t("captures.cover.setAsCover")}
-                  onClick={() => handleToggleCover(capture)}
-                  className={
-                    "border-line absolute bottom-1 left-1 border shadow-sm"
-                  }
-                >
-                  {isCover ? (
-                    <IconStarFilled size={14} aria-hidden />
-                  ) : (
-                    <IconStar size={14} aria-hidden />
-                  )}
-                </ActionIcon>
-              </div>
+              <button
+                key={capture.id}
+                type={"button"}
+                aria-pressed={selected}
+                aria-label={gameName}
+                title={gameName}
+                onClick={() => toggleCapture(capture)}
+                className={cn(
+                  "border-line bg-paper-3 focus-visible:ring-focus relative block aspect-square w-full overflow-hidden rounded-md border focus-visible:outline-none focus-visible:ring-2",
+                  selected &&
+                    "ring-brand ring-offset-paper-0 ring-2 ring-offset-2",
+                  full && "opacity-40",
+                )}
+              >
+                {imageUrl ? (
+                  <img
+                    src={imageUrl}
+                    alt={""}
+                    loading={"lazy"}
+                    decoding={"async"}
+                    className={"h-full w-full object-cover"}
+                  />
+                ) : (
+                  <span
+                    className={
+                      "text-muted grid h-full w-full place-items-center"
+                    }
+                  >
+                    <IconPhoto size={16} aria-hidden />
+                  </span>
+                )}
+                {selected && (
+                  <span
+                    className={
+                      "bg-brand text-on-brand absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full"
+                    }
+                  >
+                    <IconCheck size={12} stroke={3} aria-hidden />
+                  </span>
+                )}
+              </button>
             );
           })}
         </div>
@@ -779,7 +861,7 @@ function CaptureShowcaseEditorContent({
 
           <div
             className={cn(
-              "mt-3",
+              "mt-3 flex flex-col gap-3",
               previewMode === "mobile" && "mx-auto w-full max-w-[390px]",
             )}
           >
@@ -793,15 +875,9 @@ function CaptureShowcaseEditorContent({
               onCropSlot={onRequestCrop ? handleCropSlot : undefined}
               onRemoveSlot={handleRemoveSlot}
               onMoveSlot={handleMoveSlot}
+              coverCaptureId={effectiveCover?.id ?? null}
+              onToggleCoverSlot={handleToggleCoverSlot}
             />
-          </div>
-
-          <div
-            className={
-              "border-line bg-paper-2 text-muted mt-4 rounded-md border p-3 text-xs"
-            }
-          >
-            {t("captures.showcase.coverTip")}
           </div>
 
           <div className={"mt-3"}>
@@ -824,7 +900,86 @@ function CaptureShowcaseEditorContent({
             "border-line w-full shrink-0 border-t p-3 sm:p-4 lg:w-[360px] lg:overflow-y-auto lg:border-l lg:border-t-0"
           }
         >
-          <section>
+          <section aria-labelledby={"showcase-editor-cover-title"}>
+            <p
+              id={"showcase-editor-cover-title"}
+              className={
+                "text-muted m-0 text-xs font-semibold uppercase tracking-wide"
+              }
+            >
+              {t("captures.showcase.cover.title")}
+            </p>
+            <SegmentedControl
+              className={"mt-2"}
+              fullWidth
+              size={"xs"}
+              value={coverMode}
+              onChange={handleCoverModeChange}
+              aria-label={t("captures.showcase.cover.title")}
+              data={[
+                {
+                  value: "featured",
+                  label: t("captures.showcase.cover.modes.featured"),
+                },
+                {
+                  value: "capture",
+                  label: t("captures.showcase.cover.modes.capture"),
+                },
+                {
+                  value: "none",
+                  label: uploadedBannerSrc
+                    ? t("captures.showcase.cover.modes.banner")
+                    : t("captures.showcase.cover.modes.none"),
+                },
+              ]}
+            />
+            <div className={"mt-2"}>
+              <EditorCoverStrip
+                capture={effectiveCover}
+                bannerSrc={coverMode === "none" ? uploadedBannerSrc : null}
+                mobile={previewMode === "mobile"}
+                emptyLabel={
+                  coverMode === "featured"
+                    ? t("captures.showcase.cover.emptyFeatured")
+                    : t("captures.showcase.cover.empty")
+                }
+              />
+            </div>
+            {coverMode === "capture" && chosenCover ? (
+              <div className={"mt-2 flex items-center gap-2"}>
+                <p
+                  className={
+                    "text-foreground m-0 min-w-0 flex-1 truncate text-sm font-medium"
+                  }
+                >
+                  {chosenCover.game?.name ?? t("captures.common.unknownGame")}
+                </p>
+                <Button
+                  variant={"default"}
+                  size={"xs"}
+                  onClick={() => setCoverPickerOpened(true)}
+                >
+                  {t("captures.showcase.cover.change")}
+                </Button>
+              </div>
+            ) : null}
+            <p className={"text-muted m-0 mt-2 text-xs"}>
+              {coverMode === "featured"
+                ? t("captures.showcase.cover.hints.featured")
+                : coverMode === "capture"
+                  ? t("captures.showcase.cover.hints.capture")
+                  : uploadedBannerSrc
+                    ? t("captures.showcase.cover.hints.banner")
+                    : t("captures.showcase.cover.hints.none")}
+            </p>
+            {hasBannerVideo && (
+              <p className={"text-status-warning-text m-0 mt-1.5 text-xs"}>
+                {t("captures.showcase.cover.videoNotice")}
+              </p>
+            )}
+          </section>
+
+          <section className={"border-line mt-4 border-t pt-4"}>
             <p
               className={
                 "text-muted m-0 text-xs font-semibold uppercase tracking-wide"
@@ -894,15 +1049,6 @@ function CaptureShowcaseEditorContent({
             </p>
             <div className={"mt-3 flex flex-col gap-3"}>
               <SwitchRow
-                label={t("captures.showcase.heroAsCover")}
-                hint={t("captures.showcase.heroAsCoverHint")}
-                checked={heroUsesAsCover}
-                onChange={(checked) => {
-                  setHeroUsesAsCover(checked);
-                  markDirty();
-                }}
-              />
-              <SwitchRow
                 label={t("captures.showcase.dailyRotation")}
                 hint={t("captures.showcase.dailyRotationHint")}
                 checked={isSupporter && dailyRotation}
@@ -913,6 +1059,20 @@ function CaptureShowcaseEditorContent({
           </section>
         </aside>
       </div>
+
+      <Modal
+        opened={coverPickerOpened}
+        onClose={() => setCoverPickerOpened(false)}
+        title={t("captures.showcase.cover.pickerTitle")}
+        size={"lg"}
+        centered
+      >
+        <ProfileBannerCapturePicker
+          userId={userId}
+          selectedCaptureId={chosenCover?.id ?? null}
+          onSelect={handlePickCover}
+        />
+      </Modal>
     </div>
   );
 }

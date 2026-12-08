@@ -5,3 +5,4 @@
 export * from "./captureClientOptimize";
 export * from "./captureConstants";
 export * from "./captureDraftStorage";
+export * from "./showcaseUpdate";

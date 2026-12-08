@@ -41,6 +41,16 @@ vi.mock("@repo/locales", () => {
   const messages: Record<string, string> = {
     "captures.common.save": "Salvar",
     "captures.common.unknownGame": "Nenhum jogo vinculado",
+    "captures.cover.setAsCover": "Usar como capa",
+    "captures.cover.coverUpdated": "Capa do perfil atualizada",
+    "captures.cover.isCover": "Capa do perfil",
+    "captures.cover.coverRemoved": "Capa do perfil removida",
+    "captures.viewer.highlightSection": "Destacar",
+    "captures.viewer.addToAlbum": "Adicionar a álbum",
+    "captures.viewer.markSpoiler": "Marcar spoiler",
+    "captures.viewer.unmarkSpoiler": "Remover spoiler",
+    "captures.showcase.pin": "Fixar na vitrine",
+    "captures.showcase.pinned": "Fixada na vitrine",
     "captures.feed.publishedMultiple": "publicou {{count}} capturas",
     "captures.feed.publishedOne": "publicou uma captura",
     "captures.saved.ownerSavesCount_one": "Salva {{count}} vez",
@@ -327,5 +337,113 @@ describe("capture viewer owner saves", () => {
     const toggles = await screen.findAllByRole("button", { name: "Salvar" });
     expect(toggles.length).toBeGreaterThan(0);
     expect(screen.queryAllByRole("img", { name: /Salva/ })).toHaveLength(0);
+  });
+});
+
+describe("capture viewer owner highlights", () => {
+  it("offers the owner a way to use the capture as the profile cover", async () => {
+    mockViewerServices();
+    signIn("owner-1");
+    const showcase = mockShowcase("owner-1");
+    const capture = makeCapture({ profileUserId: "owner-1" });
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerFindOneByIdV1",
+    ).mockResolvedValue(capture);
+    const setCover = vi
+      .spyOn(CapturesService, "capturesShowcaseControllerSetCoverCaptureV1")
+      .mockResolvedValue({
+        profileUserId: "owner-1",
+        layout: "mosaic" as CaptureShowcaseResponseDto["layout"],
+        slots: [],
+        coverCapture: capture,
+        heroUsesAsCover: false,
+        dailyRotation: false,
+        isSupporter: false,
+      });
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    const coverButtons = await screen.findAllByRole("button", {
+      name: "Usar como capa",
+    });
+    expect(coverButtons.length).toBeGreaterThan(0);
+
+    fireEvent.click(coverButtons[coverButtons.length - 1]!);
+
+    await waitFor(() => expect(setCover).toHaveBeenCalledWith(capture.id));
+    await waitFor(() => expect(showcase).toHaveBeenCalled());
+  });
+
+  it("removes the cover on a second tap without letting the featured capture take it back", async () => {
+    mockViewerServices();
+    signIn("owner-1");
+    const capture = makeCapture({ profileUserId: "owner-1" });
+    const other = makeCapture({ id: "capture-2", profileUserId: "owner-1" });
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerFindOneByIdV1",
+    ).mockResolvedValue(capture);
+    vi.spyOn(
+      CapturesService,
+      "capturesShowcaseControllerGetShowcaseV1",
+    ).mockResolvedValue({
+      profileUserId: "owner-1",
+      layout: "mosaic" as CaptureShowcaseResponseDto["layout"],
+      slots: [
+        { position: 0, capture, crop: null },
+        { position: 1, capture: other, crop: null },
+      ] as never,
+      coverCapture: capture,
+      heroUsesAsCover: true,
+      dailyRotation: false,
+      isSupporter: false,
+    });
+    const update = vi
+      .spyOn(CapturesService, "capturesShowcaseControllerUpdateShowcaseV1")
+      .mockResolvedValue({} as never);
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    const activeButtons = await screen.findAllByRole("button", {
+      name: "Capa do perfil",
+    });
+    fireEvent.click(activeButtons[activeButtons.length - 1]!);
+
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    expect(update.mock.calls[0]![0]).toMatchObject({
+      coverCaptureId: null,
+      heroUsesAsCover: false,
+      slots: [
+        { captureId: capture.id, crop: null },
+        { captureId: "capture-2", crop: null },
+      ],
+    });
+  });
+
+  it("hides the highlight actions from visitors", async () => {
+    mockViewerServices();
+    signIn("viewer-1");
+    const capture = makeCapture({ profileUserId: "author-1" });
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerFindOneByIdV1",
+    ).mockResolvedValue(capture);
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    expect(
+      (await screen.findAllByRole("button", { name: "Salvar" })).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryAllByRole("button", { name: "Usar como capa" }),
+    ).toHaveLength(0);
+    expect(screen.queryByText("Destacar")).toBeNull();
   });
 });
