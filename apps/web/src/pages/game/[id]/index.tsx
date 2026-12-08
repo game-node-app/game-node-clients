@@ -12,6 +12,7 @@ import {
   buildPresenterComponent,
   useAppExperience,
   useGame,
+  useGameCapturesSummary,
   useUrlState,
   useUserView,
 } from "@repo/ui";
@@ -182,6 +183,9 @@ const GameInfoPage = ({
   const hasGameId = Number.isSafeInteger(idAsNumber) && idAsNumber > 0;
 
   const gameQuery = useGame(idAsNumber, DEFAULT_GAME_INFO_VIEW_DTO);
+  const capturesSummary = useGameCapturesSummary(
+    hasGameId ? idAsNumber : undefined,
+  );
 
   const onChange = (tab: GameInfoTabValue) => {
     setParams({ tab: tab });
@@ -216,6 +220,7 @@ const GameInfoPage = ({
           currentTab={currentTab}
           onChange={onChange}
           gameId={hasGameId ? idAsNumber : undefined}
+          capturesCount={capturesSummary.data?.total}
         >
           <Tabs.Panel
             value={GameInfoTabValue.overview}

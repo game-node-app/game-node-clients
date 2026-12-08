@@ -1,12 +1,15 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type {
   CaptureFeedCriteria,
+  CaptureGameSortValue,
   CaptureMomentFilter,
   CaptureSortValue,
 } from "../util/captureConstants";
 
 /** Page size shared by the gallery, albums and showcase picker. */
 export const CAPTURE_PAGE_SIZE = 24;
+/** Game page gallery: one page is a few masonry rows on desktop. */
+export const CAPTURE_GAME_PAGE_SIZE = 24;
 export const CAPTURE_COMMENTS_PAGE_SIZE = 24;
 export const CAPTURE_FEED_PAGE_SIZE = 10;
 /**
@@ -56,6 +59,36 @@ export const capturesKeys = {
     userId: string | null | undefined,
     viewerId: string | null | undefined,
   ) => ["captures", "user", userId ?? null, viewerId ?? null, "summary"],
+
+  /**
+   * Community gallery of one game, as shown on the game page. The viewer id
+   * stays in the key because likes, saves and spoiler blur are viewer-specific.
+   */
+  gameList: (
+    gameId: number | null | undefined,
+    viewerId: string | null | undefined,
+    params: {
+      moment?: CaptureMomentFilter | null;
+      sort?: CaptureGameSortValue;
+      limit?: number;
+    } = {},
+  ) => [
+    "captures",
+    "game",
+    gameId ?? null,
+    viewerId ?? null,
+    {
+      moment: params.moment && params.moment !== "all" ? params.moment : null,
+      sort: params.sort ?? "trending",
+      limit: params.limit ?? CAPTURE_GAME_PAGE_SIZE,
+    },
+  ],
+
+  /** Counts, spoiler blur and moment breakdown of a game's gallery. */
+  gameSummary: (
+    gameId: number | null | undefined,
+    viewerId: string | null | undefined,
+  ) => ["captures", "game", gameId ?? null, viewerId ?? null, "summary"],
 
   detail: (
     captureId: string | null | undefined,

@@ -46,6 +46,11 @@ export const CAPTURE_MAX_SHOWCASE_SLOTS = 7;
 
 export type CaptureVisibilityValue = "public" | "followers" | "private";
 export type CaptureSortValue = "newest" | "oldest" | "most_liked";
+/**
+ * Sorts of the game page community gallery. `trending` pages with `offset`,
+ * the other two with the same keyset cursor as the profile gallery.
+ */
+export type CaptureGameSortValue = "trending" | "newest" | "most_liked";
 export type CaptureFeedCriteria = "following" | "all";
 
 /**

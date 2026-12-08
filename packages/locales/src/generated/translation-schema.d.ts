@@ -2168,6 +2168,39 @@ export type TranslationSchema = {
       panel: {
         viewAll: string;
       };
+      captures: {
+        count_one: string;
+        count_other: string;
+        hiddenSpoilers_one: string;
+        hiddenSpoilers_other: string;
+        hiddenSpoilersShort_one: string;
+        hiddenSpoilersShort_other: string;
+        sortTrending: string;
+        sortNewest: string;
+        sortMostLiked: string;
+        sortMenuLabel: string;
+        momentsLabel: string;
+        loadMore: string;
+        openCapture: string;
+        openCaptureNoComments: string;
+        contextBadge: string;
+        contextBadgeHours: string;
+        spoilerVeil: string;
+        spoilerVeilCompare: string;
+        spoilerVeilThreshold: string;
+        shareMomentTitle: string;
+        shareMomentDescription: string;
+        uploadFormats: string;
+        noSpoilersTitle: string;
+        noSpoilersReached: string;
+        noSpoilersDescription: string;
+        topMomentsTitle: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        mobileFabLabel: string;
+        like: string;
+        unlike: string;
+      };
     };
     progress: {
       added: string;
