@@ -16,8 +16,9 @@ export interface GamePanelProps extends PropsWithChildren {
 }
 
 /**
- * Card used across the game page (design `color/paper/7`, radius 16 desktop /
- * 12 mobile, 24/16 px padding) with an optional title row and right action.
+ * Borderless card used across the game page (design `color/paper/7`, radius
+ * 16 desktop / 12 mobile, 24/16 px padding) with an optional title row and
+ * right action.
  */
 export function GamePanel({
   title,
@@ -30,7 +31,7 @@ export function GamePanel({
   return (
     <section
       className={cn(
-        "flex w-full flex-col gap-3 overflow-clip rounded-xl border border-solid border-line bg-paper-7 lg:gap-4 lg:rounded-2xl",
+        "flex w-full flex-col gap-3 overflow-clip rounded-xl bg-paper-7 lg:gap-4 lg:rounded-2xl",
         !noPadding && "p-4 lg:p-6",
         className,
       )}

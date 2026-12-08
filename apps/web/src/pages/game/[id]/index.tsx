@@ -214,7 +214,7 @@ const GameInfoPage = ({
           )}
         />
       )}
-      <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-2 lg:gap-3">
+      <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-2 lg:gap-4">
         {hasGameId && <GameInfoViewPresenter id={idAsNumber} />}
         <GameInfoTabs
           currentTab={currentTab}

@@ -156,7 +156,7 @@ function GameInfoHero({ game }: { game: Game }) {
         className={cn(
           "relative grid grid-cols-[112px_minmax(0,1fr)] items-start gap-x-4 gap-y-4",
           "px-4 pb-4 pt-[190px]",
-          "lg:min-h-[440px] lg:grid-cols-[198px_minmax(0,1fr)_212px] lg:content-end lg:items-end lg:gap-8 lg:p-8",
+          "lg:min-h-[440px] lg:grid-cols-[198px_minmax(0,1fr)_auto] lg:grid-rows-[1fr_auto] lg:items-end lg:gap-8 lg:p-8",
         )}
       >
         {/* Cover */}
@@ -174,9 +174,9 @@ function GameInfoHero({ game }: { game: Game }) {
         </div>
 
         {/* Credit, title, theming */}
-        <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 pt-[58px] lg:row-start-1 lg:self-center lg:pt-0">
+        <div className="col-start-2 row-start-1 flex min-w-0 flex-col gap-1 pt-[58px] lg:row-start-1 lg:gap-1.5 lg:pt-0">
           {credit && (
-            <p className="text-[12px] font-medium text-media-muted lg:text-[14px]">
+            <p className="text-[12px] font-medium text-media-muted lg:text-[14px] lg:leading-4">
               {credit}
             </p>
           )}
@@ -204,11 +204,11 @@ function GameInfoHero({ game }: { game: Game }) {
           )}
 
           {genres.length > 0 && (
-            <ul className="mt-2 hidden max-w-full flex-wrap gap-2 lg:flex">
+            <ul className="mt-2 hidden max-w-full flex-wrap gap-2 lg:mt-1.5 lg:flex">
               {genres.map((genre) => (
                 <li
                   key={genre.id}
-                  className="inline-flex h-8 items-center rounded-lg bg-nav-raised px-6 text-[14px] font-medium text-foreground"
+                  className="inline-flex h-8 items-center rounded-sm bg-nav-raised px-6 text-[14px] font-medium text-foreground"
                 >
                   {genre.name}
                 </li>
@@ -219,12 +219,12 @@ function GameInfoHero({ game }: { game: Game }) {
 
         {/* Actions: full width below the cover row on mobile, next to the
             cover on desktop. */}
-        <div className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-2">
+        <div className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-2 lg:mb-4">
           <GameInfoActions game={game} variant="hero" />
         </div>
 
         {/* Desktop score */}
-        <div className="col-start-3 row-start-2 hidden self-end lg:flex lg:justify-end">
+        <div className="hidden lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:mb-[13px] lg:flex lg:justify-end lg:self-end">
           <GameInfoHeroScore game={game} />
         </div>
       </div>
