@@ -43,7 +43,7 @@ vi.mock("@repo/ui", () => {
       _name: string,
       Fallback: import("react").ComponentType<never>,
     ) => Fallback,
-    GameExtraInfoView: C,
+    GameInfoOverviewScreen: C,
     GameInfoAchievementsScreen: C,
     GameInfoCapturesScreen: C,
     GameInfoPostsScreen: C,

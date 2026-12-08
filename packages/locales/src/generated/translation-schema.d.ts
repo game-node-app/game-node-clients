@@ -2234,6 +2234,22 @@ export type TranslationSchema = {
         like: string;
         unlike: string;
       };
+      overview: {
+        readMore: string;
+        readLess: string;
+        screenshots: string;
+        screenshotLabel: string;
+        progressXp: string;
+        sessionsTotal: string;
+        sessionsRecent: string;
+        sessionsLastPlayed: string;
+        sessionsSource: string;
+        achievementRarity: string;
+        details: string;
+        timeToBeat: string;
+        seeMore: string;
+        seeLess: string;
+      };
     };
     progress: {
       added: string;

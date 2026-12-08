@@ -22,7 +22,6 @@ import { useGameAchievementsV2 } from "../../../../../packages/ui/src/components
 import { GameAchievementProgressOverview } from "../../../../../packages/ui/src/components/game/achievement/view/GameAchievementProgressOverview";
 import { GameAchievementsListItem } from "../../../../../packages/ui/src/components/game/achievement/list/GameAchievementsListItem";
 import { GameAchievementsList } from "../../../../../packages/ui/src/components/game/achievement/list/GameAchievementsList";
-import { GameInfoAchievementOverview } from "../../../../../packages/ui/src/components/game/info/achievement/GameInfoAchievementOverview";
 import { GameInfoAchievementsScreen } from "../../../../../packages/ui/src/components/game/info/achievement/GameInfoAchievementsScreen";
 import { CollectionEntryAchievementTracker } from "../../../../../packages/ui/src/components/collection/collection-entry/detail/CollectionEntryAchievementTracker";
 import { MobileGameAchievementListItem } from "./MobileGameAchievementListItem";
@@ -329,7 +328,6 @@ it("shows the GOG tab, icon and PC group", async () => {
 });
 
 const views = [
-  ["overview", () => <GameInfoAchievementOverview gameId={7} />],
   ["screen", () => <GameInfoAchievementsScreen gameId={7} />],
   [
     "tracker",

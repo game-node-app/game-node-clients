@@ -18,6 +18,13 @@ export interface GameInfoTabLayoutProps {
    * panels that follow a selected item (e.g. the discussion comments).
    */
   sideSticky?: boolean;
+  /**
+   * Below `lg`, dissolve both columns (`display: contents`) so their children
+   * share a single column and can be interleaved with `order-*` utilities. The
+   * overview tab uses it to follow the mobile section order of the design,
+   * which mixes main and side panels. Columns stay intact from `lg` up.
+   */
+  flattenOnMobile?: boolean;
   className?: string;
 }
 
@@ -30,6 +37,7 @@ export function GameInfoTabLayout({
   side,
   mobileOrder = "main-first",
   sideSticky = false,
+  flattenOnMobile = false,
   className,
 }: GameInfoTabLayoutProps) {
   if (side == undefined) {
@@ -51,11 +59,15 @@ export function GameInfoTabLayout({
       )}
       data-slot="game-tab-layout"
       data-mobile-order={mobileOrder}
+      data-flatten-on-mobile={flattenOnMobile ? "true" : undefined}
     >
       <div
         className={cn(
           "min-w-0 flex-1",
-          mobileOrder === "side-first" ? "order-2 lg:order-1" : "order-1",
+          flattenOnMobile && "contents lg:flex lg:flex-col lg:gap-4",
+          !flattenOnMobile &&
+            mobileOrder === "side-first" &&
+            "order-2 lg:order-1",
         )}
         data-slot="game-tab-main"
       >
@@ -64,7 +76,9 @@ export function GameInfoTabLayout({
       <div
         className={cn(
           "w-full min-w-0 shrink-0 lg:w-[360px]",
-          mobileOrder === "side-first" ? "order-1 lg:order-2" : "order-2",
+          flattenOnMobile && "contents lg:flex lg:flex-col lg:gap-4",
+          !flattenOnMobile &&
+            (mobileOrder === "side-first" ? "order-1 lg:order-2" : "order-2"),
           sideSticky &&
             "lg:sticky lg:top-[72px] lg:max-h-[calc(100dvh-96px)] lg:overflow-y-auto",
         )}
