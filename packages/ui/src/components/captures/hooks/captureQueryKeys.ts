@@ -20,6 +20,7 @@ export interface CaptureListKeyParams {
   gameId?: number | null;
   moment?: CaptureMomentFilter | null;
   albumId?: string | null;
+  excludeAlbumId?: string | null;
   search?: string | null;
   sort?: CaptureSortValue;
   limit?: number;
@@ -46,6 +47,7 @@ export const capturesKeys = {
       gameId: params.gameId ?? null,
       moment: params.moment && params.moment !== "all" ? params.moment : null,
       albumId: params.albumId ?? null,
+      excludeAlbumId: params.excludeAlbumId ?? null,
       search: params.search?.trim() || null,
       sort: params.sort ?? "newest",
       limit: params.limit ?? CAPTURE_PAGE_SIZE,

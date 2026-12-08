@@ -47,6 +47,7 @@ const CommentsListItem = ({
     sourceType: COMMENT_TRANSLATION_SOURCE[sourceType],
     sourceId: comment?.id,
     content: comment?.content,
+    authorId: comment?.profileUserId,
   });
 
   const [commentThreadOpened, commentThreadUtils] = useDisclosure();

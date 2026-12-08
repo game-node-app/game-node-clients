@@ -83,6 +83,7 @@ function HomeCaptureMosaicTile({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION,
     sourceId: cover?.id,
     content: cover?.caption,
+    authorId: cover?.profileUserId,
     // Only the featured tile draws the caption over the image.
     enabled: featured,
   });

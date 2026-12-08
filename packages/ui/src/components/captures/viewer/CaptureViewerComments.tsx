@@ -55,6 +55,7 @@ export function CaptureCommentsPreview({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_COMMENT,
     sourceId: preview?.id,
     content: preview?.content,
+    authorId: preview?.profileUserId,
   });
 
   if (!preview) {
@@ -148,6 +149,7 @@ function CaptureCommentRow({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_COMMENT,
     sourceId: comment.id,
     content: comment.content,
+    authorId: comment.profileUserId,
   });
 
   return (

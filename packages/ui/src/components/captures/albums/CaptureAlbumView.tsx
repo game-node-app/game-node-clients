@@ -147,12 +147,14 @@ function ChapterCardContent({
       FindTranslationsRequestDto.sourceType.CAPTURE_ALBUM_ITEM_NARRATIVE,
     sourceId: item.id,
     content: item.narrativeText,
+    authorId: item.capture.profileUserId,
     enabled: hasNarrativeText,
   });
   const captionTranslation = useContentTranslation({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION,
     sourceId: item.capture.id,
     content: item.capture.caption,
+    authorId: item.capture.profileUserId,
     enabled: !hasNarrativeText,
   });
   const narrativeTranslation = hasNarrativeText
@@ -360,6 +362,7 @@ export function CaptureAlbumView({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_ALBUM_INTRO,
     sourceId: albumId,
     content: album?.intro,
+    authorId: album?.profileUserId,
   });
 
   const updateAlbum = useUpdateAlbumMutation();
@@ -384,10 +387,13 @@ export function CaptureAlbumView({
 
   const addChapterCaptures = useUserCaptures({
     userId: isOwner ? album?.profileUserId : undefined,
+    excludeAlbumId: albumId,
     limit: ADD_CHAPTER_PAGE_SIZE,
     enabled: addChapterOpened && isOwner,
   });
 
+  // The server already leaves the album's captures out; this only hides a
+  // capture added a moment ago until the invalidated list refetches.
   const availableCaptures = useMemo(() => {
     const inAlbum = new Set(album?.items.map((item) => item.captureId) ?? []);
 
@@ -868,7 +874,9 @@ export function CaptureAlbumView({
             <CenteredErrorMessage error={addChapterCaptures.error} />
           ) : availableCaptures.length === 0 ? (
             <Text className={"py-4 text-center text-muted"}>
-              {t("captures.edge.emptyTitle")}
+              {album?.items.length
+                ? t("captures.albums.allCapturesInAlbum")
+                : t("captures.edge.emptyTitle")}
             </Text>
           ) : (
             <div className={"grid grid-cols-2 gap-2 sm:grid-cols-3"}>

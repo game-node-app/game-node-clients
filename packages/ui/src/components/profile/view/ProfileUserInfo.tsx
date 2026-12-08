@@ -33,6 +33,7 @@ const ProfileUserInfo = ({ profile, perks }: Props) => {
     sourceType: FindTranslationsRequestDto.sourceType.PROFILE_BIO,
     sourceId: userId,
     content: bio,
+    authorId: userId,
   });
   const avatar = (
     <UserAvatar

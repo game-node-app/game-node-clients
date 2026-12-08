@@ -132,6 +132,7 @@ function ShowcaseHeroVisual({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION,
     sourceId: captionFromCapture ? capture.id : null,
     content: captionFromCapture ? capture.caption : null,
+    authorId: capture.profileUserId,
   });
 
   const gameName = capture.game?.name ?? t("captures.common.unknownGame");

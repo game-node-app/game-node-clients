@@ -343,6 +343,7 @@ export class CapturesService {
      * @param cursor Opaque keyset cursor returned by the previous page's `nextCursor`. Takes precedence over `offset`.
      * @param offset
      * @param limit
+     * @param excludeAlbumId Leave out captures already in this album (the album picker). Ignored for albums the viewer cannot see.
      * @returns PaginatedCapturesResponseDto
      * @throws ApiError
      */
@@ -356,6 +357,7 @@ export class CapturesService {
         cursor?: string,
         offset?: number,
         limit: number = 24,
+        excludeAlbumId?: string,
     ): CancelablePromise<PaginatedCapturesResponseDto> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -372,6 +374,7 @@ export class CapturesService {
                 'cursor': cursor,
                 'offset': offset,
                 'limit': limit,
+                'excludeAlbumId': excludeAlbumId,
             },
         });
     }
