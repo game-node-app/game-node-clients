@@ -68,5 +68,5 @@ it("lays the reviews tab out as the design and keeps the deep link", () => {
 
   // "Sobre as avaliações" is a desktop-only note (absent from the mobile frame).
   const aboutPanel = page.container.querySelector('[data-slot="game-panel"]');
-  expect(aboutPanel?.className).toContain("max-lg:hidden");
+  expect(aboutPanel?.className).toContain("hidden lg:flex");
 });

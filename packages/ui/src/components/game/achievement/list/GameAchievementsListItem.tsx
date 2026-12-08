@@ -63,12 +63,19 @@ const GameAchievementsListItem = ({
     <article
       className={cn(
         "flex w-full items-center gap-4 rounded-lg border border-solid border-line bg-paper-7 p-4",
-        !achievement.isObtained && "opacity-50",
       )}
       data-slot="game-achievement"
       data-obtained={achievement.isObtained || undefined}
     >
-      <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-paper-4">
+      {/* Locked achievements dim the artwork and the title instead of the
+          whole card: card-wide opacity drops the text below AA contrast on
+          light themes. */}
+      <div
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-paper-4",
+          !achievement.isObtained && "opacity-50",
+        )}
+      >
         {achievement.iconUrl ? (
           <Image
             src={achievement.iconUrl}
@@ -83,7 +90,12 @@ const GameAchievementsListItem = ({
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-[14px] leading-tight font-semibold text-foreground">
+        <p
+          className={cn(
+            "text-[14px] leading-tight font-semibold",
+            achievement.isObtained ? "text-foreground" : "text-dimmed-2",
+          )}
+        >
           {achievement.name}
         </p>
         {achievement.description && (

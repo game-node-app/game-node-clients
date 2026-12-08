@@ -1,4 +1,4 @@
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, useEffect, useRef } from "react";
 import { Tabs, TabsProps } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useGameAchievementsCount } from "#@/components/game/achievement/hooks/useGameAchievementsCount";
@@ -25,6 +25,9 @@ interface Props extends PropsWithChildren<Omit<TabsProps, "onChange">> {
   capturesCount?: number;
 }
 
+/** Gap kept between a scrolled-in tab and the edge of the tab strip. */
+const TAB_SCROLL_MARGIN = 16;
+
 const TAB_BASE_CLASS =
   "shrink-0 px-0 py-2.5 text-[14px] font-semibold whitespace-nowrap text-dimmed-2 hover:bg-transparent hover:text-foreground data-[active]:text-foreground";
 
@@ -44,6 +47,33 @@ const GameInfoTabs = ({
   const { t } = useTranslation();
   const reviewsCount = useReviewsScore(gameId).data?.distribution?.total;
   const achievementsCount = useGameAchievementsCount(gameId).data;
+  const listRef = useRef<HTMLDivElement>(null);
+  const hasScrolledRef = useRef(false);
+
+  // On narrow screens the strip overflows: keep the active tab in view (deep
+  // links to the last tabs, or a tap on a half-visible one). Only the strip
+  // scrolls; `scrollIntoView` would also move the page.
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>("[data-active]");
+    if (!list || !active) return;
+    const listRect = list.getBoundingClientRect();
+    const tabRect = active.getBoundingClientRect();
+    let delta = 0;
+    if (tabRect.right + TAB_SCROLL_MARGIN > listRect.right) {
+      delta = tabRect.right + TAB_SCROLL_MARGIN - listRect.right;
+    } else if (tabRect.left - TAB_SCROLL_MARGIN < listRect.left) {
+      delta = tabRect.left - TAB_SCROLL_MARGIN - listRect.left;
+    }
+    if (delta !== 0) {
+      list.scrollBy({
+        left: delta,
+        behavior: hasScrolledRef.current ? "smooth" : "auto",
+      });
+    }
+    hasScrolledRef.current = true;
+    // The counts load later and widen their tabs, so re-check when they land.
+  }, [currentTab, reviewsCount, capturesCount, achievementsCount]);
 
   const tabs: {
     value: GameInfoTabValue;
@@ -98,12 +128,12 @@ const GameInfoTabs = ({
         ...others.classNames,
       }}
     >
-      <Tabs.List>
+      <Tabs.List ref={listRef}>
         {tabs.map((tab) => (
           <Tabs.Tab key={tab.value} value={tab.value}>
             {tab.label}
             {tab.count != undefined && tab.count > 0 && (
-              <span className="ms-1.5 text-[12px] font-normal text-dimmed-2">
+              <span className="ms-1.5 text-[12px] font-normal text-dimmed-2 [[data-active]_&]:text-current [[data-active]_&]:opacity-70">
                 {tab.count}
               </span>
             )}

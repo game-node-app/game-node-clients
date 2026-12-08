@@ -358,16 +358,22 @@ export function GameInfoCapturesScreen({
     <>
       <GameInfoTabLayout main={main} side={side} />
 
-      {onMobilePlatform && (
-        <button
-          type="button"
-          onClick={openUpload}
-          aria-label={t("game.page.captures.mobileFabLabel")}
-          className="bg-brand text-brand-filled-text fixed right-4 bottom-[calc(88px+env(safe-area-inset-bottom))] z-40 grid h-14 w-14 place-items-center rounded-full shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-        >
-          <IconCamera size={24} aria-hidden />
-        </button>
-      )}
+      {/* The upload panel lives in the desktop side column, so narrow
+          layouts (mobile web and the app) upload through this button. In the
+          app it clears the bottom tab bar. */}
+      <button
+        type="button"
+        onClick={openUpload}
+        aria-label={t("game.page.captures.mobileFabLabel")}
+        className={cn(
+          "bg-brand text-brand-filled-text fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus lg:hidden",
+          onMobilePlatform
+            ? "bottom-[calc(88px+env(safe-area-inset-bottom))]"
+            : "bottom-[calc(24px+env(safe-area-inset-bottom))]",
+        )}
+      >
+        <IconCamera size={24} aria-hidden />
+      </button>
 
       <CaptureViewerModal
         opened={viewerIndex != null}

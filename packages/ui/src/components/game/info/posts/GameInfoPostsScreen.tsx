@@ -66,7 +66,8 @@ const GameInfoPostsScreen = ({ gameId }: Props) => {
               <GameDiscussionPostCard
                 key={post.id}
                 item={post}
-                selected={post.id === activePostId}
+                // Only highlight while the comments panel is on screen.
+                selected={!onMobile && post.id === activePostId}
                 onSelectPost={setSelectedPostId}
               />
             ))}

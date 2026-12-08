@@ -46,7 +46,7 @@ export function GameInfoReviewScreen({
           <GameUserRatingCard gameId={gameId} variant="reviews" />
           <GamePanel
             title={t("game.page.reviews.about.title")}
-            className="max-lg:hidden"
+            className="hidden lg:flex"
           >
             <p className="text-[13px] leading-5 text-dimmed-2">
               {t("game.page.reviews.about.description")}

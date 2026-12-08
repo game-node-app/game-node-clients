@@ -201,7 +201,7 @@ const GameInfoReviewEditorView = ({
               color={"brand"}
               size={"sm"}
               radius={"md"}
-              className={"max-lg:hidden"}
+              className={"hidden lg:inline-block"}
               onClick={() => setIsEditMode((previous) => !previous)}
             >
               {panelActionLabel}

@@ -255,6 +255,10 @@ describe("Game discussion tab", () => {
 
     expect(screen.queryByTestId("discussion-comment")).toBeNull();
     expect(screen.queryByText("Comments in this post")).toBeNull();
+    // Without the side panel there is no selection to highlight.
+    for (const card of screen.getAllByTestId("discussion-post-card")) {
+      expect(card.getAttribute("data-selected")).toBe("false");
+    }
 
     fireEvent.click(screen.getAllByTestId("discussion-post-comments")[0]);
 
