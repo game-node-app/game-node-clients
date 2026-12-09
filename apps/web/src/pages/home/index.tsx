@@ -17,7 +17,6 @@ import {
   HomeView,
   RecentActivityList,
   RecentBlogPostsCarousel,
-  RecommendationCarousel,
   ReleaseStrip,
   TrendingGamesList,
   TrendingReviewCarousel,
@@ -25,6 +24,7 @@ import {
   useSearchGames,
   useUrlState,
   useUserId,
+  WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
 import { Activity } from "@repo/wrapper/server";
@@ -175,7 +175,7 @@ const HomePage = () => {
               >
                 {eventsSection}
                 <TrendingGamesList responsiveHero />
-                {userId && <RecommendationCarousel criteria="played" />}
+                {userId && <WhatToPlayHomeBlock />}
                 <TrendingReviewCarousel />
                 <RecentBlogPostsPresenter />
                 {capturesSection}

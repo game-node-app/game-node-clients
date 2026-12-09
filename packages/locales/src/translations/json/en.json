@@ -5456,6 +5456,127 @@
     "basedOnPlayed": "Based on your played games",
     "gamesYouMayLike": "{{name}} games you may like"
   },
+  "whatToPlay": {
+    "libraryButton": "What to play?",
+    "aria": {
+      "close": "Close the picker",
+      "progress": "Round {{round}} of {{total}}"
+    },
+    "meta": {
+      "hours": "~{{hours}} h"
+    },
+    "home": {
+      "title": "Not sure what to play?",
+      "subtitle_one": "You have {{count}} planned game. We picked three for today.",
+      "subtitle_other": "You have {{count}} planned games. We picked three for today.",
+      "adjust": "Adjust and draw",
+      "drawNow": "Draw now",
+      "footnote": "The three suggestions change once a day. “Not now” hides the game from the picker for 30 days.",
+      "eyebrows": {
+        "shortSession": "Short session",
+        "longestQueued": "Longest in the queue",
+        "matchesYou": "Matches you"
+      },
+      "descriptions": {
+        "shortAfternoon": "You can beat it in an afternoon.",
+        "shortWeekend": "You can beat it in a weekend.",
+        "shortTwoWeekends": "You can beat it in two weekends.",
+        "longestQueued": "Planned since {{year}}. Maybe it's time.",
+        "matchesYou_one": "Similar to {{name}}, which you rated {{count}} star.",
+        "matchesYou_other": "Similar to {{name}}, which you rated {{count}} stars.",
+        "matchesYouSimilar": "Similar to {{name}}, which you enjoyed.",
+        "matchesYouFallback": "Picked for you from your backlog."
+      }
+    },
+    "filters": {
+      "title": "What to play now?",
+      "subtitle": "We draw from your library. You just set the mood.",
+      "groups": {
+        "source": "Draw from",
+        "sourceHint": "Library status",
+        "playtime": "How much time do you have?",
+        "playtimeHint": "Average time to beat the main story",
+        "platform": "Where will you play?",
+        "platformHint": "Platforms you own",
+        "mood": "Mood",
+        "moodHint": "Optional · uses the games' genres"
+      },
+      "chips": {
+        "planned": "Planned",
+        "playing": "Playing",
+        "dropped": "Dropped",
+        "droppedSecondChance": "2nd chance",
+        "collection": "Collection: {{name}}"
+      },
+      "playtime": {
+        "any": "Any",
+        "short": "Up to 10 h",
+        "medium": "10 to 30 h",
+        "long": "30 h or more",
+        "longShort": "30 h +"
+      },
+      "mood": {
+        "any": "Any",
+        "relax": "Relax",
+        "story": "Story",
+        "challenge": "Challenge",
+        "action": "Action"
+      },
+      "footer": {
+        "count_one": "{{count}} game",
+        "count_other": "{{count}} games",
+        "matches_one": "matches",
+        "matches_other": "match",
+        "noMatches": "No games match these filters.",
+        "duel": "Duel of 8",
+        "duelShort": "Duel",
+        "draw": "Draw a game",
+        "drawAmong": "Draw from {{count}}"
+      }
+    },
+    "result": {
+      "title": "Your next playthrough",
+      "subtitle": "Not feeling it? Draw another or leave it for later.",
+      "eyebrow": "How about today…",
+      "tags": {
+        "playtime": "~{{hours}} h to beat",
+        "ownedPlatforms": "You own it on {{platforms}}"
+      },
+      "reasons": {
+        "queued": "Planned since {{date}}",
+        "queuedAge_one": "(almost {{count}} year queued)",
+        "queuedAge_other": "(almost {{count}} years queued)",
+        "queuedMonths_one": "({{count}} month queued)",
+        "queuedMonths_other": "({{count}} months queued)",
+        "fitsPlaytime": "Fits your {{range}} filter",
+        "similar_one": "Similar to {{name}}, which you rated {{count}} star",
+        "similar_other": "Similar to {{name}}, which you rated {{count}} stars",
+        "friendsFinished_one": "{{count}} person you follow finished it (average rating {{rating}})",
+        "friendsFinished_other": "{{count}} people you follow finished it (average rating {{rating}})",
+        "friendsFinishedNoRating_one": "{{count}} person you follow finished it",
+        "friendsFinishedNoRating_other": "{{count}} people you follow finished it"
+      },
+      "back": "Filters",
+      "notNow": "Not now",
+      "drawAnother": "Draw another",
+      "startPlaying": "Start playing",
+      "adjustFilters": "Adjust filters"
+    },
+    "duel": {
+      "title": "Which one would you play today?",
+      "subtitle": "Round {{round}} of {{total}} · pick one until a winner remains.",
+      "hint": "Tip: ← and → pick, space skips the round.",
+      "neither": "Neither one",
+      "back": "Filters",
+      "empty": "No games left with these filters. Adjust the filters and try again."
+    },
+    "toasts": {
+      "snoozeSuccess": "Not now. This game stays out of the picker for 30 days.",
+      "snoozeError": "Couldn't hide that game. Try again.",
+      "startPlayingSuccess": "Status changed to Playing.",
+      "startPlayingError": "Couldn't start the game. Try again."
+    }
+  },
   "reports": {
     "title": "Report content",
     "buttons": {
