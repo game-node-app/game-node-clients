@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type TouchEvent as ReactTouchEvent,
 } from "react";
@@ -55,6 +56,8 @@ import {
   IconTrash,
   IconTrophy,
   IconX,
+  IconZoomIn,
+  IconZoomOut,
 } from "@tabler/icons-react";
 import { createErrorNotification, Link, Modal, cn } from "#@/util";
 import { ThemeScope } from "#@/theme/ThemeScope";
@@ -99,11 +102,18 @@ import { toClearedCoverUpdate, toShowcaseUpdate } from "../util/showcaseUpdate";
 import { CaptureEditModal } from "./CaptureEditModal";
 import { CaptureReportModal } from "./CaptureReportModal";
 import {
+  CAPTURE_IMAGE_MAX_ZOOM,
+  CAPTURE_SWIPE_THRESHOLD,
+  clampCaptureImageZoom,
   formatHoursLabel,
   formatViewerDate,
   formatViewerRelativeTime,
+  getMobileSheetExpandedAfterDrag,
   getPagerWindow,
   simplifyAspectRatio,
+  zoomCaptureImage,
+  type CaptureImageZoom,
+  type CaptureImageZoomBounds,
 } from "./captureViewerUtils";
 
 export interface CaptureViewerModalProps {
@@ -119,6 +129,22 @@ export interface CaptureViewerModalProps {
 
 const clampIndex = (index: number, length: number) =>
   Math.min(Math.max(index, 0), Math.max(length - 1, 0));
+
+/** Collapsed height of the mobile sheet (share of the viewport). */
+const MOBILE_SHEET_COLLAPSED_RATIO = 0.46;
+/** Expanded sheet leaves the close/navigation header visible. */
+const MOBILE_SHEET_EXPANDED_TOP = 56;
+/** One tap of the zoom buttons. */
+const ZOOM_BUTTON_STEP = 1.5;
+/** Double tap zooms to this level, a second double tap resets it. */
+const ZOOM_DOUBLE_TAP_SCALE = 2.5;
+
+const IDENTITY_ZOOM: CaptureImageZoom = { scale: 1, x: 0, y: 0 };
+
+const getTouchDistance = (
+  a: Pick<Touch, "clientX" | "clientY">,
+  b: Pick<Touch, "clientX" | "clientY">,
+) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 
 const VISIBILITY_LABELS = {
   public: "captures.visibility.publicAdjective",
@@ -206,6 +232,11 @@ function CaptureViewerContent({
   const [editModalOpened, setEditModalOpened] = useState(false);
   const [reportModalOpened, setReportModalOpened] = useState(false);
   const [deleteModalOpened, setDeleteModalOpened] = useState(false);
+  const [imageZoom, setImageZoom] = useState<CaptureImageZoom>({
+    ...IDENTITY_ZOOM,
+  });
+  // Height in px only while the mobile sheet is being dragged.
+  const [sheetDragHeight, setSheetDragHeight] = useState<number | null>(null);
   const [accentSelection, setAccentSelection] = useState<{
     captureId: string;
     color: string;
@@ -215,6 +246,36 @@ function CaptureViewerContent({
     y: number;
   } | null>(null);
   const commentsAnchorRef = useRef<HTMLDivElement | null>(null);
+  const desktopCanvasRef = useRef<HTMLDivElement | null>(null);
+  const mobileCanvasRef = useRef<HTMLDivElement | null>(null);
+  const mobileSheetRef = useRef<HTMLDivElement | null>(null);
+  const sheetDragRef = useRef<{
+    pointerId: number;
+    startY: number;
+    startHeight: number;
+    minHeight: number;
+    maxHeight: number;
+    moved: boolean;
+  } | null>(null);
+  const lastSheetDragAtRef = useRef(0);
+  const pinchRef = useRef<{ distance: number; scale: number } | null>(null);
+  const desktopPanRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
+  const panRef = useRef<{
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+  const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(
+    null,
+  );
 
   const safeIndex = clampIndex(currentIndex, captures.length);
   const listedCapture = captures[safeIndex] ?? null;
@@ -252,12 +313,24 @@ function CaptureViewerContent({
   const clearCoverMutation = useUpdateShowcaseMutation();
   const applyAccentMutation = useApplyPaletteAccentMutation();
 
+  const resetImageZoom = useCallback(() => {
+    setImageZoom({ ...IDENTITY_ZOOM });
+    pinchRef.current = null;
+    panRef.current = null;
+    lastTapRef.current = null;
+  }, []);
+
   const goTo = useCallback(
-    (index: number) => setCurrentIndex(clampIndex(index, captures.length)),
-    [captures.length],
+    (index: number) => {
+      // Each capture starts unzoomed so the next one is never cropped.
+      resetImageZoom();
+      setCurrentIndex(clampIndex(index, captures.length));
+    },
+    [captures.length, resetImageZoom],
   );
   const navigateBy = useCallback(
     (delta: number) => {
+      resetImageZoom();
       setCurrentIndex((previous) =>
         clampIndex(
           clampIndex(previous, captures.length) + delta,
@@ -265,8 +338,92 @@ function CaptureViewerContent({
         ),
       );
     },
-    [captures.length],
+    [captures.length, resetImageZoom],
   );
+
+  /** Layout sizes of whichever layout (desktop rail or mobile) is visible. */
+  const readImageZoomBounds = useCallback(():
+    | CaptureImageZoomBounds
+    | undefined => {
+    const containers = [desktopCanvasRef.current, mobileCanvasRef.current];
+    const container =
+      containers.find(
+        (element) =>
+          element != null &&
+          element.clientWidth > 0 &&
+          element.clientHeight > 0,
+      ) ?? containers.find((element) => element != null);
+
+    const image = container?.querySelector<HTMLImageElement>(
+      "img[data-capture-image]",
+    );
+
+    if (!container || !image) return undefined;
+
+    return {
+      imageWidth: image.clientWidth,
+      imageHeight: image.clientHeight,
+      containerWidth: container.clientWidth,
+      containerHeight: container.clientHeight,
+    };
+  }, []);
+
+  const zoomByFactor = useCallback(
+    (factor: number, focus?: { x: number; y: number }) => {
+      const bounds = readImageZoomBounds();
+
+      setImageZoom((previous) =>
+        zoomCaptureImage(previous, previous.scale * factor, bounds, focus),
+      );
+    },
+    [readImageZoomBounds],
+  );
+
+  const zoomToScale = useCallback(
+    (scale: number, focus?: { x: number; y: number }) => {
+      const bounds = readImageZoomBounds();
+
+      setImageZoom((previous) =>
+        zoomCaptureImage(previous, scale, bounds, focus),
+      );
+    },
+    [readImageZoomBounds],
+  );
+
+  // React registers wheel as a passive root listener, so zoom needs a native
+  // listener to be able to stop the page from scrolling behind the viewer.
+  useEffect(() => {
+    const containers = [
+      desktopCanvasRef.current,
+      mobileCanvasRef.current,
+    ].filter((element): element is HTMLDivElement => element != null);
+
+    if (containers.length === 0) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.deltaY === 0) return;
+
+      event.preventDefault();
+      const container = event.currentTarget as HTMLDivElement;
+      const rect = container.getBoundingClientRect();
+      const factor = event.deltaY < 0 ? 1.2 : 1 / 1.2;
+
+      zoomByFactor(factor, {
+        x: event.clientX - rect.left - rect.width / 2,
+        y: event.clientY - rect.top - rect.height / 2,
+      });
+    };
+
+    containers.forEach((container) =>
+      container.addEventListener("wheel", handleWheel, { passive: false }),
+    );
+
+    return () => {
+      containers.forEach((container) =>
+        container.removeEventListener("wheel", handleWheel),
+      );
+    };
+  }, [currentCapture?.id, zoomByFactor]);
 
   const toggleLike = useCallback(() => {
     if (!currentCapture || !viewerId) return;
@@ -321,6 +478,24 @@ function CaptureViewerContent({
         return;
       }
 
+      if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        zoomByFactor(ZOOM_BUTTON_STEP);
+        return;
+      }
+
+      if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        zoomByFactor(1 / ZOOM_BUTTON_STEP);
+        return;
+      }
+
+      if (event.key === "0") {
+        event.preventDefault();
+        resetImageZoom();
+        return;
+      }
+
       if (event.key === "Escape") {
         event.preventDefault();
 
@@ -343,7 +518,9 @@ function CaptureViewerContent({
     navigateBy,
     onClose,
     reportModalOpened,
+    resetImageZoom,
     toggleLike,
+    zoomByFactor,
   ]);
 
   if (!currentCapture) {
@@ -683,32 +860,312 @@ function CaptureViewerContent({
     });
   };
 
+  const getTouchFocus = (clientX: number, clientY: number) => {
+    const container = mobileCanvasRef.current;
+    if (!container) return undefined;
+
+    const rect = container.getBoundingClientRect();
+
+    return {
+      x: clientX - rect.left - rect.width / 2,
+      y: clientY - rect.top - rect.height / 2,
+    };
+  };
+
   const handleTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
-    const touch = event.touches[0];
+    const touches = event.touches;
+
+    if (touches.length >= 2) {
+      const first = touches[0];
+      const second = touches[1];
+
+      if (!first || !second) return;
+
+      pinchRef.current = {
+        distance: Math.max(1, getTouchDistance(first, second)),
+        scale: imageZoom.scale,
+      };
+      panRef.current = null;
+      lastTapRef.current = null;
+      setTouchStart(null);
+      return;
+    }
+
+    const touch = touches[0];
 
     if (!touch) return;
 
+    panRef.current = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      originX: imageZoom.x,
+      originY: imageZoom.y,
+      moved: false,
+    };
     setTouchStart({ x: touch.clientX, y: touch.clientY });
   };
 
-  const handleTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
-    if (!touchStart) return;
+  const handleTouchMove = (event: ReactTouchEvent<HTMLDivElement>) => {
+    if (event.touches.length >= 2 && pinchRef.current) {
+      const first = event.touches[0];
+      const second = event.touches[1];
 
+      if (!first || !second) return;
+
+      const distance = Math.max(1, getTouchDistance(first, second));
+      const focus = getTouchFocus(
+        (first.clientX + second.clientX) / 2,
+        (first.clientY + second.clientY) / 2,
+      );
+
+      // The pinched point stays under the fingers; each frame scales from the
+      // gesture start so no rounding accumulates.
+      zoomToScale(
+        pinchRef.current.scale * (distance / pinchRef.current.distance),
+        focus,
+      );
+      return;
+    }
+
+    const pan = panRef.current;
+    const touch = event.touches[0];
+
+    if (!pan || !touch || imageZoom.scale <= 1) return;
+
+    const deltaX = touch.clientX - pan.startX;
+    const deltaY = touch.clientY - pan.startY;
+
+    if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) pan.moved = true;
+
+    const bounds = readImageZoomBounds();
+
+    setImageZoom((previous) =>
+      clampCaptureImageZoom(
+        {
+          scale: previous.scale,
+          x: pan.originX + deltaX,
+          y: pan.originY + deltaY,
+        },
+        bounds,
+      ),
+    );
+  };
+
+  const handleTouchEnd = (event: ReactTouchEvent<HTMLDivElement>) => {
     const touch = event.changedTouches[0];
+
+    if (pinchRef.current) {
+      pinchRef.current = null;
+
+      if (event.touches.length === 0) {
+        panRef.current = null;
+        setTouchStart(null);
+        setImageZoom((previous) =>
+          clampCaptureImageZoom(previous, readImageZoomBounds()),
+        );
+      }
+      return;
+    }
 
     if (!touch) {
       setTouchStart(null);
       return;
     }
 
+    const now = Date.now();
+    const lastTap = lastTapRef.current;
+    const isDoubleTap =
+      lastTap != null &&
+      now - lastTap.time < 320 &&
+      Math.abs(touch.clientX - lastTap.x) < 28 &&
+      Math.abs(touch.clientY - lastTap.y) < 28;
+
+    lastTapRef.current = { time: now, x: touch.clientX, y: touch.clientY };
+
+    if (isDoubleTap) {
+      lastTapRef.current = null;
+
+      if (imageZoom.scale > 1) {
+        resetImageZoom();
+      } else {
+        zoomToScale(
+          ZOOM_DOUBLE_TAP_SCALE,
+          getTouchFocus(touch.clientX, touch.clientY),
+        );
+      }
+
+      panRef.current = null;
+      setTouchStart(null);
+      return;
+    }
+
+    const panned = panRef.current?.moved ?? false;
+
+    if (panned) lastTapRef.current = null;
+
+    if (event.touches.length === 0) {
+      panRef.current = null;
+      setTouchStart(null);
+    }
+
+    // While zoomed, a swipe moves the photo instead of flipping it.
+    if (imageZoom.scale > 1 || !touchStart) return;
+
     const deltaX = touch.clientX - touchStart.x;
     const deltaY = touch.clientY - touchStart.y;
 
-    if (Math.abs(deltaX) >= 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+    if (
+      Math.abs(deltaX) >= CAPTURE_SWIPE_THRESHOLD &&
+      Math.abs(deltaX) > Math.abs(deltaY)
+    ) {
       navigateBy(deltaX < 0 ? 1 : -1);
     }
 
     setTouchStart(null);
+  };
+
+  const handleTouchCancel = () => {
+    pinchRef.current = null;
+    panRef.current = null;
+    setTouchStart(null);
+  };
+
+  const handleDesktopPointerDown = (
+    event: ReactPointerEvent<HTMLDivElement>,
+  ) => {
+    if (event.button !== 0 || imageZoom.scale <= 1) return;
+
+    desktopPanRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: imageZoom.x,
+      originY: imageZoom.y,
+    };
+
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Synthetic pointers have no active capture.
+    }
+  };
+
+  const handleDesktopPointerMove = (
+    event: ReactPointerEvent<HTMLDivElement>,
+  ) => {
+    const pan = desktopPanRef.current;
+
+    if (!pan || pan.pointerId !== event.pointerId) return;
+
+    const bounds = readImageZoomBounds();
+
+    setImageZoom((previous) =>
+      clampCaptureImageZoom(
+        {
+          scale: previous.scale,
+          x: pan.originX + (event.clientX - pan.startX),
+          y: pan.originY + (event.clientY - pan.startY),
+        },
+        bounds,
+      ),
+    );
+  };
+
+  const finishDesktopPan = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (desktopPanRef.current?.pointerId !== event.pointerId) return;
+
+    desktopPanRef.current = null;
+  };
+
+  const toggleMobileSheet = () => {
+    // A drag that just ended must not also toggle the sheet through its click.
+    if (Date.now() - lastSheetDragAtRef.current < 350) return;
+
+    setMobileSheetExpanded((previous) => !previous);
+  };
+
+  const handleSheetPointerDown = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+  ) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    const sheet = mobileSheetRef.current;
+    const frame = sheet?.parentElement;
+
+    if (!sheet || !frame) return;
+
+    const frameHeight = frame.clientHeight || window.innerHeight;
+    const minHeight = frameHeight * MOBILE_SHEET_COLLAPSED_RATIO;
+    const maxHeight = Math.max(
+      minHeight,
+      frameHeight - MOBILE_SHEET_EXPANDED_TOP,
+    );
+
+    sheetDragRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startHeight: sheet.getBoundingClientRect().height || minHeight,
+      minHeight,
+      maxHeight,
+      moved: false,
+    };
+
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Synthetic pointers (tests, assistive tech) have no active capture.
+    }
+  };
+
+  const handleSheetPointerMove = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+  ) => {
+    const drag = sheetDragRef.current;
+
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const distance = event.clientY - drag.startY;
+
+    if (Math.abs(distance) > 4) drag.moved = true;
+
+    setSheetDragHeight(
+      Math.min(
+        Math.max(drag.startHeight - distance, drag.minHeight),
+        drag.maxHeight,
+      ),
+    );
+  };
+
+  const finishSheetDrag = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    cancelled: boolean,
+  ) => {
+    const drag = sheetDragRef.current;
+
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    sheetDragRef.current = null;
+
+    const distance = event.clientY - drag.startY;
+    const nextHeight = Math.min(
+      Math.max(drag.startHeight - distance, drag.minHeight),
+      drag.maxHeight,
+    );
+
+    setSheetDragHeight(null);
+
+    if (cancelled || !drag.moved) return;
+
+    lastSheetDragAtRef.current = Date.now();
+
+    setMobileSheetExpanded(
+      getMobileSheetExpandedAfterDrag({
+        distance,
+        height: nextHeight,
+        minHeight: drag.minHeight,
+        maxHeight: drag.maxHeight,
+      }),
+    );
   };
 
   const viewerMenu = (onMedia: boolean) => (
@@ -820,17 +1277,29 @@ function CaptureViewerContent({
             {!spoilerHidden && ambientGlow}
 
             <div
-              className={
-                "relative z-10 flex h-full w-full items-center justify-center"
-              }
+              ref={desktopCanvasRef}
+              className={cn(
+                "relative z-10 flex h-full w-full select-none items-center justify-center",
+                imageZoom.scale > 1
+                  ? "cursor-grab active:cursor-grabbing"
+                  : "cursor-zoom-in",
+              )}
+              onPointerDown={handleDesktopPointerDown}
+              onPointerMove={handleDesktopPointerMove}
+              onPointerUp={finishDesktopPan}
+              onPointerCancel={finishDesktopPan}
             >
               {imageSource && (
                 <img
                   src={imageSource}
                   alt={capture.caption ?? gameName}
+                  data-capture-image=""
+                  style={{
+                    transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
+                  }}
                   className={cn(
-                    "max-h-full max-w-full object-contain transition-[filter,transform] duration-300",
-                    spoilerHidden && "scale-105 blur-2xl",
+                    "max-h-full max-w-full select-none object-contain transition-[filter,transform] duration-300",
+                    spoilerHidden && "blur-2xl",
                   )}
                   draggable={false}
                 />
@@ -892,6 +1361,18 @@ function CaptureViewerContent({
                 {metadataLabel}
               </CaptureContextBadge>
             </div>
+
+            {imageSource && !spoilerHidden && (
+              <div className={"absolute bottom-3 right-3 z-20"}>
+                <ImageViewerZoomControls
+                  scale={imageZoom.scale}
+                  onZoomIn={() => zoomByFactor(ZOOM_BUTTON_STEP)}
+                  onZoomOut={() => zoomByFactor(1 / ZOOM_BUTTON_STEP)}
+                  onReset={resetImageZoom}
+                  className={"bg-media-scrim/70 backdrop-blur-sm"}
+                />
+              </div>
+            )}
           </div>
 
           <div className={"shrink-0 border-t border-line bg-paper-0 px-4 py-3"}>
@@ -983,6 +1464,9 @@ function CaptureViewerContent({
               </ShortcutHint>
               <ShortcutHint keys={"F"}>
                 {t("captures.viewer.shortcutCinema")}
+              </ShortcutHint>
+              <ShortcutHint keys={"+ −"}>
+                {t("captures.viewer.shortcutZoom")}
               </ShortcutHint>
               <ShortcutHint keys={"Esc"}>
                 {t("captures.viewer.shortcutClose")}
@@ -1402,7 +1886,11 @@ function CaptureViewerContent({
           "relative flex min-h-0 flex-1 flex-col overflow-hidden md:hidden"
         }
       >
-        <div className={"relative min-h-0 flex-1 overflow-hidden bg-paper-0"}>
+        <div
+          className={
+            "relative flex min-h-0 flex-1 flex-col overflow-hidden bg-paper-0"
+          }
+        >
           {!spoilerHidden && ambientGlow}
 
           <div
@@ -1442,19 +1930,27 @@ function CaptureViewerContent({
           </div>
 
           <div
+            ref={mobileCanvasRef}
             className={
-              "relative z-10 flex h-full w-full items-center justify-center px-2 pb-[50%] pt-16"
+              "relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden px-2 pt-16"
             }
+            style={{ touchAction: "none" }}
             onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
+            onTouchCancel={handleTouchCancel}
           >
             {imageSource && (
               <img
                 src={imageSource}
                 alt={capture.caption ?? gameName}
+                data-capture-image=""
+                style={{
+                  transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
+                }}
                 className={cn(
-                  "max-h-full max-w-full object-contain transition-[filter,transform] duration-300",
-                  spoilerHidden && "scale-105 blur-2xl",
+                  "max-h-full max-w-full select-none object-contain transition-[filter,transform] duration-300",
+                  spoilerHidden && "blur-2xl",
                 )}
                 draggable={false}
               />
@@ -1465,36 +1961,69 @@ function CaptureViewerContent({
             )}
           </div>
 
-          {!mobileSheetExpanded && (
-            <div
+          {/* The gesture legend and the zoom controls sit below the photo, in
+              the band the collapsed sheet does not cover, so they never hide
+              the capture itself. */}
+          <div
+            className={
+              "relative z-10 flex shrink-0 items-center gap-2 px-3 pb-2"
+            }
+          >
+            <span
               className={
-                "pointer-events-none absolute inset-x-0 bottom-[47%] z-20 flex justify-center px-4"
+                "min-w-0 flex-1 truncate rounded-full bg-media-scrim/70 px-3 py-1 text-center text-[11px] text-media backdrop-blur-sm"
               }
             >
-              <span
-                className={
-                  "bg-media-scrim/70 text-media rounded-full px-3 py-1 text-[11px] backdrop-blur-sm"
-                }
-              >
-                {t("captures.viewer.mobileGestureHint")}
-              </span>
-            </div>
-          )}
+              {t("captures.viewer.mobileGestureHint")}
+            </span>
+            {imageSource && !spoilerHidden && (
+              <ImageViewerZoomControls
+                scale={imageZoom.scale}
+                onZoomIn={() => zoomByFactor(ZOOM_BUTTON_STEP)}
+                onZoomOut={() => zoomByFactor(1 / ZOOM_BUTTON_STEP)}
+                onReset={resetImageZoom}
+                className={"shrink-0 bg-media-scrim/70 backdrop-blur-sm"}
+              />
+            )}
+          </div>
+
+          {/* Reserved for the collapsed sheet, so the photo is centered in the
+              visible band instead of behind it. */}
+          <div
+            aria-hidden
+            className={"shrink-0"}
+            style={{ height: `${MOBILE_SHEET_COLLAPSED_RATIO * 100}%` }}
+          />
 
           <div
+            ref={mobileSheetRef}
+            style={{
+              height:
+                sheetDragHeight != null
+                  ? sheetDragHeight
+                  : mobileSheetExpanded
+                    ? `calc(100% - ${MOBILE_SHEET_EXPANDED_TOP}px)`
+                    : `${MOBILE_SHEET_COLLAPSED_RATIO * 100}%`,
+            }}
             className={cn(
-              "absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-2xl border-t border-line bg-paper-1 transition-[height] duration-300",
-              mobileSheetExpanded ? "h-[calc(100%-56px)]" : "h-[46%]",
+              "absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-2xl border-t border-line bg-paper-1",
+              sheetDragHeight == null
+                ? "transition-[height] duration-300"
+                : "transition-none",
             )}
           >
             <button
               type={"button"}
               className={
-                "focus-visible:ring-focus flex w-full shrink-0 justify-center py-2 focus-visible:outline-none focus-visible:ring-2"
+                "focus-visible:ring-focus flex w-full shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2"
               }
               aria-expanded={mobileSheetExpanded}
               aria-label={t("captures.viewer.mobileGestureHint")}
-              onClick={() => setMobileSheetExpanded((previous) => !previous)}
+              onPointerDown={handleSheetPointerDown}
+              onPointerMove={handleSheetPointerMove}
+              onPointerUp={(event) => finishSheetDrag(event, false)}
+              onPointerCancel={(event) => finishSheetDrag(event, true)}
+              onClick={toggleMobileSheet}
             >
               <span className={"h-1.5 w-10 rounded-full bg-line-strong"} />
             </button>
@@ -1821,6 +2350,70 @@ function ShortcutHint({ keys, children }: ShortcutHintProps) {
       </kbd>
       {children}
     </span>
+  );
+}
+
+interface ImageViewerZoomControlsProps {
+  scale: number;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onReset: () => void;
+  className?: string;
+}
+
+/**
+ * Shared zoom stepper: desktop sits it over the media canvas, mobile keeps it
+ * in the band below the photo. The percentage doubles as the reset button.
+ */
+function ImageViewerZoomControls({
+  scale,
+  onZoomIn,
+  onZoomOut,
+  onReset,
+  className,
+}: ImageViewerZoomControlsProps) {
+  const { t } = useTranslation();
+
+  return (
+    <div
+      role={"group"}
+      aria-label={t("captures.viewer.zoom")}
+      className={cn(
+        "text-media flex items-center gap-0.5 rounded-full p-0.5",
+        className,
+      )}
+    >
+      <ActionIcon
+        variant={"transparent"}
+        className={"hover:bg-media-scrim/60 text-media"}
+        size={"sm"}
+        aria-label={t("captures.viewer.zoomOut")}
+        disabled={scale <= 1}
+        onClick={onZoomOut}
+      >
+        <IconZoomOut size={16} />
+      </ActionIcon>
+      <button
+        type={"button"}
+        onClick={onReset}
+        aria-label={t("captures.viewer.resetZoom")}
+        className={
+          "focus-visible:ring-focus text-media min-w-9 rounded px-0.5 text-[11px] font-medium tabular-nums focus-visible:outline-none focus-visible:ring-2"
+        }
+      >
+        {Math.round(scale * 100)}%
+      </button>
+      <ActionIcon
+        variant={"transparent"}
+        className={"hover:bg-media-scrim/60 text-media"}
+        size={"sm"}
+        aria-label={t("captures.viewer.zoomIn")}
+        disabled={scale >= CAPTURE_IMAGE_MAX_ZOOM}
+        onClick={onZoomIn}
+      >
+        <IconZoomIn size={16} />
+      </ActionIcon>
+    </div>
   );
 }
 

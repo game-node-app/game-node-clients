@@ -1199,6 +1199,11 @@ export type TranslationSchema = {
       shortcutLike: string;
       shortcutCinema: string;
       shortcutClose: string;
+      shortcutZoom: string;
+      zoom: string;
+      zoomIn: string;
+      zoomOut: string;
+      resetZoom: string;
       publishedAgo: string;
       highlightSection: string;
       addToAlbum: string;
