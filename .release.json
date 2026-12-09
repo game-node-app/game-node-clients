@@ -1,0 +1,29 @@
+{
+  "source": "e0af52314eb772f9237e6d5e49aeba3d69eb351a",
+  "changesets": [
+    ".changeset/trending-review-card-game-first.md",
+    ".changeset/wrapped-hide-hours-console-hero.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[acc218bb798e3cdebf504cf3770655634a5770fa...e0af52314eb772f9237e6d5e49aeba3d69eb351a]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/e0af52314eb772f9237e6d5e49aeba3d69eb351a",
+  "versions": {
+    "web": "1.41.0",
+    "mobile": "1.40.0"
+  }
+}
