@@ -1,0 +1,28 @@
+{
+  "source": "acc218bb798e3cdebf504cf3770655634a5770fa",
+  "changesets": [
+    ".changeset/capture-viewer-zoom-sheet.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[eaa5a34acf3b57eba9c86539a79e5f078b98da7e...acc218bb798e3cdebf504cf3770655634a5770fa]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/acc218bb798e3cdebf504cf3770655634a5770fa",
+  "versions": {
+    "web": "1.40.1",
+    "mobile": "1.39.1"
+  }
+}
