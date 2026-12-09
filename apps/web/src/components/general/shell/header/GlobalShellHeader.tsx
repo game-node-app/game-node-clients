@@ -17,8 +17,8 @@ interface IGlobalShellHeaderProps {
 }
 
 /**
- * Topbar/Bar (design node 5206:18769): a 56 px `nav-surface` panel with the
- * logo, the search button and the notification bell. The burger is only
+ * Topbar/Bar (design node 5206:18769): a transparent 56 px bar with the
+ * logo (below `md` only; the Dock carries it above), the search button and the notification bell. The burger is only
  * rendered below `md`, where the Dock becomes a drawer.
  */
 export default function GlobalShellHeader({
@@ -41,7 +41,7 @@ export default function GlobalShellHeader({
   }, []);
 
   return (
-    <div className="mx-4 flex h-14 items-center gap-2 rounded-md bg-nav-surface px-4">
+    <div className="mx-4 flex h-14 items-center gap-2 rounded-md bg-transparent px-4">
       <CommandCenterContextProvider>
         <CommandCenterModalOutlet />
         <CommandCenter />
@@ -54,7 +54,12 @@ export default function GlobalShellHeader({
       >
         <IconMenu2 size={20} stroke={1.6} />
       </TopbarIconButton>
-      <Link href="/home" aria-label={t("navigation.home")}>
+      {/* From md up the logo lives at the top of the Dock. */}
+      <Link
+        href="/home"
+        aria-label={t("navigation.home")}
+        className="md:hidden"
+      >
         <GameNodeLogo className="h-7 w-[72.8px]" />
       </Link>
       <div className="flex-1" />

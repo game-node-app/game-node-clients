@@ -1,0 +1,110 @@
+/*
+ * Dock panel with the brand's diagonal cuts (top-left and bottom-right), the
+ * same shape as the search field. clip-path removes the border on the cut
+ * edges, so the pseudo-elements redraw it as a diagonal line inside each cut.
+ */
+.dock {
+  --dock-cut: 20px;
+  --dock-line: var(--gn-nav-border);
+  position: relative;
+  transition:
+    width 220ms cubic-bezier(0.2, 0, 0, 1),
+    padding 220ms cubic-bezier(0.2, 0, 0, 1);
+  /* entrance: the panel slides in from the left when the page loads */
+  animation: dock-enter 420ms cubic-bezier(0.2, 0, 0, 1) both;
+  clip-path: polygon(
+    var(--dock-cut) 0,
+    100% 0,
+    100% calc(100% - var(--dock-cut)),
+    calc(100% - var(--dock-cut)) 100%,
+    0 100%,
+    0 var(--dock-cut)
+  );
+}
+
+.dock::before,
+.dock::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: var(--dock-cut);
+  height: var(--dock-cut);
+  pointer-events: none;
+}
+
+/* The line sits just inside the cut edge (x + y = cut), 1px thick. */
+.dock::before {
+  top: 0;
+  left: 0;
+  background: linear-gradient(
+    135deg,
+    transparent calc(var(--dock-cut) * 0.7071),
+    var(--dock-line) calc(var(--dock-cut) * 0.7071)
+      calc(var(--dock-cut) * 0.7071 + 1px),
+    transparent calc(var(--dock-cut) * 0.7071 + 1px)
+  );
+}
+
+.dock::after {
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    315deg,
+    transparent calc(var(--dock-cut) * 0.7071),
+    var(--dock-line) calc(var(--dock-cut) * 0.7071)
+      calc(var(--dock-cut) * 0.7071 + 1px),
+    transparent calc(var(--dock-cut) * 0.7071 + 1px)
+  );
+}
+
+/*
+ * Opening/collapsing: only the panel width animates. The icons sit at the same
+ * place in both states, so they never move or fade; the text that only exists
+ * open (labels, badges, group titles, logo, account name) fades in as the
+ * growing edge reveals it. Collapsing removes that text at once and the panel
+ * closes over the icons, so there is never an empty panel mid-way.
+ *
+ * The content keeps its final width while the panel width animates, so the
+ * moving edge reveals or covers it instead of re-flowing the labels on every
+ * frame; the clip-path cuts what is outside the panel.
+ * Open: 248px minus the 2 x 16px padding; collapsed: 72px minus 2 x 12px.
+ */
+.dock > * {
+  width: 216px;
+}
+
+.dock[data-collapsed] > * {
+  width: 48px;
+}
+
+.dock:not([data-collapsed])
+  :is(
+    [data-slot="nav-group-label"],
+    [data-slot="nav-label"],
+    [data-slot="nav-badge"],
+    [data-slot="brand-logo"],
+    [data-slot="nav-account-text"]
+  ) {
+  animation: dock-text-in 180ms ease-out 60ms both;
+}
+
+@keyframes dock-enter {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes dock-text-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock,
+  .dock * {
+    transition: none;
+    animation: none;
+  }
+}

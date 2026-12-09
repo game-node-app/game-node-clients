@@ -13,7 +13,6 @@ import {
   NavJournalIcon,
   NavLibraryIcon,
   NavPremiumIcon,
-  NavUserIcon,
   NavWrappedIcon,
 } from "@repo/ui";
 import type { ComponentType } from "react";
@@ -96,7 +95,7 @@ export interface DockGroupDefinition {
 
 /**
  * Destinations of the Dock, in the order defined by the design table.
- * Wrapped belongs to "Your space" per the spec; Premium is the untitled
+ * Wrapped is promoted to "Discover", above Explore; Premium is the untitled
  * utility item pinned above the account block.
  */
 export const DOCK_GROUPS: DockGroupDefinition[] = [
@@ -110,6 +109,14 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
         labelKey: "navigation.home",
         icon: NavHomeIcon,
         href: "/home",
+      },
+      {
+        kind: "link",
+        id: "wrapped",
+        labelKey: "navigation.wrapped",
+        icon: NavWrappedIcon,
+        href: "/wrapped",
+        badge: "new",
       },
       {
         kind: "link",
@@ -163,14 +170,6 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
     items: [
       {
         kind: "link",
-        id: "profile",
-        labelKey: "navigation.profile",
-        icon: NavUserIcon,
-        href: "/profile",
-        profileTab: "main",
-      },
-      {
-        kind: "link",
         id: "library",
         labelKey: "navigation.library",
         icon: NavLibraryIcon,
@@ -205,14 +204,6 @@ export const DOCK_GROUPS: DockGroupDefinition[] = [
         labelKey: "navigation.feats",
         icon: NavFeatsIcon,
         href: "/feats",
-      },
-      {
-        kind: "link",
-        id: "wrapped",
-        labelKey: "navigation.wrapped",
-        icon: NavWrappedIcon,
-        href: "/wrapped",
-        badge: "new",
       },
     ],
   },

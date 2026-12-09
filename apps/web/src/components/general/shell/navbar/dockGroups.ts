@@ -71,7 +71,7 @@ export function getAwardsDockItem(
 }
 
 /**
- * "Retrospectiva" sits next to "Wrapped" in "Seu espaço" while the Recap is in
+ * "Retrospectiva" closes "Seu espaço" (after "Feitos") while the Recap is in
  * season and the viewer has a created Recap (which also gives `recapHref`).
  * Wrapped is a separate feature and is always kept.
  */
@@ -129,7 +129,7 @@ export function buildDockGroups(
     if (group.id === "discover" && awardsItem) {
       items = insertAfter(items, "home", awardsItem);
     } else if (group.id === "yourSpace" && recapItem) {
-      items = insertAfter(items, "wrapped", recapItem);
+      items = insertAfter(items, "feats", recapItem);
     }
 
     const decoratedItems = withGuildBadge(items, guildEarlyAccess);
