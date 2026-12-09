@@ -5460,6 +5460,127 @@ export type TranslationSchema = {
     basedOnPlayed: string;
     gamesYouMayLike: string;
   };
+  whatToPlay: {
+    libraryButton: string;
+    aria: {
+      close: string;
+      progress: string;
+    };
+    meta: {
+      hours: string;
+    };
+    home: {
+      title: string;
+      subtitle_one: string;
+      subtitle_other: string;
+      adjust: string;
+      drawNow: string;
+      footnote: string;
+      eyebrows: {
+        shortSession: string;
+        longestQueued: string;
+        matchesYou: string;
+      };
+      descriptions: {
+        shortAfternoon: string;
+        shortWeekend: string;
+        shortTwoWeekends: string;
+        longestQueued: string;
+        matchesYou_one: string;
+        matchesYou_other: string;
+        matchesYouSimilar: string;
+        matchesYouFallback: string;
+      };
+    };
+    filters: {
+      title: string;
+      subtitle: string;
+      groups: {
+        source: string;
+        sourceHint: string;
+        playtime: string;
+        playtimeHint: string;
+        platform: string;
+        platformHint: string;
+        mood: string;
+        moodHint: string;
+      };
+      chips: {
+        planned: string;
+        playing: string;
+        dropped: string;
+        droppedSecondChance: string;
+        collection: string;
+      };
+      playtime: {
+        any: string;
+        short: string;
+        medium: string;
+        long: string;
+        longShort: string;
+      };
+      mood: {
+        any: string;
+        relax: string;
+        story: string;
+        challenge: string;
+        action: string;
+      };
+      footer: {
+        count_one: string;
+        count_other: string;
+        matches_one: string;
+        matches_other: string;
+        noMatches: string;
+        duel: string;
+        duelShort: string;
+        draw: string;
+        drawAmong: string;
+      };
+    };
+    result: {
+      title: string;
+      subtitle: string;
+      eyebrow: string;
+      tags: {
+        playtime: string;
+        ownedPlatforms: string;
+      };
+      reasons: {
+        queued: string;
+        queuedAge_one: string;
+        queuedAge_other: string;
+        queuedMonths_one: string;
+        queuedMonths_other: string;
+        fitsPlaytime: string;
+        similar_one: string;
+        similar_other: string;
+        friendsFinished_one: string;
+        friendsFinished_other: string;
+        friendsFinishedNoRating_one: string;
+        friendsFinishedNoRating_other: string;
+      };
+      back: string;
+      notNow: string;
+      drawAnother: string;
+      startPlaying: string;
+      adjustFilters: string;
+    };
+    duel: {
+      title: string;
+      subtitle: string;
+      hint: string;
+      neither: string;
+      back: string;
+      empty: string;
+    };
+    toasts: {
+      snoozeSuccess: string;
+      snoozeError: string;
+      startPlayingSuccess: string;
+      startPlayingError: string;
+    };
+  };
   reports: {
     title: string;
     buttons: {

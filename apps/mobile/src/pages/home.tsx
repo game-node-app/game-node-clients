@@ -12,10 +12,10 @@ import {
   HomeEventsSection,
   HomeView,
   RecentBlogPostsCarousel,
-  RecommendationCarousel,
   ReleaseStrip,
   TrendingGamesList,
   TrendingReviewCarousel,
+  WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { Activity } from "@repo/wrapper/server";
 import { IconCamera } from "@tabler/icons-react";
@@ -151,7 +151,7 @@ const HomePage = () => {
           )}
         >
           {eventsSection}
-          {userId && <RecommendationCarousel criteria={"finished"} />}
+          {userId && <WhatToPlayHomeBlock />}
           <TrendingGamesList />
           <TrendingReviewCarousel
             slideSize={210}
