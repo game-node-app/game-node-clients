@@ -111,11 +111,9 @@ export function GameShareView({
     mutationFn: async () => {
       const file = await exportImage();
       const savedByApp = await saveFile(file);
-      notifications.show({
-        message: savedByApp
-          ? t("game.share.messages.saved")
-          : t("game.share.messages.downloaded"),
-      });
+      if (savedByApp) {
+        notifications.show({ message: t("game.share.messages.saved") });
+      }
     },
     onError: createErrorNotification,
   });

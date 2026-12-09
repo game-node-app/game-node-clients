@@ -51,7 +51,6 @@ vi.mock("../../../../../packages/ui/src/components", async () => ({
   BlogPostCard: ({ post }: { post: BlogArticleDto }) => <p>{post.title}</p>,
   CenteredLoading: () => <span>Loading</span>,
   UserAvatarGroup: () => null,
-  useUserProfile: () => ({ data: undefined }),
   BlogPostTags: () => null,
   BlogPostReviewInfo: ({ reviewInfo }: { reviewInfo: { rating: number } }) => (
     <span>Rating {reviewInfo.rating}</span>

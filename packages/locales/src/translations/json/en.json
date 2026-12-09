@@ -941,14 +941,12 @@
   },
   "blog": {
     "buttons": {
-      "viewAuthorProfile": "View profile",
       "browseBlog": "Browse blog",
       "seeMore": "See more"
     },
     "contentNotice": "As such, these blog posts may not share or reflect the ideals, vision or opinions of the core GameNode team. Content is of responsibility of the Post author. Please contact our team through Discord if you notice any issues.",
     "disclaimer": "Our blog posts are published by independent contributors as a way to give visibility to the great writers and editors of our community. You too can write for us if interested!",
     "labels": {
-      "aboutAuthor": "About the author",
       "draft": "Draft",
       "reviewedGame": "Reviewed Game",
       "tags": "Tags",
@@ -1582,9 +1580,7 @@
   },
   "console": {
     "a11y": {
-      "row": "Use the left and right arrow keys to browse this row.",
-      "rowNext": "Scroll right",
-      "rowPrevious": "Scroll left"
+      "row": "Use the left and right arrow keys to browse this row."
     },
     "explore": {
       "bestRated": "Top rated"
@@ -2348,7 +2344,6 @@
         "story": "Story"
       },
       "messages": {
-        "downloaded": "Image downloaded!",
         "generateFailed": "Failed to generate final image.",
         "linkCopied": "Link copied to clipboard",
         "saved": "Image saved to Documents!"
@@ -4512,7 +4507,6 @@
         "overlayHint": "Darkens the photo or clip so the text stays readable.",
         "reset": "Reset",
         "resetOpacity": "Use the default opacity",
-        "hideGameHours": "Hide hours of each game",
         "showComparison": "Compare with the previous period",
         "title": "Customize"
       },
@@ -4552,8 +4546,7 @@
         "bento": "Bento",
         "dash": "Dash",
         "poster": "Poster",
-        "summary": "Summary",
-        "mosaic": "Mosaic"
+        "summary": "Summary"
       },
       "title": "Wrapped",
       "video": {

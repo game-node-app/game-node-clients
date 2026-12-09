@@ -10,7 +10,6 @@ export * from "./RecapChange";
 export * from "./RecapCover";
 export * from "./RecapDashCard";
 export * from "./RecapMediaLayer";
-export * from "./RecapMosaicCard";
 export * from "./RecapPlatformMark";
 export * from "./RecapPosterCard";
 export * from "./RecapSummaryCard";

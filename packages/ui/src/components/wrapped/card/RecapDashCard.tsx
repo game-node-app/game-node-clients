@@ -69,8 +69,8 @@ function StatTile({
       style={{
         ...at(x, STATS_TOP, width, STATS_HEIGHT),
         borderRadius: 28,
-        background: "rgba(244, 239, 232, 0.1)",
-        border: "2px solid rgba(244, 239, 232, 0.16)",
+        background: "rgba(28, 26, 24, 0.92)",
+        border: "2px solid rgba(244, 239, 232, 0.08)",
         padding: `22px ${STAT_PADDING_X - 2}px`,
       }}
       className={"flex flex-col justify-between overflow-hidden"}
@@ -288,7 +288,7 @@ export function RecapDashCard({
             <div
               className={"truncate"}
               style={{
-                ...at(x, custom?.hideGameHours ? 1386 : 1340, COVER_WIDTH),
+                ...at(x, 1340, COVER_WIDTH),
                 ...displayStyle(34, RECAP_COLORS.cream, 600),
                 letterSpacing: "-0.01em",
                 lineHeight: 1.1,
@@ -296,11 +296,9 @@ export function RecapDashCard({
             >
               {game?.name ?? "-"}
             </div>
-            {!custom?.hideGameHours && (
-              <div style={{ ...at(x, 1386), ...monoStyle(24) }}>
-                {formatPlaytime(seconds)}
-              </div>
-            )}
+            <div style={{ ...at(x, 1386), ...monoStyle(24) }}>
+              {formatPlaytime(seconds)}
+            </div>
           </div>
         );
       })}
@@ -334,14 +332,12 @@ export function RecapDashCard({
           >
             {game?.name ?? "-"}
           </div>
-          {!custom?.hideGameHours && (
-            <div
-              className={"shrink-0"}
-              style={{ ...monoStyle(26), whiteSpace: "nowrap" }}
-            >
-              {formatPlaytime(seconds)}
-            </div>
-          )}
+          <div
+            className={"shrink-0"}
+            style={{ ...monoStyle(26), whiteSpace: "nowrap" }}
+          >
+            {formatPlaytime(seconds)}
+          </div>
         </div>
       ))}
 

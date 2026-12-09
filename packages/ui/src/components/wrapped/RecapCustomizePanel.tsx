@@ -18,8 +18,6 @@ import { useTranslation } from "@repo/locales";
 interface Props {
   value: RecapCustomization;
   onChange: (next: RecapCustomization) => void;
-  /** Whether the active template draws the optional extra figure. */
-  showExtraStat?: boolean;
 }
 
 const EXTRA_STATS: RecapExtraStat[] = ["finished", "reviewed", "started"];
@@ -28,11 +26,7 @@ const EXTRA_STATS: RecapExtraStat[] = ["finished", "reviewed", "started"];
  * Appearance (accent color) and data (the optional figures) of the summary
  * cards. The background has its own control, `RecapBackgroundControl`.
  */
-export function RecapCustomizePanel({
-  value,
-  onChange,
-  showExtraStat = true,
-}: Props) {
+export function RecapCustomizePanel({ value, onChange }: Props) {
   const { t } = useTranslation();
   const update = (patch: Partial<RecapCustomization>) =>
     onChange({ ...value, ...patch });
@@ -73,36 +67,25 @@ export function RecapCustomizePanel({
 
       <Stack gap={"sm"}>
         <Text {...RECAP_CAPTION_PROPS}>{t("mobile.wrapped.custom.data")}</Text>
-        {showExtraStat && (
-          <>
-            <Text size={"sm"} fw={500}>
-              {t("mobile.wrapped.custom.extraStat")}
-            </Text>
-            <SegmentedControl
-              fullWidth
-              size={"xs"}
-              data={EXTRA_STATS.map((kind) => ({
-                value: kind,
-                label: t(`mobile.wrapped.custom.extra.${kind}`),
-              }))}
-              value={value.extraStat}
-              onChange={(next) => update({ extraStat: next as RecapExtraStat })}
-            />
-          </>
-        )}
+        <Text size={"sm"} fw={500}>
+          {t("mobile.wrapped.custom.extraStat")}
+        </Text>
+        <SegmentedControl
+          fullWidth
+          size={"xs"}
+          data={EXTRA_STATS.map((kind) => ({
+            value: kind,
+            label: t(`mobile.wrapped.custom.extra.${kind}`),
+          }))}
+          value={value.extraStat}
+          onChange={(next) => update({ extraStat: next as RecapExtraStat })}
+        />
         <Switch
           mt={"xs"}
           label={t("mobile.wrapped.custom.showComparison")}
           checked={value.showComparison}
           onChange={(event) =>
             update({ showComparison: event.currentTarget.checked })
-          }
-        />
-        <Switch
-          label={t("mobile.wrapped.custom.hideGameHours")}
-          checked={value.hideGameHours}
-          onChange={(event) =>
-            update({ hideGameHours: event.currentTarget.checked })
           }
         />
       </Stack>

@@ -8,17 +8,6 @@
   color: var(--gn-text);
 }
 
-/* In the hero the row heading is a small label under the big game title, so the
-   two no longer read as the same level. */
-:global([data-console-hero]) .rowTitle {
-  font-family: var(--gn-font-mono);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gn-text-muted);
-}
-
 .row {
   display: flex;
   justify-content: flex-start;
@@ -27,9 +16,7 @@
   scroll-snap-type: x proximity;
   /* room for the focus scale and ring inside the scroll clip */
   padding: 20px 20px 24px;
-  /* the side margin cancels the side padding, so the first cover lines up with
-     the title and the row heading instead of sitting 8px to their right */
-  margin: -8px -20px;
+  margin: -8px -12px;
   /* a tile cut by the row's edge fades out instead of ending in a hard slice */
   mask-image: linear-gradient(
     to right,
@@ -38,66 +25,6 @@
   );
   scroll-padding-inline: 20px;
   scrollbar-width: none;
-}
-
-/* nothing left to reveal on a side: no fade there, so the last cover is fully visible */
-.row[data-at-end] {
-  mask-image: none;
-}
-
-/* hero rows: all tiles share the row width (up to the regular size) instead of scrolling */
-.row[data-fit] {
-  overflow-x: hidden;
-  mask-image: none;
-}
-
-.row[data-fit] .tile {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 150px;
-}
-
-.rowFrame {
-  position: relative;
-}
-
-.scrollButton {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid var(--gn-text);
-  border-radius: 50%;
-  color: var(--gn-text);
-  background: color-mix(in srgb, var(--gn-body) 80%, transparent);
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(-50%);
-  transition: opacity 150ms ease;
-}
-
-.rowFrame:hover .scrollButton,
-.scrollButton:focus-visible {
-  opacity: 1;
-}
-
-.scrollPrev {
-  left: 4px;
-}
-
-.scrollNext {
-  right: 4px;
-}
-
-@media (hover: none) {
-  .scrollButton {
-    display: none;
-  }
 }
 
 .row::-webkit-scrollbar {
@@ -115,7 +42,7 @@
   position: relative;
   width: 150px;
   aspect-ratio: 264 / 354;
-  border-radius: 0;
+  border-radius: var(--gn-radius);
   overflow: hidden;
   scroll-snap-align: start;
   outline: none;
@@ -131,31 +58,13 @@
   object-fit: cover;
 }
 
-/* Square covers; the row's first and last ones carry the brand diagonal cut
-   (top-left / bottom-right) like the Dock and the search field. The cut is on
-   the image so the focus ring of the tile is not clipped. */
-.tile:first-child img {
-  clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px);
-}
-
-.tile:last-child img {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
-}
-
-.tile:only-child img {
-  clip-path: polygon(
-    14px 0,
-    100% 0,
-    100% calc(100% - 14px),
-    calc(100% - 14px) 100%,
-    0 100%,
-    0 14px
-  );
-}
-
 .tile:hover,
 .tile:focus-visible {
   transform: scale(1.08);
+  /* the dark gap keeps the green ring legible over bright cover art */
+  box-shadow:
+    0 0 0 2px var(--gn-background),
+    0 0 0 4px var(--gn-focus);
   z-index: 1;
 }
 
