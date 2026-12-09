@@ -42,20 +42,20 @@ export interface RecapCustomization {
 
 /** Art opacity each template uses until the user moves the slider. */
 export const RECAP_BACKDROP_OPACITY = {
-  poster: 0.9,
-  dash: 0.9,
-  bento: 0.85,
-  aura: 0.4,
-  summary: 0.8,
+  poster: 0.95,
+  dash: 0.95,
+  bento: 0.95,
+  aura: 0.95,
+  summary: 0.95,
 } as const;
 
 /** Blur of the art, in pixels, each template uses until the user moves the slider. */
 export const RECAP_BACKDROP_BLUR = {
-  poster: 35,
-  dash: 35,
-  bento: 50,
-  aura: 60,
-  summary: 80,
+  poster: 5,
+  dash: 5,
+  bento: 5,
+  aura: 5,
+  summary: 5,
 } as const;
 
 /** Largest blur the user can pick, in pixels. */

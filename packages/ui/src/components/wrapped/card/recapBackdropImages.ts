@@ -44,6 +44,9 @@ export function getRecapBackdropImages(
   };
 
   for (const artwork of game.artworks ?? []) {
+    // Transparent artworks are logos and wordmarks: drawn over the card they
+    // read as a white block, not a backdrop.
+    if (artwork.alphaChannel) continue;
     add("artwork", artwork.url, ImageSize.FULL_HD, ImageSize.SCREENSHOT_MED);
   }
   for (const screenshot of game.screenshots ?? []) {

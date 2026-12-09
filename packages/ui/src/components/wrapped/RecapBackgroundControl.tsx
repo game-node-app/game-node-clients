@@ -230,7 +230,7 @@ function BackdropGallery({
         role={"radiogroup"}
         aria-label={label}
         className={
-          "grid max-h-36 auto-rows-max grid-cols-3 gap-2 overflow-y-auto p-0.5"
+          "grid max-h-72 auto-rows-max grid-cols-2 gap-2 overflow-y-auto p-0.5"
         }
       >
         {images.map((image, index) => {
