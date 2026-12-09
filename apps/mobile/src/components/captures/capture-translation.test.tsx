@@ -503,4 +503,53 @@ describe("capture viewer interactions", () => {
       expect(pressed?.getAttribute("aria-pressed")).toBe("true");
     });
   });
+
+  it("zooms the capture from the controls and restores it", async () => {
+    mockTranslations();
+    mockComments([]);
+    const capture = makeCapture();
+    const renderedImages = () =>
+      Array.from(
+        document.querySelectorAll<HTMLImageElement>("img[data-capture-image]"),
+      );
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    expect(renderedImages().length).toBeGreaterThan(0);
+    expect(
+      renderedImages().every((image) =>
+        image.style.transform.includes("scale(1)"),
+      ),
+    ).toBe(true);
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "captures.viewer.zoomIn" })[0]!,
+    );
+
+    await waitFor(() =>
+      expect(
+        renderedImages().some((image) =>
+          image.style.transform.includes("scale(1.5)"),
+        ),
+      ).toBe(true),
+    );
+    expect(
+      screen.getAllByRole("button", { name: "captures.viewer.resetZoom" })[0]
+        ?.textContent,
+    ).toBe("150%");
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "captures.viewer.resetZoom" })[0]!,
+    );
+
+    await waitFor(() =>
+      expect(
+        renderedImages().every((image) =>
+          image.style.transform.includes("scale(1)"),
+        ),
+      ).toBe(true),
+    );
+  });
 });
