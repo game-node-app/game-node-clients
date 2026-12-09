@@ -145,6 +145,7 @@ vi.mock("@repo/ui", async () => {
     HomeView: () => null,
     RecentBlogPostsCarousel: () => null,
     RecommendationCarousel: () => null,
+    WhatToPlayHomeBlock: () => null,
     ReleaseStrip: () => null,
     SimpleInfiniteLoader: () => null,
     TrendingGamesList: () => null,

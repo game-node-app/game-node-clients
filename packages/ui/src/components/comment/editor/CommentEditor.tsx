@@ -1,5 +1,6 @@
 import { RichTextEditor } from "@mantine/tiptap";
 import { useTranslation } from "@repo/locales";
+import { cn } from "#@/util";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { EditorOptions, useEditor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -8,6 +9,7 @@ import { useMemo } from "react";
 
 interface Props extends Partial<EditorOptions> {
   onClick?: () => void;
+  className?: string;
 }
 
 const createCommentEditorExtensions = (placeholder: string) => [
@@ -17,7 +19,7 @@ const createCommentEditorExtensions = (placeholder: string) => [
   }),
 ];
 
-const CommentEditor = ({ onClick, ...editorOptions }: Props) => {
+const CommentEditor = ({ onClick, className, ...editorOptions }: Props) => {
   const { t } = useTranslation();
 
   const placeholder = t("comment.placeholders.writeComment");
@@ -40,7 +42,7 @@ const CommentEditor = ({ onClick, ...editorOptions }: Props) => {
   return (
     <RichTextEditor
       editor={editor}
-      className={"w-full h-full"}
+      className={cn("w-full h-full", className)}
       onClick={onClick}
     >
       {editor && (

@@ -6,6 +6,8 @@ import { ConnectionsService } from "../../../../../wrapper/src/server";
  */
 export function useOwnUserConnections(options?: {
   refetchOnMount?: boolean | "always";
+  /** Skips the request when there is no session (signed-out views). */
+  enabled?: boolean;
 }) {
   return useQuery({
     queryKey: ["connections", "own"],

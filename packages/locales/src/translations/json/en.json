@@ -1179,6 +1179,7 @@
       "narrativeLabel": "Story / paragraph",
       "narrativePlaceholder": "Write what happened in this moment...",
       "emptyChapters": "No chapters in this album yet.",
+      "allCapturesInAlbum": "Every capture is already in this album.",
       "created": "Album created",
       "updated": "Album updated",
       "deleted": "Album deleted",
@@ -1196,6 +1197,11 @@
       "shortcutLike": "like",
       "shortcutCinema": "cinema mode",
       "shortcutClose": "close",
+      "shortcutZoom": "zoom",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoom": "Reset zoom",
       "publishedAgo": "Published {{ago}}",
       "highlightSection": "Highlight",
       "addToAlbum": "Add to album",
@@ -1223,7 +1229,7 @@
       "report": "Report",
       "reportSubmitted": "Report submitted. Thank you!",
       "spoilerFlagged": "Marked as spoiler for review",
-      "mobileGestureHint": "Swipe to navigate · pull sheet for comments",
+      "mobileGestureHint": "Swipe · pinch to zoom · pull for comments",
       "ownerSpoilerPill": "Spoiler · clear only for you",
       "spoilerClickReveal": "Click to reveal",
       "spoilerTapReveal": "Tap to reveal",
@@ -2148,6 +2154,153 @@
       "noEntry": "No entry found.",
       "notEnoughReviews": "We do not have enough reviews for this game."
     },
+    "page": {
+      "hero": {
+        "ratingCount": "User rating · {{count}}",
+        "ratingCountShort": "· {{count}} ratings",
+        "inLibraryWithStatus": "In your library · {{status}}"
+      },
+      "actions": {
+        "favorite": "Favorite",
+        "changeCover": "Change cover",
+        "share": "Share",
+        "remove": "Remove"
+      },
+      "rating": {
+        "title": "User ratings",
+        "medianCaption": "Median of scores",
+        "distributionLabel": "{{count}} reviews with {{rating}} stars"
+      },
+      "panel": {
+        "viewAll": "View all"
+      },
+      "reviews": {
+        "about": {
+          "description": "Your own review stays out of the community list. Tap the speech bubble to read and write comments on each review.",
+          "title": "About reviews"
+        },
+        "caption_one": "{{label}} review · {{order}}",
+        "caption_other": "{{label}} reviews · {{order}}",
+        "empty": "No reviews yet.",
+        "loadFailed": "Could not load reviews. Please try again.",
+        "order": {
+          "rating": "highest rated first",
+          "recent": "newest first",
+          "trending": "trending first"
+        },
+        "pageLabel": "Page {{page}}",
+        "paginationLabel": "Review pages",
+        "sort": {
+          "rating": "Rating",
+          "recent": "Recent",
+          "trending": "Trending"
+        },
+        "sortLabel": "Sort reviews",
+        "title": "Community reviews"
+      },
+      "discussion": {
+        "editorPlaceholder": "Share something about {{game}}…",
+        "mobileEditorPlaceholder": "Share something about the game…",
+        "communityPosts": "Community posts",
+        "postsCount_one": "{{label}} post",
+        "postsCount_other": "{{label}} posts",
+        "image": "Image",
+        "loadingMore": "Loading more posts…",
+        "toolbar": {
+          "bold": "B",
+          "boldLabel": "Bold",
+          "italic": "I",
+          "italicLabel": "Italic",
+          "underline": "U",
+          "underlineLabel": "Underline",
+          "strike": "S",
+          "strikeLabel": "Strikethrough",
+          "link": "Link",
+          "unlink": "Remove link"
+        }
+      },
+      "captures": {
+        "count_one": "{{count}} capture",
+        "count_other": "{{count}} captures",
+        "hiddenSpoilers_one": "· {{count}} hidden for spoiler",
+        "hiddenSpoilers_other": "· {{count}} hidden for spoilers",
+        "hiddenSpoilersShort_one": "· {{count}} hidden",
+        "hiddenSpoilersShort_other": "· {{count}} hidden",
+        "sortTrending": "Trending",
+        "sortNewest": "Newest",
+        "sortMostLiked": "Most liked",
+        "sortMenuLabel": "Sort captures",
+        "momentsLabel": "Filter by moment",
+        "loadMore": "Load more captures",
+        "openCapture": "Open capture · {{count}} comments",
+        "openCaptureNoComments": "Open capture",
+        "contextBadge": "{{moment}} · {{hours}} h played",
+        "contextBadgeHours": "{{hours}} h played",
+        "spoilerVeil": "Spoiler · {{moment}}",
+        "spoilerVeilCompare": "After {{threshold}} h · you're at {{viewer}} h",
+        "spoilerVeilThreshold": "After {{threshold}} h",
+        "shareMomentTitle": "Share a moment",
+        "shareMomentDescription": "Send captures of {{game}} from your gallery. We detect the game and tag the hours played on each one.",
+        "uploadFormats": "PNG, JPG or WebP · up to {{size}} · batch upload",
+        "noSpoilersTitle": "No spoilers",
+        "noSpoilersReached": "How far you've got: {{hours}} h",
+        "noSpoilersDescription": "Captures marked as endgame or taken after your playtime stay blurred until you reveal them.",
+        "topMomentsTitle": "Most captured moments",
+        "emptyTitle": "No captures yet",
+        "emptyDescription": "Be the first to share a moment from this game.",
+        "mobileFabLabel": "Upload captures",
+        "like": "Like capture",
+        "unlike": "Remove like"
+      },
+      "overview": {
+        "readMore": "Read more",
+        "readLess": "Read less",
+        "screenshots": "Screenshots",
+        "screenshotLabel": "Open screenshot {{index}}",
+        "progressXp": "{{current}} of {{total}} XP",
+        "sessionsTotal": "Total time",
+        "sessionsRecent": "Last 2 weeks",
+        "sessionsLastPlayed": "Last played",
+        "sessionsSource": "Imported from {{source}}",
+        "achievementRarity": "Rare · {{percent}}% of players",
+        "details": "Details",
+        "detailDeveloper": "Developer",
+        "detailPublisher": "Publisher",
+        "progressAddedDesc": "Game in your collection",
+        "progressReviewedDesc": "You published a review",
+        "progressFinishedDesc": "Mark as finished",
+        "timeToBeat": "Time to beat",
+        "seeMore": "See more",
+        "seeLess": "See less"
+      },
+      "achievements": {
+        "storesLabel": "Stores with achievements",
+        "filters": {
+          "label": "Filter achievements",
+          "all": "All",
+          "obtained": "Obtained",
+          "locked": "Locked",
+          "empty": "No achievements match this filter."
+        },
+        "progressOn": "Your progress on {{store}}",
+        "availableOn": "Achievements on {{store}}",
+        "obtainedOfTotal": "{{obtained}} of {{total}}",
+        "totalCount_one": "{{count}} achievement",
+        "totalCount_other": "{{count}} achievements",
+        "ownedByPlayers": "{{percent}}% of players",
+        "gamerscore": "Gamerscore {{obtained}} of {{total}}",
+        "gamerscoreShort": "+{{score}} G",
+        "platformProgress": "Progress by platform",
+        "storeProgressLabel": "{{store}} achievement progress",
+        "trophies": {
+          "platinum": "Platinum",
+          "gold": "Gold",
+          "silver": "Silver",
+          "bronze": "Bronze"
+        },
+        "empty": "This game has no achievements."
+      }
+    },
     "progress": {
       "added": "Added",
       "finished": "Finished",
@@ -2220,6 +2373,7 @@
     },
     "tabs": {
       "achievements": "Achievements",
+      "captures": "Captures",
       "discussion": "Discussion",
       "overview": "Overview",
       "reviews": "Reviews"
@@ -5313,6 +5467,127 @@
   "recommendation": {
     "basedOnPlayed": "Based on your played games",
     "gamesYouMayLike": "{{name}} games you may like"
+  },
+  "whatToPlay": {
+    "libraryButton": "What to play?",
+    "aria": {
+      "close": "Close the picker",
+      "progress": "Round {{round}} of {{total}}"
+    },
+    "meta": {
+      "hours": "~{{hours}} h"
+    },
+    "home": {
+      "title": "Not sure what to play?",
+      "subtitle_one": "You have {{count}} planned game. We picked three for today.",
+      "subtitle_other": "You have {{count}} planned games. We picked three for today.",
+      "adjust": "Adjust and draw",
+      "drawNow": "Draw now",
+      "footnote": "The three suggestions change once a day. “Not now” hides the game from the picker for 30 days.",
+      "eyebrows": {
+        "shortSession": "Short session",
+        "longestQueued": "Longest in the queue",
+        "matchesYou": "Matches you"
+      },
+      "descriptions": {
+        "shortAfternoon": "You can beat it in an afternoon.",
+        "shortWeekend": "You can beat it in a weekend.",
+        "shortTwoWeekends": "You can beat it in two weekends.",
+        "longestQueued": "Planned since {{year}}. Maybe it's time.",
+        "matchesYou_one": "Similar to {{name}}, which you rated {{count}} star.",
+        "matchesYou_other": "Similar to {{name}}, which you rated {{count}} stars.",
+        "matchesYouSimilar": "Similar to {{name}}, which you enjoyed.",
+        "matchesYouFallback": "Picked for you from your backlog."
+      }
+    },
+    "filters": {
+      "title": "What to play now?",
+      "subtitle": "We draw from your library. You just set the mood.",
+      "groups": {
+        "source": "Draw from",
+        "sourceHint": "Library status",
+        "playtime": "How much time do you have?",
+        "playtimeHint": "Average time to beat the main story",
+        "platform": "Where will you play?",
+        "platformHint": "Platforms you own",
+        "mood": "Mood",
+        "moodHint": "Optional · uses the games' genres"
+      },
+      "chips": {
+        "planned": "Planned",
+        "playing": "Playing",
+        "dropped": "Dropped",
+        "droppedSecondChance": "2nd chance",
+        "collection": "Collection: {{name}}"
+      },
+      "playtime": {
+        "any": "Any",
+        "short": "Up to 10 h",
+        "medium": "10 to 30 h",
+        "long": "30 h or more",
+        "longShort": "30 h +"
+      },
+      "mood": {
+        "any": "Any",
+        "relax": "Relax",
+        "story": "Story",
+        "challenge": "Challenge",
+        "action": "Action"
+      },
+      "footer": {
+        "count_one": "{{count}} game",
+        "count_other": "{{count}} games",
+        "matches_one": "matches",
+        "matches_other": "match",
+        "noMatches": "No games match these filters.",
+        "duel": "Duel of 8",
+        "duelShort": "Duel",
+        "draw": "Draw a game",
+        "drawAmong": "Draw from {{count}}"
+      }
+    },
+    "result": {
+      "title": "Your next playthrough",
+      "subtitle": "Not feeling it? Draw another or leave it for later.",
+      "eyebrow": "How about today…",
+      "tags": {
+        "playtime": "~{{hours}} h to beat",
+        "ownedPlatforms": "You own it on {{platforms}}"
+      },
+      "reasons": {
+        "queued": "Planned since {{date}}",
+        "queuedAge_one": "(almost {{count}} year queued)",
+        "queuedAge_other": "(almost {{count}} years queued)",
+        "queuedMonths_one": "({{count}} month queued)",
+        "queuedMonths_other": "({{count}} months queued)",
+        "fitsPlaytime": "Fits your {{range}} filter",
+        "similar_one": "Similar to {{name}}, which you rated {{count}} star",
+        "similar_other": "Similar to {{name}}, which you rated {{count}} stars",
+        "friendsFinished_one": "{{count}} person you follow finished it (average rating {{rating}})",
+        "friendsFinished_other": "{{count}} people you follow finished it (average rating {{rating}})",
+        "friendsFinishedNoRating_one": "{{count}} person you follow finished it",
+        "friendsFinishedNoRating_other": "{{count}} people you follow finished it"
+      },
+      "back": "Filters",
+      "notNow": "Not now",
+      "drawAnother": "Draw another",
+      "startPlaying": "Start playing",
+      "adjustFilters": "Adjust filters"
+    },
+    "duel": {
+      "title": "Which one would you play today?",
+      "subtitle": "Round {{round}} of {{total}} · pick one until a winner remains.",
+      "hint": "Tip: ← and → pick, space skips the round.",
+      "neither": "Neither one",
+      "back": "Filters",
+      "empty": "No games left with these filters. Adjust the filters and try again."
+    },
+    "toasts": {
+      "snoozeSuccess": "Not now. This game stays out of the picker for 30 days.",
+      "snoozeError": "Couldn't hide that game. Try again.",
+      "startPlayingSuccess": "Status changed to Playing.",
+      "startPlayingError": "Couldn't start the game. Try again."
+    }
   },
   "reports": {
     "title": "Report content",

@@ -1,12 +1,17 @@
 import { UseCommentsProps } from "#@/components/comment/hooks/useComments";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
-import { ActionIcon, Text } from "@mantine/core";
+import { ActionIcon, ActionIconProps, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { StatisticsSourceRequestDto } from "@repo/wrapper/server";
 import { IconMessageCircle } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 
-interface Props extends Pick<UseCommentsProps, "sourceId" | "sourceType"> {
+interface Props
+  extends Pick<UseCommentsProps, "sourceId" | "sourceType">,
+    Omit<ActionIconProps, "onClick"> {
   onClick: () => void;
+  /** Replaces the default speech-bubble icon (the game page uses the design's double bubble). */
+  icon?: ReactNode;
 }
 
 /**
@@ -14,7 +19,13 @@ interface Props extends Pick<UseCommentsProps, "sourceId" | "sourceType"> {
  * replies), the same query the like button already reads, instead of loading
  * a page of comments per card just for its total.
  */
-const ItemCommentsButton = ({ onClick, sourceId, sourceType }: Props) => {
+const ItemCommentsButton = ({
+  onClick,
+  sourceId,
+  sourceType,
+  icon,
+  ...others
+}: Props) => {
   const { t } = useTranslation();
   const statisticsQuery = useItemStatistics(
     sourceId,
@@ -30,8 +41,9 @@ const ItemCommentsButton = ({ onClick, sourceId, sourceType }: Props) => {
       color={"var(--gn-text)"}
       aria-label={t("actions.viewComments")}
       loading={statisticsQuery.isLoading}
+      {...others}
     >
-      <IconMessageCircle className={"me-0.5"} />
+      {icon ?? <IconMessageCircle className={"me-0.5"} />}
       {totalCommentsCount > 0 && <Text>{totalCommentsCount}</Text>}
     </ActionIcon>
   );

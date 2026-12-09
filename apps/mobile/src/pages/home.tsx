@@ -13,9 +13,9 @@ import {
   HomeEventsSection,
   HomeView,
   RecentBlogPostsCarousel,
-  RecommendationCarousel,
   ReleaseStrip,
   TrendingReviewCarousel,
+  WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { Activity } from "@repo/wrapper/server";
 import { IconCamera } from "@tabler/icons-react";
@@ -152,7 +152,7 @@ const HomePage = () => {
         >
           <ConsoleHero />
           {eventsSection}
-          {userId && <RecommendationCarousel criteria={"finished"} />}
+          {userId && <WhatToPlayHomeBlock />}
           <TrendingReviewCarousel
             slideSize={210}
             // Tall enough for a full review plus its translation line above the

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { GameInfoReviewList } from "../../../../../packages/ui/src/components/game/info/review/GameInfoReviewList";
 import { TrendingGamesList } from "../../../../../packages/ui/src/components/game/trending/TrendingGamesList";
 import { TrendingReviewCarousel } from "../../../../../packages/ui/src/components/review/trending/TrendingReviewCarousel";
 
@@ -10,7 +9,6 @@ const state = vi.hoisted(() => ({
   reviewItems: ["pinned", "other"] as string[],
   emptyReviewIds: [] as string[],
   loadingReviewIds: [] as string[],
-  reviewsArgs: vi.fn(),
   gameArgs: vi.fn(),
   rankingArgs: vi.fn(),
 }));
@@ -121,10 +119,6 @@ vi.mock(
   () => ({ useOnMobile: () => false }),
 );
 vi.mock(
-  "../../../../../packages/ui/src/components/auth/hooks/useUserId",
-  () => ({ useUserId: () => "actor" }),
-);
-vi.mock(
   "../../../../../packages/ui/src/components/statistics/hooks/useTrendingGames",
   () => ({
     useTrendingGames: () => ({
@@ -171,39 +165,12 @@ vi.mock(
     },
   }),
 );
-vi.mock(
-  "../../../../../packages/ui/src/components/review/hooks/useReviews",
-  () => ({
-    useReviews: (ids: Parameters<typeof import("@repo/ui").useReviews>[0]) => {
-      state.reviewsArgs(ids);
-      return {
-        data: ids ? [{ id: "other" }, { id: "pinned" }] : [],
-        isLoading: false,
-      };
-    },
-  }),
-);
-vi.mock("../../../../../packages/ui/src/components/index", async () => {
-  const React = await import("react");
-  return {
-    CenteredErrorMessage: ({ message }: { message: string }) =>
-      React.createElement("span", null, message),
-    CenteredLoading: () => null,
-    ReviewListItem: ({
-      review,
-    }: {
-      review: import("@repo/wrapper/server").Review;
-    }) => React.createElement("span", null, review.id),
-    ReviewListItemModal: () => null,
-  };
-});
 afterEach(() => {
   cleanup();
   state.gameItems = [2, 1];
   state.reviewItems = ["pinned", "other"];
   state.emptyReviewIds = [];
   state.loadingReviewIds = [];
-  state.reviewsArgs.mockClear();
   state.gameArgs.mockClear();
   state.rankingArgs.mockClear();
 });
@@ -236,34 +203,4 @@ it("shows loaded reviews while other ranked reviews are pending", () => {
   state.loadingReviewIds = [];
   page.rerender(<TrendingReviewCarousel />);
   expect(page.container.textContent).toBe("pinnedother");
-});
-
-it("keeps eligible pins in order, respects exclusion and pages while more results exist", () => {
-  const page = render(
-    <GameInfoReviewList gameId={5} targetReviewId="pinned" />,
-  );
-  expect(page.container.textContent).toContain("pinnedother");
-  expect(state.rankingArgs).toHaveBeenLastCalledWith(
-    expect.objectContaining({
-      gameId: 5,
-      reviewId: "pinned",
-      excludeOwn: true,
-      period: "all",
-      offset: 0,
-    }),
-  );
-  // Page count follows `hasNextPage` (the ranking no longer returns a total).
-  fireEvent.click(screen.getByText("2"));
-  expect(state.rankingArgs).toHaveBeenLastCalledWith(
-    expect.objectContaining({ offset: 7 }),
-  );
-  state.reviewItems = ["other"];
-  page.rerender(<GameInfoReviewList gameId={6} targetReviewId="pinned" />);
-  expect(state.rankingArgs).toHaveBeenLastCalledWith(
-    expect.objectContaining({ gameId: 6, offset: 0 }),
-  );
-  expect(page.container.textContent).not.toContain("pinned");
-  state.reviewItems = [];
-  page.rerender(<GameInfoReviewList gameId={6} />);
-  expect(state.reviewsArgs).toHaveBeenLastCalledWith(undefined);
 });

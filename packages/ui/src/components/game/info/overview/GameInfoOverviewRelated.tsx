@@ -1,0 +1,107 @@
+import { useRelatedGames } from "#@/components/game/hooks/useRelatedGames";
+import { GameInfoOverviewGamesRow } from "#@/components/game/info/overview/GameInfoOverviewGamesRow";
+import {
+  getRelatedGamesForRelations,
+  type GameRelatedRelation,
+} from "#@/components/game/info/overview/getRelatedGamesForRelations";
+import { cn } from "#@/util";
+import { useTranslation } from "@repo/locales";
+import { useState } from "react";
+
+/** Similar covers the design shows before "Ver mais". */
+const SIMILAR_GAMES_PREVIEW = 5;
+/** Preview on wide screens, matching the row's columns (7 from 2xl, 8 from 3xl). */
+const SIMILAR_GAMES_PREVIEW_2XL = 7;
+const SIMILAR_GAMES_PREVIEW_3XL = 8;
+
+/** Hides collapsed previews past the columns the current breakpoint shows. */
+function getPreviewItemClassName(index: number) {
+  if (index >= SIMILAR_GAMES_PREVIEW_2XL) return "hidden 3xl:block";
+  if (index >= SIMILAR_GAMES_PREVIEW) return "hidden 2xl:block";
+  return undefined;
+}
+
+const RELATED_ROWS = [
+  {
+    titleKey: "game.extra.otherVersions",
+    relations: ["remasters", "remakes", "expandedGames"],
+  },
+  { titleKey: "game.extra.remakeOf", relations: ["remakeOf"] },
+  { titleKey: "game.extra.remasterOf", relations: ["remasterOf"] },
+  { titleKey: "game.extra.expandedGameOf", relations: ["expandedGameOf"] },
+  { titleKey: "game.extra.expansionOf", relations: ["expansionOf"] },
+  { titleKey: "game.extra.expansions", relations: ["expansions"] },
+  { titleKey: "game.extra.dlcOf", relations: ["dlcOf"] },
+  { titleKey: "game.extra.dlcs", relations: ["dlcs"] },
+] as const satisfies readonly {
+  titleKey: string;
+  relations: readonly GameRelatedRelation[];
+}[];
+
+export interface GameInfoOverviewRelatedProps {
+  gameId: number;
+}
+
+/**
+ * Full-width footer of the overview: similar games (5 covers, expandable) and
+ * every other relation the game has (other versions, remakes, DLCs…), each
+ * rendered with the same row style and only when it has games.
+ */
+export function GameInfoOverviewRelated({
+  gameId,
+}: GameInfoOverviewRelatedProps) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const related = useRelatedGames(gameId).data;
+
+  const similarGames = related?.similarGames ?? [];
+  const visibleSimilarGames = expanded
+    ? similarGames
+    : similarGames.slice(0, SIMILAR_GAMES_PREVIEW_3XL);
+
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <GameInfoOverviewGamesRow
+        slot="overview-similar-games"
+        title={t("game.extra.similarGames")}
+        games={visibleSimilarGames}
+        getItemClassName={expanded ? undefined : getPreviewItemClassName}
+        action={
+          similarGames.length > SIMILAR_GAMES_PREVIEW ? (
+            <button
+              type="button"
+              onClick={() => setExpanded((current) => !current)}
+              className={cn(
+                "text-[13px] font-medium text-brand",
+                // Nothing left to expand when the wide preview already shows all.
+                !expanded &&
+                  similarGames.length <= SIMILAR_GAMES_PREVIEW_2XL &&
+                  "2xl:hidden",
+                !expanded &&
+                  similarGames.length <= SIMILAR_GAMES_PREVIEW_3XL &&
+                  "3xl:hidden",
+              )}
+            >
+              {expanded
+                ? t("game.page.overview.seeLess")
+                : t("game.page.overview.seeMore")}
+            </button>
+          ) : undefined
+        }
+      />
+      {RELATED_ROWS.map((row) => {
+        const games = getRelatedGamesForRelations(related, row.relations);
+        if (games.length === 0) return null;
+
+        return (
+          <GameInfoOverviewGamesRow
+            key={row.titleKey}
+            slot={`overview-related-${row.relations.join("-")}`}
+            title={t(row.titleKey)}
+            games={games}
+          />
+        );
+      })}
+    </div>
+  );
+}

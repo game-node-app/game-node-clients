@@ -312,9 +312,9 @@ describe("capture caption translation", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("keeps the original caption in the edit modal", async () => {
+  it("shows the owner their own caption untranslated, also in the edit modal", async () => {
     signIn("owner");
-    mockTranslations();
+    const translationsSpy = mockTranslations();
     mockComments([]);
     vi.spyOn(
       TranslationsService,
@@ -345,10 +345,17 @@ describe("capture caption translation", () => {
     );
 
     await waitFor(() =>
-      expect(screen.getAllByText("“Legenda traduzida”").length).toBeGreaterThan(
+      expect(screen.getAllByText("“Legenda original”").length).toBeGreaterThan(
         0,
       ),
     );
+    expect(screen.queryByText("“Legenda traduzida”")).toBeNull();
+    // The author's own text never asks for a translation.
+    expect(
+      translationsSpy.mock.calls.some(([body]) =>
+        body.sourceIds.includes("pt-caption-1"),
+      ),
+    ).toBe(false);
 
     fireEvent.click(screen.getAllByRole("button", { name: "Editar" })[0]!);
 
@@ -495,5 +502,54 @@ describe("capture viewer interactions", () => {
         .find((button) => button.hasAttribute("aria-pressed"));
       expect(pressed?.getAttribute("aria-pressed")).toBe("true");
     });
+  });
+
+  it("zooms the capture from the controls and restores it", async () => {
+    mockTranslations();
+    mockComments([]);
+    const capture = makeCapture();
+    const renderedImages = () =>
+      Array.from(
+        document.querySelectorAll<HTMLImageElement>("img[data-capture-image]"),
+      );
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    expect(renderedImages().length).toBeGreaterThan(0);
+    expect(
+      renderedImages().every((image) =>
+        image.style.transform.includes("scale(1)"),
+      ),
+    ).toBe(true);
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "captures.viewer.zoomIn" })[0]!,
+    );
+
+    await waitFor(() =>
+      expect(
+        renderedImages().some((image) =>
+          image.style.transform.includes("scale(1.5)"),
+        ),
+      ).toBe(true),
+    );
+    expect(
+      screen.getAllByRole("button", { name: "captures.viewer.resetZoom" })[0]
+        ?.textContent,
+    ).toBe("150%");
+
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "captures.viewer.resetZoom" })[0]!,
+    );
+
+    await waitFor(() =>
+      expect(
+        renderedImages().every((image) =>
+          image.style.transform.includes("scale(1)"),
+        ),
+      ).toBe(true),
+    );
   });
 });

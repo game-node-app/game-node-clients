@@ -19,7 +19,9 @@ export const DEFAULT_SEARCH_TRENDING_GAMES_DTO = {
   period: period.MONTH,
 };
 
-const RESPONSIVE_HERO_MAX_GAMES = 15;
+// Upper bound for the responsive hero rail; the hero only shows as many as fit
+// its width (~86px per thumbnail), so ultrawide screens fill the row.
+const RESPONSIVE_HERO_MAX_GAMES = 28;
 
 const TrendingGamesList = ({
   cols,

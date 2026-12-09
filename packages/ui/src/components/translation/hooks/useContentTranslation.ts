@@ -1,3 +1,4 @@
+import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useContentTranslationPreferences } from "#@/components/translation/hooks/useContentTranslationPreferences";
 import { primaryLanguageSubtag } from "#@/components/translation/util/contentTranslationLanguages";
 import {
@@ -22,6 +23,8 @@ export interface UseContentTranslationOptions {
   sourceId: string | null | undefined;
   /** The original text as rendered (HTML for rich content, plain text otherwise). */
   content: string | null | undefined;
+  /** Who wrote the text: authors always read their own words untranslated. */
+  authorId?: string | null;
   enabled?: boolean;
 }
 
@@ -86,9 +89,11 @@ export function useContentTranslation({
   sourceType,
   sourceId,
   content,
+  authorId,
   enabled = true,
 }: UseContentTranslationOptions): ContentTranslationState {
   const locale = useContentTranslationLocale();
+  const viewerId = useUserId();
   const { preferences, isReady } = useContentTranslationPreferences();
   // The reader's own pick, scoped to the item it was made on: views that reuse
   // one hook while paging between items (capture viewer, feed carousel) start
@@ -100,7 +105,9 @@ export function useContentTranslation({
   } | null>(null);
   const choice = picked?.itemKey === itemKey ? picked.choice : null;
   const text = content ?? "";
-  const canTranslate = enabled && !!sourceId && hasVisibleText(text);
+  const isOwnContent = !!authorId && authorId === viewerId;
+  const canTranslate =
+    enabled && !isOwnContent && !!sourceId && hasVisibleText(text);
 
   const query = useQuery<TranslationResponseDto | null>({
     queryKey: getContentTranslationKey(

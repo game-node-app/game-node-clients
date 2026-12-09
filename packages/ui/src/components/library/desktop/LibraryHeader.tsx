@@ -1,10 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
-import { IconDownload, IconLink, IconPlus } from "@tabler/icons-react";
+import {
+  IconDice5,
+  IconDownload,
+  IconLink,
+  IconPlus,
+} from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import { FollowService } from "@repo/wrapper/server";
 import { cn, createErrorNotification, Link } from "#@/util";
 import { useOpenGameSearch } from "#@/context";
+import { useState } from "react";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
 import { useLibraryViews } from "#@/components/library/hooks/useLibraryViews";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
@@ -14,10 +20,14 @@ import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { getLibraryStatusLabelKey } from "#@/components/library/primitives/types";
 import { countActiveLibraryFilters } from "#@/components/library/state/libraryQuery";
+import { WhatToPlayModal } from "#@/components/what-to-play/WhatToPlayModal";
 import { LibraryStatusSpectrum } from "./LibraryStatusSpectrum";
 
 const SECONDARY_BUTTON_CLASS =
   "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-sm border border-nav-border bg-nav-raised px-4 text-sm font-medium text-nav-text transition-colors hover:bg-nav-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-60";
+
+const PICKER_BUTTON_CLASS =
+  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-sm border border-solid border-brand bg-transparent px-4 text-sm font-semibold text-brand transition-colors hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-60";
 
 const PRIMARY_BUTTON_CLASS =
   "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-sm bg-brand px-4 text-sm font-semibold text-brand-filled-text transition-colors hover:bg-brand-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-60";
@@ -42,6 +52,7 @@ export function LibraryHeader({ className }: LibraryHeaderProps) {
   const followStatus = useFollowStatus(viewerId, ownerId);
   const isFollowing = followStatus.data?.isFollowing ?? false;
   const language = i18n.resolvedLanguage || i18n.language || "en";
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const followMutation = useMutation({
     mutationFn: async (follow: boolean) => {
@@ -149,6 +160,14 @@ export function LibraryHeader({ className }: LibraryHeaderProps) {
 
       {isEmptyOwnerLibrary ? null : isOwner ? (
         <>
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className={PICKER_BUTTON_CLASS}
+          >
+            <IconDice5 size={16} aria-hidden />
+            {t("whatToPlay.libraryButton")}
+          </button>
           <Link href="/importer" className={SECONDARY_BUTTON_CLASS}>
             <IconDownload size={16} aria-hidden />
             {t("library.header.importGames")}
@@ -201,6 +220,11 @@ export function LibraryHeader({ className }: LibraryHeaderProps) {
           </button>
         </>
       )}
+      <WhatToPlayModal
+        opened={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        initial={{ step: "filters" }}
+      />
     </div>
   );
 }

@@ -1179,6 +1179,7 @@
       "narrativeLabel": "Parágrafo da captura",
       "narrativePlaceholder": "Escreva o que aconteceu neste momento...",
       "emptyChapters": "Nenhum capítulo neste álbum ainda.",
+      "allCapturesInAlbum": "Todas as capturas já estão neste álbum.",
       "created": "Álbum criado",
       "updated": "Álbum atualizado",
       "deleted": "Álbum excluído",
@@ -1196,6 +1197,11 @@
       "shortcutLike": "curtir",
       "shortcutCinema": "modo cinema",
       "shortcutClose": "fechar",
+      "shortcutZoom": "zoom",
+      "zoom": "Zoom",
+      "zoomIn": "Ampliar",
+      "zoomOut": "Reduzir",
+      "resetZoom": "Restaurar zoom",
       "publishedAgo": "Publicada {{ago}}",
       "highlightSection": "Destacar",
       "addToAlbum": "Adicionar a álbum",
@@ -1223,7 +1229,7 @@
       "report": "Denunciar",
       "reportSubmitted": "Denúncia enviada. Obrigado!",
       "spoilerFlagged": "Marcada como spoiler",
-      "mobileGestureHint": "Deslize para navegar · puxe a folha para ver comentários",
+      "mobileGestureHint": "Deslize · pince para zoom · puxe para comentários",
       "ownerSpoilerPill": "Spoiler · nítido só p/ você",
       "spoilerClickReveal": "Clique para revelar",
       "spoilerTapReveal": "Toque para revelar",
@@ -2148,6 +2154,153 @@
       "noEntry": "Nenhuma entrada encontrada.",
       "notEnoughReviews": "Não temos avaliações suficientes para este jogo."
     },
+    "page": {
+      "hero": {
+        "ratingCount": "Avaliação dos usuários · {{count}}",
+        "ratingCountShort": "· {{count}} avaliações",
+        "inLibraryWithStatus": "Na sua biblioteca · {{status}}"
+      },
+      "actions": {
+        "favorite": "Favorito",
+        "changeCover": "Trocar capa",
+        "share": "Compartilhar",
+        "remove": "Remover"
+      },
+      "rating": {
+        "title": "Avaliação dos usuários",
+        "medianCaption": "Mediana das notas",
+        "distributionLabel": "{{count}} avaliações com {{rating}} estrelas"
+      },
+      "panel": {
+        "viewAll": "Ver todas"
+      },
+      "reviews": {
+        "about": {
+          "description": "A sua avaliação fica fora da lista da comunidade. Toque no balão para ver e escrever comentários em cada avaliação.",
+          "title": "Sobre as avaliações"
+        },
+        "caption_one": "{{label}} avaliação · {{order}}",
+        "caption_other": "{{label}} avaliações · {{order}}",
+        "empty": "Nenhuma avaliação ainda.",
+        "loadFailed": "Não foi possível carregar as avaliações. Tente novamente.",
+        "order": {
+          "rating": "maior nota primeiro",
+          "recent": "mais recentes primeiro",
+          "trending": "em alta primeiro"
+        },
+        "pageLabel": "Página {{page}}",
+        "paginationLabel": "Páginas de avaliações",
+        "sort": {
+          "rating": "Nota",
+          "recent": "Recentes",
+          "trending": "Em alta"
+        },
+        "sortLabel": "Ordenar avaliações",
+        "title": "Avaliações da comunidade"
+      },
+      "discussion": {
+        "editorPlaceholder": "Compartilhe algo sobre {{game}}…",
+        "mobileEditorPlaceholder": "Compartilhe algo sobre o jogo…",
+        "communityPosts": "Postagens da comunidade",
+        "postsCount_one": "{{label}} postagem",
+        "postsCount_other": "{{label}} postagens",
+        "image": "Imagem",
+        "loadingMore": "Carregando mais postagens…",
+        "toolbar": {
+          "bold": "B",
+          "boldLabel": "Negrito",
+          "italic": "I",
+          "italicLabel": "Itálico",
+          "underline": "U",
+          "underlineLabel": "Sublinhado",
+          "strike": "S",
+          "strikeLabel": "Tachado",
+          "link": "Link",
+          "unlink": "Remover link"
+        }
+      },
+      "captures": {
+        "count_one": "{{count}} captura",
+        "count_other": "{{count}} capturas",
+        "hiddenSpoilers_one": "· {{count}} oculta por spoiler",
+        "hiddenSpoilers_other": "· {{count}} ocultas por spoiler",
+        "hiddenSpoilersShort_one": "· {{count}} oculta",
+        "hiddenSpoilersShort_other": "· {{count}} ocultas",
+        "sortTrending": "Em alta",
+        "sortNewest": "Recentes",
+        "sortMostLiked": "Mais curtidas",
+        "sortMenuLabel": "Ordenar capturas",
+        "momentsLabel": "Filtrar por momento",
+        "loadMore": "Carregar mais capturas",
+        "openCapture": "Abrir captura · {{count}} comentários",
+        "openCaptureNoComments": "Abrir captura",
+        "contextBadge": "{{moment}} · {{hours}} h de jogo",
+        "contextBadgeHours": "{{hours}} h de jogo",
+        "spoilerVeil": "Spoiler · {{moment}}",
+        "spoilerVeilCompare": "Depois de {{threshold}} h · você está em {{viewer}} h",
+        "spoilerVeilThreshold": "Depois de {{threshold}} h",
+        "shareMomentTitle": "Compartilhe um momento",
+        "shareMomentDescription": "Envie capturas de {{game}} da sua galeria. Detectamos o jogo e marcamos as horas jogadas em cada uma.",
+        "uploadFormats": "PNG, JPG ou WebP · até {{size}} · envio em lote",
+        "noSpoilersTitle": "Sem spoilers",
+        "noSpoilersReached": "Até onde você chegou: {{hours}} h",
+        "noSpoilersDescription": "Capturas marcadas como fim de jogo ou feitas depois do seu tempo de jogo ficam desfocadas até você revelar.",
+        "topMomentsTitle": "Momentos mais capturados",
+        "emptyTitle": "Nenhuma captura ainda",
+        "emptyDescription": "Seja a primeira pessoa a compartilhar um momento deste jogo.",
+        "mobileFabLabel": "Enviar capturas",
+        "like": "Curtir captura",
+        "unlike": "Remover curtida"
+      },
+      "overview": {
+        "readMore": "Ler mais",
+        "readLess": "Ler menos",
+        "screenshots": "Capturas de tela",
+        "screenshotLabel": "Abrir captura {{index}}",
+        "progressXp": "{{current}} de {{total}} XP",
+        "sessionsTotal": "Tempo total",
+        "sessionsRecent": "Últimas 2 semanas",
+        "sessionsLastPlayed": "Última vez jogado",
+        "sessionsSource": "Importado da {{source}}",
+        "achievementRarity": "Rara · {{percent}}% dos jogadores",
+        "details": "Detalhes",
+        "detailDeveloper": "Desenvolvedora",
+        "detailPublisher": "Editora",
+        "progressAddedDesc": "Jogo na sua coleção",
+        "progressReviewedDesc": "Você publicou uma avaliação",
+        "progressFinishedDesc": "Marque como concluído",
+        "timeToBeat": "Tempo para zerar",
+        "seeMore": "Ver mais",
+        "seeLess": "Ver menos"
+      },
+      "achievements": {
+        "storesLabel": "Lojas com conquistas",
+        "filters": {
+          "label": "Filtrar conquistas",
+          "all": "Todas",
+          "obtained": "Obtidas",
+          "locked": "Bloqueadas",
+          "empty": "Nenhuma conquista corresponde a este filtro."
+        },
+        "progressOn": "Seu progresso na {{store}}",
+        "availableOn": "Conquistas na {{store}}",
+        "obtainedOfTotal": "{{obtained}} de {{total}}",
+        "totalCount_one": "{{count}} conquista",
+        "totalCount_other": "{{count}} conquistas",
+        "ownedByPlayers": "{{percent}}% dos jogadores",
+        "gamerscore": "Gamerscore {{obtained}} de {{total}}",
+        "gamerscoreShort": "+{{score}} G",
+        "platformProgress": "Progresso por plataforma",
+        "storeProgressLabel": "Progresso de conquistas em {{store}}",
+        "trophies": {
+          "platinum": "Platina",
+          "gold": "Ouro",
+          "silver": "Prata",
+          "bronze": "Bronze"
+        },
+        "empty": "Este jogo não tem conquistas."
+      }
+    },
     "progress": {
       "added": "Adicionado",
       "finished": "Concluído",
@@ -2220,6 +2373,7 @@
     },
     "tabs": {
       "achievements": "Conquistas",
+      "captures": "Capturas",
       "discussion": "Discussão",
       "overview": "Visão Geral",
       "reviews": "Avaliações"
@@ -5313,6 +5467,127 @@
   "recommendation": {
     "basedOnPlayed": "Com base nos seus jogos jogados",
     "gamesYouMayLike": "Jogos de {{name}} que você pode gostar"
+  },
+  "whatToPlay": {
+    "libraryButton": "O que jogar?",
+    "aria": {
+      "close": "Fechar o seletor",
+      "progress": "Rodada {{round}} de {{total}}"
+    },
+    "meta": {
+      "hours": "~{{hours}} h"
+    },
+    "home": {
+      "title": "Sem ideia do que jogar?",
+      "subtitle_one": "Você tem {{count}} jogo planejado. Separamos três pra hoje.",
+      "subtitle_other": "Você tem {{count}} jogos planejados. Separamos três pra hoje.",
+      "adjust": "Ajustar e sortear",
+      "drawNow": "Sortear agora",
+      "footnote": "As três sugestões mudam uma vez por dia. “Agora não” esconde o jogo do seletor por 30 dias.",
+      "eyebrows": {
+        "shortSession": "Sessão curta",
+        "longestQueued": "Há mais tempo na fila",
+        "matchesYou": "Combina com você"
+      },
+      "descriptions": {
+        "shortAfternoon": "Dá pra zerar numa tarde.",
+        "shortWeekend": "Dá pra zerar num fim de semana.",
+        "shortTwoWeekends": "Dá pra zerar em dois fins de semana.",
+        "longestQueued": "Planejado desde {{year}}. Talvez seja a hora.",
+        "matchesYou_one": "Parecido com {{name}}, que você avaliou com {{count}} estrela.",
+        "matchesYou_other": "Parecido com {{name}}, que você avaliou com {{count}} estrelas.",
+        "matchesYouSimilar": "Parecido com {{name}}, que você curtiu.",
+        "matchesYouFallback": "Escolhido pra você a partir da sua lista."
+      }
+    },
+    "filters": {
+      "title": "O que jogar agora?",
+      "subtitle": "A gente sorteia da sua biblioteca. Você só ajusta o clima.",
+      "groups": {
+        "source": "De onde sortear",
+        "sourceHint": "Status da biblioteca",
+        "playtime": "Quanto tempo você tem?",
+        "playtimeHint": "Tempo médio pra zerar a história principal",
+        "platform": "Onde vai jogar?",
+        "platformHint": "Plataformas que você tem",
+        "mood": "Clima",
+        "moodHint": "Opcional · usa os gêneros dos jogos"
+      },
+      "chips": {
+        "planned": "Planejado",
+        "playing": "Jogando",
+        "dropped": "Abandonado",
+        "droppedSecondChance": "2ª chance",
+        "collection": "Coleção: {{name}}"
+      },
+      "playtime": {
+        "any": "Tanto faz",
+        "short": "Até 10 h",
+        "medium": "10 a 30 h",
+        "long": "30 h ou mais",
+        "longShort": "30 h +"
+      },
+      "mood": {
+        "any": "Qualquer",
+        "relax": "Relaxar",
+        "story": "História",
+        "challenge": "Desafio",
+        "action": "Ação"
+      },
+      "footer": {
+        "count_one": "{{count}} jogo",
+        "count_other": "{{count}} jogos",
+        "matches_one": "combina",
+        "matches_other": "combinam",
+        "noMatches": "Nenhum jogo combina com esses filtros.",
+        "duel": "Duelo de 8",
+        "duelShort": "Duelo",
+        "draw": "Sortear um jogo",
+        "drawAmong": "Sortear entre {{count}}"
+      }
+    },
+    "result": {
+      "title": "Sua próxima jogatina",
+      "subtitle": "Não curtiu? Sorteie outro ou deixe pra depois.",
+      "eyebrow": "Que tal hoje…",
+      "tags": {
+        "playtime": "~{{hours}} h pra zerar",
+        "ownedPlatforms": "Você tem no {{platforms}}"
+      },
+      "reasons": {
+        "queued": "Planejado desde {{date}}",
+        "queuedAge_one": "(quase {{count}} ano na fila)",
+        "queuedAge_other": "(quase {{count}} anos na fila)",
+        "queuedMonths_one": "({{count}} mês na fila)",
+        "queuedMonths_other": "({{count}} meses na fila)",
+        "fitsPlaytime": "Cabe no seu filtro de {{range}}",
+        "similar_one": "Parecido com {{name}}, que você avaliou com {{count}} estrela",
+        "similar_other": "Parecido com {{name}}, que você avaliou com {{count}} estrelas",
+        "friendsFinished_one": "{{count}} pessoa que você segue zerou (nota média {{rating}})",
+        "friendsFinished_other": "{{count}} pessoas que você segue zeraram (nota média {{rating}})",
+        "friendsFinishedNoRating_one": "{{count}} pessoa que você segue zerou",
+        "friendsFinishedNoRating_other": "{{count}} pessoas que você segue zeraram"
+      },
+      "back": "Filtros",
+      "notNow": "Agora não",
+      "drawAnother": "Sortear outro",
+      "startPlaying": "Começar a jogar",
+      "adjustFilters": "Ajustar filtros"
+    },
+    "duel": {
+      "title": "Qual você jogaria hoje?",
+      "subtitle": "Rodada {{round}} de {{total}} · escolha um até sobrar o vencedor.",
+      "hint": "Dica: ← e → escolhem, espaço pula a rodada.",
+      "neither": "Nenhum dos dois",
+      "back": "Filtros",
+      "empty": "Acabaram os jogos desse filtro. Ajuste os filtros e tente de novo."
+    },
+    "toasts": {
+      "snoozeSuccess": "Agora não. Esse jogo fica fora do seletor por 30 dias.",
+      "snoozeError": "Não deu pra esconder o jogo. Tenta de novo.",
+      "startPlayingSuccess": "Status alterado pra Jogando.",
+      "startPlayingError": "Não deu pra começar o jogo. Tenta de novo."
+    }
   },
   "reports": {
     "title": "Denunciar conteúdo",

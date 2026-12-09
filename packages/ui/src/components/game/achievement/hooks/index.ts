@@ -3,6 +3,7 @@
  */
 
 export * from "./useGameAchievements";
+export * from "./useGameAchievementsCount";
 export * from "./useGameAchievementsV2";
 export * from "./useObtainedGameAchievementActivity";
 export * from "./useObtainedGameAchievements";

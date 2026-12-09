@@ -260,3 +260,43 @@ ion-menu {
         animation: none;
     }
 }
+
+/* AppPage transparentHeader="media": the game page header floats over the
+   hero artwork, so its buttons sit on round media-scrim chips. */
+.gn-media-header ion-buttons {
+  gap: 8px;
+  padding-inline: 12px;
+}
+
+.gn-media-header ion-back-button,
+.gn-media-header ion-buttons > a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--gn-media-scrim) 45%, transparent);
+  color: var(--gn-media-text);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.gn-media-header ion-back-button {
+  --color: var(--gn-media-text);
+  --icon-font-size: 22px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --min-height: 40px;
+  --min-width: 40px;
+}
+
+.gn-media-header ion-buttons > a > * {
+  padding: 0;
+}
+
+.gn-media-header ion-buttons > a svg {
+  width: 20px;
+  height: 20px;
+  color: var(--gn-media-text);
+}

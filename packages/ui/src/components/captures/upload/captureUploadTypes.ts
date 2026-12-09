@@ -182,6 +182,12 @@ export interface CaptureUploadModalProps {
   onClose: () => void;
   defaultPinToShowcase?: boolean;
   /**
+   * Game pre-filled on every added file, e.g. when uploading from a game page.
+   * Detection still reads playtime/date from the file, but never replaces this
+   * game; the user can still change it in the batch panel.
+   */
+  defaultGame?: CaptureGameOption | null;
+  /**
    * Called with the captures the server accepted (HTTP 202). They are still
    * processing at this point, so callers must not expect a full
    * `CaptureResponseDto`; refresh the lists and let the processing banner/queue

@@ -23,6 +23,7 @@ import type { CreateCaptureAlbumDto } from '../models/CreateCaptureAlbumDto';
 import type { CreateCaptureCommentDto } from '../models/CreateCaptureCommentDto';
 import type { DetectCaptureContextRequestDto } from '../models/DetectCaptureContextRequestDto';
 import type { DetectCaptureContextResponseDto } from '../models/DetectCaptureContextResponseDto';
+import type { GameCapturesSummaryResponseDto } from '../models/GameCapturesSummaryResponseDto';
 import type { PaginatedCaptureCommentsResponseDto } from '../models/PaginatedCaptureCommentsResponseDto';
 import type { PaginatedCaptureFeedResponseDto } from '../models/PaginatedCaptureFeedResponseDto';
 import type { PaginatedCapturesResponseDto } from '../models/PaginatedCapturesResponseDto';
@@ -343,6 +344,7 @@ export class CapturesService {
      * @param cursor Opaque keyset cursor returned by the previous page's `nextCursor`. Takes precedence over `offset`.
      * @param offset
      * @param limit
+     * @param excludeAlbumId Leave out captures already in this album (the album picker). Ignored for albums the viewer cannot see.
      * @returns PaginatedCapturesResponseDto
      * @throws ApiError
      */
@@ -356,6 +358,7 @@ export class CapturesService {
         cursor?: string,
         offset?: number,
         limit: number = 24,
+        excludeAlbumId?: string,
     ): CancelablePromise<PaginatedCapturesResponseDto> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -368,6 +371,56 @@ export class CapturesService {
                 'moment': moment,
                 'albumId': albumId,
                 'search': search,
+                'sort': sort,
+                'cursor': cursor,
+                'offset': offset,
+                'limit': limit,
+                'excludeAlbumId': excludeAlbumId,
+            },
+        });
+    }
+    /**
+     * @param gameId
+     * @returns GameCapturesSummaryResponseDto
+     * @throws ApiError
+     */
+    public static capturesControllerGetGameSummaryV1(
+        gameId: number,
+    ): CancelablePromise<GameCapturesSummaryResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/captures/game/{gameId}/summary',
+            path: {
+                'gameId': gameId,
+            },
+        });
+    }
+    /**
+     * @param gameId
+     * @param moment
+     * @param sort `trending` weights likes and comments by recency and pages with `offset`; the other sorts page with `cursor`
+     * @param cursor Opaque keyset cursor returned by the previous page's `nextCursor`. Only for `newest` and `most_liked`; takes precedence over `offset`.
+     * @param offset
+     * @param limit
+     * @returns PaginatedCapturesResponseDto
+     * @throws ApiError
+     */
+    public static capturesControllerFindAllForGameV1(
+        gameId: number,
+        moment?: 'landscape' | 'boss' | 'photo_mode' | 'build' | 'achievement' | 'funny' | 'endgame',
+        sort: 'trending' | 'newest' | 'most_liked' = 'trending',
+        cursor?: string,
+        offset?: number,
+        limit: number = 24,
+    ): CancelablePromise<PaginatedCapturesResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/captures/game/{gameId}',
+            path: {
+                'gameId': gameId,
+            },
+            query: {
+                'moment': moment,
                 'sort': sort,
                 'cursor': cursor,
                 'offset': offset,

@@ -17,7 +17,6 @@ import {
   HomeView,
   RecentActivityList,
   RecentBlogPostsCarousel,
-  RecommendationCarousel,
   ReleaseStrip,
   TrendingGamesList,
   TrendingReviewCarousel,
@@ -25,6 +24,7 @@ import {
   useSearchGames,
   useUrlState,
   useUserId,
+  WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
 import { Activity } from "@repo/wrapper/server";
@@ -87,7 +87,10 @@ const HomePage = () => {
   const extraItemsEnabled = !isQueryEnabled;
 
   const searchContent = (
-    <GameView layout={layout} cols={{ base: 4, md: 6, lg: 8 }}>
+    <GameView
+      layout={layout}
+      cols={{ base: 4, md: 6, lg: 8, "2xl": 10, "3xl": 12 }}
+    >
       <GameSearchBar
         onChange={(query) => {
           // a new (or cleared) query always starts from the first page
@@ -172,7 +175,7 @@ const HomePage = () => {
               >
                 {eventsSection}
                 <TrendingGamesList responsiveHero />
-                {userId && <RecommendationCarousel criteria="played" />}
+                {userId && <WhatToPlayHomeBlock />}
                 <TrendingReviewCarousel />
                 <RecentBlogPostsPresenter />
                 {capturesSection}

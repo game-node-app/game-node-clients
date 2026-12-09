@@ -106,6 +106,7 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION,
     sourceId: active?.id,
     content: active?.caption,
+    authorId: active?.profileUserId,
   });
 
   if (!active) return null;

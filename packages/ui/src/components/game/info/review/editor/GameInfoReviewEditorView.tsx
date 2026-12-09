@@ -19,6 +19,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { GameReviewCard } from "#@/components/game/info/review/GameReviewCard";
+import { GamePanel } from "#@/components/game/info/layout/GamePanel";
 import { GuildReviewLengthHint } from "#@/components/guild/view/GuildReviewLengthHint";
 import { getReviewPlainTextLength } from "#@/components/guild/util/getReviewPlainTextLength";
 
@@ -31,14 +33,23 @@ export type TReviewFormValues = z.infer<typeof ReviewFormSchema>;
 
 interface IGameInfoReviewEditorViewProps {
   gameId: number;
+  /**
+   * `panel` renders the game page "Sua avaliação" panel (title, outlined action
+   * button, helper text and the compact review card); `default` keeps the
+   * DetailsBox used by the library and collection entry pages.
+   * @default "default"
+   */
+  variant?: "default" | "panel";
 }
 
 const GameInfoReviewEditorView = ({
   gameId,
+  variant = "default",
 }: IGameInfoReviewEditorViewProps) => {
   const { t } = useTranslation();
   const editReviewId = useRouter().query.get("editReviewId");
-  const [isEditMode, setIsEditMode] = useState<boolean>(true);
+  const isPanel = variant === "panel";
+  const [isEditMode, setIsEditMode] = useState<boolean>(!isPanel);
   const hasSetEditMode = useRef<boolean>(false);
   const [editorContentLength, setEditorContentLength] = useState<number>();
 
@@ -96,7 +107,10 @@ const GameInfoReviewEditorView = ({
 
   const ownReviewId = reviewQuery.data?.id;
   useEffect(() => {
-    if (ownReviewId && (!hasSetEditMode.current || ownReviewId === editReviewId)) {
+    if (
+      ownReviewId &&
+      (!hasSetEditMode.current || ownReviewId === editReviewId)
+    ) {
       setIsEditMode(ownReviewId === editReviewId);
       hasSetEditMode.current = true;
     }
@@ -118,16 +132,7 @@ const GameInfoReviewEditorView = ({
     return null;
   }
 
-  const renderInnerContent = () => {
-    if (!isEditMode && reviewQuery.data != undefined) {
-      return (
-        <ReviewListItem
-          review={reviewQuery.data}
-          onEditStart={() => setIsEditMode(true)}
-        />
-      );
-    }
-
+  const renderEditor = () => {
     return (
       <form className={"w-full h-full"} onSubmit={handleSubmit(onSubmit)}>
         <GameInfoReviewEditor
@@ -156,7 +161,7 @@ const GameInfoReviewEditorView = ({
               readOnly={false}
               size={"lg"}
             />
-            {reviewQuery.data != undefined && (
+            {!isPanel && reviewQuery.data != undefined && (
               <Tooltip label={t("actions.cancel")}>
                 <ActionIcon
                   size={"lg"}
@@ -176,6 +181,75 @@ const GameInfoReviewEditorView = ({
         </Group>
       </form>
     );
+  };
+
+  if (isPanel) {
+    const panelActionLabel = isEditMode
+      ? t("actions.cancel")
+      : reviewQuery.data != undefined
+        ? t("actions.edit")
+        : t("library.entryPage.review.write");
+
+    return (
+      <GamePanel
+        title={t("review.titles.yourReview")}
+        className={"lg:gap-3"}
+        action={
+          <>
+            {/* Figma desktop: outlined brand button, 36 tall (120 for
+                "Editar"), radius 8. */}
+            <Button
+              variant={"outline"}
+              color={"brand"}
+              radius={"md"}
+              className={
+                "hidden h-9 min-w-[7.5rem] px-4 text-[15px] font-semibold lg:inline-flex"
+              }
+              onClick={() => setIsEditMode((previous) => !previous)}
+            >
+              {panelActionLabel}
+            </Button>
+            {/* Mobile: plain brand label on the panel title row, so the row
+                keeps the design height (the padded hit area is visual only). */}
+            <button
+              type="button"
+              className="-my-2 shrink-0 rounded-sm py-2 text-[13px] font-medium text-brand transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-focus/60 focus-visible:outline-none lg:hidden"
+              onClick={() => setIsEditMode((previous) => !previous)}
+            >
+              {panelActionLabel}
+            </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-2">
+          {/* The helper line only exists in the desktop frame. */}
+          <p className="hidden text-[13px] leading-5 text-dimmed-1 lg:block">
+            {t("review.descriptions.writePublic")}
+          </p>
+          {isEditMode
+            ? renderEditor()
+            : reviewQuery.data != undefined && (
+                <GameReviewCard
+                  review={reviewQuery.data}
+                  onEditStart={() => setIsEditMode(true)}
+                />
+              )}
+        </div>
+      </GamePanel>
+    );
+  }
+
+  const renderInnerContent = () => {
+    if (!isEditMode && reviewQuery.data != undefined) {
+      return (
+        <ReviewListItem
+          review={reviewQuery.data}
+          onEditStart={() => setIsEditMode(true)}
+        />
+      );
+    }
+
+    return renderEditor();
   };
 
   return (

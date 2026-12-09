@@ -89,6 +89,7 @@ const GameInfoImageCarousel = ({
           slideSize={{
             base: "100%",
             lg: "35%",
+            "2xl": "25%",
           }}
           height={"fit-content"}
           slideGap="xs"

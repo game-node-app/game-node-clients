@@ -11,6 +11,12 @@ export interface CollectionEntryVisibilitySubmenuProps {
   gameId: number;
   /** The entry's current level, shown on the item and marked in the list. */
   value: LibraryVisibilityLevel;
+  /**
+   * Renders the three levels as flat menu items instead of a hover submenu.
+   * Touch devices have no hover, so menus opened on mobile use this.
+   * @default false
+   */
+  flatten?: boolean;
 }
 
 /**
@@ -25,6 +31,7 @@ export interface CollectionEntryVisibilitySubmenuProps {
 export function CollectionEntryVisibilitySubmenu({
   gameId,
   value,
+  flatten = false,
 }: CollectionEntryVisibilitySubmenuProps) {
   const { t } = useTranslation();
   const options = useLibraryVisibilityOptions();
@@ -33,6 +40,54 @@ export function CollectionEntryVisibilitySubmenu({
   const currentOption =
     options.find((option) => option.value === value) ?? options[0];
   const CurrentIcon = currentOption.icon;
+
+  const items = options.map((option) => {
+    const Icon = option.icon;
+    const isCurrent = option.value === value;
+
+    return (
+      <Menu.Item
+        key={option.value}
+        leftSection={<Icon size={16} />}
+        rightSection={
+          isCurrent ? <IconCheck size={16} aria-hidden /> : undefined
+        }
+        onClick={() => {
+          if (isCurrent) {
+            return;
+          }
+
+          mutation.mutate(
+            { gameId, visibility: option.value },
+            {
+              onSuccess: () => {
+                notifications.show({
+                  color: "green",
+                  message: t("libraryVisibility.messages.entryUpdateSuccess"),
+                });
+              },
+            },
+          );
+        }}
+      >
+        <Stack gap={0}>
+          <Text size={"sm"}>{option.label}</Text>
+          <Text size={"xs"} c={"dimmed"}>
+            {option.description}
+          </Text>
+        </Stack>
+      </Menu.Item>
+    );
+  });
+
+  if (flatten) {
+    return (
+      <>
+        <Menu.Label>{t("libraryVisibility.labels.visibility")}</Menu.Label>
+        {items}
+      </>
+    );
+  }
 
   return (
     <Menu.Sub
@@ -57,48 +112,7 @@ export function CollectionEntryVisibilitySubmenu({
           {t("libraryVisibility.labels.visibility")}
         </Menu.Sub.Item>
       </Menu.Sub.Target>
-      <Menu.Sub.Dropdown miw={260}>
-        {options.map((option) => {
-          const Icon = option.icon;
-          const isCurrent = option.value === value;
-
-          return (
-            <Menu.Item
-              key={option.value}
-              leftSection={<Icon size={16} />}
-              rightSection={
-                isCurrent ? <IconCheck size={16} aria-hidden /> : undefined
-              }
-              onClick={() => {
-                if (isCurrent) {
-                  return;
-                }
-
-                mutation.mutate(
-                  { gameId, visibility: option.value },
-                  {
-                    onSuccess: () => {
-                      notifications.show({
-                        color: "green",
-                        message: t(
-                          "libraryVisibility.messages.entryUpdateSuccess",
-                        ),
-                      });
-                    },
-                  },
-                );
-              }}
-            >
-              <Stack gap={0}>
-                <Text size={"sm"}>{option.label}</Text>
-                <Text size={"xs"} c={"dimmed"}>
-                  {option.description}
-                </Text>
-              </Stack>
-            </Menu.Item>
-          );
-        })}
-      </Menu.Sub.Dropdown>
+      <Menu.Sub.Dropdown miw={260}>{items}</Menu.Sub.Dropdown>
     </Menu.Sub>
   );
 }

@@ -4,4 +4,5 @@
 
 export * from "./GamePostEditor";
 export * from "./constants";
+export * from "./usePostEditor";
 export * from "./image/index";

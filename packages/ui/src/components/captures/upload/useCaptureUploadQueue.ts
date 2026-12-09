@@ -50,6 +50,11 @@ import {
 export interface UseCaptureUploadQueueOptions {
   /** Keeps the quota query idle while the upload surface is closed. */
   enabled?: boolean;
+  /**
+   * Game assigned to every added file (game page upload). Detection still
+   * contributes playtime/date/achievement, but the preset game wins.
+   */
+  defaultGame?: CaptureGameOption | null;
 }
 
 function normalizeDetectionMethod(value: unknown): CaptureDetectionMethod {
@@ -95,6 +100,7 @@ export function useCaptureUploadQueue(
   const { t } = useTranslation();
   const userId = useUserId();
   const queryClient = useQueryClient();
+  const defaultGame = options.defaultGame ?? null;
   const [items, setItems] = useState<QueuedCaptureItem[]>([]);
   const [quickSuggestions, setQuickSuggestions] = useState<
     CaptureGameSummaryDto[]
@@ -233,17 +239,19 @@ export function useCaptureUploadQueue(
           const detectionMethod = normalizeDetectionMethod(
             detected?.detectionMethod,
           );
+          // A preset game (game page upload) or a manually picked one wins
+          // over detection; detection still contributes the other metadata.
+          const gameId = item.gameId ?? detected?.gameId ?? null;
+          const gameName = item.gameName ?? detected?.gameName ?? null;
           const hasGame =
-            detected?.gameId != null &&
-            detected?.gameName != null &&
-            detected?.gameName.length > 0;
+            gameId != null && gameName != null && gameName.length > 0;
           const isTooLarge = isFileStillTooLarge(item.file);
 
           return {
             ...item,
-            gameId: detected?.gameId ?? null,
-            gameName: detected?.gameName ?? null,
-            gameCoverUrl: detected?.gameCoverUrl ?? null,
+            gameId,
+            gameName,
+            gameCoverUrl: item.gameCoverUrl ?? detected?.gameCoverUrl ?? null,
             platformLabel: detected?.platformLabel ?? null,
             // A pre-filled date (Steam import) wins over the detected one.
             capturedAt: item.capturedAt ?? detected?.capturedAt ?? null,
@@ -291,7 +299,11 @@ export function useCaptureUploadQueue(
             return {
               ...item,
               detectionMethod: "unrecognized",
-              status: isTooLarge ? "too_large" : "needs_game",
+              status: isTooLarge
+                ? "too_large"
+                : item.gameId != null
+                  ? "ready"
+                  : "needs_game",
               selected: !isTooLarge,
             };
           }),
@@ -315,11 +327,18 @@ export function useCaptureUploadQueue(
 
       const newItems = imageFiles.map(({ file, seed }) => {
         const item = createQueuedCaptureItem(file, source);
+        const hasPresetGame = defaultGame != null;
 
         // Seeds arrive pre-detected (Steam public imports): keep everything
-        // detection does not own.
+        // detection does not own. A preset game (game page upload) is applied
+        // to every file but detection still refines the other metadata.
         return {
           ...item,
+          gameId: hasPresetGame ? defaultGame.id : item.gameId,
+          gameName: hasPresetGame ? defaultGame.name : item.gameName,
+          gameCoverUrl: hasPresetGame
+            ? (defaultGame.coverUrl ?? null)
+            : item.gameCoverUrl,
           externalId: seed?.externalId ?? item.externalId,
           capturedAt: seed?.capturedAt ?? item.capturedAt,
           caption: seed?.caption ?? item.caption,
@@ -338,7 +357,7 @@ export function useCaptureUploadQueue(
         })),
       );
     },
-    [detectFiles, trackPreviewUrl, updateItems],
+    [defaultGame, detectFiles, trackPreviewUrl, updateItems],
   );
 
   const removeItem = useCallback(

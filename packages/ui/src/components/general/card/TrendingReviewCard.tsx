@@ -62,6 +62,7 @@ const DEFAULT_TrendingReviewCard = ({
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: reviewId,
     content: reviewQuery.data?.content,
+    authorId: reviewQuery.data?.profileUserId,
   });
 
   // Stable pick (no random) so SSR and the client render the same image.

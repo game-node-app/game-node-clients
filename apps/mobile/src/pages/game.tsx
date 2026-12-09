@@ -6,40 +6,26 @@ import {
   useIonViewWillEnter,
   useIonViewWillLeave,
 } from "@ionic/react";
-import { Box, Stack, Tabs } from "@mantine/core";
-import { useTranslation } from "@repo/locales";
+import { Tabs } from "@mantine/core";
 import {
   DEFAULT_GAME_INFO_VIEW_DTO,
-  GameExtraInfoView,
   GameInfoAchievementsScreen,
-  GameInfoContentTitle,
+  GameInfoCapturesScreen,
+  GameInfoOverviewScreen,
   GameInfoPostsScreen,
   GameInfoReviewScreen,
-  GameInfoTabIcons,
   GameInfoTabs,
   GameInfoTabValue,
   GameInfoView,
   buildPresenterComponent,
   useGame,
+  useGameCapturesSummary,
   useUrlState,
   useUserView,
 } from "@repo/ui";
 import { StatisticsSourceRequestDto } from "@repo/wrapper/server";
-import {
-  IconBrandAppleArcade,
-  IconMedal2,
-  IconMessage,
-  IconStars,
-} from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
-
-const TAB_ICONS: GameInfoTabIcons = {
-  home: <IconBrandAppleArcade size={20} />,
-  reviews: <IconStars size={20} />,
-  discussion: <IconMessage size={20} />,
-  achievements: <IconMedal2 size={20} />,
-};
 
 const GameInfoViewPresenter = buildPresenterComponent(
   "GameInfoView",
@@ -51,10 +37,10 @@ interface Props {
 }
 
 const GamePage = ({ gameId }: Props) => {
-  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const { data: game } = useGame(gameId, DEFAULT_GAME_INFO_VIEW_DTO);
+  const capturesSummary = useGameCapturesSummary(gameId);
 
   const [params, setParams] = useUrlState({
     tab: GameInfoTabValue.overview,
@@ -95,16 +81,14 @@ const GamePage = ({ gameId }: Props) => {
     });
   };
 
-  const onGoBack = () => {
-    onChange(GameInfoTabValue.overview);
-  };
-
   return (
     <AppPage
       withSearch
       transparentHeader="media"
       title={game?.name}
-      contentProps={{ fullscreen: true }}
+      // The header floats over the hero (see `transparentHeader="media"`),
+      // so the content starts at the top of the page.
+      contentProps={{ className: "game-page-content" }}
     >
       <IonRefresher
         slot={"fixed"}
@@ -140,55 +124,42 @@ const GamePage = ({ gameId }: Props) => {
       <GameInfoTabs
         currentTab={currentTab}
         onChange={onChange}
-        icons={TAB_ICONS}
+        gameId={gameId}
+        capturesCount={capturesSummary.data?.total}
         keepMounted={false}
       >
-        <Tabs.Panel value={GameInfoTabValue.overview}>
-          <Box className={"w-full mt-4 mb-6"}>
-            <GameExtraInfoView gameId={gameId} />
-          </Box>
+        <Tabs.Panel
+          value={GameInfoTabValue.overview}
+          className="w-full px-4 pt-4 pb-6"
+        >
+          <GameInfoOverviewScreen gameId={gameId} onNavigate={onChange} />
         </Tabs.Panel>
-        <Tabs.Panel value={GameInfoTabValue.reviews}>
-          <Stack className={"w-full h-full gap-xl mt-4 mb-6"}>
-            <GameInfoContentTitle
-              title={t("game.tabs.reviews")}
-              onGoBack={onGoBack}
-              iconProps={{ display: "none" }}
-              titleProps={{
-                className: "text-md font-medium ps-2",
-              }}
-            />
-            <GameInfoReviewScreen
-              gameId={gameId}
-              targetReviewId={params.reviewId}
-            />
-          </Stack>
+        <Tabs.Panel
+          value={GameInfoTabValue.reviews}
+          className="w-full px-4 pt-4 pb-6"
+        >
+          <GameInfoReviewScreen
+            gameId={gameId}
+            targetReviewId={params.reviewId}
+          />
         </Tabs.Panel>
-        <Tabs.Panel value={GameInfoTabValue.discussion}>
-          <Stack className={"w-full h-full gap-xl mt-4 mb-6"}>
-            <GameInfoContentTitle
-              title={t("game.tabs.discussion")}
-              onGoBack={onGoBack}
-              iconProps={{ display: "none" }}
-              titleProps={{
-                className: "text-md font-medium ps-2",
-              }}
-            />
-            <GameInfoPostsScreen gameId={gameId} />
-          </Stack>
+        <Tabs.Panel
+          value={GameInfoTabValue.captures}
+          className="w-full px-4 pt-4 pb-6"
+        >
+          <GameInfoCapturesScreen gameId={gameId} />
         </Tabs.Panel>
-        <Tabs.Panel value={GameInfoTabValue.achievements}>
-          <Stack className={"w-full h-full gap-sm mt-4 mb-6"}>
-            <GameInfoContentTitle
-              title={t("game.tabs.achievements")}
-              onGoBack={onGoBack}
-              iconProps={{ display: "none" }}
-              titleProps={{
-                className: "text-md font-medium ps-2",
-              }}
-            />
-            <GameInfoAchievementsScreen gameId={gameId} />
-          </Stack>
+        <Tabs.Panel
+          value={GameInfoTabValue.discussion}
+          className="w-full px-4 pt-4 pb-6"
+        >
+          <GameInfoPostsScreen gameId={gameId} />
+        </Tabs.Panel>
+        <Tabs.Panel
+          value={GameInfoTabValue.achievements}
+          className="w-full px-4 pt-4 pb-6"
+        >
+          <GameInfoAchievementsScreen gameId={gameId} />
         </Tabs.Panel>
       </GameInfoTabs>
     </AppPage>

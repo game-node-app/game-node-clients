@@ -2,10 +2,17 @@ import { ItemDropdownEditButton } from "#@/components/general/input/ItemDropdown
 import { ItemDropdownRemoveButton } from "#@/components/general/input/ItemDropdown/ItemDropdownRemoveButton";
 import { ItemDropdownReportButton } from "#@/components/general/input/ItemDropdown/ItemDropdownReportButton";
 import { ItemDropdownShareButton } from "#@/components/general/input/ItemDropdown/ItemDropdownShareButton.tsx";
-import { ActionIcon, Menu } from "@mantine/core";
+import { ActionIcon, ActionIconProps, Menu } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { IconDots } from "@tabler/icons-react";
 import { PropsWithChildren } from "react";
+
+export interface ItemDropdownProps extends PropsWithChildren {
+  /** Size of the dots trigger. Defaults to the large one used by list cards. */
+  size?: ActionIconProps["size"];
+  /** Icon size of the dots trigger. */
+  iconSize?: number;
+}
 
 /**
  * Common component to build dropdown actions for specific components. <br>
@@ -13,7 +20,11 @@ import { PropsWithChildren } from "react";
  * @param children
  * @constructor
  */
-const ItemDropdown = ({ children }: PropsWithChildren) => {
+const ItemDropdown = ({
+  children,
+  size = "lg",
+  iconSize = 30,
+}: ItemDropdownProps) => {
   const { t } = useTranslation();
   return (
     <Menu shadow={"md"} width={200} position={"left"}>
@@ -21,10 +32,10 @@ const ItemDropdown = ({ children }: PropsWithChildren) => {
         <ActionIcon
           variant="subtle"
           c="dimmed"
-          size="lg"
+          size={size}
           aria-label={t("common.actions")}
         >
-          <IconDots size={30} strokeWidth={3} />
+          <IconDots size={iconSize} strokeWidth={3} />
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>

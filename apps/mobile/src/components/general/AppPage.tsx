@@ -46,7 +46,9 @@ interface Props extends PropsWithChildren {
   /** Extra toolbar buttons at the end, before the search button. */
   endButtons?: React.ReactNode;
   /**
-   * Shows fullscreen content through the toolbar. Use "media" over artwork.
+   * Shows fullscreen content through the toolbar. "media" overlays the header
+   * on full-bleed artwork instead: no bar or title, and the buttons sit on
+   * round media-scrim chips (the game page hero).
    * @default false
    */
   transparentHeader?: boolean | "media";
@@ -71,15 +73,23 @@ const AppPage = ({
   const ionRouter = useIonRouter();
   const { isPending } = authClient.useSession();
   const signedOut = !isPending && userId == undefined;
+  const overMedia = transparentHeader === "media";
   return (
     <IonPage>
-      <IonHeader className={"ion-no-border relative"}>
+      <IonHeader
+        className={
+          overMedia
+            ? "ion-no-border gn-media-header absolute inset-x-0 top-0 z-20"
+            : "ion-no-border relative"
+        }
+      >
         <IonToolbar
           style={
-            transparentHeader === "media"
+            overMedia
               ? {
-                  "--background": "var(--gn-media-content-scrim)",
+                  "--background": "transparent",
                   "--color": "var(--gn-media-text)",
+                  "--border-width": "0",
                 }
               : transparentHeader
                 ? { "--background": "transparent" }
@@ -125,7 +135,7 @@ const AppPage = ({
               <IonBackButton />
             )}
           </IonButtons>
-          {title != undefined && <IonTitle>{title}</IonTitle>}
+          {title != undefined && !overMedia && <IonTitle>{title}</IonTitle>}
           {(withSearch || endButtons) && (
             <IonButtons slot={"end"}>
               {endButtons}

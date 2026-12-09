@@ -78,6 +78,7 @@ const TrendingReviewCarousel = (props: CarouselProps) => {
         slideSize={{
           base: "90%",
           sm: "40%",
+          "2xl": "30%",
         }}
         height={expanded ? undefined : 300}
         slideGap={{

@@ -65,6 +65,7 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: review.id,
     content: review.content,
+    authorId: review.profileUserId,
     enabled: !preview,
   });
 

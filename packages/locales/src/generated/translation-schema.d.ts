@@ -1183,6 +1183,7 @@ export type TranslationSchema = {
       narrativeLabel: string;
       narrativePlaceholder: string;
       emptyChapters: string;
+      allCapturesInAlbum: string;
       created: string;
       updated: string;
       deleted: string;
@@ -1200,6 +1201,11 @@ export type TranslationSchema = {
       shortcutLike: string;
       shortcutCinema: string;
       shortcutClose: string;
+      shortcutZoom: string;
+      zoom: string;
+      zoomIn: string;
+      zoomOut: string;
+      resetZoom: string;
       publishedAgo: string;
       highlightSection: string;
       addToAlbum: string;
@@ -2152,6 +2158,153 @@ export type TranslationSchema = {
       noEntry: string;
       notEnoughReviews: string;
     };
+    page: {
+      hero: {
+        ratingCount: string;
+        ratingCountShort: string;
+        inLibraryWithStatus: string;
+      };
+      actions: {
+        favorite: string;
+        changeCover: string;
+        share: string;
+        remove: string;
+      };
+      rating: {
+        title: string;
+        medianCaption: string;
+        distributionLabel: string;
+      };
+      panel: {
+        viewAll: string;
+      };
+      reviews: {
+        about: {
+          description: string;
+          title: string;
+        };
+        caption_one: string;
+        caption_other: string;
+        empty: string;
+        loadFailed: string;
+        order: {
+          rating: string;
+          recent: string;
+          trending: string;
+        };
+        pageLabel: string;
+        paginationLabel: string;
+        sort: {
+          rating: string;
+          recent: string;
+          trending: string;
+        };
+        sortLabel: string;
+        title: string;
+      };
+      discussion: {
+        editorPlaceholder: string;
+        mobileEditorPlaceholder: string;
+        communityPosts: string;
+        postsCount_one: string;
+        postsCount_other: string;
+        image: string;
+        loadingMore: string;
+        toolbar: {
+          bold: string;
+          boldLabel: string;
+          italic: string;
+          italicLabel: string;
+          underline: string;
+          underlineLabel: string;
+          strike: string;
+          strikeLabel: string;
+          link: string;
+          unlink: string;
+        };
+      };
+      captures: {
+        count_one: string;
+        count_other: string;
+        hiddenSpoilers_one: string;
+        hiddenSpoilers_other: string;
+        hiddenSpoilersShort_one: string;
+        hiddenSpoilersShort_other: string;
+        sortTrending: string;
+        sortNewest: string;
+        sortMostLiked: string;
+        sortMenuLabel: string;
+        momentsLabel: string;
+        loadMore: string;
+        openCapture: string;
+        openCaptureNoComments: string;
+        contextBadge: string;
+        contextBadgeHours: string;
+        spoilerVeil: string;
+        spoilerVeilCompare: string;
+        spoilerVeilThreshold: string;
+        shareMomentTitle: string;
+        shareMomentDescription: string;
+        uploadFormats: string;
+        noSpoilersTitle: string;
+        noSpoilersReached: string;
+        noSpoilersDescription: string;
+        topMomentsTitle: string;
+        emptyTitle: string;
+        emptyDescription: string;
+        mobileFabLabel: string;
+        like: string;
+        unlike: string;
+      };
+      overview: {
+        readMore: string;
+        readLess: string;
+        screenshots: string;
+        screenshotLabel: string;
+        progressXp: string;
+        sessionsTotal: string;
+        sessionsRecent: string;
+        sessionsLastPlayed: string;
+        sessionsSource: string;
+        achievementRarity: string;
+        details: string;
+        detailDeveloper: string;
+        detailPublisher: string;
+        progressAddedDesc: string;
+        progressReviewedDesc: string;
+        progressFinishedDesc: string;
+        timeToBeat: string;
+        seeMore: string;
+        seeLess: string;
+      };
+      achievements: {
+        storesLabel: string;
+        filters: {
+          label: string;
+          all: string;
+          obtained: string;
+          locked: string;
+          empty: string;
+        };
+        progressOn: string;
+        availableOn: string;
+        obtainedOfTotal: string;
+        totalCount_one: string;
+        totalCount_other: string;
+        ownedByPlayers: string;
+        gamerscore: string;
+        gamerscoreShort: string;
+        platformProgress: string;
+        storeProgressLabel: string;
+        trophies: {
+          platinum: string;
+          gold: string;
+          silver: string;
+          bronze: string;
+        };
+        empty: string;
+      };
+    };
     progress: {
       added: string;
       finished: string;
@@ -2224,6 +2377,7 @@ export type TranslationSchema = {
     };
     tabs: {
       achievements: string;
+      captures: string;
       discussion: string;
       overview: string;
       reviews: string;
@@ -5317,6 +5471,127 @@ export type TranslationSchema = {
   recommendation: {
     basedOnPlayed: string;
     gamesYouMayLike: string;
+  };
+  whatToPlay: {
+    libraryButton: string;
+    aria: {
+      close: string;
+      progress: string;
+    };
+    meta: {
+      hours: string;
+    };
+    home: {
+      title: string;
+      subtitle_one: string;
+      subtitle_other: string;
+      adjust: string;
+      drawNow: string;
+      footnote: string;
+      eyebrows: {
+        shortSession: string;
+        longestQueued: string;
+        matchesYou: string;
+      };
+      descriptions: {
+        shortAfternoon: string;
+        shortWeekend: string;
+        shortTwoWeekends: string;
+        longestQueued: string;
+        matchesYou_one: string;
+        matchesYou_other: string;
+        matchesYouSimilar: string;
+        matchesYouFallback: string;
+      };
+    };
+    filters: {
+      title: string;
+      subtitle: string;
+      groups: {
+        source: string;
+        sourceHint: string;
+        playtime: string;
+        playtimeHint: string;
+        platform: string;
+        platformHint: string;
+        mood: string;
+        moodHint: string;
+      };
+      chips: {
+        planned: string;
+        playing: string;
+        dropped: string;
+        droppedSecondChance: string;
+        collection: string;
+      };
+      playtime: {
+        any: string;
+        short: string;
+        medium: string;
+        long: string;
+        longShort: string;
+      };
+      mood: {
+        any: string;
+        relax: string;
+        story: string;
+        challenge: string;
+        action: string;
+      };
+      footer: {
+        count_one: string;
+        count_other: string;
+        matches_one: string;
+        matches_other: string;
+        noMatches: string;
+        duel: string;
+        duelShort: string;
+        draw: string;
+        drawAmong: string;
+      };
+    };
+    result: {
+      title: string;
+      subtitle: string;
+      eyebrow: string;
+      tags: {
+        playtime: string;
+        ownedPlatforms: string;
+      };
+      reasons: {
+        queued: string;
+        queuedAge_one: string;
+        queuedAge_other: string;
+        queuedMonths_one: string;
+        queuedMonths_other: string;
+        fitsPlaytime: string;
+        similar_one: string;
+        similar_other: string;
+        friendsFinished_one: string;
+        friendsFinished_other: string;
+        friendsFinishedNoRating_one: string;
+        friendsFinishedNoRating_other: string;
+      };
+      back: string;
+      notNow: string;
+      drawAnother: string;
+      startPlaying: string;
+      adjustFilters: string;
+    };
+    duel: {
+      title: string;
+      subtitle: string;
+      hint: string;
+      neither: string;
+      back: string;
+      empty: string;
+    };
+    toasts: {
+      snoozeSuccess: string;
+      snoozeError: string;
+      startPlayingSuccess: string;
+      startPlayingError: string;
+    };
   };
   reports: {
     title: string;

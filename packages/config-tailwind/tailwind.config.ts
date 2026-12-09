@@ -56,6 +56,10 @@ const config: Omit<Config, "content"> = {
         md: "62em",
         lg: "75em",
         xl: "88em",
+        // Wide desktop / ultrawide monitors. Keep in sync with the Mantine
+        // breakpoints in `packages/ui/src/util/theme.ts`.
+        "2xl": "120em",
+        "3xl": "160em",
       },
       fontSize: {
         xs: "var(--mantine-font-size-xs)",
