@@ -157,86 +157,75 @@ const TrendingGamesHero = ({ games, responsive }: TrendingGamesHeroProps) => {
       onFocusCapture={onFocusCapture}
       onBlurCapture={onBlurCapture}
     >
-      <div className={classes.content}>
-        <div className={classes.hero}>
-          {/* Wide official art, sharp: no blurred copy of the cover behind it.
-              The link over it is decorative; the details link below is the
-              one keyboard and screen reader users reach. */}
-          <div className={classes.art}>
-            <Link
-              key={`art-${game.id}`}
-              href={`/game/${game.id}`}
-              className={classes.artLink}
-              aria-hidden={true}
-              tabIndex={-1}
-            >
-              {posterSrc ? (
-                <img
-                  className={classes.artImg}
-                  src={posterSrc}
-                  alt={""}
-                  draggable={false}
-                />
-              ) : (
-                <GameCoverImg
-                  game={game}
-                  size={
-                    responsive ? ImageSize.COVER_BIG_2X : ImageSize.COVER_BIG
-                  }
-                />
-              )}
-            </Link>
-            <div className={classes.topRow}>
-              <span className={`${classes.chip} ${classes.chipRank}`}>
-                {t("home.trendingRank", { rank: featuredIndex + 1 })}
-              </span>
-              {canRotate && (
-                <button
-                  type={"button"}
-                  className={classes.pause}
-                  aria-label={t(
-                    paused ? "home.trendingPlay" : "home.trendingPause",
-                  )}
-                  onClick={() => setPaused((value) => !value)}
-                >
-                  <span className={classes.pauseIcon}>
-                    {paused ? (
-                      <IconPlayerPlayFilled size={14} />
-                    ) : (
-                      <IconPlayerPauseFilled size={14} />
-                    )}
-                  </span>
-                </button>
-              )}
-            </div>
-          </div>
+      <div className={classes.bg} aria-hidden={true}>
+        {posterSrc && (
+          <img className={classes.poster} src={posterSrc} alt={""} />
+        )}
+      </div>
+      <div className={classes.scrim} aria-hidden={true} />
 
-          <Link
-            key={game.id}
-            href={`/game/${game.id}`}
-            className={classes.details}
-            aria-labelledby={titleId}
-          >
-            {meta && <span className={classes.eyebrow}>{meta}</span>}
+      <div className={classes.content}>
+        <div className={classes.topRow}>
+          <span className={`${classes.chip} ${classes.chipRank}`}>
+            {t("home.trendingRank", { rank: featuredIndex + 1 })}
+          </span>
+          {canRotate && (
+            <button
+              type={"button"}
+              className={classes.pause}
+              aria-label={t(
+                paused ? "home.trendingPlay" : "home.trendingPause",
+              )}
+              onClick={() => setPaused((value) => !value)}
+            >
+              <span className={classes.pauseIcon}>
+                {paused ? (
+                  <IconPlayerPlayFilled size={14} />
+                ) : (
+                  <IconPlayerPauseFilled size={14} />
+                )}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* One link over the whole spotlight, so the cover, title, meta and
+            summary all open the game instead of only the cover and the CTA. */}
+        <Link
+          key={game.id}
+          href={`/game/${game.id}`}
+          className={classes.featured}
+          aria-labelledby={titleId}
+        >
+          <div className={classes.cover}>
+            <GameCoverImg
+              game={game}
+              size={responsive ? ImageSize.COVER_BIG_2X : ImageSize.COVER_BIG}
+            />
+          </div>
+          <div className={classes.details}>
             <h3 id={titleId} className={classes.title}>
               {game.name}
             </h3>
-            {rating && (
-              <span className={classes.rating}>
-                <IconStarFilled
-                  size={14}
-                  color="var(--gn-status-warning-text)"
-                />
-                {rating}
-              </span>
-            )}
+            <div className={classes.meta}>
+              {meta && <span className={classes.metaText}>{meta}</span>}
+              {rating && (
+                <span className={classes.rating}>
+                  <IconStarFilled
+                    size={14}
+                    color="var(--gn-status-warning-text)"
+                  />
+                  {rating}
+                </span>
+              )}
+            </div>
             {game.summary && <p className={classes.summary}>{game.summary}</p>}
             <span className={classes.cta}>
               {t("home.trendingViewGame")}
               <IconArrowRight size={16} aria-hidden={true} />
             </span>
-          </Link>
-        </div>
+          </div>
+        </Link>
 
         {total > 1 && (
           <div
@@ -264,7 +253,7 @@ const TrendingGamesHero = ({ games, responsive }: TrendingGamesHeroProps) => {
                       }
                     />
                   </span>
-                  <span className={classes.track} data-active={active}>
+                  <span className={classes.track}>
                     {active && (
                       <span
                         // new key per featured game restarts the 10s animation

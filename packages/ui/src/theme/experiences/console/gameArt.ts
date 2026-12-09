@@ -4,7 +4,7 @@ import {
   ImageSize,
 } from "#@/components/game/util/getSizedImageUrl";
 
-type Image = Pick<GameArtwork, "url" | "width" | "height" | "alphaChannel">;
+type Image = Pick<GameArtwork, "url" | "width" | "height">;
 type GameImages = Pick<Game, "artworks" | "screenshots">;
 
 // the 1080p box IGDB fits images into (never upscaling); backdrops cover a 16:9 area of that size
@@ -47,43 +47,3 @@ export const getGameScreenshotUrl = (game: GameImages, size: ImageSize) =>
     (widest(game.screenshots ?? []) ?? widest(game.artworks ?? []))?.url,
     size,
   );
-
-// Smaller images look blurry once they cover a desktop hero.
-const BACKDROP_MIN_WIDTH = 1280;
-
-const isLargeEnough = (image: Image) =>
-  (image.width ?? 0) >= BACKDROP_MIN_WIDTH;
-
-const isOpaque = (image: Image) => !image.alphaChannel;
-
-/**
- * Hero backdrop candidates, best first: large opaque promotional artworks, then
- * a large screenshot (always a real scene), then whatever else exists, so a
- * game never ends up without a backdrop. Artworks are often a logo over black,
- * which only the pixels can tell, so the caller checks them (`useGameBackdrop`).
- */
-export const getGameBackdropCandidates = (
-  game: GameImages,
-  size: ImageSize,
-): { artworks: string[]; fallback: string | undefined } => {
-  const screenshots = game.screenshots ?? [];
-  const artworks = game.artworks ?? [];
-  const bySharpness = (images: Image[]) =>
-    [...images].sort((a, b) => getSharpness(b) - getSharpness(a));
-  const urls = (images: Image[]) =>
-    images
-      .map((image) => getSizedImageUrl(image.url, size))
-      .filter((url): url is string => !!url);
-
-  return {
-    artworks: urls(
-      bySharpness(artworks.filter((a) => isLargeEnough(a) && isOpaque(a))),
-    ).slice(0, 3),
-    fallback:
-      urls(bySharpness(screenshots.filter(isLargeEnough)))[0] ??
-      urls(
-        bySharpness([...artworks, ...screenshots].filter(isLargeEnough)),
-      )[0] ??
-      urls(bySharpness([...artworks, ...screenshots]))[0],
-  };
-};

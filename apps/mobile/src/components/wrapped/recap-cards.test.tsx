@@ -169,8 +169,7 @@ describe("recap summary templates", () => {
     // The comparison is opt-in.
     expect(container.textContent).not.toContain("▲");
     expect(container.textContent).toContain("RPG");
-    // The platform is shown by its logo alone.
-    expect(container.querySelector('img[alt="PC"]')).not.toBeNull();
+    expect(container.textContent).toContain("PC");
     // Finished games only take a row when there is something to show.
     expect(container.textContent).not.toContain(
       "mobile.wrapped.card.finished",
@@ -197,7 +196,7 @@ describe("recap summary templates", () => {
     expect(container.textContent).not.toContain("▲");
   });
 
-  it("Poster shows the platform logo without its name", () => {
+  it("Poster shows the platform icon next to its name", () => {
     const { container } = renderCard(
       <RecapPosterCard
         {...props({
@@ -212,7 +211,8 @@ describe("recap summary templates", () => {
       />,
     );
 
-    expect(container.textContent).not.toContain("PS5");
+    // The card only has room for the short name.
+    expect(container.textContent).toContain("PS5");
     expect(
       container.querySelector('img[src$="/v1/public/icons/ps5.png"]'),
     ).not.toBeNull();

@@ -25,7 +25,6 @@ export * from "./TitleLink";
 export * from "./LanguagePickerMenu/index";
 export * from "./avatar/index";
 export * from "./card/index";
-export * from "./cut/index";
 export * from "./editor/index";
 export * from "./hooks/index";
 export * from "./icons/index";

@@ -1,11 +1,5 @@
 /** The templates a photo or clip can be the background of. */
-export type RecapMediaTemplate =
-  | "poster"
-  | "dash"
-  | "bento"
-  | "aura"
-  | "summary"
-  | "mosaic";
+export type RecapMediaTemplate = "poster" | "dash" | "bento" | "aura" | "summary";
 
 export interface RecapMediaRect {
   x: number;
@@ -29,9 +23,6 @@ export const RECAP_MEDIA_RECTS: Record<RecapMediaTemplate, RecapMediaRect> = {
   // The whole card: the glow is drawn over it.
   aura: { x: 0, y: 0, width: 1080, height: 1920, radius: 0 },
   summary: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
-  // Whole-card backgrounds, with the content drawn over them.
-  // The round photo window of the tilted pass card (centre 540,~760).
-  mosaic: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
 };
 
 /**
@@ -45,5 +36,4 @@ export const RECAP_MEDIA_FADES: Record<RecapMediaTemplate, boolean> = {
   bento: false,
   aura: false,
   summary: false,
-  mosaic: false,
 };

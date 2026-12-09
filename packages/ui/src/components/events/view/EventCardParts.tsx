@@ -2,7 +2,6 @@ import { EventDeadlineDot } from "#@/assets/events/EventDeadlineDot";
 import { EventGlow } from "#@/assets/events/EventGlow";
 import { EventLiveDot } from "#@/assets/events/EventLiveDot";
 import { cn } from "#@/util";
-import { CUT_CORNERS } from "#@/components/general/cut/cutCorners";
 import {
   Badge,
   Button,
@@ -90,8 +89,7 @@ export function EventCardShell({
       data-kind={kind}
       data-layout={layout}
       className={cn(
-        CUT_CORNERS,
-        "relative flex h-full w-full overflow-hidden border border-line bg-paper-0",
+        "relative flex h-full w-full overflow-hidden rounded-[20px] border border-line bg-paper-0",
         isWide ? "min-h-[300px]" : "min-h-[328px]",
       )}
     >
