@@ -1,0 +1,28 @@
+{
+  "source": "5b2839895451d4799fae482f7968835eba9f5920",
+  "changesets": [
+    ".changeset/revert-pr-201.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[e0af52314eb772f9237e6d5e49aeba3d69eb351a...5b2839895451d4799fae482f7968835eba9f5920]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/5b2839895451d4799fae482f7968835eba9f5920",
+  "versions": {
+    "web": "1.41.1",
+    "mobile": "1.40.1"
+  }
+}
