@@ -3,6 +3,7 @@
  */
 
 export * from "./BlogArticleView";
+export * from "./BlogAuthorCard";
 export * from "./BlogPostDetailLayout";
 export * from "./BlogPostDetailView";
 export * from "./BlogPostReviewInfo";

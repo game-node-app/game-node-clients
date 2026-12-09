@@ -90,14 +90,20 @@ const GameSearchPage = () => {
             <UserSearchResults query={debouncedQuery} />
           ) : (
             <>
-              <GameSearchViewActions
-                includeExtraContent={includeExtraContent}
-                onExtraContentChange={(value) =>
-                  setSearchParams({ includeExtraContent: value })
-                }
-                onLayoutChange={setLayout}
-              />
-              <GameSearchTips />
+              {/* View options and the tip only matter once there is a search. */}
+              {isQueryEnabled && (
+                <>
+                  <GameSearchViewActions
+                    includeExtraContent={includeExtraContent}
+                    onExtraContentChange={(value) =>
+                      setSearchParams({ includeExtraContent: value })
+                    }
+                    onLayoutChange={setLayout}
+                    className={"mt-3"}
+                  />
+                  <GameSearchTips className={"mt-1 mb-4"} />
+                </>
+              )}
               {isError && (
                 <CenteredErrorMessage message={getErrorMessage(error)} />
               )}

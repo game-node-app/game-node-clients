@@ -3,7 +3,8 @@ import {
   BlogPostDate,
   UserAvatarGroup,
 } from "#@/components";
-import { Link } from "#@/util";
+import { cn, Link } from "#@/util";
+import { CUT_CORNERS } from "#@/components/general/cut/cutCorners";
 import {
   AspectRatio,
   Box,
@@ -40,9 +41,12 @@ const BlogPostCard = ({
 
   return (
     <Card
-      radius="lg"
+      radius={0}
       padding="sm"
-      className="relative bg-paper-1 w-full h-full transition-colors duration-200 [@media(hover:hover)]:hover:bg-paper-4 active:!bg-paper-6"
+      className={cn(
+        CUT_CORNERS,
+        "[--cut-line:transparent] relative bg-paper-1 w-full h-full transition-colors duration-200 [@media(hover:hover)]:hover:bg-paper-4 active:!bg-paper-6",
+      )}
     >
       {/* The link's ::after covers the whole card, so all of it opens the post. The author row
           stays outside the link (its avatar is a profile link: no <a> inside <a>) and sits above

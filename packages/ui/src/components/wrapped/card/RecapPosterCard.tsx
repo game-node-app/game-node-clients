@@ -69,7 +69,7 @@ function InfoStat({
       </div>
       {platform ? (
         <div style={{ marginTop: 8 }}>
-          <RecapPlatformMark name={value} size={size} />
+          <RecapPlatformMark name={value} size={size} maxWidth={width} />
         </div>
       ) : (
         <div
@@ -251,9 +251,11 @@ export function RecapPosterCard({
       >
         {topName}
       </div>
-      <div style={{ ...at(520, 858), ...displayStyle(84, accent) }}>
-        {formatPlaytime(top?.seconds ?? 0)}
-      </div>
+      {!custom?.hideGameHours && (
+        <div style={{ ...at(520, 858), ...displayStyle(84, accent) }}>
+          {formatPlaytime(top?.seconds ?? 0)}
+        </div>
+      )}
       {share != null && (
         // The room under the top game's time: how much of the period it took.
         <div style={at(520, 990, 500)}>
@@ -334,9 +336,11 @@ export function RecapPosterCard({
             >
               {game?.name ?? "-"}
             </div>
-            <div style={{ ...at(x + 35, 1684), ...monoStyle(22) }}>
-              {formatPlaytime(seconds)}
-            </div>
+            {!custom?.hideGameHours && (
+              <div style={{ ...at(x + 35, 1684), ...monoStyle(22) }}>
+                {formatPlaytime(seconds)}
+              </div>
+            )}
           </div>
         );
       })}

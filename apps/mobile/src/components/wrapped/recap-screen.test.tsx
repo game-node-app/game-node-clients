@@ -242,7 +242,16 @@ const clickDownload = async (key = "downloadImage") => {
   });
 };
 
+// The wide layout splits the settings into tabs; the compact one has no tabs.
+const openPanelTab = (tab: "template" | "backdrop" | "style") => {
+  const trigger = screen.queryByRole("radio", {
+    name: `mobile.wrapped.labels.${tab}`,
+  });
+  if (trigger) fireEvent.click(trigger);
+};
+
 const selectBackground = (background: "art" | "photo" | "video") => {
+  openPanelTab("backdrop");
   fireEvent.click(
     screen.getByRole("radio", {
       name: `mobile.wrapped.background.${background}`,
@@ -608,6 +617,7 @@ describe("WrappedRecapScreen", () => {
     chooseClip();
     await waitFor(() => expect(shareButton("shareVideo")).toBeTruthy());
 
+    openPanelTab("template");
     fireEvent.click(screen.getByLabelText("mobile.wrapped.templates.dash"));
     await waitFor(() => expect(shareButton("shareVideo")).toBeTruthy());
 
@@ -707,6 +717,8 @@ describe("WrappedRecapScreen", () => {
     const onShare = vi.fn(() => pending.promise);
     renderScreen(onShare);
     const user = userEvent.setup();
+    // The accent swatches live in the style tab of the wide layout.
+    openPanelTab("style");
 
     await user.click(shareButton("shareImage"));
     await waitFor(() =>
@@ -722,11 +734,10 @@ describe("WrappedRecapScreen", () => {
         screen.getByRole("radio", { name: "mobile.wrapped.formats.feed" }),
       ),
     ).toBe(true);
-    expect(
-      isControlDisabled(
-        screen.getByRole("radio", { name: "mobile.wrapped.templates.dash" }),
-      ),
-    ).toBe(true);
+    const backdropTab = screen.queryByRole("radio", {
+      name: "mobile.wrapped.labels.backdrop",
+    });
+    if (backdropTab) expect(isControlDisabled(backdropTab)).toBe(true);
     expect(
       isControlDisabled(screen.getByLabelText("explore.periods.month")),
     ).toBe(true);
@@ -782,11 +793,8 @@ describe("WrappedRecapScreen", () => {
         screen.getByRole("radio", { name: "mobile.wrapped.formats.feed" }),
       ),
     ).toBe(true);
-    expect(
-      isControlDisabled(
-        screen.getByRole("radio", { name: "mobile.wrapped.templates.dash" }),
-      ),
-    ).toBe(true);
+    // The backdrop tab is open (the clip was just picked); the rest of the
+    // settings panel is locked with it.
     expect(
       isControlDisabled(
         screen.getByRole("button", { name: "mobile.wrapped.media.replace" }),

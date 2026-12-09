@@ -247,7 +247,11 @@ export function RecapBentoCard({
             letterSpacing: "-0.02em",
           }}
         >
-          {top ? formatPlaytime(top.seconds) : "-"}
+          {custom?.hideGameHours
+            ? null
+            : top
+              ? formatPlaytime(top.seconds)
+              : "-"}
         </div>
         <div style={at(580, 56, 340, 454)}>
           <RecapCover
@@ -342,7 +346,7 @@ export function RecapBentoCard({
                 </div>
                 <div
                   style={{
-                    ...at(x, 384),
+                    ...at(x, custom?.hideGameHours ? 424 : 384),
                     ...displayStyle(28, accent),
                     letterSpacing: "-0.02em",
                     lineHeight: 1.1,
@@ -353,7 +357,7 @@ export function RecapBentoCard({
                 <div
                   className={"truncate"}
                   style={{
-                    ...at(x + 32, 384, 181),
+                    ...at(x + 32, custom?.hideGameHours ? 424 : 384, 181),
                     ...displayStyle(28, RECAP_COLORS.cream, 600),
                     letterSpacing: "-0.01em",
                     lineHeight: 1.1,
@@ -361,9 +365,11 @@ export function RecapBentoCard({
                 >
                   {game?.name ?? "-"}
                 </div>
-                <div style={{ ...at(x + 32, 424, 181), ...monoStyle(20) }}>
-                  {formatPlaytime(seconds)}
-                </div>
+                {!custom?.hideGameHours && (
+                  <div style={{ ...at(x + 32, 424, 181), ...monoStyle(20) }}>
+                    {formatPlaytime(seconds)}
+                  </div>
+                )}
               </div>
             );
           })}

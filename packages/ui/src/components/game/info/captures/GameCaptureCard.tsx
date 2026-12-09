@@ -122,6 +122,7 @@ export function GameCaptureCard({
 
   const likesLabel = formatCompactCount(capture.likesCount, language);
   const commentsLabel = formatCompactCount(capture.commentsCount, language);
+  const caption = capture.caption?.trim();
   const aspectRatio =
     loadedAspectRatio ?? getCaptureAspectRatio(capture) ?? 16 / 9;
 
@@ -233,13 +234,11 @@ export function GameCaptureCard({
 
         {!spoilerHidden && (
           <div className="from-media-scrim/85 text-media pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-[110px] flex-col justify-end gap-1 bg-gradient-to-t to-transparent px-3 pb-3 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 lg:flex">
-            <span className="text-[13px] font-semibold">
-              {capture.commentsCount > 0
-                ? t("game.page.captures.openCapture", {
-                    count: capture.commentsCount,
-                  })
-                : t("game.page.captures.openCaptureNoComments")}
-            </span>
+            {caption && (
+              <span className="truncate text-[13px] font-semibold">
+                {caption}
+              </span>
+            )}
             <span className="flex items-center gap-2.5 text-[12px] font-medium">
               <span className="inline-flex items-center gap-1">
                 <IconHeart size={14} aria-hidden />

@@ -22,3 +22,110 @@
 .segmentedControlLabel[data-active][style*="--gn-segmented-label-color"] {
   color: var(--gn-segmented-label-color);
 }
+
+/*
+ * Block switch: a dark tray with a sliding accent block and no dividers, so the
+ * active option is the only coloured thing in the control. Ruins restyles it
+ * as a square block in RuinsPrimitives.module.css (more specific selectors).
+ * A `color` prop still wins: Mantine sets --sc-color and the label token.
+ */
+.segmentedControlRoot {
+  padding: 4px;
+  border: 1px solid var(--gn-line);
+  border-radius: 0;
+  background: var(--gn-panel-inset);
+}
+
+/*
+ * Brand diagonal cuts (top-left, bottom-right) like the Dock, the search field
+ * and the cards. clip-path drops the border on the cut edges, so the root's
+ * pseudo-elements redraw it as a diagonal line. Ruins keeps its square block.
+ */
+:global(:root:not([data-theme="ruins"])) .segmentedControlRoot {
+  --sc-cut: 12px;
+  position: relative;
+  clip-path: polygon(
+    var(--sc-cut) 0,
+    100% 0,
+    100% calc(100% - var(--sc-cut)),
+    calc(100% - var(--sc-cut)) 100%,
+    0 100%,
+    0 var(--sc-cut)
+  );
+}
+
+:global(:root:not([data-theme="ruins"])) .segmentedControlRoot::before,
+:global(:root:not([data-theme="ruins"])) .segmentedControlRoot::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: var(--sc-cut);
+  height: var(--sc-cut);
+  pointer-events: none;
+}
+
+:global(:root:not([data-theme="ruins"])) .segmentedControlRoot::before {
+  top: 0;
+  left: 0;
+  background: linear-gradient(
+    135deg,
+    transparent calc(var(--sc-cut) * 0.7071),
+    var(--gn-line) calc(var(--sc-cut) * 0.7071),
+    var(--gn-line) calc(var(--sc-cut) * 0.7071 + 1px),
+    transparent calc(var(--sc-cut) * 0.7071 + 1px)
+  );
+}
+
+:global(:root:not([data-theme="ruins"])) .segmentedControlRoot::after {
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    315deg,
+    transparent calc(var(--sc-cut) * 0.7071),
+    var(--gn-line) calc(var(--sc-cut) * 0.7071),
+    var(--gn-line) calc(var(--sc-cut) * 0.7071 + 1px),
+    transparent calc(var(--sc-cut) * 0.7071 + 1px)
+  );
+}
+
+.segmentedControlIndicator {
+  border-radius: 0;
+  background: var(--sc-color, var(--gn-accent));
+  box-shadow: none;
+}
+
+/*
+ * The tray's diagonal cuts sit 12px in, but the indicator starts 5px from the
+ * edges, so its corners would touch (and read as leaking past) the cut line.
+ * Cut the indicator's own corners to keep a gap from that line.
+ */
+:global(:root:not([data-theme="ruins"])) .segmentedControlIndicator {
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+}
+
+.segmentedControlControl::before {
+  display: none;
+}
+
+.segmentedControlRoot .segmentedControlLabel {
+  border-radius: 0;
+  color: color-mix(in srgb, var(--gn-text) 72%, transparent);
+  font-weight: 500;
+  transition: color 150ms ease;
+}
+
+.segmentedControlRoot .segmentedControlLabel:hover:not([data-active]) {
+  color: var(--gn-text);
+}
+
+.segmentedControlRoot .segmentedControlLabel[data-active] {
+  color: var(--gn-segmented-label-color, var(--gn-accent-contrast));
+  font-weight: 600;
+}

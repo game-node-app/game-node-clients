@@ -105,6 +105,9 @@ const config: Omit<Config, "content"> = {
             "--tw-prose-pre-bg": "var(--gn-paper-2)",
             "--tw-prose-th-borders": "var(--gn-line-strong)",
             "--tw-prose-td-borders": "var(--gn-line)",
+            // Section titles stand out from the body text (stock: 1.5em / 1.25em).
+            h2: { fontSize: "1.875em", lineHeight: "1.2" },
+            h3: { fontSize: "1.5em", lineHeight: "1.3" },
           },
         },
       },

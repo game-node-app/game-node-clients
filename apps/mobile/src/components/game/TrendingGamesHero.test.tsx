@@ -165,18 +165,23 @@ it("does not hold the rotation for non-keyboard (pointer) focus", () => {
   expect(fillOf(container).style.animationPlayState).toBe("running");
 });
 
-it("makes the whole spotlight a single link to the featured game", () => {
+it("links the featured game once for assistive tech, with the art as a decorative twin", () => {
   const { container } = render(<TrendingGamesHero games={games} />);
   const links = container.querySelectorAll("a");
-  expect(links).toHaveLength(1);
-  expect(links[0]!.getAttribute("href")).toBe("/game/1");
+  // The art link is hidden from the tab order and the accessibility tree.
+  expect(links).toHaveLength(2);
+  links.forEach((link) =>
+    expect(link.getAttribute("href")).toBe("/game/1"),
+  );
+  expect(links[0]!.getAttribute("aria-hidden")).toBe("true");
+  expect(links[0]!.getAttribute("tabindex")).toBe("-1");
   expect(screen.getAllByRole("link")).toHaveLength(1);
   // The title names the link, so the summary is not read out with it.
   expect(screen.getByRole("link", { name: "One" })).toBeDefined();
   expect(screen.getByText("home.trendingViewGame")).toBeDefined();
 });
 
-it("paints the spotlight from the media surface pair, not fixed colors", () => {
+it("paints the spotlight from theme tokens, not fixed colors", () => {
   const css = readFileSync(
     resolve(
       process.cwd(),
@@ -185,9 +190,14 @@ it("paints the spotlight from the media surface pair, not fixed colors", () => {
     "utf8",
   ).replace(/\/\*[\s\S]*?\*\//g, "");
   expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
-  expect(css).toContain("var(--gn-media-fade)");
-  expect(css).toContain("var(--gn-media-scrim-strong)");
+  // A flat theme surface carries the text; the media pair is only for the
+  // chips drawn over the art.
+  expect(css).toContain("var(--gn-paper-1)");
+  expect(css).toContain("var(--gn-text)");
+  expect(css).toContain("var(--gn-text-muted)");
   expect(css).toContain("var(--gn-media-text)");
-  expect(css).toContain("var(--gn-media-text-muted)");
+  expect(css).toContain("var(--gn-media-content-scrim)");
   expect(css).toContain("var(--gn-accent-contrast)");
+  // No blurred copy of the poster behind the text.
+  expect(css).not.toMatch(/blur\(/);
 });

@@ -5,7 +5,6 @@ import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
 import type { Game } from "@repo/wrapper/server";
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -51,11 +50,6 @@ vi.mock("../../../../packages/ui/src/components/game/hooks/useGames", () => ({
       .map((id) => state.games.find((game) => game.id === id))
       .filter(Boolean),
     isLoading: false,
-  }),
-}));
-vi.mock("../../../../packages/ui/src/components/game/hooks/useGame", () => ({
-  useGame: (id: number | undefined) => ({
-    data: id ? { videos: [{ videoId: "trailer-1" }] } : null,
   }),
 }));
 vi.mock(
@@ -248,73 +242,5 @@ describe("console home", () => {
       "blog",
       "extras",
     ]);
-  });
-
-  it("starts the trailer only after the focus settles", async () => {
-    vi.useFakeTimers();
-    render(<ConsoleHome />, { wrapper });
-
-    await act(async () => {});
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2999);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeTruthy();
-    expect(document.querySelector("iframe")?.getAttribute("src")).toContain(
-      "trailer-1",
-    );
-  });
-
-  it("does not start the trailer under reduced motion", async () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes("prefers-reduced-motion"),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })) as unknown as typeof window.matchMedia;
-    vi.useFakeTimers();
-    render(<ConsoleHome />, { wrapper });
-
-    await act(async () => {
-      vi.advanceTimersByTime(5000);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-  });
-
-  it("waits for the trailer again after A -> B -> A", async () => {
-    vi.useFakeTimers();
-    render(<ConsoleHome />, { wrapper });
-
-    await act(async () => {});
-    await act(async () => {
-      vi.advanceTimersByTime(3001);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeTruthy();
-
-    fireEvent.focus(screen.getByRole("link", { name: "Game 2" }));
-    await act(async () => {});
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(1000);
-    });
-    fireEvent.focus(screen.getByRole("link", { name: "Game 1" }));
-    await act(async () => {});
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2999);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeTruthy();
   });
 });

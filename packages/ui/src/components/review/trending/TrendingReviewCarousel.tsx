@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { reviewOptions } from "#@/components/review/hooks/useReview";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
@@ -28,6 +28,7 @@ const buildSkeletons = () => {
 const TrendingReviewCarousel = (props: CarouselProps) => {
   const { t } = useTranslation();
   const onMobile = useOnMobile();
+  const [expanded, setExpanded] = useState(false);
   const trendingReviews = useTrendingReviews({
     period: period.MONTH,
     offset: 0,
@@ -55,7 +56,11 @@ const TrendingReviewCarousel = (props: CarouselProps) => {
             {query.isLoading ? (
               <Skeleton h={"100%"} />
             ) : (
-              <TrendingReviewCard reviewId={reviewId} />
+              <TrendingReviewCard
+                reviewId={reviewId}
+                expanded={expanded}
+                onExpandedChange={setExpanded}
+              />
             )}
           </Carousel.Slide>
         );
@@ -75,12 +80,17 @@ const TrendingReviewCarousel = (props: CarouselProps) => {
           sm: "40%",
           "2xl": "30%",
         }}
-        height={440}
+        height={expanded ? undefined : 300}
         slideGap={{
           base: "xs",
           lg: "md",
         }}
         controlsOffset="xs"
+        classNames={{
+          // No dead arrow over the first card (or past the last one).
+          control:
+            "data-[inactive]:pointer-events-none data-[inactive]:opacity-0",
+        }}
         emblaOptions={{
           dragFree: true,
           align: "start",
