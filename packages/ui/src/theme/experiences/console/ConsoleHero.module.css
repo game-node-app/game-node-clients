@@ -1,0 +1,243 @@
+.hero {
+  /* The web shell's query container excludes its padding from 100cqw. */
+  --console-media-width: calc(100cqw + 2 * var(--app-shell-padding, 0px));
+  --console-media-height: min(
+    calc(var(--console-media-width) * 9 / 16),
+    100svh
+  );
+  --console-media-pull: var(
+    --console-backdrop-pull,
+    calc(var(--app-shell-header-offset, 0px) + var(--app-shell-padding, 0px))
+  );
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-lg);
+  justify-content: flex-end;
+  padding-top: max(
+    0px,
+    calc(var(--console-media-height) * 0.72 - var(--console-media-pull))
+  );
+  padding-bottom: var(--mantine-spacing-md);
+}
+
+.media {
+  /*
+   * The art also runs under the web Dock: it grows to the left by the navbar
+   * offset (0 in the console shell, which has no navbar).
+   */
+  --console-media-under-nav: var(--app-shell-navbar-offset, 0px);
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--console-media-pull));
+  left: calc(50% - var(--console-media-under-nav) / 2);
+  width: calc(var(--console-media-width) + var(--console-media-under-nav));
+  height: min(
+    var(--console-media-height),
+    calc(100% + var(--console-media-pull))
+  );
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+  background-color: var(--gn-body);
+}
+
+.backdrop,
+.trailer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Extend the artwork's colors into the space left by its aspect ratio. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--console-artwork) center / cover no-repeat;
+  filter: blur(32px);
+  opacity: 0.45;
+}
+
+/*
+ * The art covers the whole hero whatever its aspect ratio: wide artworks
+ * (Steins;Gate is ~3:1) used to stop halfway down with a hard edge. The
+ * bottom gradient of `.media::after` blends it into the page.
+ */
+.backdropImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+/* The focused game's art fades in over the previous one's. */
+.backdrop {
+  animation: console-fade-in 450ms ease both;
+}
+
+/* The hero row fades up when it switches between search results and the home rows. */
+.rowSwap {
+  width: 100%;
+  animation: console-row-in 380ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes console-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes console-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.trailer {
+  background-color: var(--gn-body);
+  /* Let the player settle before fading over the art. */
+  animation: console-trailer-in 600ms ease 3500ms both;
+}
+
+/*
+ * YouTube paints its own chrome (title/channel bar at the top, branding and
+ * end-screen suggestions at the bottom) and the embed has no parameter to turn
+ * it off. The player is enlarged and centered so those bands fall outside the
+ * clipped `.media` box and only the footage stays visible.
+ */
+.trailer iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(min(100cqw, 100cqh * 16 / 9) * 1.3);
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  border: 0;
+}
+
+/* Keep the title and its row readable over both media types. */
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-body) 10%, transparent) 0%,
+    color-mix(in srgb, var(--gn-body) 60%, transparent) 34%,
+    var(--gn-body) 87%
+  );
+}
+
+@keyframes console-trailer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.focusedTitle {
+  color: var(--gn-text);
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--gn-body) 60%, transparent);
+}
+
+/*
+ * Default home hero: the game's name is the banner's headline, set large like
+ * a title logo (it scales with the hero width and wraps to two lines at most).
+ */
+/* Console themes: the slot is transparent to the hero's layout. */
+.titleSlot {
+  display: contents;
+}
+
+/*
+ * Home: the slot always reserves two lines (the clamp), with the name sitting
+ * on its bottom edge, so switching between one- and two-line names never
+ * moves the row, the search or the results below.
+ */
+[data-home-game-hero] .titleSlot {
+  --home-title-size: clamp(2rem, 1.25rem + 2.6cqw, 4rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  font-size: var(--home-title-size);
+  /* 2 lines x line-height + descender padding + margin-bottom */
+  min-height: calc(2 * 1.08em + 0.14em + var(--mantine-spacing-xs));
+}
+
+[data-home-game-hero] .focusedTitle {
+  max-width: min(100%, 22ch);
+  margin-bottom: var(--mantine-spacing-xs);
+  font-size: var(--home-title-size);
+  font-weight: 800;
+  line-height: 1.08;
+  /* line-clamp clips at the line box: room for descenders (g, j, p, y) */
+  padding-bottom: 0.14em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-shadow:
+    0 2px 4px color-mix(in srgb, var(--gn-body) 70%, transparent),
+    0 4px 32px color-mix(in srgb, var(--gn-body) 80%, transparent);
+}
+
+.search {
+  width: 100%;
+}
+
+/*
+ * Shared search controls and result cards embedded in the console hero.
+ * Image cards keep their ring inside (the result grid can clip), while text
+ * links, buttons and fields get an outer ring with a dark halo so it stays
+ * legible over the search field and brand-filled controls.
+ */
+.search :is(a[href]:has(img)):focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: -2px;
+}
+
+.search
+  :is(
+    a[href]:not(:has(img)),
+    button,
+    [contenteditable="true"],
+    input:not([type="radio"], [type="checkbox"]),
+    textarea,
+    select
+  ):focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--gn-background),
+    0 0 0 6px var(--gn-background);
+}
+
+.search :is(input[type="radio"], input[type="checkbox"]):focus-visible + label {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--gn-background),
+    0 0 0 6px var(--gn-background);
+}
+
+@media (min-width: 62em) {
+  .hero {
+    /* viewport minus the shell header and the page's top margin */
+    min-height: calc(100vh - var(--app-shell-header-height, 0px) - 3rem);
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trailer,
+  .backdrop,
+  .rowSwap {
+    animation: none;
+  }
+}

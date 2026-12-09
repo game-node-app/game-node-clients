@@ -1,21 +1,24 @@
 import { GameView, GameViewLayoutOption } from "#@/components";
 import { Chip, Group } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
+import { cn } from "#@/util";
 
 interface Props {
   includeExtraContent: boolean;
   onExtraContentChange: (includeExtraContent: boolean) => void;
   onLayoutChange?: (layout: GameViewLayoutOption) => void;
+  className?: string;
 }
 
 const GameSearchViewActions = ({
   includeExtraContent,
   onExtraContentChange,
   onLayoutChange,
+  className,
 }: Props) => {
   const { t } = useTranslation();
   return (
-    <Group className={"w-full gap-sm"}>
+    <Group className={cn("w-full gap-sm", className)}>
       {onLayoutChange && (
         <GameView.LayoutSwitcher mode={"chip"} setLayout={onLayoutChange} />
       )}

@@ -8,12 +8,23 @@ import { Link } from "#@/util";
 import { Box, Group, Stack, Text, Title } from "@mantine/core";
 import { useI18nContext } from "@repo/locales";
 
+export type GameListItemVariant = "default" | "compact";
+
 interface IGameListFigureProps {
   game: TGameOrSearchGame;
   figureProps?: Omit<Partial<IGameFigureImageProps>, "game">;
+  /**
+   * `compact`: a thumbnail row (title, then date and genres on one line, the
+   * platforms on the right edge), so a long result list scans quickly.
+   */
+  variant?: GameListItemVariant;
 }
 
-const GameListItem = ({ game, figureProps }: IGameListFigureProps) => {
+const GameListItem = ({
+  game,
+  figureProps,
+  variant = "default",
+}: IGameListFigureProps) => {
   const { language } = useI18nContext();
   const dtf = new Intl.DateTimeFormat(language, {
     year: "numeric",
@@ -32,6 +43,56 @@ const GameListItem = ({ game, figureProps }: IGameListFigureProps) => {
   const genreNames = genres?.join(", ");
 
   const Figure = onMobile ? GameFigureWithQuickAdd : GameHoverEditFigure;
+  const figureImageProps = {
+    styles: {
+      root: {
+        alignItems: "baseline !important",
+        justifyContent: "start !important",
+      },
+    },
+  };
+
+  if (variant === "compact") {
+    const releaseDate = game.firstReleaseDate
+      ? dtf.format(new Date(game.firstReleaseDate))
+      : undefined;
+    const meta = [releaseDate, genreNames].filter(Boolean).join(" · ");
+
+    return (
+      <Group wrap={"nowrap"} gap={"md"} className={"w-full px-2 py-3"}>
+        <Box className={"w-[60px] shrink-0"}>
+          <Figure
+            game={game}
+            imageProps={figureImageProps}
+            withHoverTitle={false}
+            {...figureProps}
+          />
+        </Box>
+        <Stack gap={6} className={"min-w-0 grow"}>
+          <Link href={game.href ?? `/game/${game.id}`} className={"min-w-0"}>
+            <Text fw={700} size={"md"} className={"truncate"}>
+              {game.name ?? "Unknown"}
+            </Text>
+          </Link>
+          {meta && (
+            <Text size={"sm"} className={"truncate text-dimmed"}>
+              {meta}
+            </Text>
+          )}
+        </Stack>
+        <GameInfoPlatforms
+          gameId={game.id}
+          justify={"end"}
+          wrap={"nowrap"}
+          className={"hidden shrink-0 sm:flex"}
+          iconsProps={{
+            w: 20,
+          }}
+          withNotAvailableText={false}
+        />
+      </Group>
+    );
+  }
 
   return (
     <Group
