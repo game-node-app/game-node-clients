@@ -7,13 +7,7 @@ import { Text, UnstyledButton } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import type { ReactNode } from "react";
 
-export type RecapTemplate =
-  | "poster"
-  | "dash"
-  | "bento"
-  | "aura"
-  | "summary"
-  | "mosaic";
+export type RecapTemplate = "poster" | "dash" | "bento" | "aura" | "summary";
 
 const BRAND = "bg-brand";
 const INK = "bg-media-scrim/70";
@@ -108,19 +102,6 @@ const WIREFRAMES: Record<RecapTemplate, ReactNode> = {
       </div>
     </div>
   ),
-  mosaic: (
-    <div className={"flex gap-1 w-full h-full p-1.5"}>
-      <div className={"flex flex-col gap-1 w-1/3"}>
-        <div className={cn("h-5 rounded-[2px]", BRAND)} />
-        <div className={cn("h-1 w-3/4", LINE)} />
-      </div>
-      <div className={"flex flex-col gap-0.5 flex-1"}>
-        {[0, 1, 2].map((i) => (
-          <div key={i} className={cn("flex-1 rounded-[1px]", FILL)} />
-        ))}
-      </div>
-    </div>
-  ),
 };
 
 interface PickerProps {
@@ -129,8 +110,6 @@ interface PickerProps {
   format: RecapCardFormat;
   getLabel: (template: RecapTemplate) => string;
   onChange: (template: RecapTemplate) => void;
-  /** Fixed number of columns; by default one per option (at least 3). */
-  columns?: number;
   /**
    * Live miniature of a template. The wireframe is drawn until it returns
    * something, so the picker still works before the data has loaded.
@@ -192,7 +171,6 @@ export function RecapTemplatePicker({
   format,
   getLabel,
   onChange,
-  columns,
   renderPreview,
 }: PickerProps) {
   return (
@@ -200,9 +178,10 @@ export function RecapTemplatePicker({
       role={"radiogroup"}
       className={"grid gap-3"}
       style={{
-        gridTemplateColumns: `repeat(${
-          columns ?? Math.max(options.length, 3)
-        }, minmax(0, 1fr))`,
+        gridTemplateColumns: `repeat(${Math.max(
+          options.length,
+          3,
+        )}, minmax(0, 1fr))`,
       }}
     >
       {options.map((option) => {
@@ -224,7 +203,7 @@ export function RecapTemplatePicker({
               fallback={WIREFRAMES[option]}
             />
             <Text
-              size={columns ? "sm" : "xs"}
+              size={"xs"}
               fw={active ? 600 : 500}
               c={active ? "var(--gn-text)" : "dimmed"}
             >

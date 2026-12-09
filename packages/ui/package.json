@@ -18,7 +18,6 @@
     ".": "./src/index.ts",
     "./themes.css": "./src/theme/generated/themes.css",
     "./theme/dev/contrast-monitor": "./src/theme/dev/ContrastMonitor.tsx",
-    "./theme/console-hero": "./src/theme/experiences/console/ConsoleHero.tsx",
     "./theme/anchors/console": "./src/theme/packs/anchors/console.tsx",
     "./theme/anchors/ruins-screens": "./src/theme/packs/anchors/ruinsScreens.tsx",
     "./theme/anchors/xbox-screens": "./src/theme/packs/anchors/xboxScreens.tsx"

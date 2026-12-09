@@ -4,7 +4,6 @@ import { HomeActivityShelf } from "@/components/home/HomeActivityShelf";
 import { useMobileCaptureUpload } from "@/components/captures/useMobileCaptureUpload";
 import { IonButton, IonRefresher, IonRefresherContent } from "@ionic/react";
 import { Stack } from "@mantine/core";
-import ConsoleHero from "@repo/ui/theme/console-hero";
 import { useTranslation } from "@repo/locales";
 import {
   BackToTopButton,
@@ -151,7 +150,6 @@ const HomePage = () => {
             animateEntrance && "gn-home-enter",
           )}
         >
-          <ConsoleHero />
           {eventsSection}
           {userId && <WhatToPlayHomeBlock />}
           <TrendingGamesList />

@@ -65,8 +65,8 @@ function Stat({
         ...at(1167, y, 377, 80),
         boxSizing: "border-box",
         borderRadius: 22,
-        background: "rgba(244,239,232,0.1)",
-        border: "2px solid rgba(244,239,232,0.16)",
+        background: "rgba(28,26,24,0.9)",
+        border: "2px solid rgba(244,239,232,0.08)",
       }}
     >
       <div style={{ ...at(22, 10, 330), ...monoStyle(15), ...TRUNCATE }}>
@@ -85,38 +85,20 @@ function Stat({
   );
 }
 
-/** Width of the value area inside a `Stat` (330) minus the optional icon. */
-const STAT_VALUE_WIDTH = 330;
-
-/**
- * Value style that shrinks (down to 22px) so long values such as
- * "Nintendo Switch 2" stay whole instead of being cut with an ellipsis.
- * `TRUNCATE` is only the last resort below the minimum size.
- */
-function statValueStyle(text: string, width = STAT_VALUE_WIDTH): CSSProperties {
-  const size = Math.max(
-    22,
-    Math.min(36, Math.floor(width / (0.56 * Math.max(text.length, 1)))),
-  );
-  return {
-    ...displayStyle(size, RECAP_COLORS.cream),
-    minWidth: 0,
-    ...TRUNCATE,
-  };
-}
+const statValueStyle: CSSProperties = {
+  ...displayStyle(36, RECAP_COLORS.cream),
+  minWidth: 0,
+  ...TRUNCATE,
+};
 
 function RankedTile({
   game,
-  seconds,
   rank,
   x,
   y,
   accent,
-  hideHours,
 }: {
   game: ReturnType<typeof getRankedGames>[number]["game"];
-  seconds: number;
-  hideHours?: boolean;
   rank: number;
   x: number;
   y: number;
@@ -135,16 +117,16 @@ function RankedTile({
       <div
         className={"absolute inset-x-0 bottom-0"}
         style={{
-          height: 120,
+          height: 92,
           background:
-            "linear-gradient(to bottom, rgba(11,10,9,0), rgba(11,10,9,0.9))",
+            "linear-gradient(to bottom, rgba(11,10,9,0), rgba(11,10,9,0.85))",
         }}
       />
       <div
         style={{
           position: "absolute",
           left: 16,
-          bottom: hideHours ? 16 : 42,
+          bottom: 20,
           width: 149,
           display: "flex",
           alignItems: "center",
@@ -173,19 +155,6 @@ function RankedTile({
           {game?.name ?? "-"}
         </span>
       </div>
-      {!hideHours && (
-        <div
-          style={{
-            position: "absolute",
-            left: 16,
-            bottom: 16,
-            ...monoStyle(16, RECAP_COLORS.cream),
-            opacity: 0.75,
-          }}
-        >
-          {formatPlaytime(seconds)}
-        </div>
-      )}
     </div>
   );
 }
@@ -373,7 +342,7 @@ export function RecapSummaryCard({
           style={{
             position: "absolute",
             left: 16,
-            bottom: custom?.hideGameHours ? 20 : 52,
+            bottom: 52,
             width: 559,
             ...displayStyle(topNameSize, RECAP_COLORS.cream, 600),
             letterSpacing: "-0.01em",
@@ -392,20 +361,14 @@ export function RecapSummaryCard({
             opacity: 0.75,
           }}
         >
-          {custom?.hideGameHours
-            ? null
-            : top
-              ? formatPlaytime(top.seconds)
-              : "-"}
+          {top ? formatPlaytime(top.seconds) : "-"}
         </div>
       </div>
 
-      {others.slice(0, 4).map(({ game, seconds }, index) => (
+      {others.slice(0, 4).map(({ game }, index) => (
         <RankedTile
           key={game?.id ?? index}
           game={game}
-          seconds={seconds}
-          hideHours={custom?.hideGameHours}
           rank={index + 2}
           x={1167 + (index % 2) * 196}
           y={56 + Math.floor(index / 2) * 256}
@@ -414,37 +377,31 @@ export function RecapSummaryCard({
       ))}
 
       <Stat y={580} label={t("mobile.wrapped.card.gamesPlayed")}>
-        <span style={statValueStyle(String(figures.games))}>
-          {figures.games}
-        </span>
+        <span style={statValueStyle}>{figures.games}</span>
       </Stat>
       <Stat y={672} label={t("mobile.wrapped.card.topGenre")}>
-        <span style={statValueStyle(summary.topGenre?.name ?? "-")}>
-          {summary.topGenre?.name ?? "-"}
-        </span>
+        <span style={statValueStyle}>{summary.topGenre?.name ?? "-"}</span>
       </Stat>
       {showExtra ? (
         <Stat y={764} label={t(extra.labelKey)}>
-          <span style={statValueStyle(String(extra.value))}>{extra.value}</span>
+          <span style={statValueStyle}>{extra.value}</span>
         </Stat>
       ) : (
         <Stat y={764} label={t("mobile.wrapped.card.topPlatform")}>
-          {platformIcon ? (
+          {platformIcon && (
             <img
               src={getServerStoredIcon(platformIcon)}
-              alt={platformName}
+              alt={""}
               className={"shrink-0 pointer-events-none"}
               style={{
-                height: 48,
-                maxWidth: STAT_VALUE_WIDTH,
+                width: 32,
+                height: 32,
+                marginRight: 10,
                 objectFit: "contain",
               }}
             />
-          ) : (
-            <span style={statValueStyle(platformName, STAT_VALUE_WIDTH)}>
-              {platformName}
-            </span>
           )}
+          <span style={statValueStyle}>{platformName}</span>
         </Stat>
       )}
     </div>

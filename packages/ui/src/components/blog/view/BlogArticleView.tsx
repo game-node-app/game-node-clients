@@ -5,7 +5,6 @@ import {
   usePostImageLightboxContext,
   UserAvatarGroup,
 } from "#@/components";
-import { BlogAuthorCard } from "#@/components/blog/view/BlogAuthorCard";
 import { LANGUAGE_OPTIONS } from "#@/components/general/LanguagePickerMenu/LanguageSwitcherMenu";
 import { buildPresenterComponent } from "#@/context";
 import {
@@ -76,17 +75,17 @@ function BlogArticleLanguages({
   if (!firstLanguage && !isFallback) return null;
 
   return (
-    <Group
-      justify="space-between"
-      gap="sm"
-      className="w-full max-w-full border border-line bg-paper-1 px-4 py-2"
-    >
-      <Group gap={10} wrap="nowrap" c="dimmed" className="min-w-0">
-        <IconLanguage size={20} aria-hidden className="shrink-0 text-brand" />
-        <Text size="sm" role={isFallback ? "status" : undefined}>
-          {t(isFallback ? "blog.read.fallback" : "blog.read.alsoAvailable")}
-        </Text>
-      </Group>
+    <Group justify="center" gap="xs" px="xs" className="max-w-full">
+      {(isFallback || !hasMultipleLanguages) && (
+        <Group gap={6} wrap="nowrap" c="dimmed">
+          {!hasMultipleLanguages && (
+            <IconLanguage size={18} aria-hidden className="shrink-0" />
+          )}
+          <Text size="sm" role={isFallback ? "status" : undefined}>
+            {t(isFallback ? "blog.read.fallback" : "blog.read.alsoAvailable")}
+          </Text>
+        </Group>
+      )}
       {firstLanguage && !hasMultipleLanguages && (
         <BlogArticleLanguageLink
           href={firstLanguage.href}
@@ -94,9 +93,9 @@ function BlogArticleLanguages({
           render={(props) => (
             <Button
               {...props}
-              variant="light"
+              variant="default"
               size="compact-sm"
-              radius="sm"
+              radius="xl"
               className="min-h-11"
               rightSection={<IconArrowRight size={14} aria-hidden />}
             >
@@ -109,9 +108,9 @@ function BlogArticleLanguages({
         <Menu position="bottom" width={224} offset={6} radius="md" returnFocus>
           <Menu.Target>
             <Button
-              variant="light"
+              variant="default"
               size="compact-sm"
-              radius="sm"
+              radius="xl"
               className="min-h-11"
               leftSection={<IconLanguage size={16} aria-hidden />}
               rightSection={<IconChevronDown size={14} aria-hidden />}
@@ -181,21 +180,6 @@ export function BlogArticleView({
 }) {
   const { t } = useTranslation();
   const isPreview = "status" in post;
-  const meta = (
-    <>
-      <Box className="max-w-48">
-        <UserAvatarGroup
-          userId={post.profileUserId}
-          avatarProps={{ size: "xs" }}
-          textProps={{ size: "xs" }}
-        />
-      </Box>
-      {post.publishedAt && (
-        <Text inherit>{dayjs(post.publishedAt).format("DD/MM/YYYY")}</Text>
-      )}
-      <BlogPostTags tags={post.tags} />
-    </>
-  );
 
   return (
     <Stack className="w-full items-center max-w-full">
@@ -206,51 +190,31 @@ export function BlogArticleView({
             : t("blog.labels.published")}
         </Badge>
       )}
-      {post.cover ? (
-        <Box className="relative w-full max-w-full overflow-hidden rounded-sm">
-          <Image
-            src={post.cover.url}
-            alt={post.cover.alt ?? ""}
-            className="max-w-full"
-          />
-          <Box
-            className="absolute inset-x-0 bottom-0 px-4 pb-4 pt-16 md:px-6 md:pb-6"
-            style={{
-              background:
-                "linear-gradient(to top, color-mix(in srgb, var(--gn-media-scrim) 85%, transparent), transparent)",
-            }}
-          >
-            <Title
-              order={1}
-              className="text-left"
-              c="var(--gn-media-text)"
-              lang={post.resolvedLocale}
-            >
-              {post.title}
-            </Title>
-            <Group
-              className="mt-1.5 gap-x-2 text-xs [&_svg]:size-3.5"
-              style={{ color: "var(--gn-media-text)" }}
-            >
-              {meta}
-            </Group>
-          </Box>
-        </Box>
-      ) : (
-        <>
-          <Title className="w-full p-2 text-left" lang={post.resolvedLocale}>
-            {post.title}
-          </Title>
-          <Group className="mt-3 p-2">{meta}</Group>
-        </>
+      {post.cover && (
+        <Image
+          src={post.cover.url}
+          alt={post.cover.alt ?? ""}
+          className="rounded-sm max-w-full"
+        />
       )}
+      <Title className="text-center p-2" lang={post.resolvedLocale}>
+        {post.title}
+      </Title>
+      <Group className="mt-3 p-2">
+        <Box className="max-w-48">
+          <UserAvatarGroup userId={post.profileUserId} />
+        </Box>
+        {post.publishedAt && (
+          <Text>{dayjs(post.publishedAt).format("DD/MM/YYYY")}</Text>
+        )}
+        <BlogPostTags tags={post.tags} />
+      </Group>
       <BlogArticleLanguages post={post} />
       {post.review && <BlogPostReviewInfo reviewInfo={post.review} />}
       <Box className="lg:px-3 lg:mt-5 p-2 max-w-full">
         <PostImageLightboxContext>
           <ArticleBody content={post.content} locale={post.resolvedLocale} />
         </PostImageLightboxContext>
-        <BlogAuthorCard userId={post.profileUserId} />
       </Box>
     </Stack>
   );
