@@ -14,6 +14,7 @@ import {
   HomeView,
   RecentBlogPostsCarousel,
   ReleaseStrip,
+  TrendingGamesList,
   TrendingReviewCarousel,
   WhatToPlayHomeBlock,
 } from "@repo/ui";
@@ -153,6 +154,7 @@ const HomePage = () => {
           <ConsoleHero />
           {eventsSection}
           {userId && <WhatToPlayHomeBlock />}
+          <TrendingGamesList />
           <TrendingReviewCarousel
             slideSize={210}
             // Tall enough for a full review plus its translation line above the
