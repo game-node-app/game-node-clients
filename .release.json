@@ -1,0 +1,28 @@
+{
+  "source": "eaa5a34acf3b57eba9c86539a79e5f078b98da7e",
+  "changesets": [
+    ".changeset/what-to-play-home-block.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[22d1778cfaa92da96a6a623418ecf88999f61ecd...eaa5a34acf3b57eba9c86539a79e5f078b98da7e]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/eaa5a34acf3b57eba9c86539a79e5f078b98da7e",
+  "versions": {
+    "web": "1.40.0",
+    "mobile": "1.39.0"
+  }
+}
