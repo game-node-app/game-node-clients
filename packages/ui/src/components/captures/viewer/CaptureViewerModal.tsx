@@ -250,6 +250,9 @@ function CaptureViewerContent({
   } | null>(null);
   const commentsAnchorRef = useRef<HTMLDivElement | null>(null);
   const desktopCanvasRef = useRef<HTMLDivElement | null>(null);
+  const desktopBoundsRef = useRef<CaptureImageZoomBounds | undefined>(
+    undefined,
+  );
   const activeThumbRef = useRef<HTMLButtonElement | null>(null);
   const mobileCanvasRef = useRef<HTMLDivElement | null>(null);
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
@@ -431,6 +434,37 @@ function CaptureViewerContent({
       );
     };
   }, [currentCapture?.id, zoomByFactor]);
+
+  // Keep the cached desktop pan limits fresh when the canvas or the photo
+  // changes size (cinema mode, breakpoints, window resizes), so a drag never
+  // clamps against a stale layout. ResizeObserver does not react to the zoom
+  // transform, which does not change layout.
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+
+    const container = desktopCanvasRef.current;
+
+    if (!container) return;
+
+    const measure = () => {
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+
+      const bounds = readImageZoomBounds();
+
+      desktopBoundsRef.current = bounds;
+      setImageZoom((previous) => clampCaptureImageZoom(previous, bounds));
+    };
+
+    const observer = new ResizeObserver(measure);
+    const image = container.querySelector<HTMLImageElement>(
+      "img[data-capture-image]",
+    );
+
+    observer.observe(container);
+    if (image) observer.observe(image);
+
+    return () => observer.disconnect();
+  }, [currentCapture?.id, readImageZoomBounds]);
 
   // Arrow-key navigation can select a thumbnail outside the visible strip, so
   // keep the active one in view without moving the rest of the viewer.
@@ -1061,13 +1095,16 @@ function CaptureViewerContent({
   ) => {
     if (event.button !== 0 || imageZoom.scale <= 1) return;
 
+    const bounds = readImageZoomBounds();
+
+    desktopBoundsRef.current = bounds;
     desktopPanRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       originX: imageZoom.x,
       originY: imageZoom.y,
-      bounds: readImageZoomBounds(),
+      bounds,
     };
 
     try {
@@ -1091,7 +1128,7 @@ function CaptureViewerContent({
           x: pan.originX + (event.clientX - pan.startX),
           y: pan.originY + (event.clientY - pan.startY),
         },
-        pan.bounds,
+        desktopBoundsRef.current ?? pan.bounds,
       ),
     );
   };
@@ -1100,6 +1137,14 @@ function CaptureViewerContent({
     if (desktopPanRef.current?.pointerId !== event.pointerId) return;
 
     desktopPanRef.current = null;
+    // The canvas may have changed size during the drag (e.g. cinema mode), so
+    // settle against the current layout instead of the captured one.
+    setImageZoom((previous) =>
+      clampCaptureImageZoom(
+        previous,
+        desktopBoundsRef.current ?? readImageZoomBounds(),
+      ),
+    );
   };
 
   /**
