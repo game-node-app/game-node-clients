@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
   type TouchEvent as ReactTouchEvent,
@@ -136,6 +137,8 @@ const MOBILE_SHEET_COLLAPSED_RATIO = 0.46;
 const MOBILE_SHEET_EXPANDED_TOP = 56;
 /** One tap of the zoom buttons. */
 const ZOOM_BUTTON_STEP = 1.5;
+/** A plain click on the desktop photo zooms to this level. */
+const ZOOM_CLICK_SCALE = 2;
 /** Double tap zooms to this level, a second double tap resets it. */
 const ZOOM_DOUBLE_TAP_SCALE = 2.5;
 
@@ -247,6 +250,10 @@ function CaptureViewerContent({
   } | null>(null);
   const commentsAnchorRef = useRef<HTMLDivElement | null>(null);
   const desktopCanvasRef = useRef<HTMLDivElement | null>(null);
+  const desktopBoundsRef = useRef<CaptureImageZoomBounds | undefined>(
+    undefined,
+  );
+  const activeThumbRef = useRef<HTMLButtonElement | null>(null);
   const mobileCanvasRef = useRef<HTMLDivElement | null>(null);
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
   const sheetDragRef = useRef<{
@@ -265,6 +272,8 @@ function CaptureViewerContent({
     startY: number;
     originX: number;
     originY: number;
+    /** Measured once on pointer down to avoid layout reads while dragging. */
+    bounds?: CaptureImageZoomBounds;
   } | null>(null);
   const panRef = useRef<{
     startX: number;
@@ -272,6 +281,7 @@ function CaptureViewerContent({
     originX: number;
     originY: number;
     moved: boolean;
+    bounds?: CaptureImageZoomBounds;
   } | null>(null);
   const lastTapRef = useRef<{ time: number; x: number; y: number } | null>(
     null,
@@ -424,6 +434,51 @@ function CaptureViewerContent({
       );
     };
   }, [currentCapture?.id, zoomByFactor]);
+
+  // Keep the cached desktop pan limits fresh when the canvas or the photo
+  // changes size (cinema mode, breakpoints, window resizes), so a drag never
+  // clamps against a stale layout. ResizeObserver does not react to the zoom
+  // transform, which does not change layout.
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+
+    const container = desktopCanvasRef.current;
+
+    if (!container) return;
+
+    const measure = () => {
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+
+      const bounds = readImageZoomBounds();
+
+      desktopBoundsRef.current = bounds;
+      setImageZoom((previous) => clampCaptureImageZoom(previous, bounds));
+    };
+
+    const observer = new ResizeObserver(measure);
+    const image = container.querySelector<HTMLImageElement>(
+      "img[data-capture-image]",
+    );
+
+    observer.observe(container);
+    if (image) observer.observe(image);
+
+    return () => observer.disconnect();
+  }, [currentCapture?.id, readImageZoomBounds]);
+
+  // Arrow-key navigation can select a thumbnail outside the visible strip, so
+  // keep the active one in view without moving the rest of the viewer.
+  useEffect(() => {
+    const thumb = activeThumbRef.current;
+
+    if (!thumb || typeof thumb.scrollIntoView !== "function") return;
+
+    thumb.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [captures.length, safeIndex]);
 
   const toggleLike = useCallback(() => {
     if (!currentCapture || !viewerId) return;
@@ -860,8 +915,11 @@ function CaptureViewerContent({
     });
   };
 
-  const getTouchFocus = (clientX: number, clientY: number) => {
-    const container = mobileCanvasRef.current;
+  const getCanvasFocus = (
+    container: HTMLDivElement | null,
+    clientX: number,
+    clientY: number,
+  ) => {
     if (!container) return undefined;
 
     const rect = container.getBoundingClientRect();
@@ -871,6 +929,9 @@ function CaptureViewerContent({
       y: clientY - rect.top - rect.height / 2,
     };
   };
+
+  const getTouchFocus = (clientX: number, clientY: number) =>
+    getCanvasFocus(mobileCanvasRef.current, clientX, clientY);
 
   const handleTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
     const touches = event.touches;
@@ -901,6 +962,7 @@ function CaptureViewerContent({
       originX: imageZoom.x,
       originY: imageZoom.y,
       moved: false,
+      bounds: readImageZoomBounds(),
     };
     setTouchStart({ x: touch.clientX, y: touch.clientY });
   };
@@ -937,8 +999,6 @@ function CaptureViewerContent({
 
     if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) pan.moved = true;
 
-    const bounds = readImageZoomBounds();
-
     setImageZoom((previous) =>
       clampCaptureImageZoom(
         {
@@ -946,7 +1006,7 @@ function CaptureViewerContent({
           x: pan.originX + deltaX,
           y: pan.originY + deltaY,
         },
-        bounds,
+        pan.bounds,
       ),
     );
   };
@@ -1035,12 +1095,16 @@ function CaptureViewerContent({
   ) => {
     if (event.button !== 0 || imageZoom.scale <= 1) return;
 
+    const bounds = readImageZoomBounds();
+
+    desktopBoundsRef.current = bounds;
     desktopPanRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       originX: imageZoom.x,
       originY: imageZoom.y,
+      bounds,
     };
 
     try {
@@ -1057,8 +1121,6 @@ function CaptureViewerContent({
 
     if (!pan || pan.pointerId !== event.pointerId) return;
 
-    const bounds = readImageZoomBounds();
-
     setImageZoom((previous) =>
       clampCaptureImageZoom(
         {
@@ -1066,7 +1128,7 @@ function CaptureViewerContent({
           x: pan.originX + (event.clientX - pan.startX),
           y: pan.originY + (event.clientY - pan.startY),
         },
-        bounds,
+        desktopBoundsRef.current ?? pan.bounds,
       ),
     );
   };
@@ -1075,6 +1137,27 @@ function CaptureViewerContent({
     if (desktopPanRef.current?.pointerId !== event.pointerId) return;
 
     desktopPanRef.current = null;
+    // The canvas may have changed size during the drag (e.g. cinema mode), so
+    // settle against the current layout instead of the captured one.
+    setImageZoom((previous) =>
+      clampCaptureImageZoom(
+        previous,
+        desktopBoundsRef.current ?? readImageZoomBounds(),
+      ),
+    );
+  };
+
+  /**
+   * The canvas shows a zoom-in cursor at 1x, so a plain click must zoom there.
+   * While zoomed the same gesture is a pan, hence the 1x guard.
+   */
+  const handleDesktopCanvasClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (imageZoom.scale > 1 || spoilerHidden || !imageSource) return;
+
+    zoomToScale(
+      ZOOM_CLICK_SCALE,
+      getCanvasFocus(desktopCanvasRef.current, event.clientX, event.clientY),
+    );
   };
 
   const toggleMobileSheet = () => {
@@ -1288,6 +1371,7 @@ function CaptureViewerContent({
               onPointerMove={handleDesktopPointerMove}
               onPointerUp={finishDesktopPan}
               onPointerCancel={finishDesktopPan}
+              onClick={handleDesktopCanvasClick}
             >
               {imageSource && (
                 <img
@@ -1298,7 +1382,7 @@ function CaptureViewerContent({
                     transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
                   }}
                   className={cn(
-                    "max-h-full max-w-full select-none object-contain transition-[filter,transform] duration-300",
+                    "max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
                     spoilerHidden && "blur-2xl",
                   )}
                   draggable={false}
@@ -1415,6 +1499,7 @@ function CaptureViewerContent({
                     <button
                       key={entry.id}
                       type={"button"}
+                      ref={active ? activeThumbRef : undefined}
                       aria-label={t("captures.viewer.position", {
                         current: index + 1,
                         total: captures.length,
@@ -1949,7 +2034,7 @@ function CaptureViewerContent({
                   transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
                 }}
                 className={cn(
-                  "max-h-full max-w-full select-none object-contain transition-[filter,transform] duration-300",
+                  "max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
                   spoilerHidden && "blur-2xl",
                 )}
                 draggable={false}

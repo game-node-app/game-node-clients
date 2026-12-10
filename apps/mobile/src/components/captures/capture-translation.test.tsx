@@ -266,6 +266,10 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  // Some jsdom versions do not implement scrollIntoView; individual tests stub
+  // it, so make sure the prototype is clean for the next one.
+  delete (Element.prototype as unknown as Record<string, unknown>)
+    .scrollIntoView;
 });
 
 describe("capture caption translation", () => {
@@ -551,5 +555,63 @@ describe("capture viewer interactions", () => {
         ),
       ).toBe(true),
     );
+  });
+
+  it("zooms the desktop photo on a plain click, matching the zoom-in cursor", async () => {
+    mockTranslations();
+    mockComments([]);
+
+    renderWithProviders(
+      <CaptureViewerModal
+        opened
+        onClose={vi.fn()}
+        captures={[makeCapture()]}
+      />,
+    );
+
+    const desktopImage = document.querySelector<HTMLImageElement>(
+      "img[data-capture-image]",
+    );
+    expect(desktopImage).not.toBeNull();
+
+    fireEvent.click(desktopImage!);
+
+    await waitFor(() =>
+      expect(desktopImage!.style.transform).toContain("scale(2)"),
+    );
+    expect(
+      screen.getAllByRole("button", { name: "captures.viewer.resetZoom" })[0]
+        ?.textContent,
+    ).toBe("200%");
+  });
+
+  it("scrolls the filmstrip to the capture reached with the arrow keys", async () => {
+    mockTranslations();
+    mockComments([]);
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(Element.prototype, "scrollIntoView", {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+    const captures = Array.from({ length: 6 }, (_, index) =>
+      makeCapture({ id: `capture-${index + 1}` }),
+    );
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={captures} />,
+    );
+
+    // The mount scroll brought the initial thumbnail into view already.
+    scrollIntoView.mockClear();
+
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+
+    const scrolledThumb = scrollIntoView.mock.instances[0] as HTMLElement;
+
+    expect(scrolledThumb.getAttribute("aria-current")).toBe("true");
+    expect(scrolledThumb.getAttribute("aria-label")).toBe("2 de 6");
   });
 });
