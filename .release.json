@@ -1,0 +1,28 @@
+{
+  "source": "c446ac44959a1b64c2a89354250444f029740334",
+  "changesets": [
+    ".changeset/capture-viewer-click-zoom-filmstrip.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[5b2839895451d4799fae482f7968835eba9f5920...c446ac44959a1b64c2a89354250444f029740334]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/c446ac44959a1b64c2a89354250444f029740334",
+  "versions": {
+    "web": "1.41.2",
+    "mobile": "1.40.2"
+  }
+}
