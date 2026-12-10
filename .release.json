@@ -1,0 +1,22 @@
+{
+  "source": "f3f5974b30e1e53989e5e71fbe98bf6dc23398cc",
+  "changesets": [
+    ".changeset/mobile-back-to-top-button.md"
+  ],
+  "apps": [
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[c446ac44959a1b64c2a89354250444f029740334...f3f5974b30e1e53989e5e71fbe98bf6dc23398cc]",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch"
+  },
+  "docker": [],
+  "mobile": true,
+  "ref": "releases/f3f5974b30e1e53989e5e71fbe98bf6dc23398cc",
+  "versions": {
+    "mobile": "1.40.3"
+  }
+}
