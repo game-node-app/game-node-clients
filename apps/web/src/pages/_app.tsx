@@ -317,6 +317,10 @@ export default function WebApp({
                     name="viewport"
                     content="width=device-width, initial-scale=1"
                   />
+                  {/* Staging and PR previews must never compete with production in search. */}
+                  {process.env.NEXT_PUBLIC_NOINDEX === "true" && (
+                    <meta name="robots" content="noindex, nofollow" />
+                  )}
                   {/*
                    * Font variables must be on `:root` (the element where the
                    * generated `--gn-font` resolves); a wrapper div would not

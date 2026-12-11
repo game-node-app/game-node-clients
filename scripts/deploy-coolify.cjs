@@ -1,16 +1,11 @@
 const { readFileSync } = require("node:fs");
 
-async function deployApplication(
-  { url, token, uuid, image, tag },
-  request = fetch,
-  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-) {
-  if (
-    !url ||
-    !token ||
-    !/^[a-zA-Z0-9]+$/.test(uuid || "") ||
-    !/^[a-f0-9]{40}$/.test(tag || "")
-  )
+/**
+ * Validates the Coolify endpoint and returns the `api` helper plus the origin.
+ * Shared by the release deploy and the staging preview flow.
+ */
+function createCoolifyClient({ url, token, request = fetch }) {
+  if (!url || !token)
     throw new Error("Missing or invalid Coolify deployment configuration.");
   const base = new URL(url);
   if (
@@ -22,13 +17,7 @@ async function deployApplication(
     base.pathname !== "/"
   )
     throw new Error("Invalid Coolify URL.");
-  const healthUrls = new Map([
-    ["lamarcke/game-node-web", "https://gamenode.app"],
-    ["lamarcke/game-node-admin", "https://admin.gamenode.app"],
-  ]);
-  const healthUrl = healthUrls.get(image);
-  if (!healthUrl) throw new Error("Unknown release image.");
-  async function api(path, method = "GET", body) {
+  async function api(path, method = "GET", body, { ignoreStatuses = [] } = {}) {
     const response = await request(`${base.origin}/api/v1${path}`, {
       method,
       redirect: "error",
@@ -39,12 +28,64 @@ async function deployApplication(
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
     });
-    if (!response.ok)
+    if (!response.ok) {
+      if (ignoreStatuses.includes(response.status)) return {};
       throw new Error(
         `Coolify ${method} ${path} failed: HTTP ${response.status}`,
       );
+    }
     return response.json();
   }
+  return { origin: base.origin, api };
+}
+
+/**
+ * Polls a deployment until it finishes. `healthUrl` is optional: PR previews
+ * only need the deployment to finish, releases also verify the live site.
+ */
+async function waitForDeployment(
+  { api, deployment, healthUrl, request = fetch },
+  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+) {
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const { status } = await api(
+      `/deployments/${encodeURIComponent(deployment)}`,
+    );
+    if (typeof status !== "string")
+      throw new Error("Coolify returned an invalid deployment status.");
+    if (status === "finished") {
+      if (!healthUrl) return deployment;
+      const response = await request(healthUrl, {
+        redirect: "error",
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!response.ok)
+        throw new Error(
+          `Application HTTP health check failed: HTTP ${response.status}`,
+        );
+      return deployment;
+    }
+    if (status === "failed" || status.startsWith("cancelled"))
+      throw new Error("Coolify deployment failed or was cancelled.");
+    await wait(10000);
+  }
+  throw new Error("Timed out waiting for Coolify deployment.");
+}
+
+async function deployApplication(
+  { url, token, uuid, image, tag, healthUrl },
+  request = fetch,
+  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+) {
+  if (!/^[a-zA-Z0-9]+$/.test(uuid || "") || !/^[a-f0-9]{40}$/.test(tag || ""))
+    throw new Error("Missing or invalid Coolify deployment configuration.");
+  const { api } = createCoolifyClient({ url, token, request });
+  const healthUrls = new Map([
+    ["lamarcke/game-node-web", "https://gamenode.app"],
+    ["lamarcke/game-node-admin", "https://admin.gamenode.app"],
+  ]);
+  const resolvedHealthUrl = healthUrl ?? healthUrls.get(image);
+  if (!resolvedHealthUrl) throw new Error("Unknown release image.");
   const applicationPath = `/applications/${encodeURIComponent(uuid)}`;
   const application = await api(applicationPath);
   if (
@@ -62,28 +103,10 @@ async function deployApplication(
   const deployment = result.deployments?.[0]?.deployment_uuid;
   if (typeof deployment !== "string" || !/^[a-zA-Z0-9]+$/.test(deployment))
     throw new Error("Coolify did not return a deployment UUID.");
-  for (let attempt = 0; attempt < 120; attempt++) {
-    const { status } = await api(
-      `/deployments/${encodeURIComponent(deployment)}`,
-    );
-    if (typeof status !== "string")
-      throw new Error("Coolify returned an invalid deployment status.");
-    if (status === "finished") {
-      const response = await request(healthUrl, {
-        redirect: "error",
-        signal: AbortSignal.timeout(30000),
-      });
-      if (!response.ok)
-        throw new Error(
-          `Application HTTP health check failed: HTTP ${response.status}`,
-        );
-      return deployment;
-    }
-    if (status === "failed" || status.startsWith("cancelled"))
-      throw new Error("Coolify deployment failed or was cancelled.");
-    await wait(10000);
-  }
-  throw new Error("Timed out waiting for Coolify deployment.");
+  return waitForDeployment(
+    { api, deployment, healthUrl: resolvedHealthUrl, request },
+    wait,
+  );
 }
 
 if (require.main === module) {
@@ -105,4 +128,8 @@ if (require.main === module) {
   });
 }
 
-module.exports = { deployApplication };
+module.exports = {
+  createCoolifyClient,
+  waitForDeployment,
+  deployApplication,
+};
