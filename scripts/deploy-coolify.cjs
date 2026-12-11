@@ -44,10 +44,10 @@ function createCoolifyClient({ url, token, request = fetch }) {
  * only need the deployment to finish, releases also verify the live site.
  */
 async function waitForDeployment(
-  { api, deployment, healthUrl, request = fetch },
+  { api, deployment, healthUrl, request = fetch, attempts = 120 },
   wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ) {
-  for (let attempt = 0; attempt < 120; attempt++) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const { status } = await api(
       `/deployments/${encodeURIComponent(deployment)}`,
     );

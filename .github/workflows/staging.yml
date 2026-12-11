@@ -5,6 +5,10 @@ on:
     types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
+  # Keeps the staging API on the newest image published from the server's main
+  # branch without waiting for a clients change.
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -128,3 +132,20 @@ jobs:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
         run: node scripts/staging-preview.cjs deploy
+
+  staging-api:
+    name: Sync staging API
+    # Previews never touch the API image: staging always follows the server's main
+    # branch, so this runs on every push, on a schedule and on demand.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: staging
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Deploy the newest published API image
+        env:
+          COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_STAGING_API_APP_UUID: ${{ vars.COOLIFY_STAGING_API_APP_UUID }}
+        run: node scripts/staging-api.cjs sync

@@ -50,6 +50,7 @@ not guaranteed to produce an image under our Docker Hub namespace.
 Add the `staging` GitHub environment (Settings → Environments) with:
 
 - variable `COOLIFY_STAGING_WEB_APP_UUID` = `ewrgxnsuiqfkw1pdtiqdu7tx`;
+- variable `COOLIFY_STAGING_API_APP_UUID` = `4xlgtsi7uzavzolofpdua7ot`;
 - the repository secrets already used by releases: `DOCKER_USERNAME`,
   `DOCKER_PASSWORD`, `COOLIFY_URL`, `COOLIFY_TOKEN`.
 
@@ -71,11 +72,25 @@ on an empty schema: deploy it once more to apply the migrations.
 
 ## Staging API updates
 
-The staging API runs the published `lamarcke/game-node-server` image and pins
-`docker_registry_image_tag`. It is a fixed instance, not a per-PR deployment:
-change the tag in Coolify (`gamenode-staging-api`) and deploy to pick up a newer
-server release. The pre-deployment command applies that release's migrations to
-the staging database first.
+The staging API runs the published `lamarcke/game-node-server` image and follows
+the server's `main` branch. `scripts/staging-api.cjs sync` reads the newest
+commit tag on Docker Hub, sets it as `docker_registry_image_tag`, deploys and
+waits for `/v1/health`. It runs:
+
+- on every push to `main` of this repository, next to the staging web build;
+- every 30 minutes (`schedule`), so a server-only change reaches staging without
+  waiting for a clients commit;
+- on demand through `workflow_dispatch`.
+
+The job is a no-op while staging already runs the newest image. The newest
+published tag is a commit the server pipeline deployed to production, so staging
+never runs a server commit that production skipped. A failed deployment
+(including an unhealthy API) restores the previous tag, so the next run retries
+instead of leaving Coolify pinned to a broken build; the pre-deployment command
+applies that commit's migrations to the staging database first.
+
+Previews cannot move the API: the `staging-api` job ignores `pull_request`
+events, so a pull request only changes its own web image.
 
 ## DNS
 
