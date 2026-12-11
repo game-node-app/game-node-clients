@@ -33,7 +33,10 @@ On `pull_request` (opened/synchronize/reopened, same repository only):
 1. build `lamarcke/game-node-web:pr-<number>-<commit>`;
 2. `scripts/staging-preview.cjs open` creates or updates the Coolify preview for
    that PR with `docker_tag` set to that image and waits for the deployment;
-3. the preview is served at `https://pr-<number>.gamenode.app`.
+3. the preview is served at `https://pr-<number>.gamenode.app`;
+4. one comment on the pull request carries that link: it is created on the first
+   deploy, edited on every later push (no new comments) and marked as removed
+   when the pull request closes.
 
 On `pull_request` closed, the job deletes the preview and its container.
 On `push` to `main`, the same image is built as `staging-<commit>` and deployed
