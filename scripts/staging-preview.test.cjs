@@ -1,6 +1,12 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { openPreview, closePreview, deployStagingWeb } = require("./staging-preview.cjs");
+const {
+    openPreview,
+    closePreview,
+    deployStagingWeb,
+    publishPreviewComment,
+    PREVIEW_COMMENT_MARKER,
+} = require("./staging-preview.cjs");
 
 const sha = "a".repeat(40);
 const config = {
@@ -115,4 +121,87 @@ test("rejects wrong targets, failed deployments and unsafe input without side ef
         );
         assert.equal(calls.length, 0);
     }
+});
+
+const commentConfig = {
+    token: "gh-token",
+    repository: "game-node-app/game-node-clients",
+    pullRequestId: "42",
+    previewUrl: "https://pr-42.gamenode.app",
+    commit: "a".repeat(40),
+};
+
+function mockGithub({ comments = [], patched = true } = {}) {
+    const calls = [];
+    const request = async (url, options = {}) => {
+        calls.push({ url, ...options });
+        if (url.includes("/issues/42/comments?") && options.method === "GET") return Response.json(comments);
+        if (url.endsWith("/issues/42/comments") && options.method === "POST") return Response.json({ id: 1000 });
+        if (url.includes("/issues/comments/") && options.method === "PATCH")
+            return patched ? Response.json({ id: 999 }) : new Response("", { status: 403 });
+        throw new Error(`Unexpected request ${url}`);
+    };
+    return { calls, request };
+}
+
+test("creates the preview comment on the pull request", async () => {
+    const { calls, request } = mockGithub();
+    await publishPreviewComment(commentConfig, request);
+    const created = calls.find((call) => call.method === "POST");
+    assert.ok(created.url.endsWith("/repos/game-node-app/game-node-clients/issues/42/comments"));
+    const body = JSON.parse(created.body).body;
+    assert.ok(body.startsWith(PREVIEW_COMMENT_MARKER));
+    assert.ok(body.includes("https://pr-42.gamenode.app"));
+    assert.ok(body.includes("aaaaaaaaaaa"));
+    assert.equal(calls.filter((call) => call.method === "POST").length, 1);
+});
+
+test("updates the existing preview comment instead of adding another", async () => {
+    const body = `${PREVIEW_COMMENT_MARKER}\n**Staging preview:** https://pr-42.gamenode.app\n`;
+    const { calls, request } = mockGithub({ comments: [{ id: 999, body }] });
+    await publishPreviewComment(commentConfig, request);
+    assert.equal(calls.filter((call) => call.method === "POST").length, 0);
+    const patched = calls.find((call) => call.method === "PATCH");
+    assert.ok(patched.url.endsWith("/issues/comments/999"));
+    assert.ok(JSON.parse(patched.body).body.includes("https://pr-42.gamenode.app"));
+});
+
+test("marks the comment as removed when the pull request closes", async () => {
+    const body = `${PREVIEW_COMMENT_MARKER}\n**Staging preview:** https://pr-42.gamenode.app\n`;
+    const { calls, request } = mockGithub({ comments: [{ id: 999, body }] });
+    await publishPreviewComment({ ...commentConfig, removed: true }, request);
+    const patched = calls.find((call) => call.method === "PATCH");
+    assert.ok(JSON.parse(patched.body).body.includes("preview removed"));
+    assert.equal(calls.filter((call) => call.method === "POST").length, 0);
+});
+
+test("does not comment on removal when no preview comment exists", async () => {
+    const { calls, request } = mockGithub();
+    await publishPreviewComment({ ...commentConfig, removed: true }, request);
+    assert.equal(calls.filter((call) => call.method !== "GET").length, 0);
+});
+
+test("rejects unsafe comment configuration and API errors", async () => {
+    for (const invalid of [
+        { ...commentConfig, repository: "game-node-app/../evil" },
+        { ...commentConfig, pullRequestId: "42/../1" },
+        { ...commentConfig, previewUrl: "https://pr-43.gamenode.app" },
+        { ...commentConfig, previewUrl: "https://evil.example.test" },
+        { ...commentConfig, commit: "not-a-sha" },
+        { ...commentConfig, token: "" },
+    ]) {
+        const { calls, request } = mockGithub();
+        await assert.rejects(publishPreviewComment(invalid, request));
+        assert.equal(calls.length, 0);
+    }
+    await assert.rejects(
+        publishPreviewComment(
+            commentConfig,
+            mockGithub({
+                comments: [{ id: 999, body: `${PREVIEW_COMMENT_MARKER}\nold\n` }],
+                patched: false,
+            }).request,
+        ),
+        /HTTP 403/,
+    );
 });

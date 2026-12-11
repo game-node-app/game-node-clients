@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 # One build per pull request: a newer commit replaces the preview still building.
 concurrency:
@@ -58,6 +59,14 @@ jobs:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
         run: node scripts/staging-preview.cjs open
+      - name: Comment preview link
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}.gamenode.app
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/staging-preview.cjs comment
       - name: Publish preview URL
         run: 'echo "Preview: https://pr-$PR_NUMBER.gamenode.app" >> "$GITHUB_STEP_SUMMARY"'
 
@@ -80,6 +89,12 @@ jobs:
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: node scripts/staging-preview.cjs close
+      - name: Mark preview removed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/staging-preview.cjs uncomment
 
   staging-site:
     name: Deploy staging site

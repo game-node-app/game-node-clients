@@ -89,6 +89,80 @@ async function deployStagingWeb(
     return waitForDeployment({ api, deployment, healthUrl: STAGING_HEALTH_URL, request }, wait);
 }
 
+const PREVIEW_COMMENT_MARKER = "<!-- gamenode-staging-preview -->";
+
+function assertRepository(repository) {
+    const parts = String(repository ?? "").split("/");
+    if (parts.length !== 2 || parts.some((part) => !/^[\w.-]+$/.test(part) || /^\.+$/.test(part)))
+        throw new Error("Invalid GitHub repository.");
+}
+
+function assertPreviewUrl(previewUrl, pullRequestId) {
+    if (previewUrl !== `https://pr-${pullRequestId}.gamenode.app`) throw new Error("Invalid preview URL.");
+}
+
+function githubClient({ token, repository, request = fetch }) {
+    assertRepository(repository);
+    if (!token) throw new Error("Missing GitHub token.");
+    async function api(path, method = "GET", body) {
+        const response = await request(`https://api.github.com/repos/${repository}${path}`, {
+            method,
+            redirect: "error",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                Accept: "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "gamenode-staging-preview",
+            },
+            body: body && JSON.stringify(body),
+            signal: AbortSignal.timeout(30000),
+        });
+        if (!response.ok) throw new Error(`GitHub ${method} ${path} failed: HTTP ${response.status}`);
+        return response.status === 204 ? {} : response.json();
+    }
+    return { api };
+}
+
+async function findPreviewComment(api, pullRequestId) {
+    for (let page = 1; page <= 10; page++) {
+        const comments = await api(`/issues/${pullRequestId}/comments?per_page=100&page=${page}`);
+        if (!Array.isArray(comments)) throw new Error("GitHub returned an invalid comment list.");
+        const comment = comments.find(
+            (entry) => typeof entry.body === "string" && entry.body.startsWith(PREVIEW_COMMENT_MARKER),
+        );
+        if (comment) return comment;
+        if (comments.length < 100) return null;
+    }
+    return null;
+}
+
+function previewCommentBody({ previewUrl, commit }) {
+    const lines = [PREVIEW_COMMENT_MARKER, `**Staging preview:** ${previewUrl}`];
+    if (commit) lines.push("", `Commit \`${commit}\` · shared staging API and database, updated on every push.`);
+    return `${lines.join("\n")}\n`;
+}
+
+/**
+ * Keeps exactly one preview comment per pull request: creates it on the first
+ * deploy, updates the same comment on later pushes, and marks it as removed
+ * when the pull request closes.
+ */
+async function publishPreviewComment(
+    { token, repository, pullRequestId, previewUrl, commit, removed = false },
+    request = fetch,
+) {
+    assertPreviewId(pullRequestId);
+    if (!removed) assertPreviewUrl(previewUrl, pullRequestId);
+    if (commit && !/^[a-f0-9]{7,40}$/.test(commit)) throw new Error("Invalid commit SHA.");
+    const { api } = githubClient({ token, repository, request });
+    const existing = await findPreviewComment(api, pullRequestId);
+    const body = removed
+        ? `${PREVIEW_COMMENT_MARKER}\n**Staging preview removed.** This pull request is closed.\n`
+        : previewCommentBody({ previewUrl, commit });
+    if (existing) return api(`/issues/comments/${existing.id}`, "PATCH", { body });
+    return removed ? null : api(`/issues/${pullRequestId}/comments`, "POST", { body });
+}
+
 if (require.main === module) {
     const config = {
         url: process.env.COOLIFY_URL,
@@ -117,7 +191,19 @@ if (require.main === module) {
             console.log("Staging web deployed.");
             return;
         }
-        throw new Error("Use open, close or deploy.");
+        if (command === "comment" || command === "uncomment") {
+            await publishPreviewComment({
+                token: process.env.GITHUB_TOKEN,
+                repository: process.env.GITHUB_REPOSITORY,
+                pullRequestId: process.env.PR_NUMBER,
+                previewUrl: process.env.PREVIEW_URL,
+                commit: process.env.COMMIT_SHA,
+                removed: command === "uncomment",
+            });
+            console.log(command === "uncomment" ? "Preview comment marked as removed." : "Preview comment published.");
+            return;
+        }
+        throw new Error("Use open, close, deploy, comment or uncomment.");
     };
     run().catch((error) => {
         console.error(error.message);
@@ -125,4 +211,10 @@ if (require.main === module) {
     });
 }
 
-module.exports = { openPreview, closePreview, deployStagingWeb };
+module.exports = {
+    openPreview,
+    closePreview,
+    deployStagingWeb,
+    publishPreviewComment,
+    PREVIEW_COMMENT_MARKER,
+};
