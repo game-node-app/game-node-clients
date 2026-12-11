@@ -99,3 +99,9 @@ server's `letsencrypt` resolver.
   (`https://search.gamenode.app`), as agreed. Everything else is isolated.
 - No worker, Manticore or blog CMS in staging: crons, background jobs, blog
   pages and server-side search indexing degrade or stay empty.
+
+## Health checks
+
+Docker health checks on the staging apps must target `127.0.0.1`, not
+`localhost`: on the Alpine images `localhost` resolves to `::1` while Node
+listens on IPv4, and Coolify reports the container as unhealthy.
