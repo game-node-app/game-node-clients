@@ -42,6 +42,9 @@ function lastMatchingRoutePath(routes: React.ReactNode[], pathname: string) {
 async function loadCommonRoutes() {
   for (const page of [
     "game",
+    "company/company",
+    "company/games",
+    "franchise",
     "profile/profile",
     "profile/stats",
     "profile/review_list",

@@ -18,6 +18,8 @@ import {
   JournalAchievementsGameGroupViewProps,
   UserAvatarWithLevelInfoProps,
   ImporterScreenProps,
+  CompanyAboutCardProps,
+  CompanyHeroActionsProps,
 } from "#@/components";
 import {
   LinkComponentProps,
@@ -56,6 +58,10 @@ export type UIPresenterRegistry = {
    * App platform presenters win over packs (Ionic modals/links keep working).
    */
   GameInfoView: React.ComponentType<GameInfoViewProps>;
+  /** Company page "Sobre" block; the mobile app opens it as a sheet. */
+  CompanyAbout: React.ComponentType<CompanyAboutCardProps>;
+  /** Company/franchise share actions; the mobile app opens an action sheet. */
+  CompanyHeroActions: React.ComponentType<CompanyHeroActionsProps>;
   ProfileUserInfoWithBanner: React.ComponentType<ProfileUserInfoWithBannerProps>;
   ProfileViewNavbarItem: React.ComponentType<ProfileViewNavbarItemProps>;
   ProfileStatsSimpleOverview: React.ComponentType<ProfileStatsSimpleOverviewProps>;

@@ -1574,6 +1574,88 @@
     "search": "Buscar",
     "searchPlaceholder": "Buscar..."
   },
+  "company": {
+    "hero": {
+      "eyebrow": "Empresa",
+      "founded": "Fundada em {{year}}",
+      "subsidiaryOf": "Subsidiária de",
+      "developedCount_one": "jogo desenvolvido",
+      "developedCount_other": "jogos desenvolvidos",
+      "publishedCount_one": "jogo publicado",
+      "publishedCount_other": "jogos publicados",
+      "franchisesCount_one": "franquia",
+      "franchisesCount_other": "franquias",
+      "moreActions": "Mais ações",
+      "developedShort": "desenvolvidos",
+      "publishedShort": "publicado",
+      "franchisesShort": "franquias"
+    },
+    "about": {
+      "title": "Sobre",
+      "readMore": "Ler mais",
+      "readLess": "Mostrar menos",
+      "igdbNote": "Texto original da IGDB, em inglês",
+      "sheetTitle": "Sobre {{name}}"
+    },
+    "dataNote": {
+      "title": "Sobre estes dados",
+      "body": "As informações de empresas vêm da IGDB. Esta empresa ainda tem poucos dados por lá: sem descrição, logo, país ou data de fundação.",
+      "contribute": "Contribuir na IGDB"
+    },
+    "games": {
+      "title": "Jogos",
+      "sort": "Mais conhecidos primeiro",
+      "filterLabel": "Filtrar por papel",
+      "tabs": {
+        "all": "Todos",
+        "developed": "Desenvolvidos",
+        "published": "Publicados"
+      },
+      "loadMore": "Carregar mais jogos",
+      "showing": "Mostrando {{shown}} de {{total}}",
+      "showingEnd": "Mostrando {{shown}} de {{total}} · fim da lista",
+      "viewAll": "Ver todos os {{count}} jogos",
+      "viewAllShort": "Ver todos",
+      "listCaption_one": "{{count}} jogo · mais conhecidos primeiro",
+      "listCaption_other": "{{count}} jogos · mais conhecidos primeiro"
+    },
+    "details": {
+      "title": "Detalhes",
+      "country": "País",
+      "founded": "Fundação",
+      "parent": "Empresa-mãe"
+    },
+    "franchises": {
+      "title": "Franquias",
+      "hint": "Franquias com pelo menos 2 jogos da empresa",
+      "games_one": "{{count}} jogo",
+      "games_other": "{{count}} jogos"
+    },
+    "subsidiaries": {
+      "title": "Subsidiárias"
+    },
+    "share": {
+      "copyLink": "Copiar link",
+      "copied": "Link copiado",
+      "share": "Compartilhar…",
+      "shareHint": "Opções do navegador"
+    },
+    "notFound": {
+      "title": "Empresa não encontrada",
+      "description": "O link pode estar incorreto ou esta empresa não existe mais na base da IGDB.",
+      "explore": "Explorar jogos",
+      "back": "Voltar"
+    },
+    "error": {
+      "title": "Não foi possível carregar esta empresa",
+      "description": "Algo deu errado do nosso lado ou na sua conexão. Tente de novo em instantes.",
+      "retry": "Tentar novamente"
+    },
+    "meta": {
+      "title": "{{name}} - GameNode",
+      "description": "Jogos desenvolvidos e publicados por {{name}}, suas franquias, subsidiárias e detalhes."
+    }
+  },
   "confirm": {
     "message": "Tem certeza de que deseja fazer isso?",
     "title": "Confirmar ação"
@@ -7034,6 +7116,23 @@
     "labels": {
       "translatedFrom": "Traduzido automaticamente do {{language}}",
       "translated": "Traduzido automaticamente"
+    }
+  },
+  "franchise": {
+    "hero": {
+      "eyebrow": "Franquia"
+    },
+    "meta": {
+      "title": "{{name}} - GameNode",
+      "description": "Jogos da franquia {{name}}, mais conhecidos primeiro."
+    },
+    "notFound": {
+      "title": "Franquia não encontrada",
+      "description": "O link pode estar incorreto ou esta franquia não existe mais na base da IGDB."
+    },
+    "error": {
+      "title": "Não foi possível carregar esta franquia",
+      "description": "Algo deu errado do nosso lado ou na sua conexão. Tente de novo em instantes."
     }
   }
 }

@@ -2,6 +2,9 @@ import React from "react";
 import McpPage from "@/pages/mcp";
 import { Route } from "react-router";
 import GamePage from "@/pages/game";
+import CompanyPage from "@/pages/company/company";
+import CompanyGamesPage from "@/pages/company/games";
+import FranchisePage from "@/pages/franchise";
 import ProfilePage from "@/pages/profile/profile";
 import ProfileStatsPage from "@/pages/profile/stats";
 import ProfileReviewListPage from "@/pages/profile/review_list";
@@ -169,6 +172,36 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-game-search`}
       path={`${prefix}/search`}
       render={() => <GameSearchPage />}
+    />,
+    // The slug is cosmetic (web-style `/company/:id/:slug` links must open the
+    // same page), so it is optional here. Ionic keeps the last matching route,
+    // which is why the games route comes after the optional-slug one.
+    <Route
+      exact
+      key={`${prefix}-company`}
+      path={`${prefix}/company/:id/:slug?`}
+      render={(props) => {
+        const companyId = Number(props.match.params.id);
+        return <CompanyPage companyId={companyId} />;
+      }}
+    />,
+    <Route
+      exact
+      key={`${prefix}-company-games`}
+      path={`${prefix}/company/:id/games`}
+      render={(props) => {
+        const companyId = Number(props.match.params.id);
+        return <CompanyGamesPage companyId={companyId} />;
+      }}
+    />,
+    <Route
+      exact
+      key={`${prefix}-franchise`}
+      path={`${prefix}/franchise/:id/:slug?`}
+      render={(props) => {
+        const franchiseId = Number(props.match.params.id);
+        return <FranchisePage franchiseId={franchiseId} />;
+      }}
     />,
     <Route
       key={`${prefix}-game`}
