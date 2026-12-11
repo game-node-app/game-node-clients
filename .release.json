@@ -1,0 +1,28 @@
+{
+  "source": "d9e2bc96f5be03c1e431daf780c33d975021edee",
+  "changesets": [
+    ".changeset/company-franchise-pages.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[9e58350389e95b6333693a19bdf28662a0415442...d9e2bc96f5be03c1e431daf780c33d975021edee]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/d9e2bc96f5be03c1e431daf780c33d975021edee",
+  "versions": {
+    "web": "1.42.0",
+    "mobile": "1.41.0"
+  }
+}
