@@ -1578,6 +1578,88 @@ export type TranslationSchema = {
     search: string;
     searchPlaceholder: string;
   };
+  company: {
+    hero: {
+      eyebrow: string;
+      founded: string;
+      subsidiaryOf: string;
+      developedCount_one: string;
+      developedCount_other: string;
+      publishedCount_one: string;
+      publishedCount_other: string;
+      franchisesCount_one: string;
+      franchisesCount_other: string;
+      moreActions: string;
+      developedShort: string;
+      publishedShort: string;
+      franchisesShort: string;
+    };
+    about: {
+      title: string;
+      readMore: string;
+      readLess: string;
+      igdbNote: string;
+      sheetTitle: string;
+    };
+    dataNote: {
+      title: string;
+      body: string;
+      contribute: string;
+    };
+    games: {
+      title: string;
+      sort: string;
+      filterLabel: string;
+      tabs: {
+        all: string;
+        developed: string;
+        published: string;
+      };
+      loadMore: string;
+      showing: string;
+      showingEnd: string;
+      viewAll: string;
+      viewAllShort: string;
+      listCaption_one: string;
+      listCaption_other: string;
+    };
+    details: {
+      title: string;
+      country: string;
+      founded: string;
+      parent: string;
+    };
+    franchises: {
+      title: string;
+      hint: string;
+      games_one: string;
+      games_other: string;
+    };
+    subsidiaries: {
+      title: string;
+    };
+    share: {
+      copyLink: string;
+      copied: string;
+      share: string;
+      shareHint: string;
+    };
+    notFound: {
+      title: string;
+      description: string;
+      explore: string;
+      back: string;
+    };
+    error: {
+      title: string;
+      description: string;
+      retry: string;
+    };
+    meta: {
+      title: string;
+      description: string;
+    };
+  };
   confirm: {
     message: string;
     title: string;
@@ -7039,6 +7121,23 @@ export type TranslationSchema = {
     labels: {
       translatedFrom: string;
       translated: string;
+    };
+  };
+  franchise: {
+    hero: {
+      eyebrow: string;
+    };
+    meta: {
+      title: string;
+      description: string;
+    };
+    notFound: {
+      title: string;
+      description: string;
+    };
+    error: {
+      title: string;
+      description: string;
     };
   };
 };

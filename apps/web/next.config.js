@@ -52,7 +52,9 @@ const nextConfig = {
     return [
       {
         source: "/admin",
-        destination: "https://admin.gamenode.app",
+        // Staging has no admin app: NEXT_PUBLIC_ADMIN_URL keeps its /admin link from reaching production.
+        destination:
+          process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://admin.gamenode.app",
         permanent: true,
       },
       {

@@ -1574,6 +1574,88 @@
     "search": "Search",
     "searchPlaceholder": "Search..."
   },
+  "company": {
+    "hero": {
+      "eyebrow": "Company",
+      "founded": "Founded in {{year}}",
+      "subsidiaryOf": "Subsidiary of",
+      "developedCount_one": "game developed",
+      "developedCount_other": "games developed",
+      "publishedCount_one": "game published",
+      "publishedCount_other": "games published",
+      "franchisesCount_one": "franchise",
+      "franchisesCount_other": "franchises",
+      "moreActions": "More actions",
+      "developedShort": "developed",
+      "publishedShort": "published",
+      "franchisesShort": "franchises"
+    },
+    "about": {
+      "title": "About",
+      "readMore": "Read more",
+      "readLess": "Show less",
+      "igdbNote": "Original IGDB text, in English",
+      "sheetTitle": "About {{name}}"
+    },
+    "dataNote": {
+      "title": "About this data",
+      "body": "Company information comes from IGDB. This company still has little data there: no description, logo, country or founding date.",
+      "contribute": "Contribute on IGDB"
+    },
+    "games": {
+      "title": "Games",
+      "sort": "Best known first",
+      "filterLabel": "Filter by role",
+      "tabs": {
+        "all": "All",
+        "developed": "Developed",
+        "published": "Published"
+      },
+      "loadMore": "Load more games",
+      "showing": "Showing {{shown}} of {{total}}",
+      "showingEnd": "Showing {{shown}} of {{total}} · end of list",
+      "viewAll": "View all {{count}} games",
+      "viewAllShort": "View all",
+      "listCaption_one": "{{count}} game · best known first",
+      "listCaption_other": "{{count}} games · best known first"
+    },
+    "details": {
+      "title": "Details",
+      "country": "Country",
+      "founded": "Founded",
+      "parent": "Parent company"
+    },
+    "franchises": {
+      "title": "Franchises",
+      "hint": "Franchises with at least 2 games from this company",
+      "games_one": "{{count}} game",
+      "games_other": "{{count}} games"
+    },
+    "subsidiaries": {
+      "title": "Subsidiaries"
+    },
+    "share": {
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "share": "Share…",
+      "shareHint": "Browser options"
+    },
+    "notFound": {
+      "title": "Company not found",
+      "description": "The link may be wrong or this company no longer exists in the IGDB database.",
+      "explore": "Explore games",
+      "back": "Go back"
+    },
+    "error": {
+      "title": "Could not load this company",
+      "description": "Something went wrong on our side or with your connection. Try again in a moment.",
+      "retry": "Try again"
+    },
+    "meta": {
+      "title": "{{name}} - GameNode",
+      "description": "Games developed and published by {{name}}, its franchises, subsidiaries and details."
+    }
+  },
   "confirm": {
     "message": "Are you sure you want to do this?",
     "title": "Confirm action"
@@ -7035,6 +7117,23 @@
     "labels": {
       "translatedFrom": "Auto-translated from {{language}}",
       "translated": "Auto-translated"
+    }
+  },
+  "franchise": {
+    "hero": {
+      "eyebrow": "Franchise"
+    },
+    "meta": {
+      "title": "{{name}} - GameNode",
+      "description": "Games of the {{name}} franchise, best known first."
+    },
+    "notFound": {
+      "title": "Franchise not found",
+      "description": "The link may be wrong or this franchise no longer exists in the IGDB database."
+    },
+    "error": {
+      "title": "Could not load this franchise",
+      "description": "Something went wrong on our side or with your connection. Try again in a moment."
     }
   }
 }

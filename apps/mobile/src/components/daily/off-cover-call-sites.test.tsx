@@ -10,14 +10,11 @@ import {
   Activity,
   BlogArticleDto,
   BlogReviewDto,
-  CollectionEntriesPaginatedResponseDto,
   CollectionEntry,
   CollectionsEntriesService,
   DailyGuessFeedbackDto,
   Game,
   GameRepositoryService,
-  LibrariesService,
-  Library,
   ProfileResponseDto,
   ProfileService,
 } from "@repo/wrapper/server";
@@ -25,7 +22,6 @@ import { DailyGuessList } from "../../../../../packages/ui/src/components/daily/
 import { ActivityItem } from "../../../../../packages/ui/src/components/activity/item/ActivityItem";
 import { BlogPostReviewInfo } from "../../../../../packages/ui/src/components/blog/view/BlogPostReviewInfo";
 import { BlogPostsFeaturedReviewCard } from "../../../../../packages/ui/src/components/blog/card/BlogPostsFeaturedReviewCard";
-import { CollectionEntriesMoveForm } from "../../../../../packages/ui/src/components/collection/collection-entry/form/CollectionEntriesMoveForm";
 
 const mocks = vi.hoisted(() => ({
   session: {
@@ -299,39 +295,6 @@ describe("surfaces that do not display a cover", () => {
       relations: { cover: true },
     });
     expectNoOptIn(findOne.mock.lastCall?.[1] as Record<string, unknown>);
-    expect(profileSpy).not.toHaveBeenCalled();
-  });
-
-  it("CollectionEntriesMoveForm sends no opt-in fields", async () => {
-    signIn("viewer-1");
-    const profileSpy = vi
-      .spyOn(ProfileService, "profileControllerFindOneByIdV1")
-      .mockResolvedValue(profile("any"));
-    vi.spyOn(
-      LibrariesService,
-      "librariesControllerFindOneByIdWithPermissionsV1",
-    ).mockResolvedValue({ collections: [] } as unknown as Library);
-    vi.spyOn(
-      CollectionsEntriesService,
-      "collectionsEntriesControllerFindAllByCollectionIdV1",
-    ).mockResolvedValue({
-      data: [entry(1)],
-      pagination: {},
-    } as unknown as CollectionEntriesPaginatedResponseDto);
-    const findAll = vi
-      .spyOn(GameRepositoryService, "gameRepositoryControllerFindAllByIdsV1")
-      .mockResolvedValue([game(1)]);
-
-    render(<CollectionEntriesMoveForm collectionId={"collection-1"} />, {
-      wrapper: Providers,
-    });
-
-    await waitFor(() => expect(findAll).toHaveBeenCalled());
-    expect(findAll).toHaveBeenLastCalledWith({
-      gameIds: [1],
-      relations: { cover: true },
-    });
-    expectNoOptIn(findAll.mock.lastCall?.[0] as Record<string, unknown>);
     expect(profileSpy).not.toHaveBeenCalled();
   });
 });

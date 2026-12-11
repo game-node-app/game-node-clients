@@ -31,6 +31,11 @@ interface Props extends PropsWithChildren {
    */
   title?: string;
   /**
+   * Optional second line under the title (the company games screen shows the
+   * company name there, design E-M2).
+   */
+  subtitle?: string;
+  /**
    * If a menu button should be displayed. <br>
    * If 'false', a back button will be displayed instead (if available).
    * @default false
@@ -63,6 +68,7 @@ const AppPage = ({
   withBackButton = false,
   withSearch = true,
   title,
+  subtitle,
   contentProps,
   endButtons,
   transparentHeader = false,
@@ -135,7 +141,20 @@ const AppPage = ({
               <IonBackButton />
             )}
           </IonButtons>
-          {title != undefined && !overMedia && <IonTitle>{title}</IonTitle>}
+          {title != undefined &&
+            !overMedia &&
+            (subtitle ? (
+              <IonTitle>
+                <span className="block truncate text-[17px] leading-[20px] font-semibold">
+                  {title}
+                </span>
+                <span className="block truncate text-[12px] leading-[15px] font-normal text-dimmed-2">
+                  {subtitle}
+                </span>
+              </IonTitle>
+            ) : (
+              <IonTitle>{title}</IonTitle>
+            ))}
           {(withSearch || endButtons) && (
             <IonButtons slot={"end"}>
               {endButtons}

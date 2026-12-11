@@ -31,7 +31,9 @@ WORKDIR /app
 COPY --from=installer /app/ ./
 COPY --from=pruner /app/out/full/ .
 
-COPY apps/web/.env.production ./apps/web/.env.production
+# NEXT_PUBLIC_* values are baked in at build time; APP_ENV picks the committed env file.
+ARG APP_ENV=production
+COPY apps/web/.env.${APP_ENV} ./apps/web/.env.production
 
 RUN pnpm turbo run build --filter=web
 
