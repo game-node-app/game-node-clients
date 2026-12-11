@@ -30,6 +30,8 @@ import { useIonScrollPosition } from "@/components/general/hooks/useIonScrollPos
 import { useIonViewActive } from "@/components/general/hooks/useIonViewActive";
 import { useOpenGameSearch } from "@/components/general/hooks/useOpenGameSearch";
 import { useEntrySplashDone } from "@/components/general/splash/useEntrySplashDone";
+import { MobileCompanyHeroActions } from "@/components/company/MobileCompanyHeroActions";
+import { MobileCompanyAbout } from "@/components/company/MobileCompanyAbout";
 
 export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   GameInfoTitleFigure: MobileGameInfoTitleFigure,
@@ -48,6 +50,8 @@ export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   ImporterScreen: MobileImporterScreen,
   ProfileReviewListItem: MobileProfileReviewListItem,
   ProfileReviewListEmpty: MobileProfileReviewListEmpty,
+  CompanyHeroActions: MobileCompanyHeroActions,
+  CompanyAbout: MobileCompanyAbout,
   Link: LinkWrapper,
   Modal: IonModalWrapper,
 };

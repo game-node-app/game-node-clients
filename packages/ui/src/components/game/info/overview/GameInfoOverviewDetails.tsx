@@ -6,7 +6,7 @@ import { GameInfoPlatforms } from "#@/components/game/info/GameInfoPlatforms";
 import { GamePanel } from "#@/components/game/info/layout/GamePanel";
 import { getReleaseDay } from "#@/components/game/util/getLocalizedFirstReleaseDate";
 import { getPlatformIconName } from "#@/components/wrapped/util/recapPlatform";
-import { getServerStoredIcon } from "#@/util";
+import { Link, getServerStoredIcon } from "#@/util";
 import { useTranslation } from "@repo/locales";
 import { Game } from "@repo/wrapper/server";
 import { ReactNode } from "react";
@@ -74,15 +74,47 @@ function DetailsRow({ label, children, className }: DetailsRowProps) {
   );
 }
 
-function getCompanyNames(
+function getCompanies(
   game: Game | null | undefined,
   role: "developer" | "publisher",
 ) {
   return (game?.involvedCompanies ?? [])
     .filter((involved) => involved[role])
-    .map((involved) => involved.company?.name)
-    .filter((name): name is string => !!name)
-    .join(", ");
+    .map((involved) => involved.company)
+    .filter((company) => !!company?.name);
+}
+
+/**
+ * Companies of a credit line. Each one links to its company page, opening the
+ * matching role filter (design E-E1/E-E2 of the company page).
+ */
+function CompanyLinks({
+  companies,
+  role,
+}: {
+  companies: ReturnType<typeof getCompanies>;
+  role: "developer" | "publisher";
+}) {
+  if (companies.length === 0) return null;
+  return (
+    <>
+      {companies.map((company, index) => (
+        <span key={`${company.id}-${index}`}>
+          {index > 0 && ", "}
+          {company.slug ? (
+            <Link
+              href={`/company/${company.id}/${company.slug}?role=${role}`}
+              className="underline-offset-2 hover:underline"
+            >
+              {company.name}
+            </Link>
+          ) : (
+            company.name
+          )}
+        </span>
+      ))}
+    </>
+  );
 }
 
 /**
@@ -105,8 +137,8 @@ export function GameInfoOverviewDetails({
   const releaseDate = game?.firstReleaseDate
     ? getReleaseDay(game.firstReleaseDate).format("DD/MM/YYYY")
     : undefined;
-  const developer = getCompanyNames(game, "developer");
-  const publisher = getCompanyNames(game, "publisher");
+  const developers = getCompanies(game, "developer");
+  const publishers = getCompanies(game, "publisher");
   const platforms = game?.platforms ?? [];
 
   return (
@@ -120,14 +152,14 @@ export function GameInfoOverviewDetails({
             {releaseDate}
           </DetailsRow>
         )}
-        {developer.length > 0 && (
+        {developers.length > 0 && (
           <DetailsRow label={t("game.page.overview.detailDeveloper")}>
-            {developer}
+            <CompanyLinks companies={developers} role="developer" />
           </DetailsRow>
         )}
-        {publisher.length > 0 && (
+        {publishers.length > 0 && (
           <DetailsRow label={t("game.page.overview.detailPublisher")}>
-            {publisher}
+            <CompanyLinks companies={publishers} role="publisher" />
           </DetailsRow>
         )}
 

@@ -10,6 +10,7 @@ export * from "./blog/index";
 export * from "./captures/index";
 export * from "./collection/index";
 export * from "./comment/index";
+export * from "./company/index";
 export * from "./connections/index";
 export * from "./daily/index";
 export * from "./events/index";
