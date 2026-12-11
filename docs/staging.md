@@ -40,7 +40,8 @@ On `pull_request` (opened/synchronize/reopened, same repository only):
 
 On `pull_request` closed, the job deletes the preview and its container.
 On `push` to `main`, the same image is built as `staging-<commit>` and deployed
-to https://staging.gamenode.app.
+to https://staging.gamenode.app. The API image is not touched by any of this:
+previews and the staging web only build the web app.
 
 Pull requests from forks are skipped: they get no secrets, and their commit is
 not guaranteed to produce an image under our Docker Hub namespace.
@@ -71,11 +72,19 @@ on an empty schema: deploy it once more to apply the migrations.
 
 ## Staging API updates
 
-The staging API runs the published `lamarcke/game-node-server` image and pins
-`docker_registry_image_tag`. It is a fixed instance, not a per-PR deployment:
-change the tag in Coolify (`gamenode-staging-api`) and deploy to pick up a newer
-server release. The pre-deployment command applies that release's migrations to
-the staging database first.
+The staging API follows the server's `main` branch, and the server repository
+decides when it moves. In `game-node-server`, `.github/workflows/deploy.yml` has
+a `staging` job that runs after the image build and the empty-database migration
+check: it points `gamenode-staging-api` at the commit that run published, deploys
+it in Coolify and waits for `finished` plus
+`https://staging-api.gamenode.app/v1/health`. The app's Coolify pre-deployment
+command applies that commit's migrations to the staging database.
+
+This repository never deploys the API. A preview or the staging web only builds a
+web image, so a server commit reaches staging exactly when it reaches the
+server's `main`; staging never runs a server commit that production skipped. The
+server repository keeps the target in the `COOLIFY_STAGING_API_UUID` variable;
+without it the job logs a notice and skips.
 
 ## DNS
 
