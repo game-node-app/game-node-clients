@@ -88,10 +88,11 @@ server's `letsencrypt` resolver.
 
 ## Known gaps
 
-- **Sign-in** is not configured: the staging API starts with placeholder OAuth
-  credentials so it boots without production client secrets. Register the
-  staging callback URLs (`https://staging-api.gamenode.app/v1/auth/callback/*`)
-  on dedicated staging OAuth apps and replace the `PROVIDER_*` variables.
+- **Sign-in** uses its own Google OAuth client (configured on
+  `gamenode-staging-api`), whose only authorized redirect URI is
+  `https://staging-api.gamenode.app/v1/auth/callback/google`. Discord and X are
+  still placeholders: their buttons fail until dedicated clients are registered
+  with `.../callback/discord` and `.../callback/twitter`.
 - **Uploads** are disabled: `S3_*` values are placeholders so nothing is written
   to the production bucket. Reading public media from the production CDN is not
   wired either (`NEXT_PUBLIC_S3_BUCKET_URL` is empty).
