@@ -391,6 +391,7 @@ export type TranslationSchema = {
         library: {
           title: string;
           unlimitedCollections: string;
+          hourlySync: string;
         };
         live: {
           title: string;
@@ -6848,6 +6849,7 @@ export type TranslationSchema = {
           badge: string;
           live: string;
           collections: string;
+          sync: string;
           wall: string;
         };
       };
@@ -6902,6 +6904,10 @@ export type TranslationSchema = {
           answer: string;
         };
         live: {
+          question: string;
+          answer: string;
+        };
+        sync: {
           question: string;
           answer: string;
         };

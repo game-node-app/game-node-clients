@@ -83,6 +83,11 @@ const PREMIUM_GROUPS = [
         labelKey: "about.premium.groups.library.unlimitedCollections",
         icon: aboutAsset("icon-layers-outline.svg"),
       },
+      {
+        id: "hourlySync",
+        labelKey: "about.premium.groups.library.hourlySync",
+        icon: aboutAsset("icon-refresh-premium.svg"),
+      },
     ],
   },
   {

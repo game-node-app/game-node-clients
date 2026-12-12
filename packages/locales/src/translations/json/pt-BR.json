@@ -386,7 +386,8 @@
         },
         "library": {
           "title": "Sua biblioteca, sem limites",
-          "unlimitedCollections": "Coleções ilimitadas"
+          "unlimitedCollections": "Coleções ilimitadas",
+          "hourlySync": "Playtime e conquistas sincronizados a cada hora"
         },
         "live": {
           "title": "Ao vivo no seu perfil",
@@ -6844,6 +6845,7 @@
           "badge": "Selo e título ao lado do seu nome",
           "live": "O jogo da Steam ao vivo no perfil",
           "collections": "Coleções ilimitadas",
+          "sync": "Playtime e conquistas sincronizados a cada hora",
           "wall": "Seu nome no Mural Premium"
         }
       },
@@ -6900,6 +6902,10 @@
         "live": {
           "question": "A live funciona com qual plataforma?",
           "answer": "Com a Steam. Conecte sua conta da Steam em Conexões e o perfil mostra o jogo aberto agora, atualizado a cada minuto."
+        },
+        "sync": {
+          "question": "Com que frequência meus dados de jogo sincronizam?",
+          "answer": "Contas grátis atualizam playtime, biblioteca e conquistas a cada 24 horas. O Premium faz isso a cada hora."
         },
         "wall": {
           "question": "Posso ficar fora do Mural Premium?",
