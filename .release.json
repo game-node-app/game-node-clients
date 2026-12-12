@@ -1,0 +1,28 @@
+{
+  "source": "f9b0a478fa654399f1da5f7b7c3374ffd08c0910",
+  "changesets": [
+    ".changeset/supporter-hourly-sync.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[cbf423a4e5ea799c56ea108576557754fc15b3c5...f9b0a478fa654399f1da5f7b7c3374ffd08c0910]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/f9b0a478fa654399f1da5f7b7c3374ffd08c0910",
+  "versions": {
+    "web": "1.43.0",
+    "mobile": "1.42.0"
+  }
+}
