@@ -9,11 +9,15 @@ export type PickerFiltersDto = {
      */
     collectionId?: string;
     /**
+     * Also draws released games outside the library that are similar to games the user rated 4+, finished or favorited. Ignored when `collectionId` is set.
+     */
+    includeExternal?: boolean;
+    /**
      * Main story time-to-beat: short <= 10h, medium 10-30h, long >= 30h. Unknown TTB only matches 'any'.
      */
     playtime?: PickerFiltersDto.playtime;
     /**
-     * Entries owned on any of these platforms.
+     * Entries owned on any of these platforms; for games outside the library, games released for them.
      */
     platformIds?: Array<number>;
     /**

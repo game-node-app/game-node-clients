@@ -6,13 +6,15 @@ export type PickerDailyItemDto = {
     gameId: number;
     ttbMainSeconds: number | null;
     /**
-     * Platforms of this library entry, e.g. `["PC", "PS5"]`.
+     * Platforms owned in the library entry, e.g. `["PC", "PS5"]`; for a game outside the
+     * library, the platforms it was released for.
      */
     platformAbbreviations: Array<string>;
     /**
      * `plannedAt`, falling back to the entry's `createdAt`, ISO 8601.
+     * Null for a game outside the library.
      */
-    plannedAt: string;
+    plannedAt: string | null;
     kind: PickerDailyItemDto.kind;
     similarGameId?: number;
     similarGameName?: string;

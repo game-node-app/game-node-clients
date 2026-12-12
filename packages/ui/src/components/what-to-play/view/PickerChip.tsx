@@ -36,7 +36,8 @@ const PickerChip = ({
     <>
       <span
         className={cn(
-          "text-[14px] font-semibold leading-none",
+          "text-[14px] font-semibold",
+          isStatic ? "leading-tight" : "leading-none",
           isSelected ? "text-brand" : "text-dimmed",
         )}
       >
@@ -60,7 +61,8 @@ const PickerChip = ({
       <span
         className={cn(
           ROOT_CLASSES,
-          "border-line bg-paper-5 text-dimmed",
+          // Tags carry free text (platform lists): wrap instead of overflowing.
+          "h-auto min-h-9 max-w-full shrink py-2 border-line bg-paper-5 text-dimmed",
           className,
         )}
       >

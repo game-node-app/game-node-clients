@@ -40,13 +40,8 @@ export function useStartPlaying() {
     },
     onError: createErrorNotification,
     onSuccess: async (_, gameId) => {
-      await Promise.all([
-        invalidateLibraryContentQueries(queryClient),
-        // The planned count changes, so the picker/daily suggestions do too.
-        queryClient.invalidateQueries({
-          queryKey: ["recommendation", "picker"],
-        }),
-      ]);
+      // Also invalidates the picker counts and suggestions.
+      await invalidateLibraryContentQueries(queryClient);
       notifications.show({
         color: "green",
         message: t("whatToPlay.toasts.startPlayingSuccess"),

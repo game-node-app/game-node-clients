@@ -61,6 +61,22 @@ vi.mock(
     useGameCoverImage: () => ({ src: "/cover.png", onError: () => {} }),
   }),
 );
+vi.mock(
+  "../../../../../packages/ui/src/components/collection/collection-entry/form/modal/CollectionEntryEditModal",
+  () => ({
+    CollectionEntryEditModal: (props: {
+      opened: boolean;
+      gameId: number;
+      onClose: () => void;
+    }) => (
+      <span
+        data-testid={"collection-entry-edit-modal"}
+        data-opened={String(props.opened)}
+        data-game-id={String(props.gameId)}
+      />
+    ),
+  }),
+);
 
 const suggestion = (gameId: number) => ({
   gameId,
@@ -72,6 +88,18 @@ const suggestion = (gameId: number) => ({
     { type: "fits_playtime", playtime: "medium" },
     { type: "similar", similarGameName: "Sekiro", rating: 4 },
     { type: "friends_finished", count: 3, averageRating: 4.5 },
+  ] as PickerReasonDto[],
+});
+
+/** `plannedAt: null`: the game is not in the library. */
+const externalSuggestion = (gameId: number) => ({
+  gameId,
+  ttbMainSeconds: 20 * 3600,
+  platformAbbreviations: ["PC"],
+  plannedAt: null,
+  reasons: [
+    { type: "fits_playtime", playtime: "medium" },
+    { type: "similar", similarGameName: "Sekiro" },
   ] as PickerReasonDto[],
 });
 
@@ -239,6 +267,8 @@ describe("picker modal", () => {
       await screen.findByRole("button", { name: /draw a game/i }),
     );
     expect(await screen.findByText("Dishonored")).toBeInTheDocument();
+    expect(screen.queryByText("Outside your library")).toBeNull();
+    expect(await screen.findByText("You own it on PC")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /start playing/i }));
 
@@ -258,5 +288,129 @@ describe("picker modal", () => {
         }),
       ),
     );
+  });
+
+  it("does not ask for games outside the library by default", async () => {
+    renderModal();
+
+    await screen.findByText("3 games");
+
+    expect(count).toHaveBeenCalled();
+    for (const call of count.mock.calls) {
+      expect(call[0]).not.toHaveProperty("includeExternal");
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: /draw a game/i }));
+
+    await waitFor(() => expect(draw).toHaveBeenCalledTimes(1));
+    expect(draw.mock.calls[0][0]).not.toHaveProperty("includeExternal");
+  });
+
+  it("asks for games outside the library once the chip is on", async () => {
+    renderModal();
+
+    await screen.findByText("3 games");
+    const chip = screen.getByRole("button", { name: "Outside the library" });
+    expect(chip).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(chip);
+
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() =>
+      expect(count).toHaveBeenCalledWith(
+        expect.objectContaining({ includeExternal: true }),
+      ),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /draw a game/i }));
+
+    await waitFor(() =>
+      expect(draw).toHaveBeenCalledWith(
+        expect.objectContaining({ includeExternal: true }),
+      ),
+    );
+  });
+
+  it("disables and omits externals while a collection is selected", async () => {
+    options.mockResolvedValue({
+      plannedCount: 2,
+      statusCounts: { planned: 2, playing: 1, dropped: 1 },
+      collections: [{ id: "col-1", name: "Cozy games", count: 2 }],
+      platforms: [{ id: 1, name: "PC", abbreviation: "PC" }],
+    });
+
+    renderModal();
+
+    const outsideChip = await screen.findByRole("button", {
+      name: "Outside the library",
+    });
+    fireEvent.click(outsideChip);
+    expect(outsideChip).toHaveAttribute("aria-pressed", "true");
+
+    const collectionChip = await screen.findByRole("button", {
+      name: /Collection: Cozy games/,
+    });
+    fireEvent.click(collectionChip);
+
+    const disabledChip = screen.getByRole("button", {
+      name: "Outside the library",
+    });
+    expect(disabledChip).toBeDisabled();
+    expect(disabledChip).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() =>
+      expect(count).toHaveBeenLastCalledWith(
+        expect.objectContaining({ collectionId: "col-1" }),
+      ),
+    );
+    expect(count.mock.calls.at(-1)?.[0]).not.toHaveProperty("includeExternal");
+
+    // The preference comes back when the collection is deselected.
+    fireEvent.click(collectionChip);
+
+    const restoredChip = screen.getByRole("button", {
+      name: "Outside the library",
+    });
+    expect(restoredChip).not.toBeDisabled();
+    expect(restoredChip).toHaveAttribute("aria-pressed", "true");
+    await waitFor(() =>
+      expect(count).toHaveBeenLastCalledWith(
+        expect.objectContaining({ includeExternal: true }),
+      ),
+    );
+  });
+
+  it("offers adding a result outside the library instead of starting it", async () => {
+    draw.mockReset();
+    draw.mockResolvedValueOnce({
+      count: 3,
+      suggestion: externalSuggestion(42),
+    });
+    fetchSuggestion.mockImplementation((body: { gameId: number }) =>
+      Promise.resolve(externalSuggestion(body.gameId)),
+    );
+
+    renderModal();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /draw a game/i }),
+    );
+
+    expect(await screen.findByText("Dishonored")).toBeInTheDocument();
+    expect(await screen.findByText("Outside your library")).toBeInTheDocument();
+    expect(screen.getByText("Available on PC")).toBeInTheDocument();
+    expect(screen.queryByText("You own it on PC")).toBeNull();
+    expect(screen.queryByText(/Planned since/)).toBeNull();
+    expect(
+      screen.getByText("Similar to Sekiro, from your library"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /start playing/i })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /add to library/i }));
+
+    const editModal = screen.getByTestId("collection-entry-edit-modal");
+    expect(editModal.getAttribute("data-opened")).toBe("true");
+    expect(editModal.getAttribute("data-game-id")).toBe("42");
+    // The picker stays open behind the edit modal.
+    expect(screen.getByText("Your next playthrough")).toBeInTheDocument();
   });
 });

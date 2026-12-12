@@ -5595,6 +5595,7 @@
         "playing": "Jogando",
         "dropped": "Abandonado",
         "droppedSecondChance": "2ª chance",
+        "outsideLibrary": "Fora da biblioteca",
         "collection": "Coleção: {{name}}"
       },
       "playtime": {
@@ -5629,7 +5630,9 @@
       "eyebrow": "Que tal hoje…",
       "tags": {
         "playtime": "~{{hours}} h pra zerar",
-        "ownedPlatforms": "Você tem no {{platforms}}"
+        "ownedPlatforms": "Você tem no {{platforms}}",
+        "outsideLibrary": "Fora da sua biblioteca",
+        "availableOn": "Disponível em {{platforms}}"
       },
       "reasons": {
         "queued": "Planejado desde {{date}}",
@@ -5640,6 +5643,7 @@
         "fitsPlaytime": "Cabe no seu filtro de {{range}}",
         "similar_one": "Parecido com {{name}}, que você avaliou com {{count}} estrela",
         "similar_other": "Parecido com {{name}}, que você avaliou com {{count}} estrelas",
+        "similarNoRating": "Parecido com {{name}}, da sua biblioteca",
         "friendsFinished_one": "{{count}} pessoa que você segue zerou (nota média {{rating}})",
         "friendsFinished_other": "{{count}} pessoas que você segue zeraram (nota média {{rating}})",
         "friendsFinishedNoRating_one": "{{count}} pessoa que você segue zerou",
