@@ -386,7 +386,8 @@
         },
         "library": {
           "title": "Your library, without limits",
-          "unlimitedCollections": "Unlimited collections"
+          "unlimitedCollections": "Unlimited collections",
+          "hourlySync": "Playtime and achievements synced every hour"
         },
         "live": {
           "title": "Live on your profile",
@@ -3538,6 +3539,7 @@
           "theme": "Supporter profile theme in your accent color",
           "collections": "Up to 5 collections",
           "unlimitedCollections": "Unlimited collections",
+          "hourlySync": "Playtime and achievements synced every hour",
           "live": "What you're playing on Steam, live on your profile",
           "badge": "Supporter badge and title next to your name",
           "wall": "Your name on the supporters wall"
@@ -5790,6 +5792,10 @@
       "collections": {
         "title": "Unlimited collections"
       },
+      "sync": {
+        "title": "Hourly sync",
+        "description": "Your connections refresh playtime and achievements every hour instead of once a day."
+      },
       "locked": {
         "label": "Available with the Supporter plan",
         "note": "Available with the Supporter plan. The preview shows how your profile would look."
@@ -6781,6 +6787,9 @@
         "library": "Library, reviews, and game journal",
         "import": "Steam, PSN, and Xbox import",
         "achievements": "Achievements and yearly wrapped",
+        "sync": "Playtime and achievement sync",
+        "syncFree": "Every 24 hours",
+        "syncPremium": "Every hour",
         "collections": "Collections",
         "collectionsFree": "Up to 5",
         "collectionsPremium": "Unlimited",
@@ -6836,6 +6845,7 @@
           "badge": "Badge and title next to your name",
           "live": "Live Steam game on your profile",
           "collections": "Unlimited collections",
+          "sync": "Playtime and achievements synced every hour",
           "wall": "Your name on the Premium Wall"
         }
       },
@@ -6892,6 +6902,10 @@
         "live": {
           "question": "Which platform does live status work with?",
           "answer": "Steam. Connect your Steam account in Connections and your profile shows the game you are currently playing, updated every minute."
+        },
+        "sync": {
+          "question": "How often does my game data sync?",
+          "answer": "Free accounts refresh playtime, library and achievements every 24 hours. Premium does it every hour."
         },
         "wall": {
           "question": "Can I stay off the Supporters Wall?",

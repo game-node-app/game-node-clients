@@ -26,6 +26,7 @@ import {
   IconLock,
   IconPalette,
   IconProps,
+  IconRefresh,
   IconStack2,
   IconTag,
 } from "@tabler/icons-react";
@@ -460,6 +461,22 @@ export function SupporterPerksSettings({
                   description={t(
                     "supporter.features.collectionLimit.description",
                   )}
+                  rightSection={
+                    isLocked ? (
+                      <SettingsPill tone={"premium"}>
+                        {t("supporter.features.availableLabel")}
+                      </SettingsPill>
+                    ) : (
+                      <SettingsPill tone={"success"}>
+                        {t("supporter.perks.included")}
+                      </SettingsPill>
+                    )
+                  }
+                />
+                <SettingsRow
+                  leftSection={<PerkIconTile Icon={IconRefresh} />}
+                  title={t("supporter.perks.sync.title")}
+                  description={t("supporter.perks.sync.description")}
                   rightSection={
                     isLocked ? (
                       <SettingsPill tone={"premium"}>

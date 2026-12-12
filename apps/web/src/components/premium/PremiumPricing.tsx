@@ -25,6 +25,7 @@ const PREMIUM_FEATURES = [
   { icon: "ee48f.svg", key: "premium.pricing.premium.features.badge" },
   { icon: "acaf7.svg", key: "premium.pricing.premium.features.live" },
   { icon: "e4b8e.svg", key: "premium.pricing.premium.features.collections" },
+  { icon: "refresh.svg", key: "premium.pricing.premium.features.sync" },
   { icon: "95e39.svg", key: "premium.pricing.premium.features.wall" },
 ] as const;
 

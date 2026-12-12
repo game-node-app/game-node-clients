@@ -27,6 +27,11 @@ const FAQ_ITEMS = [
     answerKey: "premium.faq.items.live.answer",
   },
   {
+    id: "sync",
+    questionKey: "premium.faq.items.sync.question",
+    answerKey: "premium.faq.items.sync.answer",
+  },
+  {
     id: "wall",
     questionKey: "premium.faq.items.wall.question",
     answerKey: "premium.faq.items.wall.answer",
