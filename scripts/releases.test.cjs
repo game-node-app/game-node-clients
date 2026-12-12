@@ -306,6 +306,11 @@ function fixture(t) {
   write(cwd, "apps/mobile/android/version.properties", "VERSION_CODE=61\n");
   write(
     cwd,
+    "apps/mobile/ios/version.xcconfig",
+    "MARKETING_VERSION = 1.8.12\nCURRENT_PROJECT_VERSION = 61\n",
+  );
+  write(
+    cwd,
     ".changeset/config.json",
     readFileSync(join(root, ".changeset/config.json"), "utf8"),
   );
@@ -434,6 +439,10 @@ test("real Changesets snapshots retain independent versions, retry identity, and
   assert.equal(
     git(cwd, "show", `${first.ref}:apps/mobile/android/version.properties`),
     "VERSION_CODE=62",
+  );
+  assert.match(
+    git(cwd, "show", `${first.ref}:apps/mobile/ios/version.xcconfig`),
+    /MARKETING_VERSION = 1\.8\.13\nCURRENT_PROJECT_VERSION = 62$/,
   );
   assert.equal(git(cwd, "rev-parse", "main"), firstSource);
   assert.deepEqual(prepareRelease(firstPlan, cwd), first);
