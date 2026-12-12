@@ -2,15 +2,22 @@ import { NavIconBase, type NavIconProps } from "./NavIcon";
 
 /**
  * Figma `Escudo` (Guild shield), 22 × 24, rendered at 24 px. The plus is cut
- * out of the shield so a single `currentColor` reads as the monochrome glyph.
+ * out of the shield; solid when `filled` (active), outlined otherwise.
  */
-export function NavGuildIcon({ size = 24, ...props }: NavIconProps) {
+export function NavGuildIcon({
+  size = 24,
+  filled = false,
+  ...props
+}: NavIconProps) {
   return (
     <NavIconBase
       size={size}
       viewBox="0 0 22 24"
-      fill="currentColor"
-      stroke="none"
+      filled={filled}
+      stroke={filled ? "none" : "currentColor"}
+      strokeWidth={1}
+      strokeLinejoin="miter"
+      strokeLinecap="butt"
       {...props}
     >
       <path

@@ -1,7 +1,7 @@
 import React from "react";
 import { AppShell, Container, useMantineTheme } from "@mantine/core";
 import GlobalShellHeader from "@/components/general/shell/header/GlobalShellHeader";
-import { useDisclosure, useLocalStorage, useMediaQuery } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import GlobalShellFooter from "@/components/general/shell/GlobalShellFooter";
 import { Dock } from "@/components/general/shell/navbar/Dock";
 import { useRouter } from "next/router";
@@ -45,13 +45,6 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
   const experience = useAppExperience();
   const isConsole = experience === "console";
   const [sidebarOpened, sidebarOpenedUtils] = useDisclosure(false);
-  const [dockCollapsed, setDockCollapsed] = useLocalStorage<boolean>({
-    key: "gamenode.dock.collapsed",
-    defaultValue: false,
-    // The Dock is rendered open on the server; the stored preference is
-    // applied after mount to avoid a hydration mismatch (design §3).
-    getInitialValueInEffect: true,
-  });
   const isDesktop = useMediaQuery(
     `(min-width: ${theme.breakpoints.md})`,
     false,
@@ -61,12 +54,11 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
     return children;
   }
 
-  // Below `md` the drawer always shows labels, regardless of the desktop
-  // preference.
-  const collapsed = isDesktop && dockCollapsed;
-
   return (
     <AppShell
+      // The Dock runs the full height (it carries the logo); the topbar starts
+      // after it.
+      layout={isConsole ? "default" : "alt"}
       header={{
         height: isConsole ? CONSOLE_HEADER_HEIGHT : DEFAULT_HEADER_HEIGHT,
       }}
@@ -75,7 +67,8 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
         isConsole
           ? undefined
           : {
-              width: { base: 280, md: dockCollapsed ? 104 : 280 },
+              // Desktop reserves the collapsed Dock; hovering opens it over the page.
+              width: { base: 280, md: 104 },
               breakpoint: "md",
               collapsed: { mobile: !sidebarOpened },
             }
@@ -89,9 +82,9 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           : undefined
       }
       classNames={{
-        header: "bg-transparent",
+        header: "bg-transparent md:transition-[margin-inline-start]",
         navbar:
-          "bg-transparent [@media(max-width:61.99375em)]:!w-[280px] md:transition-[width] md:ease-in-out",
+          "bg-transparent [@media(max-width:61.99375em)]:!w-[280px] md:overflow-visible md:transition-[width] md:ease-in-out",
         main: isConsole
           ? "transition-[padding-inline-start] min-w-0"
           : "transition-[padding-inline-start]",
@@ -110,12 +103,10 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       {!isConsole && (
         <AppShell.Navbar>
           <div className="h-full p-4">
-            <div className={"sticky top-4 h-[calc(100dvh-56px-32px)]"}>
+            <div className={"sticky top-4 h-[calc(100dvh-32px)]"}>
+              {/* Below md the drawer always shows labels. */}
               <Dock
-                collapsed={collapsed}
-                onToggleCollapsed={() =>
-                  setDockCollapsed((current) => !current)
-                }
+                collapsible={isDesktop}
                 onNavigate={sidebarOpenedUtils.close}
               />
             </div>
@@ -131,8 +122,9 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       )}
       <AppShell.Main
         className={cn(
-          isConsole && "overflow-x-clip",
-          isConsole && pathname === "/home" && "[container-type:inline-size]",
+          (isConsole || pathname === "/home") && "overflow-x-clip",
+          // the home hero (every experience) sizes its full-bleed art from 100cqw
+          pathname === "/home" && "[container-type:inline-size]",
         )}
       >
         {/* Grows past `xl` on wide monitors so ultrawide screens are not mostly

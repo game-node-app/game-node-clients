@@ -1,0 +1,52 @@
+/*
+ * Account menu with diagonal cuts (top-right and bottom-left), mirroring the
+ * Dock's cuts. clip-path drops the border on the cut edges, so the
+ * pseudo-elements redraw it as a diagonal line inside each cut.
+ */
+.menu {
+  --menu-cut: 16px;
+  --menu-line: var(--gn-nav-border);
+  position: relative;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--menu-cut)) 0,
+    100% var(--menu-cut),
+    100% 100%,
+    var(--menu-cut) 100%,
+    0 calc(100% - var(--menu-cut))
+  );
+}
+
+.menu::before,
+.menu::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  width: var(--menu-cut);
+  height: var(--menu-cut);
+  pointer-events: none;
+}
+
+.menu::before {
+  top: 0;
+  right: 0;
+  background: linear-gradient(
+    225deg,
+    transparent calc(var(--menu-cut) * 0.7071),
+    var(--menu-line) calc(var(--menu-cut) * 0.7071)
+      calc(var(--menu-cut) * 0.7071 + 1px),
+    transparent calc(var(--menu-cut) * 0.7071 + 1px)
+  );
+}
+
+.menu::after {
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    45deg,
+    transparent calc(var(--menu-cut) * 0.7071),
+    var(--menu-line) calc(var(--menu-cut) * 0.7071)
+      calc(var(--menu-cut) * 0.7071 + 1px),
+    transparent calc(var(--menu-cut) * 0.7071 + 1px)
+  );
+}

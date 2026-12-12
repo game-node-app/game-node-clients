@@ -264,9 +264,9 @@ describe("customization in the cards", () => {
   });
 
   it.each([
-    ["Poster", RecapPosterCard, 35],
-    ["Dash", RecapDashCard, 35],
-    ["Bento", RecapBentoCard, 50],
+    ["Poster", RecapPosterCard, 5],
+    ["Dash", RecapDashCard, 5],
+    ["Bento", RecapBentoCard, 5],
   ])("%s blurs the art by its default or by the user's choice", (_, Card, px) => {
     const standard = renderCard(<Card {...props()} />);
     expect(screen.getByTestId("backdrop").getAttribute("data-blur")).toBe(

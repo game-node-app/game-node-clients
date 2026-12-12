@@ -85,6 +85,30 @@
   border: 0;
 }
 
+/*
+ * Default home hero (`HomeGameHero`): tiles only grow on hover/focus, without
+ * the console's ring, and from md up every cover fits the width (equal
+ * columns) instead of scrolling past a faded, cut edge.
+ */
+[data-home-game-hero] .tile:hover,
+[data-home-game-hero] .tile:focus-visible {
+  box-shadow: none;
+}
+
+@media (min-width: 62em) {
+  [data-home-game-hero] .row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    overflow: visible;
+    mask-image: none;
+  }
+
+  [data-home-game-hero] .tile {
+    width: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tile {
     transition: none;

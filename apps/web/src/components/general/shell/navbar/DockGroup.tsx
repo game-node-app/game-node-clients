@@ -13,7 +13,10 @@ export function DockGroup({ label, collapsed, children }: Props) {
   return (
     <div className="flex flex-col gap-3">
       {collapsed ? (
-        <div aria-hidden="true" className="h-px w-full bg-nav-border" />
+        // same height as the open title, so the icons stay put when switching
+        <div aria-hidden="true" className="flex h-[14px] items-center">
+          <div className="h-px w-full bg-nav-border" />
+        </div>
       ) : (
         <span
           data-slot="nav-group-label"

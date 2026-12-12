@@ -1,32 +1,71 @@
 import { CloseButton, TextInput, TextInputProps } from "@mantine/core";
-import { useDebouncedCallback } from "@mantine/hooks";
+import { useDebouncedCallback, useHotkeys } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import classes from "./GameSearchBar.module.css";
 
 interface Props extends Omit<TextInputProps, "onChange"> {
   /**
    * Triggered while the user types (debounced), and right away on Enter or clearing.
    */
   onChange: (query: string) => void;
+  /**
+   * The query the page is showing results for (e.g. kept in the URL). The field
+   * starts with it and follows it when it changes from outside the field
+   * (reload, back/forward), so it never sits empty over stale results.
+   */
+  initialValue?: string;
+  /**
+   * Only Enter or clearing call `onChange`: typing does not (for fields that
+   * leave the page with the query).
+   */
+  submitOnly?: boolean;
 }
 
 /**
  * Game search input. Results follow the typing, so there is no submit button.
  */
-const GameSearchBar = ({ onChange, ...others }: Props) => {
+const GameSearchBar = ({
+  onChange,
+  initialValue,
+  submitOnly = false,
+  ...others
+}: Props) => {
   const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+  // "/" jumps to the search from anywhere outside a text field.
+  useHotkeys([["/", () => inputRef.current?.focus()]]);
 
-  const [query, setQuery] = useState("");
-  const triggerDelayedOnChange = useDebouncedCallback(onChange, 300);
+  const [query, setQuery] = useState(initialValue ?? "");
+  // Last value this field reported, to tell our own updates of `initialValue`
+  // apart from outside ones.
+  const lastSentRef = useRef(initialValue ?? "");
+  const emit = (value: string) => {
+    lastSentRef.current = value;
+    onChange(value);
+  };
+  const triggerDelayedOnChange = useDebouncedCallback(emit, 300);
+
+  useEffect(() => {
+    if (initialValue === undefined || initialValue === lastSentRef.current) {
+      return;
+    }
+    lastSentRef.current = initialValue;
+    triggerDelayedOnChange.cancel();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs the field to an external query change
+    setQuery(initialValue);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialValue]);
 
   const submit = (value: string) => {
     triggerDelayedOnChange.cancel();
-    onChange(value);
+    emit(value);
   };
 
   return (
     <TextInput
+      ref={inputRef}
       type={"search"}
       size={"lg"}
       placeholder={t("game.searchPlaceholder")}
@@ -35,7 +74,7 @@ const GameSearchBar = ({ onChange, ...others }: Props) => {
       onChange={(event) => {
         const value = event.currentTarget.value;
         setQuery(value);
-        triggerDelayedOnChange(value);
+        if (!submitOnly) triggerDelayedOnChange(value);
       }}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
@@ -44,7 +83,16 @@ const GameSearchBar = ({ onChange, ...others }: Props) => {
       }}
       leftSection={<IconSearch size={20} stroke={1.75} />}
       rightSection={
-        query.length > 0 && (
+        query.length === 0 ? (
+          <kbd
+            aria-hidden
+            className={
+              "hidden md:inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-line bg-paper-2 px-1.5 font-mono text-xs text-dimmed"
+            }
+          >
+            /
+          </kbd>
+        ) : (
           <CloseButton
             size={"sm"}
             aria-label={t("actions.clear")}
@@ -57,9 +105,10 @@ const GameSearchBar = ({ onChange, ...others }: Props) => {
         )
       }
       classNames={{
-        root: "group w-full",
+        root: `group w-full ${classes.root}`,
+        wrapper: classes.wrapper,
         input:
-          "!rounded-full !border-transparent text-base transition-[border-color,box-shadow] duration-150 hover:!border-foreground/20 focus:!border-brand focus:!shadow-[0_0_0_3px_color-mix(in_srgb,var(--gn-accent)_30%,transparent)] [&::-webkit-search-cancel-button]:appearance-none",
+          "!h-14 !rounded-none !outline-none !border-line !bg-paper-1 text-base placeholder:text-dimmed transition-[border-color] duration-150 hover:!border-foreground/20 focus:!border-brand [&::-webkit-search-cancel-button]:appearance-none",
         section:
           "text-dimmed transition-colors duration-150 group-focus-within:text-brand",
       }}

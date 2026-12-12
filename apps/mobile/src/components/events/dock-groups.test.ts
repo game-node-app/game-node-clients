@@ -157,10 +157,11 @@ describe("Dock seasonal groups", () => {
 
     expect(findItem(groups, "awards")).toBeUndefined();
     expect(discover[0].id).toBe("home");
-    expect(discover[1].id).toBe("explore");
+    expect(discover[1].id).toBe("wrapped");
+    expect(discover[2].id).toBe("explore");
   });
 
-  it("adds Retrospectiva next to Wrapped with the Nova badge", () => {
+  it("adds Retrospectiva after Feitos with the Nova badge", () => {
     const groups = buildDockGroups(
       season({
         recapEntry: { kind: "live", year: 2026 },
@@ -174,7 +175,7 @@ describe("Dock seasonal groups", () => {
     expect(recap?.badge).toBe("newFeminine");
     expect(linkedHref(recap)).toBe("/recap/2026/user-1");
     const ids = groupItems(groups, "yourSpace").map((item) => item.id);
-    expect(ids.indexOf("recap")).toBe(ids.indexOf("wrapped") + 1);
+    expect(ids.indexOf("recap")).toBe(ids.indexOf("feats") + 1);
     expect(findItem(groups, "wrapped")?.labelKey).toBe("navigation.wrapped");
     expect(findItem(groups, "wrapped")?.badge).toBe("new");
   });

@@ -1,6 +1,7 @@
 import { AccountMenuItem } from "@/components/general/shell/navbar/AccountMenuItem";
 import { GAMENODE_ANDROID_URL } from "@/components/general/shell/navbar/dockItems";
 import { Menu, UnstyledButton } from "@mantine/core";
+import classes from "./DockAccount.module.css";
 import { useTranslation } from "@repo/locales";
 import {
   cn,
@@ -19,6 +20,8 @@ import { useState } from "react";
 interface Props {
   collapsed: boolean;
   onNavigate?: () => void;
+  /** Called when the account menu opens or closes (the Dock stays open meanwhile). */
+  onMenuChange?: (opened: boolean) => void;
 }
 
 /**
@@ -26,12 +29,16 @@ interface Props {
  * 5206:19210). Renders nothing for visitors: the Topbar owns the "Sign in"
  * affordance, while this block always represents a signed-in account.
  */
-export function DockAccount({ collapsed, onNavigate }: Props) {
+export function DockAccount({ collapsed, onNavigate, onMenuChange }: Props) {
   const { t } = useTranslation();
   const userId = useUserId();
   const { data: profile } = useUserProfile(userId);
   const settings = useSettingsModalState();
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpenedState] = useState(false);
+  const setOpened = (value: boolean) => {
+    setOpenedState(value);
+    onMenuChange?.(value);
+  };
 
   if (!userId) {
     return null;
@@ -54,7 +61,10 @@ export function DockAccount({ collapsed, onNavigate }: Props) {
     <div className="flex min-w-0 flex-1 items-center gap-3">
       <UserAvatar userId={userId} size={32} radius="xl" className="shrink-0" />
       {showText && (
-        <div className="flex min-w-0 flex-col text-left">
+        <div
+          data-slot="nav-account-text"
+          className="flex min-w-0 flex-col text-left"
+        >
           <span className="truncate text-[14px] font-semibold leading-[normal] text-nav-text">
             {profile?.username}
           </span>
@@ -71,7 +81,8 @@ export function DockAccount({ collapsed, onNavigate }: Props) {
       opened={opened}
       onChange={setOpened}
       position="right-end"
-      offset={8}
+      offset={20}
+      radius={0}
       withinPortal
       closeOnItemClick
     >
@@ -90,7 +101,12 @@ export function DockAccount({ collapsed, onNavigate }: Props) {
           {accountSummary(t("navigation.account.caption"))}
         </UnstyledButton>
       </Menu.Target>
-      <Menu.Dropdown className="flex w-[232px] flex-col gap-1 rounded-md border border-nav-border bg-nav-surface p-2">
+      <Menu.Dropdown
+        className={cn(
+          classes.menu,
+          "flex w-[232px] flex-col gap-1 border border-nav-border bg-nav-surface p-2",
+        )}
+      >
         <Menu.Item
           component={Link}
           href={`/profile/${userId}`}

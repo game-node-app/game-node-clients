@@ -62,13 +62,16 @@ export function RecapCover({
 }
 
 /**
- * Wide art for atmosphere: the first artwork, then the first screenshot.
+ * Wide art for atmosphere: the first opaque artwork, then the first screenshot.
  * `undefined` when the game has neither, so callers can fall back to the cover.
  */
 export function getRecapBackdropUrl(
   game: Game | undefined,
 ): string | undefined {
-  const artwork = game?.artworks?.find((item) => item.url)?.url;
+  // Transparent artworks are logos: skip them.
+  const artwork = game?.artworks?.find(
+    (item) => item.url && !item.alphaChannel,
+  )?.url;
   const screenshot = game?.screenshots?.find((item) => item.url)?.url;
   const url = artwork ?? screenshot;
   return url ? getSizedImageUrl(url, ImageSize.FULL_HD) : undefined;
