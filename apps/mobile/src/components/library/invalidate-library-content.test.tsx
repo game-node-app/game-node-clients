@@ -84,6 +84,8 @@ it("covers the library, profile stats and journal domains", async () => {
     ["profile", "metrics", "user-1", "user-1"],
     ["journal", "overview", "user-1", "user-1"],
     ["importer", "entries", "unprocessed", "steam", true, 0, 20, undefined],
+    // Picker counts and suggestions are drawn from library contents.
+    ["recommendation", "picker", "count", "user-1", { statuses: ["planned"] }],
   ];
   for (const key of keys) client.setQueryData(key, 1);
   client.setQueryData(["userProfile", "user-1"], 1);

@@ -5599,6 +5599,7 @@ export type TranslationSchema = {
         playing: string;
         dropped: string;
         droppedSecondChance: string;
+        outsideLibrary: string;
         collection: string;
       };
       playtime: {
@@ -5634,6 +5635,8 @@ export type TranslationSchema = {
       tags: {
         playtime: string;
         ownedPlatforms: string;
+        outsideLibrary: string;
+        availableOn: string;
       };
       reasons: {
         queued: string;
@@ -5644,6 +5647,7 @@ export type TranslationSchema = {
         fitsPlaytime: string;
         similar_one: string;
         similar_other: string;
+        similarNoRating: string;
         friendsFinished_one: string;
         friendsFinished_other: string;
         friendsFinishedNoRating_one: string;

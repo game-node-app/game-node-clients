@@ -1,3 +1,4 @@
+import { CollectionEntryEditModal } from "#@/components/collection/collection-entry/form/modal/CollectionEntryEditModal";
 import { useGame } from "#@/components/game/hooks/useGame";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
@@ -17,6 +18,7 @@ import {
   IconChevronLeft,
   IconDice5,
   IconPlayerPlay,
+  IconPlus,
   IconRefresh,
   IconSwords,
   IconZzz,
@@ -69,6 +71,8 @@ type PickerMood = "any" | "relax" | "story" | "challenge" | "action";
 
 interface PickerSelection {
   statuses: PickerStatus[];
+  /** Also draw games outside the library, similar to the ones you liked. */
+  includeExternal: boolean;
   collectionId?: string;
   playtime: PickerPlaytime;
   platformIds: number[];
@@ -100,10 +104,20 @@ const PICKER_GAME_DTO: GameRepositoryFindOneDto = {
 function createDefaultSelection(): PickerSelection {
   return {
     statuses: ["planned"],
+    includeExternal: false,
     playtime: "any",
     platformIds: [],
     mood: "any",
   };
+}
+
+/**
+ * A collection restricts the draw to its entries, so the server ignores
+ * `includeExternal` then: the preference is only sent when the chip is on and
+ * no collection is selected.
+ */
+function isIncludeExternalEffective(selection: PickerSelection) {
+  return selection.includeExternal && selection.collectionId == null;
 }
 
 function toFiltersDto(
@@ -120,6 +134,7 @@ function toFiltersDto(
     ...(selection.collectionId != null
       ? { collectionId: selection.collectionId }
       : {}),
+    ...(isIncludeExternalEffective(selection) ? { includeExternal: true } : {}),
     playtime: selection.playtime as PickerFiltersDto["playtime"],
     ...(platformIds.length > 0 ? { platformIds } : {}),
     mood: selection.mood as PickerFiltersDto["mood"],
@@ -175,6 +190,8 @@ const WhatToPlayModal = ({
   const [duelItems, setDuelItems] = useState<PickerItemDto[]>([]);
   const [duel, setDuel] = useState<DuelBracket<PickerItemDto> | null>(null);
   const [filtersNotice, setFiltersNotice] = useState<string | null>(null);
+  // "Add to library" of a result outside the library.
+  const [addModalOpened, setAddModalOpened] = useState(false);
   // StrictMode mounts effects twice; the initial "draw" must request only once.
   const autoDrawStarted = useRef(false);
 
@@ -247,10 +264,14 @@ const WhatToPlayModal = ({
               : playtimeLabel("any"),
         });
       case "similar":
-        return t("whatToPlay.result.reasons.similar", {
-          name: reason.similarGameName ?? "",
-          count: reason.rating ?? 0,
-        });
+        return reason.rating != null
+          ? t("whatToPlay.result.reasons.similar", {
+              name: reason.similarGameName ?? "",
+              count: reason.rating,
+            })
+          : t("whatToPlay.result.reasons.similarNoRating", {
+              name: reason.similarGameName ?? "",
+            });
       case "friends_finished":
         if (reason.averageRating != null) {
           return t("whatToPlay.result.reasons.friendsFinished", {
@@ -268,6 +289,13 @@ const WhatToPlayModal = ({
 
   const suggestion = suggestionQuery.data;
   const resultGame = gameQuery.data;
+  // `plannedAt: null` means the game is outside the library (library games
+  // always carry the date they were planned).
+  const resultIsExternal = suggestion != null && suggestion.plannedAt == null;
+  // Keep the main action disabled while the suggestion of the shown game is
+  // unknown: "Start playing" on a game outside the library would be wrong.
+  // A failed suggestion falls back to the library behavior.
+  const suggestionKnown = suggestion != null || suggestionQuery.isError;
 
   const resultMeta = joinPickerMeta([
     getGameYear(resultGame),
@@ -277,15 +305,19 @@ const WhatToPlayModal = ({
 
   const resultTags: string[] = [];
   if (suggestion != null) {
+    if (resultIsExternal) {
+      resultTags.push(t("whatToPlay.result.tags.outsideLibrary"));
+    }
     const hours = formatTtbHours(suggestion.ttbMainSeconds);
     if (hours != null) {
       resultTags.push(t("whatToPlay.result.tags.playtime", { hours }));
     }
     if (suggestion.platformAbbreviations.length > 0) {
+      const platforms = suggestion.platformAbbreviations.join(", ");
       resultTags.push(
-        t("whatToPlay.result.tags.ownedPlatforms", {
-          platforms: suggestion.platformAbbreviations.join(", "),
-        }),
+        resultIsExternal
+          ? t("whatToPlay.result.tags.availableOn", { platforms })
+          : t("whatToPlay.result.tags.ownedPlatforms", { platforms }),
       );
     }
   }
@@ -298,6 +330,9 @@ const WhatToPlayModal = ({
     ...STATUS_ORDER.filter((status) => selection.statuses.includes(status)).map(
       statusLabel,
     ),
+    isIncludeExternalEffective(selection)
+      ? t("whatToPlay.filters.chips.outsideLibrary")
+      : null,
     selection.collectionId != null
       ? t("whatToPlay.filters.chips.collection", {
           name:
@@ -403,6 +438,7 @@ const WhatToPlayModal = ({
   useEffect(() => {
     if (!opened) {
       autoDrawStarted.current = false;
+      setAddModalOpened(false);
       return;
     }
 
@@ -413,6 +449,7 @@ const WhatToPlayModal = ({
     setDuel(null);
     setFiltersNotice(null);
     setResultGameId(null);
+    setAddModalOpened(false);
 
     if (initial?.step === "result") {
       setResultGameId(initial.gameId);
@@ -519,6 +556,19 @@ const WhatToPlayModal = ({
             onClick={() => selectStatus(status)}
           />
         ))}
+        {/* A collection owns the draw, so externals are ignored by the server
+            then: keep the preference but show the chip off and disabled. */}
+        <PickerChip
+          label={t("whatToPlay.filters.chips.outsideLibrary")}
+          selected={isIncludeExternalEffective(selection)}
+          disabled={selection.collectionId != null}
+          onClick={() =>
+            setSelection((previous) => ({
+              ...previous,
+              includeExternal: !previous.includeExternal,
+            }))
+          }
+        />
         {(options?.collections ?? [])
           .slice(0, MAX_COLLECTION_CHIPS)
           .map((collection) => (
@@ -712,6 +762,33 @@ const WhatToPlayModal = ({
     </button>
   );
 
+  /**
+   * One main action for both placements: "Start playing" on a library game,
+   * "Add to library" when the suggestion is outside it (the picker stays open
+   * and the entry opens the existing edit modal).
+   */
+  const resultMainAction = (
+    <Button
+      onClick={
+        resultIsExternal ? () => setAddModalOpened(true) : handleStartPlaying
+      }
+      loading={!resultIsExternal && startPlayingMutation.isPending}
+      disabled={resultGameId == null || !suggestionKnown}
+      fullWidth={onMobile}
+      leftSection={
+        resultIsExternal ? (
+          <IconPlus size={16} aria-hidden />
+        ) : (
+          <IconPlayerPlay size={16} aria-hidden />
+        )
+      }
+    >
+      {resultIsExternal
+        ? t("game.buttons.addLibrary")
+        : t("whatToPlay.result.startPlaying")}
+    </Button>
+  );
+
   const resultActions = (
     <div
       className={cn(
@@ -719,17 +796,7 @@ const WhatToPlayModal = ({
         onMobile ? "flex-col items-stretch" : "items-center",
       )}
     >
-      {onMobile && (
-        <Button
-          onClick={handleStartPlaying}
-          loading={startPlayingMutation.isPending}
-          disabled={resultGameId == null}
-          fullWidth={true}
-          leftSection={<IconPlayerPlay size={16} aria-hidden />}
-        >
-          {t("whatToPlay.result.startPlaying")}
-        </Button>
-      )}
+      {onMobile && resultMainAction}
       <div className={cn("flex gap-2", onMobile && "w-full")}>
         <Button
           variant={"default"}
@@ -751,16 +818,7 @@ const WhatToPlayModal = ({
           {t("whatToPlay.result.notNow")}
         </Button>
       </div>
-      {!onMobile && (
-        <Button
-          onClick={handleStartPlaying}
-          loading={startPlayingMutation.isPending}
-          disabled={resultGameId == null}
-          leftSection={<IconPlayerPlay size={16} aria-hidden />}
-        >
-          {t("whatToPlay.result.startPlaying")}
-        </Button>
-      )}
+      {!onMobile && resultMainAction}
     </div>
   );
 
@@ -895,36 +953,47 @@ const WhatToPlayModal = ({
   })();
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      centered={!onMobile}
-      size={onMobile ? undefined : 680}
-      padding={0}
-      withCloseButton={false}
-      breakpoints={onMobile ? [0.92] : undefined}
-      initialBreakpoint={onMobile ? 0.92 : undefined}
-      // The panel scrolls its own body: letting Ionic expand the sheet on
-      // scroll would move the header and hide the pinned footer.
-      expandToScroll={false}
-      classNames={{
-        content: "bg-transparent shadow-none",
-        body: "p-0",
-      }}
-    >
-      <PickerPanel
-        title={panelProps.title}
-        subtitle={panelProps.subtitle}
-        closeLabel={t("whatToPlay.aria.close")}
+    <>
+      <Modal
+        opened={opened}
         onClose={onClose}
-        footer={panelProps.footer}
-        footerClassName={
-          onMobile && step === "result" ? "flex-col items-stretch" : undefined
-        }
+        centered={!onMobile}
+        size={onMobile ? undefined : 680}
+        padding={0}
+        withCloseButton={false}
+        breakpoints={onMobile ? [0.92] : undefined}
+        initialBreakpoint={onMobile ? 0.92 : undefined}
+        // The panel scrolls its own body: letting Ionic expand the sheet on
+        // scroll would move the header and hide the pinned footer.
+        expandToScroll={false}
+        classNames={{
+          content: "bg-transparent shadow-none",
+          body: "p-0",
+        }}
       >
-        {panelProps.children}
-      </PickerPanel>
-    </Modal>
+        <PickerPanel
+          title={panelProps.title}
+          subtitle={panelProps.subtitle}
+          closeLabel={t("whatToPlay.aria.close")}
+          onClose={onClose}
+          footer={panelProps.footer}
+          footerClassName={
+            onMobile && step === "result" ? "flex-col items-stretch" : undefined
+          }
+        >
+          {panelProps.children}
+        </PickerPanel>
+      </Modal>
+      {/* Adding an outside game leaves the picker open; saving the entry
+          refetches the suggestion and the main action becomes "Start playing". */}
+      {opened && addModalOpened && resultGameId != null && (
+        <CollectionEntryEditModal
+          opened={true}
+          onClose={() => setAddModalOpened(false)}
+          gameId={resultGameId}
+        />
+      )}
+    </>
   );
 };
 

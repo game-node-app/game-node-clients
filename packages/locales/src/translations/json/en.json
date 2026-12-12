@@ -5595,6 +5595,7 @@
         "playing": "Playing",
         "dropped": "Dropped",
         "droppedSecondChance": "2nd chance",
+        "outsideLibrary": "Outside the library",
         "collection": "Collection: {{name}}"
       },
       "playtime": {
@@ -5629,7 +5630,9 @@
       "eyebrow": "How about today…",
       "tags": {
         "playtime": "~{{hours}} h to beat",
-        "ownedPlatforms": "You own it on {{platforms}}"
+        "ownedPlatforms": "You own it on {{platforms}}",
+        "outsideLibrary": "Outside your library",
+        "availableOn": "Available on {{platforms}}"
       },
       "reasons": {
         "queued": "Planned since {{date}}",
@@ -5640,6 +5643,7 @@
         "fitsPlaytime": "Fits your {{range}} filter",
         "similar_one": "Similar to {{name}}, which you rated {{count}} star",
         "similar_other": "Similar to {{name}}, which you rated {{count}} stars",
+        "similarNoRating": "Similar to {{name}}, from your library",
         "friendsFinished_one": "{{count}} person you follow finished it (average rating {{rating}})",
         "friendsFinished_other": "{{count}} people you follow finished it (average rating {{rating}})",
         "friendsFinishedNoRating_one": "{{count}} person you follow finished it",

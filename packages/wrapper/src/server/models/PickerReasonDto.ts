@@ -9,7 +9,7 @@ export type PickerReasonDto = {
     similarGameId?: number;
     similarGameName?: string;
     /**
-     * The user's rating of the similar game.
+     * The user's rating of the similar game; absent when it was only finished or favorited.
      */
     rating?: number;
     /**
