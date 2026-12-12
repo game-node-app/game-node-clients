@@ -64,8 +64,11 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           app=$(find apps/mobile/ios/App/build -name App.app -maxdepth 6 | head -1)
           xcrun simctl install "$udid" "$app"
-          # `launch --console-pty` keeps the WebView's console output in the log.
-          xcrun simctl launch --terminate-running-process --console-pty "$udid" app.gamenode &
+          # Launch synchronously so a refused or crashed launch fails this step;
+          # backgrounding it would hide the exit status and let the screenshot
+          # pass against the home screen. The app's console output comes from
+          # the `log show` collection below.
+          xcrun simctl launch --terminate-running-process "$udid" app.gamenode
           sleep 25
           xcrun simctl io "$udid" screenshot ios-simulator.png
       - name: Collect logs and the app bundle
