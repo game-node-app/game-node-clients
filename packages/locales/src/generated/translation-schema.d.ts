@@ -3542,6 +3542,7 @@ export type TranslationSchema = {
           theme: string;
           collections: string;
           unlimitedCollections: string;
+          hourlySync: string;
           live: string;
           badge: string;
           wall: string;
@@ -5794,6 +5795,10 @@ export type TranslationSchema = {
       collections: {
         title: string;
       };
+      sync: {
+        title: string;
+        description: string;
+      };
       locked: {
         label: string;
         note: string;
@@ -6785,6 +6790,9 @@ export type TranslationSchema = {
         library: string;
         import: string;
         achievements: string;
+        sync: string;
+        syncFree: string;
+        syncPremium: string;
         collections: string;
         collectionsFree: string;
         collectionsPremium: string;

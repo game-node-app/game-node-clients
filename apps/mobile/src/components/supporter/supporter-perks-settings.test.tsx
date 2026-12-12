@@ -352,7 +352,8 @@ describe("SupporterPerksSettings", () => {
 
   it("shows Included in edit/unavailable and Supporters when locked", () => {
     renderSettings();
-    expect(screen.getByText("supporter.perks.included")).toBeTruthy();
+    // Collections and hourly sync are both included library perks.
+    expect(screen.getAllByText("supporter.perks.included")).toHaveLength(2);
     cleanup();
 
     renderSettings({
@@ -362,7 +363,7 @@ describe("SupporterPerksSettings", () => {
       caption: "supporter.perks.preview.exampleCaption",
       onWall: null,
     });
-    expect(screen.getByText("supporter.perks.included")).toBeTruthy();
+    expect(screen.getAllByText("supporter.perks.included")).toHaveLength(2);
     cleanup();
 
     renderSettings({
@@ -372,7 +373,9 @@ describe("SupporterPerksSettings", () => {
       caption: "supporter.perks.preview.exampleCaption",
       onWall: null,
     });
-    expect(screen.getByText("supporter.features.availableLabel")).toBeTruthy();
+    expect(
+      screen.getAllByText("supporter.features.availableLabel"),
+    ).toHaveLength(2);
   });
 
   it("adds the Steam hint in edit mode when no Steam account is connected", () => {

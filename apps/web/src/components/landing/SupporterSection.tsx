@@ -32,7 +32,11 @@ const INCLUDED_ITEMS = [
 ] as const;
 
 // Supporter extras that are available today.
-const AVAILABLE_ITEMS = ["videoCover", "unlimitedCollections"] as const;
+const AVAILABLE_ITEMS = [
+  "videoCover",
+  "unlimitedCollections",
+  "hourlySync",
+] as const;
 
 // Supporter extras that are available today, grouped by area.
 const AVAILABLE_GROUPS = [

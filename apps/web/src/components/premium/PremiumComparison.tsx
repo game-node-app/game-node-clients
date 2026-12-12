@@ -29,6 +29,15 @@ const COMPARISON_GROUPS = [
         premium: { kind: "check" },
       },
       {
+        id: "sync",
+        labelKey: "premium.comparison.rows.sync",
+        free: { kind: "text", labelKey: "premium.comparison.rows.syncFree" },
+        premium: {
+          kind: "text",
+          labelKey: "premium.comparison.rows.syncPremium",
+        },
+      },
+      {
         id: "collections",
         labelKey: "premium.comparison.rows.collections",
         free: { kind: "text", labelKey: "premium.comparison.rows.collectionsFree" },

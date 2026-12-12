@@ -3538,6 +3538,7 @@
           "theme": "Supporter profile theme in your accent color",
           "collections": "Up to 5 collections",
           "unlimitedCollections": "Unlimited collections",
+          "hourlySync": "Playtime and achievements synced every hour",
           "live": "What you're playing on Steam, live on your profile",
           "badge": "Supporter badge and title next to your name",
           "wall": "Your name on the supporters wall"
@@ -5790,6 +5791,10 @@
       "collections": {
         "title": "Unlimited collections"
       },
+      "sync": {
+        "title": "Hourly sync",
+        "description": "Your connections refresh playtime and achievements every hour instead of once a day."
+      },
       "locked": {
         "label": "Available with the Supporter plan",
         "note": "Available with the Supporter plan. The preview shows how your profile would look."
@@ -6781,6 +6786,9 @@
         "library": "Library, reviews, and game journal",
         "import": "Steam, PSN, and Xbox import",
         "achievements": "Achievements and yearly wrapped",
+        "sync": "Playtime and achievement sync",
+        "syncFree": "Every 24 hours",
+        "syncPremium": "Every hour",
         "collections": "Collections",
         "collectionsFree": "Up to 5",
         "collectionsPremium": "Unlimited",
