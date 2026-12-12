@@ -1,0 +1,28 @@
+{
+  "source": "edaa0d2b1a01e9acc43086bd46814ffa4731a9b7",
+  "changesets": [
+    ".changeset/home-hero-search-nav-icons.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[f9b0a478fa654399f1da5f7b7c3374ffd08c0910...edaa0d2b1a01e9acc43086bd46814ffa4731a9b7]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/edaa0d2b1a01e9acc43086bd46814ffa4731a9b7",
+  "versions": {
+    "web": "1.44.0",
+    "mobile": "1.43.0"
+  }
+}
