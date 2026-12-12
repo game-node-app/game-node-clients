@@ -59,9 +59,10 @@ const ProfileReviewListView = ({ userId }: IUserViewListView) => {
   }
   return (
     <Stack w={"100%"} justify={"space-between"}>
-      <Stack w={"100%"} align={"start"}>
-        {items}
-      </Stack>
+      {/* Stretch (the default) so every list item fills the column: `start`
+          sized each card to its own content, giving review cards different
+          widths on mobile. */}
+      <Stack w={"100%"}>{items}</Stack>
       <GameView.Pagination
         page={page}
         paginationInfo={reviewsQuery.data?.pagination}
