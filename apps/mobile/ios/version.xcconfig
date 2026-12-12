@@ -1,0 +1,5 @@
+// Marketing version and build number, shared by Debug and Release.
+// Keep the build number in step with android/version.properties: scripts/prepare-release.cjs
+// writes both, so the same release carries the same build number on iOS and Android.
+MARKETING_VERSION = 1.8.12
+CURRENT_PROJECT_VERSION = 65

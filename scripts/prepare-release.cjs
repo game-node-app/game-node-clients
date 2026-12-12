@@ -118,6 +118,17 @@ function prepareRelease(plan, cwd = process.cwd(), publish = false) {
     if (!Number.isSafeInteger(code) || code < 1 || code > 2100000000)
       throw new Error("Invalid Android version code baseline.");
     writeFileSync(join(cwd, file), `VERSION_CODE=${code}\n`);
+    // iOS ships the same build number as Android, so support can compare
+    // "1.8.12 (65)" across both stores.
+    writeFileSync(
+      join(cwd, "apps/mobile/ios/version.xcconfig"),
+      `// Marketing version and build number, shared by Debug and Release.
+// Keep the build number in step with android/version.properties: scripts/prepare-release.cjs
+// writes both, so the same release carries the same build number on iOS and Android.
+MARKETING_VERSION = ${versions.mobile}
+CURRENT_PROJECT_VERSION = ${code}
+`,
+    );
   }
   const release = { ...plan, ref, versions };
   writeFileSync(
@@ -133,7 +144,13 @@ function prepareRelease(plan, cwd = process.cwd(), publish = false) {
     ...plan.apps.map((app) => `apps/${app}/CHANGELOG.md`),
   );
   if (plan.mobile)
-    git(cwd, "add", "--", "apps/mobile/android/version.properties");
+    git(
+      cwd,
+      "add",
+      "--",
+      "apps/mobile/android/version.properties",
+      "apps/mobile/ios/version.xcconfig",
+    );
   git(cwd, "add", "--force", "--", ".release.json");
   git(
     cwd,
