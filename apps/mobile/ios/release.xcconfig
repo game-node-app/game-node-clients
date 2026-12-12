@@ -1,0 +1,4 @@
+// Release keeps WebKit's inspector off; only Debug turns it on.
+#include "version.xcconfig"
+
+CAPACITOR_DEBUG = false

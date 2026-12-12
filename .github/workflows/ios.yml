@@ -1,0 +1,84 @@
+name: iOS
+
+# Standard runners are free for public repositories, macOS included, so this is
+# the build-and-boot loop for the iOS shell without a Mac on anyone's desk.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "packages/**"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: Build and boot in the simulator
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      # `cap sync ios` writes the web bundle and the plugin list into the Xcode project.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter mobile build
+      - run: pnpm --filter mobile sync:ios
+      - name: Show the toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+      # No signing: an unsigned build installs on a simulator.
+      - name: Build for the simulator
+        working-directory: apps/mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Boot, install, launch, screenshot
+        id: boot
+        run: |
+          set -euo pipefail
+          udid=$(xcrun simctl list devices available --json | jq -r '
+            [.devices | to_entries[]
+              | select(.key | test("iOS"))
+              | .value[] | select(.name | test("^iPhone"))][0].udid')
+          [ -n "$udid" ] && [ "$udid" != "null" ]
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          app=$(find apps/mobile/ios/App/build -name App.app -maxdepth 6 | head -1)
+          xcrun simctl install "$udid" "$app"
+          # `launch --console-pty` keeps the WebView's console output in the log.
+          xcrun simctl launch --terminate-running-process --console-pty "$udid" app.gamenode &
+          sleep 25
+          xcrun simctl io "$udid" screenshot ios-simulator.png
+      - name: Collect logs and the app bundle
+        if: always()
+        run: |
+          udid='${{ steps.boot.outputs.udid }}'
+          mkdir -p ios-artifacts
+          if [ -n "$udid" ]; then
+            xcrun simctl spawn "$udid" log show --last 5m \
+              --predicate 'process == "App"' > ios-artifacts/app.log || true
+          fi
+          find apps/mobile/ios/App/build -name App.app -maxdepth 6 \
+            -exec ditto -c -k --keepParent {} ios-artifacts/GameNode.app.zip \; || true
+          mv ios-simulator.png ios-artifacts/ || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: ios-simulator
+          path: ios-artifacts/
+          retention-days: 14
