@@ -1,0 +1,28 @@
+{
+  "source": "cbf423a4e5ea799c56ea108576557754fc15b3c5",
+  "changesets": [
+    ".changeset/fix-review-list-card-width.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[578d888a66f7248f74e9852ce1e8b21ad89f9caf...cbf423a4e5ea799c56ea108576557754fc15b3c5]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/cbf423a4e5ea799c56ea108576557754fc15b3c5",
+  "versions": {
+    "web": "1.42.1",
+    "mobile": "1.41.1"
+  }
+}
