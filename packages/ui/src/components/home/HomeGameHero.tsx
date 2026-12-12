@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Stack } from "@mantine/core";
-import { useTranslation } from "@repo/locales";
 import { FindAllPlaytimeFiltersDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { usePlaytimeForUser } from "#@/components/playtime/hooks/usePlaytimeForUser";
@@ -43,11 +42,11 @@ interface HomeGameHeroProps {
   /** Search UI rendered under the hero row. */
   search?: ReactNode;
   /**
-   * While searching, the first results take the hero row (and its art) and
-   * the page lists the rest. `searchGameIds` is undefined while it loads.
+   * While searching, the hero keeps only this search UI: the art, title and
+   * rows collapse so the results start at the top of the page, exactly like the
+   * plain home search.
    */
   searching?: boolean;
-  searchGameIds?: number[];
 }
 
 /**
@@ -56,12 +55,7 @@ interface HomeGameHeroProps {
  * and a row of tiles. Signed-in users with recently played games also get the
  * trending row right after.
  */
-const HomeGameHero = ({
-  search,
-  searching,
-  searchGameIds,
-}: HomeGameHeroProps) => {
-  const { t } = useTranslation();
+const HomeGameHero = ({ search, searching }: HomeGameHeroProps) => {
   const userId = useUserId();
   // Art only: the default home never plays the YouTube trailer.
   const focus = useConsoleHeroFocus({ trailer: false });
@@ -73,11 +67,7 @@ const HomeGameHero = ({
         search={search}
         trailer={false}
         hideRowTitle
-        rowOverride={
-          searching
-            ? { title: t("home.searchResults"), gameIds: searchGameIds }
-            : undefined
-        }
+        searchActive={searching}
       />
       {userId && !searching && (
         <ExtraTrendingRow userId={userId} onFocusGame={focus.onFocusGame} />

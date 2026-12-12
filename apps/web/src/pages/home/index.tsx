@@ -33,8 +33,6 @@ import { useTranslation } from "@repo/locales";
 import type = Activity.type;
 
 const HomeViewPresenter = buildPresenterComponent("HomeView", HomeView);
-/** Search results shown as the hero's cards; the list shows the rest. */
-const HERO_SEARCH_GAMES = 10;
 const RecentBlogPostsPresenter = buildPresenterComponent(
   "RecentBlogPostsCarousel",
   RecentBlogPostsCarousel,
@@ -64,10 +62,11 @@ const HomePage = () => {
 
   const [debouncedQuery] = useDebouncedValue(searchParameters.query, 500);
 
-  // Typing swaps the content under the field (home sections <-> results), so
-  // the page would be left scrolled into the middle of the list: each new query
-  // starts again from the top, where the hero and the field are. Skipped on the
-  // first render so a reload keeps the browser's scroll restoration.
+  // Typing collapses the hero and swaps the content under the field (home
+  // sections <-> results), so the page would be left scrolled into the middle
+  // of the list: each new query starts again from the top, where the field and
+  // the first results are. Skipped on the first render so a reload keeps the
+  // browser's scroll restoration.
   const lastScrolledQueryRef = useRef(debouncedQuery);
   useEffect(() => {
     if (lastScrolledQueryRef.current === debouncedQuery) return;
@@ -94,15 +93,6 @@ const HomePage = () => {
     isQueryEnabled && isSuccess && data?.data?.items?.length === 0;
 
   const enablePagination = (data?.pagination?.totalPages ?? 1) > 1;
-
-  // While searching, the first results become the hero's cards and the list
-  // below continues with the rest of the page.
-  const searchItems = isQueryEnabled ? data?.data?.items : undefined;
-  const heroSearchGameIds = searchItems
-    ?.slice(0, HERO_SEARCH_GAMES)
-    .map((item) => item.id)
-    .filter((id): id is number => typeof id === "number");
-  const listSearchItems = searchItems?.slice(HERO_SEARCH_GAMES);
 
   /**
    * Trending games, reviews, etc.
@@ -145,7 +135,9 @@ const HomePage = () => {
       {isEmpty && (
         <CenteredErrorMessage message={t("home.noResultsTryAgain")} />
       )}
-      <GameView.Content items={listSearchItems} listVariant={"compact"}>
+      <GameView.Content
+        items={isQueryEnabled ? data?.data?.items : undefined}
+      >
         <GameView.LoadingSkeletons isVisible={isQueryEnabled && isLoading} />
       </GameView.Content>
       {isQueryEnabled && enablePagination && (
@@ -192,12 +184,9 @@ const HomePage = () => {
       >
         <Stack mih={"100%"} pos={"relative"} className="mb-8">
           <BackToTopButton />
-          {/* Same full-bleed banner as the console (Xbox) home. */}
-          <HomeGameHero
-            search={searchContent}
-            searching={isQueryEnabled}
-            searchGameIds={heroSearchGameIds}
-          />
+          {/* Same full-bleed banner as the console (Xbox) home. Searching
+              collapses it to the search field, like the plain home search. */}
+          <HomeGameHero search={searchContent} searching={isQueryEnabled} />
           <Stack className={"w-full items-center gap-xs"}>
             {/* Mantine's display wins over the `hidden` attribute: hide with a class. */}
             <Stack

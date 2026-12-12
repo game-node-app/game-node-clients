@@ -3211,7 +3211,6 @@ export type TranslationSchema = {
     lastReviews: string;
     noResultsTryAgain: string;
     recentActivity: string;
-    searchResults: string;
     trendingGames: string;
     trendingReviews: string;
     trendingRank: string;

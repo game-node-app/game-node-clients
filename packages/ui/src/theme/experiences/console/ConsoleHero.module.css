@@ -79,22 +79,9 @@
   animation: console-fade-in 450ms ease both;
 }
 
-/* The hero row fades up when it switches between search results and the home rows. */
-.rowSwap {
-  width: 100%;
-  animation: console-row-in 380ms cubic-bezier(0.2, 0, 0, 1) both;
-}
-
 @keyframes console-fade-in {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes console-row-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
   }
 }
 
@@ -187,6 +174,18 @@
     0 4px 32px color-mix(in srgb, var(--gn-body) 80%, transparent);
 }
 
+/*
+ * Default home while searching: no banner, no rows, no reserved height, so the
+ * field sits at the top and the results follow it like the plain home search.
+ * The attribute selector outranks the `.hero` rules below, media query included.
+ */
+.hero[data-search-active] {
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  gap: 0;
+}
+
 .search {
   width: 100%;
 }
@@ -236,8 +235,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trailer,
-  .backdrop,
-  .rowSwap {
+  .backdrop {
     animation: none;
   }
 }

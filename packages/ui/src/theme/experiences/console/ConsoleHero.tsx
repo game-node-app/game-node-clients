@@ -195,10 +195,10 @@ interface ConsoleHeroProps {
   /** Hide the hero row's heading ("Trending games", "Recently played"). */
   hideRowTitle?: boolean;
   /**
-   * Replaces the hero row (recently played/trending) with these games, e.g.
-   * the first search results. `undefined` ids render the loading row.
+   * Default home search: collapse the hero to only `search`, so the results
+   * start at the top of the page instead of under the banner.
    */
-  rowOverride?: { title: string; gameIds: number[] | undefined };
+  searchActive?: boolean;
 }
 
 /**
@@ -212,7 +212,7 @@ const ConsoleHero = ({
   search,
   trailer = true,
   hideRowTitle,
-  rowOverride,
+  searchActive = false,
 }: ConsoleHeroProps) => {
   const { t } = useTranslation();
   const userId = useUserId();
@@ -225,42 +225,13 @@ const ConsoleHero = ({
     focused?.id,
     { relations: { videos: true } },
     undefined,
-    { enabled: trailer },
+    { enabled: trailer && !searchActive },
   );
   const videoId = videoQuery.data?.videos?.at(0)?.videoId;
 
-  // an override row (search results) always takes the hero: its first game is
-  // focused as soon as it loads, unlike the default rows that only seed it
-  const focusOverrideGame = useCallback(
-    (game: Game) => onFocusGame(game),
-    [onFocusGame],
-  );
-  const overrideKey = rowOverride?.gameIds?.join(",");
-  // The default row stays mounted (hidden) under an override, so clearing a
-  // search shows it again as it was: no reload, skeleton or entrance replay.
-  // While hidden it only remembers its focused game (its autoplay must not
-  // take the hero from the results); that game gets the hero back after.
-  const overriding = rowOverride != undefined;
-  const overridingRef = useRef(overriding);
-  const lastDefaultGameRef = useRef<Game | undefined>(undefined);
-  const focusDefaultGame = useCallback<ConsoleFocusGame>(
-    (game, seed) => {
-      lastDefaultGameRef.current = game;
-      if (!overridingRef.current) onFocusGame(game, seed);
-    },
-    [onFocusGame],
-  );
-  useEffect(() => {
-    const wasOverriding = overridingRef.current;
-    overridingRef.current = overriding;
-    if (wasOverriding && !overriding && lastDefaultGameRef.current) {
-      onFocusGame(lastDefaultGameRef.current);
-    }
-  }, [overriding, onFocusGame]);
-
   const trendingRow = (
     <ConsoleTrendingRow
-      onFocusGame={focusDefaultGame}
+      onFocusGame={onFocusGame}
       autoplay={isCompact}
       hideTitle={hideRowTitle}
     />
@@ -272,69 +243,64 @@ const ConsoleHero = ({
       getSizedImageUrl(getCoverUrl(focused), ImageSize.FULL_HD));
 
   return (
-    <section className={classes.hero} data-console-hero>
-      <div className={classes.media} aria-hidden>
-        {backdrop && (
-          <div
-            // remount per game so the new art fades in
-            key={backdrop}
-            className={classes.backdrop}
-            style={
-              {
-                "--console-artwork": `url(${backdrop})`,
-              } as React.CSSProperties
-            }
-          >
-            <img
-              className={classes.backdropImage}
-              data-console-backdrop
-              src={backdrop}
-              alt=""
-            />
-          </div>
-        )}
-        {trailer &&
-          videoId &&
-          !reduceMotion &&
-          trailerGameId === focused?.id && (
-            <div className={classes.trailer} data-console-trailer>
-              <TrailerFrame videoId={videoId} title={focused?.name} />
+    <section
+      className={classes.hero}
+      data-console-hero
+      data-search-active={searchActive || undefined}
+    >
+      {/* While the home search is active the hero keeps only the field, so the
+          results start at the top like the plain home search. */}
+      {!searchActive && (
+        <div className={classes.media} aria-hidden>
+          {backdrop && (
+            <div
+              // remount per game so the new art fades in
+              key={backdrop}
+              className={classes.backdrop}
+              style={
+                {
+                  "--console-artwork": `url(${backdrop})`,
+                } as React.CSSProperties
+              }
+            >
+              <img
+                className={classes.backdropImage}
+                data-console-backdrop
+                src={backdrop}
+                alt=""
+              />
             </div>
           )}
-      </div>
-      {/* fixed-height slot on the home, so a two-line name doesn't push the page */}
-      <div className={classes.titleSlot}>
-        <Title order={2} className={classes.focusedTitle}>
-          {focused?.name ?? <>&nbsp;</>}
-        </Title>
-      </div>
-      {/* the results row fades in on each search; the default row is only
-          hidden meanwhile, so it comes back instantly */}
-      {rowOverride && (
-        <div className={classes.rowSwap}>
-          <ConsoleGameRow
-            key={overrideKey ?? "loading"}
-            title={rowOverride.title}
-            gameIds={rowOverride.gameIds}
-            onFocusGame={focusOverrideGame}
-            autoplay={isCompact}
-            hideTitle={hideRowTitle}
-          />
+          {trailer &&
+            videoId &&
+            !reduceMotion &&
+            trailerGameId === focused?.id && (
+              <div className={classes.trailer} data-console-trailer>
+                <TrailerFrame videoId={videoId} title={focused?.name} />
+              </div>
+            )}
         </div>
       )}
-      <div className={"w-full"} hidden={overriding}>
-        {userId ? (
+      {!searchActive && (
+        // fixed-height slot on the home, so a two-line name doesn't push the page
+        <div className={classes.titleSlot}>
+          <Title order={2} className={classes.focusedTitle}>
+            {focused?.name ?? <>&nbsp;</>}
+          </Title>
+        </div>
+      )}
+      {!searchActive &&
+        (userId ? (
           <RecentlyPlayedRow
             userId={userId}
-            onFocusGame={focusDefaultGame}
+            onFocusGame={onFocusGame}
             fallback={trendingRow}
             autoplay={isCompact}
             hideTitle={hideRowTitle}
           />
         ) : (
           trendingRow
-        )}
-      </div>
+        ))}
       {search && (
         <section
           className={classes.search}
