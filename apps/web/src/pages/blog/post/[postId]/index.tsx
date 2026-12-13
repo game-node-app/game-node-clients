@@ -13,7 +13,12 @@ import { BlogArticleDto } from "@repo/wrapper/server";
 import { GetServerSidePropsContext } from "next";
 import { dehydrate, QueryClient } from "@tanstack/react-query";
 import { SupportedLanguage, useTranslation } from "@repo/locales";
-import { fetchSeoProfile, localizedUrl, SITE_URL } from "../../../../util/seo";
+import {
+  fetchSeoProfile,
+  localizedUrl,
+  profileCanonicalPath,
+  SITE_URL,
+} from "../../../../util/seo";
 
 export const getServerSideProps = async ({
   params,
@@ -29,11 +34,16 @@ export const getServerSideProps = async ({
       ),
     );
     const author = await fetchSeoProfile(post.profileUserId);
+    const authorPath = author
+      ? (profileCanonicalPath(author) ?? `/profile/${post.profileUserId}`)
+      : null;
     return {
       props: {
         dehydratedState: dehydrate(client),
         unavailable: false,
         authorName: author?.username ?? null,
+        // The public address is the canonical author URL when the profile has one.
+        authorUrl: authorPath ? `${SITE_URL}${authorPath}` : null,
       },
     };
   } catch (error) {
@@ -45,7 +55,11 @@ export const getServerSideProps = async ({
 };
 
 /** schema.org `BlogPosting` of a post. */
-function blogPostingJsonLd(post: BlogArticleDto, authorName: string | null) {
+function blogPostingJsonLd(
+  post: BlogArticleDto,
+  authorName: string | null,
+  authorUrl: string | null,
+) {
   const url = localizedUrl(post.resolvedLocale, `/blog/post/${post.id}`);
   return {
     "@context": "https://schema.org",
@@ -65,7 +79,7 @@ function blogPostingJsonLd(post: BlogArticleDto, authorName: string | null) {
           author: {
             "@type": "Person",
             name: authorName,
-            url: `${SITE_URL}/profile/${post.profileUserId}`,
+            ...(authorUrl ? { url: authorUrl } : {}),
           },
         }
       : {}),
@@ -80,9 +94,11 @@ function blogPostingJsonLd(post: BlogArticleDto, authorName: string | null) {
 export default function BlogPostDetailPage({
   unavailable = false,
   authorName = null,
+  authorUrl = null,
 }: {
   unavailable?: boolean;
   authorName?: string | null;
+  authorUrl?: string | null;
 }) {
   const { query } = useRouter();
   const { t } = useTranslation();
@@ -110,7 +126,7 @@ export default function BlogPostDetailPage({
           publishedTime={post.publishedAt}
           locales={post.availableLocales}
           contentLocale={post.resolvedLocale}
-          jsonLd={blogPostingJsonLd(post, authorName)}
+          jsonLd={blogPostingJsonLd(post, authorName, authorUrl)}
         />
       )}
       <BlogPostsLayout>

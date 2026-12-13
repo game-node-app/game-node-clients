@@ -1,4 +1,5 @@
 import {
+  getCurrentTab,
   getTabAwareHref,
   LEGACY_WRAPPED_PATH,
   MOBILE_TABS,
@@ -7,6 +8,21 @@ import {
 import { matchPath } from "react-router";
 
 const TAB_PREFIX = new RegExp(`^/(?:${MOBILE_TABS.join("|")})(?=/)`);
+
+/**
+ * Tabs with a one-segment `:userId` route (`/profile/:id`, `/library/:id`). A
+ * shared profile address (`gamenode.app/<slug>`) opened from one of them would
+ * be read as a user id, so it opens in a tab that resolves the address. The
+ * other tabs have no such route.
+ */
+const ADDRESS_TABS = new Set(
+  MOBILE_TABS.filter((tab) => tab !== "library" && tab !== "profile"),
+);
+
+/** A path with a single segment, like a profile address (`/lamarck`). */
+function isRootPath(pathname: string) {
+  return pathname.replace(/\/+$/, "").indexOf("/", 1) === -1;
+}
 
 /**
  * Open shared routes in the current tab. Wrapped links from widgets and the
@@ -29,6 +45,17 @@ export function getEquivalentDeepLink(slug: string) {
     pathname.startsWith(`${WRAPPED_TAB_PATH}/`)
   ) {
     return slug;
+  }
+
+  // Tab roots open their own tab instead of turning the tab name into a route
+  // segment of the current one.
+  const rootSegment = pathname.replace(/\/+$/, "").slice(1);
+  if (MOBILE_TABS.includes(rootSegment)) {
+    return slug;
+  }
+
+  if (isRootPath(pathname) && !ADDRESS_TABS.has(getCurrentTab())) {
+    return getTabAwareHref(slug, "home");
   }
 
   return getTabAwareHref(slug.replace(TAB_PREFIX, ""));

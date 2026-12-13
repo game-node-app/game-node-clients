@@ -154,6 +154,44 @@ describe("Wrapped widget links", () => {
   });
 });
 
+describe("profile address links", () => {
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it("strips the website locale from a shared address", () => {
+    expect(getAppUrlTarget("https://gamenode.app/pt-BR/bea-joga")).toBe(
+      "/bea-joga",
+    );
+  });
+
+  it("opens a shared address in the current tab when it has no user-id route", () => {
+    window.history.replaceState({}, "", "/explore/game/1");
+
+    const target = getAppUrlTarget("https://gamenode.app/bea-joga");
+
+    expect(target).toBe("/bea-joga");
+    expect(getEquivalentDeepLink(target!)).toBe("/explore/bea-joga");
+  });
+
+  it.each(["/library/game/1", "/profile/user-1/reviews"])(
+    "moves a shared address out of %s, where the slug would read as a user id",
+    (currentPath) => {
+      window.history.replaceState({}, "", currentPath);
+
+      const target = getAppUrlTarget("https://gamenode.app/bea-joga");
+
+      expect(getEquivalentDeepLink(target!)).toBe("/home/bea-joga");
+    },
+  );
+
+  it("opens a shared tab link on that tab", () => {
+    window.history.replaceState({}, "", "/home/game/12");
+
+    const target = getAppUrlTarget("https://gamenode.app/library");
+
+    expect(getEquivalentDeepLink(target!)).toBe("/library");
+  });
+});
+
 describe("OAuth app links", () => {
   it.each([
     "https://gamenode.app/auth?client_id=client&sig=signed&resource=a&resource=b&ba_param=resource&ba_param=state",

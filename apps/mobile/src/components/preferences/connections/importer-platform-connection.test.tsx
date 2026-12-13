@@ -65,7 +65,10 @@ vi.mock(
 );
 
 vi.mock("@capacitor/app", () => ({
-  App: { addListener: mocks.addListener },
+  App: {
+    addListener: mocks.addListener,
+    getLaunchUrl: vi.fn(async () => undefined),
+  },
 }));
 vi.mock("@capacitor/browser", () => ({
   Browser: { close: mocks.closeBrowser },

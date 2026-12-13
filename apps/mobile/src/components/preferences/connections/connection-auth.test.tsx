@@ -102,7 +102,12 @@ vi.mock("../../../../../../packages/ui/src/util/index.ts", () => ({
 vi.mock("../../../../../../packages/ui/src/util/link", () => ({
   useRouter: () => ({ push: mocks.push }),
 }));
-vi.mock("@capacitor/app", () => ({ App: { addListener: mocks.addListener } }));
+vi.mock("@capacitor/app", () => ({
+  App: {
+    addListener: mocks.addListener,
+    getLaunchUrl: vi.fn(async () => undefined),
+  },
+}));
 vi.mock("@capacitor/browser", () => ({
   Browser: { close: mocks.closeBrowser },
 }));

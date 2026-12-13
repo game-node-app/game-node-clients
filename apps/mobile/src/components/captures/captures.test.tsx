@@ -14,6 +14,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   ApiError,
   CapturesService,
+  ProfileService,
   type CaptureFeedGroupDto,
   type CaptureResponseDto,
   type ShowcaseSlotResponseDto,
@@ -189,26 +190,29 @@ function renderWithProviders(ui: ReactNode) {
     defaultOptions: { queries: { retry: false } },
   });
 
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <MantineProvider>
-        <UIProvider
-          presenters={{ Link: PresenterLink }}
-          hooks={{
-            useRouter: () => ({
-              pathname: "/home",
-              asPath: "/home",
-              back: () => {},
-              push: async () => {},
-              query: new URLSearchParams(),
-            }),
-          }}
-        >
-          {ui as ReactElement}
-        </UIProvider>
-      </MantineProvider>
-    </QueryClientProvider>,
-  );
+  return {
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <MantineProvider>
+          <UIProvider
+            presenters={{ Link: PresenterLink }}
+            hooks={{
+              useRouter: () => ({
+                pathname: "/home",
+                asPath: "/home",
+                back: () => {},
+                push: async () => {},
+                query: new URLSearchParams(),
+              }),
+            }}
+          >
+            {ui as ReactElement}
+          </UIProvider>
+        </MantineProvider>
+      </QueryClientProvider>,
+    ),
+    queryClient,
+  };
 }
 
 beforeEach(() => {
@@ -488,6 +492,47 @@ describe("CaptureShowcaseGrid", () => {
 });
 
 describe("CaptureFeedCard", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "clipboard");
+    vi.restoreAllMocks();
+  });
+
+  it("shares the author's public address instead of the id page", async () => {
+    vi.spyOn(
+      ProfileService,
+      "profileControllerFindOneByIdV1",
+    ).mockResolvedValue({
+      userId: "u1",
+      username: "alice",
+      slug: "alice",
+      avatar: null,
+      banner: null,
+    } as never);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const { queryClient } = renderWithProviders(
+      <CaptureFeedCard
+        group={makeGroup([makeCapture()])}
+        onOpenViewer={vi.fn()}
+      />,
+    );
+    await waitFor(() =>
+      expect(
+        queryClient.getQueryData(["userProfile", "u1", null]),
+      ).toBeTruthy(),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "actions.share" }));
+
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith("https://gamenode.app/alice"),
+    );
+  });
+
   it("renders the grouped multi-capture counter and slides to the next one", () => {
     const first = makeCapture({ id: "a", caption: "Primeira" });
     const second = makeCapture({ id: "b", caption: "Segunda" });
