@@ -8,7 +8,6 @@ import {
 import type { SupporterWallItemDto } from "@repo/wrapper/server";
 import Link from "next/link";
 import { useState } from "react";
-import { DeferredSection } from "@/components/general/DeferredSection";
 import styles from "./AboutClosing.module.css";
 import { aboutAsset } from "./aboutAssets";
 import {
@@ -220,9 +219,7 @@ const AboutSupportersWall = () => {
           </p>
         </header>
 
-        <DeferredSection minHeight={560}>
-          <AboutSupportersWallBody />
-        </DeferredSection>
+        <AboutSupportersWallBody />
 
         <p className={styles.wallNote}>{t("about.wall.note")}</p>
       </div>

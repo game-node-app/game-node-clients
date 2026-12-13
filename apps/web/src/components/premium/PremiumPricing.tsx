@@ -7,7 +7,6 @@ import {
 } from "@repo/ui";
 import Link from "next/link";
 import { useState } from "react";
-import { DeferredSection } from "@/components/general/DeferredSection";
 import styles from "./PremiumMiddle.module.css";
 import premiumStyles from "./Premium.module.css";
 import { premiumAsset } from "./premiumAssets";
@@ -272,9 +271,7 @@ const PremiumPricing = () => {
           </p>
         </div>
 
-        <DeferredSection minHeight={620}>
-          <PremiumPricingBody />
-        </DeferredSection>
+        <PremiumPricingBody />
       </div>
     </Box>
   );

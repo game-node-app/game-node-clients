@@ -20,12 +20,11 @@ import dynamic from "next/dynamic";
 import styles from "@/components/landing/Landing.module.css";
 import { SupporterSection } from "@/components/landing/SupporterSection";
 import { LandingFooter } from "@/components/landing/LandingFooter";
-import { DeferredSection } from "@/components/general/DeferredSection";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { SITE_URL } from "@/util/seo";
 
 // Below-the-fold community marquee pulls in RichTextContent (Tiptap/ProseMirror),
-// so load its chunk only once the deferred section nears the viewport.
+// so keep its chunk out of the initial bundle.
 const PopularSection = dynamic(
   () =>
     import("@/components/landing/PopularSection").then(
@@ -251,11 +250,7 @@ const Home = () => {
             </Paper>
           </SimpleGrid>
         </Container>
-        {/* Trending games/reviews load only when the section approaches the
-            viewport, so the landing page fires no backend requests on load. */}
-        <DeferredSection minHeight={800} className="w-full">
-          <PopularSection />
-        </DeferredSection>
+        <PopularSection />
         <Container
           component="section"
           size={1302}

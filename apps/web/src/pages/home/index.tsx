@@ -38,7 +38,6 @@ import {
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
 import { ActivityResponseDto } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
-import { DeferredSection } from "@/components/general/DeferredSection";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { fetchForSeo } from "@/util/seo";
 import type = ActivityResponseDto.type;
@@ -259,10 +258,6 @@ const HomePage = () => {
     <RecentActivityList limit={10} />,
     <RecentReviewsList limit={10} type={type.REVIEW} />,
   );
-  const activityFallback = buildActivitySection(
-    <ActivityItemSkeletons count={10} />,
-    <ActivityItemSkeletons count={10} type={type.REVIEW} />,
-  );
   const capturesSection = <HomeCapturesSection />;
   // The console home renders its own rows/releases/blog, so only the sections
   // it does not replace are passed through as extras.
@@ -303,50 +298,17 @@ const HomePage = () => {
             >
               {eventsSection}
               {userId && <WhatToPlayHomeBlock />}
-              {/* Below-the-fold sections preload ~600px ahead of the viewport
-                  behind skeletons with the section's real height, so fast
-                  scrolling (or jumping to the end) never hits a blank gap or
-                  a layout shift, and the initial load stays light. */}
-              <DeferredSection
-                id="home-trending-reviews"
-                rootMargin="600px"
-                className="w-full"
-                fallback={<TrendingReviewCarouselSkeleton />}
-              >
-                <TrendingReviewCarousel />
-              </DeferredSection>
-              <DeferredSection
-                id="home-blog-posts"
-                rootMargin="600px"
-                className="w-full"
-                fallback={<RecentBlogPostsSkeleton />}
-              >
-                <RecentBlogPostsPresenter />
-              </DeferredSection>
-              <DeferredSection
-                id="home-captures"
-                rootMargin="600px"
-                className="w-full"
-                fallback={<HomeCapturesSkeleton />}
-              >
-                {capturesSection}
-              </DeferredSection>
-              <DeferredSection
-                id="home-activity"
-                rootMargin="600px"
-                className="w-full"
-                fallback={activityFallback}
-              >
-                {activitySection}
-              </DeferredSection>
-              <DeferredSection
-                id="home-releases"
-                rootMargin="600px"
-                className="w-full"
-                fallback={<ReleaseStripSkeleton />}
-              >
-                <HomeReleasesPresenter />
-              </DeferredSection>
+              {/* Every section mounts with the page and starts its request
+                  then, in parallel with everything else that is below the
+                  fold: by the time the visitor scrolls down the answer is
+                  usually in the cache. The `next/dynamic` imports above still
+                  keep each section's code out of the initial bundle, and their
+                  `loading` skeletons still cover the chunk arriving late. */}
+              <TrendingReviewCarousel />
+              <RecentBlogPostsPresenter />
+              {capturesSection}
+              {activitySection}
+              <HomeReleasesPresenter />
             </Stack>
           </Stack>
         </Stack>
