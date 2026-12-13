@@ -18,6 +18,8 @@ const EXCLUDED_ROUTES = [
   "/auth",
   "/oauth/consent",
   "/connections/callback/[type]",
+  // Full-screen flow: the drawer would cover its action bar.
+  "/wizard/init",
 ];
 
 /**

@@ -11,6 +11,7 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { formatFeatNumber, type FeatItem } from "../util/feats";
+import { getAchievementText } from "../util/achievementDefinitionText";
 
 export interface FeatsAlmostThereProps {
   /** Model's "almost there" ranking, already capped at three items. */
@@ -47,6 +48,7 @@ const FeatsAlmostThere = ({ items, onOpenTiers }: FeatsAlmostThereProps) => {
           const threshold = item.nextThreshold ?? nextTier.threshold;
           const progress =
             threshold > 0 ? Math.min((value / threshold) * 100, 100) : 0;
+          const text = getAchievementText(item.achievement, t);
 
           return (
             <UnstyledButton
@@ -74,7 +76,7 @@ const FeatsAlmostThere = ({ items, onOpenTiers }: FeatsAlmostThereProps) => {
                     lh={"normal"}
                     className={"truncate text-foreground"}
                   >
-                    {item.achievement.name}
+                    {text.name}
                   </Text>
                   <Text
                     fz={13}
@@ -82,7 +84,7 @@ const FeatsAlmostThere = ({ items, onOpenTiers }: FeatsAlmostThereProps) => {
                     className={"text-soft"}
                     lineClamp={2}
                   >
-                    {item.achievement.description}
+                    {text.description}
                   </Text>
 
                   <Box mt={10}>

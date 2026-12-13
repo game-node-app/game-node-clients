@@ -1,5 +1,6 @@
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { getUsernameCooldownEnd } from "#@/components/profile/util/usernameCooldown";
 import { BaseModalChildrenProps } from "#@/util/types/modal-props";
 import {
   Button,
@@ -17,16 +18,9 @@ import { useMutation } from "@tanstack/react-query";
 import { FormEvent, useMemo } from "react";
 import { ProfileService } from "../../../../../wrapper/src/server";
 
-interface Props extends BaseModalChildrenProps {
-  withSkipButton?: boolean;
-  onSkip?: () => void;
-}
+type Props = BaseModalChildrenProps;
 
-const ProfileEditUsernameUpdate = ({
-  onClose,
-  onSkip,
-  withSkipButton = false,
-}: Props) => {
+const ProfileEditUsernameUpdate = ({ onClose }: Props) => {
   const { t } = useTranslation();
   const userId = useUserId();
   const profile = useUserProfile(userId);
@@ -48,11 +42,7 @@ const ProfileEditUsernameUpdate = ({
 
   const canUpdate: boolean = useMemo(() => {
     if (profile.data == undefined) return false;
-    if (profile.data.usernameLastUpdatedAt == undefined) return true;
-    const usernameUpdateDate = new Date(profile.data.usernameLastUpdatedAt);
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(-30);
-    return usernameUpdateDate.getTime() < thirtyDaysAgo.getTime();
+    return getUsernameCooldownEnd(profile.data) == null;
   }, [profile.data]);
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
@@ -92,16 +82,6 @@ const ProfileEditUsernameUpdate = ({
         </Stack>
         <Stack className={"w-full lg:w-11/12 items-end mt-8"}>
           <Group>
-            {withSkipButton && (
-              <Button
-                color={"teal"}
-                className={"w-28"}
-                type={"button"}
-                onClick={onSkip}
-              >
-                {t("actions.skip")}
-              </Button>
-            )}
             <Button
               className={"w-28"}
               loading={profileMutation.isPending}

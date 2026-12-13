@@ -1,0 +1,138 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  max-width: 570px;
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1.11;
+  letter-spacing: -0.02em;
+  color: var(--gn-text);
+  text-wrap: balance;
+}
+
+.description {
+  margin: 0;
+  max-width: 540px;
+  font-size: 17px;
+  line-height: 1.53;
+  color: var(--gn-dimmed-2);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--gn-dimmed-2);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.fact svg {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+.platforms {
+  padding-top: 4px;
+}
+
+.primary {
+  font-weight: 700;
+}
+
+/* Compact: mural, headline, description and chips above a sticky CTA bar. */
+.compactStep {
+  flex: 1 0 auto;
+  gap: 22px;
+}
+
+.compactStep .copy {
+  gap: 14px;
+}
+
+.titleCompact {
+  max-width: 360px;
+  font-size: 30px;
+  line-height: 1.17;
+  letter-spacing: -0.015em;
+}
+
+.descriptionCompact {
+  max-width: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.bar {
+  margin-top: auto;
+}
+
+@media (max-width: 62em) {
+  .primary,
+  .secondary {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copy > * {
+    animation: welcome-copy-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .copy > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .copy > *:nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .copy > *:nth-child(4) {
+    animation-delay: 120ms;
+  }
+}
+
+/* The headline is the first paint of the screen: it fades in place, never late. */
+@keyframes welcome-copy-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

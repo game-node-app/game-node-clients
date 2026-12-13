@@ -1,0 +1,74 @@
+.stage {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.syncedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: color-mix(
+    in srgb,
+    var(--gn-status-success-text) 14%,
+    transparent
+  );
+  color: var(--gn-status-success-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.invite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px dashed var(--gn-line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gn-paper-8) 70%, transparent);
+  transition: opacity 180ms ease;
+}
+
+/* While the connection read runs the invitation is not yet the truth. */
+.inviteQuiet {
+  opacity: 0.5;
+}
+
+.inviteIcon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gn-brand-tint);
+  color: var(--gn-brand);
+}
+
+.inviteText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gn-dimmed-2);
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gn-dimmed);
+}

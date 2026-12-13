@@ -1,0 +1,73 @@
+.stage {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 150px;
+}
+
+.favoriteBadge {
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+  font-family: var(--gn-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.heroName {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--gn-text);
+}
+
+.heroHint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gn-dimmed-2);
+}
+
+.emptyHero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 150px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--gn-text);
+}
+
+.emptyHint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gn-dimmed-2);
+}
+
+/* Five covers in one row, as the frame's curated shelf card. */
+.passport {
+  --passport-columns: 5;
+  --passport-cover-radius: 5px;
+  gap: 16px;
+  padding: 24px;
+}

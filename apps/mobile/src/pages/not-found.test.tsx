@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
+import { MantineProvider } from "@mantine/core";
 import {
   act,
   cleanup,
@@ -9,6 +10,8 @@ import {
 } from "@testing-library/react";
 import { createMemoryHistory } from "history";
 import { IonReactMemoryRouter } from "@ionic/react-router";
+import { ProfileService } from "@repo/wrapper/server";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   afterEach,
   beforeAll,
@@ -98,28 +101,42 @@ const PAGE_MODULES = [
   "daily/archive",
 ];
 
+let findBySlug: ReturnType<typeof vi.spyOn>;
+
 const NOT_FOUND_TEXT = "not-found-view:/:/search";
 
 async function renderAt(path: string) {
   const { default: Tabs } = await import("../Tabs");
   const history = createMemoryHistory({ initialEntries: [path] });
 
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const view = render(
-    <IonReactMemoryRouter history={history}>
-      <Tabs />
-    </IonReactMemoryRouter>,
+    <MantineProvider>
+      <QueryClientProvider client={client}>
+        <IonReactMemoryRouter history={history}>
+          <Tabs />
+        </IonReactMemoryRouter>
+      </QueryClientProvider>
+    </MantineProvider>,
   );
   return { ...view, history };
 }
 
 beforeEach(() => {
   setupDom();
+  findBySlug = vi
+    .spyOn(ProfileService, "profileControllerFindOneBySlugV1")
+    .mockRejectedValue(new Error("Not found") as never);
 });
 
 beforeAll(() => {
   for (const page of PAGE_MODULES) {
     vi.doMock(`@/pages/${page}`, () => {
-      const Page = () => <div>{`page:${page}`}</div>;
+      const Page = ({ userId }: { userId?: string }) => (
+        <div data-user={userId}>{`page:${page}`}</div>
+      );
       // A few common routes import named page exports instead of defaults.
       return {
         default: Page,
@@ -141,9 +158,30 @@ describe("mobile not-found route", () => {
   it("renders the not-found page for an unknown path", async () => {
     await renderAt("/this-does-not-exist");
 
-    expect(screen.getByText(NOT_FOUND_TEXT)).toBeTruthy();
+    expect(await screen.findByText(NOT_FOUND_TEXT)).toBeTruthy();
     expect(screen.getByText("notFoundPage.title")).toBeTruthy();
     expect(screen.queryByText(/^page:/)).toBeNull();
+  });
+
+  it.each(["/bea-joga", "/home/bea-joga"])(
+    "opens the profile a shared address at %s points to",
+    async (path) => {
+      findBySlug.mockResolvedValue({ userId: "user-1" } as never);
+      const { history } = await renderAt(path);
+
+      const page = await screen.findByText("page:profile/profile");
+      expect(page.dataset.user).toBe("user-1");
+      expect(findBySlug).toHaveBeenCalledWith("bea-joga");
+      expect(history.location.pathname).toBe("/home/profile/user-1");
+      expect(screen.queryByText(NOT_FOUND_TEXT)).toBeNull();
+    },
+  );
+
+  it("does not look up a nested unknown path as a profile address", async () => {
+    await renderAt("/home/unknown/path");
+
+    expect(screen.getByText(NOT_FOUND_TEXT)).toBeTruthy();
+    expect(findBySlug).not.toHaveBeenCalled();
   });
 
   it("does not render the not-found page for a known tab route", async () => {
@@ -206,7 +244,7 @@ describe("mobile not-found route", () => {
 
   it("has no standalone profile route", async () => {
     await renderAt("/profile");
-    expect(screen.getByText(NOT_FOUND_TEXT)).toBeTruthy();
+    expect(await screen.findByText(NOT_FOUND_TEXT)).toBeTruthy();
   });
 
   it("does not render the not-found page for a common nested route", async () => {

@@ -1,0 +1,183 @@
+.step {
+  max-width: 660px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.searchInput {
+  height: 44px;
+  background: var(--gn-paper-8);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gridItem {
+  min-width: 0;
+}
+
+/* Same 3:4 ratio as the card cover, so loading never shifts the grid. */
+.skeleton {
+  aspect-ratio: 3 / 4;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  border: 1px dashed var(--gn-line-strong);
+  border-radius: 12px;
+  background: var(--gn-paper-2);
+  text-align: center;
+}
+
+.stateTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.stateText {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gn-dimmed-2);
+}
+
+.more {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.limit {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gn-status-warning-text);
+}
+
+.progressPill {
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--gn-paper-8);
+  color: var(--gn-dimmed-2);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.compactFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.visibility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.visibilityLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gn-dimmed-2);
+}
+
+/* Always at hand, however long the catalogue gets. */
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 16px 20px;
+  border-top: 1px solid var(--gn-line);
+  background: var(--gn-background);
+}
+
+.footerProgress {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.footerCount {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gn-status-success-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.footerHint {
+  margin: 0;
+  max-width: 340px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gn-dimmed-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.options > * {
+  width: 100%;
+  min-height: 44px;
+}
+
+@media (max-width: 62em) {
+  .step {
+    max-width: none;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 13px;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

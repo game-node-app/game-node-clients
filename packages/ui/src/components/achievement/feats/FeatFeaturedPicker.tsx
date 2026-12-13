@@ -1,5 +1,6 @@
 import { AchievementBadge } from "#@/components/achievement/AchievementBadge";
 import { useFeatureFeat } from "#@/components/achievement/hooks/useFeatureFeat";
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import type { FeatItem } from "#@/components/achievement/util/feats";
 import { BaseModalProps, cn, Modal } from "#@/util";
 import { Stack, Text, UnstyledButton } from "@mantine/core";
@@ -50,6 +51,7 @@ const FeatFeaturedPicker = ({
 
         {items.map((item) => {
           const selected = item.achievement.id === featuredAchievementId;
+          const text = getAchievementText(item.achievement, t);
 
           return (
             <UnstyledButton
@@ -79,7 +81,7 @@ const FeatFeaturedPicker = ({
               />
               <Stack gap={0} className={"min-w-0 flex-1"}>
                 <Text fz={14} fw={600} truncate>
-                  {item.achievement.name}
+                  {text.name}
                 </Text>
                 <Text fz={12} c={"dimmed"}>
                   {t("achievements.card.tier", {

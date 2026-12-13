@@ -1,3 +1,4 @@
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import {
   ObtainedAchievementActivityContent,
   useCollection,
@@ -106,7 +107,7 @@ export function useActivityItemData(activity: ActivityItemData) {
       .with(Activity.type.ACHIEVEMENT_UNLOCKED, () =>
         unlockedAchievement
           ? t("activity.items.achievementUnlocked", {
-              name: unlockedAchievement.name ?? "",
+              name: getAchievementText(unlockedAchievement, t).name ?? "",
               tier: unlockedTier,
             })
           : t("activity.items.unknown"),

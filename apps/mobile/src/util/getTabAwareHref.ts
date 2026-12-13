@@ -10,6 +10,9 @@ export const MOBILE_TABS = [
   "wrapped",
 ];
 
+/** Profile slug at the root, or behind the tab prefix deep links gain. */
+export const PROFILE_ADDRESS_PATH = `/:tab(${MOBILE_TABS.join("|")})?/:slug([\\w-]+)`;
+
 /**
  * Retrieves a route with the current tab prefix appended to it.
  * Falls back to the home tab when the current URL is not inside a tab

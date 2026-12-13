@@ -1,0 +1,116 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.wide {
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  max-width: 600px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--gn-text);
+  text-wrap: balance;
+}
+
+.description {
+  margin: 0;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.47;
+  color: var(--gn-dimmed-2);
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.skipStep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gn-dimmed-2);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.skipStep:hover {
+  color: var(--gn-text);
+  background: color-mix(in srgb, var(--gn-text) 6%, transparent);
+}
+
+.skipStep:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+/* Compact: title, avatar card, fields, sticky CTA. */
+.compact {
+  flex: 1 0 auto;
+  gap: 18px;
+}
+
+.compact .header {
+  gap: 12px;
+}
+
+.compact .title {
+  max-width: 340px;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.bar {
+  margin-top: auto;
+}
+
+/* Short desktop viewports (720px): keep the whole form and its CTA above the fold. */
+@media (min-width: 62.01em) and (max-height: 800px) {
+  .wide {
+    gap: 16px;
+  }
+
+  .wide .header {
+    gap: 16px;
+  }
+
+  .wide .ctas {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 62em) {
+  .skipStep {
+    min-height: 44px;
+    font-size: 14px;
+  }
+}

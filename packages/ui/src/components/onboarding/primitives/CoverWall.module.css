@@ -1,0 +1,124 @@
+.wall {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.columns {
+  flex-direction: row;
+  gap: var(--cw-gap);
+  justify-content: center;
+}
+
+.rows {
+  flex-direction: column;
+  gap: var(--cw-gap);
+}
+
+.track {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-duration: var(--cw-duration, 18s);
+  will-change: transform;
+}
+
+/* The columns share the wall's width, so no cover is cut at its sides. */
+.columns .track {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  animation-name: cover-wall-y;
+}
+
+.rows .track {
+  flex-direction: row;
+  animation-name: cover-wall-x;
+}
+
+/* One copy less each cycle; the DOM repeats the track `--cw-copies` times. */
+@keyframes cover-wall-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, calc(-100% / var(--cw-copies, 4)), 0);
+  }
+}
+
+@keyframes cover-wall-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(-100% / var(--cw-copies, 4)), 0, 0);
+  }
+}
+
+.reverse {
+  animation-direction: reverse;
+}
+
+.tile {
+  flex: 0 0 auto;
+  width: var(--cw-tile-width);
+  height: var(--cw-tile-height);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--gn-line);
+  border-radius: 8px;
+  background: var(--gn-paper-2);
+}
+
+.columns .tile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  margin-bottom: var(--cw-gap);
+}
+
+.rows .tile {
+  margin-right: var(--cw-gap);
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.skeleton {
+  background: linear-gradient(
+    135deg,
+    var(--gn-paper-2),
+    var(--gn-paper-3)
+  );
+  animation: cover-wall-pulse 2400ms ease-in-out infinite;
+}
+
+@keyframes cover-wall-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+
+  .skeleton {
+    animation: none;
+    opacity: 0.7;
+  }
+}

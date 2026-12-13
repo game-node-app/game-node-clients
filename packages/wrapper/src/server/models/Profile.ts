@@ -14,6 +14,11 @@ export type Profile = {
      */
     userId: string;
     username: string;
+    /**
+     * Public profile address (`gamenode.app/:slug`). Null when the username has no latin characters,
+     * and unique so two usernames cannot share an address.
+     */
+    slug: string | null;
     bio: string;
     avatar: ProfileAvatar | null;
     banner: ProfileBanner | null;

@@ -1,0 +1,146 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--gn-text);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 0 14px 0 16px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--gn-line);
+  border-radius: 10px;
+  background: var(--gn-paper-8);
+  transition: border-color 150ms ease;
+}
+
+.field:focus-within {
+  border-color: var(--gn-brand);
+  outline: 2px solid color-mix(in srgb, var(--gn-brand) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.fieldAvailable {
+  border-color: color-mix(
+    in srgb,
+    var(--gn-status-success-text) 55%,
+    transparent
+  );
+}
+
+.fieldInvalid {
+  border-color: color-mix(
+    in srgb,
+    var(--gn-status-danger-text) 60%,
+    transparent
+  );
+}
+
+.fieldReadOnly {
+  background: color-mix(in srgb, var(--gn-paper-8) 60%, var(--gn-background));
+}
+
+.prefix {
+  flex: 0 0 auto;
+  font-family: var(--gn-font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gn-dimmed-1);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--gn-text);
+  font-family: var(--gn-font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.input::placeholder {
+  color: var(--gn-dimmed-3);
+  font-weight: 500;
+}
+
+.input:disabled {
+  color: var(--gn-dimmed-2);
+  cursor: not-allowed;
+}
+
+.badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  padding: 4px 9px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--gn-dimmed) 14%, transparent);
+  color: var(--gn-dimmed-2);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badgeAvailable {
+  background: color-mix(
+    in srgb,
+    var(--gn-status-success-text) 14%,
+    transparent
+  );
+  color: var(--gn-status-success-text);
+}
+
+.badgeInvalid {
+  background: color-mix(in srgb, var(--gn-status-danger-text) 14%, transparent);
+  color: var(--gn-status-danger-text);
+}
+
+.helper {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gn-dimmed-2);
+}
+
+.helperError {
+  color: var(--gn-status-danger-text);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 62em) {
+  .field {
+    min-height: 48px;
+    border-radius: 12px;
+  }
+}

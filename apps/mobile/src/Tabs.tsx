@@ -6,6 +6,7 @@ import ExplorePage from "@/pages/explore";
 import HomePage from "@/pages/home";
 import LibraryPage from "@/pages/library/library";
 import NotFoundPage from "@/pages/not_found";
+import ProfileAddressPage from "@/pages/profile_address";
 import NotificationsPage from "@/pages/notifications";
 import { BLOG_ROUTES, getCommonRoutes } from "@/pages/routes/getCommonRoutes";
 import GameSearchPage from "@/pages/search.tsx";
@@ -13,6 +14,7 @@ import WrappedHomePage from "@/pages/wrapped/wrapped_home";
 import {
   LEGACY_WRAPPED_PATH,
   MOBILE_TABS,
+  PROFILE_ADDRESS_PATH,
   WRAPPED_TAB_PATH,
 } from "@/util/getTabAwareHref";
 import { useTabSlideAnimation } from "@/util/useTabSlideAnimation";
@@ -33,6 +35,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { matchPath, Redirect, Route, useLocation } from "react-router-dom";
 import AuthPage from "./pages/auth";
+import OnboardingPage from "./pages/onboarding";
 import { FreezeWhenInactive } from "@/pages/routes/FreezeWhenInactive";
 import {
   TabBarVisibilityProvider,
@@ -120,6 +123,19 @@ const TabsContent = () => {
         >
           <IonRouterOutlet id="main-outlet" ref={outletRef}>
             <Redirect exact from="/" to="/home" />
+            {/*
+          Profile address (`gamenode.app/<slug>`). The outlet keeps the LAST
+          matching child, so being first lets every screen below win. It needs
+          its own path: Ionic reuses a pathless view for the next route and
+          drops that route's params.
+        */}
+            <Route
+              exact
+              path={PROFILE_ADDRESS_PATH}
+              render={({ match }) => (
+                <ProfileAddressPage slug={match.params.slug!} />
+              )}
+            />
             <Route
               exact
               path={"/m/auth"}
@@ -193,6 +209,17 @@ const TabsContent = () => {
               )}
             />
             {getCommonRoutes("/notifications")}
+
+            {/* ---- ONBOARDING (full screen, tab bar hidden by the page) ---- */}
+            <Route
+              exact
+              path={"/wizard/init"}
+              render={() => (
+                <FreezeWhenInactive>
+                  <OnboardingPage />
+                </FreezeWhenInactive>
+              )}
+            />
             {/* ---- WRAPPED ROUTES ---- */}
             <Route
               exact

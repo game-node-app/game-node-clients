@@ -1,0 +1,72 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border: 1px solid var(--gn-line);
+  border-radius: 16px;
+  background: var(--gn-paper-0);
+}
+
+.icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gn-brand) 14%, transparent);
+  color: var(--gn-brand);
+}
+
+.copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--gn-text);
+}
+
+.description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--gn-text-muted);
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 48em) {
+  .card {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 6px;
+  }
+}

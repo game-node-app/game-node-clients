@@ -14,6 +14,7 @@ import { AchievementV2Dto } from "@repo/wrapper/server";
 import { IconCheck, IconChevronRight } from "@tabler/icons-react";
 import { AchievementBadge } from "../AchievementBadge";
 import { FeatItem, formatFeatNumber } from "../util/feats";
+import { getAchievementText } from "../util/achievementDefinitionText";
 import { FeatTierSegments } from "./FeatTierSegments";
 
 export interface FeatCardProps {
@@ -34,6 +35,7 @@ const FeatCard = ({ item, onOpenTiers }: FeatCardProps) => {
   const { t } = useTranslation();
   const { language } = useI18nContext();
   const { achievement, progress, state } = item;
+  const text = getAchievementText(achievement, t);
 
   const isSecret = state === "secret";
   const isComplete = state === "complete";
@@ -202,12 +204,12 @@ const FeatCard = ({ item, onOpenTiers }: FeatCardProps) => {
         )}
         <Stack gap={2} className={"min-w-0 grow"}>
           <Text fz={16} fw={600} truncate>
-            {isSecret ? t("achievements.card.secretTitle") : achievement.name}
+            {isSecret ? t("achievements.card.secretTitle") : text.name}
           </Text>
           <Text fz={13} c={"dimmed"} lineClamp={2}>
             {isSecret
               ? t("achievements.labels.secretDescription")
-              : achievement.description}
+              : text.description}
           </Text>
         </Stack>
         <Box className={"shrink-0"}>{statusBadge}</Box>

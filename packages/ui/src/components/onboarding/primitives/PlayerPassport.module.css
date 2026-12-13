@@ -1,0 +1,300 @@
+.passport {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--gn-panel);
+  border: 1px solid var(--gn-line);
+  border-radius: 16px;
+  text-align: start;
+}
+
+.stage {
+  --passport-columns: 4;
+  --passport-cover-radius: 6px;
+  gap: 22px;
+  padding: 28px;
+}
+
+.hero {
+  --passport-columns: 5;
+  --passport-cover-radius: 8px;
+  gap: 24px;
+  padding: 32px 36px;
+  border: 1.5px solid color-mix(in srgb, var(--gn-brand) 40%, transparent);
+  border-radius: 20px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--gn-paper-1);
+}
+
+.hero .avatar {
+  width: 72px;
+  height: 72px;
+}
+
+/* Doubled class: a single one ties with Mantine's avatar size and loses in Vite. */
+.avatar.avatar > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.username {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--gn-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero .username {
+  font-size: 26px;
+}
+
+.level {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--gn-brand) 14%, transparent);
+  color: var(--gn-brand);
+  font-family: var(--gn-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.hero .level {
+  padding: 4px 10px;
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+  font-size: 11px;
+}
+
+.bio,
+.address {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gn-dimmed-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bio {
+  white-space: nowrap;
+}
+
+.heroStats {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-left: auto;
+  padding-left: 16px;
+}
+
+.heroStat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.heroValue {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gn-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroLabel {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gn-dimmed-2);
+}
+
+.stats {
+  display: flex;
+  gap: 12px;
+}
+
+.stat {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--gn-line);
+  border-radius: 10px;
+  background: var(--gn-paper-8);
+}
+
+.statValue {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gn-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: 11px;
+  color: var(--gn-dimmed-2);
+}
+
+.shelfHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.shelfTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.shelfCaption {
+  font-size: 12px;
+  color: var(--gn-dimmed-2);
+}
+
+/* One row that always fits the card: the covers shrink, they never wrap. */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(var(--passport-columns), minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  animation: passport-cover-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.coverImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1.5px solid var(--gn-line);
+  border-radius: var(--passport-cover-radius);
+  background: var(--gn-paper-2);
+}
+
+.coverPrimary .coverImage {
+  border-color: var(--gn-brand);
+}
+
+.coverName {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--gn-dimmed-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coverPrimary .coverName {
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.emptySlot {
+  aspect-ratio: 3 / 4;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--gn-line-strong);
+  border-radius: var(--passport-cover-radius);
+  background: color-mix(in srgb, var(--gn-paper-8) 75%, transparent);
+}
+
+.taste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tasteLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gn-dimmed);
+}
+
+.tasteTag {
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--gn-panel-raised);
+  color: var(--gn-text);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.footer {
+  width: 100%;
+}
+
+@keyframes passport-cover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover {
+    animation-name: passport-cover-fade-in;
+  }
+}
+
+@keyframes passport-cover-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

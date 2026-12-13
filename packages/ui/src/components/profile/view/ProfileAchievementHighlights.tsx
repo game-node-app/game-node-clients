@@ -2,6 +2,7 @@ import { AchievementBadge } from "#@/components/achievement/AchievementBadge";
 import { useAchievementProgress } from "#@/components/achievement/hooks/useAchievementProgress";
 import { useAchievementsV2 } from "#@/components/achievement/hooks/useAchievementsV2";
 import { buildFeatsModel } from "#@/components/achievement/util/feats";
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import { useAllObtainedAchievements } from "#@/components/achievement/hooks/useAllObtainedAchievements";
 import { GameFigureImage } from "#@/components/game/figure/GameFigureImage";
 import { useGames } from "#@/components/game/hooks/useGames";
@@ -197,6 +198,7 @@ export function ProfileAchievementHighlights({
         {recentFeats.map(({ id, achievementId, achievement }) => {
           const feat = featsById.get(achievementId);
           const definition = feat?.achievement ?? achievement;
+          const text = getAchievementText(definition, t);
           return (
             <Paper
               key={id}
@@ -215,10 +217,10 @@ export function ProfileAchievementHighlights({
                 </Box>
                 <Stack gap={2} className="min-w-0">
                   <Text size="sm" fw={600}>
-                    {definition.name}
+                    {text.name}
                   </Text>
                   <Text size="xs" c="dimmed" lineClamp={2}>
-                    {definition.description}
+                    {text.description}
                   </Text>
                   {feat && (
                     <Text

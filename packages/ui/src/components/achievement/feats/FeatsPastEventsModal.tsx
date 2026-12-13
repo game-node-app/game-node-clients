@@ -6,6 +6,7 @@ import {
   type FeatItem,
   type FeatsEventGroup,
 } from "../util/feats";
+import { getAchievementText } from "../util/achievementDefinitionText";
 
 export interface FeatsPastEventsModalProps {
   opened: boolean;
@@ -40,11 +41,12 @@ const PastEventFeat = ({ item, locale }: PastEventFeatProps) => {
   }
 
   const obtainedTier = item.progress?.tier ?? 0;
+  const text = getAchievementText(item.achievement, t);
 
   return (
     <Stack gap={6}>
       <Text fz={14} fw={600} lh={"normal"} className={"text-foreground"}>
-        {item.achievement.name}
+        {text.name}
       </Text>
 
       {item.achievement.tiers.map((tier) => {

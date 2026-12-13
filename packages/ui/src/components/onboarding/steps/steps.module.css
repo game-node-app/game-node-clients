@@ -1,0 +1,164 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.compact {
+  flex: 1 0 auto;
+  gap: 18px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.compact .header {
+  gap: 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--gn-text);
+  text-wrap: balance;
+}
+
+.compact .title {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.titleHero {
+  font-size: 54px;
+  line-height: 1.11;
+}
+
+.compact .titleHero {
+  font-size: 30px;
+  line-height: 1.17;
+}
+
+.description {
+  margin: 0;
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.47;
+  color: var(--gn-dimmed-2);
+}
+
+.compact .description {
+  max-width: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-top: 4px;
+}
+
+.fact {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--gn-dimmed-2);
+}
+
+.compact .fact {
+  font-size: 12px;
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.ctaRow > * {
+  min-height: 44px;
+}
+
+.ctaBar {
+  margin-top: auto;
+}
+
+.ctaBar > * {
+  min-height: 44px;
+}
+
+/* Full-width celebration screen: no stage, centered copy. */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  text-align: center;
+}
+
+.doneTitle {
+  margin: 0;
+  max-width: 820px;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--gn-text);
+  text-wrap: balance;
+}
+
+.compact .doneTitle {
+  max-width: 340px;
+  font-size: 28px;
+  line-height: 1.18;
+}
+
+.doneDescription {
+  margin: 0;
+  max-width: 640px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--gn-dimmed-2);
+}
+
+.compact .doneDescription {
+  font-size: 14px;
+}
+
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.doneActions > * {
+  min-height: 44px;
+}
+
+.done.compact {
+  flex: 1 0 auto;
+  gap: 14px;
+}
+

@@ -2,6 +2,7 @@ import { AchievementBadge } from "#@/components/achievement/AchievementBadge";
 import { useFeatureFeat } from "#@/components/achievement/hooks/useFeatureFeat";
 import { useRedeemFeatCode } from "#@/components/achievement/hooks/useRedeemFeatCode";
 import { useAchievementsV2 } from "#@/components/achievement/hooks/useAchievementsV2";
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import { formatFeatNumber } from "#@/components/achievement/util/feats";
 import { BaseModalProps, getErrorMessage, Modal } from "#@/util";
 import {
@@ -126,6 +127,9 @@ const RedeemFeatCodeModal = ({
   const grantedXp =
     redeemed?.achievement.tiers.find((tier) => tier.level === redeemed.tier)
       ?.expReward ?? 0;
+  const redeemedText = redeemed
+    ? getAchievementText(redeemed.achievement, t)
+    : null;
 
   return (
     <Modal
@@ -146,10 +150,10 @@ const RedeemFeatCodeModal = ({
             variant={"tile"}
           />
           <Title order={3} ta={"center"} className={"break-words"}>
-            {redeemed.achievement.name}
+            {redeemedText?.name}
           </Title>
           <Text fz={14} c={"dimmed"} ta={"center"}>
-            {redeemed.achievement.description}
+            {redeemedText?.description}
           </Text>
           <Text fz={22} fw={700} c={"brand"} lh={"normal"}>
             {t("achievements.redeem.xp", {

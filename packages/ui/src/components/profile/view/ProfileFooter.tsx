@@ -1,5 +1,6 @@
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useSettingsModalState } from "#@/components/settings/hooks/useSettingsModalState";
+import { getProfilePublicUrl } from "#@/components/profile/util/profileUrl";
 import { ProfileUserInfoConnections } from "#@/components/profile/view/ProfileUserInfoConnections";
 import { useShareText } from "#@/context";
 import { Button, Divider, Group, Paper, Stack, Text } from "@mantine/core";
@@ -14,7 +15,7 @@ export function ProfileFooter({ profile }: { profile: ProfileResponseDto }) {
   const isOwner = useUserId() === profile.userId;
   const settings = useSettingsModalState();
   const share = useShareText();
-  const url = `https://gamenode.app/profile/${encodeURIComponent(profile.userId)}`;
+  const url = getProfilePublicUrl(profile);
   const joined = profile.createdAt ? new Date(profile.createdAt) : null;
   const memberSince =
     joined && Number.isFinite(joined.getTime())

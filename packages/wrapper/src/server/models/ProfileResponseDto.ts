@@ -12,6 +12,10 @@ export type ProfileResponseDto = {
     customCoverMode: ProfileResponseDto.customCoverMode;
     libraryVisibility: ProfileResponseDto.libraryVisibility;
     /**
+     * Public profile address, also returned by GET /v1/profile/by-slug/:slug.
+     */
+    slug: string | null;
+    /**
      * Equipped Guild cosmetic keys; permanent unlocks, independent of supporter status.
      */
     guildTitleKey: string | null;
