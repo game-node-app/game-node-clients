@@ -119,7 +119,7 @@ const PreferencesConnectionItem = ({ type }: Props) => {
 
   const footer =
     requiresReauth || isSyncFailed || canImport ? (
-      <div className="mt-2 flex flex-wrap gap-3">
+      <div className="mt-2 flex flex-wrap justify-end gap-3">
         {requiresReauth && (
           <Button
             {...CARD_BUTTON_PROPS}

@@ -182,7 +182,7 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
             )}
           </Stack>
         </Group>
-        {action}
+        <Box className={"ms-auto shrink-0"}>{action}</Box>
       </Group>
     </>
   );

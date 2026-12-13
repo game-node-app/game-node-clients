@@ -134,7 +134,7 @@ function SettingsConnectionRow({
         }
         description={description}
         rightSection={
-          <Group gap={6}>
+          <Group gap={6} justify={"flex-end"}>
             {isConnected && !requiresReauth && !isSyncFailed && isEligible && (
               <SettingsButton
                 component={Link}
