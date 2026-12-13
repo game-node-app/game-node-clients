@@ -8,7 +8,6 @@ import {
 import type { SupporterWallItemDto } from "@repo/wrapper/server";
 import Link from "next/link";
 import { useState } from "react";
-import { DeferredSection } from "@/components/general/DeferredSection";
 import {
   WALL_INITIAL_VISIBLE,
   WALL_LIMIT,
@@ -243,9 +242,7 @@ const PremiumSupportersWall = () => {
           </p>
         </header>
 
-        <DeferredSection minHeight={560}>
-          <PremiumSupportersWallBody />
-        </DeferredSection>
+        <PremiumSupportersWallBody />
       </div>
     </Box>
   );

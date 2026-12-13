@@ -19,7 +19,6 @@ import {
 } from "@repo/ui";
 import Link from "next/link";
 import { useState } from "react";
-import { DeferredSection } from "@/components/general/DeferredSection";
 import styles from "@/components/landing/Landing.module.css";
 
 const icon = (file: string) => `/img/landing/${file}`;
@@ -355,12 +354,7 @@ export const SupporterSection = () => {
             {t(`${prefix}.description`)}
           </Text>
         </Stack>
-        {/* The section (and its `#premium` anchor) is always in the DOM; only
-            the plans below it wait for the viewport, so the offers request
-            never fires on initial load. */}
-        <DeferredSection minHeight={800} className="w-full">
-          <SupporterSectionBody />
-        </DeferredSection>
+        <SupporterSectionBody />
       </Stack>
     </Container>
   );
