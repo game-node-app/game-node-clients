@@ -1,0 +1,89 @@
+.backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 620px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.layerActive {
+  animation: backdrop-in var(--onboarding-backdrop-fade, 600ms) ease both;
+}
+
+.layerLeaving {
+  animation: backdrop-out var(--onboarding-backdrop-fade, 600ms) ease both;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--onboarding-backdrop-intensity, 0.22);
+}
+
+/* No image: a quiet brand glow instead of a flat empty band. */
+.gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      80% 70% at 72% 0%,
+      color-mix(in srgb, var(--gn-brand) 18%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--gn-paper-1) 55%, transparent),
+      transparent 70%
+    );
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--gn-background) 25%, transparent),
+    color-mix(in srgb, var(--gn-background) 85%, transparent) 55%,
+    var(--gn-background)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    animation: none;
+  }
+
+  .layerActive {
+    opacity: 1;
+  }
+
+  .layerLeaving {
+    opacity: 0;
+  }
+}

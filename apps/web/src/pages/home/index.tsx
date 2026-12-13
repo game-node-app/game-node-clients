@@ -25,6 +25,7 @@ import {
   HomeEventsSection,
   HomeGameHero,
   HomeView,
+  OnboardingHomeHeader,
   prefetchHomeHero,
   RecentBlogPostsSkeleton,
   ReleaseStripSkeleton,
@@ -36,7 +37,7 @@ import {
   WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
-import { ActivityResponseDto } from "@repo/wrapper/server";
+import { ActivityResponseDto, OnboardingFocusMode } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { fetchForSeo } from "@/util/seo";
@@ -136,6 +137,16 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 };
 
 const HomeViewPresenter = buildPresenterComponent("HomeView", HomeView);
+/**
+ * Real destinations of each onboarding focus mode: the journal where sessions
+ * are logged, the library (whose "what to play next" picker draws a game) and
+ * the Daily. Slugs/routes mirror the app's navigation.
+ */
+const ONBOARDING_FOCUS_HREFS = {
+  [OnboardingFocusMode.TRACK]: "/profile?tab=journal",
+  [OnboardingFocusMode.BACKLOG]: "/library",
+  [OnboardingFocusMode.COMMUNITY]: "/daily",
+} as const;
 const RecentBlogPostsPresenter = buildPresenterComponent(
   "RecentBlogPostsCarousel",
   () => <LazyRecentBlogPostsCarousel />,
@@ -248,6 +259,12 @@ const HomePage = () => {
   );
 
   const eventsSection = <HomeEventsSection />;
+  const focusShortcuts = (
+    <OnboardingHomeHeader
+      part={"shortcuts"}
+      focusHrefs={ONBOARDING_FOCUS_HREFS}
+    />
+  );
   const buildActivitySection = (recent: ReactNode, reviews: ReactNode) => (
     <SimpleGrid cols={{ base: 1, xs: 2 }} className={"w-full"}>
       <DetailsCard title={t("home.recentActivity")}>{recent}</DetailsCard>
@@ -263,6 +280,7 @@ const HomePage = () => {
   // it does not replace are passed through as extras.
   const platformExtras = (
     <>
+      {focusShortcuts}
       {eventsSection}
       {activitySection}
     </>
@@ -274,6 +292,12 @@ const HomePage = () => {
       data-xbox-focus-color={experience === "console" ? "true" : undefined}
     >
       <OpenGraph title={"GameNode"} />
+      {/* Above the hero's full-bleed artwork, which is painted under it. */}
+      <OnboardingHomeHeader
+        part={"resume"}
+        focusHrefs={ONBOARDING_FOCUS_HREFS}
+        className={"relative z-10 mb-4"}
+      />
       <HomeViewPresenter
         search={searchContent}
         extras={extraItemsEnabled ? platformExtras : undefined}
@@ -296,6 +320,7 @@ const HomePage = () => {
               aria-hidden={!extraItemsEnabled || undefined}
               className={cn(!extraItemsEnabled && "!hidden")}
             >
+              {focusShortcuts}
               {eventsSection}
               {userId && <WhatToPlayHomeBlock />}
               {/* Every section mounts with the page and starts its request

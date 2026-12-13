@@ -14,11 +14,16 @@ export const SITE_URL = (
 export const SITE_LOCALES = ["en", "pt-BR"] as const;
 export const DEFAULT_SITE_LOCALE = "en";
 
+/** Path of `path` (starting with "/") in `locale`, without the site origin. */
+export function localizedPath(locale: string, path: string): string {
+  const prefix = locale === DEFAULT_SITE_LOCALE ? "" : `/${locale}`;
+  if (path === "/") return prefix || "/";
+  return `${prefix}${path}`;
+}
+
 /** Absolute URL of `path` (starting with "/") in `locale`. */
 export function localizedUrl(locale: string, path: string): string {
-  const prefix = locale === DEFAULT_SITE_LOCALE ? "" : `/${locale}`;
-  if (path === "/") return `${SITE_URL}${prefix || "/"}`;
-  return `${SITE_URL}${prefix}${path}`;
+  return `${SITE_URL}${localizedPath(locale, path)}`;
 }
 
 /**
@@ -69,6 +74,8 @@ export type SeoProfile = {
   imageUrl: string | null;
   /** The image is a landscape one (cover capture or banner), not the square avatar. */
   wideImage: boolean;
+  /** Public address of the profile (`/<slug>`), null when it has none. */
+  slug: string | null;
 };
 
 type StoredImage = Profile["avatar"] | Profile["banner"];
@@ -104,7 +111,18 @@ export function toSeoProfile(
     bio: profile.bio || null,
     imageUrl: wide ?? avatar,
     wideImage: wide != null,
+    slug: profile.slug ?? null,
   };
+}
+
+/**
+ * Path of a page: the public address of a profile when it has a slug, so the
+ * slug page and `/profile/:id` share one canonical URL.
+ */
+export function profileCanonicalPath(
+  profile: Pick<SeoProfile, "slug"> | null | undefined,
+): string | undefined {
+  return profile?.slug ? `/${profile.slug}` : undefined;
 }
 
 /** Pages render without metadata rather than wait longer than this. */

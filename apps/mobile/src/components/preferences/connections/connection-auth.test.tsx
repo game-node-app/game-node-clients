@@ -51,6 +51,10 @@ const mocks = vi.hoisted(() => ({
   addListener: vi.fn(),
   removeListener: vi.fn(),
   closeBrowser: vi.fn(),
+  onboarding: {
+    data: undefined as unknown,
+    refetch: vi.fn(),
+  },
 }));
 
 vi.mock("@repo/locales", () => ({
@@ -79,6 +83,15 @@ vi.mock(
   "../../../../../../packages/ui/src/components/auth/hooks/useUserId",
   () => ({ useUserId: () => "user-id" }),
 );
+vi.mock(
+  "../../../../../../packages/ui/src/components/onboarding/hooks/useOnboardingState",
+  () => ({
+    useOnboardingState: () => ({
+      data: mocks.onboarding.data,
+      refetch: mocks.onboarding.refetch,
+    }),
+  }),
+);
 vi.mock("../../../../../../packages/ui/src/util/index.ts", () => ({
   createErrorNotification: vi.fn(),
   Link: ({ children, ...props }: React.ComponentProps<"a">) => (
@@ -89,7 +102,12 @@ vi.mock("../../../../../../packages/ui/src/util/index.ts", () => ({
 vi.mock("../../../../../../packages/ui/src/util/link", () => ({
   useRouter: () => ({ push: mocks.push }),
 }));
-vi.mock("@capacitor/app", () => ({ App: { addListener: mocks.addListener } }));
+vi.mock("@capacitor/app", () => ({
+  App: {
+    addListener: mocks.addListener,
+    getLaunchUrl: vi.fn(async () => undefined),
+  },
+}));
 vi.mock("@capacitor/browser", () => ({
   Browser: { close: mocks.closeBrowser },
 }));
@@ -121,6 +139,8 @@ beforeEach(() => {
   mocks.push.mockResolvedValue(undefined);
   mocks.addListener.mockResolvedValue({ remove: mocks.removeListener });
   mocks.closeBrowser.mockResolvedValue(undefined);
+  mocks.onboarding.data = undefined;
+  mocks.onboarding.refetch.mockResolvedValue({ data: undefined });
   vi.spyOn(
     ConnectionsService,
     "connectionsControllerCreateOrUpdateV1",
@@ -971,6 +991,37 @@ describe("shared connection callback", () => {
     },
   );
 
+  it("returns to the onboarding stores step while the flow is in progress", async () => {
+    mocks.onboarding.data = { status: "in_progress" };
+    window.history.replaceState(
+      {},
+      "",
+      "/connections/callback/xbox?state=state&code=code",
+    );
+    renderUI(<ConnectionAuthCallback type="xbox" />);
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith("/wizard/init?step=stores", {
+        replace: true,
+        absolute: true,
+      }),
+    );
+  });
+
+  it("keeps the connections page for a viewer outside the flow", async () => {
+    mocks.onboarding.data = { status: "completed" };
+    window.history.replaceState(
+      {},
+      "",
+      "/connections/callback/xbox?state=state&code=code",
+    );
+    renderUI(<ConnectionAuthCallback type="xbox" />);
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith("/preferences/connections", {
+        replace: true,
+      }),
+    );
+  });
+
   it.each([
     ["psn", "state=state", "connectionUnsupported"],
     ["xbox", "code=code", "connectionAuthInvalid"],
@@ -1013,9 +1064,11 @@ describe("shared connection callback", () => {
         name: "preferences.actions.backToConnections",
       }),
     );
-    expect(mocks.push).toHaveBeenCalledWith("/preferences/connections", {
-      replace: true,
-    });
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith("/preferences/connections", {
+        replace: true,
+      }),
+    );
   });
 });
 

@@ -1,8 +1,4 @@
-import {
-  ApiError,
-  OwnUserConnectionDto,
-  UserConnectionDto,
-} from "@repo/wrapper/server";
+import { ApiError, UserConnectionDto } from "@repo/wrapper/server";
 import { useDisclosure } from "@mantine/hooks";
 import { Button, Image } from "@mantine/core";
 import { Browser } from "@capacitor/browser";
@@ -13,9 +9,13 @@ import { getTabAwareHref } from "@/util/getTabAwareHref";
 import { CARD_BUTTON_PROPS, CardRow } from "@/components/general/card";
 import {
   getConnectionName,
+  getConnectionSyncFailureMessageKey,
   getServerStoredIcon,
+  isConnectionReauthRequired,
+  isConnectionSyncFailed,
   PreferencesConnectionModal,
   useOwnUserConnectionByType,
+  useRetryConnectionSync,
 } from "@repo/ui";
 import type = UserConnectionDto.type;
 import { useTranslation } from "@repo/locales";
@@ -28,6 +28,7 @@ const PreferencesConnectionItem = ({ type }: Props) => {
   const { t } = useTranslation();
   const userConnection = useOwnUserConnectionByType(type);
   const refetchConnection = userConnection.refetch;
+  const retrySync = useRetryConnectionSync();
   const [modalOpened, modalUtils] = useDisclosure();
 
   const isLookupError =
@@ -37,9 +38,8 @@ const PreferencesConnectionItem = ({ type }: Props) => {
       userConnection.error.status === 404
     );
 
-  const requiresReauth =
-    userConnection.data?.authStatus ===
-    OwnUserConnectionDto.authStatus.REAUTH_REQUIRED;
+  const requiresReauth = isConnectionReauthRequired(userConnection.data);
+  const isSyncFailed = isConnectionSyncFailed(userConnection.data);
 
   const isConnected = userConnection.data != null;
   const isEligible = Boolean(userConnection.data?.isImporterViable);
@@ -58,14 +58,21 @@ const PreferencesConnectionItem = ({ type }: Props) => {
       {" · "}
       <span
         className={
-          requiresReauth
+          requiresReauth || isSyncFailed
             ? "text-status-warning-text"
             : "text-status-success-text"
         }
       >
         {requiresReauth
           ? t("preferences.statuses.reauthRequired")
-          : t("preferences.statuses.connected")}
+          : isSyncFailed
+            ? t(
+                getConnectionSyncFailureMessageKey(
+                  type,
+                  userConnection.data?.lastSyncOutcome,
+                ),
+              )
+            : t("preferences.statuses.connected")}
       </span>
     </>
   ) : isLookupError ? (
@@ -111,8 +118,8 @@ const PreferencesConnectionItem = ({ type }: Props) => {
   );
 
   const footer =
-    requiresReauth || canImport ? (
-      <div className="mt-2 flex flex-wrap gap-3">
+    requiresReauth || isSyncFailed || canImport ? (
+      <div className="mt-2 flex flex-wrap justify-end gap-3">
         {requiresReauth && (
           <Button
             {...CARD_BUTTON_PROPS}
@@ -122,6 +129,18 @@ const PreferencesConnectionItem = ({ type }: Props) => {
             aria-label={t("importer.connection.reconnect")}
           >
             {t("importer.connection.reconnect")}
+          </Button>
+        )}
+        {isSyncFailed && (
+          <Button
+            {...CARD_BUTTON_PROPS}
+            color="yellow"
+            variant="light"
+            loading={retrySync.isPending}
+            onClick={() => retrySync.mutate(type)}
+            aria-label={t("actions.retry")}
+          >
+            {t("actions.retry")}
           </Button>
         )}
         {canImport && (

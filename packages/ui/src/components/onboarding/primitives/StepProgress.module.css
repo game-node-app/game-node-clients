@@ -1,0 +1,53 @@
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  width: 20px;
+  border-radius: 99px;
+  background: var(--gn-line);
+  transition:
+    width 320ms ease,
+    background-color 320ms ease;
+}
+
+.active {
+  width: 36px;
+  background: var(--gn-brand);
+}
+
+.done {
+  background: color-mix(in srgb, var(--gn-brand) 55%, transparent);
+}
+
+.pending {
+  background: var(--gn-line);
+}
+
+.counter {
+  font-family: var(--gn-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gn-dimmed-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

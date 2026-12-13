@@ -20,6 +20,8 @@ import {
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { getProfilePublicUrl } from "#@/components/profile/util/profileUrl";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import {
   ContentTranslationSwap,
@@ -87,6 +89,9 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
   const viewerId = useUserId();
+  // The avatar already reads this profile; the share action reuses it for the
+  // author's public address (`/<slug>`) instead of the id page.
+  const authorProfile = useUserProfile(group.author.userId);
   const likeMutation = useToggleCaptureLikeMutation();
   const saveMutation = useToggleCaptureSaveMutation();
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(
@@ -145,7 +150,9 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
   const contextTitle = t("captures.viewer.galleryOf", {
     username: group.author.username,
   });
-  const shareUrl = `https://gamenode.app/profile/${encodeURIComponent(group.author.userId)}`;
+  const shareUrl = getProfilePublicUrl(
+    authorProfile.data ?? { userId: group.author.userId },
+  );
 
   const goTo = (index: number) => {
     if (mediaCount === 0) return;

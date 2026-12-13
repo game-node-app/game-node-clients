@@ -143,6 +143,7 @@ vi.mock("@repo/ui", async () => {
     HomeEventsSection: () =>
       React.createElement("span", { "data-slot": "events" }, "events"),
     HomeView: () => null,
+    OnboardingHomeHeader: () => null,
     RecentBlogPostsCarousel: () => null,
     RecommendationCarousel: () => null,
     WhatToPlayHomeBlock: () => null,

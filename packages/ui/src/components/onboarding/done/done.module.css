@@ -1,0 +1,193 @@
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  text-align: center;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 820px;
+}
+
+.title {
+  margin: 0;
+  max-width: 820px;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--gn-text);
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 640px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--gn-dimmed-2);
+  text-wrap: pretty;
+}
+
+.passport {
+  width: 100%;
+  background: color-mix(in srgb, var(--gn-panel) 94%, transparent);
+}
+
+.notices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.actions > * {
+  min-height: 44px;
+}
+
+.xpPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: color-mix(
+    in srgb,
+    var(--gn-status-success-text) 18%,
+    transparent
+  );
+  color: var(--gn-status-success-text);
+  font-family: var(--gn-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ctaBar {
+  margin-top: auto;
+}
+
+.ctaBar > * {
+  min-height: 44px;
+}
+
+/* Compact celebration: the card keeps the stage proportions of the frame. */
+.doneCompact {
+  flex: 1 0 auto;
+  gap: 16px;
+  text-align: center;
+}
+
+.doneCompact .title {
+  max-width: 340px;
+  font-size: 28px;
+  line-height: 1.18;
+}
+
+.doneCompact .subtitle {
+  font-size: 14px;
+}
+
+.doneCompact .compactPassport {
+  padding: 18px 18px 20px;
+  gap: 16px;
+  border-radius: 20px;
+  --passport-columns: 3;
+  --passport-cover-radius: 6px;
+}
+
+.doneCompact .notices {
+  gap: 8px;
+}
+
+/*
+ * The one-time celebration: the shelf assembles from the player's own covers
+ * and the card briefly lights up with the brand. Nothing runs again after the
+ * first view (`justUnlocked` is false) or under reduced motion.
+ */
+.celebration {
+  animation: passport-celebrate 1200ms cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+}
+
+.celebration figure {
+  animation: shelf-assemble 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.celebration figure:nth-child(1) {
+  animation-delay: 60ms;
+}
+
+.celebration figure:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.celebration figure:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.celebration figure:nth-child(4) {
+  animation-delay: 240ms;
+}
+
+.celebration figure:nth-child(5) {
+  animation-delay: 300ms;
+}
+
+@keyframes passport-celebrate {
+  0% {
+    box-shadow: 0 0 0 0
+      color-mix(in srgb, var(--gn-brand) 45%, transparent);
+  }
+
+  55% {
+    box-shadow: 0 0 56px 10px
+      color-mix(in srgb, var(--gn-brand) 26%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes shelf-assemble {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.9) rotate(-2deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 3px, 0) scale(1.02) rotate(0deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebration,
+  .celebration figure {
+    animation: none;
+  }
+}

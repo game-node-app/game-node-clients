@@ -1,0 +1,19 @@
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Full bleed: cancels the gutter of the compact column it closes. */
+  width: calc(100% + 2 * var(--onboarding-gutter, 0px));
+  margin-inline: calc(-1 * var(--onboarding-gutter, 0px));
+  box-sizing: border-box;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--gn-line);
+  background: var(--gn-paper-7);
+}
+
+.bar > * {
+  width: 100%;
+}

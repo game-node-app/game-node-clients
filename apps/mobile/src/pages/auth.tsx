@@ -22,6 +22,9 @@ const AuthPage = () => {
     >
       <SignInScreen
         homePath={"/home"}
+        // Brand-new accounts continue straight into the onboarding flow; web
+        // and mobile both serve it at /wizard/init.
+        newUserPath={"/wizard/init"}
         // Fill the page (not the viewport) and clear the floating tab bar.
         style={{
           minHeight: "100%",

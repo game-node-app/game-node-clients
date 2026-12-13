@@ -1,4 +1,5 @@
 import { AchievementBadge } from "#@/components/achievement/AchievementBadge";
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import { useTranslation } from "@repo/locales";
 import { Box, Group, Stack, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowsExchange } from "@tabler/icons-react";
@@ -25,6 +26,7 @@ const FeatsFeaturedSlot = ({
   const title = isOwner
     ? t("achievements.featured.title")
     : t("achievements.featured.titleVisitor");
+  const text = item ? getAchievementText(item.achievement, t) : null;
 
   if (!item && !isOwner) return null;
 
@@ -50,7 +52,7 @@ const FeatsFeaturedSlot = ({
               lh={"normal"}
               className={"truncate text-foreground"}
             >
-              {item.achievement.name} ·{" "}
+              {text?.name} ·{" "}
               {t("achievements.card.tier", { level: item.displayTier })}
             </Text>
           </Stack>

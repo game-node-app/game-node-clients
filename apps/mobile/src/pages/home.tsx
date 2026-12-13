@@ -11,13 +11,14 @@ import {
   CapturesFeedPageView,
   HomeEventsSection,
   HomeView,
+  OnboardingHomeHeader,
   RecentBlogPostsCarousel,
   ReleaseStrip,
   TrendingGamesList,
   TrendingReviewCarousel,
   WhatToPlayHomeBlock,
 } from "@repo/ui";
-import { ActivityResponseDto } from "@repo/wrapper/server";
+import { ActivityResponseDto, OnboardingFocusMode } from "@repo/wrapper/server";
 import { IconCamera } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -53,6 +54,15 @@ const HomePage = () => {
 
   const userId = useUserId();
   const captureUpload = useMobileCaptureUpload({ userId });
+  // Routes of the features behind each onboarding focus mode (the journal is
+  // per-user in the app). No user, no shortcuts: the header renders nothing.
+  const onboardingFocusHrefs = userId
+    ? {
+        [OnboardingFocusMode.TRACK]: `/journal/${userId}`,
+        [OnboardingFocusMode.BACKLOG]: `/library/${userId}`,
+        [OnboardingFocusMode.COMMUNITY]: "/daily",
+      }
+    : {};
 
   const eventsSection = <HomeEventsSection />;
   const recentActivityShelf = (
@@ -143,6 +153,10 @@ const HomePage = () => {
       </IonRefresher>
       {/*<HomeFab contentRef={contentRef} />*/}
       <BackToTopButton />
+      <OnboardingHomeHeader
+        focusHrefs={onboardingFocusHrefs}
+        className={"mb-4"}
+      />
       <HomeViewPresenter extras={platformExtras} captures={capturesShelf}>
         <Stack
           className={cn(

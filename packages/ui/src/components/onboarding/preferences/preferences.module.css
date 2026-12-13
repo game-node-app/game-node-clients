@@ -1,0 +1,134 @@
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--gn-text);
+}
+
+.modes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chips,
+.chipSkeletons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.moreChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 138px;
+  overflow-y: auto;
+  padding-top: 8px;
+  overscroll-behavior: contain;
+}
+
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border: 1px dashed var(--gn-line-strong);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--gn-dimmed-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.disclosure:hover {
+  border-color: var(--gn-text);
+  color: var(--gn-text);
+}
+
+.disclosure:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.visibility {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gn-dimmed);
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid
+    color-mix(in srgb, var(--gn-status-danger-text) 40%, transparent);
+  border-radius: 10px;
+  background: color-mix(
+    in srgb,
+    var(--gn-status-danger-text) 9%,
+    transparent
+  );
+}
+
+.errorText {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--gn-status-danger-text);
+}
+
+.retry {
+  min-height: 44px;
+}
+
+@media (max-width: 62em) {
+  .stepBody {
+    gap: 18px;
+  }
+
+  .visibility {
+    grid-template-columns: 1fr;
+  }
+
+  .disclosure {
+    min-height: 44px;
+  }
+
+  .moreChips {
+    max-height: 168px;
+  }
+}

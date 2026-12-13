@@ -238,7 +238,8 @@ export function isDockItemActive(
   }
 
   if (item.profileTab) {
-    if (!pathname.startsWith("/profile")) {
+    // `/[slug]` is the public address of a profile.
+    if (!pathname.startsWith("/profile") && pathname !== "/[slug]") {
       return false;
     }
 

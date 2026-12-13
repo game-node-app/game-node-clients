@@ -1,4 +1,5 @@
 import { AchievementLogo } from "#@/components";
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import {
   Box,
   ComboboxItem,
@@ -11,6 +12,7 @@ import {
   Title,
 } from "@mantine/core";
 import { AchievementDto } from "@repo/wrapper/server";
+import { useTranslation } from "@repo/locales";
 import { IconCheck } from "@tabler/icons-react";
 
 interface Props extends Omit<MultiSelectProps, "data" | "renderOption"> {
@@ -23,9 +25,12 @@ const AchievementsMultiSelect = ({
   targetUserId,
   ...others
 }: Props) => {
+  const { t } = useTranslation();
+  const getText = (achievement: AchievementDto) =>
+    getAchievementText(achievement, t);
   const options = achievements.map(
     (achievement): ComboboxItem => ({
-      label: achievement.name,
+      label: getText(achievement).name ?? achievement.name,
       value: achievement.id,
     }),
   );

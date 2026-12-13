@@ -6,6 +6,7 @@ import type { FindAllProfileResponseItemDto } from '../models/FindAllProfileResp
 import type { FindProfilesByIdsDto } from '../models/FindProfilesByIdsDto';
 import type { ProfilePresenceResponseDto } from '../models/ProfilePresenceResponseDto';
 import type { ProfileResponseDto } from '../models/ProfileResponseDto';
+import type { SlugAvailabilityDto } from '../models/SlugAvailabilityDto';
 import type { SupporterPreferencesResponseDto } from '../models/SupporterPreferencesResponseDto';
 import type { UpdateProfileDto } from '../models/UpdateProfileDto';
 import type { UpdateProfileImageDto } from '../models/UpdateProfileImageDto';
@@ -79,6 +80,40 @@ export class ProfileService {
             url: '/v1/profile/all',
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * Public profile by its address (`gamenode.app/:slug`); declared before GET :id.
+     * @param slug
+     * @returns ProfileResponseDto
+     * @throws ApiError
+     */
+    public static profileControllerFindOneBySlugV1(
+        slug: string,
+    ): CancelablePromise<ProfileResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/profile/by-slug/{slug}',
+            path: {
+                'slug': slug,
+            },
+        });
+    }
+    /**
+     * Live check for the onboarding identity step; never throws on an out-of-rule length.
+     * @param username Username typed into the onboarding identity step.
+     * @returns SlugAvailabilityDto
+     * @throws ApiError
+     */
+    public static profileControllerSlugAvailableV1(
+        username?: string,
+    ): CancelablePromise<SlugAvailabilityDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/profile/slug-available',
+            query: {
+                'username': username,
+            },
         });
     }
     /**

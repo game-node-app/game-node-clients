@@ -27,6 +27,7 @@ const profileWith = (
 ): ProfileResponseDto => ({
   customCoverMode: ProfileResponseDto.customCoverMode.ANY,
   libraryVisibility: ProfileResponseDto.libraryVisibility.PUBLIC,
+  slug: null,
   canViewLibrary: true,
   isSupporter: false,
   supporterPreferences: null,

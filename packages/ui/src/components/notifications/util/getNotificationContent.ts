@@ -9,6 +9,7 @@ import {
   UserConnectionDto,
 } from "@repo/wrapper/server";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import {
   getSizedImageUrl,
   ImageSize,
@@ -319,11 +320,19 @@ export function getNotificationContent(
     case "achievement.unlocked": {
       const tier =
         (item.target && "tier" in item.target ? item.target.tier : 1) ?? 1;
+      const previewedName = textPreview?.text ?? "";
+      const name =
+        item.target && "id" in item.target
+          ? (getAchievementText(
+              { id: item.target.id, name: previewedName, description: null },
+              t,
+            ).name ?? previewedName)
+          : previewedName;
 
       return {
         name: t("notifications.achievement.title"),
         message: t("notifications.achievementUnlocked", {
-          name: textPreview?.text ?? "",
+          name,
           tier,
         }),
         leading: { kind: "icon", icon: "trophy" },

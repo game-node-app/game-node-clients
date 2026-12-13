@@ -1,4 +1,5 @@
 import { AchievementBadge } from "#@/components/achievement/AchievementBadge";
+import { getAchievementText } from "#@/components/achievement/util/achievementDefinitionText";
 import { useFeatureFeat } from "#@/components/achievement/hooks/useFeatureFeat";
 import type { FeatItem } from "#@/components/achievement/util/feats";
 import {
@@ -60,6 +61,7 @@ const FeatTiersModal = ({
   if (item == null) return null;
 
   const { achievement, progress } = item;
+  const text = getAchievementText(achievement, t);
   const tiers = achievement.tiers;
   const obtainedTier = progress?.tier ?? 0;
   const value = progress?.value ?? 0;
@@ -165,10 +167,10 @@ const FeatTiersModal = ({
               </Badge>
             </Group>
             <Title order={4} lh={"normal"} className={"break-words"}>
-              {achievement.name}
+              {text.name}
             </Title>
             <Text fz={13} c={"dimmed"} lh={"normal"}>
-              {achievement.description}
+              {text.description}
             </Text>
           </Stack>
         </Group>

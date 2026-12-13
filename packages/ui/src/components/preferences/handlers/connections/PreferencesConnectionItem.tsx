@@ -1,9 +1,11 @@
+import { ApiError, UserConnectionDto } from "@repo/wrapper/server";
 import {
-  ApiError,
-  OwnUserConnectionDto,
-  UserConnectionDto,
-} from "@repo/wrapper/server";
+  getConnectionSyncFailureMessageKey,
+  isConnectionReauthRequired,
+  isConnectionSyncFailed,
+} from "#@/components/connections/util/connectionSyncState";
 import { useOwnUserConnectionByType } from "#@/components/connections/hooks/useOwnUserConnectionByType";
+import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { useDisclosure } from "@mantine/hooks";
 import { Button, Group, Image, Paper, Stack, Text, Title } from "@mantine/core";
 import { getServerStoredIcon } from "#@/util/getServerStoredImages";
@@ -32,9 +34,8 @@ const usePreferencesConnectionStatus = (type: type) => {
       ),
   );
 
-  const requiresReauth =
-    userConnection.data?.authStatus ===
-    OwnUserConnectionDto.authStatus.REAUTH_REQUIRED;
+  const requiresReauth = isConnectionReauthRequired(userConnection.data);
+  const isSyncFailed = isConnectionSyncFailed(userConnection.data);
 
   const isConnected = userConnection.data != null;
   const isEligible = Boolean(userConnection.data?.isImporterViable);
@@ -43,6 +44,7 @@ const usePreferencesConnectionStatus = (type: type) => {
     userConnection,
     isLookupError,
     requiresReauth,
+    isSyncFailed,
     isConnected,
     isEligible,
   };
@@ -54,9 +56,11 @@ const PreferencesConnectionItem = ({ type }: Props) => {
     userConnection,
     isLookupError,
     requiresReauth,
+    isSyncFailed,
     isConnected,
     isEligible,
   } = usePreferencesConnectionStatus(type);
+  const retrySync = useRetryConnectionSync();
   const [modalOpened, modalUtils] = useDisclosure();
 
   return (
@@ -85,10 +89,17 @@ const PreferencesConnectionItem = ({ type }: Props) => {
             {isConnected ? (
               <>
                 <Title size={"h5"}>{userConnection.data!.sourceUsername}</Title>
-                <Text c={requiresReauth ? "orange" : "dimmed"}>
+                <Text c={requiresReauth || isSyncFailed ? "orange" : "dimmed"}>
                   {requiresReauth
                     ? t("preferences.statuses.reauthRequired")
-                    : t("preferences.statuses.connected")}
+                    : isSyncFailed
+                      ? t(
+                          getConnectionSyncFailureMessageKey(
+                            type,
+                            userConnection.data?.lastSyncOutcome,
+                          ),
+                        )
+                      : t("preferences.statuses.connected")}
                 </Text>
               </>
             ) : isLookupError ? (
@@ -108,6 +119,18 @@ const PreferencesConnectionItem = ({ type }: Props) => {
               aria-label={t("importer.connection.reconnect")}
             >
               {t("importer.connection.reconnect")}
+            </Button>
+          )}
+
+          {isConnected && isSyncFailed && (
+            <Button
+              color="yellow"
+              variant="outline"
+              loading={retrySync.isPending}
+              onClick={() => retrySync.mutate(type)}
+              aria-label={t("actions.retry")}
+            >
+              {t("actions.retry")}
             </Button>
           )}
 

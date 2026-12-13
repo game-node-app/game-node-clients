@@ -26,6 +26,7 @@ export * from "./journal/index";
 export * from "./library/index";
 export * from "./mcp/index";
 export * from "./notifications/index";
+export * from "./onboarding/index";
 export * from "./playtime/index";
 export * from "./posts/index";
 export * from "./preferences/index";

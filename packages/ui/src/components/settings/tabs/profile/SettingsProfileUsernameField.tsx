@@ -2,10 +2,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Group, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
-import { ProfileResponseDto, ProfileService } from "@repo/wrapper/server";
+import { ProfileService } from "@repo/wrapper/server";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
-import dayjs from "dayjs";
 import { useEffect, useId } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -15,14 +14,13 @@ import {
   getSettingsProfileInputClassNames,
   SettingsProfileField,
 } from "#@/components/settings/tabs/profile/SettingsProfileField";
+import { getUsernameCooldownEnd } from "#@/components/profile/util/usernameCooldown";
 import { createErrorNotification, getErrorMessage } from "#@/util";
 
 /** Shown in `profile.usernameRules.minLength`. */
 const USERNAME_MIN_LENGTH = 5;
 /** Server limit (`UpdateProfileDto.username.maxLength`). */
 const USERNAME_MAX_LENGTH = 20;
-/** Shown in `profile.usernameRules.cooldown`. */
-const USERNAME_COOLDOWN_DAYS = 30;
 
 const createUsernameFormSchema = (
   t: ReturnType<typeof useTranslation<"common">>["t"],
@@ -41,16 +39,6 @@ const createUsernameFormSchema = (
   });
 
 type UsernameFormValues = z.infer<ReturnType<typeof createUsernameFormSchema>>;
-
-/** Date from which the username can be changed again, or null if it can be changed now. */
-function getUsernameCooldownEnd(profile: ProfileResponseDto | undefined) {
-  if (!profile?.usernameLastUpdatedAt) return null;
-  const end = dayjs(profile.usernameLastUpdatedAt).add(
-    USERNAME_COOLDOWN_DAYS,
-    "day",
-  );
-  return end.isAfter(dayjs()) ? end.toDate() : null;
-}
 
 interface Props {
   userId: string;

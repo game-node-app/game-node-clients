@@ -1,0 +1,9 @@
+/* Pushed to the bottom of the stage, under the passport card. */
+.hint {
+  margin: auto 0 0;
+  padding-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--gn-dimmed);
+}

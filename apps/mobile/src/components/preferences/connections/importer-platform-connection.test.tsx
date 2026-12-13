@@ -14,6 +14,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import {
   ApiError,
+  ConnectionsService,
   OwnUserConnectionDto,
   UserConnectionDto,
 } from "@repo/wrapper/server";
@@ -65,7 +66,10 @@ vi.mock(
 );
 
 vi.mock("@capacitor/app", () => ({
-  App: { addListener: mocks.addListener },
+  App: {
+    addListener: mocks.addListener,
+    getLaunchUrl: vi.fn(async () => undefined),
+  },
 }));
 vi.mock("@capacitor/browser", () => ({
   Browser: { close: mocks.closeBrowser },
@@ -409,6 +413,135 @@ describe("Task 4.2 & 4.3: PreferencesConnectionItem (Web & Mobile)", () => {
 
     expect(screen.getByText("Internal DB error")).toBeTruthy();
     expect(screen.queryByText("Not connected")).toBeNull();
+  });
+});
+
+describe("Failed sync display and retry", () => {
+  function connection(
+    overrides: Partial<OwnUserConnectionDto> = {},
+  ): OwnUserConnectionDto {
+    return {
+      id: 10,
+      type: OwnUserConnectionDto.type.STEAM,
+      sourceUserId: "steam-10",
+      sourceUsername: "SyncBroken",
+      authStatus: OwnUserConnectionDto.authStatus.CONNECTED,
+      isImporterViable: true,
+      isImporterWatchViable: false,
+      isPlaytimeImportViable: true,
+      isAchievementImportViable: true,
+      isAutoImportEnabled: false,
+      autoImportCollection: null,
+      autoImportCollectionId: null,
+      profileUserId: "u1",
+      unprocessedCount: 4,
+      lastSyncedAt: "2026-10-20T10:00:00Z",
+      ...overrides,
+    };
+  }
+
+  it("ImporterPlatform: explains a failed sync and offers Retry instead of Import", async () => {
+    const retrySpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerRetrySyncV1")
+      .mockResolvedValue(undefined as never);
+
+    renderWithProviders(
+      <ImporterPlatform
+        type={UserConnectionDto.type.STEAM}
+        connection={connection({
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.FAILED,
+        })}
+      />,
+    );
+
+    expect(screen.getByText("Could not sync your library")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Import" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() =>
+      expect(retrySpy).toHaveBeenCalledWith(UserConnectionDto.type.STEAM),
+    );
+  });
+
+  it("ImporterPlatform: a private Steam library explains the privacy, not a generic failure", () => {
+    renderWithProviders(
+      <ImporterPlatform
+        type={UserConnectionDto.type.STEAM}
+        connection={connection({
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE,
+        })}
+      />,
+    );
+
+    expect(
+      screen.getByText("Your Steam game details are private"),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
+  it("Web PreferencesConnectionItem: shows the failure message and retries the sync", async () => {
+    const retrySpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerRetrySyncV1")
+      .mockResolvedValue(undefined as never);
+
+    mocks.ownConnection.data = connection({
+      lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.THROTTLED,
+    });
+
+    renderWithProviders(
+      <WebPreferencesConnectionItem type={UserConnectionDto.type.STEAM} />,
+    );
+
+    expect(
+      screen.getByText(
+        "Store is temporarily rate-limiting. Try again in a moment.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Connected")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() =>
+      expect(retrySpy).toHaveBeenCalledWith(UserConnectionDto.type.STEAM),
+    );
+  });
+
+  it("Web PreferencesConnectionItem: an expired connection asks to reconnect instead of retrying", () => {
+    mocks.ownConnection.data = connection({
+      lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED,
+    });
+
+    renderWithProviders(
+      <WebPreferencesConnectionItem type={UserConnectionDto.type.STEAM} />,
+    );
+
+    expect(screen.getByText("Reconnect required")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reconnect" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
+  it("Mobile PreferencesConnectionItem: shows the failure message and retries the sync", async () => {
+    const retrySpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerRetrySyncV1")
+      .mockResolvedValue(undefined as never);
+
+    mocks.ownConnection.data = connection({
+      lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.FAILED,
+    });
+
+    renderWithProviders(
+      <MobilePreferencesConnectionItem type={UserConnectionDto.type.STEAM} />,
+    );
+
+    expect(screen.getByText("Could not sync your library")).toBeTruthy();
+    expect(screen.queryByText("Connected")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() =>
+      expect(retrySpy).toHaveBeenCalledWith(UserConnectionDto.type.STEAM),
+    );
   });
 });
 

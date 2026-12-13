@@ -1,20 +1,19 @@
-import React, { useEffect } from "react";
-import CenteredLoading from "@/components/general/CenteredLoading";
-import { useRouter } from "next/router";
-import { Container } from "@mantine/core";
+import { useTranslation } from "@repo/locales";
+import { OnboardingView } from "@repo/ui";
+import { OpenGraph } from "@/components/general/OpenGraph";
 
-const Index = () => {
-    const router = useRouter();
-    useEffect(() => {
-        if (router.isReady) {
-            router.push("/wizard/init/username");
-        }
-    }, [router]);
-    return (
-        <Container fluid>
-            <CenteredLoading />
-        </Container>
-    );
-};
+/**
+ * "Living Shelf" onboarding. The app shell is skipped for this path (see
+ * `GlobalAppShell`); the flow renders full screen and keeps the current step
+ * in `?step=`, so refresh and Back keep their place.
+ */
+export default function OnboardingPage() {
+  const { t } = useTranslation();
 
-export default Index;
+  return (
+    <>
+      <OpenGraph title={`${t("onboarding.common.pageTitle")} - GameNode`} noIndex />
+      <OnboardingView />
+    </>
+  );
+}

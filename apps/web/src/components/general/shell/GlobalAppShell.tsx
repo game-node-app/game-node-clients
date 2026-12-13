@@ -39,6 +39,8 @@ const IGNORED_PATHNAMES = [
   "/awards",
   "/auth",
   "/oauth/consent",
+  // Onboarding is a full-screen flow with its own top bar and safe areas.
+  "/wizard/init",
 ];
 
 const DEFAULT_HEADER_HEIGHT = 56;

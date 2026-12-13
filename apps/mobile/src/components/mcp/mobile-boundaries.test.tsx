@@ -17,10 +17,13 @@ const mocks = vi.hoisted(() => ({
   open: vi.fn(),
   close: vi.fn(),
   addListener: vi.fn(),
+  getLaunchUrl: vi.fn(),
   remove: vi.fn(),
   notify: vi.fn(),
 }));
-vi.mock("@capacitor/app", () => ({ App: { addListener: mocks.addListener } }));
+vi.mock("@capacitor/app", () => ({
+  App: { addListener: mocks.addListener, getLaunchUrl: mocks.getLaunchUrl },
+}));
 vi.mock("@capacitor/browser", () => ({
   Browser: { open: mocks.open, close: mocks.close },
 }));
@@ -54,6 +57,7 @@ beforeEach(() => {
   // Single-process test run: reset the pathname other files leave behind, since getTabAwareHref reads it.
   window.history.replaceState({}, "", "/");
   mocks.addListener.mockResolvedValue({ remove: mocks.remove });
+  mocks.getLaunchUrl.mockResolvedValue(undefined);
   mocks.open.mockResolvedValue(undefined);
   mocks.close.mockResolvedValue(undefined);
 });
@@ -95,6 +99,22 @@ describe("native browser authorization boundary", () => {
     callback({ url: "app.gamenode://home?cookie=secret" });
     expect(mocks.open).not.toHaveBeenCalled();
     expect(history.location.pathname).toBe("/m/auth");
+  });
+  it("opens a shared profile address from the cold-start launch URL", async () => {
+    mocks.getLaunchUrl.mockResolvedValue({
+      url: "https://gamenode.app/bea-joga",
+    });
+    const history = createMemoryHistory();
+
+    render(
+      <Router history={history}>
+        <AppUrlListener />
+      </Router>,
+    );
+
+    await waitFor(() =>
+      expect(history.location.pathname).toBe("/home/bea-joga"),
+    );
   });
   it("reports browser-launch failure without logging signed URLs", async () => {
     mocks.open.mockRejectedValue(new Error("launch failed"));

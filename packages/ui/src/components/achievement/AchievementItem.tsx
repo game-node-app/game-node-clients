@@ -12,6 +12,7 @@ import { useTranslation } from "@repo/locales";
 import { AchievementProgressDto, AchievementV2Dto } from "@repo/wrapper/server";
 import { IconCheck } from "@tabler/icons-react";
 import { AchievementBadge } from "./AchievementBadge";
+import { getAchievementText } from "./util/achievementDefinitionText";
 
 interface Props {
   achievement: AchievementV2Dto;
@@ -23,6 +24,7 @@ const AchievementItem = ({ achievement, progress }: Props) => {
   const tier = progress?.tier ?? 0;
   const value = progress?.value ?? 0;
   const isSecret = achievement.name == null;
+  const text = getAchievementText(achievement, t);
   const nextThreshold = progress
     ? progress.nextThreshold
     : (achievement.tiers[0]?.threshold ?? null);
@@ -42,12 +44,12 @@ const AchievementItem = ({ achievement, progress }: Props) => {
         <AchievementBadge icon={achievement.icon} tier={tier} />
         <Stack gap={"0.5rem"} className={"grow"}>
           <Title fz={"1rem"}>
-            {isSecret ? t("achievements.labels.secret") : achievement.name}
+            {isSecret ? t("achievements.labels.secret") : text.name}
           </Title>
           <Text fz={"0.85rem"} className={"break-words"}>
             {isSecret
               ? t("achievements.labels.secretDescription")
-              : achievement.description}
+              : text.description}
           </Text>
           {!isSecret &&
             (isComplete ? (

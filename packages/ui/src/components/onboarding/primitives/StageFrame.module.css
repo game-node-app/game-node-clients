@@ -1,0 +1,79 @@
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 610px;
+  /* Fills the viewport under the top bar, so the page itself never scrolls. */
+  height: min(824px, calc(100dvh - 127px));
+  min-height: 593px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--gn-line);
+  border-radius: 16px;
+  background: var(--gn-surface);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 360px;
+  pointer-events: none;
+}
+
+.backdropImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+}
+
+.backdropScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--gn-surface) 15%, transparent),
+    color-mix(in srgb, var(--gn-surface) 92%, transparent) 72%,
+    var(--gn-surface)
+  );
+}
+
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  padding: 23px 31px 0;
+}
+
+.headerLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--gn-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gn-dimmed-2);
+}
+
+.badgeSlot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 28px 39px 32px;
+}

@@ -16,6 +16,7 @@ import LocalizedFormat from "dayjs/plugin/localizedFormat";
 import NotificationsManager from "./components/general/NotificationsManager";
 import AppUrlListener from "./components/general/AppUrlListener";
 import Tabs from "./Tabs";
+import { OnboardingGate } from "@/components/onboarding/OnboardingGate";
 import AppUpdateListener from "@/components/general/AppUpdateListener";
 import LiveUpdateListener from "@/components/general/LiveUpdateListener";
 import WrappedWidgetSync from "@/components/wrapped/WrappedWidgetSync";
@@ -294,6 +295,7 @@ const App: React.FC<{ initialTheme?: string | null }> = ({ initialTheme }) => {
                     <DailyWidgetSync />
                     <NotificationsManager />
                     <Tabs />
+                    <OnboardingGate />
                     {/*
                       Mobile host for `?settings=<tab>` links, including the
                       notifications gear: the web shell mounts the same shared
