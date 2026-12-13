@@ -5,7 +5,7 @@ import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { cn } from "#@/util";
 import { Skeleton, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { Activity } from "@repo/wrapper/server";
+import type { ActivityResponseDto as Activity } from "@repo/wrapper/server";
 
 interface Props extends Omit<ActivityItemProps, "activity"> {
   userId?: string;

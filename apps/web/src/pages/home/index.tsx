@@ -28,9 +28,9 @@ import {
   WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
-import { Activity } from "@repo/wrapper/server";
+import { ActivityResponseDto } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
-import type = Activity.type;
+import type = ActivityResponseDto.type;
 
 const HomeViewPresenter = buildPresenterComponent("HomeView", HomeView);
 const RecentBlogPostsPresenter = buildPresenterComponent(

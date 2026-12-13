@@ -901,7 +901,7 @@ export function useReportCaptureMutation() {
   >({
     mutationKey: ["captures", "report"],
     mutationFn: ({ captureId, report }) =>
-      CapturesService.capturesControllerReportCaptureV1(captureId, report),
+      CapturesService.captureReportControllerReportCaptureV1(captureId, report),
     onError: createErrorNotification,
   });
 }

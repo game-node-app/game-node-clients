@@ -7,7 +7,7 @@ import { MantineProvider } from "@mantine/core";
 import { UIProvider } from "@repo/ui";
 import {
   AchievementsService,
-  Activity,
+  ActivityResponseDto as Activity,
   BlogArticleDto,
   BlogReviewDto,
   CollectionEntry,

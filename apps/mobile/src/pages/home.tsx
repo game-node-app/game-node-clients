@@ -17,12 +17,12 @@ import {
   TrendingReviewCarousel,
   WhatToPlayHomeBlock,
 } from "@repo/ui";
-import { Activity } from "@repo/wrapper/server";
+import { ActivityResponseDto } from "@repo/wrapper/server";
 import { IconCamera } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useRef } from "react";
-import ActivityType = Activity.type;
+import ActivityType = ActivityResponseDto.type;
 
 const HomeViewPresenter = buildPresenterComponent("HomeView", HomeView);
 const RecentBlogPostsPresenter = buildPresenterComponent(

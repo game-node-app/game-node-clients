@@ -24,6 +24,7 @@ import { useI18nContext, useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
 import {
   BulkCaptureActionDto,
+  CreateReportRequestDto,
   FindTranslationsRequestDto,
 } from "@repo/wrapper/server";
 import {
@@ -65,6 +66,7 @@ import { ThemeScope } from "#@/theme/ThemeScope";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { UserFollowActions } from "#@/components/follow/input/UserFollowActions";
+import { ReportCreateFormModal } from "#@/components/report/modal/ReportCreateFormModal";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import {
   ContentTranslationSwap,
@@ -234,6 +236,10 @@ function CaptureViewerContent({
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
   const [editModalOpened, setEditModalOpened] = useState(false);
   const [reportModalOpened, setReportModalOpened] = useState(false);
+  // Comment currently being reported, through the unified reports queue.
+  const [reportedCommentId, setReportedCommentId] = useState<string | null>(
+    null,
+  );
   const [deleteModalOpened, setDeleteModalOpened] = useState(false);
   const [imageZoom, setImageZoom] = useState<CaptureImageZoom>({
     ...IDENTITY_ZOOM,
@@ -491,11 +497,31 @@ function CaptureViewerContent({
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (editModalOpened || reportModalOpened || deleteModalOpened) {
+      if (
+        editModalOpened ||
+        reportModalOpened ||
+        reportedCommentId !== null ||
+        deleteModalOpened
+      ) {
         return;
       }
 
       const target = event.target as HTMLElement | null;
+
+      // Mantine's Modal handles Escape in a capture-phase window listener and
+      // closes on it. With a nested modal open, that state update re-registers
+      // this listener before the same real event bubbles here, so the guard
+      // above no longer applies; a key aimed at another dialog (the nested
+      // modals portal outside this one) must be ignored regardless of state.
+      const targetDialog =
+        target instanceof Element ? target.closest('[role="dialog"]') : null;
+
+      if (
+        targetDialog &&
+        !targetDialog.querySelector("[data-gn-media-viewer]")
+      ) {
+        return;
+      }
 
       if (
         target &&
@@ -573,6 +599,7 @@ function CaptureViewerContent({
     navigateBy,
     onClose,
     reportModalOpened,
+    reportedCommentId,
     resetImageZoom,
     toggleLike,
     zoomByFactor,
@@ -1958,6 +1985,7 @@ function CaptureViewerContent({
                 captureId={capture.id}
                 commentsCount={capture.commentsCount}
                 viewerId={viewerId}
+                onReportComment={setReportedCommentId}
                 listClassName={"max-h-64"}
               />
             </div>
@@ -2325,6 +2353,7 @@ function CaptureViewerContent({
                     captureId={capture.id}
                     commentsCount={capture.commentsCount}
                     viewerId={viewerId}
+                    onReportComment={setReportedCommentId}
                     dense
                   />
                 </>
@@ -2351,6 +2380,12 @@ function CaptureViewerContent({
         opened={reportModalOpened}
         onClose={() => setReportModalOpened(false)}
         capture={capture}
+      />
+      <ReportCreateFormModal
+        opened={reportedCommentId !== null}
+        onClose={() => setReportedCommentId(null)}
+        sourceId={reportedCommentId ?? ""}
+        sourceType={CreateReportRequestDto.sourceType.CAPTURE_COMMENT}
       />
       <Modal
         opened={deleteModalOpened}

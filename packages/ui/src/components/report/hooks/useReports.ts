@@ -2,7 +2,7 @@ import { ExtendedUseQueryResult } from "#@/util/types/ExtendedUseQueryResult";
 import {
   PaginatedReportResponseDto,
   ReportService,
-} from "../../../../../wrapper/src/server";
+} from "@repo/wrapper/server";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useReports(
@@ -11,7 +11,7 @@ export function useReports(
   includeClosed: boolean = false,
 ): ExtendedUseQueryResult<PaginatedReportResponseDto> {
   const queryClient = useQueryClient();
-  const queryKey = ["reports", "all", offset, limit];
+  const queryKey = ["reports", "all", includeClosed, offset, limit];
   const invalidate = () => {
     queryClient.invalidateQueries({
       // ["reports", "all"]
@@ -28,6 +28,9 @@ export function useReports(
           limit,
         );
       },
+      // The admin QueryClient does not refetch on mount; an invalidated
+      // background query must still fetch when its screen opens again.
+      refetchOnMount: true,
     }),
     queryKey,
     invalidate,

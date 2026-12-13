@@ -14,7 +14,10 @@ import {
 } from "#@/components/game/util/getSizedImageUrl";
 import { Link } from "#@/util";
 import { Group } from "@mantine/core";
-import { AchievementIconDto, Activity } from "@repo/wrapper/server";
+import {
+  AchievementIconDto,
+  ActivityResponseDto as Activity,
+} from "@repo/wrapper/server";
 import classes from "./XboxActivityItem.module.css";
 
 /**

@@ -1,17 +1,14 @@
 import { InitialItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { ItemLikesButton } from "#@/components/statistics/input/ItemLikesButton";
 import {
-  Activity,
   ActivityResponseDto,
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
 import sourceType = StatisticsSourceRequestDto.sourceType;
 
-export type ActivityLikesItem =
-  | (Activity & {
-      statistics?: InitialItemStatistics | null;
-    })
-  | ActivityResponseDto;
+export type ActivityLikesItem = Omit<ActivityResponseDto, "statistics"> & {
+  statistics?: InitialItemStatistics | null;
+};
 
 interface Props {
   activity: ActivityLikesItem;

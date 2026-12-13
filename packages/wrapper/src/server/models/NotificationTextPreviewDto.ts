@@ -6,6 +6,10 @@ import type { NotificationGameContextDto } from './NotificationGameContextDto';
 export type NotificationTextPreviewDto = {
     text: string;
     action?: NotificationTextPreviewDto.action;
+    /**
+     * Whether the moderation outcome removed content, for moderation alerts
+     */
+    contentRemoved?: boolean;
     reason?: string;
     /**
      * Goal target, for goal reminders
@@ -29,6 +33,7 @@ export namespace NotificationTextPreviewDto {
         ALERT = 'alert',
         SUSPENSION = 'suspension',
         BAN = 'ban',
+        CONTENT_REMOVED = 'content_removed',
     }
 }
 

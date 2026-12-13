@@ -5,7 +5,7 @@
 import type { CreateReportRequestDto } from '../models/CreateReportRequestDto';
 import type { HandleReportRequestDto } from '../models/HandleReportRequestDto';
 import type { PaginatedReportResponseDto } from '../models/PaginatedReportResponseDto';
-import type { Report } from '../models/Report';
+import type { ReportDetailDto } from '../models/ReportDetailDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -49,12 +49,12 @@ export class ReportService {
     }
     /**
      * @param id
-     * @returns Report
+     * @returns ReportDetailDto
      * @throws ApiError
      */
     public static reportControllerFindOneByIdV1(
         id: number,
-    ): CancelablePromise<Report> {
+    ): CancelablePromise<ReportDetailDto> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/v1/report/{id}',

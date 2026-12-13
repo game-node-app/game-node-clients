@@ -9,9 +9,10 @@ export type ReportCaptureDto = {
 export namespace ReportCaptureDto {
     export enum category {
         SPAM = 'spam',
+        PERSONAL = 'personal',
+        NUDITY = 'nudity',
         SPOILER = 'spoiler',
         SENSITIVE = 'sensitive',
-        PERSONAL = 'personal',
         OTHER = 'other',
     }
 }

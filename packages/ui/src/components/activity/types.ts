@@ -1,7 +1,6 @@
-import { Activity, ActivityResponseDto } from "@repo/wrapper/server";
+import type { ActivityResponseDto } from "@repo/wrapper/server";
 
-export type ActivityItemData = Activity &
-  Partial<Pick<ActivityResponseDto, "game" | "statistics">>;
+export type ActivityItemData = ActivityResponseDto;
 
 export interface ActivityItemProps {
   activity: ActivityItemData;
