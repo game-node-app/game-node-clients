@@ -125,8 +125,9 @@ function GameInfoHeroScore({ game }: { game: Game }) {
 
 /**
  * Game page hero: artwork backdrop, cover, credit line, title and genres, the
- * library actions and the average score. Full-bleed on mobile (the transparent
- * app header draws over it), a 1144 × 440 rounded panel from `lg` up.
+ * library actions and the average score. Full-bleed on mobile — the page breaks
+ * it out of the shell gutter and the transparent app header draws over it — and
+ * a 1144 × 440 rounded panel from `lg` up.
  */
 function GameInfoHero({ game }: { game: Game }) {
   const { t, i18n } = useTranslation();
