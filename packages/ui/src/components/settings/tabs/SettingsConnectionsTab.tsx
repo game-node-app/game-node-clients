@@ -8,7 +8,9 @@ import {
 } from "@repo/wrapper/server";
 import { IconChevronRight, IconSparkles } from "@tabler/icons-react";
 import { useAvailableConnections } from "#@/components/connections/hooks/useAvailableConnections";
+import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
+import { getConnectionSyncFailureMessageKey } from "#@/components/connections/util/connectionSyncState";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { usePreferencesConnectionStatus } from "#@/components/preferences/handlers/connections/PreferencesConnectionItem";
 import { PreferencesConnectionModal } from "#@/components/preferences/handlers/connections/PreferencesConnectionModal";
@@ -40,9 +42,11 @@ function SettingsConnectionRow({
     userConnection,
     isLookupError,
     requiresReauth,
+    isSyncFailed,
     isConnected,
     isEligible,
   } = usePreferencesConnectionStatus(type);
+  const retrySync = useRetryConnectionSync();
 
   // The raw error is only logged; the user sees a plain message and a retry action.
   useEffect(() => {
@@ -60,6 +64,20 @@ function SettingsConnectionRow({
     </Text>
   ) : requiresReauth ? (
     t("preferences.messages.reauthRequired")
+  ) : isSyncFailed ? (
+    <Text
+      component={"span"}
+      fz={13}
+      c={"inherit"}
+      className={"text-status-warning-text"}
+    >
+      {t(
+        getConnectionSyncFailureMessageKey(
+          type,
+          userConnection.data?.lastSyncOutcome,
+        ),
+      )}
+    </Text>
   ) : isConnected ? (
     t("importer.connection.connectedAs", {
       username: userConnection.data!.sourceUsername,
@@ -104,6 +122,10 @@ function SettingsConnectionRow({
             <SettingsPill tone={"danger"} withDot>
               {t("preferences.statuses.reauthRequired")}
             </SettingsPill>
+          ) : isSyncFailed ? (
+            <SettingsPill tone={"danger"} withDot>
+              {t("onboarding.stores.importFailed")}
+            </SettingsPill>
           ) : isConnected ? (
             <SettingsPill tone={"success"} withDot>
               {t("preferences.statuses.connected")}
@@ -113,13 +135,24 @@ function SettingsConnectionRow({
         description={description}
         rightSection={
           <Group gap={6}>
-            {isConnected && !requiresReauth && isEligible && (
+            {isConnected && !requiresReauth && !isSyncFailed && isEligible && (
               <SettingsButton
                 component={Link}
                 href={`/importer/${type.valueOf()}`}
                 variant={"ghost"}
               >
                 {t("importer.connection.importGames")}
+              </SettingsButton>
+            )}
+            {isConnected && isSyncFailed && (
+              <SettingsButton
+                variant={"primary"}
+                loading={retrySync.isPending}
+                onClick={() => {
+                  retrySync.mutate(type);
+                }}
+              >
+                {t("actions.retry")}
               </SettingsButton>
             )}
             {requiresReauth ? (

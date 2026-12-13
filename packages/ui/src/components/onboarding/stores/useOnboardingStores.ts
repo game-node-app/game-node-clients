@@ -8,6 +8,10 @@ import {
   type FindAvailableConnectionsResponseDto,
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import {
+  isConnectionReauthRequired,
+  isConnectionSyncFailureOutcome,
+} from "#@/components/connections/util/connectionSyncState";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { createErrorNotification } from "#@/util";
@@ -25,29 +29,10 @@ export const ONBOARDING_PRIMARY_STORE_TYPES = [
 ] as const;
 
 /** Outcomes in which the server says the sync failed and nothing was imported. */
-export function isSyncFailureOutcome(
-  outcome: OwnUserConnectionDto.lastSyncOutcome | undefined,
-): boolean {
-  return (
-    outcome === OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE ||
-    outcome === OwnUserConnectionDto.lastSyncOutcome.THROTTLED ||
-    outcome === OwnUserConnectionDto.lastSyncOutcome.INCOMPLETE ||
-    outcome === OwnUserConnectionDto.lastSyncOutcome.FAILED ||
-    outcome === OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED
-  );
-}
+export const isSyncFailureOutcome = isConnectionSyncFailureOutcome;
 
 /** Whether the store has to be authenticated again before it can sync. */
-export function requiresReauth(
-  connection: OwnUserConnectionDto | undefined,
-): boolean {
-  return (
-    connection?.authStatus ===
-      OwnUserConnectionDto.authStatus.REAUTH_REQUIRED ||
-    connection?.lastSyncOutcome ===
-      OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED
-  );
-}
+export const requiresReauth = isConnectionReauthRequired;
 
 /**
  * State of one store row, derived only from real connection data. Polling that

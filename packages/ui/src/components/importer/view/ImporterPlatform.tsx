@@ -1,3 +1,9 @@
+import {
+  getConnectionSyncFailureMessageKey,
+  isConnectionReauthRequired,
+  isConnectionSyncFailed,
+} from "#@/components/connections/util/connectionSyncState";
+import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
 import { PreferencesConnectionModal } from "#@/components/preferences/handlers/connections/PreferencesConnectionModal";
 import { useOpenExternalUrl } from "#@/context";
@@ -48,8 +54,9 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
   }, [name, type]);
 
   const isConnected = connection != null;
-  const isReauthRequired =
-    connection?.authStatus === OwnUserConnectionDto.authStatus.REAUTH_REQUIRED;
+  const isReauthRequired = isConnectionReauthRequired(connection);
+  const isSyncFailed = isConnectionSyncFailed(connection);
+  const retrySync = useRetryConnectionSync();
 
   const lastSyncedAt = connection?.lastSyncedAt;
   const formattedLastSynced = useMemo(() => {
@@ -72,6 +79,17 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
         {t("importer.connection.reconnect")}
       </Button>
     </Link>
+  ) : isSyncFailed ? (
+    <Button
+      color="yellow"
+      variant="light"
+      size="sm"
+      className={"shrink-0"}
+      loading={retrySync.isPending}
+      onClick={() => retrySync.mutate(type)}
+    >
+      {t("actions.retry")}
+    </Button>
   ) : isConnected ? (
     <Link href={`/importer/${type.valueOf()}`} className={"shrink-0"}>
       <Button size="sm" rightSection={<IconChevronRight size={16} />}>
@@ -95,59 +113,75 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
         />
       )}
       <Group
-        wrap="nowrap"
+        wrap="wrap"
         gap="md"
         className={
           "w-full max-w-xl rounded-xl border border-solid border-line bg-panel p-4"
         }
       >
-        <Box
-          className={
-            "flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-panel-inset"
-          }
-        >
-          <Image
-            alt={t("preferences.labels.connectionIcon")}
-            src={getServerStoredIcon(iconName ?? type.valueOf())}
-            w={32}
-            h={32}
-          />
-        </Box>
-        <Stack gap={6} className={"min-w-0 flex-1 items-start"}>
-          <Title order={4} size={"h5"} lh={1.2}>
-            {connectionName}
-          </Title>
+        <Group wrap="nowrap" gap="md" className={"min-w-[200px] flex-1"}>
+          <Box
+            className={
+              "flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-panel-inset"
+            }
+          >
+            <Image
+              alt={t("preferences.labels.connectionIcon")}
+              src={getServerStoredIcon(iconName ?? type.valueOf())}
+              w={32}
+              h={32}
+            />
+          </Box>
+          <Stack gap={6} className={"min-w-0 flex-1 items-start"}>
+            <Title order={4} size={"h5"} lh={1.2}>
+              {connectionName}
+            </Title>
 
-          {isReauthRequired ? (
-            <Badge color="yellow" variant="light" size="sm">
-              {t("importer.connection.reauthRequired")}
-            </Badge>
-          ) : connection?.unprocessedCount != null ? (
-            connection.unprocessedCount > 0 ? (
-              <Badge color="blue" variant="filled" size="sm">
-                {t("importer.connection.availableCount", {
-                  count: connection.unprocessedCount,
+            {isReauthRequired ? (
+              <Badge color="yellow" variant="light" size="sm">
+                {t("importer.connection.reauthRequired")}
+              </Badge>
+            ) : isSyncFailed ? (
+              <>
+                <Badge color="yellow" variant="light" size="sm">
+                  {t("onboarding.stores.importFailed")}
+                </Badge>
+                <Text size="xs" c="dimmed" lh={1.3}>
+                  {t(
+                    getConnectionSyncFailureMessageKey(
+                      type,
+                      connection?.lastSyncOutcome,
+                    ),
+                  )}
+                </Text>
+              </>
+            ) : connection?.unprocessedCount != null ? (
+              connection.unprocessedCount > 0 ? (
+                <Badge color="blue" variant="filled" size="sm">
+                  {t("importer.connection.availableCount", {
+                    count: connection.unprocessedCount,
+                  })}
+                </Badge>
+              ) : (
+                <Badge color="teal" variant="light" size="sm">
+                  {t("importer.connection.allCaughtUp")}
+                </Badge>
+              )
+            ) : !isConnected ? (
+              <Text size="xs" c="dimmed" lh={1.3}>
+                {t("importer.connection.notConnected")}
+              </Text>
+            ) : null}
+
+            {formattedLastSynced && (
+              <Text size="xs" c="dimmed" lh={1.3}>
+                {t("importer.connection.lastSynced", {
+                  time: formattedLastSynced,
                 })}
-              </Badge>
-            ) : (
-              <Badge color="teal" variant="light" size="sm">
-                {t("importer.connection.allCaughtUp")}
-              </Badge>
-            )
-          ) : !isConnected ? (
-            <Text size="xs" c="dimmed" lh={1.3}>
-              {t("importer.connection.notConnected")}
-            </Text>
-          ) : null}
-
-          {formattedLastSynced && (
-            <Text size="xs" c="dimmed" lh={1.3}>
-              {t("importer.connection.lastSynced", {
-                time: formattedLastSynced,
-              })}
-            </Text>
-          )}
-        </Stack>
+              </Text>
+            )}
+          </Stack>
+        </Group>
         {action}
       </Group>
     </>

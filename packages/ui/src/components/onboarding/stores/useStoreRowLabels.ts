@@ -1,5 +1,6 @@
 import { useTranslation } from "@repo/locales";
-import { OwnUserConnectionDto, UserConnectionDto } from "@repo/wrapper/server";
+import { UserConnectionDto } from "@repo/wrapper/server";
+import { getConnectionSyncFailureMessageKey } from "#@/components/connections/util/connectionSyncState";
 import type { OnboardingStoreState } from "../types";
 import { requiresReauth, type StoreConnectionRow } from "./useOnboardingStores";
 
@@ -53,27 +54,13 @@ export function useStoreRowLabels() {
       if (requiresReauth(connection)) {
         return t("preferences.statuses.reauthRequired");
       }
-      if (
-        row.type === UserConnectionDto.type.STEAM &&
-        connection?.lastSyncOutcome ===
-          OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE
-      ) {
-        return t("onboarding.stores.syncFailed.steamPrivate");
-      }
-      if (
-        connection?.lastSyncOutcome ===
-        OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE
-      ) {
-        return t("onboarding.stores.syncFailed.unavailable");
-      }
-      if (
-        connection?.lastSyncOutcome ===
-        OwnUserConnectionDto.lastSyncOutcome.THROTTLED
-      ) {
-        return t("onboarding.stores.syncFailed.throttled");
-      }
 
-      return t("onboarding.stores.syncFailed.generic");
+      return t(
+        getConnectionSyncFailureMessageKey(
+          row.type,
+          connection?.lastSyncOutcome,
+        ),
+      );
     }
 
     return t(getDescriptionKey(row));

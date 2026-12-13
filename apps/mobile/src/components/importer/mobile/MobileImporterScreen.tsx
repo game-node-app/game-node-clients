@@ -16,7 +16,9 @@ import {
   cn,
   formatRelativeTime,
   getServerStoredIcon,
+  isConnectionSyncFailed,
   useImporterController,
+  useRetryConnectionSync,
   useRouter,
   type ImporterOrderBy,
   type ImporterScreenProps,
@@ -135,6 +137,18 @@ export function MobileImporterScreen({ source, refresher }: Props) {
   const importing = phase === "importing";
   const result = phase === "result";
   const showBottomBar = selectionMode || importing || result;
+
+  const retrySync = useRetryConnectionSync();
+
+  // Retrying from inside a source also clears a failed sync on the server, so
+  // the connection stops reporting a failure once the entries read succeeds.
+  async function retryFromConnection() {
+    if (isConnectionSyncFailed(connection)) {
+      await retrySync.mutateAsync(connection!.type).catch(() => {});
+    }
+
+    await entriesQuery.refetch();
+  }
 
   useIonViewDidEnter(() => setIsViewActive(true));
   useIonViewWillLeave(() => setIsViewActive(false));
@@ -383,7 +397,7 @@ export function MobileImporterScreen({ source, refresher }: Props) {
                 sourceName={sourceName}
                 privacyUrl={privacyUrl}
                 onRetry={() => {
-                  void entriesQuery.refetch();
+                  void retryFromConnection();
                 }}
               />
             ) : screenState === "allImported" ? (

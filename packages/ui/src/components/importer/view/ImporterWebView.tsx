@@ -1,4 +1,6 @@
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
+import { isConnectionSyncFailed } from "#@/components/connections/util/connectionSyncState";
+import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { useImporterController } from "#@/components/importer/hooks/useImporterController";
 import {
   getImporterStatusOptions,
@@ -68,6 +70,17 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
   } = controller;
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const retrySync = useRetryConnectionSync();
+
+  // Retrying from inside a source also clears a failed sync on the server, so
+  // the connection stops reporting a failure once the entries read succeeds.
+  const retryFromConnection = async () => {
+    if (isConnectionSyncFailed(connection)) {
+      await retrySync.mutateAsync(connection!.type).catch(() => {});
+    }
+
+    await entriesQuery.refetch();
+  };
 
   const sortOptions = useMemo(() => {
     const options: Array<{ value: ImporterOrderBy; label: string }> = [];
@@ -225,7 +238,7 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
           username={connectionUsername}
           privacyUrl={privacyUrl}
           onRetry={() => {
-            void entriesQuery.refetch();
+            void retryFromConnection();
           }}
         />
       )}
@@ -241,7 +254,7 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
             radius={"xs"}
             variant={"default"}
             onClick={() => {
-              void entriesQuery.refetch();
+              void retryFromConnection();
             }}
           >
             {t("importer.redesign.privateLibrary.tryAgain")}

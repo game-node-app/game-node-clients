@@ -5,4 +5,5 @@
 export * from "./useAvailableConnections";
 export * from "./useOwnUserConnectionByType";
 export * from "./useOwnUserConnections";
+export * from "./useRetryConnectionSync";
 export * from "./useUserConnections";
