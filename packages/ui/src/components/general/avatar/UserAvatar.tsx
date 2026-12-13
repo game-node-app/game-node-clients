@@ -20,6 +20,8 @@ export function UserAvatar({
   userId,
   profile,
   src,
+  alt = "",
+  imageProps,
   children,
   ...others
 }: UserAvatarProps) {
@@ -37,7 +39,12 @@ export function UserAvatar({
       : undefined;
 
   return (
-    <Avatar src={avatarVideo ? undefined : avatarFileSrc} {...others}>
+    <Avatar
+      src={avatarVideo ? undefined : avatarFileSrc}
+      alt={alt}
+      imageProps={{ loading: "lazy", decoding: "async", ...imageProps }}
+      {...others}
+    >
       {avatarVideo ? (
         <ProfileVideo
           video={avatarVideo}

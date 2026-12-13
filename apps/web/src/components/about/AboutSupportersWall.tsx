@@ -8,6 +8,7 @@ import {
 import type { SupporterWallItemDto } from "@repo/wrapper/server";
 import Link from "next/link";
 import { useState } from "react";
+import { DeferredSection } from "@/components/general/DeferredSection";
 import styles from "./AboutClosing.module.css";
 import { aboutAsset } from "./aboutAssets";
 import {
@@ -89,8 +90,11 @@ const WallSkeletons = () => (
  * `GET /v1/supporters`; cards link to each profile and the dashed card closes
  * the grid with the subscription flow. On narrow screens only the first seven
  * supporters and the CTA are shown until "See more" expands the rest.
+ *
+ * The wall is far below the fold, so its body (and the request behind it) only
+ * mounts near the viewport; the `<section>` stays in the DOM meanwhile.
  */
-const AboutSupportersWall = () => {
+const AboutSupportersWallBody = () => {
   const { t } = useTranslation();
   const supporterHref = useSupporterEntryHref();
   const wall = useInfiniteSupportersWall({ limit: WALL_LIMIT });
@@ -98,7 +102,6 @@ const AboutSupportersWall = () => {
   const items = wall.data?.pages.flatMap((page) => page.data) ?? [];
   const visibleItems = items.slice(0, WALL_INITIAL_VISIBLE);
   const extraItems = items.slice(WALL_INITIAL_VISIBLE);
-  const titleId = "about-wall-title";
 
   const errorState = (
     <div className={styles.wallState} role="alert">
@@ -191,6 +194,13 @@ const AboutSupportersWall = () => {
     </>
   );
 
+  return body;
+};
+
+const AboutSupportersWall = () => {
+  const { t } = useTranslation();
+  const titleId = "about-wall-title";
+
   return (
     <Box
       component="section"
@@ -210,7 +220,9 @@ const AboutSupportersWall = () => {
           </p>
         </header>
 
-        {body}
+        <DeferredSection minHeight={560}>
+          <AboutSupportersWallBody />
+        </DeferredSection>
 
         <p className={styles.wallNote}>{t("about.wall.note")}</p>
       </div>

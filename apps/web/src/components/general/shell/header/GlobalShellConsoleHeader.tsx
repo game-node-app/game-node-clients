@@ -1,5 +1,3 @@
-import { CommandCenter } from "@/components/general/shell/command-center/CommandCenter";
-import { CommandCenterModalOutlet } from "@/components/general/shell/command-center/CommandCenterModalOutlet";
 import { CommandCenterContextProvider } from "@/components/general/shell/command-center/context/CommandCenterContext";
 import { ConsoleAccountMenu } from "@/components/general/shell/header/ConsoleAccountMenu";
 import GlobalShellHeaderNotifications from "@/components/general/shell/header/GlobalShellHeaderNotifications";
@@ -10,7 +8,30 @@ import { useWindowScroll } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { cn, GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import styles from "./GlobalShellConsoleHeader.module.css";
+
+/**
+ * The command center (spotlight + its modals) is closed on first paint and
+ * pulls Tiptap/ProseMirror and `@mantine/dates` along, so it is a client-only
+ * chunk instead of part of the app entry. Unlike the default header it stays
+ * mounted while signed out: console users reach it through the spotlight
+ * shortcut, which has always worked without an account.
+ */
+const CommandCenter = dynamic(
+  () =>
+    import("@/components/general/shell/command-center/CommandCenter").then(
+      (module) => module.CommandCenter,
+    ),
+  { ssr: false },
+);
+const CommandCenterModalOutlet = dynamic(
+  () =>
+    import(
+      "@/components/general/shell/command-center/CommandCenterModalOutlet"
+    ).then((module) => module.CommandCenterModalOutlet),
+  { ssr: false },
+);
 
 /** Header becomes opaque once the page has scrolled past this offset. */
 const SCROLLED_OFFSET = 24;

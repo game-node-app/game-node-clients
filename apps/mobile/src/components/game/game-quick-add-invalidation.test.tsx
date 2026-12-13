@@ -93,17 +93,19 @@ it("invalidates the library caches after the quick add writes an entry", async (
       "collectionsEntriesControllerCreateOrUpdateV1",
     )
     .mockResolvedValue(undefined as never);
-  vi.spyOn(
-    PreferredPlatformService,
-    "preferredPlatformControllerFindAllByUserIdV1",
-  ).mockResolvedValue([
-    {
-      id: 1,
-      libraryUserId: "viewer",
-      platformId: 6,
-      enabled: true,
-    } as never,
-  ]);
+  const preferredPlatformsSpy = vi
+    .spyOn(
+      PreferredPlatformService,
+      "preferredPlatformControllerFindAllByUserIdV1",
+    )
+    .mockResolvedValue([
+      {
+        id: 1,
+        libraryUserId: "viewer",
+        platformId: 6,
+        enabled: true,
+      } as never,
+    ]);
 
   const client = new QueryClient({
     defaultOptions: {
@@ -138,6 +140,12 @@ it("invalidates the library caches after the quick add writes an entry", async (
     </MantineProvider>,
   );
 
+  // Nothing is read until the menu is opened.
+  expect(preferredPlatformsSpy).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole("button", { name: "quick-add" }));
+  const menuItems = await screen.findAllByRole("menuitem");
+
   // The mutation only writes once the enabled preferred platforms are loaded.
   await waitFor(() =>
     expect(
@@ -145,8 +153,7 @@ it("invalidates the library caches after the quick add writes an entry", async (
     ).toBe("success"),
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "quick-add" }));
-  fireEvent.click((await screen.findAllByRole("menuitem"))[0]);
+  fireEvent.click(menuItems[0]);
 
   await waitFor(() => expect(createSpy).toHaveBeenCalled());
   await waitFor(() =>

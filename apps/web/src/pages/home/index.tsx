@@ -1,4 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
+import type { GetServerSideProps } from "next";
+import dynamic from "next/dynamic";
+import {
+  dehydrate,
+  type DehydratedState,
+  QueryClient,
+} from "@tanstack/react-query";
 import { Group, SimpleGrid, Stack } from "@mantine/core";
 import {
   BackToTopButton,
@@ -13,14 +20,10 @@ import {
   GameView,
   GameViewLayoutOption,
   getErrorMessage,
-  HomeCapturesSection,
   HomeEventsSection,
   HomeGameHero,
   HomeView,
-  RecentActivityList,
-  RecentBlogPostsCarousel,
-  ReleaseStrip,
-  TrendingReviewCarousel,
+  prefetchHomeHero,
   useAppExperience,
   useSearchGames,
   useUrlState,
@@ -30,17 +33,107 @@ import {
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
 import { Activity } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
+import { DeferredSection } from "@/components/general/DeferredSection";
+import { OpenGraph } from "@/components/general/OpenGraph";
+import { fetchForSeo } from "@/util/seo";
 import type = Activity.type;
+
+// Below-the-fold sections use direct `@repo/ui/lazy/*` subpath exports so
+// `next/dynamic` does not pull the entire `@repo/ui` barrel into `/home`.
+const TrendingReviewCarousel = dynamic(
+  () =>
+    import("@repo/ui/lazy/TrendingReviewCarousel").then(
+      (mod) => mod.TrendingReviewCarousel,
+    ),
+  { ssr: false },
+);
+const HomeCapturesSection = dynamic(
+  () =>
+    import("@repo/ui/lazy/HomeCapturesSection").then(
+      (mod) => mod.HomeCapturesSection,
+    ),
+  { ssr: false },
+);
+const RecentActivityList = dynamic(
+  () =>
+    import("@repo/ui/lazy/RecentActivityList").then(
+      (mod) => mod.RecentActivityList,
+    ),
+  { ssr: false },
+);
+const LazyRecentBlogPostsCarousel = dynamic(
+  () =>
+    import("@repo/ui/lazy/RecentBlogPostsCarousel").then(
+      (mod) => mod.RecentBlogPostsCarousel,
+    ),
+  { ssr: false },
+);
+const LazyReleaseStrip = dynamic(
+  () => import("@repo/ui/lazy/ReleaseStrip").then((mod) => mod.ReleaseStrip),
+  { ssr: false },
+);
+
+// Public `/home` hero data is shared across all visitors; a short in-process
+// SWR cache avoids paying two upstream API round-trips on every SSR request.
+const HOME_SSR_CACHE_TTL_MS = 60_000;
+let cachedHomeState: { state: DehydratedState; expiresAt: number } | null =
+  null;
+let inflightHomeState: Promise<DehydratedState> | null = null;
+
+function loadHomeDehydratedState(): Promise<DehydratedState> {
+  if (inflightHomeState) return inflightHomeState;
+  inflightHomeState = (async () => {
+    const queryClient = new QueryClient();
+    await fetchForSeo(() => prefetchHomeHero(queryClient));
+    const state = dehydrate(queryClient);
+    // Only cache when at least one query succeeded so transient upstream
+    // outages don't pin an empty SSR shell for 60 s.
+    if (state.queries.length > 0) {
+      cachedHomeState = {
+        state,
+        expiresAt: Date.now() + HOME_SSR_CACHE_TTL_MS,
+      };
+    }
+    return state;
+  })().finally(() => {
+    inflightHomeState = null;
+  });
+  return inflightHomeState;
+}
+
+export const getServerSideProps: GetServerSideProps = async ({ res }) => {
+  res.setHeader(
+    "Cache-Control",
+    "public, s-maxage=60, stale-while-revalidate=300",
+  );
+  const now = Date.now();
+  let dehydratedState: DehydratedState;
+  if (cachedHomeState && now < cachedHomeState.expiresAt) {
+    dehydratedState = cachedHomeState.state;
+  } else if (cachedHomeState) {
+    // Stale-while-revalidate: serve the last snapshot immediately and refresh
+    // in the background so TTFB stays near 0 ms.
+    dehydratedState = cachedHomeState.state;
+    void loadHomeDehydratedState();
+  } else {
+    dehydratedState = await loadHomeDehydratedState();
+  }
+
+  return {
+    props: {
+      dehydratedState,
+    },
+  };
+};
 
 const HomeViewPresenter = buildPresenterComponent("HomeView", HomeView);
 const RecentBlogPostsPresenter = buildPresenterComponent(
   "RecentBlogPostsCarousel",
-  RecentBlogPostsCarousel,
+  () => <LazyRecentBlogPostsCarousel />,
 );
-const HomeReleasesPresenter = buildPresenterComponent(
-  "HomeReleases",
-  ReleaseStrip,
-);
+const HomeReleasesPresenter = buildPresenterComponent("HomeReleases", () => (
+  <LazyReleaseStrip />
+));
 
 const HomePage = () => {
   const { t } = useTranslation();
@@ -99,11 +192,7 @@ const HomePage = () => {
    */
   const extraItemsEnabled = !isQueryEnabled;
   // The sections stay mounted (hidden) during a search, so clearing it shows
-  // them as they were, from the query cache, without remounting. Their entrance
-  // animation only plays on the first visit, not each time a search ends
-  // (showing a `display: none` box again would replay it).
-  const [playIntro, setPlayIntro] = useState(true);
-  if (isQueryEnabled && playIntro) setPlayIntro(false);
+  // them as they were, from the query cache, without remounting.
 
   const searchContent = (
     <GameView
@@ -177,6 +266,7 @@ const HomePage = () => {
       className={"contents"}
       data-xbox-focus-color={experience === "console" ? "true" : undefined}
     >
+      <OpenGraph title={"GameNode"} />
       <HomeViewPresenter
         search={searchContent}
         extras={extraItemsEnabled ? platformExtras : undefined}
@@ -197,18 +287,48 @@ const HomePage = () => {
               mt={"1rem"}
               gap={40}
               aria-hidden={!extraItemsEnabled || undefined}
-              className={cn(
-                !extraItemsEnabled && "!hidden",
-                playIntro && "motion-safe:animate-gn-fade-up",
-              )}
+              className={cn(!extraItemsEnabled && "!hidden")}
             >
               {eventsSection}
               {userId && <WhatToPlayHomeBlock />}
-              <TrendingReviewCarousel />
-              <RecentBlogPostsPresenter />
-              {capturesSection}
-              {activitySection}
-              <HomeReleasesPresenter />
+              {/* Below-the-fold sections mount (and fetch) only as they
+                  approach the viewport, keeping the hero's first load free of
+                  their concurrent requests. */}
+              <DeferredSection
+                minHeight={480}
+                rootMargin="150px"
+                className="w-full"
+              >
+                <TrendingReviewCarousel />
+              </DeferredSection>
+              <DeferredSection
+                minHeight={360}
+                rootMargin="150px"
+                className="w-full"
+              >
+                <RecentBlogPostsPresenter />
+              </DeferredSection>
+              <DeferredSection
+                minHeight={420}
+                rootMargin="150px"
+                className="w-full"
+              >
+                {capturesSection}
+              </DeferredSection>
+              <DeferredSection
+                minHeight={420}
+                rootMargin="150px"
+                className="w-full"
+              >
+                {activitySection}
+              </DeferredSection>
+              <DeferredSection
+                minHeight={240}
+                rootMargin="150px"
+                className="w-full"
+              >
+                <HomeReleasesPresenter />
+              </DeferredSection>
             </Stack>
           </Stack>
         </Stack>

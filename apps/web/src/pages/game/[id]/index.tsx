@@ -1,15 +1,12 @@
 import { Box, Tabs } from "@mantine/core";
 import {
   DEFAULT_GAME_INFO_VIEW_DTO,
-  GameInfoAchievementsScreen,
-  GameInfoCapturesScreen,
   GameInfoOverviewScreen,
-  GameInfoPostsScreen,
-  GameInfoReviewScreen,
   GameInfoTabs,
   GameInfoTabValue,
   GameInfoView,
   buildPresenterComponent,
+  reviewsScoreOptions,
   useAppExperience,
   useGame,
   useGameCapturesSummary,
@@ -21,13 +18,14 @@ import {
   GameRepositoryFindOneDto,
   GameRepositoryService,
   ReviewScoreResponseDto,
-  ReviewsService,
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
 import { dehydrate, QueryClient } from "@tanstack/react-query";
 import { GetServerSidePropsContext } from "next";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { useEffect, useRef } from "react";
+import CenteredLoading from "../../../components/general/CenteredLoading";
 import { OpenGraph } from "../../../components/general/OpenGraph";
 import {
   fetchForSeo,
@@ -36,6 +34,41 @@ import {
   SITE_URL,
 } from "../../../util/seo";
 import sourceType = StatisticsSourceRequestDto.sourceType;
+
+/**
+ * Only the overview tab is part of the game page's initial chunk (it is the
+ * default tab and must render during SSR). The other four tabs are replaced by
+ * a loader and only mount when their tab is opened, so their queries and
+ * components never enter the first load.
+ */
+const GameInfoReviewScreen = dynamic(
+  () =>
+    import("@repo/ui/lazy/GameInfoReviewScreen").then(
+      (mod) => mod.GameInfoReviewScreen,
+    ),
+  { loading: () => <CenteredLoading /> },
+);
+const GameInfoCapturesScreen = dynamic(
+  () =>
+    import("@repo/ui/lazy/GameInfoCapturesScreen").then(
+      (mod) => mod.GameInfoCapturesScreen,
+    ),
+  { loading: () => <CenteredLoading /> },
+);
+const GameInfoPostsScreen = dynamic(
+  () =>
+    import("@repo/ui/lazy/GameInfoPostsScreen").then(
+      (mod) => mod.GameInfoPostsScreen,
+    ),
+  { loading: () => <CenteredLoading /> },
+);
+const GameInfoAchievementsScreen = dynamic(
+  () =>
+    import("@repo/ui/lazy/GameInfoAchievementsScreen").then(
+      (mod) => mod.GameInfoAchievementsScreen,
+    ),
+  { loading: () => <CenteredLoading /> },
+);
 
 const GameInfoViewPresenter = buildPresenterComponent(
   "GameInfoView",
@@ -68,9 +101,13 @@ export const getServerSideProps = async (
           ),
       })
       .catch((error: unknown) => (isNotFoundError(error) ? null : undefined)),
-    fetchForSeo(() =>
-      ReviewsService.reviewsControllerGetScoreForGameIdV1(idAsNumber),
-    ),
+    // Fetched through the query client under the same key as `useReviewsScore`
+    // (via the shared `reviewsScoreOptions`) so `dehydrate` hydrates the hero
+    // rating and the tab count: the client reuses this response instead of
+    // requesting the score again. The SEO timeout keeps the page rendering
+    // when the call fails or is slow (a pending/failed query is simply left out
+    // of the dehydrated state).
+    fetchForSeo(() => queryClient.fetchQuery(reviewsScoreOptions(idAsNumber))),
   ]);
   if (game === null) {
     return { notFound: true } as const;
@@ -223,6 +260,7 @@ const GameInfoPage = ({
           onChange={onChange}
           gameId={hasGameId ? idAsNumber : undefined}
           capturesCount={capturesSummary.data?.total}
+          keepMounted={false}
         >
           <Tabs.Panel
             value={GameInfoTabValue.overview}
@@ -235,35 +273,43 @@ const GameInfoPage = ({
               />
             )}
           </Tabs.Panel>
-          <Tabs.Panel
-            value={GameInfoTabValue.reviews}
-            className="w-full pt-4 lg:pt-6"
-          >
-            {hasGameId && (
-              <GameInfoReviewScreen
-                gameId={idAsNumber}
-                targetReviewId={reviewId as string | undefined}
-              />
-            )}
-          </Tabs.Panel>
-          <Tabs.Panel
-            value={GameInfoTabValue.captures}
-            className="w-full pt-4 lg:pt-6"
-          >
-            {hasGameId && <GameInfoCapturesScreen gameId={idAsNumber} />}
-          </Tabs.Panel>
-          <Tabs.Panel
-            value={GameInfoTabValue.discussion}
-            className="w-full pt-4 lg:pt-6"
-          >
-            {hasGameId && <GameInfoPostsScreen gameId={idAsNumber} />}
-          </Tabs.Panel>
-          <Tabs.Panel
-            value={GameInfoTabValue.achievements}
-            className="w-full pt-4 lg:pt-6"
-          >
-            {hasGameId && <GameInfoAchievementsScreen gameId={idAsNumber} />}
-          </Tabs.Panel>
+          {currentTab === GameInfoTabValue.reviews && (
+            <Tabs.Panel
+              value={GameInfoTabValue.reviews}
+              className="w-full pt-4 lg:pt-6"
+            >
+              {hasGameId && (
+                <GameInfoReviewScreen
+                  gameId={idAsNumber}
+                  targetReviewId={reviewId as string | undefined}
+                />
+              )}
+            </Tabs.Panel>
+          )}
+          {currentTab === GameInfoTabValue.captures && (
+            <Tabs.Panel
+              value={GameInfoTabValue.captures}
+              className="w-full pt-4 lg:pt-6"
+            >
+              {hasGameId && <GameInfoCapturesScreen gameId={idAsNumber} />}
+            </Tabs.Panel>
+          )}
+          {currentTab === GameInfoTabValue.discussion && (
+            <Tabs.Panel
+              value={GameInfoTabValue.discussion}
+              className="w-full pt-4 lg:pt-6"
+            >
+              {hasGameId && <GameInfoPostsScreen gameId={idAsNumber} />}
+            </Tabs.Panel>
+          )}
+          {currentTab === GameInfoTabValue.achievements && (
+            <Tabs.Panel
+              value={GameInfoTabValue.achievements}
+              className="w-full pt-4 lg:pt-6"
+            >
+              {hasGameId && <GameInfoAchievementsScreen gameId={idAsNumber} />}
+            </Tabs.Panel>
+          )}
         </GameInfoTabs>
       </div>
     </Box>

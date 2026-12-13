@@ -22,6 +22,19 @@ const RuinsScreenPackStyles = dynamic(
   () => import("@repo/ui/theme/anchors/ruins-screens"),
 );
 
+/**
+ * Non-default theme fonts. They are their own chunks (and their `@font-face`
+ * CSS with them), so the default experience never downloads Zen Kaku Gothic
+ * New, Share Tech Mono or Inter. Rendering the component is what requests the
+ * chunk; the fonts themselves stay `preload: false`.
+ */
+const RuinsThemeFonts = dynamic(
+  () => import("@/components/theme/RuinsThemeFonts"),
+);
+const XboxThemeFonts = dynamic(
+  () => import("@/components/theme/XboxThemeFonts"),
+);
+
 export function ThemePackStyles() {
   const [themeId] = useAppTheme();
   const experience = useAppExperience();
@@ -32,6 +45,10 @@ export function ThemePackStyles() {
       {experience === "console" ? <ConsolePackStyles /> : null}
       {screens === "xbox" ? <XboxScreenPackStyles /> : null}
       {screens === "ruins" ? <RuinsScreenPackStyles /> : null}
+      {screens === "ruins" ? <RuinsThemeFonts /> : null}
+      {experience === "console" || screens === "xbox" ? (
+        <XboxThemeFonts />
+      ) : null}
     </>
   );
 }

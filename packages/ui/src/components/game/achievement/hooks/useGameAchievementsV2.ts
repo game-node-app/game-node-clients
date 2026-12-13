@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   GameAchievementGroupDto,
   GameAchievementService,
   GameAchievementWithObtainedInfo,
   GameObtainedAchievementDto,
 } from "@repo/wrapper/server";
+import { gameAvailableAchievementsOptions } from "#@/components/game/achievement/hooks/gameAvailableAchievementsOptions";
 
 export interface GameAchievementExtendedGroup extends GameAchievementGroupDto {
   achievements: GameAchievementWithObtainedInfo[];
@@ -16,23 +17,38 @@ export function useGameAchievementsV2(
   withObtained = true,
   options?: { enabled?: boolean },
 ) {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: ["game", "achievements", gameId, userId],
     enabled: options?.enabled ?? true,
     queryFn: async (): Promise<GameAchievementExtendedGroup[]> => {
-      const availableAchievements =
-        await GameAchievementService.gameAchievementV2ControllerFindAllByGameIdV2(
-          gameId,
-        );
+      // Reuse the fresh shared catalogue on initial load (avoiding a duplicate
+      // request with `useGameAchievementsCount`), while explicit refetches
+      // (`refetchQueries`, retry, pull-to-refresh) force a fresh catalogue read.
+      const existing = queryClient.getQueryState([
+        "game",
+        "achievements",
+        gameId,
+        userId,
+      ]);
+      const isRefetch = (existing?.dataUpdateCount ?? 0) > 0;
+      const availableAchievementsPromise = queryClient.fetchQuery({
+        ...gameAvailableAchievementsOptions(gameId),
+        ...(isRefetch ? { staleTime: 0 } : {}),
+      });
+      const obtainedAchievementsPromise: Promise<GameObtainedAchievementDto[]> =
+        userId && withObtained
+          ? GameAchievementService.gameAchievementV2ControllerFindAllObtainedByUserIdAndGameIdV2(
+              userId,
+              gameId,
+            )
+          : Promise.resolve([]);
 
-      let obtainedAchievements: GameObtainedAchievementDto[] = [];
-      if (userId && withObtained) {
-        obtainedAchievements =
-          await GameAchievementService.gameAchievementV2ControllerFindAllObtainedByUserIdAndGameIdV2(
-            userId,
-            gameId,
-          );
-      }
+      const [availableAchievements, obtainedAchievements] = await Promise.all([
+        availableAchievementsPromise,
+        obtainedAchievementsPromise,
+      ]);
 
       return availableAchievements.map(
         (achievementGroup): GameAchievementExtendedGroup => {

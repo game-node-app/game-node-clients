@@ -1,5 +1,6 @@
 import { useRelatedGames } from "#@/components/game/hooks/useRelatedGames";
 import { GameInfoOverviewGamesRow } from "#@/components/game/info/overview/GameInfoOverviewGamesRow";
+import { useNearViewport } from "#@/components/general/hooks/useNearViewport";
 import {
   getRelatedGamesForRelations,
   type GameRelatedRelation,
@@ -52,7 +53,12 @@ export function GameInfoOverviewRelated({
 }: GameInfoOverviewRelatedProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
-  const related = useRelatedGames(gameId).data;
+  // Footer of the page: its relations are only read once it is about to be
+  // seen, not with the first paint of the overview.
+  const { ref: sectionRef, isNearViewport } = useNearViewport<HTMLDivElement>({
+    rootMargin: "400px",
+  });
+  const related = useRelatedGames(gameId, { enabled: isNearViewport }).data;
 
   const similarGames = related?.similarGames ?? [];
   const visibleSimilarGames = expanded
@@ -60,7 +66,7 @@ export function GameInfoOverviewRelated({
     : similarGames.slice(0, SIMILAR_GAMES_PREVIEW_3XL);
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div ref={sectionRef} className="flex w-full flex-col gap-4">
       <GameInfoOverviewGamesRow
         slot="overview-similar-games"
         title={t("game.extra.similarGames")}

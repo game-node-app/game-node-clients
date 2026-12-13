@@ -19,6 +19,7 @@ import {
 } from "@repo/ui";
 import Link from "next/link";
 import { useState } from "react";
+import { DeferredSection } from "@/components/general/DeferredSection";
 import styles from "@/components/landing/Landing.module.css";
 
 const icon = (file: string) => `/img/landing/${file}`;
@@ -254,7 +255,7 @@ const PlanCard = ({
   );
 };
 
-export const SupporterSection = () => {
+const SupporterSectionBody = () => {
   const { t } = useTranslation();
   const [period, setPeriod] = useState<Period>("monthly");
   const offersQuery = useSupporterOffers();
@@ -262,6 +263,78 @@ export const SupporterSection = () => {
   const offer = offersQuery.data?.offers.find(
     (item) => item.interval === period,
   );
+
+  return (
+    <>
+      <SegmentedControl
+        aria-label={t(`${prefix}.billing`)}
+        value={period}
+        onChange={(value) => setPeriod(value as Period)}
+        data={[
+          { value: "monthly", label: t(`${prefix}.monthly`) },
+          {
+            value: "yearly",
+            label: (
+              <Group gap={8} justify="center" wrap="nowrap">
+                {t(`${prefix}.yearly`)}
+                <Text
+                  component="span"
+                  className={styles.pill}
+                  fz={12}
+                  fw={700}
+                >
+                  {t(`${prefix}.yearlyBadge`)}
+                </Text>
+              </Group>
+            ),
+          },
+        ]}
+        w={400}
+        maw="100%"
+        radius={999}
+        classNames={{
+          root: styles.toggle,
+          indicator: styles.toggleIndicator,
+          label: styles.toggleLabel,
+        }}
+      />
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing={24} w="100%">
+        <PlanCard period={period} />
+        <PlanCard
+          supporter
+          period={period}
+          offer={offer}
+          offersLoading={offersQuery.isLoading}
+          onRetryOffers={() => {
+            void offersQuery.refetch();
+          }}
+        />
+      </SimpleGrid>
+      <Stack align="center" gap={16} w="100%" className={styles.trust}>
+        <Group justify="center" gap="12px 24px">
+          {TRUST.map((key) => (
+            <Group key={key} gap={8} wrap="nowrap">
+              <img
+                src={icon("icon-check-brand.svg")}
+                width={16}
+                height={16}
+                alt=""
+              />
+              <Text fz={13} className={styles.muted}>
+                {t(`${prefix}.trust.${key}`)}
+              </Text>
+            </Group>
+          ))}
+        </Group>
+        <Text fw={700}>{t(`${prefix}.trust.footer`)}</Text>
+      </Stack>
+    </>
+  );
+};
+
+export const SupporterSection = () => {
+  const { t } = useTranslation();
+  const prefix = "landing.presentation.supporter";
 
   return (
     <Container
@@ -282,68 +355,12 @@ export const SupporterSection = () => {
             {t(`${prefix}.description`)}
           </Text>
         </Stack>
-        <SegmentedControl
-          aria-label={t(`${prefix}.billing`)}
-          value={period}
-          onChange={(value) => setPeriod(value as Period)}
-          data={[
-            { value: "monthly", label: t(`${prefix}.monthly`) },
-            {
-              value: "yearly",
-              label: (
-                <Group gap={8} justify="center" wrap="nowrap">
-                  {t(`${prefix}.yearly`)}
-                  <Text
-                    component="span"
-                    className={styles.pill}
-                    fz={12}
-                    fw={700}
-                  >
-                    {t(`${prefix}.yearlyBadge`)}
-                  </Text>
-                </Group>
-              ),
-            },
-          ]}
-          w={400}
-          maw="100%"
-          radius={999}
-          classNames={{
-            root: styles.toggle,
-            indicator: styles.toggleIndicator,
-            label: styles.toggleLabel,
-          }}
-        />
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing={24} w="100%">
-          <PlanCard period={period} />
-          <PlanCard
-            supporter
-            period={period}
-            offer={offer}
-            offersLoading={offersQuery.isLoading}
-            onRetryOffers={() => {
-              void offersQuery.refetch();
-            }}
-          />
-        </SimpleGrid>
-        <Stack align="center" gap={16} w="100%" className={styles.trust}>
-          <Group justify="center" gap="12px 24px">
-            {TRUST.map((key) => (
-              <Group key={key} gap={8} wrap="nowrap">
-                <img
-                  src={icon("icon-check-brand.svg")}
-                  width={16}
-                  height={16}
-                  alt=""
-                />
-                <Text fz={13} className={styles.muted}>
-                  {t(`${prefix}.trust.${key}`)}
-                </Text>
-              </Group>
-            ))}
-          </Group>
-          <Text fw={700}>{t(`${prefix}.trust.footer`)}</Text>
-        </Stack>
+        {/* The section (and its `#premium` anchor) is always in the DOM; only
+            the plans below it wait for the viewport, so the offers request
+            never fires on initial load. */}
+        <DeferredSection minHeight={800} className="w-full">
+          <SupporterSectionBody />
+        </DeferredSection>
       </Stack>
     </Container>
   );

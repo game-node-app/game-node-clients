@@ -8,6 +8,7 @@ import {
 import type { SupporterWallItemDto } from "@repo/wrapper/server";
 import Link from "next/link";
 import { useState } from "react";
+import { DeferredSection } from "@/components/general/DeferredSection";
 import {
   WALL_INITIAL_VISIBLE,
   WALL_LIMIT,
@@ -102,8 +103,11 @@ const WallSkeletons = () => (
  * wall backed by `GET /v1/supporters` via `useInfiniteSupportersWall`, with
  * skeletons, error/retry states, mobile "See more" expansion, pagination, and
  * the closing "Seu nome aqui" CTA card.
+ *
+ * The wall sits far below the fold, so its body (and the request behind it)
+ * mounts only near the viewport; the `<section>` stays in the DOM meanwhile.
  */
-const PremiumSupportersWall = () => {
+const PremiumSupportersWallBody = () => {
   const { t } = useTranslation();
   const supporterHref = useSupporterEntryHref();
   const wall = useInfiniteSupportersWall({ limit: WALL_LIMIT });
@@ -111,7 +115,6 @@ const PremiumSupportersWall = () => {
   const items = wall.data?.pages.flatMap((page) => page.data) ?? [];
   const visibleItems = items.slice(0, WALL_INITIAL_VISIBLE);
   const extraItems = items.slice(WALL_INITIAL_VISIBLE);
-  const titleId = "premium-wall-title";
 
   const errorState = (
     <div className={styles.wallState} role="alert">
@@ -193,6 +196,34 @@ const PremiumSupportersWall = () => {
     !wall.isLoading && !(wall.isError && items.length === 0) && wall.hasNextPage;
 
   return (
+    <>
+      {body}
+      <div className={styles.wallFooter}>
+        <p className={styles.wallNote}>{t("premium.wall.note")}</p>
+        {hasLoadMore ? (
+          <Button
+            variant="default"
+            className={`${styles.wallLoadMoreButton} ${
+              !expanded && items.length > WALL_INITIAL_VISIBLE
+                ? styles.wallLoadMoreCollapsed
+                : ""
+            }`}
+            loading={wall.isFetchingNextPage}
+            onClick={() => void wall.fetchNextPage()}
+          >
+            {t("supporter.wall.showMore")}
+          </Button>
+        ) : null}
+      </div>
+    </>
+  );
+};
+
+const PremiumSupportersWall = () => {
+  const { t } = useTranslation();
+  const titleId = "premium-wall-title";
+
+  return (
     <Box
       component="section"
       className={styles.wallSection}
@@ -212,25 +243,9 @@ const PremiumSupportersWall = () => {
           </p>
         </header>
 
-        {body}
-
-        <div className={styles.wallFooter}>
-          <p className={styles.wallNote}>{t("premium.wall.note")}</p>
-          {hasLoadMore ? (
-            <Button
-              variant="default"
-              className={`${styles.wallLoadMoreButton} ${
-                !expanded && items.length > WALL_INITIAL_VISIBLE
-                  ? styles.wallLoadMoreCollapsed
-                  : ""
-              }`}
-              loading={wall.isFetchingNextPage}
-              onClick={() => void wall.fetchNextPage()}
-            >
-              {t("supporter.wall.showMore")}
-            </Button>
-          ) : null}
-        </div>
+        <DeferredSection minHeight={560}>
+          <PremiumSupportersWallBody />
+        </DeferredSection>
       </div>
     </Box>
   );

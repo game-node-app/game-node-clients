@@ -22,6 +22,7 @@ const GlobalShellFooter = () => {
       <Link
         key={link.label}
         href={link.href}
+        prefetch={false}
         target={link.external ? "_blank" : undefined}
       >
         <Text c="dimmed">{link.label}</Text>
@@ -36,21 +37,42 @@ const GlobalShellFooter = () => {
       }
     >
       {items}
-      <Link target={"_blank"} href={"https://github.com/game-node-app"}>
-        <ActionIcon size="lg" variant="default" radius="xl">
-          <IconBrandGithub size="1.05rem" stroke={1.5} />
-        </ActionIcon>
-      </Link>
-      <Link target={"_blank"} href={"https://discord.gg/3KKfabQE8R"}>
-        <ActionIcon size="lg" variant="default" radius="xl">
-          <IconBrandDiscord size="1.05rem" stroke={1.5} />
-        </ActionIcon>
-      </Link>
-      <Link target={"_blank"} href={"https://x.com/gamenodeapp"}>
-        <ActionIcon size="lg" variant="default" radius="xl">
-          <IconBrandX size="1.05rem" stroke={1.5} />
-        </ActionIcon>
-      </Link>
+      <ActionIcon
+        component="a"
+        href="https://github.com/game-node-app"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="GitHub"
+        size="lg"
+        variant="default"
+        radius="xl"
+      >
+        <IconBrandGithub size="1.05rem" stroke={1.5} />
+      </ActionIcon>
+      <ActionIcon
+        component="a"
+        href="https://discord.gg/3KKfabQE8R"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Discord"
+        size="lg"
+        variant="default"
+        radius="xl"
+      >
+        <IconBrandDiscord size="1.05rem" stroke={1.5} />
+      </ActionIcon>
+      <ActionIcon
+        component="a"
+        href="https://x.com/gamenodeapp"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="X"
+        size="lg"
+        variant="default"
+        radius="xl"
+      >
+        <IconBrandX size="1.05rem" stroke={1.5} />
+      </ActionIcon>
     </Flex>
   );
 };

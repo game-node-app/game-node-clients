@@ -9,6 +9,7 @@ import {
   TRENDING_SHELF_RELATIONS,
 } from "#@/components/explore/util/trendingShelf";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
+import { useNearViewport } from "#@/components/general/hooks/useNearViewport";
 import { GameGridItem } from "#@/components/game/figure/GameGridItem";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { TrendingGamesError } from "#@/components/game/trending/TrendingGamesError";
@@ -37,8 +38,17 @@ const TrendingShelf = ({
 }: TrendingShelfProps) => {
   const { t } = useTranslation();
 
+  // The overall Top shelf is above the fold and hydrates with the page; each
+  // genre shelf only asks for its rankings once it is about to be seen, which
+  // stops /explore from firing every ranking and repository read at once.
+  const { ref: sectionRef, isNearViewport } = useNearViewport<HTMLElement>({
+    enabled: !ranked,
+    rootMargin: "400px",
+  });
+
   const trendingQuery = useTrendingGames(
     getTrendingShelfRequest(period, genreId),
+    { enabled: isNearViewport },
   );
 
   const gameIds = trendingQuery.data?.items.flatMap(({ sourceId }) =>
@@ -55,7 +65,10 @@ const TrendingShelf = ({
     return game ? [{ game, rank: index + 1 }] : [];
   });
 
-  const isLoading = trendingQuery.isLoading || gamesQuery.isLoading;
+  // A deferred shelf renders its skeleton: the requests have not started yet,
+  // so it reserves the height instead of collapsing (no layout shift).
+  const isLoading =
+    !isNearViewport || trendingQuery.isLoading || gamesQuery.isLoading;
   const hasError = trendingQuery.isError || gamesQuery.isError;
   const hasGames = !!games?.length;
 
@@ -71,7 +84,7 @@ const TrendingShelf = ({
     : "w-28 md:w-32";
 
   return (
-    <section className={"flex w-full min-w-0 flex-col gap-3"}>
+    <section ref={sectionRef} className={"flex w-full min-w-0 flex-col gap-3"}>
       <Group justify={"space-between"} wrap={"nowrap"}>
         <Text fw={700} size={"lg"} className={"truncate"}>
           {title}

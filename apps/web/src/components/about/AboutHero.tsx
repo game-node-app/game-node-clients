@@ -23,12 +23,13 @@ const AboutHero = () => {
     >
       <img
         className={styles.heroBackdrop}
-        src={aboutAsset("hero-background.png")}
+        src={aboutAsset("hero-background.webp")}
         width={1080}
         height={820}
         alt=""
         aria-hidden="true"
         loading="eager"
+        fetchPriority="high"
       />
       <div className={styles.heroShade} aria-hidden="true" />
       <div className={styles.heroFade} aria-hidden="true" />
@@ -48,6 +49,7 @@ const AboutHero = () => {
             <Button
               component={Link}
               href="/home"
+              prefetch={false}
               radius={8}
               className={styles.heroPrimary}
             >
@@ -66,7 +68,7 @@ const AboutHero = () => {
           </div>
           <p className={styles.heroFootnote}>
             {t("about.hero.footnote")}{" "}
-            <Link href="/home" className={styles.heroLogin}>
+            <Link href="/home" prefetch={false} className={styles.heroLogin}>
               {t("about.hero.footnoteLogin")}
             </Link>
           </p>

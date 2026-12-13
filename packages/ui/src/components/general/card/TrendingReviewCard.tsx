@@ -11,6 +11,7 @@ import {
   ContentTranslationSwap,
   ContentTranslationToggle,
 } from "../../translation/view/ContentTranslationToggle";
+import { useUserProfile } from "../../profile/hooks/useUserProfile";
 import { UserAvatarGroup } from "../avatar";
 import { RichTextContent } from "../editor/RichTextContent";
 import { GameRating } from "../input";
@@ -31,6 +32,10 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
   useOnMobile();
   const reviewQuery = useReview(reviewId, { refetchOnMount: false });
   const gameId = reviewQuery.data?.gameId;
+  // Start author profile reads together right after the batched review query so
+  // `useUserProfile`'s batch loader merges them into one `/profile/all` call
+  // instead of waiting for staggered per-card game reads to finish.
+  useUserProfile(reviewQuery.data?.profileUserId);
   const gameQuery = useGame(
     gameId,
     {
@@ -64,13 +69,24 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
   return (
     <Paper
       style={{
-        backgroundImage: backgroundUrl ? `url(${backgroundUrl})` : "none",
         backgroundColor: "var(--gn-media-fade)",
       }}
       className={
-        "relative w-full h-full flex flex-col justify-between items-start bg-cover bg-center p-xl rounded-md shadow-md z-0"
+        "relative w-full h-full flex flex-col justify-between items-start overflow-hidden p-xl rounded-md shadow-md z-0"
       }
     >
+      {backgroundUrl && (
+        // A lazy image instead of a CSS background: off-screen carousel slides
+        // no longer download their cover with the first paint.
+        <img
+          src={backgroundUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          aria-hidden
+          className="pointer-events-none absolute inset-0 h-full w-full rounded-[inherit] object-cover"
+        />
+      )}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-[inherit] bg-media-content-scrim"

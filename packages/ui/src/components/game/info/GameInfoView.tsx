@@ -76,6 +76,7 @@ function GameInfoHeroBackdrop({ game }: { game: Game }) {
         <img
           src={artwork}
           alt={""}
+          fetchPriority={"high"}
           className="absolute inset-x-0 top-0 h-[300px] w-full object-cover lg:inset-0 lg:h-full"
         />
       )}
@@ -164,6 +165,7 @@ function GameInfoHero({ game }: { game: Game }) {
           <img
             src={coverSrc ?? GAME_COVER_PLACEHOLDER}
             alt={game.name ?? ""}
+            fetchPriority={"high"}
             className={cn(
               "block h-[150px] w-[112px] rounded-lg border border-solid border-media/12 object-cover shadow-xl",
               "lg:h-[264px] lg:w-[198px]",

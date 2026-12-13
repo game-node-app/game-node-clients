@@ -102,9 +102,11 @@ export function useInfiniteAggregatedNotifications(
       },
       initialPageParam: undefined as string | undefined,
       enabled: !!userId,
-      // Checks for updates every 30 seconds
-      staleTime: 30000,
-      refetchInterval: 15000,
+      // The inbox refreshes at most once a minute, and never while the tab is
+      // in the background: a hidden tab does not need a poll of its own.
+      staleTime: 60000,
+      refetchInterval: 60000,
+      refetchIntervalInBackground: false,
     }),
     queryKey,
     invalidate,

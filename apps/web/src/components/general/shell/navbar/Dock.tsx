@@ -121,6 +121,7 @@ export function Dock({ collapsible, onNavigate }: Props) {
         <div data-slot="nav-title" className="flex flex-1 items-center">
           <Link
             href="/home"
+            prefetch={false}
             aria-label={t("navigation.home")}
             onClick={onNavigate}
             className={cn(

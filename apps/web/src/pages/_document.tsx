@@ -18,6 +18,29 @@ type ThemeDocumentProps = DocumentInitialProps & {
   initialTheme: string;
 };
 
+/** Origin of a configured public URL, or `null` when unset/unparseable. */
+function getOrigin(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Origins the first render talks to (API and S3-hosted images). Deduplicated
+ * because a deploy may point both variables at the same host.
+ */
+const PRECONNECT_ORIGINS = Array.from(
+  new Set(
+    [
+      getOrigin(process.env.NEXT_PUBLIC_SERVER_URL),
+      getOrigin(process.env.NEXT_PUBLIC_S3_BUCKET_URL),
+    ].filter((origin): origin is string => origin !== null),
+  ),
+);
+
 /**
  * Reads the theme cookie on the server (dynamic pages) and exposes the same
  * value to `_app` through `enhanceApp`. `_document.getInitialProps` does not
@@ -64,6 +87,21 @@ export default class GameNodeDocument extends Document<ThemeDocumentProps> {
         data-mantine-color-scheme={colorScheme}
       >
         <Head>
+          {/* Game art comes from IGDB; connecting early saves a round trip on the LCP image. */}
+          <link
+            rel="preconnect"
+            href="https://images.igdb.com"
+            crossOrigin="anonymous"
+          />
+          <link rel="dns-prefetch" href="https://images.igdb.com" />
+          {PRECONNECT_ORIGINS.map((origin) => (
+            <link
+              key={origin}
+              rel="preconnect"
+              href={origin}
+              crossOrigin="anonymous"
+            />
+          ))}
           <meta name="theme-color" content={themeColor} />
           {/*
            * Runs before the first paint on static pages: restores the stored
