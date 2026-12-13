@@ -179,13 +179,23 @@ const GameInfoQuickAddMenu = ({
   });
 
   return (
-    <Menu shadow={"md"} keepMounted withinPortal zIndex={1000}>
+    <Menu
+      shadow={"md"}
+      position={"bottom-end"}
+      keepMounted
+      withinPortal
+      zIndex={1000}
+      // The dropdown (quick statuses + visibility + remove) is taller than a
+      // phone viewport, so floating-ui has to cap it to the space on the
+      // chosen side; the dropdown itself scrolls instead of being clipped.
+      middlewares={{ size: { padding: 8 } }}
+    >
       <PreferredPlatformsViewModal
         opened={isPreferredPlatformsModalOpened}
         onClose={preferredPlatformsModalUtils.close}
       />
       <Menu.Target>{children}</Menu.Target>
-      <Menu.Dropdown>
+      <Menu.Dropdown className={"overscroll-contain overflow-y-auto"}>
         <Menu.Label>{t("game.quickActions.menuLabel")}</Menu.Label>
         {QUICK_ADD_OPTIONS.map((option) => {
           return (
