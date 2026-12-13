@@ -196,5 +196,5 @@ path, so `plugin-resolver.js` maps only the `eslint-plugin-gamenode` specifier
 to `plugins/gamenode.js`. Delete it when the repo moves to flat config.
 
 CI runs this suite, `bun run colors:check` and the mobile theme contrast suite
-(`bun run --filter mobile vitest run src/theme/`) unconditionally on every PR,
+(`bun run --filter mobile test:theme`) unconditionally on every PR,
 next to the turbo affected-packages job.

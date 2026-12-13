@@ -23,7 +23,7 @@
     "themes:generate": "bun run --filter @repo/ui themes:generate && bun run --filter mobile splash:generate",
     "themes:check": "bun run --filter @repo/ui themes:check && bun run --filter mobile splash:check",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "test": "turbo test"
+    "test": "turbo test && bun run test:releases"
   },
   "devDependencies": {
     "@changesets/cli": "2.29.8",
