@@ -65,6 +65,9 @@ export async function getProfilePropsBySlug(
   if (!slug || slug.includes(".")) return { notFound: true };
 
   const locale = ctx.locale ?? DEFAULT_SITE_LOCALE;
+  // Redirects keep the query, so a shared `?tab=` still opens that tab.
+  const queryStart = ctx.resolvedUrl.indexOf("?");
+  const search = queryStart === -1 ? "" : ctx.resolvedUrl.slice(queryStart);
   let profile: ProfileResponseDto;
   try {
     profile = await ProfileService.profileControllerFindOneBySlugV1(slug);
@@ -78,7 +81,7 @@ export async function getProfilePropsBySlug(
   if (profile.slug && profile.slug !== slug) {
     return {
       redirect: {
-        destination: localizedPath(locale, `/${profile.slug}`),
+        destination: `${localizedPath(locale, `/${profile.slug}`)}${search}`,
         permanent: true,
       },
     };
@@ -88,8 +91,8 @@ export async function getProfilePropsBySlug(
     // has no address anymore, so the reader goes to its id page.
     return {
       redirect: {
-        destination: localizedPath(locale, `/profile/${profile.userId}`),
-        permanent: true,
+        destination: `${localizedPath(locale, `/profile/${profile.userId}`)}${search}`,
+        permanent: false,
       },
     };
   }

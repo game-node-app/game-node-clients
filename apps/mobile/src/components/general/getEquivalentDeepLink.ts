@@ -29,7 +29,8 @@ function isRootPath(pathname: string) {
  * website address the dedicated Wrapped tab.
  */
 export function getEquivalentDeepLink(slug: string) {
-  if (slug.startsWith("/search")) {
+  // Whole segment only: `/search-lover` is a profile address.
+  if (/^\/search(?=[/?#]|$)/.test(slug)) {
     return "/home";
   }
   if (slug.startsWith("/m/auth")) {

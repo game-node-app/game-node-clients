@@ -183,6 +183,13 @@ describe("profile address links", () => {
     },
   );
 
+  it("tells an address that starts like the search route apart from it", () => {
+    window.history.replaceState({}, "", "/home");
+
+    expect(getEquivalentDeepLink("/search-lover")).toBe("/home/search-lover");
+    expect(getEquivalentDeepLink("/search?q=zelda")).toBe("/home");
+  });
+
   it("opens a shared tab link on that tab", () => {
     window.history.replaceState({}, "", "/home/game/12");
 
