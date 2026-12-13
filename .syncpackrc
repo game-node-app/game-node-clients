@@ -1,8 +1,21 @@
 {
   "versionGroups": [
     {
-      "dependencies": ["@repo/**"],
+      "dependencies": [
+        "@repo/**"
+      ],
       "isIgnored": true
+    },
+    {
+      "label": "typescript-eslint and editors need the JavaScript API that TypeScript 7 dropped",
+      "dependencies": [
+        "typescript"
+      ],
+      "packages": [
+        "game-node-clients",
+        "@repo/eslint-config"
+      ],
+      "pinVersion": "6.0.3"
     }
   ]
 }

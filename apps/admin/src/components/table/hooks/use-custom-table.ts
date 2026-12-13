@@ -15,7 +15,7 @@ export type CustomTableOptions<TData extends Record<string, unknown>> = Omit<
 export const useCustomTable = <TData extends Record<string, unknown>>(
   tableOptions: CustomTableOptions<TData>,
 ) => {
-  return useMantineReactTable({
+  return useMantineReactTable<TData>({
     ...{
       paginationDisplayMode: "pages",
       // styles

@@ -16,7 +16,7 @@
     "preview": "bun --bun vite preview",
     "test": "bun --bun vitest run",
     "test:theme": "bun --bun vitest run src/theme/",
-    "lint": "bun --bun eslint src --ext .ts,.tsx && bun ../../packages/config-eslint/bin/lint-css-colors.js src && bun ../../packages/config-eslint/bin/colors.js check",
+    "lint": "bun --bun eslint src && bun ../../packages/config-eslint/bin/lint-css-colors.js src && bun ../../packages/config-eslint/bin/colors.js check",
     "sync:native": "bun ../../scripts/sync-mobile.cjs",
     "splash:generate": "bun scripts/generate-native-splash.ts",
     "splash:check": "bun scripts/generate-native-splash.ts --check",
@@ -131,7 +131,7 @@
     "postcss-simple-vars": "^7.0.1",
     "tailwindcss": "3.4.3",
     "terser": "5.39.0",
-    "typescript": "5.9.2",
+    "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"
   },

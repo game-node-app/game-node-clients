@@ -15,7 +15,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { registerGamenodePlugin } = require("./plugin-resolver");
 const { lintCssColors } = require("./css-colors");
 const {
   BASELINE_FILE,
@@ -39,8 +38,9 @@ async function countColorViolations({
   repoRoot = REPO_ROOT,
   packages = COLOR_ENFORCED_PACKAGES,
 } = {}) {
-  registerGamenodePlugin();
   const { ESLint } = require("eslint");
+  const { parser } = require("typescript-eslint");
+  const gamenode = require("./plugins/gamenode");
 
   const counts = {};
 
@@ -50,25 +50,23 @@ async function countColorViolations({
 
     const eslint = new ESLint({
       cwd,
-      useEslintrc: false,
-      extensions: [".ts", ".tsx"],
-      overrideConfig: {
-        root: true,
-        parser: require.resolve("@typescript-eslint/parser"),
-        parserOptions: {
-          ecmaFeatures: { jsx: true },
-          ecmaVersion: "latest",
-          sourceType: "module",
-        },
-        plugins: ["gamenode"],
-        rules: { [RULE_ID]: "error" },
-        overrides: [
-          {
-            files: [...COLOR_RULE_OFF_PATTERNS],
-            rules: { [RULE_ID]: "off" },
+      overrideConfigFile: true,
+      overrideConfig: [
+        {
+          files: ["**/*.{ts,tsx}"],
+          languageOptions: {
+            parser,
+            parserOptions: { ecmaFeatures: { jsx: true } },
           },
-        ],
-      },
+          linterOptions: { reportUnusedDisableDirectives: "off" },
+          plugins: { gamenode },
+          rules: { [RULE_ID]: "error" },
+        },
+        {
+          files: [...COLOR_RULE_OFF_PATTERNS],
+          rules: { [RULE_ID]: "off" },
+        },
+      ],
     });
 
     const results = await eslint.lintFiles(["src"]);

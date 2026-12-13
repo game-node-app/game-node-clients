@@ -341,7 +341,7 @@ export function createContrastMonitor(
   let lastScheme: ColorScheme | null = null;
 
   function isEnabled(): boolean {
-    let storage: Storage | null = null;
+    let storage: Storage | null;
     try {
       storage = win.localStorage;
     } catch {

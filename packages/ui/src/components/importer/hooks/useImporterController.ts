@@ -146,6 +146,7 @@ export function useImporterController({
   // after the switch could otherwise send external ids to the wrong source.
   useEffect(() => {
     stopRequestedRef.current = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the flow for the new source
     setSearchInput("");
     setOrderBy(undefined);
     setSelectAllMode(false);

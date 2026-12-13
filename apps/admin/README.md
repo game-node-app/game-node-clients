@@ -378,8 +378,7 @@ See below the file tree to understand the project structure.
 ┃ ┗ 📂 utils/                   # Useful functions **
 ┣ 📃 .babelrc                   # Default Babel config
 ┣ 📃 .editorconfig              # Editor config
-┣ 📃 .eslintignore              # ESLint ignore
-┣ 📃 .eslintrc                  # ESLint config
+┣ 📃 eslint.config.mjs          # ESLint config
 ┣ 📃 .gitignore                 # Git ignore
 ┣ 📃 .versionrc                 # Versioning config
 ┣ 📃 .commitlintrc              # Commitlint config

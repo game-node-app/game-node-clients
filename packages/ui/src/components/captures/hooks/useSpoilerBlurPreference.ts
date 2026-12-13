@@ -40,6 +40,7 @@ export function useSpoilerBlurPreference(
   const [enabled, setEnabled] = useState(true);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the device preference after mount
     setEnabled(readPreference(key, true));
   }, [key]);
 

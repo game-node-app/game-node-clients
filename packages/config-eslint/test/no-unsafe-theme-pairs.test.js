@@ -2,6 +2,7 @@
 
 const { describe, it } = require("bun:test");
 const { RuleTester } = require("eslint");
+const { parser } = require("typescript-eslint");
 
 const rule = require("../rules/no-unsafe-theme-pairs");
 
@@ -11,11 +12,9 @@ RuleTester.describe = describe;
 RuleTester.it = it;
 
 const ruleTester = new RuleTester({
-  parser: require.resolve("@typescript-eslint/parser"),
-  parserOptions: {
-    ecmaVersion: 2022,
-    sourceType: "module",
-    ecmaFeatures: { jsx: true },
+  languageOptions: {
+    parser,
+    parserOptions: { ecmaFeatures: { jsx: true } },
   },
 });
 

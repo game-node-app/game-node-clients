@@ -18,7 +18,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "lint": "bun --bun eslint src --ext .ts,.tsx",
+    "lint": "bun --bun eslint src",
     "type-check": "bun --bun tsc --noEmit",
     "translations:types": "bun ./scripts/generate-i18n-types.mjs",
     "translations:types:watch": "bun ./scripts/watch-i18n-types.mjs"
@@ -34,6 +34,6 @@
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/react": "19.3.0",
-    "typescript": "5.9.2"
+    "typescript": "7.0.2"
   }
 }

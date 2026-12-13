@@ -438,6 +438,7 @@ const WhatToPlayModal = ({
   useEffect(() => {
     if (!opened) {
       autoDrawStarted.current = false;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the dialog closes
       setAddModalOpened(false);
       return;
     }

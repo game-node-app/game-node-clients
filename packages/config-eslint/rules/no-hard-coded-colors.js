@@ -219,7 +219,7 @@ module.exports = {
   },
 
   create(context) {
-    const sourceCode = context.getSourceCode();
+    const sourceCode = context.sourceCode;
     const violations = [];
     const allNodes = [];
     const exemptions = [];

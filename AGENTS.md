@@ -23,6 +23,7 @@ Run from the repo root; filter with `-F <name>` (`web`, `admin`, `mobile`, `@rep
 
 - `bun run dev` / `bun run dev -F web` — dev servers (also runs the locale type watcher).
 - `bun run lint`, `bun run type-check`, `bun run build` — all via turbo; `type-check` needs `^build`, so `@repo/wrapper` must be generated first.
+- Packages type-check with TypeScript 7 (native compiler). ESLint and editors use TypeScript 6 from `packages/config-eslint` and the root, because TypeScript 7 has no JavaScript API; keep both versions. TypeScript no longer loads every `@types/*` package: list the needed ones in the `types` of that `tsconfig.json`. ESLint uses flat config (`eslint.config.mjs` per package, shared parts in `packages/config-eslint`).
 - `bun run wrapper:generate` — regenerate `packages/wrapper/src/{server,search}` from `input/*_swagger.json` (generated files, never hand-edit; update the swagger JSON instead).
 - `bun run locales:generate-types` — regenerates `packages/locales/src/generated` from `en.json`. Run after adding translation keys.
 - `bun run --filter @repo/ui barrels:generate` — rebuilds the `index.ts` barrels in `packages/ui/src` (barrelsby). New files in `ui` must be exported through it.
