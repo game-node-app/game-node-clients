@@ -1,0 +1,24 @@
+{
+  "source": "4e22d29894367c8f130e9b72bd83bc46bb6252fb",
+  "changesets": [
+    ".changeset/game-hero-full-bleed-mobile.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[d57b47f91ebbe839b92f8cfb0c3540db4d7728f6...4e22d29894367c8f130e9b72bd83bc46bb6252fb]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/4e22d29894367c8f130e9b72bd83bc46bb6252fb",
+  "versions": {
+    "web": "1.46.4"
+  }
+}
