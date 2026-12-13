@@ -1,0 +1,28 @@
+{
+  "source": "201910761baa66b28d4b99dca2254ac4d2e0a4a8",
+  "changesets": [
+    ".changeset/optimize-web-vitals.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[13220ed085a8f6f07b1073c34199d7f70da503ac...201910761baa66b28d4b99dca2254ac4d2e0a4a8]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/201910761baa66b28d4b99dca2254ac4d2e0a4a8",
+  "versions": {
+    "web": "1.46.2",
+    "mobile": "1.45.1"
+  }
+}
