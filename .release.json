@@ -1,0 +1,28 @@
+{
+  "source": "3bfd452cfe807f80291ccddfa38b947185e81188",
+  "changesets": [
+    ".changeset/living-shelf-onboarding.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[cb6b7751bbf7a78172b5d614129e944b03a10de6...3bfd452cfe807f80291ccddfa38b947185e81188]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/3bfd452cfe807f80291ccddfa38b947185e81188",
+  "versions": {
+    "web": "1.47.0",
+    "mobile": "1.46.0"
+  }
+}
