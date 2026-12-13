@@ -21,10 +21,14 @@ import {
   GameView,
   GameViewLayoutOption,
   getErrorMessage,
+  HomeCapturesSkeleton,
   HomeEventsSection,
   HomeGameHero,
   HomeView,
   prefetchHomeHero,
+  RecentBlogPostsSkeleton,
+  ReleaseStripSkeleton,
+  TrendingReviewCarouselSkeleton,
   useAppExperience,
   useSearchGames,
   useUrlState,
@@ -34,12 +38,6 @@ import {
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
 import { ActivityResponseDto } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
-import {
-  HomeBlogSkeleton,
-  HomeCapturesSkeleton,
-  HomeReleasesSkeleton,
-  HomeReviewsSkeleton,
-} from "@/components/home/HomeSectionSkeletons";
 import { DeferredSection } from "@/components/general/DeferredSection";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { fetchForSeo } from "@/util/seo";
@@ -52,7 +50,7 @@ const TrendingReviewCarousel = dynamic(
     import("@repo/ui/lazy/TrendingReviewCarousel").then(
       (mod) => mod.TrendingReviewCarousel,
     ),
-  { ssr: false, loading: () => <HomeReviewsSkeleton /> },
+  { ssr: false, loading: () => <TrendingReviewCarouselSkeleton /> },
 );
 const HomeCapturesSection = dynamic(
   () =>
@@ -78,11 +76,11 @@ const LazyRecentBlogPostsCarousel = dynamic(
     import("@repo/ui/lazy/RecentBlogPostsCarousel").then(
       (mod) => mod.RecentBlogPostsCarousel,
     ),
-  { ssr: false, loading: () => <HomeBlogSkeleton /> },
+  { ssr: false, loading: () => <RecentBlogPostsSkeleton /> },
 );
 const LazyReleaseStrip = dynamic(
   () => import("@repo/ui/lazy/ReleaseStrip").then((mod) => mod.ReleaseStrip),
-  { ssr: false, loading: () => <HomeReleasesSkeleton /> },
+  { ssr: false, loading: () => <ReleaseStripSkeleton /> },
 );
 
 // Public `/home` hero data is shared across all visitors; a short in-process
@@ -312,14 +310,14 @@ const HomePage = () => {
               <DeferredSection
                 rootMargin="600px"
                 className="w-full"
-                fallback={<HomeReviewsSkeleton />}
+                fallback={<TrendingReviewCarouselSkeleton />}
               >
                 <TrendingReviewCarousel />
               </DeferredSection>
               <DeferredSection
                 rootMargin="600px"
                 className="w-full"
-                fallback={<HomeBlogSkeleton />}
+                fallback={<RecentBlogPostsSkeleton />}
               >
                 <RecentBlogPostsPresenter />
               </DeferredSection>
@@ -340,7 +338,7 @@ const HomePage = () => {
               <DeferredSection
                 rootMargin="600px"
                 className="w-full"
-                fallback={<HomeReleasesSkeleton />}
+                fallback={<ReleaseStripSkeleton />}
               >
                 <HomeReleasesPresenter />
               </DeferredSection>

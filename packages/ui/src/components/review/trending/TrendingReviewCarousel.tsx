@@ -10,6 +10,7 @@ import { StatisticsRankingsRequestDto } from "../../../../../wrapper/src/server"
 import { TrendingReviewCard } from "../../general/card/TrendingReviewCard.tsx";
 import { DetailsBox } from "../../general/DetailsBox";
 import { useTranslation } from "@repo/locales";
+import { TRENDING_REVIEW_LAYOUT } from "./TrendingReviewCarouselSkeleton";
 import period = StatisticsRankingsRequestDto.period;
 
 const buildSkeletons = () => {
@@ -70,16 +71,9 @@ const TrendingReviewCarousel = (props: CarouselProps) => {
       }}
     >
       <Carousel
-        slideSize={{
-          base: "90%",
-          sm: "40%",
-          "2xl": "30%",
-        }}
-        height={440}
-        slideGap={{
-          base: "xs",
-          lg: "md",
-        }}
+        slideSize={TRENDING_REVIEW_LAYOUT.slideSize}
+        height={TRENDING_REVIEW_LAYOUT.height}
+        slideGap={TRENDING_REVIEW_LAYOUT.slideGap}
         controlsOffset="xs"
         emblaOptions={{
           dragFree: true,

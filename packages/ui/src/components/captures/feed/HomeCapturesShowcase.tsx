@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Skeleton, Text } from "@mantine/core";
+import { Button } from "@mantine/core";
 import {
   IconArrowRight,
   IconCloudUpload,
@@ -28,6 +28,11 @@ import {
   formatCompactCount,
   getCaptureImageUrl,
 } from "../util/captureConstants";
+import {
+  HOME_CAPTURES_MOSAIC,
+  HomeCapturesSectionFrame,
+  HomeCapturesSkeleton,
+} from "./HomeCapturesSectionFrame";
 
 const HOME_SHOWCASE_LIMIT = 5;
 
@@ -47,24 +52,6 @@ interface MosaicTileProps {
   onReveal: (captureId: string) => void;
   onOpenViewer: HomeCapturesShowcaseProps["onOpenViewer"];
   className?: string;
-}
-
-function HomeCapturesSkeleton() {
-  return (
-    <div
-      className={"grid grid-cols-2 gap-3 lg:grid-cols-4 lg:grid-rows-2"}
-      aria-busy="true"
-    >
-      <Skeleton
-        className={
-          "col-span-2 aspect-[16/10] rounded-md lg:row-span-2 lg:aspect-auto lg:min-h-[340px]"
-        }
-      />
-      {[0, 1, 2, 3].map((index) => (
-        <Skeleton key={index} className={"aspect-video rounded-md"} />
-      ))}
-    </div>
-  );
 }
 
 function HomeCaptureMosaicTile({
@@ -389,58 +376,38 @@ export function HomeCapturesShowcase({
     }
 
     return (
-      <div className={"grid grid-cols-2 gap-3 lg:grid-cols-4 lg:grid-rows-2"}>
+      <div className={HOME_CAPTURES_MOSAIC.grid}>
         {renderTile(visibleGroups[0]!, {
           featured: true,
-          className:
-            "col-span-2 aspect-[16/10] lg:row-span-2 lg:aspect-auto lg:min-h-[340px]",
+          className: HOME_CAPTURES_MOSAIC.featured,
         })}
         {visibleGroups
           .slice(1)
-          .map((group) => renderTile(group, { className: "aspect-video" }))}
+          .map((group) =>
+            renderTile(group, { className: HOME_CAPTURES_MOSAIC.tile }),
+          )}
       </div>
     );
   };
 
-  return (
-    <section
-      className={"flex w-full min-w-0 flex-col gap-3"}
-      data-slot="home-captures-showcase"
-    >
-      <div className={"flex flex-wrap items-center justify-between gap-2"}>
-        <Text
-          component={"h2"}
-          fw={600}
-          className={"text-foreground text-base leading-tight sm:text-lg"}
-        >
-          {t("captures.feed.title")}
-        </Text>
-        <div className={"flex items-center gap-3"}>
-          {onOpenUpload && visibleGroups.length > 0 && (
-            <Button
-              variant={"default"}
-              size={"xs"}
-              leftSection={<IconCloudUpload size={14} aria-hidden />}
-              onClick={onOpenUpload}
-            >
-              {t("captures.common.uploadShort")}
-            </Button>
-          )}
-          <Link
-            href={"/captures"}
-            className={
-              "text-dimmed hover:text-foreground focus-visible:ring-focus inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2"
-            }
-          >
-            {t("captures.feed.seeAll")}
-            <IconArrowRight size={16} aria-hidden />
-          </Link>
-        </div>
-      </div>
+  if (feed.isLoading) return <HomeCapturesSkeleton />;
 
-      {feed.isLoading ? (
-        <HomeCapturesSkeleton />
-      ) : feed.isError ? (
+  return (
+    <HomeCapturesSectionFrame
+      action={
+        onOpenUpload && visibleGroups.length > 0 ? (
+          <Button
+            variant={"default"}
+            size={"xs"}
+            leftSection={<IconCloudUpload size={14} aria-hidden />}
+            onClick={onOpenUpload}
+          >
+            {t("captures.common.uploadShort")}
+          </Button>
+        ) : undefined
+      }
+    >
+      {feed.isError ? (
         <div
           className={
             "bg-paper-2 border-line flex flex-wrap items-center justify-between gap-3 rounded-md border px-4 py-4"
@@ -512,6 +479,6 @@ export function HomeCapturesShowcase({
       ) : (
         renderGrid()
       )}
-    </section>
+    </HomeCapturesSectionFrame>
   );
 }
