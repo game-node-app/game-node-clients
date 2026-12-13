@@ -4873,6 +4873,7 @@ export type TranslationSchema = {
       alert: string;
       suspension: string;
       ban: string;
+      content_removed: string;
     };
     sections: {
       today: string;
@@ -5676,6 +5677,32 @@ export type TranslationSchema = {
   };
   reports: {
     title: string;
+    categories: {
+      spam: {
+        label: string;
+        description: string;
+      };
+      personal: {
+        label: string;
+        description: string;
+      };
+      nudity: {
+        label: string;
+        description: string;
+      };
+      spoiler: {
+        label: string;
+        description: string;
+      };
+      sensitive: {
+        label: string;
+        description: string;
+      };
+      other: {
+        label: string;
+        description: string;
+      };
+    };
     buttons: {
       submit: string;
     };
@@ -5692,6 +5719,7 @@ export type TranslationSchema = {
       appeal: string;
       ban: string;
       contentDeleted: string;
+      contentNotRemoved: string;
       error: string;
       success: string;
       suspend: string;

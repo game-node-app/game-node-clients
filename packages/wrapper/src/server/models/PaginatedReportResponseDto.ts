@@ -3,9 +3,9 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { PaginationInfo } from './PaginationInfo';
-import type { Report } from './Report';
+import type { ReportQueueEntryDto } from './ReportQueueEntryDto';
 export type PaginatedReportResponseDto = {
-    data: Array<Report>;
+    data: Array<ReportQueueEntryDto>;
     pagination: PaginationInfo;
 };
 

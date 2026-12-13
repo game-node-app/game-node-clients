@@ -9,6 +9,7 @@ import {
   IconDots,
   IconEyeOff,
   IconShield,
+  IconShirtOff,
   IconUserX,
 } from "@tabler/icons-react";
 import { Modal, cn, type BaseModalProps } from "#@/util";
@@ -20,37 +21,17 @@ export interface CaptureReportModalProps extends BaseModalProps {
 
 type CaptureReportCategory = ReportCaptureDto.category;
 
+/** UI order of the categories, independent of the generated enum order. */
 const REPORT_CATEGORIES: Array<{
   value: CaptureReportCategory;
   icon: typeof IconAlertTriangle;
-  /** The generated enum values are the canonical category names. */
-  fallbackLabel: string;
 }> = [
-  {
-    value: ReportCaptureDto.category.SPAM,
-    icon: IconAlertTriangle,
-    fallbackLabel: "Spam",
-  },
-  {
-    value: ReportCaptureDto.category.SPOILER,
-    icon: IconEyeOff,
-    fallbackLabel: "Spoiler",
-  },
-  {
-    value: ReportCaptureDto.category.SENSITIVE,
-    icon: IconShield,
-    fallbackLabel: "Sensitive",
-  },
-  {
-    value: ReportCaptureDto.category.PERSONAL,
-    icon: IconUserX,
-    fallbackLabel: "Personal",
-  },
-  {
-    value: ReportCaptureDto.category.OTHER,
-    icon: IconDots,
-    fallbackLabel: "Other",
-  },
+  { value: ReportCaptureDto.category.SPAM, icon: IconAlertTriangle },
+  { value: ReportCaptureDto.category.PERSONAL, icon: IconUserX },
+  { value: ReportCaptureDto.category.NUDITY, icon: IconShirtOff },
+  { value: ReportCaptureDto.category.SPOILER, icon: IconEyeOff },
+  { value: ReportCaptureDto.category.SENSITIVE, icon: IconShield },
+  { value: ReportCaptureDto.category.OTHER, icon: IconDots },
 ];
 
 /**
@@ -97,10 +78,8 @@ function CaptureReportForm({ capture, onClose }: CaptureReportFormProps) {
   );
   const [reason, setReason] = useState("");
 
-  const labelFor = (entry: (typeof REPORT_CATEGORIES)[number]) =>
-    entry.value === ReportCaptureDto.category.SPOILER
-      ? t("captures.viewer.spoilerLabel")
-      : entry.fallbackLabel;
+  const labelFor = (value: CaptureReportCategory) =>
+    t(`reports.categories.${value}.label`);
 
   const submit = () => {
     reportMutation.mutate(
@@ -152,11 +131,15 @@ function CaptureReportForm({ capture, onClose }: CaptureReportFormProps) {
               )}
             >
               <Icon size={14} aria-hidden />
-              {labelFor(entry)}
+              {labelFor(entry.value)}
             </button>
           );
         })}
       </Group>
+
+      <Text size="xs" c="dimmed">
+        {t(`reports.categories.${category}.description`)}
+      </Text>
 
       <Textarea
         label={t("reports.labels.reason")}

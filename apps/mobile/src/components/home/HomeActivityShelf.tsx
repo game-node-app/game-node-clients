@@ -1,7 +1,7 @@
 import { Group, Text, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { Link, RecentActivityList } from "@repo/ui";
-import { Activity } from "@repo/wrapper/server";
+import type { ActivityResponseDto as Activity } from "@repo/wrapper/server";
 import { IconChevronRight } from "@tabler/icons-react";
 
 interface HomeActivityShelfProps {

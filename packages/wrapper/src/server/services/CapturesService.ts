@@ -663,7 +663,7 @@ export class CapturesService {
      * @returns CaptureReportReceiptResponseDto
      * @throws ApiError
      */
-    public static capturesControllerReportCaptureV1(
+    public static captureReportControllerReportCaptureV1(
         id: string,
         requestBody: ReportCaptureDto,
     ): CancelablePromise<CaptureReportReceiptResponseDto> {

@@ -1,5 +1,5 @@
 import { ActivityItem, ActivityItemProps } from "#@/components";
-import { Activity } from "@repo/wrapper/server";
+import type { ActivityResponseDto as Activity } from "@repo/wrapper/server";
 
 interface Props extends Omit<ActivityItemProps, "activity"> {
   items: Activity[] | undefined;

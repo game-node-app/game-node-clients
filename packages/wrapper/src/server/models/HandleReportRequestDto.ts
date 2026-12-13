@@ -3,12 +3,16 @@
 /* tslint:disable */
 /* eslint-disable */
 export type HandleReportRequestDto = {
-    action: HandleReportRequestDto.action;
-    deleteReportedContent: boolean;
+    contentAction: HandleReportRequestDto.contentAction;
+    userAction: HandleReportRequestDto.userAction;
 };
 export namespace HandleReportRequestDto {
-    export enum action {
-        DISCARD = 'discard',
+    export enum contentAction {
+        KEEP = 'keep',
+        REMOVE = 'remove',
+    }
+    export enum userAction {
+        NONE = 'none',
         ALERT = 'alert',
         SUSPEND = 'suspend',
         BAN = 'ban',

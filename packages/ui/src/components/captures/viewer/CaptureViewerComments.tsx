@@ -5,7 +5,12 @@ import {
   FindTranslationsRequestDto,
   type CaptureCommentResponseDto,
 } from "@repo/wrapper/server";
-import { IconMessageCircle, IconSend, IconTrash } from "@tabler/icons-react";
+import {
+  IconFlag,
+  IconMessageCircle,
+  IconSend,
+  IconTrash,
+} from "@tabler/icons-react";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import {
@@ -26,6 +31,8 @@ export interface CaptureCommentsSectionProps {
   /** Shape count available before the first page loads. */
   commentsCount: number;
   viewerId?: string | null;
+  /** Opens the report form for a comment written by someone else. */
+  onReportComment?: (commentId: string) => void;
   className?: string;
   /** Height cap of the scrollable comment list. */
   listClassName?: string;
@@ -128,6 +135,7 @@ interface CaptureCommentRowProps {
   dense: boolean;
   deleting: boolean;
   onDelete: () => void;
+  onReport?: () => void;
 }
 
 /**
@@ -140,6 +148,7 @@ function CaptureCommentRow({
   dense,
   deleting,
   onDelete,
+  onReport,
 }: CaptureCommentRowProps) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
@@ -184,6 +193,17 @@ function CaptureCommentRow({
           className={"mt-0.5"}
         />
       </div>
+      {viewerId && !isOwnComment && onReport && (
+        <ActionIcon
+          variant={"subtle"}
+          color={"gray"}
+          size={"sm"}
+          aria-label={t("captures.viewer.report")}
+          onClick={onReport}
+        >
+          <IconFlag size={13} aria-hidden />
+        </ActionIcon>
+      )}
       {isOwnComment && (
         <ActionIcon
           variant={"subtle"}
@@ -209,6 +229,7 @@ export function CaptureCommentsSection({
   captureId,
   commentsCount,
   viewerId,
+  onReportComment,
   className,
   listClassName,
   dense = false,
@@ -269,6 +290,9 @@ export function CaptureCommentsSection({
                   captureId,
                   commentId: comment.id,
                 })
+              }
+              onReport={
+                onReportComment ? () => onReportComment(comment.id) : undefined
               }
             />
           ))

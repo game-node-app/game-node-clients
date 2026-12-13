@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -6,103 +8,201 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { ComponentProps, PropsWithChildren } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ReportDetailDto } from "@repo/wrapper/server";
+import { setupDom } from "@/components/mcp/testUtils";
 import ReportHandleConfirmModal from "../../../../admin/src/components/report/modal/ReportHandleConfirmModal";
 
-const handleReport = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const mocks = vi.hoisted(() => ({
+  handleReport: vi.fn(),
+  session: { data: null as unknown, isPending: false },
+  notifications: { show: vi.fn() },
+}));
+
 vi.mock("@repo/wrapper/server", async () => ({
   ...(await vi.importActual<typeof import("@repo/wrapper/server")>(
     "@repo/wrapper/server",
   )),
-  ReportService: { reportControllerHandleV1: handleReport },
+  ReportService: { reportControllerHandleV1: mocks.handleReport },
 }));
-vi.mock("@repo/ui", () => ({ useReports: () => ({ invalidate: vi.fn() }) }));
-vi.mock("@mantine/notifications", () => ({ notifications: { show: vi.fn() } }));
-vi.mock("@tanstack/react-query", () => ({
-  useMutation: (options: { mutationFn: () => Promise<void> }) => ({
-    mutate: options.mutationFn,
-    isPending: false,
-  }),
+
+vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
+  authClient: { useSession: () => mocks.session },
 }));
-vi.mock("@mantine/core", () => {
-  function Box({ children }: PropsWithChildren) {
-    return <div>{children}</div>;
-  }
-  return {
-    Stack: Box,
-    Text: Box,
-    Group: Box,
-    Modal: Object.assign(Box, { Body: Box }),
-    Button: ({ children, onClick, disabled }: ComponentProps<"button">) => (
-      <button onClick={onClick} disabled={disabled}>
-        {children}
-      </button>
-    ),
-    Checkbox: ({
-      label,
-      ...props
-    }: ComponentProps<"input"> & { label: string }) => (
-      <label>
-        {label}
-        <input type="checkbox" {...props} />
-      </label>
-    ),
-    Select: ({
-      data,
-      onChange,
-    }: {
-      data: { value: string; label: string }[];
-      onChange: (value: string) => void;
-    }) => (
-      <select
-        aria-label="Action"
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {data.map((item) => (
-          <option key={item.value} value={item.value}>
-            {item.label}
-          </option>
-        ))}
-      </select>
-    ),
-  };
+
+vi.mock("@mantine/notifications", () => ({
+  notifications: mocks.notifications,
+}));
+
+beforeEach(() => {
+  setupDom();
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: query.includes("prefers-reduced-motion"),
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+  mocks.handleReport.mockReset().mockResolvedValue(undefined);
+  mocks.notifications.show.mockReset();
+  signedInAs("mod");
 });
+
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
 
-it("never deletes reported content when discarding and resets deletion when the action changes", async () => {
-  render(<ReportHandleConfirmModal opened onClose={vi.fn()} reportId={42} />);
-  const checkbox = screen.getByRole("checkbox", {
-    name: "Remove reported content",
-  }) as HTMLInputElement;
-  expect(checkbox.checked).toBe(true);
-  fireEvent.change(screen.getByRole("combobox"), {
-    target: { value: "discard" },
+function signedInAs(role: string | null) {
+  mocks.session = {
+    data: { user: { id: "staff-1", role } },
+    isPending: false,
+  };
+}
+
+function renderModal({
+  sourceType = ReportDetailDto.sourceType.REVIEW,
+}: {
+  sourceType?: ReportDetailDto.sourceType;
+} = {}) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
   });
-  expect(checkbox.checked).toBe(false);
-  expect(checkbox.disabled).toBe(true);
-  fireEvent.change(screen.getByRole("combobox"), {
-    target: { value: "alert" },
-  });
-  expect(checkbox.checked).toBe(true);
-  expect(checkbox.disabled).toBe(false);
-  fireEvent.click(checkbox);
-  expect(checkbox.checked).toBe(false);
-  fireEvent.change(screen.getByRole("combobox"), {
-    target: { value: "suspend" },
-  });
-  expect(checkbox.checked).toBe(true);
-  fireEvent.change(screen.getByRole("combobox"), {
-    target: { value: "discard" },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
-  await waitFor(() =>
-    expect(handleReport).toHaveBeenCalledWith(42, {
-      action: "discard",
-      deleteReportedContent: false,
-    }),
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries");
+  const onClose = vi.fn();
+
+  render(
+    <MantineProvider theme={{ respectReducedMotion: true }}>
+      <QueryClientProvider client={queryClient}>
+        <ReportHandleConfirmModal
+          reportId={42}
+          sourceType={sourceType}
+          opened
+          onClose={onClose}
+        />
+      </QueryClientProvider>
+    </MantineProvider>,
   );
+
+  return { invalidate, onClose };
+}
+
+function confirmButton() {
+  return screen.getByRole("button", { name: "Confirm" });
+}
+
+function selectOption(label: string | RegExp) {
+  fireEvent.click(screen.getByRole("radio", { name: label }));
+}
+
+describe("ReportHandleConfirmModal", () => {
+  it("keeps Confirm disabled until both choices are made", () => {
+    renderModal();
+
+    expect((confirmButton() as HTMLButtonElement).disabled).toBe(true);
+
+    selectOption("Keep the content");
+    expect((confirmButton() as HTMLButtonElement).disabled).toBe(true);
+
+    selectOption("No action against the author");
+    expect((confirmButton() as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("sends exactly the selected content and author actions", async () => {
+    renderModal();
+
+    selectOption("Keep the content");
+    selectOption("Alert the author");
+    fireEvent.click(confirmButton());
+
+    await waitFor(() =>
+      expect(mocks.handleReport).toHaveBeenCalledWith(42, {
+        contentAction: "keep",
+        userAction: "alert",
+      }),
+    );
+  });
+
+  it("does not offer removal for profiles", () => {
+    renderModal({ sourceType: ReportDetailDto.sourceType.PROFILE });
+
+    const remove = screen.getByRole("radio", {
+      name: "Remove the content",
+    }) as HTMLInputElement;
+
+    expect(remove.disabled).toBe(true);
+    expect(
+      screen.getByText("Profiles are not removed through reports."),
+    ).toBeTruthy();
+  });
+
+  it("reserves bans for admins", () => {
+    renderModal();
+
+    expect(
+      (
+        screen.getByRole("radio", {
+          name: "Ban the author",
+        }) as HTMLInputElement
+      ).disabled,
+    ).toBe(true);
+    expect(screen.getByText("Only admins can issue bans.")).toBeTruthy();
+
+    cleanup();
+    signedInAs("admin");
+
+    renderModal();
+
+    expect(
+      (
+        screen.getByRole("radio", {
+          name: "Ban the author",
+        }) as HTMLInputElement
+      ).disabled,
+    ).toBe(false);
+    expect(screen.queryByText("Only admins can issue bans.")).toBeNull();
+  });
+
+  it("invalidates the queue and the detail after a successful decision", async () => {
+    const { invalidate } = renderModal();
+
+    selectOption("Remove the content");
+    selectOption("Suspend the author for 14 days");
+    fireEvent.click(confirmButton());
+
+    await waitFor(() =>
+      expect(mocks.handleReport).toHaveBeenCalledWith(42, {
+        contentAction: "remove",
+        userAction: "suspend",
+      }),
+    );
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ["reports"] }),
+    );
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["report"] });
+  });
+
+  it("invalidates the queue and the detail after a failed decision", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.handleReport.mockRejectedValueOnce(new Error("Already closed"));
+    const { invalidate } = renderModal();
+
+    selectOption("Keep the content");
+    selectOption("Alert the author");
+    fireEvent.click(confirmButton());
+
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ["reports"] }),
+    );
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["report"] });
+    expect(mocks.notifications.show).toHaveBeenCalledWith(
+      expect.objectContaining({ color: "red" }),
+    );
+  });
 });

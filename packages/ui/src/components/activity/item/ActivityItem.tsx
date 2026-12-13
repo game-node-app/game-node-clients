@@ -10,7 +10,10 @@ import { useActivityItemData } from "#@/components/activity/item/useActivityItem
 import { buildPresenterComponent } from "#@/context";
 import { Link } from "#@/util";
 import { Box, Group, Stack, Text } from "@mantine/core";
-import { Activity, AchievementIconDto } from "@repo/wrapper/server";
+import {
+  ActivityResponseDto as Activity,
+  AchievementIconDto,
+} from "@repo/wrapper/server";
 
 const DEFAULT_ActivityItem = ({
   activity,

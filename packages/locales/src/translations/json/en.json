@@ -4868,7 +4868,8 @@
     "moderation": {
       "alert": "Notice",
       "suspension": "Suspension",
-      "ban": "Ban"
+      "ban": "Ban",
+      "content_removed": "Content removed"
     },
     "sections": {
       "today": "Today",
@@ -5672,6 +5673,32 @@
   },
   "reports": {
     "title": "Report content",
+    "categories": {
+      "spam": {
+        "label": "Spam",
+        "description": "Any kind of spam"
+      },
+      "personal": {
+        "label": "Personal",
+        "description": "Personal attacks, including racism, sexism, etc."
+      },
+      "nudity": {
+        "label": "Nudity",
+        "description": "Sexual content"
+      },
+      "spoiler": {
+        "label": "Spoiler",
+        "description": "Reveals plot or gameplay the reader may not have reached"
+      },
+      "sensitive": {
+        "label": "Sensitive",
+        "description": "Violent or shocking content"
+      },
+      "other": {
+        "label": "Other",
+        "description": "Anything that does not fit the other categories"
+      }
+    },
     "buttons": {
       "submit": "Submit report"
     },
@@ -5688,6 +5715,7 @@
       "appeal": "If you think this is a mistake. Please reach out to us through our Discord.",
       "ban": "You have been permanently banned because one of your posts goes against GameNode's rules of conduct. This includes discriminatory content, direct or personal attacks against fellow users, or any kind of repeated misbehaviour. You are thereby prohibited from making or editing posts. You can still access and manage your library.",
       "contentDeleted": "The reported content may have been deleted.",
+      "contentNotRemoved": "No content was removed.",
       "error": "Error while sending your report. Please try again. If this persists, contact support.",
       "success": "Thank you for submitting your report! It will be reviewed by our moderators as soon as possible.",
       "suspend": "You have been suspended for 14 days because one of your posts goes against GameNode's rules of conduct. This includes discriminatory content, direct or personal attacks against fellow users, or any kind of repeated misbehaviour. You are thereby prohibited from making or editing posts. You can still access and manage your library."

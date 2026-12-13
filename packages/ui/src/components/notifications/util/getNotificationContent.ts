@@ -500,11 +500,19 @@ export function getNotificationContent(
           ? t("notifications.moderation.suspension")
           : action === "ban"
             ? t("notifications.moderation.ban")
-            : t("notifications.moderation.alert");
+            : action === "content_removed"
+              ? t("notifications.moderation.content_removed")
+              : t("notifications.moderation.alert");
+
+      // Older alerts have no `contentRemoved` flag; they keep the previous copy.
+      const contentMessage =
+        textPreview?.contentRemoved === false
+          ? t("reports.messages.contentNotRemoved")
+          : t("reports.messages.contentDeleted");
 
       const parts = [
         textPreview?.reason,
-        t("reports.messages.contentDeleted"),
+        contentMessage,
         t("reports.messages.appeal"),
       ].filter((part): part is string => !!part);
 

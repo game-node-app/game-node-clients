@@ -4868,7 +4868,8 @@
     "moderation": {
       "alert": "Aviso",
       "suspension": "Suspensão",
-      "ban": "Banimento"
+      "ban": "Banimento",
+      "content_removed": "Conteúdo removido"
     },
     "sections": {
       "today": "Hoje",
@@ -5672,6 +5673,32 @@
   },
   "reports": {
     "title": "Denunciar conteúdo",
+    "categories": {
+      "spam": {
+        "label": "Spam",
+        "description": "Qualquer tipo de spam"
+      },
+      "personal": {
+        "label": "Pessoal",
+        "description": "Ataques pessoais, incluindo racismo, sexismo, etc."
+      },
+      "nudity": {
+        "label": "Nudez",
+        "description": "Conteúdo sexual"
+      },
+      "spoiler": {
+        "label": "Spoiler",
+        "description": "Revela partes da história ou da jogabilidade que o leitor talvez ainda não tenha alcançado"
+      },
+      "sensitive": {
+        "label": "Sensível",
+        "description": "Conteúdo violento ou chocante"
+      },
+      "other": {
+        "label": "Outro",
+        "description": "Qualquer coisa que não se encaixe nas outras categorias"
+      }
+    },
     "buttons": {
       "submit": "Enviar denúncia"
     },
@@ -5688,6 +5715,7 @@
       "appeal": "Se voce acha que isso e um erro, fale conosco pelo nosso Discord.",
       "ban": "Voce foi banido permanentemente porque uma das suas postagens vai contra as regras de conduta do GameNode. Isso inclui conteudo discriminatorio, ataques diretos ou pessoais a outros usuarios, ou qualquer tipo de mau comportamento repetido. Voce esta proibido de criar ou editar postagens. Voce ainda pode acessar e gerenciar sua biblioteca.",
       "contentDeleted": "O conteúdo denunciado pode ter sido excluído.",
+      "contentNotRemoved": "Nenhum conteúdo foi removido.",
       "error": "Erro ao enviar sua denúncia. Por favor, tente novamente. Se isso persistir, contate o suporte.",
       "success": "Obrigado por enviar sua denúncia! Ela será revisada por nossos moderadores o mais breve possível.",
       "suspend": "Voce foi suspenso por 14 dias porque uma das suas postagens vai contra as regras de conduta do GameNode. Isso inclui conteudo discriminatorio, ataques diretos ou pessoais a outros usuarios, ou qualquer tipo de mau comportamento repetido. Voce esta proibido de criar ou editar postagens. Voce ainda pode acessar e gerenciar sua biblioteca."
