@@ -43,6 +43,12 @@ export interface CaptureTileProps {
    * shows that metadata, so the tile stays clean at every breakpoint.
    */
   showMeta?: boolean;
+  /**
+   * Keeps the metadata overlay hidden until hover (or keyboard focus) and never
+   * pins it open on touch-sized screens. Showcase cells use it: without hover,
+   * the overlay would cover a large part of the small photos on a phone.
+   */
+  metaOnHover?: boolean;
   loading?: "lazy" | "eager";
   className?: string;
 }
@@ -65,6 +71,7 @@ export function CaptureTile({
   onPinToggle,
   onSaveToggle,
   showMeta = true,
+  metaOnHover = false,
   loading = "lazy",
   className,
 }: CaptureTileProps) {
@@ -170,9 +177,12 @@ export function CaptureTile({
       {showMeta && !spoilerHidden && (
         <div
           data-slot={"capture-tile-meta"}
-          className={
-            "from-media-scrim/85 via-media-scrim/20 text-media pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t to-transparent px-3 pb-2.5 pt-8 transition-opacity sm:opacity-0 sm:group-hover/tile:opacity-100 sm:group-focus-within/tile:opacity-100"
-          }
+          className={cn(
+            "from-media-scrim/85 via-media-scrim/20 text-media pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t to-transparent px-3 pb-2.5 pt-8 transition-opacity",
+            metaOnHover
+              ? "opacity-0 sm:group-hover/tile:opacity-100 sm:group-focus-visible/tile:opacity-100"
+              : "sm:opacity-0 sm:group-hover/tile:opacity-100 sm:group-focus-within/tile:opacity-100",
+          )}
         >
           <p className={"text-media m-0 truncate text-sm font-semibold"}>
             {gameName}

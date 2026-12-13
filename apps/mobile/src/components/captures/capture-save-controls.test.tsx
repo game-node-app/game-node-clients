@@ -232,6 +232,27 @@ describe("CaptureTile save toggle", () => {
     expect(screen.queryByText("Outer Wilds")).toBeNull();
   });
 
+  it("keeps the metadata overlay hidden until hover with metaOnHover", () => {
+    const capture = makeCapture();
+    const { unmount } = renderWithProviders(
+      <CaptureTile capture={capture} metaOnHover />,
+    );
+
+    const meta = document.querySelector('[data-slot="capture-tile-meta"]');
+
+    expect(meta).toBeTruthy();
+    expect(meta?.className).toContain("opacity-0");
+    expect(meta?.className).not.toContain("sm:opacity-0");
+
+    unmount();
+
+    renderWithProviders(<CaptureTile capture={capture} />);
+
+    expect(
+      document.querySelector('[data-slot="capture-tile-meta"]')?.className,
+    ).toContain("sm:opacity-0");
+  });
+
   it("shows the saves count in the hover overlay only to the owner", () => {
     const { unmount } = renderWithProviders(
       <CaptureTile

@@ -534,6 +534,9 @@ export function CaptureShowcaseGrid({
         // The cell sets the size; the tile's own 16:9 ratio would override the
         // insets and spill out of non-16:9 cells (collage, film).
         aspectRatio={"auto"}
+        // Cells get as small as a phone's two/three-column grid, where an
+        // always-visible overlay would cover most of the photo.
+        metaOnHover
         className={"absolute inset-0"}
         onClick={
           editable || !onSlotClick

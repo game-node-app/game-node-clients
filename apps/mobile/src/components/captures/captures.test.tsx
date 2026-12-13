@@ -470,6 +470,22 @@ describe("CaptureShowcaseGrid", () => {
 
     expect(onSlotClick).toHaveBeenCalledWith(1, slots[1].capture);
   });
+
+  it("keeps cell metadata hidden until hover on touch widths", () => {
+    const { container } = renderWithProviders(
+      <CaptureShowcaseGrid layout="grid" slots={mosaicSlots} />,
+    );
+
+    const metas = Array.from(
+      container.querySelectorAll('[data-slot="capture-tile-meta"]'),
+    );
+
+    expect(metas.length).toBeGreaterThan(0);
+    for (const meta of metas) {
+      expect(meta.className).toContain("opacity-0");
+      expect(meta.className).not.toContain("sm:opacity-0");
+    }
+  });
 });
 
 describe("CaptureFeedCard", () => {
