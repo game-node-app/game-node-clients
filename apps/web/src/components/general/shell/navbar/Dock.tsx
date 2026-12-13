@@ -137,7 +137,12 @@ export function Dock({ collapsible, onNavigate }: Props) {
         </div>
       </div>
       {/* -mr-2/pr-2 move the scrollbar into the Dock padding so it never overlaps the icons. */}
-      <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-2 [scrollbar-width:thin]">
+      <div
+        className={cn(
+          classes.scrollArea,
+          "-mr-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-2",
+        )}
+      >
         {groups.map((group) => (
           <DockGroup
             key={group.id}
