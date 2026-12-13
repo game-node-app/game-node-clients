@@ -1,0 +1,24 @@
+{
+  "source": "13220ed085a8f6f07b1073c34199d7f70da503ac",
+  "changesets": [
+    ".changeset/dock-scrollbar-theme.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[c0d9e1163c73fe693fe7fada9121be37f59700eb...13220ed085a8f6f07b1073c34199d7f70da503ac]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/13220ed085a8f6f07b1073c34199d7f70da503ac",
+  "versions": {
+    "web": "1.46.1"
+  }
+}
