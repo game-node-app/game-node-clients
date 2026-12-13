@@ -9,7 +9,6 @@ const rule = require("../rules/no-unsafe-theme-pairs");
 // runs its cases outside the test runner and they are not reported.
 RuleTester.describe = describe;
 RuleTester.it = it;
-RuleTester.itOnly = it.only;
 
 const ruleTester = new RuleTester({
   parser: require.resolve("@typescript-eslint/parser"),
