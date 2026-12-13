@@ -19,15 +19,14 @@ import type { LinkComponentProps } from "../../../../../packages/ui/src/util/lin
 
 const { useSession } = vi.hoisted(() => ({
   useSession: vi.fn<
-    [],
-    {
+    () => {
       isPending: boolean;
       data: { user: { id: string } } | null;
     }
   >(),
 }));
 
-const push = vi.hoisted(() => vi.fn<[string], Promise<void>>());
+const push = vi.hoisted(() => vi.fn<(...args: [string]) => Promise<void>>());
 
 vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
   authClient: { useSession },

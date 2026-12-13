@@ -5,28 +5,28 @@
             "name": "Dev: All Apps (turbo)",
             "type": "node-terminal",
             "request": "launch",
-            "command": "pnpm dev",
+            "command": "bun run dev",
             "cwd": "${workspaceFolder}"
         },
         {
             "name": "Dev: Web",
             "type": "node-terminal",
             "request": "launch",
-            "command": "pnpm dev:web",
+            "command": "bun run dev:web",
             "cwd": "${workspaceFolder}"
         },
         {
             "name": "Dev: Mobile",
             "type": "node-terminal",
             "request": "launch",
-            "command": "pnpm dev:mobile",
+            "command": "bun run dev:mobile",
             "cwd": "${workspaceFolder}"
         },
         {
             "name": "Dev: Admin",
             "type": "node-terminal",
             "request": "launch",
-            "command": "pnpm dev:admin",
+            "command": "bun run dev:admin",
             "cwd": "${workspaceFolder}"
         }
     ]

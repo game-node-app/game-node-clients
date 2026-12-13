@@ -9,7 +9,5 @@ node_modules
 **/android/app/build
 **/*.jks
 
-# Optional local pnpm store
-.pnpm-store/
 
 .codegraph/

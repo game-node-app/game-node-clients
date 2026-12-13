@@ -1,7 +1,7 @@
-/** @jest-environment jsdom */
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { SimulatePanel } from "./SimulatePanel";
+
+GlobalRegistrator.register();
 
 const searchUsers = jest.fn();
 const simulate = jest.fn();
@@ -49,6 +49,13 @@ jest.mock("@mantine/core", () => ({
       ),
     ),
 }));
+
+// Bun does not hoist mocks above static imports, and Testing Library reads
+// `document` when it loads.
+const { fireEvent, render, screen } = await import("@testing-library/react");
+const { SimulatePanel } = await import("./SimulatePanel");
+
+afterAll(() => GlobalRegistrator.unregister());
 
 test("an editor searches public users and simulates the selected user", () => {
   render(React.createElement(SimulatePanel, { definitionId: "d1" }));

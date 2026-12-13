@@ -29,7 +29,7 @@ const state = vi.hoisted(() => ({
   viewerId: "viewer-1" as string | undefined,
 }));
 
-const push = vi.hoisted(() => vi.fn<[string], Promise<void>>());
+const push = vi.hoisted(() => vi.fn<(...args: [string]) => Promise<void>>());
 const showNotification = vi.hoisted(() => vi.fn());
 const hideNotification = vi.hoisted(() => vi.fn());
 

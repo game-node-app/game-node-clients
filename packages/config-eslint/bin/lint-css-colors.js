@@ -2,7 +2,7 @@
 "use strict";
 
 /**
- * `pnpm lint` entry point for the CSS color guard.
+ * `bun run lint` entry point for the CSS color guard.
  *
  * Usage (from a package directory):
  *   node ../../packages/config-eslint/bin/lint-css-colors.js src

@@ -14,8 +14,8 @@
  * a baseline file gets MORE violations or a file outside the baseline gets any.
  * Shrinking is always allowed; regenerate the baseline to lock progress in:
  *
- *   pnpm colors:baseline   # rewrite color-baseline.json from the current code
- *   pnpm colors:check      # CI/lint: no new violations, no growth
+ *   bun run colors:baseline   # rewrite color-baseline.json from the current code
+ *   bun run colors:check      # CI/lint: no new violations, no growth
  *
  * Never edit `color-baseline.json` by hand. `apps/admin` is pinned to the
  * `gamenode` theme and stays a warning (no baseline).

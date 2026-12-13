@@ -59,7 +59,7 @@ tag) and `deploy` (deploy it).
 
 ## Migrations
 
-The staging API runs `NODE_OPTIONS=--max-old-space-size=1024 pnpm migration:run`
+The staging API runs `NODE_OPTIONS=--max-old-space-size=1024 bun run migration:run`
 as its Coolify pre-deployment command, against the staging database only.
 TypeORM loads every entity and migration through `ts-node`, which needs about
 1 GB and several minutes on one CPU, so the API application keeps a 2 GB

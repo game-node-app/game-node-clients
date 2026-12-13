@@ -141,8 +141,8 @@ files stay `warn` (`legacyColorOverrides("<package root>")` in each
 `.eslintrc`, `getCssColorSeverity` in the CSS checker).
 
 ```bash
-pnpm colors:check     # fails on new violations or growth (also part of each lint)
-pnpm colors:baseline  # lock in progress after migrating files
+bun run colors:check     # fails on new violations or growth (also part of each lint)
+bun run colors:baseline  # lock in progress after migrating files
 ```
 
 `colors:check` (`bin/colors.js check`) counts violations per file (independent
@@ -153,7 +153,7 @@ rewrites the JSON and refuses to record growth unless `--force` is passed, so
 it cannot be used to hide new violations. Do not edit the JSON by hand.
 
 Each package's `lint` script runs `colors.js check` for its own package, so
-`pnpm lint` and `turbo lint` enforce it; the root `pnpm colors:check` checks all
+`bun run lint` and `turbo lint` enforce it; the root `bun run colors:check` checks all
 of them.
 
 Test files and the `packages/ui` theme definitions/generated files
@@ -180,13 +180,13 @@ cd apps/web
 node ../../packages/config-eslint/bin/lint-css-colors.js src/components
 ```
 
-The nearest `pnpm-workspace.yaml` is used as the repo root, so the baseline
+The nearest `bun.lock` is used as the repo root, so the baseline
 lookup also works when the command runs inside a package.
 
 ### Tests
 
 ```bash
-pnpm --filter @repo/eslint-config test
+bun run --filter @repo/eslint-config test
 ```
 
 `RuleTester` and the CSS checker run under Node's built-in test runner. The
@@ -195,6 +195,6 @@ dev dependency. ESLint 8 legacy configs cannot reference a local plugin by
 path, so `plugin-resolver.js` maps only the `eslint-plugin-gamenode` specifier
 to `plugins/gamenode.js`. Delete it when the repo moves to flat config.
 
-CI runs this suite, `pnpm colors:check` and the mobile theme contrast suite
-(`pnpm --filter mobile exec vitest run src/theme/`) unconditionally on every PR,
+CI runs this suite, `bun run colors:check` and the mobile theme contrast suite
+(`bun run --filter mobile vitest run src/theme/`) unconditionally on every PR,
 next to the turbo affected-packages job.

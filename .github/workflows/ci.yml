@@ -32,12 +32,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        id: node
-        with:
-          node-version: 24
-      - run: corepack enable
-      - run: pnpm --version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        id: bun
       - name: Restore installed dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: dependencies
@@ -46,20 +42,18 @@ jobs:
             node_modules
             apps/*/node_modules
             packages/*/node_modules
-          key: modules-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'apps/*/package.json', 'packages/*/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+          key: modules-bun-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'apps/*/package.json', 'packages/*/package.json') }}
+      - run: bun install --frozen-lockfile --ignore-scripts
         if: steps.dependencies.outputs.cache-hit != 'true'
       - name: Check generated theme files
-        run: pnpm themes:check
+        run: bun run themes:check
       # Unconditional guards: the turbo filter below only lints affected
-      # packages, so token pairing, theme contrast and the config-eslint rules
-      # need their own always-on steps.
-      - name: Check color tokens and theme contrast rules
-        run: pnpm colors:check
+      # packages, so token pairing and the config-eslint rules need their own
+      # always-on steps. The theme contrast suite runs in `mobile-tests`.
+      - name: Check color tokens
+        run: bun run colors:check
       - name: Test ESLint and CSS color/contrast guards
-        run: pnpm --filter @repo/eslint-config test
-      - name: Run theme contrast suite
-        run: pnpm --filter mobile test:theme
+        run: bun run --filter @repo/eslint-config test
       - name: Validate explicit release decision
         id: plan
         env:
@@ -70,49 +64,40 @@ jobs:
           if [ "$EVENT" = pull_request ]; then
             BASE=$(git merge-base "$BASE" "$HEAD")
           fi
-          node scripts/release-plan.cjs "$BASE" "$HEAD"
-          echo "dependency-hash=${{ hashFiles('pnpm-lock.yaml', 'package.json', 'apps/*/package.json', 'packages/*/package.json', 'pnpm-workspace.yaml', '.npmrc') }}" >> "$GITHUB_OUTPUT"
+          bun scripts/release-plan.cjs "$BASE" "$HEAD"
+          echo "dependency-hash=${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'apps/*/package.json', 'packages/*/package.json') }}" >> "$GITHUB_OUTPUT"
           echo "TURBO_SCM_BASE=$BASE" >> "$GITHUB_ENV"
           echo "TURBO_SCM_HEAD=$HEAD" >> "$GITHUB_ENV"
-      - run: pnpm test:releases
+      - run: bun run test:releases
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: .turbo
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-
-      # Mobile tests run as shards in `mobile-tests`; admin tests are small
-      # enough to run here. Keeping `test` out of the Turbo graph also stops
-      # the old serial 8-minute mobile suite from returning.
+      # Mobile tests run in `mobile-tests`, in parallel with this job; admin
+      # tests are small enough to run here.
+      # A type check peaks near 5 GB on Bun. Two tasks at a time fit the runner's
+      # 16 GB; Turbo's default would start four of them together.
       - name: Check affected packages and consumers
         env:
           CI_FILTERS: ${{ steps.plan.outputs.filters }}
-        run: node -e 'require("node:child_process").execFileSync("pnpm", ["turbo", "run", "lint", "type-check", "build", ...JSON.parse(process.env.CI_FILTERS)], {stdio:"inherit"})'
+        run: bun -e 'require("node:child_process").execFileSync("bun", ["run", "turbo", "run", "lint", "type-check", "build", "--concurrency=2", ...JSON.parse(process.env.CI_FILTERS)], {stdio:"inherit"})'
       - name: Test admin
-        run: pnpm --filter admin test
+        run: bun run --filter admin test
 
-  # Six independent runners, each with the full thread pool, instead of one
-  # serial process. The theme suite stays in `checks-core` because it is an
-  # always-on guard and is excluded from these shards.
+  # The whole mobile suite, theme contrast guard included. It runs on every
+  # change because most of these tests cover the shared packages.
   mobile-tests:
-    name: Mobile tests (${{ matrix.shard }}/6)
+    name: Mobile tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       CI: "true"
       TURBO_TELEMETRY_DISABLED: "1"
-    strategy:
-      fail-fast: false
-      matrix:
-        # Keep the count in sync with the `--shard` argument below.
-        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        id: node
-        with:
-          node-version: 24
-      - run: corepack enable
-      - run: pnpm --version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        id: bun
       - name: Restore installed dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: dependencies
@@ -121,14 +106,14 @@ jobs:
             node_modules
             apps/*/node_modules
             packages/*/node_modules
-          key: modules-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'apps/*/package.json', 'packages/*/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+          key: modules-bun-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'apps/*/package.json', 'packages/*/package.json') }}
+      - run: bun install --frozen-lockfile --ignore-scripts
         if: steps.dependencies.outputs.cache-hit != 'true'
-      - name: Run mobile tests shard ${{ matrix.shard }}/6
-        run: pnpm --filter mobile exec vitest run --config vitest.app.config.js --shard=${{ matrix.shard }}/6
+      - name: Run mobile tests
+        run: bun run --filter mobile test
 
   # Branch protection requires this single name. It only passes when the core
-  # checks and every test shard pass, and relays the release decision.
+  # checks and the mobile tests pass, and relays the release decision.
   checks:
     name: Checks
     needs: [checks-core, mobile-tests]
@@ -177,12 +162,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        id: node
-        with:
-          node-version: 24
-      - run: corepack enable
-      - run: pnpm --version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        id: bun
       - name: Restore installed dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: dependencies
@@ -191,8 +172,8 @@ jobs:
             node_modules
             apps/*/node_modules
             packages/*/node_modules
-          key: modules-pnpm-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'apps/*/package.json', 'packages/*/package.json', 'pnpm-workspace.yaml', '.npmrc') }}
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+          key: modules-bun-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.bun.outputs.bun-version }}-${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'apps/*/package.json', 'packages/*/package.json') }}
+      - run: bun install --frozen-lockfile --ignore-scripts
         if: steps.dependencies.outputs.cache-hit != 'true'
       - name: Require configuration for every selected target
         env:
@@ -213,12 +194,12 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           LIVE_UPDATE_PUBLIC_URL: ${{ secrets.LIVE_UPDATE_PUBLIC_URL }}
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-        run: node scripts/release-plan.cjs --check-env
+        run: bun scripts/release-plan.cjs --check-env
       - name: Version selected apps and reserve retryable snapshot
         id: release
         env:
           BASE: ${{ github.event.before }}
-        run: node scripts/prepare-release.cjs "$BASE" --publish
+        run: bun scripts/prepare-release.cjs "$BASE" --publish
 
   docker:
     name: Docker delivery

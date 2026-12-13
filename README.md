@@ -31,40 +31,37 @@ To maintain compatibility, some components and functions are injected at startup
 
 ## Contributing
 
-Every PR needs an explicit release decision. Run `pnpm changeset` and select only
-the apps ready to ship, or `pnpm changeset --empty` to release nothing. See the
+Every PR needs an explicit release decision. Run `bun changeset` and select only
+the apps ready to ship, or `bun changeset --empty` to release nothing. See the
 [release guide](docs/releases.md) for CI, deployment setup, versions, and retries.
 
 Each project root directory contains a `README.md` file with instructions on how to set everything up for local development.
-- Use Node.js 24 LTS (minimum 22)
-- Enable Corepack with `corepack enable` (the pnpm version is pinned in `package.json`)
-- Run `pnpm install` at the root directory
-- Run `pnpm wrapper:generate` to generate the API clients
-- Use `pnpm dev` to start all client apps
+- Install [Bun](https://bun.sh) (the version is pinned in `package.json`); Node.js is not needed
+- Run `bun install` at the root directory
+- Run `bun run wrapper:generate` to generate the API clients
+- Use `bun run dev` to start all client apps
 Alternatively, start a single client app by using a turbo repo filter:
-`pnpm dev -F [project]` where `[project]` is the project's name.
-E.g.: `pnpm dev -F web` or `pnpm dev -F mobile`
+`bun run dev -F [project]` where `[project]` is the project's name.
+E.g.: `bun run dev -F web` or `bun run dev -F mobile`
 
 ## Worktrees
 
 Each worktree has its own workspace links and lockfile. Run
-`pnpm install --frozen-lockfile` in each checkout; do not copy or symlink `node_modules` from
-another worktree. The shared content-addressable store reuses downloaded package files
-between local checkouts. Each checkout keeps its own virtual store and workspace
+`bun install --frozen-lockfile` in each checkout; do not copy or symlink `node_modules` from
+another worktree. Bun's global cache reuses downloaded packages between
+local checkouts. Each checkout keeps its own `node_modules/.bun` store and workspace
 links so Turbopack can resolve dependencies inside the project root.
 
 ```sh
 git worktree add ../game-node-clients-feature -b feature/my-change
 cd ../game-node-clients-feature
-pnpm install --frozen-lockfile
-pnpm wrapper:generate
-pnpm dev:web
+bun install --frozen-lockfile
+bun run wrapper:generate
+bun run dev:web
 ```
 
-On an existing Yarn checkout, remove the old root and workspace `node_modules`
-directories once before installing with pnpm. Internal dependencies use
-`workspace:*`, and the former Yarn resolutions are in `pnpm-workspace.yaml`.
-The global virtual store is disabled because Turbopack requires dependencies
-inside its project root. Package files still share the standard pnpm store.
-Use `pnpm --filter mobile sync:native` for native synchronization; this keeps
+On an existing pnpm checkout, remove the root and workspace `node_modules`
+directories once before running `bun install`. Dependency overrides are in the root
+`package.json`, and linker and hoisting settings are in `bunfig.toml`.
+Use `bun run --filter mobile sync:native` for native synchronization; this keeps
 generated Gradle paths and native fingerprints independent of the store location.

@@ -8,11 +8,11 @@
     "./server": "./src/server/index.ts"
   },
   "scripts": {
-    "lint": "eslint index.ts --max-warnings 0",
-    "check-types": "pnpm type-check",
-    "type-check": "tsc --noEmit",
-    "build": "pnpm wrapper:generate",
-    "wrapper:generate": "node generate.js"
+    "lint": "bun --bun eslint index.ts --max-warnings 0",
+    "check-types": "bun run type-check",
+    "type-check": "bun --bun tsc --noEmit",
+    "build": "bun run wrapper:generate",
+    "wrapper:generate": "bun generate.js"
   },
   "publishConfig": {
     "access": "public"

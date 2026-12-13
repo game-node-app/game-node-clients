@@ -88,6 +88,9 @@ function toSplashThemes(catalog: readonly ThemeCatalogEntry[]): SplashTheme[] {
   );
 }
 
+// These headers keep the pnpm spelling on purpose. They are written into Android files that
+// scripts/native-fingerprint.cjs hashes, so rewording them moves installed apps off their OTA
+// channel. Update them together with the next native change.
 function xmlHeader(): string {
   return [
     "<!--",

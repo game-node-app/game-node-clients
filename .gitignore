@@ -41,10 +41,9 @@ dist/
 .release.json
 
 # CodeGraph data is local to each machine.
+*.timestamp-*.mjs
 .codegraph/
 
 # intellij
 .idea/
 
-# Optional local pnpm store
-.pnpm-store/

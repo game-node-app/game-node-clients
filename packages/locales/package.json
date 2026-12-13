@@ -18,10 +18,10 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "lint": "eslint src --ext .ts,.tsx",
-    "type-check": "tsc --noEmit",
-    "translations:types": "node ./scripts/generate-i18n-types.mjs",
-    "translations:types:watch": "node ./scripts/watch-i18n-types.mjs"
+    "lint": "bun --bun eslint src --ext .ts,.tsx",
+    "type-check": "bun --bun tsc --noEmit",
+    "translations:types": "bun ./scripts/generate-i18n-types.mjs",
+    "translations:types:watch": "bun ./scripts/watch-i18n-types.mjs"
   },
   "dependencies": {
     "i18next": "^26.0.3",

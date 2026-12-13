@@ -7,6 +7,7 @@ test("native plugin paths stay identical across local, global and CI stores", ()
     "../../../node_modules/@capacitor/app/android",
     "../../../../../.local/share/pnpm/store/v10/links/@capacitor/app/8.1.2/hash/node_modules/@capacitor/app/android",
     "../../../node_modules/.pnpm/@capacitor+app@8.1.2/node_modules/@capacitor/app/android",
+    "../../../node_modules/.bun/@capacitor+app@8.1.2+b5a2b53cc337e8f4/node_modules/@capacitor/app/android",
   ];
   for (const path of paths) {
     const source = `project(':capacitor-app').projectDir = new File('${path}')\n`;

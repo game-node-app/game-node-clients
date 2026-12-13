@@ -143,14 +143,14 @@ $ cd <NAME-OF-YOUR-GENERATED-REPOSITORY>
 
 > For the next steps, choose a package manager of your choice and change the commands contained in the `package.json` scripts. See their documentation for more information:
 >
-> - [PNPM](https://pnpm.io/pt/cli/add)(Recommand)
+> - [Bun](https://bun.sh)
 > - [NPM](https://docs.npmjs.com/cli/v6/commands)
 
 Install all dependencies of the project:
 
 ```bash
-# PNPM
-$ pnpm install
+# Bun
+$ bun install
 # NPM
 $ npm install
 ```
@@ -160,8 +160,8 @@ $ npm install
 Once all dependencies have been installed, you can run the local development server:
 
 ```bash
-# PNPM
-$ pnpm dev
+# Bun
+$ bun run dev
 # NPM
 $ npm run dev
 ```
@@ -175,8 +175,8 @@ After applying the changes, you can generate a build to test and/or deploy to yo
 Make a production build:
 
 ```bash
-# PNPM
-$ pnpm build
+# Bun
+$ bun run build
 # NPM
 $ npm run build
 ```
@@ -184,8 +184,8 @@ $ npm run build
 And then run the build:
 
 ```bash
-# PNPM
-$ pnpm start
+# Bun
+$ bun run start
 # NPM
 $ npm start
 ```
@@ -196,8 +196,8 @@ $ npm start
  <h4>Lint</h4>
 
 ```bash
-# PNPM
-$ pnpm run lint
+# Bun
+$ bun run lint
 # NPM
 $ npm run lint
 ```
@@ -205,8 +205,8 @@ $ npm run lint
  <h4>Lint and Fix</h4>
 
 ```bash
-# PNPM
-$ pnpm run lint:fix
+# Bun
+$ bun run lint:fix
 # NPM
 $ npm run lint:fix
 ```
@@ -214,8 +214,8 @@ $ npm run lint:fix
  <h4>Test</h4>
 
 ```bash
-# PNPM
-$ pnpm run test # or pnpm run test:watch
+# Bun
+$ bun run test # or bun run test:watch
 # NPM
 $ npm run test # or npm run test:watch
 ```
@@ -223,8 +223,8 @@ $ npm run test # or npm run test:watch
  <h4>Type Checking</h4>
 
 ```bash
-# PNPM
-$ pnpm run type-check
+# Bun
+$ bun run type-check
 # NPM
 $ npm run type-check
 ```
@@ -232,8 +232,8 @@ $ npm run type-check
  <h4>Format</h4>
 
 ```bash
-# PNPM
-$ pnpm run format
+# Bun
+$ bun run format
 # NPM
 $ npm run format
 ```
@@ -241,8 +241,8 @@ $ npm run format
  <h4>Interactive Update Tool</h4>
 
 ```bash
-# PNPM
-$ pnpm run up
+# Bun
+$ bun run up
 # NPM
 $ npm run up
 ```
@@ -250,8 +250,8 @@ $ npm run up
  <h4>Update All Dependencies</h4>
 
 ```bash
-# PNPM
-$ pnpm run up-latest
+# Bun
+$ bun run up-latest
 # NPM
 $ npm run up-latest
 ```
@@ -259,8 +259,8 @@ $ npm run up-latest
  <h4>Release As Major Version</h4>
 
 ```bash
-# PNPM
-$ pnpm run release-as-major
+# Bun
+$ bun run release-as-major
 # NPM
 $ npm run release-as-major
 ```
@@ -268,8 +268,8 @@ $ npm run release-as-major
  <h4>Release As Minor Version</h4>
 
 ```bash
-# PNPM
-$ pnpm run release-as-minor
+# Bun
+$ bun run release-as-minor
 # NPM
 $ npm run release-as-minor
 ```
@@ -277,8 +277,8 @@ $ npm run release-as-minor
  <h4>Release As Patch Version</h4>
 
 ```bash
-# PNPM
-$ pnpm run release-as-patch
+# Bun
+$ bun run release-as-patch
 # NPM
 $ npm run release-as-patch
 ```
@@ -286,8 +286,8 @@ $ npm run release-as-patch
  <h4>Publish Release</h4>
 
 ```bash
-# PNPM
-$ pnpm run push-release
+# Bun
+$ bun run push-release
 # NPM
 $ npm run push-release
 ```
@@ -295,8 +295,8 @@ $ npm run push-release
  <h4>Get Updates From Remote and Maintain Current Changes</h4>
 
 ```bash
-# PNPM
-$ pnpm run pull
+# Bun
+$ bun run pull
 # NPM
 $ npm run pull
 ```
@@ -321,8 +321,8 @@ That's it! Now you can monitore React re-renders!
 Just delete the `babel.config.js` and `wdyr.ts` files, remove `wdyr` import line on `pages/_app.tsx` and uninstall it:
 
 ```bash
-# PNPM
-$ pnpm uninstall @welldone-software/why-did-you-render
+# Bun
+$ bun remove @welldone-software/why-did-you-render
 # NPM
 $ npm uninstall @welldone-software/why-did-you-render
 ```

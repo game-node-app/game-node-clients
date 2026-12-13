@@ -81,7 +81,7 @@ const AA = 4.5;
 const UI = 3;
 
 /**
- * Repository file lookup that works from `apps/mobile` (pnpm/turbo) and from
+ * Repository file lookup that works from `apps/mobile` (bun/turbo) and from
  * any directory. Vite rewrites `import.meta.url` to a `/@fs/` URL in jsdom, so
  * strip that prefix before walking up to the repo root.
  */

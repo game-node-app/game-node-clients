@@ -8,7 +8,7 @@ import { xboxTheme } from "./themes/xbox";
  * first entry marked `DEFAULT_REGISTERED_THEME_ID` is emitted on plain `:root`.
  *
  * Adding a theme: create `themes/<id>.ts`, add it to `themeDefinitions` and run
- * `pnpm themes:generate`.
+ * `bun run themes:generate`.
  */
 export const DEFAULT_REGISTERED_THEME_ID = "gamenode";
 

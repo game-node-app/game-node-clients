@@ -3,7 +3,7 @@
 Every PR targeting `main` must introduce a new `.changeset/*.md` file. Run:
 
 ```sh
-pnpm changeset
+bun changeset
 ```
 
 Select only the apps you intend to ship: `web`, `admin`, and/or `mobile`. Choose
@@ -15,7 +15,7 @@ release entries without summaries, and symlinked declarations.
 To intentionally ship nothing, including when deferring a release, commit:
 
 ```sh
-pnpm changeset --empty
+bun changeset --empty
 ```
 
 A missing changeset fails validation; an empty changeset passes and selects no
@@ -24,13 +24,14 @@ release. Use a new CLI-generated changeset for each PR.
 
 ## Checks and delivery
 
-Mobile builds require Node.js 22+, Java 21, and Android SDK 36. For IDE builds,
-use Android Studio Otter (2025.2.1) or newer. CI uses Node.js 24 and Java 21.
+Mobile builds require Bun, Java 21, and Android SDK 36. For IDE builds,
+use Android Studio Otter (2025.2.1) or newer. CI uses the Bun
+version pinned in `package.json` and Java 21.
 
 The `Checks` check validates release intent, runs the release regression suite,
 and uses Turbo to lint, type-check and build affected packages and consumers.
-Mobile tests run as six Vitest shards on separate runners (theme tests are an
-always-on guard and run once), and admin tests run in the core job. The workflow
+Mobile tests, theme guard included, run in one job on their own runner, and admin
+tests run in the core job. The workflow
 combines a Git-range filter with explicit selected-app filters, so even a
 changeset-only release checks its selected app and dependencies.
 For example, a shared UI change with a mobile-only changeset still checks affected
@@ -55,9 +56,8 @@ On a successful main push, the workflow reserves a versioned snapshot and then:
 Actions are pinned to exact commit SHAs. Dependency installs skip package
 lifecycle scripts; builds and native synchronization run explicitly. Checks,
 release preparation, and Android delivery reuse installed dependencies on an
-exact cache match for the runner OS, architecture, Node version, lockfile,
-workspace manifests, and
-package-manager configuration. A miss runs the frozen install. The virtual store stays local so these cached links remain portable.
+exact cache match for the runner OS, architecture, lockfile,
+workspace manifests, and `bunfig.toml`. A miss runs the frozen install. The package store stays local so these cached links remain portable.
 Docker installs remain separate for Alpine,
 with per-app BuildKit layer caches. Android uses the dependency hash from Checks
 so release-only version bumps do not invalidate the cache. Coolify API requests
@@ -227,12 +227,12 @@ archive root. It uploads `ota/<fingerprint>/<version>-<short-sha>.zip` with
 zip upload stops the job before replacing the manifest. Keep Cloudflare cache
 rules from overriding the manifest's cache header.
 
-`node scripts/native-fingerprint.cjs` hashes tracked Android files except
+`bun scripts/native-fingerprint.cjs` hashes tracked Android files except
 `version.properties`, Capacitor config, and installed native plugin/runtime
 versions. Commit the generated Gradle changes from `cap sync` with plugin changes
 so build-time and publish-time fingerprints agree. The `node_modules` paths in
 `capacitor.settings.gradle` are hashed in their yarn-era form, so moving the
-workspace layout (as the pnpm migration did) does not strand installed apps on an
+workspace layout (as the pnpm and Bun migrations did) does not strand installed apps on an
 old OTA channel. The Android release also mirrors each bundle into the legacy
 `ota/851b7306d93e4022/` channel, which the 1.16.x/1.17.0 APKs (built before the
 normalization) still poll; the bundle they download carries the normalized
@@ -283,9 +283,9 @@ fingerprint and must not reach the old shell.
 ## Local verification
 
 ```sh
-pnpm test:releases
-pnpm release:plan <base-sha> <head-sha>
-pnpm turbo run lint type-check test build --affected
+bun run test:releases
+bun run release:plan <base-sha> <head-sha>
+bun turbo run lint type-check test build --affected
 ```
 
 For PR replay, compare the PR's merge base with its head, or a merged PR's first

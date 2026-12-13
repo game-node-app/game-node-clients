@@ -30,8 +30,7 @@ import type { LinkComponentProps } from "../../../../../packages/ui/src/util/lin
 
 const { useSession } = vi.hoisted(() => ({
   useSession: vi.fn<
-    [],
-    {
+    () => {
       isPending: boolean;
       data: { user: { id: string } } | null;
     }
