@@ -1,7 +1,19 @@
 import { ReactNode, useCallback, useEffect, useState } from "react";
 
+/**
+ * Sections already shown since the last full page load. Only written from an
+ * effect, so it stays empty on the server and during hydration.
+ */
+const shownSections = new Set<string>();
+
 interface Props {
   children: ReactNode;
+  /**
+   * Identifies the section across page visits. Once shown, it mounts right away
+   * when the visitor comes back: its chunk and data are cached, and the page has
+   * its final height when Next restores the scroll position.
+   */
+  id?: string;
   /**
    * Placeholder rendered until the section mounts, so fast scrollers never hit
    * a blank gap. When it has the section's real height, `minHeight` is not
@@ -33,12 +45,15 @@ interface Props {
  */
 const DeferredSection = ({
   children,
+  id,
   fallback = null,
   minHeight,
   className,
   rootMargin = "400px",
 }: Props) => {
-  const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(
+    () => id !== undefined && shownSections.has(id),
+  );
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
 
   // Older WebViews and jsdom may not provide `IntersectionObserver`. Handled on
@@ -67,6 +82,10 @@ const DeferredSection = ({
     observer.observe(anchor);
     return () => observer.disconnect();
   }, [anchor, mounted, rootMargin]);
+
+  useEffect(() => {
+    if (mounted && id !== undefined) shownSections.add(id);
+  }, [id, mounted]);
 
   // Keep the wrapper with `minHeight` even after `mounted` flips so a
   // `next/dynamic` or async-loading child does not collapse to 0px and cascade

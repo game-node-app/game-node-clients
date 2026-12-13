@@ -12,6 +12,7 @@ import React from "react";
 
 import { getThemeInitScript } from "@/components/theme/themeInitScript";
 import { readRequestThemeId } from "@/components/theme/themeStorage";
+import { getDocumentScrollScript } from "@/util/documentScrollScript";
 
 type ThemeDocumentProps = DocumentInitialProps & {
   /** Catalog id the server rendered with (`gamenode` while prerendering). */
@@ -112,6 +113,9 @@ export default class GameNodeDocument extends Document<ThemeDocumentProps> {
            * would reset the scheme to its default after this script.
            */}
           <script dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
+          <script
+            dangerouslySetInnerHTML={{ __html: getDocumentScrollScript() }}
+          />
           <link
             rel="apple-touch-icon"
             sizes="180x180"

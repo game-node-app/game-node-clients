@@ -33,7 +33,9 @@ const ExploreResults = ({ value, onChange }: ExploreResultsProps) => {
       <div className={"grid w-full grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-2"}>
         {genres.map((genre) => (
           <TrendingShelf
-            key={genre.id}
+            // a shelf without games renders nothing to observe, so each period
+            // starts with a fresh viewport check
+            key={`${genre.id}-${value.period}`}
             title={genre.name}
             genreId={genre.id}
             period={value.period}

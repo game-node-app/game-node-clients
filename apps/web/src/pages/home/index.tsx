@@ -308,6 +308,7 @@ const HomePage = () => {
                   scrolling (or jumping to the end) never hits a blank gap or
                   a layout shift, and the initial load stays light. */}
               <DeferredSection
+                id="home-trending-reviews"
                 rootMargin="600px"
                 className="w-full"
                 fallback={<TrendingReviewCarouselSkeleton />}
@@ -315,6 +316,7 @@ const HomePage = () => {
                 <TrendingReviewCarousel />
               </DeferredSection>
               <DeferredSection
+                id="home-blog-posts"
                 rootMargin="600px"
                 className="w-full"
                 fallback={<RecentBlogPostsSkeleton />}
@@ -322,6 +324,7 @@ const HomePage = () => {
                 <RecentBlogPostsPresenter />
               </DeferredSection>
               <DeferredSection
+                id="home-captures"
                 rootMargin="600px"
                 className="w-full"
                 fallback={<HomeCapturesSkeleton />}
@@ -329,6 +332,7 @@ const HomePage = () => {
                 {capturesSection}
               </DeferredSection>
               <DeferredSection
+                id="home-activity"
                 rootMargin="600px"
                 className="w-full"
                 fallback={activityFallback}
@@ -336,6 +340,7 @@ const HomePage = () => {
                 {activitySection}
               </DeferredSection>
               <DeferredSection
+                id="home-releases"
                 rootMargin="600px"
                 className="w-full"
                 fallback={<ReleaseStripSkeleton />}
