@@ -2,4 +2,4 @@
 "web": patch
 ---
 
-Theme the Dock's scrollbar so short viewports no longer show the browser's default light strip over the navigation.
+Theme the Dock's scrollbar and stop it from adding a horizontal bar on short viewports.

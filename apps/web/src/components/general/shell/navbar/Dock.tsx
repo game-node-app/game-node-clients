@@ -136,11 +136,13 @@ export function Dock({ collapsible, onNavigate }: Props) {
           </Link>
         </div>
       </div>
-      {/* -mr-2/pr-2 move the scrollbar into the Dock padding so it never overlaps the icons. */}
+      {/* -mr-2/pr-2 move the scrollbar into the Dock padding so it never overlaps the icons.
+          The list never scrolls sideways: a wide scrollbar shrinks the content box, and
+          without `overflow-x-hidden` the collapsed badge dots would add a horizontal bar. */}
       <div
         className={cn(
           classes.scrollArea,
-          "-mr-2 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pr-2",
+          "-mr-2 flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto pr-2",
         )}
       >
         {groups.map((group) => (
