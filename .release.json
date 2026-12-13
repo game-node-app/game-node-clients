@@ -1,0 +1,24 @@
+{
+  "source": "11213436ef55366644adb70f620a7d178212bb41",
+  "changesets": [
+    ".changeset/home-sections-load-eagerly.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[4e22d29894367c8f130e9b72bd83bc46bb6252fb...11213436ef55366644adb70f620a7d178212bb41]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/11213436ef55366644adb70f620a7d178212bb41",
+  "versions": {
+    "web": "1.46.5"
+  }
+}
