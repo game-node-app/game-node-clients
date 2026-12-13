@@ -24,21 +24,50 @@ export const ONBOARDING_PRIMARY_STORE_TYPES = [
   UserConnectionDto.type.XBOX,
 ] as const;
 
-/** State of one store row, derived only from real connection data. */
+/** Outcomes in which the server says the sync failed and nothing was imported. */
+export function isSyncFailureOutcome(
+  outcome: OwnUserConnectionDto.lastSyncOutcome | undefined,
+): boolean {
+  return (
+    outcome === OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE ||
+    outcome === OwnUserConnectionDto.lastSyncOutcome.THROTTLED ||
+    outcome === OwnUserConnectionDto.lastSyncOutcome.INCOMPLETE ||
+    outcome === OwnUserConnectionDto.lastSyncOutcome.FAILED ||
+    outcome === OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED
+  );
+}
+
+/** Whether the store has to be authenticated again before it can sync. */
+export function requiresReauth(
+  connection: OwnUserConnectionDto | undefined,
+): boolean {
+  return (
+    connection?.authStatus ===
+      OwnUserConnectionDto.authStatus.REAUTH_REQUIRED ||
+    connection?.lastSyncOutcome ===
+      OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED
+  );
+}
+
+/**
+ * State of one store row, derived only from real connection data. Polling that
+ * gave up does not leave a row spinning forever: it becomes connected with the
+ * background note, while a failed sync stays an error until it is retried.
+ */
 export function getStoreState(
   connection: OwnUserConnectionDto | undefined,
+  options?: { isPollingSuspended?: boolean },
 ): OnboardingStoreState {
   if (!connection) return "available";
 
-  if (
-    connection.authStatus === OwnUserConnectionDto.authStatus.REAUTH_REQUIRED
-  ) {
-    return "error";
-  }
+  if (requiresReauth(connection)) return "error";
 
   // Connected, but the first discovery never completed. A store that cannot
   // import has no sync to wait for.
   if (!connection.lastSyncedAt && connection.isImporterViable) {
+    if (isSyncFailureOutcome(connection.lastSyncOutcome)) return "error";
+    if (options?.isPollingSuspended) return "connected";
+
     return "syncing";
   }
 
@@ -52,7 +81,9 @@ export function isStoreImportable(
   return Boolean(
     store.connection &&
       store.provider?.isImporterViable &&
-      store.connection.authStatus === OwnUserConnectionDto.authStatus.CONNECTED,
+      store.connection.authStatus ===
+        OwnUserConnectionDto.authStatus.CONNECTED &&
+      getStoreState(store.connection) !== "error",
   );
 }
 
@@ -105,6 +136,8 @@ export interface UseOnboardingStoresResult {
   /** Stores whose import the next continue should fire. */
   importableTypes: UserConnectionDto.type[];
   startImports: (types: UserConnectionDto.type[]) => Promise<void>;
+  /** Asks the server to sync the store again after a failure. */
+  retrySync: (type: UserConnectionDto.type) => Promise<void>;
 }
 
 /**
@@ -115,7 +148,10 @@ export interface UseOnboardingStoresResult {
 export function useOnboardingStores(): UseOnboardingStoresResult {
   const userId = useUserId();
   const queryClient = useQueryClient();
-  const [pollCount, setPollCount] = useState(0);
+  // Polling budget of the current run of pending syncs. It is keyed by the set
+  // of stores still syncing, so a finished sync (or a store just connected)
+  // starts a fresh budget without resetting state from an effect.
+  const [pollRun, setPollRun] = useState({ key: "", count: 0 });
 
   const availableQuery = useQuery({
     queryKey: ["connections", "available"],
@@ -129,6 +165,24 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
     enabled: !!userId,
     retry: 1,
   });
+
+  // A first sync is pending until the server reports an answer for it, either
+  // success or a failure outcome.
+  const pendingSyncKey = useMemo(
+    () =>
+      (connectionsQuery.data ?? [])
+        .filter((connection) => getStoreState(connection) === "syncing")
+        .map((connection) => connection.id)
+        .sort((a, b) => a - b)
+        .join(","),
+    [connectionsQuery.data],
+  );
+  const hasPendingSync = pendingSyncKey.length > 0;
+  const pollCount = pollRun.key === pendingSyncKey ? pollRun.count : 0;
+
+  // Polling stops after a bounded time, but the import keeps running on the
+  // server: rows then read as connected with the background note.
+  const isPollingSuspended = hasPendingSync && pollCount >= STORES_MAX_POLLS;
 
   const rows = useMemo<StoreConnectionRow[]>(() => {
     const connections = new Map(
@@ -153,7 +207,7 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
         name: getConnectionName(provider.type),
         provider,
         connection,
-        state: getStoreState(connection),
+        state: getStoreState(connection, { isPollingSuspended }),
       });
     }
 
@@ -166,30 +220,31 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
         name: getConnectionName(connection.type),
         provider: undefined,
         connection,
-        state: getStoreState(connection),
+        state: getStoreState(connection, { isPollingSuspended }),
       });
     }
 
     return result;
-  }, [availableQuery.data, connectionsQuery.data]);
+  }, [availableQuery.data, connectionsQuery.data, isPollingSuspended]);
 
   const isSyncing = rows.some((row) => row.state === "syncing");
-  const shouldPoll = isSyncing && pollCount < STORES_MAX_POLLS;
+  const shouldPoll = hasPendingSync && pollCount < STORES_MAX_POLLS;
   const { refetch: refetchConnections } = connectionsQuery;
 
   useEffect(() => {
     if (!shouldPoll) return;
 
     const timer = setInterval(() => {
-      setPollCount((count) => count + 1);
+      setPollRun((run) =>
+        run.key === pendingSyncKey
+          ? { key: run.key, count: run.count + 1 }
+          : { key: pendingSyncKey, count: 1 },
+      );
       void refetchConnections();
     }, STORES_POLL_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [shouldPoll, refetchConnections]);
-
-  // A sync that finishes (or a store just connected) starts a fresh budget.
-  // (The timer effect above stops on its own when `shouldPoll` turns false.)
+  }, [shouldPoll, pendingSyncKey, refetchConnections]);
 
   const primaryStores = useMemo(
     () =>
@@ -236,6 +291,19 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
     void invalidateLibraryContentQueries(queryClient);
   };
 
+  const retrySync = async (type: UserConnectionDto.type) => {
+    try {
+      await ConnectionsService.connectionsControllerRetrySyncV1(type);
+
+      // The retry starts a fresh polling budget so the row leaves its error
+      // state as soon as the server answers.
+      setPollRun({ key: pendingSyncKey, count: 0 });
+      await queryClient.invalidateQueries({ queryKey: ["connections", "own"] });
+    } catch (error) {
+      createErrorNotification(error as Error);
+    }
+  };
+
   return {
     primaryStores,
     otherStores,
@@ -247,9 +315,10 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
       void connectionsQuery.refetch();
     },
     isSyncing,
-    isPollingSuspended: isSyncing && pollCount >= STORES_MAX_POLLS,
+    isPollingSuspended,
     hasImportSource: importableTypes.length > 0,
     importableTypes,
     startImports,
+    retrySync,
   };
 }

@@ -25,8 +25,14 @@ export function StoresStage() {
   const stats = usePassportStats(userId);
 
   const rows = [...stores.primaryStores, ...stores.otherStores];
+  // Only a store whose sync actually succeeded (or that never needed one)
+  // earns the synced badge; a suspended poll is still a sync in progress.
   const syncedRow = rows.find(
-    (row) => row.connection && row.state === "connected",
+    (row) =>
+      row.connection &&
+      row.state === "connected" &&
+      (Boolean(row.connection.lastSyncedAt) ||
+        !row.connection.isImporterViable),
   );
   const hasAnyConnection = rows.some((row) => row.connection != null);
   const username =

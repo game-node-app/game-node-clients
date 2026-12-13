@@ -7315,6 +7315,13 @@
       "stageInvite": "Connect a store and your real library shows up here, live.",
       "syncSummary": "{{games}} · {{hours}} · {{achievements}}",
       "connectedAs": "{{store}} · {{account}}",
+      "syncingInBackground": "Connected · syncing in the background",
+      "syncFailed": {
+        "steamPrivate": "Your Steam game details are private",
+        "unavailable": "Your library is private or unavailable",
+        "throttled": "Store is temporarily rate-limiting. Try again in a moment.",
+        "generic": "Could not sync your library"
+      },
       "empty": "No store connected yet",
       "descriptions": {
         "steam": "Library, playtime and achievements",

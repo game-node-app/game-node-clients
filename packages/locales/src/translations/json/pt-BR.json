@@ -7315,6 +7315,13 @@
       "stageInvite": "Conecte uma loja e sua biblioteca real aparece aqui, ao vivo.",
       "syncSummary": "{{games}} · {{hours}} · {{achievements}}",
       "connectedAs": "{{store}} · {{account}}",
+      "syncingInBackground": "Conectado · sincronizando em segundo plano",
+      "syncFailed": {
+        "steamPrivate": "Os detalhes dos seus jogos na Steam estão privados",
+        "unavailable": "Sua biblioteca está privada ou indisponível",
+        "throttled": "A loja está limitando requisições no momento. Tente novamente em instantes.",
+        "generic": "Não foi possível sincronizar sua biblioteca"
+      },
       "empty": "Nenhuma loja conectada ainda",
       "descriptions": {
         "steam": "Biblioteca, horas jogadas e conquistas",

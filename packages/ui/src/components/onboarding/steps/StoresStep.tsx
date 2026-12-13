@@ -16,6 +16,7 @@ import { useOnboarding } from "../context/OnboardingProvider";
 import { StoreConnectRow } from "../primitives/StoreConnectRow";
 import { StickyActionBar } from "../primitives/StickyActionBar";
 import {
+  requiresReauth,
   useOnboardingStores,
   type StoreConnectionRow,
 } from "../stores/useOnboardingStores";
@@ -66,6 +67,18 @@ export function StoresStep() {
 
   const openConnect = (type: UserConnectionDto.type) => setModalType(type);
 
+  // A failed sync retries on the server; a row that needs a new login reopens
+  // the connection modal instead.
+  const retryRow = (row: StoreConnectionRow) => {
+    if (row.state === "error" && !requiresReauth(row.connection)) {
+      void stores.retrySync(row.type);
+
+      return;
+    }
+
+    openConnect(row.type);
+  };
+
   const renderRow = (row: StoreConnectionRow) => (
     <StoreConnectRow
       key={row.type}
@@ -75,9 +88,7 @@ export function StoresStep() {
       state={row.state}
       actionLabel={actionLabel(row.state)}
       disabled={row.state === "syncing"}
-      onAction={
-        row.state === "syncing" ? undefined : () => openConnect(row.type)
-      }
+      onAction={row.state === "syncing" ? undefined : () => retryRow(row)}
     />
   );
 

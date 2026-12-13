@@ -7319,6 +7319,13 @@ export type TranslationSchema = {
       stageInvite: string;
       syncSummary: string;
       connectedAs: string;
+      syncingInBackground: string;
+      syncFailed: {
+        steamPrivate: string;
+        unavailable: string;
+        throttled: string;
+        generic: string;
+      };
       empty: string;
       descriptions: {
         steam: string;

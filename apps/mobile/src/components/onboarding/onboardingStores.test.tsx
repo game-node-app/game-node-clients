@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { cleanup, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FindAvailableConnectionsResponseDto,
   OwnUserConnectionDto,
@@ -8,8 +9,16 @@ import {
 import {
   getStoreState,
   isStoreImportable,
+  requiresReauth,
   shouldStartImport,
+  type StoreConnectionRow,
 } from "../../../../../packages/ui/src/components/onboarding/stores/useOnboardingStores";
+import { useStoreRowLabels } from "../../../../../packages/ui/src/components/onboarding/stores/useStoreRowLabels";
+
+// The row copy is chosen from the state; the keys themselves are asserted.
+vi.mock("@repo/locales", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 
 function connection(
   overrides: Partial<OwnUserConnectionDto> = {},
@@ -83,6 +92,87 @@ describe("getStoreState", () => {
       ),
     ).toBe("error");
   });
+
+  it("does not stay on syncing when the first sync failed", () => {
+    const failures = [
+      OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE,
+      OwnUserConnectionDto.lastSyncOutcome.THROTTLED,
+      OwnUserConnectionDto.lastSyncOutcome.INCOMPLETE,
+      OwnUserConnectionDto.lastSyncOutcome.FAILED,
+    ];
+
+    for (const lastSyncOutcome of failures) {
+      expect(
+        getStoreState(connection({ lastSyncedAt: null, lastSyncOutcome })),
+      ).toBe("error");
+    }
+  });
+
+  it("reports a sync that expired the login as error even after an earlier sync", () => {
+    expect(
+      getStoreState(
+        connection({
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED,
+        }),
+      ),
+    ).toBe("error");
+  });
+
+  it("keeps syncing while the outcome is still unknown", () => {
+    expect(
+      getStoreState(
+        connection({
+          lastSyncedAt: null,
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNKNOWN,
+        }),
+      ),
+    ).toBe("syncing");
+  });
+
+  it("falls back to connected when polling gave up without an answer", () => {
+    expect(
+      getStoreState(
+        connection({
+          lastSyncedAt: null,
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNKNOWN,
+        }),
+        { isPollingSuspended: true },
+      ),
+    ).toBe("connected");
+  });
+
+  it("keeps a failed sync an error when polling gave up", () => {
+    expect(
+      getStoreState(
+        connection({
+          lastSyncedAt: null,
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE,
+        }),
+        { isPollingSuspended: true },
+      ),
+    ).toBe("error");
+  });
+});
+
+describe("requiresReauth", () => {
+  it("is true for a connection whose login expired", () => {
+    expect(requiresReauth(undefined)).toBe(false);
+    expect(requiresReauth(connection())).toBe(false);
+    expect(
+      requiresReauth(
+        connection({
+          authStatus: OwnUserConnectionDto.authStatus.REAUTH_REQUIRED,
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      requiresReauth(
+        connection({
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED,
+        }),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("isStoreImportable", () => {
@@ -103,6 +193,18 @@ describe("isStoreImportable", () => {
       isStoreImportable({
         connection: connection({
           authStatus: OwnUserConnectionDto.authStatus.REAUTH_REQUIRED,
+        }),
+        provider: provider(),
+      }),
+    ).toBe(false);
+  });
+
+  it("does not import from a store whose first sync failed", () => {
+    expect(
+      isStoreImportable({
+        connection: connection({
+          lastSyncedAt: null,
+          lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE,
         }),
         provider: provider(),
       }),
@@ -156,5 +258,116 @@ describe("shouldStartImport", () => {
     expect(
       shouldStartImport({ connection: undefined, provider: provider() }, []),
     ).toBe(false);
+  });
+});
+
+function row(overrides: Partial<StoreConnectionRow> = {}): StoreConnectionRow {
+  return {
+    type: UserConnectionDto.type.STEAM,
+    name: "Steam",
+    provider: provider(),
+    connection: connection(),
+    state: "connected",
+    ...overrides,
+  };
+}
+
+describe("useStoreRowLabels", () => {
+  afterEach(cleanup);
+
+  function describeRow(rowToDescribe: StoreConnectionRow) {
+    return renderHook(() => useStoreRowLabels()).result.current.describe(
+      rowToDescribe,
+    );
+  }
+
+  it("explains a first sync that failed because the Steam details are private", () => {
+    expect(
+      describeRow(
+        row({
+          state: "error",
+          connection: connection({
+            lastSyncedAt: null,
+            lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE,
+          }),
+        }),
+      ),
+    ).toBe("onboarding.stores.syncFailed.steamPrivate");
+  });
+
+  it("explains an unavailable library of another store", () => {
+    expect(
+      describeRow(
+        row({
+          type: UserConnectionDto.type.PSN,
+          state: "error",
+          connection: connection({
+            type: UserConnectionDto.type.PSN,
+            lastSyncedAt: null,
+            lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE,
+          }),
+        }),
+      ),
+    ).toBe("onboarding.stores.syncFailed.unavailable");
+  });
+
+  it("explains a store that is rate-limiting the sync", () => {
+    expect(
+      describeRow(
+        row({
+          state: "error",
+          connection: connection({
+            lastSyncedAt: null,
+            lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.THROTTLED,
+          }),
+        }),
+      ),
+    ).toBe("onboarding.stores.syncFailed.throttled");
+  });
+
+  it("falls back to a generic sync failure", () => {
+    expect(
+      describeRow(
+        row({
+          state: "error",
+          connection: connection({
+            lastSyncedAt: null,
+            lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.FAILED,
+          }),
+        }),
+      ),
+    ).toBe("onboarding.stores.syncFailed.generic");
+  });
+
+  it("asks for a new login when the connection expired", () => {
+    expect(
+      describeRow(
+        row({
+          state: "error",
+          connection: connection({
+            authStatus: OwnUserConnectionDto.authStatus.REAUTH_REQUIRED,
+          }),
+        }),
+      ),
+    ).toBe("preferences.statuses.reauthRequired");
+  });
+
+  it("says the import continues in the background once polling gave up", () => {
+    expect(
+      describeRow(
+        row({
+          connection: connection({
+            lastSyncedAt: null,
+            lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.UNKNOWN,
+          }),
+        }),
+      ),
+    ).toBe("onboarding.stores.syncingInBackground");
+  });
+
+  it("counts the games waiting to import of a synced store", () => {
+    expect(
+      describeRow(row({ connection: connection({ unprocessedCount: 7 }) })),
+    ).toBe("onboarding.stores.pendingGames");
   });
 });

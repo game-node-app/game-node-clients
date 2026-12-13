@@ -1,7 +1,7 @@
 import { useTranslation } from "@repo/locales";
-import { UserConnectionDto } from "@repo/wrapper/server";
+import { OwnUserConnectionDto, UserConnectionDto } from "@repo/wrapper/server";
 import type { OnboardingStoreState } from "../types";
-import type { StoreConnectionRow } from "./useOnboardingStores";
+import { requiresReauth, type StoreConnectionRow } from "./useOnboardingStores";
 
 /** Copy of the available row of each known store. */
 function getDescriptionKey(row: StoreConnectionRow) {
@@ -30,6 +30,16 @@ export function useStoreRowLabels() {
     const connection = row.connection;
 
     if (row.state === "connected") {
+      // Polling stopped before the server answered: the import keeps running
+      // in the background, so the row reads as connected but never as synced.
+      if (
+        connection &&
+        !connection.lastSyncedAt &&
+        connection.isImporterViable
+      ) {
+        return t("onboarding.stores.syncingInBackground");
+      }
+
       const pending = connection?.unprocessedCount ?? 0;
 
       return pending > 0
@@ -38,7 +48,33 @@ export function useStoreRowLabels() {
     }
 
     if (row.state === "syncing") return t("onboarding.stores.importingGames");
-    if (row.state === "error") return t("preferences.statuses.reauthRequired");
+
+    if (row.state === "error") {
+      if (requiresReauth(connection)) {
+        return t("preferences.statuses.reauthRequired");
+      }
+      if (
+        row.type === UserConnectionDto.type.STEAM &&
+        connection?.lastSyncOutcome ===
+          OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE
+      ) {
+        return t("onboarding.stores.syncFailed.steamPrivate");
+      }
+      if (
+        connection?.lastSyncOutcome ===
+        OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE
+      ) {
+        return t("onboarding.stores.syncFailed.unavailable");
+      }
+      if (
+        connection?.lastSyncOutcome ===
+        OwnUserConnectionDto.lastSyncOutcome.THROTTLED
+      ) {
+        return t("onboarding.stores.syncFailed.throttled");
+      }
+
+      return t("onboarding.stores.syncFailed.generic");
+    }
 
     return t(getDescriptionKey(row));
   };
