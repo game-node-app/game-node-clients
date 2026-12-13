@@ -1,0 +1,28 @@
+{
+  "source": "ac9705bc6e4a62a4a42203d61e7ff6729f78fda7",
+  "changesets": [
+    ".changeset/what-to-play-outside-library.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[edaa0d2b1a01e9acc43086bd46814ffa4731a9b7...ac9705bc6e4a62a4a42203d61e7ff6729f78fda7]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/ac9705bc6e4a62a4a42203d61e7ff6729f78fda7",
+  "versions": {
+    "web": "1.45.0",
+    "mobile": "1.44.0"
+  }
+}
