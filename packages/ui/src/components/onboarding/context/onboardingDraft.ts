@@ -10,6 +10,7 @@ import {
   getSafeSizedImageUrl,
 } from "#@/components/game/util/getSizedImageUrl";
 import {
+  ONBOARDING_AUTO_FAVORITE_LIMIT,
   ONBOARDING_COMPACT_STEPS,
   ONBOARDING_WIDE_STEPS,
   ONBOARDING_PICK_LIMIT,
@@ -279,7 +280,8 @@ export function togglePickInList(
       status,
       isFavorite: existing
         ? existing.isFavorite
-        : !picks.some((pick) => pick.isFavorite),
+        : picks.filter((pick) => pick.isFavorite).length <
+          ONBOARDING_AUTO_FAVORITE_LIMIT,
       existing,
       isStatusConfirmed: existing ? isPickStatus(existing.status) : true,
     },

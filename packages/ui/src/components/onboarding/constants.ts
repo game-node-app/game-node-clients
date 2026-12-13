@@ -35,6 +35,9 @@ export const ONBOARDING_FOCUS_MODES: readonly OnboardingFocusMode[] = [
 /** Recommendations unlock once this many games are marked. */
 export const ONBOARDING_FAVORITE_LIMIT = 5;
 
+/** Auto-favorite newly picked games up to the profile's 10-slot favorites shelf. */
+export const ONBOARDING_AUTO_FAVORITE_LIMIT = 10;
+
 /** Safety cap of the games step selection. */
 export const ONBOARDING_PICK_LIMIT = 50;
 

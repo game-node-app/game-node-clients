@@ -6,7 +6,10 @@ import {
   togglePickInList,
   updatePickInList,
 } from "../../../../../packages/ui/src/components/onboarding/context/onboardingDraft";
-import { ONBOARDING_PICK_LIMIT } from "../../../../../packages/ui/src/components/onboarding/constants";
+import {
+  ONBOARDING_AUTO_FAVORITE_LIMIT,
+  ONBOARDING_PICK_LIMIT,
+} from "../../../../../packages/ui/src/components/onboarding/constants";
 import type { OnboardingPick } from "../../../../../packages/ui/src/components/onboarding/types";
 
 function game(id: number) {
@@ -79,7 +82,7 @@ describe("togglePickInList", () => {
     });
   });
 
-  it("does not favourite a second pick even when the first was owned", () => {
+  it("favourites a new pick after an owned non-favourite", () => {
     const owned = togglePickInList([], {
       ...game(4),
       existing: { status: "playing", isFavorite: false },
@@ -89,10 +92,18 @@ describe("togglePickInList", () => {
     expect(picks.map((entry) => entry.isFavorite)).toEqual([false, true]);
   });
 
-  it("does not favourite the games after the first", () => {
-    const picks = togglePickInList(togglePickInList([], game(1)), game(2));
+  it("favourites the first 10 newly picked games and leaves subsequent ones unfavourited", () => {
+    let picks: OnboardingPick[] = [];
 
-    expect(picks.map((entry) => entry.isFavorite)).toEqual([true, false]);
+    for (let index = 0; index < ONBOARDING_AUTO_FAVORITE_LIMIT + 2; index += 1) {
+      picks = togglePickInList(picks, game(index + 1));
+    }
+
+    expect(picks.map((entry) => entry.isFavorite)).toEqual([
+      ...Array.from({ length: ONBOARDING_AUTO_FAVORITE_LIMIT }, () => true),
+      false,
+      false,
+    ]);
   });
 
   it("removes the game on a second tap", () => {
