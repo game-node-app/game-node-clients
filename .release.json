@@ -1,0 +1,33 @@
+{
+  "source": "c0d9e1163c73fe693fe7fada9121be37f59700eb",
+  "changesets": [
+    ".changeset/unified-content-reports-clients.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[aee76344b43d1d6df42b866e293970bf118bdbd0...c0d9e1163c73fe693fe7fada9121be37f59700eb]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "admin": "minor",
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/c0d9e1163c73fe693fe7fada9121be37f59700eb",
+  "versions": {
+    "web": "1.46.0",
+    "admin": "1.12.0",
+    "mobile": "1.45.0"
+  }
+}
