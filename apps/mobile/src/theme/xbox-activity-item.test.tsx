@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nProvider } from "@repo/locales";
-import { Activity } from "@repo/wrapper/server";
+import { ActivityResponseDto as Activity } from "@repo/wrapper/server";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UIProvider } from "../../../../packages/ui/src/context/UIProvider";

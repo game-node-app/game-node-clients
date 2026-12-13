@@ -1,4 +1,5 @@
 import { type ComponentPropsWithoutRef, useSyncExternalStore } from "react";
+import type { Extensions } from "@tiptap/core";
 
 // StarterKit tags allowed in review and comment rich text.
 const ALLOWED_TAGS = new Set([
@@ -42,20 +43,36 @@ const DROP_WITH_CONTENT_TAGS = new Set([
 ]);
 
 const SAFE_LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
+const SAFE_IMAGE_PROTOCOLS = new Set(["http:", "https:"]);
 
-function sanitizeHref(raw: string | null): string | null {
+function sanitizeUrl(
+  raw: string | null,
+  protocols: Set<string>,
+): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
   try {
     const parsed = new URL(trimmed, "https://gamenode.app");
-    return SAFE_LINK_PROTOCOLS.has(parsed.protocol) ? trimmed : null;
+    return protocols.has(parsed.protocol) ? trimmed : null;
   } catch {
     return null;
   }
 }
 
-function sanitizeNode(node: Node, outDoc: Document): Node | null {
+function hasImageExtension(extensions?: Extensions): boolean {
+  if (!extensions) return false;
+  return extensions.some((ext) => {
+    const name = (ext as { name?: unknown } | null)?.name;
+    return name === "image";
+  });
+}
+
+function sanitizeNode(
+  node: Node,
+  outDoc: Document,
+  allowImages: boolean,
+): Node | null {
   if (node.nodeType === Node.TEXT_NODE) {
     return outDoc.createTextNode(node.textContent ?? "");
   }
@@ -67,11 +84,25 @@ function sanitizeNode(node: Node, outDoc: Document): Node | null {
   if (DROP_WITH_CONTENT_TAGS.has(tag)) {
     return null;
   }
+  if (tag === "img") {
+    if (!allowImages) return null;
+    const safeSrc = sanitizeUrl(el.getAttribute("src"), SAFE_IMAGE_PROTOCOLS);
+    if (!safeSrc) return null;
+    const cleanImg = outDoc.createElement("img");
+    cleanImg.setAttribute("src", safeSrc);
+    const alt = el.getAttribute("alt");
+    if (alt !== null) cleanImg.setAttribute("alt", alt);
+    const title = el.getAttribute("title");
+    if (title !== null) cleanImg.setAttribute("title", title);
+    cleanImg.setAttribute("loading", "lazy");
+    cleanImg.setAttribute("decoding", "async");
+    return cleanImg;
+  }
   if (!ALLOWED_TAGS.has(tag)) {
     // Unwrap unknown elements while keeping their sanitized children (matches ProseMirror parsing).
     const frag = outDoc.createDocumentFragment();
     for (const child of Array.from(el.childNodes)) {
-      const clean = sanitizeNode(child, outDoc);
+      const clean = sanitizeNode(child, outDoc, allowImages);
       if (clean) frag.appendChild(clean);
     }
     return frag;
@@ -79,7 +110,7 @@ function sanitizeNode(node: Node, outDoc: Document): Node | null {
 
   const cleanEl = outDoc.createElement(tag);
   if (tag === "a") {
-    const safeHref = sanitizeHref(el.getAttribute("href"));
+    const safeHref = sanitizeUrl(el.getAttribute("href"), SAFE_LINK_PROTOCOLS);
     if (safeHref) {
       cleanEl.setAttribute("href", safeHref);
       cleanEl.setAttribute("target", "_blank");
@@ -87,26 +118,31 @@ function sanitizeNode(node: Node, outDoc: Document): Node | null {
     }
   }
   for (const child of Array.from(el.childNodes)) {
-    const clean = sanitizeNode(child, outDoc);
+    const clean = sanitizeNode(child, outDoc, allowImages);
     if (clean) cleanEl.appendChild(clean);
   }
   return cleanEl;
 }
 
 /**
- * Review or comment HTML reduced to what the StarterKit editors allow, without
+ * Review, comment, or post HTML reduced to what the editors allow, without
  * bundling `@tiptap/core` / ProseMirror (~350 KB raw) on read-only views.
  * Unknown tags are unwrapped, dangerous containers are dropped, and links only
- * keep safe `http:`/`https:`/`mailto:` URLs. Needs a DOM (browser only).
+ * keep safe `http:`/`https:`/`mailto:` URLs. Pass `extensions` (e.g.
+ * `POST_EDITOR_EXTENSIONS`) to allow post `<img>` nodes. Needs a DOM (browser only).
  */
-export function renderRichTextHtml(content: string): string {
+export function renderRichTextHtml(
+  content: string,
+  extensions?: Extensions,
+): string {
   if (!content || typeof DOMParser === "undefined") return "";
   try {
+    const allowImages = hasImageExtension(extensions);
     const parsed = new DOMParser().parseFromString(content, "text/html");
     const outDoc = document.implementation.createHTMLDocument("");
     const container = outDoc.createElement("div");
     for (const child of Array.from(parsed.body.childNodes)) {
-      const clean = sanitizeNode(child, outDoc);
+      const clean = sanitizeNode(child, outDoc, allowImages);
       if (clean) container.appendChild(clean);
     }
     return container.innerHTML;
@@ -124,6 +160,10 @@ interface RichTextContentProps
     "children" | "content" | "dangerouslySetInnerHTML"
   > {
   content: string | null | undefined;
+  /**
+   * Extensions that define the allowed markup. Defaults to StarterKit (reviews and comments).
+   */
+  extensions?: Extensions;
 }
 
 /**
@@ -133,6 +173,7 @@ interface RichTextContentProps
  */
 export const RichTextContent = ({
   content,
+  extensions,
   ...others
 }: RichTextContentProps) => {
   const isClient = useSyncExternalStore(
@@ -140,14 +181,17 @@ export const RichTextContent = ({
     () => true,
     () => false,
   );
-  const html = isClient && content ? renderRichTextHtml(content) : "";
+  const html =
+    isClient && content ? renderRichTextHtml(content, extensions) : "";
 
   return (
     <div {...others}>
       <div
         // Tiptap injects `.ProseMirror` base styles only once an editor exists.
+        // These utilities come after the `@layer tailwind` block that holds
+        // `.tiptap * { all: revert }`, so they still constrain post images.
         className={
-          "tiptap ProseMirror relative whitespace-pre-wrap break-words"
+          "tiptap ProseMirror relative whitespace-pre-wrap break-words [&_img]:h-auto [&_img]:max-w-full"
         }
         translate={"no"}
         // sanitized: rebuilt through the strict StarterKit allowlist above

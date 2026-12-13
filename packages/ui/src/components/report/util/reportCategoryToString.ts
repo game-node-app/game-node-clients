@@ -1,13 +1,19 @@
-import { Report } from "@repo/wrapper/server";
+import { CreateReportRequestDto } from "@repo/wrapper/server";
 
 export function reportCategoryToString(category: string) {
   switch (category) {
-    case Report.category.SPAM:
+    case CreateReportRequestDto.category.SPAM:
       return "Spam";
-    case Report.category.PERSONAL:
+    case CreateReportRequestDto.category.PERSONAL:
       return "Personal";
-    case Report.category.NUDITY:
+    case CreateReportRequestDto.category.NUDITY:
       return "Nudity";
+    case CreateReportRequestDto.category.SPOILER:
+      return "Spoiler";
+    case CreateReportRequestDto.category.SENSITIVE:
+      return "Sensitive";
+    case CreateReportRequestDto.category.OTHER:
+      return "Other";
     default:
       return "Not available";
   }
@@ -15,12 +21,18 @@ export function reportCategoryToString(category: string) {
 
 export function reportCategoryToDescription(category: string) {
   switch (category) {
-    case Report.category.SPAM:
+    case CreateReportRequestDto.category.SPAM:
       return "Any kind of spam";
-    case Report.category.PERSONAL:
-      return "Personal attacks - including but not limited to racism, sexism, etc.";
-    case Report.category.NUDITY:
-      return "Explicit nudity or sexual content";
+    case CreateReportRequestDto.category.PERSONAL:
+      return "Personal attacks, including racism, sexism, etc.";
+    case CreateReportRequestDto.category.NUDITY:
+      return "Sexual content";
+    case CreateReportRequestDto.category.SPOILER:
+      return "Reveals plot or gameplay the reader may not have reached";
+    case CreateReportRequestDto.category.SENSITIVE:
+      return "Violent or shocking content";
+    case CreateReportRequestDto.category.OTHER:
+      return "Anything that does not fit the other categories";
     default:
       return "";
   }
@@ -28,13 +40,22 @@ export function reportCategoryToDescription(category: string) {
 
 export function reportSourceTypeToString(source: string) {
   switch (source) {
-    case Report.sourceType.PROFILE:
+    case CreateReportRequestDto.sourceType.PROFILE:
       return "Profile";
-    case Report.sourceType.REVIEW:
+    case CreateReportRequestDto.sourceType.REVIEW:
       return "Review";
-    case Report.sourceType.REVIEW_COMMENT:
+    case CreateReportRequestDto.sourceType.POST:
+      return "Post";
+    case CreateReportRequestDto.sourceType.REVIEW_COMMENT:
       return "Review comment";
-
+    case CreateReportRequestDto.sourceType.ACTIVITY_COMMENT:
+      return "Activity comment";
+    case CreateReportRequestDto.sourceType.POST_COMMENT:
+      return "Post comment";
+    case CreateReportRequestDto.sourceType.CAPTURE:
+      return "Capture";
+    case CreateReportRequestDto.sourceType.CAPTURE_COMMENT:
+      return "Capture comment";
     default:
       return "Not available";
   }

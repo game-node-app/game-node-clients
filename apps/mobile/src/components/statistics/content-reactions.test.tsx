@@ -11,8 +11,8 @@ import {
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
-  Activity,
   ActivityResponseDto,
+  ActivityResponseDto as Activity,
   FindAllCommentsDto,
   StatisticsSourceRequestDto,
   StatisticsService,
@@ -438,9 +438,12 @@ function createMobileQueryClient() {
 function makeActivity(
   id: string,
   statistics?: { likesCount: number; isLiked: boolean } | null,
-): Activity & { statistics?: { likesCount: number; isLiked: boolean } | null } {
+): Omit<Activity, "statistics"> & {
+  statistics?: { likesCount: number; isLiked: boolean } | null;
+} {
   return {
     id,
+    game: null,
     type: Activity.type.POST,
     profile: {} as Activity["profile"],
     profileUserId: "author-1",

@@ -31,12 +31,12 @@ import {
   WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
-import { Activity } from "@repo/wrapper/server";
+import { ActivityResponseDto } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
 import { DeferredSection } from "@/components/general/DeferredSection";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { fetchForSeo } from "@/util/seo";
-import type = Activity.type;
+import type = ActivityResponseDto.type;
 
 // Below-the-fold sections use direct `@repo/ui/lazy/*` subpath exports so
 // `next/dynamic` does not pull the entire `@repo/ui` barrel into `/home`.

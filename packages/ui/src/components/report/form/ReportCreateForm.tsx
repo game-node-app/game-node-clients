@@ -1,7 +1,3 @@
-import {
-  reportCategoryToDescription,
-  reportCategoryToString,
-} from "#@/components/report/util/reportCategoryToString";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
@@ -26,6 +22,16 @@ const ReportCreateFormSchema = z.object({
 
 type ReportCreateFormValues = z.infer<typeof ReportCreateFormSchema>;
 
+/** UI order of the categories, independent of the generated enum order. */
+const REPORT_CATEGORIES = [
+  CreateReportRequestDto.category.SPAM,
+  CreateReportRequestDto.category.PERSONAL,
+  CreateReportRequestDto.category.NUDITY,
+  CreateReportRequestDto.category.SPOILER,
+  CreateReportRequestDto.category.SENSITIVE,
+  CreateReportRequestDto.category.OTHER,
+] as const;
+
 export interface ReportCreateFormProps {
   sourceId: string;
   sourceType: CreateReportRequestDto.sourceType;
@@ -49,19 +55,17 @@ const ReportCreateForm = ({
     });
 
   const categorySelectOptions = useMemo<ComboboxItem[]>(() => {
-    return Object.values(CreateReportRequestDto.category).map((v) => {
-      return {
-        label: reportCategoryToString(v),
-        value: v,
-      };
-    });
-  }, []);
+    return REPORT_CATEGORIES.map((value) => ({
+      label: t(`reports.categories.${value}.label`),
+      value,
+    }));
+  }, [t]);
 
   const selectedCategory = watch("category");
 
-  const selectedCategoryDescription = useMemo(() => {
-    return reportCategoryToDescription(selectedCategory);
-  }, [selectedCategory]);
+  const selectedCategoryDescription = t(
+    `reports.categories.${selectedCategory}.description`,
+  );
 
   const reportCreateMutation = useMutation({
     mutationFn: async (data: ReportCreateFormValues) => {

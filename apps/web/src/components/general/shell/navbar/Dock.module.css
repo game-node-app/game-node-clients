@@ -88,6 +88,34 @@
   animation: dock-text-in 180ms ease-out 60ms both;
 }
 
+/*
+ * The groups area only scrolls when the viewport is short. The browser's
+ * default scrollbar pairs a light track with a dark thumb, which reads as a
+ * white strip over the Dock on every theme (and clashes with Ruins' khaki), so
+ * it uses the theme's line tokens instead. WebKit/Chromium get the pseudo
+ * elements, which also drop the default arrow buttons; Firefox, the only
+ * engine without them, gets the equivalent standard properties.
+ */
+.scrollArea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollArea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollArea::-webkit-scrollbar-thumb {
+  background-color: var(--gn-line-strong);
+  border-radius: 999px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .scrollArea {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gn-line-strong) transparent;
+  }
+}
+
 @keyframes dock-enter {
   from {
     opacity: 0;

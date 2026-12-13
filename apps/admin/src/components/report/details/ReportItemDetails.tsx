@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { Fragment } from "react";
 import {
   Badge,
-  Box,
   Button,
-  Center,
   Divider,
   Group,
   Paper,
@@ -14,99 +12,185 @@ import {
   Tooltip,
 } from "@mantine/core";
 import {
-  ActivityComment,
-  CommentService,
-  FindAllCommentsDto,
-  Report,
-  ReviewComment,
-  ReviewsService,
+  ReportDetailDto,
+  type ReportTargetReportDto,
 } from "@repo/wrapper/server";
-import { match } from "ts-pattern";
-import MainAppLink from "@/components/general/MainAppLink";
-import CenteredLoading from "@/components/general/CenteredLoading";
 import { IconExternalLink } from "@tabler/icons-react";
 import { useDisclosure } from "@mantine/hooks";
-import ReportHandleConfirmModal from "@/components/report/modal/ReportHandleConfirmModal";
+import MainAppLink from "@/components/general/MainAppLink";
+import CenteredLoading from "@/components/general/CenteredLoading";
 import CenteredErrorMessage from "@/components/general/CenteredErrorMessage";
+import ReportHandleConfirmModal from "@/components/report/modal/ReportHandleConfirmModal";
+import { HTML_SOURCE_TYPES } from "@/components/report/constants";
+import { SnapshotImage } from "@/components/report/SnapshotImage";
+import { getReportSourceUrl } from "@/components/report/util/getReportSourceUrl";
+import { getSnapshotImageUrls } from "@/components/report/util/getSnapshotImageUrls";
 import {
+  POST_EDITOR_EXTENSIONS,
   UserAvatarGroup,
   useReport,
   reportCategoryToDescription,
   reportCategoryToString,
   reportSourceTypeToString,
+  RichTextContent,
 } from "@repo/ui";
-import ReportSourceType = Report.sourceType;
 
 interface Props {
   reportId: number;
 }
 
-const getSourceUrl = async (report: Report) => {
-  return await match<ReportSourceType, Promise<string> | string>(
-    report.sourceType,
-  )
-    .with(ReportSourceType.REVIEW, async () => {
-      const review = await ReviewsService.reviewsControllerFindOneByIdV1(
-        report.targetReviewId!,
-      );
-      return `/game/${review.gameId}?reviewId=${review.id}`;
-    })
-    .with(ReportSourceType.PROFILE, () => {
-      return `/profile/${report.targetProfileUserId}`;
-    })
-    .with(ReportSourceType.REVIEW_COMMENT, async () => {
-      const commentSourceType = FindAllCommentsDto.sourceType.REVIEW;
-      const reviewComment = await CommentService.commentControllerFindOneByIdV1(
-        commentSourceType,
-        report.targetReviewCommentId!,
-      );
-      const review = await ReviewsService.reviewsControllerFindOneByIdV1(
-        (reviewComment as ReviewComment).reviewId,
-      );
-      return `/game/${review.gameId}?reviewId=${review.id}`;
-    })
-    .with(ReportSourceType.ACTIVITY_COMMENT, async () => {
-      const commentSourceType = FindAllCommentsDto.sourceType.REVIEW;
-      const activityComment =
-        (await CommentService.commentControllerFindOneByIdV1(
-          commentSourceType,
-          report.targetReviewCommentId!,
-        )) as ActivityComment;
-      return `/activity/detail/${activityComment.activityId}`;
-    })
-    .with(ReportSourceType.POST, async () => {
-      const postId = report.targetPostId!;
+const formatDate = (value: string | null) =>
+  value ? new Date(value).toLocaleString("en-US") : "Not recorded";
 
-      return `/posts?postId=${postId}`;
-    })
-    .with(ReportSourceType.POST_COMMENT, async () => {
-      const commentSourceType = FindAllCommentsDto.sourceType.POST;
-      const postComment = (await CommentService.commentControllerFindOneByIdV1(
-        commentSourceType,
-        report.targetPostCommentId!,
-      )) as ActivityComment;
+const getContentActionLabel = (
+  action: ReportDetailDto["contentAction"],
+): string => {
+  switch (action) {
+    case ReportDetailDto.contentAction.KEEP:
+      return "Content kept";
+    case ReportDetailDto.contentAction.REMOVE:
+      return "Content removed";
+    default:
+      return "Not recorded";
+  }
+};
 
-      const postId = postComment.id;
+const getUserActionLabel = (action: ReportDetailDto["userAction"]): string => {
+  switch (action) {
+    case ReportDetailDto.userAction.NONE:
+      return "No user action";
+    case ReportDetailDto.userAction.ALERT:
+      return "User alerted";
+    case ReportDetailDto.userAction.SUSPEND:
+      return "User suspended";
+    case ReportDetailDto.userAction.BAN:
+      return "User banned";
+    default:
+      return "Not recorded";
+  }
+};
 
-      return `/posts?postId=${postId}`;
-    })
-    .exhaustive();
+const SnapshotContent = ({ detail }: { detail: ReportDetailDto }) => {
+  const snapshot = detail.targetSnapshot;
+
+  if (!snapshot) {
+    return (
+      <Text size={"sm"} className={"text-dimmed"}>
+        No snapshot was stored for this report.
+      </Text>
+    );
+  }
+
+  const text = snapshot.text?.trim();
+  const imageUrls = getSnapshotImageUrls(detail);
+  const hasContent = Boolean(text || snapshot.username || imageUrls.length);
+
+  return (
+    <Stack gap={"xs"}>
+      {snapshot.username && (
+        <Text size={"sm"} fw={"bold"} className={"break-words"}>
+          {snapshot.username}
+        </Text>
+      )}
+      {text &&
+        (HTML_SOURCE_TYPES.has(detail.sourceType) ? (
+          <RichTextContent
+            content={text}
+            className={"text-sm"}
+            // Posts keep their images in the HTML, which StarterKit alone drops.
+            extensions={
+              detail.sourceType === ReportDetailDto.sourceType.POST
+                ? POST_EDITOR_EXTENSIONS
+                : undefined
+            }
+          />
+        ) : (
+          <Text size={"sm"} className={"whitespace-pre-wrap break-words"}>
+            {text}
+          </Text>
+        ))}
+      {imageUrls.length > 0 && (
+        <Group gap={"xs"} wrap={"wrap"}>
+          {imageUrls.map((url, index) => (
+            <SnapshotImage key={`${url}-${index}`} src={url} />
+          ))}
+        </Group>
+      )}
+      {!hasContent && (
+        <Text size={"sm"} className={"text-dimmed"}>
+          No snapshot content was stored for this report.
+        </Text>
+      )}
+    </Stack>
+  );
+};
+
+const SourceLink = ({ detail }: { detail: ReportDetailDto }) => {
+  if (!detail.contentExists) {
+    return (
+      <Text size={"sm"} className={"text-dimmed"}>
+        This content no longer exists.
+      </Text>
+    );
+  }
+
+  const sourceUrl = getReportSourceUrl(detail);
+
+  if (!sourceUrl) {
+    return (
+      <Text size={"sm"} className={"text-dimmed"}>
+        This content exists, but there is no link available for it.
+      </Text>
+    );
+  }
+
+  return (
+    <MainAppLink href={sourceUrl}>
+      <Button variant={"outline"} rightSection={<IconExternalLink size={16} />}>
+        Visit content
+      </Button>
+    </MainAppLink>
+  );
+};
+
+const ReportRow = ({ report }: { report: ReportTargetReportDto }) => {
+  return (
+    <Stack gap={4}>
+      <Group justify={"space-between"} gap={"xs"} wrap={"wrap"}>
+        <UserAvatarGroup
+          userId={report.profileUserId}
+          avatarProps={{ size: "sm" }}
+          groupProps={{ wrap: "nowrap" }}
+          textProps={{ size: "sm" }}
+        />
+        <Group gap={"xs"} wrap={"nowrap"}>
+          <Tooltip label={reportCategoryToDescription(report.category)}>
+            <Badge variant={"light"} size={"sm"}>
+              {reportCategoryToString(report.category)}
+            </Badge>
+          </Tooltip>
+          <Text size={"sm"} className={"text-dimmed"}>
+            {formatDate(report.createdAt)}
+          </Text>
+        </Group>
+      </Group>
+      {report.reason ? (
+        <Text size={"sm"} className={"whitespace-pre-wrap break-words"}>
+          {report.reason}
+        </Text>
+      ) : (
+        <Text size={"sm"} className={"text-dimmed"}>
+          No reason provided
+        </Text>
+      )}
+    </Stack>
+  );
 };
 
 const ReportItemDetails = ({ reportId }: Props) => {
   const { data, isLoading, isError } = useReport(reportId);
 
-  const [sourceUrl, setSourceUrl] = useState<string | undefined>(undefined);
-
   const [handleModalOpened, { open, close }] = useDisclosure();
-
-  useEffect(() => {
-    if (data) {
-      getSourceUrl(data).then((r) => {
-        setSourceUrl(r);
-      });
-    }
-  }, [data]);
 
   if (isLoading) {
     return <CenteredLoading message={"Loading..."} />;
@@ -123,133 +207,130 @@ const ReportItemDetails = ({ reportId }: Props) => {
   return (
     <Paper className={"w-full"}>
       <ReportHandleConfirmModal
-        reportId={reportId}
+        key={data.id}
+        reportId={data.id}
+        sourceType={data.sourceType}
         opened={handleModalOpened}
         onClose={close}
       />
-      <Stack className={"w-full"}>
-        <Group className={"w-full justify-around flex-nowrap"}>
+      <Stack className={"w-full"} gap={"md"}>
+        <div className={"grid w-full grid-cols-1 gap-4 lg:grid-cols-3"}>
           <Paper
             withBorder
             radius={"sm"}
-            className={"w-full lg:w-6/12 !bg-[#181818] h-[200px] relative"}
+            className={"w-full bg-paper-2 p-4 lg:col-span-2"}
           >
-            <Box className={"absolute ms-3 mt-1"}>
-              <Text className={"text-sm text-dimmed"}>Report creator</Text>
-            </Box>
-            <Group className={"w-full h-full px-4 py-2 relative flex-nowrap"}>
-              <Box className={"w-5/12"}>
-                <UserAvatarGroup
-                  avatarProps={{
-                    size: "lg",
-                  }}
-                  groupProps={{
-                    wrap: "nowrap",
-                  }}
-                  userId={data.profileUserId}
-                />
-              </Box>
-              <Divider orientation="vertical" />
-              <Stack className={"w-7/12"}>
-                <Group>
-                  <Text fw={"bold"}>Category: </Text>
-                  <Tooltip label={reportCategoryToDescription(data.category)}>
-                    <Text>{reportCategoryToString(data.category)}</Text>
-                  </Tooltip>
-                </Group>
-                <Group className={"w-fit flex-nowrap"}>
-                  <Text fw={"bold"}>Source: </Text>
-                  <Text>{reportSourceTypeToString(data.sourceType)}</Text>
-                </Group>
-                <Group className={"w-fit flex-nowrap"}>
-                  <Text fw={"bold"}>Created at: </Text>
-                  <Text>
-                    {new Date(data.createdAt).toLocaleString("en-US")}
-                  </Text>
-                </Group>
-                <Group className={"w-fit flex-nowrap"}>
-                  <Text fw={"bold"}>Status: </Text>
-                  <Badge color={data.isClosed ? "green" : "red"}>
-                    {data.isClosed ? "Closed" : "Open"}
-                  </Badge>
-                </Group>
-              </Stack>
-            </Group>
+            <Stack gap={"sm"}>
+              <Group justify={"space-between"} gap={"xs"} wrap={"wrap"}>
+                <Text size={"sm"} className={"text-dimmed"}>
+                  Reported content
+                </Text>
+                <Badge variant={"light"}>
+                  {reportSourceTypeToString(data.sourceType)}
+                </Badge>
+              </Group>
+              <SnapshotContent detail={data} />
+              <SourceLink detail={data} />
+            </Stack>
           </Paper>
-          <Paper
-            withBorder
-            radius={"sm"}
-            className={"w-full lg:w-6/12 !bg-[#181818] h-[200px] relative"}
-          >
-            <Box className={"absolute ms-3 mt-1"}>
-              <Text className={"text-sm text-dimmed"}>Take action</Text>
-            </Box>
-            <Center className={"w-full h-full flex flex-col gap-3"}>
+          <Paper withBorder radius={"sm"} className={"w-full bg-paper-2 p-4"}>
+            <Stack gap={"sm"}>
+              <Text size={"sm"} className={"text-dimmed"}>
+                Reported user
+              </Text>
+              <UserAvatarGroup
+                avatarProps={{
+                  size: "lg",
+                }}
+                groupProps={{
+                  wrap: "nowrap",
+                }}
+                userId={data.targetProfileUserId}
+              />
+              <Group gap={"xs"} wrap={"nowrap"}>
+                <Text size={"sm"} fw={"bold"}>
+                  Status
+                </Text>
+                <Badge color={data.isClosed ? "green" : "red"}>
+                  {data.isClosed ? "Closed" : "Open"}
+                </Badge>
+              </Group>
               <Button onClick={open} disabled={data.isClosed}>
                 Handle
               </Button>
               {data.isClosed && (
-                <Text className={"text-sm text-dimmed"}>
+                <Text size={"sm"} className={"text-dimmed"}>
                   Report is already closed. No further action needed.
                 </Text>
               )}
-            </Center>
+            </Stack>
           </Paper>
-        </Group>
-        {data.reason != undefined && (
-          <Paper
-            withBorder
-            radius={"sm"}
-            className={"w-full !bg-[#181818] min-h-fit h-[240px] relative"}
-          >
-            <Box className={"absolute ms-3 mt-1"}>
-              <Text className={"text-sm text-dimmed"}>Report reason</Text>
-            </Box>
-            <Center className={"w-full h-full"}>
-              <Text>{data.reason}</Text>
-            </Center>
+        </div>
+        {data.isClosed && (
+          <Paper withBorder radius={"sm"} className={"w-full bg-paper-2 p-4"}>
+            <Stack gap={"xs"}>
+              <Text size={"sm"} className={"text-dimmed"}>
+                Decision
+              </Text>
+              <Group gap={"xs"} wrap={"wrap"}>
+                <Text size={"sm"} fw={"bold"}>
+                  Content:
+                </Text>
+                <Text size={"sm"}>
+                  {getContentActionLabel(data.contentAction)}
+                </Text>
+              </Group>
+              <Group gap={"xs"} wrap={"wrap"}>
+                <Text size={"sm"} fw={"bold"}>
+                  User:
+                </Text>
+                <Text size={"sm"}>{getUserActionLabel(data.userAction)}</Text>
+              </Group>
+              <Group gap={"xs"} wrap={"wrap"}>
+                <Text size={"sm"} fw={"bold"}>
+                  Closed by:
+                </Text>
+                {data.closeProfileUserId ? (
+                  <UserAvatarGroup
+                    userId={data.closeProfileUserId}
+                    avatarProps={{ size: "sm" }}
+                    groupProps={{ wrap: "nowrap" }}
+                    textProps={{ size: "sm" }}
+                  />
+                ) : (
+                  <Text size={"sm"} className={"text-dimmed"}>
+                    Not recorded
+                  </Text>
+                )}
+              </Group>
+              <Group gap={"xs"} wrap={"wrap"}>
+                <Text size={"sm"} fw={"bold"}>
+                  Decided at:
+                </Text>
+                <Text size={"sm"}>{formatDate(data.decidedAt)}</Text>
+              </Group>
+            </Stack>
           </Paper>
         )}
-        <Group className={"w-full justify-between flex-nowrap"}>
-          <Paper
-            withBorder
-            radius={"sm"}
-            className={"w-full lg:w-4/12 !bg-[#181818] h-[130px] relative"}
-          >
-            <Box className={"absolute ms-1 mt-1"}>
-              <Text className={"text-sm text-dimmed"}>Reported user</Text>
-            </Box>
-            <Box className={"w-full h-full px-8 py-4"}>
-              <Center className={"w-full h-full"}>
-                <UserAvatarGroup
-                  avatarProps={{
-                    size: "lg",
-                  }}
-                  groupProps={{
-                    wrap: "nowrap",
-                  }}
-                  userId={data.targetProfileUserId}
-                />
-              </Center>
-            </Box>
-          </Paper>
-          <Paper
-            withBorder
-            radius={"sm"}
-            className={"w-full lg:w-4/12 !bg-[#181818] h-[130px] relative"}
-          >
-            <Box className={"absolute ms-3 mt-1"}>
-              <Text className={"text-sm text-dimmed"}>View content</Text>
-            </Box>
-            <Center className={"w-full h-full"}>
-              <MainAppLink href={`${sourceUrl}`}>
-                <Button loading={sourceUrl == undefined} variant={"outline"}>
-                  Visit <IconExternalLink />
-                </Button>
-              </MainAppLink>
-            </Center>
-          </Paper>
-        </Group>
+        <Paper withBorder radius={"sm"} className={"w-full bg-paper-2 p-4"}>
+          <Stack gap={"sm"}>
+            <Text size={"sm"} className={"text-dimmed"}>
+              Reports ({data.reports.length})
+            </Text>
+            {data.reports.length === 0 ? (
+              <Text size={"sm"} className={"text-dimmed"}>
+                No reports found.
+              </Text>
+            ) : (
+              data.reports.map((report, index) => (
+                <Fragment key={report.id}>
+                  {index > 0 && <Divider />}
+                  <ReportRow report={report} />
+                </Fragment>
+              ))
+            )}
+          </Stack>
+        </Paper>
       </Stack>
     </Paper>
   );

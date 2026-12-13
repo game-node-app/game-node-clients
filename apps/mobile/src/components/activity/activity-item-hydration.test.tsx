@@ -5,8 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { UIProvider } from "@repo/ui";
 import {
   AchievementsService,
-  Activity,
   ActivityResponseDto,
+  ActivityResponseDto as Activity,
   Collection,
   CollectionEntry,
   CollectionsEntriesService,

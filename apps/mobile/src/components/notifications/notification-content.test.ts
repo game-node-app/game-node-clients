@@ -499,6 +499,7 @@ describe("getNotificationContent - system notifications", () => {
     [NotificationTextPreviewDto.action.SUSPENSION, "Suspension"],
     [NotificationTextPreviewDto.action.BAN, "Ban"],
     [NotificationTextPreviewDto.action.ALERT, "Notice"],
+    [NotificationTextPreviewDto.action.CONTENT_REMOVED, "Content removed"],
     [undefined, "Notice"],
   ])("titles moderation actions as %s", (action, expectedName) => {
     const result = content({
@@ -517,6 +518,68 @@ describe("getNotificationContent - system notifications", () => {
     );
     expect(result.message).toContain("If you think this is a mistake.");
     expect(result.leading).toEqual({ kind: "icon", icon: "alert" });
+  });
+
+  it.each([
+    [
+      true,
+      "The reported content may have been deleted.",
+      "No content was removed.",
+    ],
+    [
+      false,
+      "No content was removed.",
+      "The reported content may have been deleted.",
+    ],
+  ])(
+    "reports the moderation outcome when contentRemoved is %s",
+    (contentRemoved, expected, unexpected) => {
+      const result = content({
+        type: "moderation.applied",
+        preview: {
+          text: "",
+          action: NotificationTextPreviewDto.action.CONTENT_REMOVED,
+          contentRemoved,
+          reason: "Inappropriate review text",
+        },
+      });
+
+      expect(result.name).toBe("Content removed");
+      expect(result.message).toContain(expected);
+      expect(result.message).not.toContain(unexpected);
+      expect(result.message).toContain("If you think this is a mistake.");
+    },
+  );
+
+  it("keeps the deleted-content copy when contentRemoved is absent", () => {
+    const result = content({
+      type: "moderation.applied",
+      preview: {
+        text: "",
+        action: NotificationTextPreviewDto.action.CONTENT_REMOVED,
+        reason: "Inappropriate review text",
+      },
+    });
+
+    expect(result.name).toBe("Content removed");
+    expect(result.message).toContain(
+      "The reported content may have been deleted.",
+    );
+    expect(result.message).not.toContain("No content was removed.");
+  });
+
+  it("falls back to the notice title for an unknown action", () => {
+    const result = content({
+      type: "moderation.applied",
+      preview: {
+        text: "",
+        action: "future_action" as NotificationTextPreviewDto.action,
+        reason: "Inappropriate review text",
+      },
+    });
+
+    expect(result.name).toBe("Notice");
+    expect(result.message).toContain("Inappropriate review text");
   });
 
   it("translates the moderation title to pt-BR", () => {

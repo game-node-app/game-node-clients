@@ -9,7 +9,7 @@ import {
   useUserProfile,
 } from "#@/components";
 import { useTranslation } from "@repo/locales";
-import { Activity } from "@repo/wrapper/server";
+import { ActivityResponseDto as Activity } from "@repo/wrapper/server";
 import { useMemo } from "react";
 import { match } from "ts-pattern";
 import type { ActivityItemData } from "../types";

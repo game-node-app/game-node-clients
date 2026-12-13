@@ -1,5 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { ActivitiesService, Activity } from "@repo/wrapper/server";
+import {
+  ActivitiesService,
+  ActivityResponseDto as Activity,
+} from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 
 export function useLatestActivities(

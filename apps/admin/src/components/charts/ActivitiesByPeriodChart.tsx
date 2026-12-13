@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
-import { Activity } from "@repo/wrapper/server";
-import ActivityType = Activity.type;
+import { ActivityResponseDto } from "@repo/wrapper/server";
+import ActivityType = ActivityResponseDto.type;
 import { match } from "ts-pattern";
 import CenteredLoading from "@/components/general/CenteredLoading";
 import { BarChart } from "@mantine/charts";
@@ -16,7 +16,7 @@ interface ActivityPeriodItem {
   gameAchievementCount: number;
 }
 
-const activitiesToChartData = (activities: Activity[]) => {
+const activitiesToChartData = (activities: ActivityResponseDto[]) => {
   const periodMap = new Map<string, ActivityPeriodItem>();
 
   // Sort by createdAt ASC
