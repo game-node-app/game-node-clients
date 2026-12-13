@@ -1,0 +1,28 @@
+{
+  "source": "aee76344b43d1d6df42b866e293970bf118bdbd0",
+  "changesets": [
+    ".changeset/mobile-quick-add-menu-viewport.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ac9705bc6e4a62a4a42203d61e7ff6729f78fda7...aee76344b43d1d6df42b866e293970bf118bdbd0]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/aee76344b43d1d6df42b866e293970bf118bdbd0",
+  "versions": {
+    "web": "1.45.1",
+    "mobile": "1.44.1"
+  }
+}
