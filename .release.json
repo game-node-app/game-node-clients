@@ -1,0 +1,28 @@
+{
+  "source": "edbab17f60d3f031f8284427e4f6b0f7ed9ceb2c",
+  "changesets": [
+    ".changeset/showcase-cell-meta-hover.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[11213436ef55366644adb70f620a7d178212bb41...edbab17f60d3f031f8284427e4f6b0f7ed9ceb2c]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch",
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/edbab17f60d3f031f8284427e4f6b0f7ed9ceb2c",
+  "versions": {
+    "web": "1.46.6",
+    "mobile": "1.45.2"
+  }
+}
