@@ -5,8 +5,19 @@ import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import GlobalShellFooter from "@/components/general/shell/GlobalShellFooter";
 import { Dock } from "@/components/general/shell/navbar/Dock";
 import { useRouter } from "next/router";
-import { cn, SettingsModal, useAppExperience } from "@repo/ui";
+import { cn, useAppExperience } from "@repo/ui";
 import dynamic from "next/dynamic";
+
+/**
+ * Settings is a closed modal that drags Tiptap/ProseMirror and
+ * `@mantine/dates` into whichever route imports it, so it lives in its own
+ * chunk and only mounts while `?settings=<tab>` is in the URL.
+ */
+const SettingsModal = dynamic(
+  () =>
+    import("@repo/ui/lazy/SettingsModal").then((module) => module.SettingsModal),
+  { ssr: false },
+);
 
 /**
  * Console shell pieces are their own chunks: `gamenode` never imports them, so
@@ -40,7 +51,7 @@ const DOCK_GUTTER = 16;
  * @constructor
  */
 const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
-  const { pathname } = useRouter();
+  const { pathname, query } = useRouter();
   const theme = useMantineTheme();
   const experience = useAppExperience();
   const isConsole = experience === "console";
@@ -144,7 +155,7 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       >
         <GlobalShellFooter />
       </AppShell.Footer>
-      <SettingsModal />
+      {query.settings != null && <SettingsModal />}
     </AppShell>
   );
 };

@@ -1,13 +1,19 @@
-import {
-  CollectionEntryEditForm,
-  useOwnCollectionEntryForGameId,
-} from "#@/components";
+import { useOwnCollectionEntryForGameId } from "#@/components/collection/collection-entry/hooks/useOwnCollectionEntryForGameId";
+import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
 import { Modal } from "#@/util";
 import { PROJECT_CONTEXT } from "#@/util/projectContext.ts";
 import { BaseModalProps } from "#@/util/types/modal-props";
 import { useTranslation } from "@repo/locales";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+
+// The edit form pulls in Tiptap/ProseMirror, @mantine/dates and zod.
+// Keep it out of game cards and /game/[id] until the modal is actually opened.
+const CollectionEntryEditForm = lazy(() =>
+  import("../CollectionEntryEditForm").then((mod) => ({
+    default: mod.CollectionEntryEditForm,
+  })),
+);
 
 interface IGameAddModalProps extends BaseModalProps {
   gameId: number;
@@ -44,11 +50,15 @@ const CollectionEntryEditModal = ({
       initialBreakpoint={currentBreakpoint}
       onBreakpointChange={setCurrentBreakpoint}
     >
-      <CollectionEntryEditForm
-        gameId={gameId}
-        onClose={onClose}
-        showGameInfo={currentBreakpoint >= 1}
-      />
+      {opened && (
+        <Suspense fallback={<CenteredLoading />}>
+          <CollectionEntryEditForm
+            gameId={gameId}
+            onClose={onClose}
+            showGameInfo={currentBreakpoint >= 1}
+          />
+        </Suspense>
+      )}
     </Modal>
   );
 };

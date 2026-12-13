@@ -5,6 +5,7 @@ import {
   useOnMobile,
   usePreferredPlatforms,
 } from "#@/components";
+import { preferredPlatformsOptions } from "#@/components/preferred-platform/hooks/usePreferredPlatforms";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { createErrorNotification } from "#@/util/createErrorNotification.ts";
 import { Menu, Text } from "@mantine/core";
@@ -16,7 +17,7 @@ import {
   CollectionsEntriesService,
 } from "@repo/wrapper/server";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import React, { PropsWithChildren, useMemo } from "react";
+import React, { PropsWithChildren, useMemo, useState } from "react";
 import CollectionEntryStatus = CollectionEntry.status;
 
 interface QuickAddMenuOption {
@@ -42,8 +43,13 @@ const GameInfoQuickAddMenu = ({
 
   const [isPreferredPlatformsModalOpened, preferredPlatformsModalUtils] =
     useDisclosure();
+  const [menuOpened, setMenuOpened] = useState(false);
 
-  const preferredPlatformsQuery = usePreferredPlatforms();
+  // Only reads the preferred platforms once the menu is opened; until then the
+  // request would be invisible work on every page with the quick-add button.
+  const preferredPlatformsQuery = usePreferredPlatforms({
+    enabled: menuOpened,
+  });
 
   const QUICK_ADD_OPTIONS: QuickAddMenuOption[] = useMemo(
     () => [
@@ -73,7 +79,11 @@ const GameInfoQuickAddMenu = ({
 
   const quickAddMutation = useMutation({
     mutationFn: async (option: QuickAddMenuOption) => {
-      const preferredPlatforms = preferredPlatformsQuery.data ?? [];
+      // The menu just opened, so the read may still be in flight (or not
+      // started): wait for it instead of deciding with an empty list.
+      const preferredPlatforms =
+        preferredPlatformsQuery.data ??
+        (await queryClient.fetchQuery(preferredPlatformsOptions()));
       const enabledPreferredPlatforms = preferredPlatforms.filter(
         (p) => p.enabled,
       );
@@ -185,6 +195,8 @@ const GameInfoQuickAddMenu = ({
       keepMounted
       withinPortal
       zIndex={1000}
+      opened={menuOpened}
+      onChange={setMenuOpened}
       // The dropdown (quick statuses + visibility + remove) is taller than a
       // phone viewport, so floating-ui has to cap it to the space on the
       // chosen side; the dropdown itself scrolls instead of being clipped.

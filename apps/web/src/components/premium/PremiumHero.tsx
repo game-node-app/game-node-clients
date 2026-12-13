@@ -46,12 +46,13 @@ const PremiumHero = () => {
     >
       <img
         className={styles.heroGlow}
-        src={premiumAsset("28111.png")}
+        src={premiumAsset("28111.webp")}
         width={920}
         height={900}
         alt=""
         aria-hidden="true"
         loading="eager"
+        fetchPriority="high"
       />
       <div className={styles.heroShade} aria-hidden="true" />
       <div className={styles.heroFade} aria-hidden="true" />

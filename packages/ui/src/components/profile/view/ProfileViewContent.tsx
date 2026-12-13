@@ -1,12 +1,5 @@
 import {
-  AchievementsScreen,
-  JournalObtainedAchievementsView,
-  JournalOverviewView,
   LibraryHiddenState,
-  PostsListView,
-  ProfileCollectionsPage,
-  ProfileGamesListView,
-  ProfileReviewListView,
   useIsLibraryHidden,
   useReviewsForUserId,
   useUserLibrary,
@@ -19,15 +12,67 @@ import { useInfinitePosts } from "#@/components/posts/hooks/useInfinitePosts";
 import { ProfileUserInfoWithBanner } from "#@/components/profile/view/ProfileUserInfoWithBanner";
 import { ProfileViewNavbarItem } from "#@/components/profile/view/navbar/ProfileViewNavbarItem";
 import { ProfileViewMainPage } from "#@/components/profile/view/pages/ProfileViewMainPage";
-import { ProfileStatsView } from "#@/components/profile/view/stats/ProfileStatsView";
-import { ProfileCapturesPageView } from "#@/components/captures/CapturesViews";
 import { useUserCapturesSummary } from "#@/components/captures/hooks/useUserCapturesSummary";
+import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useRouter } from "#@/util";
 import { buildPresenterComponent } from "#@/context";
 import { Box, Button, Divider, Stack } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import { IconArrowLeft } from "@tabler/icons-react";
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
+
+/**
+ * The non-main tabs each pull in their own heavy dependencies (charts, d3,
+ * Tiptap, dnd-kit, the cropper), so they are split into their own chunks and
+ * only loaded when that tab is opened. The profile page itself ships without
+ * them. Imports go straight to the module (not the `#@/components` barrel) so
+ * the bundler can actually split them.
+ */
+const LazyProfileGamesListView = lazy(() =>
+  import("#@/components/profile/view/pages/ProfileGamesListView").then((m) => ({
+    default: m.ProfileGamesListView,
+  })),
+);
+const LazyProfileReviewListView = lazy(() =>
+  import("#@/components/profile/review/ProfileReviewListView").then((m) => ({
+    default: m.ProfileReviewListView,
+  })),
+);
+const LazyProfileCapturesPageView = lazy(() =>
+  import("#@/components/captures/CapturesViews").then((m) => ({
+    default: m.ProfileCapturesPageView,
+  })),
+);
+const LazyPostsListView = lazy(() =>
+  import("#@/components/posts/view/PostsListView").then((m) => ({
+    default: m.PostsListView,
+  })),
+);
+const LazyProfileCollectionsPage = lazy(() =>
+  import("#@/components/profile/view/ProfileCollectionsPage").then((m) => ({
+    default: m.ProfileCollectionsPage,
+  })),
+);
+const LazyJournalObtainedAchievementsView = lazy(() =>
+  import(
+    "#@/components/journal/achievement/JournalObtainedAchievementsView"
+  ).then((m) => ({ default: m.JournalObtainedAchievementsView })),
+);
+const LazyAchievementsScreen = lazy(() =>
+  import("#@/components/achievement/feats/FeatsScreen").then((m) => ({
+    default: m.FeatsScreen,
+  })),
+);
+const LazyJournalOverviewView = lazy(() =>
+  import("#@/components/journal/overview/view/JournalOverviewView").then(
+    (m) => ({ default: m.JournalOverviewView }),
+  ),
+);
+const LazyProfileStatsView = lazy(() =>
+  import("#@/components/profile/view/stats/ProfileStatsView").then((m) => ({
+    default: m.ProfileStatsView,
+  })),
+);
 
 const ProfileUserInfoPresenter = buildPresenterComponent(
   "ProfileUserInfoWithBanner",
@@ -37,9 +82,10 @@ const ProfileNavbarItemPresenter = buildPresenterComponent(
   "ProfileViewNavbarItem",
   (props) => <ProfileViewNavbarItem {...props} />,
 );
+// The presenter override still wins: the fallback is the lazy chunk.
 const ProfileStatsPresenter = buildPresenterComponent(
   "ProfileStatsView",
-  (props) => <ProfileStatsView {...props} />,
+  (props) => <LazyProfileStatsView {...props} />,
 );
 
 const PROFILE_TABS = [
@@ -152,15 +198,19 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
   ] satisfies { tab: ProfileTab; label: string; count?: string }[];
 
   const panels = {
-    games: <ProfileGamesListView userId={userId} />,
-    reviews: <ProfileReviewListView userId={userId} />,
+    games: <LazyProfileGamesListView userId={userId} />,
+    reviews: <LazyProfileReviewListView userId={userId} />,
     // The tab already renders "Back to profile" above the panel.
-    captures: <ProfileCapturesPageView userId={userId} withBackLink={false} />,
-    posts: <PostsListView profileUserId={userId} withUserProfile={false} />,
-    collections: <ProfileCollectionsPage userId={userId} />,
-    achievements: <JournalObtainedAchievementsView userId={userId} />,
-    feats: <AchievementsScreen targetUserId={userId} withUserLevel={false} />,
-    journal: <JournalOverviewView userId={userId} />,
+    captures: (
+      <LazyProfileCapturesPageView userId={userId} withBackLink={false} />
+    ),
+    posts: <LazyPostsListView profileUserId={userId} withUserProfile={false} />,
+    collections: <LazyProfileCollectionsPage userId={userId} />,
+    achievements: <LazyJournalObtainedAchievementsView userId={userId} />,
+    feats: (
+      <LazyAchievementsScreen targetUserId={userId} withUserLevel={false} />
+    ),
+    journal: <LazyJournalOverviewView userId={userId} />,
     stats: <ProfileStatsPresenter userId={userId} withUserLevel={false} />,
   };
 
@@ -216,7 +266,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
             {isLibraryPanel && isHidden ? (
               <LibraryHiddenState profile={profile} />
             ) : (
-              panels[tab]
+              <Suspense fallback={<CenteredLoading />}>{panels[tab]}</Suspense>
             )}
           </Stack>
         )}

@@ -59,7 +59,7 @@ try {
       );
       assert.equal(await page.locator('img[src*="figma.com"]').count(), 0);
       assert(
-        await page.locator('img[src$="hero-background.png"]').evaluate((img) => {
+        await page.locator('img[src$="hero-background.webp"]').evaluate((img) => {
           const background = img.getBoundingClientRect();
           const hero = img.parentElement.getBoundingClientRect();
           return background.left <= hero.left && background.right >= hero.right

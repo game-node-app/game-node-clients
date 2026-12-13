@@ -308,7 +308,11 @@ export function AwardsEventArt({
   );
 }
 
-const TRENDING_REQUEST = DEFAULT_SEARCH_TRENDING_GAMES_DTO;
+// Match `ConsoleTrendingRow`'s request so `/home` shares one trending query.
+const TRENDING_REQUEST = {
+  ...DEFAULT_SEARCH_TRENDING_GAMES_DTO,
+  limit: 10,
+};
 
 function uniqueIds(ids: Array<number | null | undefined>): number[] {
   return Array.from(

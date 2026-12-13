@@ -6,3 +6,4 @@ export * from "./HomeGameHero";
 export * from "./HomeView";
 export * from "./ReleaseCalendar";
 export * from "./ReleaseStrip";
+export * from "./prefetchHomeHero";

@@ -39,15 +39,47 @@ const nextConfig = {
   ],
   experimental: {
     agentUpgrade: "security",
-    optimizePackageImports: ["@tabler/icons-react"],
+    // Barrel packages: only the modules a route imports end up in its chunks.
+    // `@repo/ui` is transpiled from source, so this is what keeps its huge
+    // barrel (Tiptap/ProseMirror, charts, dates) out of unrelated entries.
+    // Note: `@mantine/core` must NOT be listed here — Turbopack splits its
+    // `MantineContext` across SSR chunks when rewritten via optimizePackageImports.
+    optimizePackageImports: ["@tabler/icons-react", "@repo/ui"],
     turbopackFileSystemCacheForDev: true,
     // Lazy theme packs own their CSS. Turbopack's default ("loose") chunking
     // merges those CSS Modules into the initial route CSS even though the JS
     // stays lazy; the graph strategy keeps route-irrelevant CSS in its async
-    // chunk. `ThemePackStyles` re-adds the active pack's CSS to SSR.
-    cssChunking: { type: "graph", requestCost: 0 },
+    // chunk while its default requestCost merges tiny per-module CSS files so
+    // mobile routes don't pay 15+ render-blocking stylesheet requests.
+    cssChunking: "graph",
   },
   reactCompiler: true,
+  /**
+   * `public/` files are content-addressed by deploy (fonts and images are
+   * replaced, not mutated in place), so clients can keep them for a long time.
+   */
+  async headers() {
+    return [
+      {
+        source: "/font/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/img/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
+          },
+        ],
+      },
+    ];
+  },
   redirects() {
     return [
       {

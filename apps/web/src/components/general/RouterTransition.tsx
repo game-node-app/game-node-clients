@@ -22,5 +22,10 @@ export function RouterTransition() {
     };
   }, [router]);
 
-  return <NavigationProgress className={"fixed"} />;
+  return (
+    <NavigationProgress
+      className={"fixed"}
+      aria-label={"Page navigation progress"}
+    />
+  );
 }

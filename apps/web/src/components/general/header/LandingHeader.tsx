@@ -54,6 +54,7 @@ const LandingHeader = () => {
           <Button
             component={Link}
             href="/home"
+            prefetch={false}
             variant="outline"
             color="gray"
             size="xs"
@@ -64,6 +65,7 @@ const LandingHeader = () => {
           <Button
             component={Link}
             href="/home"
+            prefetch={false}
             variant="outline"
             color="gray"
             size="xs"
@@ -88,7 +90,7 @@ const LandingHeader = () => {
                   {label}
                 </Menu.Item>
               ))}
-              <Menu.Item component={Link} href="/home">
+              <Menu.Item component={Link} href="/home" prefetch={false}>
                 {t("landing.presentation.signup")}
               </Menu.Item>
             </Menu.Dropdown>

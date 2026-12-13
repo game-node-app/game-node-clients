@@ -16,12 +16,23 @@ import { ThemeScope, useUserId } from "@repo/ui";
 import { useRouter } from "next/router";
 import { useTranslation } from "@repo/locales";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import styles from "@/components/landing/Landing.module.css";
-import { PopularSection } from "@/components/landing/PopularSection";
 import { SupporterSection } from "@/components/landing/SupporterSection";
 import { LandingFooter } from "@/components/landing/LandingFooter";
+import { DeferredSection } from "@/components/general/DeferredSection";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { SITE_URL } from "@/util/seo";
+
+// Below-the-fold community marquee pulls in RichTextContent (Tiptap/ProseMirror),
+// so load its chunk only once the deferred section nears the viewport.
+const PopularSection = dynamic(
+  () =>
+    import("@/components/landing/PopularSection").then(
+      (mod) => mod.PopularSection,
+    ),
+  { ssr: false },
+);
 
 const asset = (file: string) => `/img/landing/${file}`;
 const Home = () => {
@@ -55,10 +66,11 @@ const Home = () => {
       <Box className={styles.hero}>
         <img
           className={styles.heroBackground}
-          src={asset("hero-background.png")}
+          src={asset("hero-background.webp")}
           width={1440}
           height={1080}
           alt=""
+          fetchPriority="high"
         />
         <LandingHeader />
         <Container size={1302} pt={76}>
@@ -68,21 +80,33 @@ const Home = () => {
           <Text size="xl" fw={700} maw={527} mt={30}>
             {t("landing.presentation.heroDescription")}
           </Text>
-          <Button component={Link} href="/home" size="lg" radius={8} mt={36}>
+          <Button
+            component={Link}
+            href="/home"
+            prefetch={false}
+            size="lg"
+            radius={8}
+            mt={36}
+          >
             {t("landing.presentation.start")}
           </Button>
           <Box className={styles.mockups}>
             <Box className={styles.desktop}>
               <img
-                src={asset("1191c.png")}
+                src={asset("1191c.webp")}
                 alt={t("landing.presentation.desktopAlt")}
+                width={1920}
+                height={1080}
                 fetchPriority="high"
               />
             </Box>
             <Box className={styles.mobile}>
               <img
-                src={asset("d8e1b.png")}
+                src={asset("d8e1b.webp")}
                 alt={t("landing.presentation.mobileAlt")}
+                width={1920}
+                height={1080}
+                decoding="async"
               />
             </Box>
           </Box>
@@ -113,25 +137,28 @@ const Home = () => {
                 wrap="nowrap"
               >
                 <img
-                  src={asset("1a760.png")}
+                  src={asset("1a760.webp")}
                   width={96}
                   height={130}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                 />
                 <img
-                  src={asset("7ad0c.png")}
+                  src={asset("7ad0c.webp")}
                   width={96}
                   height={156}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                 />
                 <img
-                  src={asset("880d7.png")}
+                  src={asset("880d7.webp")}
                   width={96}
                   height={130}
                   alt=""
                   loading="lazy"
+                  decoding="async"
                 />
               </Group>
               <Title order={3}>{t("landing.presentation.libraryTitle")}</Title>
@@ -224,7 +251,11 @@ const Home = () => {
             </Paper>
           </SimpleGrid>
         </Container>
-        <PopularSection />
+        {/* Trending games/reviews load only when the section approaches the
+            viewport, so the landing page fires no backend requests on load. */}
+        <DeferredSection minHeight={800} className="w-full">
+          <PopularSection />
+        </DeferredSection>
         <Container
           component="section"
           size={1302}

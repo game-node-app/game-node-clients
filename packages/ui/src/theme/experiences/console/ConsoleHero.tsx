@@ -5,6 +5,7 @@ import { useTranslation } from "@repo/locales";
 import { FindAllPlaytimeFiltersDto, Game } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useGame } from "#@/components/game/hooks/useGame";
+import { useGames } from "#@/components/game/hooks/useGames";
 import { getCoverUrl } from "#@/components/game/util/getCoverUrl";
 import {
   getSizedImageUrl,
@@ -13,7 +14,7 @@ import {
 import { DEFAULT_SEARCH_TRENDING_GAMES_DTO } from "#@/components/game/trending/TrendingGamesList";
 import { usePlaytimeForUser } from "#@/components/playtime/hooks/usePlaytimeForUser";
 import { useTrendingGames } from "#@/components/statistics/hooks/useTrendingGames";
-import { ConsoleGameRow } from "./ConsoleGameRow";
+import { CONSOLE_GAME_RELATIONS, ConsoleGameRow } from "./ConsoleGameRow";
 import { getGameArtUrl } from "./gameArt";
 import classes from "./ConsoleHero.module.css";
 
@@ -218,11 +219,40 @@ const ConsoleHero = ({
   const userId = useUserId();
   const reduceMotion = useReducedMotion();
   const { focused, trailerGameId, onFocusGame } = focus;
+  // When SSR (or cache) already holds the trending hero games, resolve the
+  // initial focused game synchronously so the hero art and title render in SSR
+  // HTML instead of waiting for a client effect to seed focus.
+  const shouldSeedFromTrending = !userId && !focused && !searchActive;
+  const seededTrendingQuery = useTrendingGames(
+    { ...DEFAULT_SEARCH_TRENDING_GAMES_DTO, limit: 10 },
+    { enabled: shouldSeedFromTrending },
+  );
+  const seededIds = shouldSeedFromTrending
+    ? seededTrendingQuery.data?.items
+        .map((item) => item.sourceId)
+        .filter((id): id is number => typeof id === "number")
+    : undefined;
+  const seededGamesQuery = useGames({
+    gameIds: seededIds,
+    relations: CONSOLE_GAME_RELATIONS,
+  });
+  const initialFocused =
+    seededIds?.[0] != null
+      ? seededGamesQuery.data?.find((game) => game.id === seededIds[0])
+      : undefined;
+  const activeFocused = focused ?? initialFocused;
+  // Track the first rendered game id so only subsequent switches fade in
+  // (starting the initial LCP hero at opacity: 0 delays LCP).
+  const [initialGameId] = useState<number | undefined>(() => activeFocused?.id);
+  const shouldAnimateBackdrop =
+    initialGameId != null &&
+    activeFocused?.id != null &&
+    activeFocused.id !== initialGameId;
   // same breakpoint as the hero's mobile height: there the games sit at the bottom of the art
   const isCompact = useMediaQuery("(max-width: 61.99em)", false);
   // same cached request as useConsoleHeroFocus
   const videoQuery = useGame(
-    focused?.id,
+    activeFocused?.id,
     { relations: { videos: true } },
     undefined,
     { enabled: trailer && !searchActive },
@@ -238,9 +268,21 @@ const ConsoleHero = ({
   );
 
   const backdrop =
-    focused &&
-    (getGameArtUrl(focused, ImageSize.FULL_HD) ??
-      getSizedImageUrl(getCoverUrl(focused), ImageSize.FULL_HD));
+    activeFocused &&
+    (getGameArtUrl(activeFocused, ImageSize.FULL_HD) ??
+      getSizedImageUrl(getCoverUrl(activeFocused), ImageSize.FULL_HD));
+  const backdropMed =
+    activeFocused &&
+    (getGameArtUrl(activeFocused, ImageSize.SCREENSHOT_MED) ??
+      getSizedImageUrl(getCoverUrl(activeFocused), ImageSize.SCREENSHOT_MED));
+  const backdropBig =
+    activeFocused &&
+    (getGameArtUrl(activeFocused, ImageSize.SCREENSHOT_BIG) ??
+      getSizedImageUrl(getCoverUrl(activeFocused), ImageSize.SCREENSHOT_BIG));
+  const backdropSrcSet =
+    backdrop && backdropMed && backdropBig
+      ? `${backdropMed} 569w, ${backdropBig} 889w, ${backdrop} 1920w`
+      : undefined;
 
   return (
     <section
@@ -254,29 +296,28 @@ const ConsoleHero = ({
         <div className={classes.media} aria-hidden>
           {backdrop && (
             <div
-              // remount per game so the new art fades in
+              // remount per game so the new art fades in when switching tiles
               key={backdrop}
               className={classes.backdrop}
-              style={
-                {
-                  "--console-artwork": `url(${backdrop})`,
-                } as React.CSSProperties
-              }
+              data-animate={shouldAnimateBackdrop || undefined}
             >
               <img
                 className={classes.backdropImage}
                 data-console-backdrop
                 src={backdrop}
+                srcSet={backdropSrcSet}
+                sizes={"100vw"}
                 alt=""
+                fetchPriority={"high"}
               />
             </div>
           )}
           {trailer &&
             videoId &&
             !reduceMotion &&
-            trailerGameId === focused?.id && (
+            trailerGameId === activeFocused?.id && (
               <div className={classes.trailer} data-console-trailer>
-                <TrailerFrame videoId={videoId} title={focused?.name} />
+                <TrailerFrame videoId={videoId} title={activeFocused?.name} />
               </div>
             )}
         </div>
@@ -285,7 +326,7 @@ const ConsoleHero = ({
         // fixed-height slot on the home, so a two-line name doesn't push the page
         <div className={classes.titleSlot}>
           <Title order={2} className={classes.focusedTitle}>
-            {focused?.name ?? <>&nbsp;</>}
+            {activeFocused?.name ?? <>&nbsp;</>}
           </Title>
         </div>
       )}

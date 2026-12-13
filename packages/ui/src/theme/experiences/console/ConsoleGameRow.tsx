@@ -177,35 +177,43 @@ const ConsoleGameRow = ({
           Array.from({ length: 6 }, (_, i) => (
             <Skeleton key={i} className={classes.tile} />
           ))}
-        {games.map((game) => (
-          <Link
-            key={game.id}
-            href={`/game/${game.id}`}
-            data-console-tile
-            className={classes.tile}
-            aria-label={game.name}
-            data-active={game.id === active || undefined}
-            onFocus={(event) => {
-              select(game);
-              scrollFocusedTile(event.currentTarget);
-            }}
-            onMouseEnter={() => select(game)}
-          >
-            <img
-              src={
-                // 2x: the focused tile grows past COVER_BIG's 264px on HiDPI screens
-                getSizedImageUrl(getCoverUrl(game), ImageSize.COVER_BIG_2X) ??
-                "/img/game_placeholder.jpeg"
-              }
-              alt={""}
-              loading={"lazy"}
-            />
-            {/* shown by experiences that label tiles (Xbox shows it on the active hero tile) */}
-            <span className={classes.tileLabel} data-console-tile-label>
-              {game.name}
-            </span>
-          </Link>
-        ))}
+        {games.map((game, index) => {
+          const coverUrl = getCoverUrl(game);
+          const cover1x = getSizedImageUrl(coverUrl, ImageSize.COVER_BIG);
+          const cover2x = getSizedImageUrl(coverUrl, ImageSize.COVER_BIG_2X);
+          return (
+            <Link
+              key={game.id}
+              href={`/game/${game.id}`}
+              data-console-tile
+              className={classes.tile}
+              aria-label={game.name}
+              data-active={game.id === active || undefined}
+              onFocus={(event) => {
+                select(game);
+                scrollFocusedTile(event.currentTarget);
+              }}
+              onMouseEnter={() => select(game)}
+            >
+              <img
+                src={cover1x ?? "/img/game_placeholder.jpeg"}
+                srcSet={
+                  cover1x && cover2x
+                    ? `${cover1x} 264w, ${cover2x} 528w`
+                    : undefined
+                }
+                sizes="(max-width: 48em) 150px, 264px"
+                alt={""}
+                loading={index < 3 ? "eager" : "lazy"}
+                decoding="async"
+              />
+              {/* shown by experiences that label tiles (Xbox shows it on the active hero tile) */}
+              <span className={classes.tileLabel} data-console-tile-label>
+                {game.name}
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </Stack>
   );

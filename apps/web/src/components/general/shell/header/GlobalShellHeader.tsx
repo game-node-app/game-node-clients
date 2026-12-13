@@ -1,4 +1,3 @@
-import { CommandCenter } from "@/components/general/shell/command-center/CommandCenter";
 import GlobalShellHeaderNotifications from "@/components/general/shell/header/GlobalShellHeaderNotifications";
 import { TopbarIconButton } from "@/components/general/shell/header/TopbarIconButton";
 import { Button } from "@mantine/core";
@@ -7,9 +6,29 @@ import { useTranslation } from "@repo/locales";
 import { GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
 import { IconMenu2 } from "@tabler/icons-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { CommandCenterModalOutlet } from "../command-center/CommandCenterModalOutlet";
 import { CommandCenterContextProvider } from "../command-center/context/CommandCenterContext";
+
+/**
+ * The command center (spotlight + its modals) is closed on first paint and
+ * pulls Tiptap/ProseMirror and `@mantine/dates` along, so it is a client-only
+ * chunk instead of part of the app entry.
+ */
+const CommandCenter = dynamic(
+  () =>
+    import("@/components/general/shell/command-center/CommandCenter").then(
+      (module) => module.CommandCenter,
+    ),
+  { ssr: false },
+);
+const CommandCenterModalOutlet = dynamic(
+  () =>
+    import("../command-center/CommandCenterModalOutlet").then(
+      (module) => module.CommandCenterModalOutlet,
+    ),
+  { ssr: false },
+);
 
 interface IGlobalShellHeaderProps {
   sidebarOpened: boolean;
@@ -44,7 +63,8 @@ export default function GlobalShellHeader({
     <div className="mx-4 flex h-14 items-center gap-2 rounded-md bg-transparent px-4">
       <CommandCenterContextProvider>
         <CommandCenterModalOutlet />
-        <CommandCenter />
+        {/* Search is signed-in only for the default experience. */}
+        {userId && <CommandCenter />}
       </CommandCenterContextProvider>
       <TopbarIconButton
         label={t("navigation.menu")}
@@ -57,6 +77,7 @@ export default function GlobalShellHeader({
       {/* From md up the logo lives at the top of the Dock. */}
       <Link
         href="/home"
+        prefetch={false}
         aria-label={t("navigation.home")}
         className="md:hidden"
       >
@@ -64,7 +85,12 @@ export default function GlobalShellHeader({
       </Link>
       <div className="flex-1" />
       {!userId && (
-        <Button component={Link} href="/auth" variant="outline">
+        <Button
+          component={Link}
+          href="/auth"
+          prefetch={false}
+          variant="outline"
+        >
           {t("auth.signIn")}
         </Button>
       )}

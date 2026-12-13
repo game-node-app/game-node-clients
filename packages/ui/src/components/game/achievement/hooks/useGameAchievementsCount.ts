@@ -1,22 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
-import { GameAchievementService } from "@repo/wrapper/server";
+import { gameAvailableAchievementsOptions } from "#@/components/game/achievement/hooks/gameAvailableAchievementsOptions";
 
 /**
  * Number of achievements of the game's preferred store (the first group the
- * API returns, in store order), used by the achievements tab count. Kept on
- * its own key so the tabs can paint the count without the obtained merge of
- * `useGameAchievementsV2`.
+ * API returns, in store order), used by the achievements tab count.
+ *
+ * Reads the shared store catalogue, so the achievements list of the same page
+ * reuses this response instead of requesting it again.
  */
 export function useGameAchievementsCount(gameId: number | undefined) {
   return useQuery({
-    queryKey: ["game", "achievements", gameId, "count"],
+    ...gameAvailableAchievementsOptions(gameId!),
     enabled: !!gameId,
-    queryFn: async (): Promise<number> => {
-      const groups =
-        await GameAchievementService.gameAchievementV2ControllerFindAllByGameIdV2(
-          gameId!,
-        );
-      return groups.at(0)?.achievements.length ?? 0;
-    },
+    select: (groups) => groups.at(0)?.achievements.length ?? 0,
   });
 }

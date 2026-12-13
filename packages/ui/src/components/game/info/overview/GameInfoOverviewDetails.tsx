@@ -8,6 +8,7 @@ import { getReleaseDay } from "#@/components/game/util/getLocalizedFirstReleaseD
 import { getPlatformIconName } from "#@/components/wrapped/util/recapPlatform";
 import { Link, getServerStoredIcon } from "#@/util";
 import { useTranslation } from "@repo/locales";
+import { useMediaQuery, useMounted } from "@mantine/hooks";
 import { Game } from "@repo/wrapper/server";
 import { ReactNode } from "react";
 
@@ -15,6 +16,9 @@ export interface GameInfoOverviewDetailsProps {
   gameId: number;
   className?: string;
 }
+
+/** Tailwind `lg`: from here the design shows names instead of icon lists. */
+const DESKTOP_QUERY = "(min-width: 64em)";
 
 /**
  * IGDB abbreviations that read poorly in the design's short platform list
@@ -127,6 +131,12 @@ export function GameInfoOverviewDetails({
   className,
 }: GameInfoOverviewDetailsProps) {
   const { t } = useTranslation();
+  // The compact platform/store lists are the mobile design: on desktop they are
+  // hidden by CSS, so mounting them would only fire their icon requests.
+  // `useMounted` keeps the server and the first client render identical.
+  const isDesktop = useMediaQuery(DESKTOP_QUERY, false);
+  const mounted = useMounted();
+  const showCompactLists = mounted && !isDesktop;
   const game = useGame(gameId, DEFAULT_GAME_INFO_VIEW_DTO).data;
   // Stores without a name or icon have nothing to show (the icon-only list
   // skips them too).
@@ -165,14 +175,16 @@ export function GameInfoOverviewDetails({
 
         {platforms.length > 0 && (
           <DetailsRow label={t("game.details.whereToPlay")}>
-            <div className="flex justify-end lg:hidden">
-              <GameInfoPlatforms
-                gameId={gameId}
-                withNotAvailableText={false}
-                iconsProps={{ w: 18, h: 18 }}
-                className="gap-2.5"
-              />
-            </div>
+            {showCompactLists && (
+              <div className="flex justify-end lg:hidden">
+                <GameInfoPlatforms
+                  gameId={gameId}
+                  withNotAvailableText={false}
+                  iconsProps={{ w: 18, h: 18 }}
+                  className="gap-2.5"
+                />
+              </div>
+            )}
             <div className="hidden flex-wrap items-center gap-3.5 lg:flex">
               {platforms.map((platform) => {
                 const iconName = getPlatformIconName(platform.name);
@@ -201,13 +213,15 @@ export function GameInfoOverviewDetails({
 
         {stores.length > 0 && (
           <DetailsRow label={t("game.details.whereToBuy")}>
-            <div className="flex justify-end lg:hidden">
-              <GameInfoExternalStores
-                gameId={gameId}
-                iconsProps={{ w: 18, h: 18 }}
-                className="gap-2.5"
-              />
-            </div>
+            {showCompactLists && (
+              <div className="flex justify-end lg:hidden">
+                <GameInfoExternalStores
+                  gameId={gameId}
+                  iconsProps={{ w: 18, h: 18 }}
+                  className="gap-2.5"
+                />
+              </div>
+            )}
             <div className="hidden flex-wrap items-center gap-3.5 lg:flex">
               {stores.map((store) => {
                 return (

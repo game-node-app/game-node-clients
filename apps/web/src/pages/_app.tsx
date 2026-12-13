@@ -53,7 +53,6 @@ import { useOpenSpotlight } from "@/components/general/hooks/useOpenSpotlight";
 import { LinkWrapper } from "@/components/general/LinkWrapper";
 import NotificationsManager from "@/components/general/NotificationsManager";
 import { OpenGraph } from "@/components/general/OpenGraph";
-import OpenInAppDialog from "@/components/general/OpenInAppDialog";
 import { preloadStoredTheme } from "@/components/theme/preloadStoredTheme";
 import { ThemePackStyles } from "@/components/theme/ThemePackStyles";
 import { webThemeStorage } from "@/components/theme/themeStorage";
@@ -76,12 +75,7 @@ import {
   UIProvider,
 } from "@repo/ui";
 import { setupWrapper } from "@repo/wrapper";
-import {
-  Inter,
-  Roboto,
-  Share_Tech_Mono,
-  Zen_Kaku_Gothic_New,
-} from "next/font/google";
+import { Roboto } from "next/font/google";
 import { useCallback, useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 
@@ -112,35 +106,51 @@ const roboto = Roboto({
 });
 
 /**
- * Xbox falls back to Inter after Segoe UI (see the generated `--gn-font`).
- * `preload: false` keeps it off the critical path: the font file is requested
- * only when a theme's stack actually reaches it, so `gamenode` never downloads
- * it. The family name is exposed as `--gn-font-inter` on `:root` below.
+ * Non-default theme fonts (Inter for Xbox, Zen Kaku Gothic New and Share Tech
+ * Mono for Ruins) live in `ThemePackStyles` chunks: the default experience must
+ * not download their `@font-face` CSS.
  */
-const inter = Inter({
-  subsets: ["latin"],
-  preload: false,
-  display: "swap",
-});
 
 /**
- * Ruins fonts (see the generated `--gn-font` / `--gn-font-mono`). Same
- * contract as Inter: `preload: false` so only the Ruins theme requests them.
- * Exposed as `--gn-font-zen` / `--gn-font-share-tech-mono` on `:root` below.
+ * Mobile-only "open in app" drawer. It only mounts after hydration (`ssr:
+ * false`), so it stays out of the app entry chunk and off the critical path.
  */
-const zenKakuGothicNew = Zen_Kaku_Gothic_New({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "700"],
-  preload: false,
-  display: "swap",
-});
+const OpenInAppDialog = dynamic(
+  () => import("@/components/general/OpenInAppDialog"),
+  { ssr: false },
+);
 
-const shareTechMono = Share_Tech_Mono({
-  subsets: ["latin"],
-  weight: "400",
-  preload: false,
-  display: "swap",
-});
+/**
+ * Session recording waits for `load` + an idle slice (or 2.5 s, whichever comes
+ * first). Its first full-page snapshot is long main-thread work that otherwise
+ * competes with hydration and LCP. Client-only: on the server it stays
+ * `undefined`, which is the provider's default.
+ */
+function createSessionRecordingDeferral(): Promise<void> {
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    const whenIdle = () => {
+      if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(finish, { timeout: 5000 });
+      } else {
+        setTimeout(finish, 1000);
+      }
+    };
+
+    setTimeout(finish, 2500);
+
+    if (document.readyState === "complete") {
+      whenIdle();
+    } else {
+      window.addEventListener("load", whenIdle, { once: true });
+    }
+  });
+}
 
 /**
  * Mantine's color scheme follows the active theme (`ThemeColorSchemeSync`);
@@ -236,6 +246,35 @@ export default function WebApp({
       }),
   );
 
+  const [sessionRecordingDeferral] = useState<Promise<unknown> | undefined>(
+    () =>
+      typeof window === "undefined"
+        ? undefined
+        : createSessionRecordingDeferral(),
+  );
+
+  /**
+   * The page fade-in runs only after a client-side navigation. Applying it to
+   * the first SSR paint started every page at `opacity: 0` for 300 ms, which
+   * delayed LCP on every load.
+   *
+   * `animateRoute` turns on at `routeChangeStart`, but the class is only
+   * applied to pages other than the one first rendered: adding an animation to
+   * an already mounted page would restart it and flash the page that is still
+   * on screen while the next route loads.
+   */
+  const [animateRoute, setAnimateRoute] = useState(false);
+  useEffect(() => {
+    const onRouteChangeStart = () => setAnimateRoute(true);
+    router.events.on("routeChangeStart", onRouteChangeStart);
+    return () => {
+      router.events.off("routeChangeStart", onRouteChangeStart);
+    };
+  }, [router.events]);
+  const [initialPagePath] = useState(() => router.asPath.split(/[?#]/)[0]);
+  const pagePath = router.asPath.split(/[?#]/)[0];
+  const animatePage = animateRoute && pagePath !== initialPagePath;
+
   const locale =
     (router.locale as SupportedLanguage | undefined) ||
     getLocaleFromPath(router.asPath, router.defaultLocale);
@@ -286,6 +325,7 @@ export default function WebApp({
         appName={"web"}
         posthogKey={process.env.NEXT_PUBLIC_POSTHOG_KEY!}
         posthogHost={process.env.NEXT_PUBLIC_POSTHOG_HOST!}
+        deferSessionRecordingUntil={sessionRecordingDeferral}
       >
         <I18nProvider language={locale} onLanguageChange={handleLanguageChange}>
           <MantineProvider
@@ -325,11 +365,13 @@ export default function WebApp({
                    * Font variables must be on `:root` (the element where the
                    * generated `--gn-font` resolves); a wrapper div would not
                    * reach it. GameNode points at the self-hosted Roboto family
-                   * from `globals.css`; Xbox uses the generated stack.
+                   * from `globals.css`; Xbox and Ruins add their own families
+                   * from `ThemePackStyles`, so a non-default theme is the only
+                   * one that downloads them.
                    */}
                   <style
                     dangerouslySetInnerHTML={{
-                      __html: `:root{--gn-font-inter:${inter.style.fontFamily};--gn-font-roboto:${roboto.style.fontFamily};--gn-font-zen:${zenKakuGothicNew.style.fontFamily};--gn-font-share-tech-mono:${shareTechMono.style.fontFamily}}`,
+                      __html: `:root{--gn-font-roboto:${roboto.style.fontFamily}}`,
                     }}
                   />
                 </Head>
@@ -345,10 +387,15 @@ export default function WebApp({
                         <ErrorBoundaryFallback error={error as Error} />
                       )}
                     >
-                      {/* keyed by pathname so each page fades in, but query changes (search) don't replay it */}
+                      {/* keyed by pathname so each page fades in, but query changes (search) don't replay it.
+                          Only after a client-side navigation: the first paint must not fade. */}
                       <div
-                        key={router.asPath.split(/[?#]/)[0]}
-                        className="motion-safe:animate-gn-fade-in"
+                        key={pagePath}
+                        className={
+                          animatePage
+                            ? "motion-safe:animate-gn-fade-in"
+                            : undefined
+                        }
                       >
                         <Component {...pageProps} />
                       </div>

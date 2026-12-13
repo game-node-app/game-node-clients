@@ -111,6 +111,7 @@ export function DockItem({ item, collapsed, active, onActivate }: Props) {
     item.kind === "link" ? (
       <Link
         href={item.href}
+        prefetch={false}
         aria-label={collapsed ? label : undefined}
         aria-current={active ? "page" : undefined}
         data-slot="nav-item"

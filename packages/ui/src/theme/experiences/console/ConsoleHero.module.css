@@ -50,17 +50,6 @@
   inset: 0;
 }
 
-/* Extend the artwork's colors into the space left by its aspect ratio. */
-.backdrop::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--console-artwork) center / cover no-repeat;
-  filter: blur(32px);
-  opacity: 0.45;
-}
-
 /*
  * The art covers the whole hero whatever its aspect ratio: wide artworks
  * (Steins;Gate is ~3:1) used to stop halfway down with a hard edge. The
@@ -74,8 +63,8 @@
   object-position: center 25%;
 }
 
-/* The focused game's art fades in over the previous one's. */
-.backdrop {
+/* Only crossfade when switching tiles after mount so the initial LCP image paints at opacity 1. */
+.backdrop[data-animate="true"] {
   animation: console-fade-in 450ms ease both;
 }
 
