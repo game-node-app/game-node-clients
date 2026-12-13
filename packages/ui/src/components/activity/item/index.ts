@@ -3,5 +3,6 @@
  */
 
 export * from "./ActivityItem";
+export * from "./ActivityItemSkeletons";
 export * from "./ObtainedAchievementActivityContent";
 export * from "./useActivityItemData";

@@ -109,7 +109,7 @@ const ReleaseStrip = () => {
         <div className={classes.stripDays}>
           {query.isLoading &&
             Array.from({ length: VISIBLE_DAYS }, (_, i) => (
-              <Skeleton key={i} className={classes.stripDay} h={180} />
+              <Skeleton key={i} className={classes.stripDay} h={308} />
             ))}
           {!query.isLoading &&
             days.map((key) => {

@@ -3,6 +3,7 @@
  */
 
 export * from "./BlogPostCard";
+export * from "./BlogPostCardSkeleton";
 export * from "./BlogPostCompactCard";
 export * from "./BlogPostFeaturedCard";
 export * from "./BlogPostsFeaturedReviewCard";

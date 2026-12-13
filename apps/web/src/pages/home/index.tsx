@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { type ReactNode, useEffect, useRef } from "react";
 import type { GetServerSideProps } from "next";
 import dynamic from "next/dynamic";
 import {
@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { Group, SimpleGrid, Stack } from "@mantine/core";
 import {
+  ActivityItemSkeletons,
   BackToTopButton,
   buildGameCategoryFilters,
   buildPresenterComponent,
@@ -33,6 +34,12 @@ import {
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
 import { ActivityResponseDto } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
+import {
+  HomeBlogSkeleton,
+  HomeCapturesSkeleton,
+  HomeReleasesSkeleton,
+  HomeReviewsSkeleton,
+} from "@/components/home/HomeSectionSkeletons";
 import { DeferredSection } from "@/components/general/DeferredSection";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { fetchForSeo } from "@/util/seo";
@@ -45,32 +52,37 @@ const TrendingReviewCarousel = dynamic(
     import("@repo/ui/lazy/TrendingReviewCarousel").then(
       (mod) => mod.TrendingReviewCarousel,
     ),
-  { ssr: false },
+  { ssr: false, loading: () => <HomeReviewsSkeleton /> },
 );
 const HomeCapturesSection = dynamic(
   () =>
     import("@repo/ui/lazy/HomeCapturesSection").then(
       (mod) => mod.HomeCapturesSection,
     ),
-  { ssr: false },
+  { ssr: false, loading: () => <HomeCapturesSkeleton /> },
 );
-const RecentActivityList = dynamic(
-  () =>
-    import("@repo/ui/lazy/RecentActivityList").then(
-      (mod) => mod.RecentActivityList,
-    ),
-  { ssr: false },
-);
+const loadRecentActivityList = () =>
+  import("@repo/ui/lazy/RecentActivityList").then(
+    (mod) => mod.RecentActivityList,
+  );
+const RecentActivityList = dynamic(loadRecentActivityList, {
+  ssr: false,
+  loading: () => <ActivityItemSkeletons count={10} />,
+});
+const RecentReviewsList = dynamic(loadRecentActivityList, {
+  ssr: false,
+  loading: () => <ActivityItemSkeletons count={10} type={type.REVIEW} />,
+});
 const LazyRecentBlogPostsCarousel = dynamic(
   () =>
     import("@repo/ui/lazy/RecentBlogPostsCarousel").then(
       (mod) => mod.RecentBlogPostsCarousel,
     ),
-  { ssr: false },
+  { ssr: false, loading: () => <HomeBlogSkeleton /> },
 );
 const LazyReleaseStrip = dynamic(
   () => import("@repo/ui/lazy/ReleaseStrip").then((mod) => mod.ReleaseStrip),
-  { ssr: false },
+  { ssr: false, loading: () => <HomeReleasesSkeleton /> },
 );
 
 // Public `/home` hero data is shared across all visitors; a short in-process
@@ -224,9 +236,7 @@ const HomePage = () => {
       {isEmpty && (
         <CenteredErrorMessage message={t("home.noResultsTryAgain")} />
       )}
-      <GameView.Content
-        items={isQueryEnabled ? data?.data?.items : undefined}
-      >
+      <GameView.Content items={isQueryEnabled ? data?.data?.items : undefined}>
         <GameView.LoadingSkeletons isVisible={isQueryEnabled && isLoading} />
       </GameView.Content>
       {isQueryEnabled && enablePagination && (
@@ -241,15 +251,19 @@ const HomePage = () => {
   );
 
   const eventsSection = <HomeEventsSection />;
-  const activitySection = (
+  const buildActivitySection = (recent: ReactNode, reviews: ReactNode) => (
     <SimpleGrid cols={{ base: 1, xs: 2 }} className={"w-full"}>
-      <DetailsCard title={t("home.recentActivity")}>
-        <RecentActivityList limit={10} />
-      </DetailsCard>
-      <DetailsCard title={t("home.lastReviews")}>
-        <RecentActivityList limit={10} type={type.REVIEW} />
-      </DetailsCard>
+      <DetailsCard title={t("home.recentActivity")}>{recent}</DetailsCard>
+      <DetailsCard title={t("home.lastReviews")}>{reviews}</DetailsCard>
     </SimpleGrid>
+  );
+  const activitySection = buildActivitySection(
+    <RecentActivityList limit={10} />,
+    <RecentReviewsList limit={10} type={type.REVIEW} />,
+  );
+  const activityFallback = buildActivitySection(
+    <ActivityItemSkeletons count={10} />,
+    <ActivityItemSkeletons count={10} type={type.REVIEW} />,
   );
   const capturesSection = <HomeCapturesSection />;
   // The console home renders its own rows/releases/blog, so only the sections
@@ -291,41 +305,42 @@ const HomePage = () => {
             >
               {eventsSection}
               {userId && <WhatToPlayHomeBlock />}
-              {/* Below-the-fold sections mount (and fetch) only as they
-                  approach the viewport, keeping the hero's first load free of
-                  their concurrent requests. */}
+              {/* Below-the-fold sections preload ~600px ahead of the viewport
+                  behind skeletons with the section's real height, so fast
+                  scrolling (or jumping to the end) never hits a blank gap or
+                  a layout shift, and the initial load stays light. */}
               <DeferredSection
-                minHeight={480}
-                rootMargin="150px"
+                rootMargin="600px"
                 className="w-full"
+                fallback={<HomeReviewsSkeleton />}
               >
                 <TrendingReviewCarousel />
               </DeferredSection>
               <DeferredSection
-                minHeight={360}
-                rootMargin="150px"
+                rootMargin="600px"
                 className="w-full"
+                fallback={<HomeBlogSkeleton />}
               >
                 <RecentBlogPostsPresenter />
               </DeferredSection>
               <DeferredSection
-                minHeight={420}
-                rootMargin="150px"
+                rootMargin="600px"
                 className="w-full"
+                fallback={<HomeCapturesSkeleton />}
               >
                 {capturesSection}
               </DeferredSection>
               <DeferredSection
-                minHeight={420}
-                rootMargin="150px"
+                rootMargin="600px"
                 className="w-full"
+                fallback={activityFallback}
               >
                 {activitySection}
               </DeferredSection>
               <DeferredSection
-                minHeight={240}
-                rootMargin="150px"
+                rootMargin="600px"
                 className="w-full"
+                fallback={<HomeReleasesSkeleton />}
               >
                 <HomeReleasesPresenter />
               </DeferredSection>

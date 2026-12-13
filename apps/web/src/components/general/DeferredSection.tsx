@@ -3,6 +3,12 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 interface Props {
   children: ReactNode;
   /**
+   * Placeholder rendered until the section mounts, so fast scrollers never hit
+   * a blank gap. When it has the section's real height, `minHeight` is not
+   * needed (and the wrapper can still collapse if the section ends up empty).
+   */
+  fallback?: ReactNode;
+  /**
    * Height (px) the placeholder keeps while the section waits, so the page
    * below does not jump when it mounts. Match the section's real height.
    */
@@ -17,16 +23,17 @@ interface Props {
  * sections.
  *
  * Server-side (and on the first client render, so hydration matches) it renders
- * a placeholder `<div>` with `minHeight`; nothing inside mounts, so the
- * section's React Query hooks never fire and its components stay out of the
- * render. Once the placeholder approaches the viewport (400px ahead by
- * default), the children mount and stay mounted for the rest of the page's
- * life.
+ * a placeholder `<div>` with `minHeight` (and optional `fallback`); nothing
+ * inside `children` mounts, so the section's React Query hooks never fire and
+ * its components stay out of the render. Once the placeholder approaches the
+ * viewport (400px ahead by default), the children mount and stay mounted for
+ * the rest of the page's life.
  *
  * Environments without `IntersectionObserver` mount the children right away.
  */
 const DeferredSection = ({
   children,
+  fallback = null,
   minHeight,
   className,
   rootMargin = "400px",
@@ -70,7 +77,7 @@ const DeferredSection = ({
       style={{ minHeight }}
       className={className}
     >
-      {mounted ? children : null}
+      {mounted ? children : fallback}
     </div>
   );
 };

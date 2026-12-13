@@ -1,7 +1,12 @@
 import React, { useCallback } from "react";
 import { Carousel } from "@mantine/carousel";
-import { Button, Group, Skeleton, Stack, Text } from "@mantine/core";
-import { BlogPostCard, useBlogPosts, useOnMobile } from "#@/components";
+import { Button, Group, Stack, Text } from "@mantine/core";
+import {
+  BlogPostCard,
+  BlogPostCardSkeleton,
+  useBlogPosts,
+  useOnMobile,
+} from "#@/components";
 import { Link } from "#@/util";
 import { useTranslation } from "@repo/locales";
 import { IconArrowRight } from "@tabler/icons-react";
@@ -11,7 +16,7 @@ const buildSkeletons = () => {
   for (let i = 0; i < 6; i++) {
     skeletons.push(
       <Carousel.Slide key={i}>
-        <Skeleton h={"100%"} />
+        <BlogPostCardSkeleton />
       </Carousel.Slide>,
     );
   }
