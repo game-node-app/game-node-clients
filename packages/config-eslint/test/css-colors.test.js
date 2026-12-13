@@ -19,7 +19,7 @@ function createFixture(t, files) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "gn-css-colors-"));
 
   fs.writeFileSync(
-    path.join(directory, "pnpm-workspace.yaml"),
+    path.join(directory, "bun.lock"),
     "packages:\n  - apps/*\n  - packages/*\n",
   );
 

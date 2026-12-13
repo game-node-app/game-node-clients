@@ -33,13 +33,11 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - name: Refuse stale or unselected releases
         run: |
-          node scripts/prepare-release.cjs --assert-current "$RELEASE_APP"
-          node -e 'const r = require("./.release.json"); if (!r.docker.includes(process.env.RELEASE_APP)) throw Error("App not selected"); console.log(`SOURCE=${r.source}\nVERSION=${r.versions[process.env.RELEASE_APP]}`)' >> "$GITHUB_ENV"
+          bun scripts/prepare-release.cjs --assert-current "$RELEASE_APP"
+          bun -e 'const r = require("./.release.json"); if (!r.docker.includes(process.env.RELEASE_APP)) throw Error("App not selected"); console.log(`SOURCE=${r.source}\nVERSION=${r.versions[process.env.RELEASE_APP]}`)' >> "$GITHUB_ENV"
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
@@ -71,8 +69,8 @@ jobs:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_WEB_APP_UUID: ${{ vars.COOLIFY_WEB_APP_UUID }}
           COOLIFY_ADMIN_APP_UUID: ${{ vars.COOLIFY_ADMIN_APP_UUID }}
-        run: node scripts/deploy-coolify.cjs
+        run: bun scripts/deploy-coolify.cjs
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/github-release.cjs "$RELEASE_APP"
+        run: bun scripts/github-release.cjs "$RELEASE_APP"

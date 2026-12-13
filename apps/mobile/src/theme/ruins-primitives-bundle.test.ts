@@ -31,7 +31,7 @@ import { RuinsOverlay } from "../../../../packages/ui/src/theme/themes/ruins/scr
  */
 
 /**
- * Repository file lookup that works from `apps/mobile` (pnpm/turbo) and from
+ * Repository file lookup that works from `apps/mobile` (bun/turbo) and from
  * any directory: Vite rewrites `import.meta.url` to a `/@fs/` URL in jsdom.
  */
 function findRepoFile(relativePath: string): string {

@@ -12,8 +12,7 @@ import { createThemePackStore } from "../../../../packages/ui/src/theme/packs/st
 
 const { useSession } = vi.hoisted(() => ({
   useSession: vi.fn<
-    [],
-    {
+    () => {
       isPending: boolean;
       data: { user: { id: string } } | null;
       error?: { status: number };

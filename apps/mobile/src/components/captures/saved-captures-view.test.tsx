@@ -18,8 +18,7 @@ import type { LinkComponentProps } from "../../../../../packages/ui/src/util/lin
 
 const { useSession } = vi.hoisted(() => ({
   useSession: vi.fn<
-    [],
-    {
+    () => {
       isPending: boolean;
       data: { user: { id: string } } | null;
     }
@@ -27,11 +26,13 @@ const { useSession } = vi.hoisted(() => ({
 }));
 
 const { showNotification, hideNotification } = vi.hoisted(() => ({
-  showNotification: vi.fn<[unknown], string>(() => "notification-1"),
-  hideNotification: vi.fn<[string], void>(),
+  showNotification: vi.fn<(...args: [unknown]) => string>(
+    () => "notification-1",
+  ),
+  hideNotification: vi.fn<(...args: [string]) => void>(),
 }));
 
-const push = vi.hoisted(() => vi.fn<[string], Promise<void>>());
+const push = vi.hoisted(() => vi.fn<(...args: [string]) => Promise<void>>());
 
 vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
   authClient: { useSession },

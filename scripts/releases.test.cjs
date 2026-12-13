@@ -30,7 +30,7 @@ test("release jobs reuse the checks dependency cache and install on a miss", () 
     readFileSync(join(root, ".github/workflows/release-mobile.yml"), "utf8"),
   );
   const sourceHash =
-    "${{ hashFiles('pnpm-lock.yaml', 'package.json', 'apps/*/package.json', 'packages/*/package.json', 'pnpm-workspace.yaml', '.npmrc') }}";
+    "${{ hashFiles('bun.lock', 'bunfig.toml', 'package.json', 'apps/*/package.json', 'packages/*/package.json') }}";
   const core = jobs["checks-core"];
   assert.ok(
     core.steps
@@ -64,7 +64,7 @@ test("release jobs reuse the checks dependency cache and install on a miss", () 
   ];
   const caches = cacheJobs.map(({ steps }) => {
     const cache = steps.find((step) => step.id === "dependencies");
-    const install = steps.find((step) => step.run?.startsWith("pnpm install"));
+    const install = steps.find((step) => step.run?.startsWith("bun install"));
     assert.ok(steps.indexOf(cache) < steps.indexOf(install));
     assert.equal(install.if, "steps.dependencies.outputs.cache-hit != 'true'");
     assert.match(install.run, /--frozen-lockfile --ignore-scripts/);
@@ -76,13 +76,12 @@ test("release jobs reuse the checks dependency cache and install on a miss", () 
     for (const input of [
       "runner.os",
       "runner.arch",
-      "steps.node.outputs.node-version",
-      "pnpm-lock.yaml",
+      "steps.bun.outputs.bun-version",
+      "bun.lock",
+      "bunfig.toml",
       "package.json",
       "apps/*/package.json",
       "packages/*/package.json",
-      "pnpm-workspace.yaml",
-      ".npmrc",
     ])
       assert.ok(key.includes(input), input);
     for (const workspace of [
@@ -189,7 +188,7 @@ test("OTA workflow packages root assets and never publishes a manifest after a f
   write(
     cwd,
     "bin/aws",
-    `#!/usr/bin/env node
+    `#!/usr/bin/env bun
 const fs = require("node:fs");
 const args = process.argv.slice(2);
 fs.appendFileSync(process.env.OTA_TEST_LOG, JSON.stringify(args) + "\\n");
@@ -515,30 +514,7 @@ test("publishes snapshot and selected app tags atomically without updating main"
 test("changeset-only releases still select the app and dependencies for real Turbo checks", (t) => {
   const { cwd } = fixture(t);
   const manifest = JSON.parse(readFileSync(join(cwd, "package.json")));
-  write(cwd, "package.json", { ...manifest, packageManager: "pnpm@10.34.9" });
-  write(cwd, "pnpm-workspace.yaml", "packages:\n  - apps/*\n  - packages/*\n");
-  write(
-    cwd,
-    "pnpm-lock.yaml",
-    require("yaml").stringify({
-      lockfileVersion: "9.0",
-      importers: Object.fromEntries([
-        [".", {}],
-        ["packages/ui", {}],
-        ...apps.map((app) => [
-          `apps/${app}`,
-          {
-            dependencies: {
-              "@repo/ui": {
-                specifier: "workspace:*",
-                version: "link:../../packages/ui",
-              },
-            },
-          },
-        ]),
-      ]),
-    }),
-  );
+  write(cwd, "package.json", { ...manifest, packageManager: "bun@1.4.5" });
   write(cwd, "turbo.json", {
     tasks: { build: { dependsOn: ["^build"] }, lint: {} },
   });
@@ -549,7 +525,7 @@ test("changeset-only releases still select the app and dependencies for real Tur
     const pkg = JSON.parse(readFileSync(join(cwd, path)));
     write(cwd, path, {
       ...pkg,
-      scripts: { build: "node --version", lint: "node --version" },
+      scripts: { build: "bun --version", lint: "bun --version" },
     });
   }
   const base = commit(cwd);

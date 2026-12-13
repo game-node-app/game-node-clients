@@ -10,9 +10,9 @@ import {
 
 /**
  * Generates the Android launch-splash resources from the theme catalog:
- *   pnpm --filter mobile splash:generate          (write)
- *   pnpm --filter mobile splash:generate --check  (fail when out of date)
- * `pnpm themes:generate` / `pnpm themes:check` at the repo root run it after
+ *   bun run --filter mobile splash:generate          (write)
+ *   bun run --filter mobile splash:generate --check  (fail when out of date)
+ * `bun run themes:generate` / `bun run themes:check` at the repo root run it after
  * the theme generator.
  */
 if (process.argv.slice(2).includes("--check")) {
@@ -20,7 +20,7 @@ if (process.argv.slice(2).includes("--check")) {
   if (outdated.length) {
     console.error(
       `Native splash files are out of date:\n${outdated.map((file) => `  ${file}`).join("\n")}\n` +
-        "Run `pnpm themes:generate` (or `pnpm --filter mobile splash:generate`) and commit the result.",
+        "Run `bun run themes:generate` (or `bun run --filter mobile splash:generate`) and commit the result.",
     );
     process.exit(1);
   }

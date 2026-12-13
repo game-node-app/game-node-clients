@@ -28,7 +28,7 @@ function androidColor(name: string): string | undefined {
 
 describe("native splash palette", () => {
   it("has generated files that match the theme catalog", () => {
-    // run `pnpm themes:generate` (or `pnpm --filter mobile splash:generate`) when this fails
+    // run `bun run themes:generate` (or `bun run --filter mobile splash:generate`) when this fails
     expect(checkNativeSplashFiles()).toEqual([]);
   });
 

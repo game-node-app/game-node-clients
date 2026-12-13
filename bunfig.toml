@@ -1,0 +1,11 @@
+[install]
+# Workspaces link to one isolated store inside the repository: Turbopack needs
+# its dependencies below the project root.
+linker = "isolated"
+# Keep the flat resolution the shared UI and tooling rely on. Capacitor must
+# resolve better-auth-capacitor from the mobile workspace only.
+publicHoistPattern = ["*", "!better-auth-capacitor"]
+hoistPattern = ["*", "!better-auth-capacitor"]
+
+[run]
+bun = true

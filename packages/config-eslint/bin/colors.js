@@ -7,7 +7,7 @@
  *   node bin/colors.js check [--all]     fail on new or grown violations
  *   node bin/colors.js baseline [--force] rewrite color-baseline.json
  *
- * Root scripts: `pnpm colors:check` and `pnpm colors:baseline`. Each package's
+ * Root scripts: `bun run colors:check` and `bun run colors:baseline`. Each package's
  * `lint` script runs `check` for its own package (the cwd), so `turbo lint`
  * enforces it too. `check` fails when (1) a file outside the baseline has any
  * violation, or (2) a baseline file has more violations than recorded.
@@ -122,7 +122,7 @@ async function main() {
 
   if (diff.shrunk.length > 0) {
     process.stdout.write(
-      `colors:check ok. ${diff.shrunk.length} baseline file(s) improved: run \`pnpm colors:baseline\` to lock it in.\n`,
+      `colors:check ok. ${diff.shrunk.length} baseline file(s) improved: run \`bun run colors:baseline\` to lock it in.\n`,
     );
   } else {
     process.stdout.write(

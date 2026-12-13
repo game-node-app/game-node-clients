@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "bun test test"
   },
   "devDependencies": {
     "@next/eslint-plugin-next": "^15.5.4",

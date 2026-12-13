@@ -3,7 +3,7 @@
 /**
  * ESLint 8 legacy configs resolve `plugins: ["gamenode"]` as the Node module
  * `eslint-plugin-gamenode` from the consuming project, and do not accept a
- * path in `plugins`. This repo is a pnpm workspace without a published
+ * path in `plugins`. This repo is a Bun workspace without a published
  * `eslint-plugin-gamenode` package, so the shared configs map that one exact
  * specifier to the local plugin module before ESLint loads plugins.
  *

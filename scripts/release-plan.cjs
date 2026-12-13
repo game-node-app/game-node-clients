@@ -10,7 +10,7 @@ function git(cwd, ...args) {
 }
 
 function releasePlan(base, head = "HEAD", cwd = process.cwd()) {
-  if (!base) throw new Error("Usage: pnpm release:plan <base-ref> [head-ref]");
+  if (!base) throw new Error("Usage: bun run release:plan <base-ref> [head-ref]");
   [base, head] = [base, head].map((ref) => {
     if (
       typeof ref !== "string" ||
@@ -47,7 +47,7 @@ function releasePlan(base, head = "HEAD", cwd = process.cwd()) {
     );
   if (!files.length)
     throw new Error(
-      "A new changeset is required. Use pnpm changeset, or pnpm changeset --empty to release nothing.",
+      "A new changeset is required. Use bun changeset, or bun changeset --empty to release nothing.",
     );
 
   const parse = require("@changesets/parse").default;

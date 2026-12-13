@@ -2,27 +2,28 @@
   "private": true,
   "scripts": {
     "changeset": "changeset",
-    "release:plan": "node scripts/release-plan.cjs",
-    "test:releases": "node --test scripts/*.test.cjs",
+    "release:plan": "bun scripts/release-plan.cjs",
+    "test:releases": "bun test ./scripts",
     "build": "turbo build",
     "dev": "turbo dev",
-    "dev:web": "pnpm dev -F web",
-    "dev:mobile": "pnpm dev -F mobile",
-    "dev:admin": "pnpm dev -F admin",
+    "dev:web": "bun run dev -F web",
+    "dev:mobile": "bun run dev -F mobile",
+    "dev:admin": "bun run dev -F admin",
     "lint": "turbo lint",
     "type-check": "turbo type-check",
     "clean": "turbo clean",
     "mismatches:list": "syncpack lint",
     "mismatches:fix": "syncpack fix",
     "mismatches:format": "syncpack format",
-    "wrapper:generate": "pnpm build -F @repo/wrapper",
-    "locales:generate-types": "pnpm --filter @repo/locales translations:types",
-    "locales:watch-types": "pnpm --filter @repo/locales translations:types:watch",
-    "colors:check": "node packages/config-eslint/bin/colors.js check --all",
-    "colors:baseline": "node packages/config-eslint/bin/colors.js baseline",
-    "themes:generate": "pnpm --filter @repo/ui themes:generate && pnpm --filter mobile splash:generate",
-    "themes:check": "pnpm --filter @repo/ui themes:check && pnpm --filter mobile splash:check",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\""
+    "wrapper:generate": "turbo build -F @repo/wrapper",
+    "locales:generate-types": "bun run --filter @repo/locales translations:types",
+    "locales:watch-types": "bun run --filter @repo/locales translations:types:watch",
+    "colors:check": "bun packages/config-eslint/bin/colors.js check --all",
+    "colors:baseline": "bun packages/config-eslint/bin/colors.js baseline",
+    "themes:generate": "bun run --filter @repo/ui themes:generate && bun run --filter mobile splash:generate",
+    "themes:check": "bun run --filter @repo/ui themes:check && bun run --filter mobile splash:check",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "test": "turbo test && bun run test:releases"
   },
   "devDependencies": {
     "@changesets/cli": "2.29.8",
@@ -36,8 +37,29 @@
     "yaml": "^2.8.1"
   },
   "engines": {
-    "node": ">=22"
+    "bun": ">=1.4.5"
   },
   "name": "game-node-clients",
-  "packageManager": "pnpm@10.34.9"
+  "packageManager": "bun@1.4.5",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {
+    "prosemirror-model": "1.25.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "regenerate": "1.5.0"
+  },
+  "packageExtensions": {
+    "@ionic/react-router@8.7.6": {
+      "dependencies": {
+        "history": "^4.9.0"
+      }
+    }
+  },
+  "trustedDependencies": [
+    "esbuild",
+    "sharp"
+  ]
 }

@@ -1,9 +1,14 @@
 "use strict";
 
-const test = require("node:test");
+const { describe, it } = require("bun:test");
 const { RuleTester } = require("eslint");
 
 const rule = require("../rules/no-unsafe-theme-pairs");
+
+// Bun does not expose these as globals to dependencies; without them ESLint
+// runs its cases outside the test runner and they are not reported.
+RuleTester.describe = describe;
+RuleTester.it = it;
 
 const ruleTester = new RuleTester({
   parser: require.resolve("@typescript-eslint/parser"),
@@ -48,7 +53,7 @@ function stylePair(
   };
 }
 
-test("gamenode/no-unsafe-theme-pairs", () => {
+describe("gamenode/no-unsafe-theme-pairs", () => {
   ruleTester.run("no-unsafe-theme-pairs", rule, {
     valid: [
       // Translucent tints keep the page surface behind the fill, so body text

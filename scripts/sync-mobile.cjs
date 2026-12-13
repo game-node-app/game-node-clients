@@ -13,7 +13,7 @@ function normalizeCapacitorSettings(source) {
 
 if (require.main === module) {
   const mobile = join(__dirname, "../apps/mobile");
-  execFileSync("pnpm", ["exec", "cap", "sync", ...process.argv.slice(2)], {
+  execFileSync("bunx", ["--bun", "cap", "sync", ...process.argv.slice(2)], {
     cwd: mobile,
     stdio: "inherit",
   });

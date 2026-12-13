@@ -13,7 +13,7 @@
  * whatever theme the app is using.
  *
  * A definition only contains semantic tokens plus an optional set of pinned
- * values (`overrides`). `pnpm themes:generate` derives the full scales and the
+ * values (`overrides`). `bun run themes:generate` derives the full scales and the
  * Mantine, Ionic and Tailwind variables from it. Adding a palette-only theme
  * must not require changes to the generator: add a definition, register it in
  * `theme/definitions.ts` and regenerate.
@@ -261,7 +261,7 @@ export type ThemeOverrides = {
     menuDanger?: string;
     /**
      * Native launch splash (Android): background; defaults to `tokens.background`. The generated catalog
-     * (`native.splash`) and `apps/mobile` `pnpm splash:generate` turn it into Android resources.
+     * (`native.splash`) and `apps/mobile` `bun run splash:generate` turn it into Android resources.
      */
     splashBackground?: string;
     /** Native launch splash: outer ring of the logo; defaults to `tokens.accent`. */

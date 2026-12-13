@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
+const { describe, it } = require("bun:test");
 const { RuleTester } = require("eslint");
 
 const {
@@ -21,6 +22,11 @@ const rule = require("../rules/no-hard-coded-colors");
 
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
+// Bun does not expose these as globals to dependencies; without them ESLint
+// runs its cases outside the test runner and they are not reported.
+RuleTester.describe = describe;
+RuleTester.it = it;
+
 const ruleTester = new RuleTester({
   parser: require.resolve("@typescript-eslint/parser"),
   parserOptions: {
@@ -30,7 +36,7 @@ const ruleTester = new RuleTester({
   },
 });
 
-test("gamenode/no-hard-coded-colors", () => {
+describe("gamenode/no-hard-coded-colors", () => {
   ruleTester.run("no-hard-coded-colors", rule, {
     valid: [
       // Tokens are the supported way to write colors.

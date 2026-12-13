@@ -36,6 +36,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
@@ -58,7 +59,7 @@ jobs:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
-        run: node scripts/staging-preview.cjs open
+        run: bun scripts/staging-preview.cjs open
       - name: Comment preview link
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -66,7 +67,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}.gamenode.app
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node scripts/staging-preview.cjs comment
+        run: bun scripts/staging-preview.cjs comment
       - name: Publish preview URL
         run: 'echo "Preview: https://pr-$PR_NUMBER.gamenode.app" >> "$GITHUB_STEP_SUMMARY"'
 
@@ -82,19 +83,20 @@ jobs:
     environment: staging
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - name: Delete preview
         env:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node scripts/staging-preview.cjs close
+        run: bun scripts/staging-preview.cjs close
       - name: Mark preview removed
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: node scripts/staging-preview.cjs uncomment
+        run: bun scripts/staging-preview.cjs uncomment
 
   staging-site:
     name: Deploy staging site
@@ -107,6 +109,7 @@ jobs:
       IMAGE_TAG: staging-${{ github.sha }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
@@ -127,4 +130,4 @@ jobs:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
-        run: node scripts/staging-preview.cjs deploy
+        run: bun scripts/staging-preview.cjs deploy

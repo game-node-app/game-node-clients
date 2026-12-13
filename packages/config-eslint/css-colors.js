@@ -153,7 +153,7 @@ function findRepoRoot(startDir) {
   let current = path.resolve(startDir);
 
   while (true) {
-    if (fs.existsSync(path.join(current, "pnpm-workspace.yaml"))) {
+    if (fs.existsSync(path.join(current, "bun.lock"))) {
       return current;
     }
 

@@ -1,7 +1,7 @@
 import legacy from "@vitejs/plugin-legacy";
-import react from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import tsconfigPaths from "vite-tsconfig-paths";
 import { createRequire } from "node:module";
 
 const { nativeFingerprint } = createRequire(import.meta.url)(
@@ -15,18 +15,20 @@ export default defineConfig({
     __NATIVE_FINGERPRINT__: JSON.stringify(nativeFingerprint()),
   },
   plugins: [
-    react({
-      babel: {
-        plugins: ["babel-plugin-react-compiler"],
-      },
-    }),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
     legacy(),
-    tsconfigPaths(),
   ],
   css: {
     postcss: "./postcss.config.js",
   },
+  build: {
+    // Vite's default (Lightning CSS) rewrites logical properties for the legacy
+    // targets into `:lang()` selector lists, which changes their specificity.
+    cssMinify: "esbuild",
+  },
   resolve: {
+    tsconfigPaths: true,
     // packages/ui does not declare react, so it could resolve a second copy
     // from the workspace root. Two Reacts break the React Compiler runtime
     // (`useMemoCache` of null -> blank screen).

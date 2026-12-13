@@ -1,7 +1,7 @@
 # App releases
 
-Run `pnpm changeset` and explicitly select `web`, `admin`, and/or `mobile`.
+Run `bun changeset` and explicitly select `web`, `admin`, and/or `mobile`.
 Shared packages do not authorize app releases. Every PR needs a new changeset;
-use `pnpm changeset --empty` to intentionally release nothing.
+use `bun changeset --empty` to intentionally release nothing.
 
 See [the release guide](../docs/releases.md) for CI, versions, delivery, and retries.
