@@ -1,0 +1,33 @@
+{
+  "source": "4cbf24cad49dc7bd87de47b5e71fd59492a7a968",
+  "changesets": [
+    ".changeset/bun-toolchain.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[edbab17f60d3f031f8284427e4f6b0f7ed9ceb2c...4cbf24cad49dc7bd87de47b5e71fd59492a7a968]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "admin": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/4cbf24cad49dc7bd87de47b5e71fd59492a7a968",
+  "versions": {
+    "web": "1.46.7",
+    "admin": "1.12.1",
+    "mobile": "1.45.3"
+  }
+}
