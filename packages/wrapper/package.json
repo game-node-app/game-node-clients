@@ -18,6 +18,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@lamarcke/openapi-typescript-codegen": "^0.29.1"
+    "@lamarcke/openapi-typescript-codegen": "^0.29.1",
+    "typescript": "7.0.2"
   }
 }

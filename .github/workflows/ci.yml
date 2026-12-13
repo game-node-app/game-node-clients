@@ -76,12 +76,12 @@ jobs:
           restore-keys: turbo-${{ runner.os }}-
       # Mobile tests run in `mobile-tests`, in parallel with this job; admin
       # tests are small enough to run here.
-      # A type check peaks near 5 GB on Bun. Two tasks at a time fit the runner's
-      # 16 GB; Turbo's default would start four of them together.
+      # The mobile build peaks near 6 GB and each type check near 3 GB. Three
+      # tasks at a time keep the job inside the runner's 16 GB.
       - name: Check affected packages and consumers
         env:
           CI_FILTERS: ${{ steps.plan.outputs.filters }}
-        run: bun -e 'require("node:child_process").execFileSync("bun", ["run", "turbo", "run", "lint", "type-check", "build", "--concurrency=2", ...JSON.parse(process.env.CI_FILTERS)], {stdio:"inherit"})'
+        run: bun -e 'require("node:child_process").execFileSync("bun", ["run", "turbo", "run", "lint", "type-check", "build", "--concurrency=3", ...JSON.parse(process.env.CI_FILTERS)], {stdio:"inherit"})'
       - name: Test admin
         run: bun run --filter admin test
 
