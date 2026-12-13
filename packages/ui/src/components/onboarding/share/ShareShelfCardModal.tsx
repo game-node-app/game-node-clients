@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Button, Loader, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
@@ -38,20 +38,19 @@ export function ShareShelfCardModal({
   const shareFile = useShareFile();
   const shareText = useShareText();
   const saveFile = useSaveFile();
-  const modelRef = useRef(model);
-  modelRef.current = model;
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<CardState>({ status: "loading" });
   const [sharing, setSharing] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const renderCard = useEffectEvent(() => createShareCardImage(model));
+
   useEffect(() => {
     if (!opened) return;
 
     let cancelled = false;
-    setState({ status: "loading" });
 
-    createShareCardImage(modelRef.current)
+    renderCard()
       .then((image) => {
         if (!cancelled) setState({ status: "ready", image });
       })
@@ -61,6 +60,8 @@ export function ShareShelfCardModal({
 
     return () => {
       cancelled = true;
+      // The next opening (or retry) starts from the loader, not an old card.
+      setState({ status: "loading" });
     };
   }, [opened, attempt]);
 
