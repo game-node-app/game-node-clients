@@ -1,0 +1,25 @@
+{
+  "source": "d57b47f91ebbe839b92f8cfb0c3540db4d7728f6",
+  "changesets": [
+    ".changeset/back-keeps-scroll.md",
+    ".changeset/home-deferred-section-ux.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[201910761baa66b28d4b99dca2254ac4d2e0a4a8...d57b47f91ebbe839b92f8cfb0c3540db4d7728f6]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/d57b47f91ebbe839b92f8cfb0c3540db4d7728f6",
+  "versions": {
+    "web": "1.46.3"
+  }
+}
