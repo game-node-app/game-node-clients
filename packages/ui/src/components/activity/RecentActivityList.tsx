@@ -1,7 +1,7 @@
 import { ActivityItem, ActivityItemProps } from "#@/components";
+import { ActivityItemSkeletons } from "#@/components/activity/item/ActivityItemSkeletons";
 import { useLatestActivities } from "#@/components/activity/hooks/useLatestActivities";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { cn } from "#@/util";
 import { Skeleton, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
@@ -67,7 +67,9 @@ const RecentActivityList = ({
 
   return (
     <Stack className={"w-full h-full"}>
-      {activitiesQuery.isLoading && <CenteredLoading />}
+      {activitiesQuery.isLoading && (
+        <ActivityItemSkeletons count={limit} type={type} />
+      )}
       {activitiesQuery.data?.data?.map((activity) => {
         return (
           <ActivityItem key={activity.id} activity={activity} {...others} />

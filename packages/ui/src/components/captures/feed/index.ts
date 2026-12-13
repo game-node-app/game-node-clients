@@ -4,4 +4,5 @@
 
 export * from "./CaptureFeedCard";
 export * from "./CaptureFeedView";
+export * from "./HomeCapturesSectionFrame";
 export * from "./HomeCapturesShowcase";

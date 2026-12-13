@@ -1,32 +1,24 @@
 import { BoxProps, Group, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { IconBulb } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
-function getRandomItem<T>(items: T[]) {
-  return items[Math.floor(Math.random() * items.length)];
-}
+const TIPS = ["game.searchTips.pressHold", "game.searchTips.acronym"] as const;
+
+const subscribe = () => () => {};
 
 const GameSearchTips = ({ ...others }: BoxProps) => {
   const { t } = useTranslation();
-  const [randomTip, setRandomTip] = useState<string | undefined>(undefined);
+  const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)]);
+  // Random content stays out of server rendering and the hydration pass, but is
+  // there from the first render on client navigations.
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
-  useEffect(() => {
-    // Keep random content out of server rendering and the hydration pass.
-    const timer = setTimeout(
-      () =>
-        setRandomTip(
-          getRandomItem([
-            t("game.searchTips.pressHold"),
-            t("game.searchTips.acronym"),
-          ]),
-        ),
-      0,
-    );
-    return () => clearTimeout(timer);
-  }, [t]);
-
-  if (!randomTip) return null;
+  if (!isClient) return null;
 
   return (
     <Group
@@ -38,7 +30,7 @@ const GameSearchTips = ({ ...others }: BoxProps) => {
     >
       <IconBulb size={14} className={"mt-px shrink-0"} aria-hidden />
       <Text className={"text-start text-xs text-dimmed"}>
-        {t("game.labels.tip")}: {randomTip}
+        {t("game.labels.tip")}: {t(tip)}
       </Text>
     </Group>
   );

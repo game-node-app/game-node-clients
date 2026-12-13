@@ -3,3 +3,4 @@
  */
 
 export * from "./TrendingReviewCarousel";
+export * from "./TrendingReviewCarouselSkeleton";

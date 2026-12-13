@@ -1,17 +1,24 @@
 import React, { useCallback } from "react";
 import { Carousel } from "@mantine/carousel";
-import { Button, Group, Skeleton, Stack, Text } from "@mantine/core";
-import { BlogPostCard, useBlogPosts, useOnMobile } from "#@/components";
-import { Link } from "#@/util";
+import { Button, Text } from "@mantine/core";
+import {
+  BlogPostCard,
+  BlogPostCardSkeleton,
+  useBlogPosts,
+  useOnMobile,
+} from "#@/components";
 import { useTranslation } from "@repo/locales";
-import { IconArrowRight } from "@tabler/icons-react";
+import {
+  RECENT_BLOG_POSTS_LAYOUT,
+  RecentBlogPostsSection,
+} from "./RecentBlogPostsSection";
 
 const buildSkeletons = () => {
   const skeletons: React.ReactNode[] = [];
   for (let i = 0; i < 6; i++) {
     skeletons.push(
       <Carousel.Slide key={i}>
-        <Skeleton h={"100%"} />
+        <BlogPostCardSkeleton />
       </Carousel.Slide>,
     );
   }
@@ -42,19 +49,7 @@ const RecentBlogPostsCarousel = () => {
   }, [data?.data, isLoading]);
 
   return (
-    <Stack component="section" className="w-full gap-2">
-      <Group justify="space-between" wrap="nowrap">
-        <Text component="h2" fw={600}>
-          {t("blog.recentPosts")}
-        </Text>
-        <Link
-          href="/blog"
-          className="hidden min-h-9 shrink-0 items-center gap-1.5 rounded-md text-sm font-medium text-dimmed transition-colors hover:text-foreground md:inline-flex"
-        >
-          {t("blog.buttons.browseBlog")}
-          <IconArrowRight aria-hidden size={16} />
-        </Link>
-      </Group>
+    <RecentBlogPostsSection>
       {error && (
         <Button onClick={() => refetch()}>
           {t("blog.read.error")} {t("blog.read.retry")}
@@ -62,34 +57,18 @@ const RecentBlogPostsCarousel = () => {
       )}
       {data?.data.length === 0 && <Text>{t("blog.list.empty")}</Text>}
       <Carousel
-        slideSize={{
-          base: "100%",
-          lg: "35%",
-          "2xl": "25%",
-        }}
+        slideSize={RECENT_BLOG_POSTS_LAYOUT.slideSize}
         emblaOptions={{
           dragFree: true,
           align: "start",
         }}
-        slideGap={"xs"}
+        slideGap={RECENT_BLOG_POSTS_LAYOUT.slideGap}
         withIndicators={false}
         withControls={!onMobile}
       >
         {buildSlides()}
       </Carousel>
-      <Link href="/blog" className="w-full min-h-min md:hidden">
-        <Button
-          component={"span"}
-          variant={"light"}
-          radius={"xl"}
-          size={"md"}
-          fullWidth
-          rightSection={<IconArrowRight size={18} />}
-        >
-          {t("blog.buttons.seeMore")}
-        </Button>
-      </Link>
-    </Stack>
+    </RecentBlogPostsSection>
   );
 };
 

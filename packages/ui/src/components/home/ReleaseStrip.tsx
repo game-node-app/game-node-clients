@@ -1,8 +1,8 @@
 import classes from "./ReleaseCalendar.module.css";
 import { useMemo, useState } from "react";
-import { Button, Collapse, Skeleton, Text } from "@mantine/core";
+import { Collapse } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
-import { IconBookmark, IconCalendar } from "@tabler/icons-react";
+import { IconBookmark } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import { Game } from "@repo/wrapper/server";
@@ -20,11 +20,11 @@ import {
   STRIP_DAYS,
   useUpcomingReleasesByDay,
 } from "./ReleaseCalendar";
-
-// games listed per day column before collapsing into "+N"
-const GAMES_PER_DAY = 3;
-// the strip scrolls sideways; 7 columns are visible at once on desktop
-const VISIBLE_DAYS = 7;
+import {
+  GAMES_PER_DAY,
+  ReleaseStripDaySkeletons,
+  ReleaseStripSection,
+} from "./ReleaseStripSection";
 
 const StripGame = ({ game }: { game: Game }) => {
   const { t } = useTranslation();
@@ -41,6 +41,7 @@ const StripGame = ({ game }: { game: Game }) => {
   return (
     <Link href={`/game/${game.id}`} className={classes.stripGame}>
       <img
+        className={classes.stripGameCover}
         src={
           getSizedImageUrl(getCoverUrl(game), ImageSize.COVER_SMALL) ??
           "/img/game_placeholder.jpeg"
@@ -85,75 +86,56 @@ const ReleaseStrip = () => {
   const days = Array.from({ length: STRIP_DAYS }, (_, i) =>
     today.add(i, "day").format(DAY_KEY),
   );
-  const title = t("game.collectionTypes.upcoming");
 
   return (
     <>
-      <section className={classes.strip} aria-label={title}>
-        <div className={classes.stripHeader}>
-          <Text className={classes.title}>{title}</Text>
-          <Button
-            variant={"default"}
-            size={"xs"}
-            leftSection={<IconCalendar size={16} aria-hidden />}
-            aria-expanded={showCalendar}
-            onClick={() => setShowCalendar((shown) => !shown)}
-          >
-            {t(
-              showCalendar
-                ? "game.releaseCalendar.hideCalendar"
-                : "game.releaseCalendar.showCalendar",
-            )}
-          </Button>
-        </div>
-        <div className={classes.stripDays}>
-          {query.isLoading &&
-            Array.from({ length: VISIBLE_DAYS }, (_, i) => (
-              <Skeleton key={i} className={classes.stripDay} h={180} />
-            ))}
-          {!query.isLoading &&
-            days.map((key) => {
-              const day = dayjs(key);
-              const games = gamesByDay.get(key) ?? [];
-              const extra = games.length - GAMES_PER_DAY;
-              const isToday = key === todayKey;
-              return (
-                <div
-                  key={key}
-                  className={classes.stripDay}
-                  data-today={isToday || undefined}
-                  data-empty={games.length === 0 || undefined}
-                >
-                  <time className={classes.stripDayHead} dateTime={key}>
-                    <span className={classes.stripDayDot}>{day.date()}</span>
-                    <span className={classes.stripDayLabel}>
-                      {isToday
-                        ? t("game.releaseCalendar.today")
-                        : weekdayFormat.format(day.toDate())}
-                    </span>
-                  </time>
-                  {games.length === 0 && (
-                    <span className={classes.stripDayEmpty}>
-                      {t("game.releaseCalendar.noReleases")}
-                    </span>
-                  )}
-                  {games.slice(0, GAMES_PER_DAY).map((game) => (
-                    <StripGame key={game.id} game={game} />
-                  ))}
-                  {extra > 0 && (
-                    <button
-                      type={"button"}
-                      className={classes.stripMore}
-                      onClick={() => setShowCalendar(true)}
-                    >
-                      {t("game.releaseCalendar.more", { count: extra })}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-        </div>
-      </section>
+      <ReleaseStripSection
+        calendarShown={showCalendar}
+        onToggleCalendar={() => setShowCalendar((shown) => !shown)}
+      >
+        {query.isLoading && <ReleaseStripDaySkeletons />}
+        {!query.isLoading &&
+          days.map((key) => {
+            const day = dayjs(key);
+            const games = gamesByDay.get(key) ?? [];
+            const extra = games.length - GAMES_PER_DAY;
+            const isToday = key === todayKey;
+            return (
+              <div
+                key={key}
+                className={classes.stripDay}
+                data-today={isToday || undefined}
+                data-empty={games.length === 0 || undefined}
+              >
+                <time className={classes.stripDayHead} dateTime={key}>
+                  <span className={classes.stripDayDot}>{day.date()}</span>
+                  <span className={classes.stripDayLabel}>
+                    {isToday
+                      ? t("game.releaseCalendar.today")
+                      : weekdayFormat.format(day.toDate())}
+                  </span>
+                </time>
+                {games.length === 0 && (
+                  <span className={classes.stripDayEmpty}>
+                    {t("game.releaseCalendar.noReleases")}
+                  </span>
+                )}
+                {games.slice(0, GAMES_PER_DAY).map((game) => (
+                  <StripGame key={game.id} game={game} />
+                ))}
+                {extra > 0 && (
+                  <button
+                    type={"button"}
+                    className={classes.stripMore}
+                    onClick={() => setShowCalendar(true)}
+                  >
+                    {t("game.releaseCalendar.more", { count: extra })}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+      </ReleaseStripSection>
       {/* slides down (height + fade) and back up when hidden */}
       <Collapse
         w={"100%"}

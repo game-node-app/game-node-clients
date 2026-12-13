@@ -39,6 +39,9 @@ const nextConfig = {
   ],
   experimental: {
     agentUpgrade: "security",
+    // Without it the router scrolls to the top on Back/Forward too. Full page
+    // loads (reload, back from another site) are in `util/documentScrollScript.ts`.
+    scrollRestoration: true,
     // Barrel packages: only the modules a route imports end up in its chunks.
     // `@repo/ui` is transpiled from source, so this is what keeps its huge
     // barrel (Tiptap/ProseMirror, charts, dates) out of unrelated entries.

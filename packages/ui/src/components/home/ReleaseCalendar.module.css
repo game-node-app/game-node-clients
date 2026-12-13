@@ -479,7 +479,7 @@
   outline: 2px solid var(--mantine-primary-color-filled);
 }
 
-.stripGame img {
+.stripGameCover {
   flex: 0 0 auto;
   width: 48px;
   aspect-ratio: 3 / 4;

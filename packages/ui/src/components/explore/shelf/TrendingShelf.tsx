@@ -66,9 +66,12 @@ const TrendingShelf = ({
   });
 
   // A deferred shelf renders its skeleton: the requests have not started yet,
-  // so it reserves the height instead of collapsing (no layout shift).
+  // so it reserves the height instead of collapsing (no layout shift). Cached
+  // shelves skip it, so going back finds the page at its previous height and
+  // the restored scroll position still points at the same games.
+  const isDeferred = !isNearViewport && !trendingQuery.data;
   const isLoading =
-    !isNearViewport || trendingQuery.isLoading || gamesQuery.isLoading;
+    isDeferred || trendingQuery.isLoading || gamesQuery.isLoading;
   const hasError = trendingQuery.isError || gamesQuery.isError;
   const hasGames = !!games?.length;
 

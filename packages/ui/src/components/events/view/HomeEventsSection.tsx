@@ -1,7 +1,7 @@
 import { useSeasonEvents } from "#@/components/events/hooks/useSeasonEvents";
+import { useMediaQueryValue } from "#@/components/general/hooks/useMediaQueryValue";
 import { cn } from "#@/util";
 import { Carousel } from "@mantine/carousel";
-import { useMediaQuery } from "@mantine/hooks";
 import { Stack, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { EventCard, type EventCardKind } from "./EventCard";
@@ -49,7 +49,7 @@ const AWARDS_CARD_KIND: Record<string, EventCardKind> = {
 export function HomeEventsSection({ className }: HomeEventsSectionProps) {
   const { t } = useTranslation();
   const season = useSeasonEvents();
-  const isCarousel = useMediaQuery(HOME_EVENTS_CAROUSEL_QUERY, false);
+  const isCarousel = useMediaQueryValue(HOME_EVENTS_CAROUSEL_QUERY, false);
 
   if (season.isLoading) {
     return null;
