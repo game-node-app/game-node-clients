@@ -75,6 +75,7 @@ export function useUrlState<T extends object>(
 
   useEffect(() => {
     const parsed = parseFromUrl();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the router URL into local state
     setState((prev) => {
       const hasChanged = Object.keys(defaultState).some(
         (key) => parsed[key as keyof T] !== prev[key as keyof T],

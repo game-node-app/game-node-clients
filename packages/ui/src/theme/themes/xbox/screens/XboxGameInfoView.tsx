@@ -3,7 +3,7 @@ import { Carousel } from "@mantine/carousel";
 import { useReducedMotion } from "@mantine/hooks";
 import { IconStarFilled } from "@tabler/icons-react";
 import Autoplay from "embla-carousel-autoplay";
-import { useRef } from "react";
+import { useState } from "react";
 import { useTranslation } from "@repo/locales";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { DetailsBox } from "#@/components/general/DetailsBox";
@@ -52,7 +52,7 @@ const XboxGameInfoView = ({ id }: GameInfoViewProps) => {
   const score = useReviewsScore(id).data?.median;
   const reduceMotion = useReducedMotion();
   // pauses while hovered so a screenshot can be looked at
-  const autoplay = useRef(
+  const [autoplay] = useState(() =>
     Autoplay({ delay: 4000, stopOnMouseEnter: true, stopOnInteraction: false }),
   );
 
@@ -78,7 +78,7 @@ const XboxGameInfoView = ({ id }: GameInfoViewProps) => {
     .map((genre) => genre.name)
     .join(" · ");
 
-  const stripPlugins = reduceMotion ? [] : [autoplay.current];
+  const stripPlugins = reduceMotion ? [] : [autoplay];
 
   return (
     <article className={classes.view} data-xbox-game-view>

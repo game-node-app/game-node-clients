@@ -38,7 +38,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "lint": "bun --bun eslint src --ext .ts,.tsx && bun ../../packages/config-eslint/bin/lint-css-colors.js src && bun ../../packages/config-eslint/bin/colors.js check",
+    "lint": "bun --bun eslint src && bun ../../packages/config-eslint/bin/lint-css-colors.js src && bun ../../packages/config-eslint/bin/colors.js check",
     "type-check": "bun --bun tsc --noEmit",
     "themes:generate": "bun scripts/generate-themes.ts",
     "themes:check": "bun scripts/generate-themes.ts --check",

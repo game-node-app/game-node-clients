@@ -1,54 +1,27 @@
-const { registerGamenodePlugin } = require("./plugin-resolver");
+"use strict";
 
-registerGamenodePlugin();
+/** Flat ESLint config for the mobile app and the shared packages. */
 
-module.exports = {
-  env: {
-    browser: true,
-    es2021: true,
-    jest: true,
-  },
-  extends: [
-    "plugin:@typescript-eslint/recommended",
-    "prettier",
-    "plugin:prettier/recommended",
-    "plugin:react-hooks/recommended",
-    "eslint:recommended",
-    "plugin:react/recommended",
-    "plugin:react/jsx-runtime",
-  ],
-  parser: "@typescript-eslint/parser",
-  parserOptions: {
-    ecmaFeatures: {
-      jsx: true,
+const js = require("@eslint/js");
+const react = require("eslint-plugin-react");
+const tseslint = require("typescript-eslint");
+
+const { base, forTypeScript } = require("./base");
+
+module.exports = forTypeScript([
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  ...base,
+  { rules: react.configs.flat.recommended.rules },
+  { rules: react.configs.flat["jsx-runtime"].rules },
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_" },
+      ],
+      "react/prop-types": "off",
+      "prettier/prettier": ["warn", { endOfLine: "auto" }],
     },
-    ecmaVersion: "latest",
-    sourceType: "module",
   },
-  plugins: [
-    "react",
-    "@typescript-eslint",
-    "react-hooks",
-    "react-refresh",
-    "gamenode",
-  ],
-  rules: {
-    "no-unused-vars": "off",
-    "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
-    "react/prop-types": "off",
-    "react-hooks/rules-of-hooks": "error",
-    "react-hooks/exhaustive-deps": "error",
-    "import/prefer-default-export": "off",
-    "prettier/prettier": ["warn", { endOfLine: "auto" }],
-    "gamenode/no-hard-coded-colors": "error",
-    "gamenode/no-unsafe-theme-pairs": "error",
-  },
-  overrides: [
-    {
-      files: ["*.config.js"],
-      env: {
-        node: true,
-      },
-    },
-  ],
-};
+]);

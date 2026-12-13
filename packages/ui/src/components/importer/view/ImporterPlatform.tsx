@@ -51,10 +51,11 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
   const isReauthRequired =
     connection?.authStatus === OwnUserConnectionDto.authStatus.REAUTH_REQUIRED;
 
+  const lastSyncedAt = connection?.lastSyncedAt;
   const formattedLastSynced = useMemo(() => {
-    if (!connection?.lastSyncedAt) return null;
+    if (!lastSyncedAt) return null;
     try {
-      const date = new Date(connection.lastSyncedAt);
+      const date = new Date(lastSyncedAt);
       if (isNaN(date.getTime())) return null;
       return new Intl.DateTimeFormat(i18n.language || "en", {
         dateStyle: "short",
@@ -63,7 +64,7 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
     } catch {
       return null;
     }
-  }, [connection?.lastSyncedAt, i18n.language]);
+  }, [lastSyncedAt, i18n.language]);
 
   const action = isReauthRequired ? (
     <Link href="/preferences/connections" className={"shrink-0"}>

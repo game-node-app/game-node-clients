@@ -21,7 +21,7 @@
  * `gamenode` theme and stays a warning (no baseline).
  *
  * The consuming ESLint configs call `legacyColorOverrides("<package root>")`
- * and only pick up entries under their own root, because eslintrc `overrides`
+ * and only pick up entries under their own root, because `files`
  * patterns are relative to the config file. The CSS checker reads the whole
  * baseline and matches against the repo root.
  */
@@ -129,9 +129,9 @@ function getCssColorSeverity(file, options = {}) {
 }
 
 /**
- * Returns eslintrc `overrides` entries that keep the legacy baseline files
+ * Returns flat config entries that keep the legacy baseline files
  * under `packageRoot` (repo-relative, e.g. "apps/web") at `warn`. Patterns are
- * made relative to the consuming config, as eslintrc requires.
+ * made relative to the consuming config, as ESLint requires.
  */
 function legacyColorOverrides(packageRoot, baseline = LEGACY_COLOR_BASELINE) {
   const prefix = `${normalizeRoot(packageRoot)}/`;

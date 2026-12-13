@@ -14,7 +14,7 @@ import { Carousel } from "@mantine/carousel";
 import { Card, Image, Stack, Text, Title } from "@mantine/core";
 import { Game } from "@repo/wrapper/server";
 import Autoplay from "embla-carousel-autoplay";
-import { useMemo, useRef } from "react";
+import { useMemo, useState } from "react";
 
 export interface CollectionThumbnailCardProps {
   collectionId: string;
@@ -37,7 +37,7 @@ const CollectionCoverSlide = ({ game }: { game: Game }) => {
 const DEFAULT_CollectionThumbnailCard = ({
   collectionId,
 }: CollectionThumbnailCardProps) => {
-  const autoplay = useRef(Autoplay({ delay: 4000 }));
+  const [autoplay] = useState(() => Autoplay({ delay: 4000 }));
   const collectionQuery = useCollection(collectionId);
   const entriesQuery = useCollectionEntriesForCollectionId({
     collectionId,
@@ -81,7 +81,7 @@ const DEFAULT_CollectionThumbnailCard = ({
     <Card shadow="sm" padding="md" radius="md" bg={"var(--gn-paper-0)"}>
       <Card.Section>
         <Carousel
-          plugins={[autoplay.current]}
+          plugins={[autoplay]}
           height={200}
           withControls={false}
           withIndicators

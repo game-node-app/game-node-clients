@@ -138,7 +138,7 @@ The rule is `error` by default in `packages/ui`, `apps/web` and `apps/mobile`
 already violated the rule when the default was flipped is recorded in the
 generated `color-baseline.json` (repo-relative path -> violation count). Those
 files stay `warn` (`legacyColorOverrides("<package root>")` in each
-`.eslintrc`, `getCssColorSeverity` in the CSS checker).
+`eslint.config.mjs`, `getCssColorSeverity` in the CSS checker).
 
 ```bash
 bun run colors:check     # fails on new violations or growth (also part of each lint)
@@ -165,7 +165,7 @@ on purpose, and theme definitions are the token source.
 Each `lint` script runs ESLint and then:
 
 ```bash
-node ../../packages/config-eslint/bin/lint-css-colors.js src
+bun ../../packages/config-eslint/bin/lint-css-colors.js src
 ```
 
 The CLI prints `file:line:column severity message (rule)` for every finding and
@@ -177,7 +177,7 @@ subset:
 
 ```bash
 cd apps/web
-node ../../packages/config-eslint/bin/lint-css-colors.js src/components
+bun ../../packages/config-eslint/bin/lint-css-colors.js src/components
 ```
 
 The nearest `bun.lock` is used as the repo root, so the baseline
@@ -189,11 +189,15 @@ lookup also works when the command runs inside a package.
 bun run --filter @repo/eslint-config test
 ```
 
-`RuleTester` and the CSS checker run under Node's built-in test runner. The
-checker only adds `postcss` (already in the workspace through Tailwind) as a
-dev dependency. ESLint 8 legacy configs cannot reference a local plugin by
-path, so `plugin-resolver.js` maps only the `eslint-plugin-gamenode` specifier
-to `plugins/gamenode.js`. Delete it when the repo moves to flat config.
+`RuleTester` and the CSS checker run under Bun's test runner. The checker only
+adds `postcss` (already in the workspace through Tailwind) as a dev dependency.
+
+## TypeScript versions
+
+Every package type-checks with TypeScript 7, the native compiler. It has no
+JavaScript API, which typescript-eslint needs, so this package and the
+repository root (used by editors) stay on TypeScript 6. Linting does not use
+type information, so the two versions never have to agree on a type.
 
 CI runs this suite, `bun run colors:check` and the mobile theme contrast suite
 (`bun run --filter mobile test:theme`) unconditionally on every PR,
