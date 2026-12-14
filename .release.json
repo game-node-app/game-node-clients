@@ -1,0 +1,28 @@
+{
+  "source": "4ebada2a08d23ec17c0e06893eb17d87dcbaee21",
+  "changesets": [
+    ".changeset/product-analytics-events.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[3bfd452cfe807f80291ccddfa38b947185e81188...4ebada2a08d23ec17c0e06893eb17d87dcbaee21]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/4ebada2a08d23ec17c0e06893eb17d87dcbaee21",
+  "versions": {
+    "web": "1.47.1",
+    "mobile": "1.46.1"
+  }
+}
