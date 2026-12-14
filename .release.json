@@ -1,0 +1,33 @@
+{
+  "source": "8c0fdedb5845e5f902655a2c5444b7c412b5ea2a",
+  "changesets": [
+    ".changeset/retroachievements-connection.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[4ebada2a08d23ec17c0e06893eb17d87dcbaee21...8c0fdedb5845e5f902655a2c5444b7c412b5ea2a]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "admin": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/8c0fdedb5845e5f902655a2c5444b7c412b5ea2a",
+  "versions": {
+    "web": "1.48.0",
+    "admin": "1.13.0",
+    "mobile": "1.47.0"
+  }
+}
