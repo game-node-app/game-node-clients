@@ -98,6 +98,8 @@ function validateDelivery(selected, env = process.env) {
       "DOCKER_PASSWORD",
       "COOLIFY_URL",
       "COOLIFY_TOKEN",
+      "CF_ACCESS_CLIENT_ID",
+      "CF_ACCESS_CLIENT_SECRET",
     );
   for (const app of selected.filter((app) => app !== "mobile"))
     required.push(`COOLIFY_${app.toUpperCase()}_APP_UUID`);

@@ -6,6 +6,8 @@ const { validateDelivery } = require("./release-plan.cjs");
 const config = {
   url: "https://coolify.example.test",
   token: "test-token",
+  accessClientId: "access-client-id",
+  accessClientSecret: "access-client-secret",
   uuid: "webapp",
   image: "lamarcke/game-node-web",
   tag: "a".repeat(40),
@@ -55,6 +57,15 @@ test("deploys the exact image tag and waits for completion and HTTP health", asy
   );
   assert.equal(calls.at(-1).url, "https://gamenode.app");
   assert.ok(calls.every((call) => call.redirect === "error"));
+  assert.ok(
+    calls
+      .filter((call) => call.url.startsWith(config.url))
+      .every(
+        (call) =>
+          call.headers["CF-Access-Client-Id"] === config.accessClientId &&
+          call.headers["CF-Access-Client-Secret"] === config.accessClientSecret,
+      ),
+  );
 });
 
 test("rejects HTTP errors, failed/cancelled deployments, malformed responses, wrong targets, and unhealthy apps", async () => {
@@ -91,6 +102,8 @@ test("rejects unsafe configuration before making any request", async () => {
     { url: "https://coolify.example.test#fragment" },
     { uuid: "webapp/../../deploy" },
     { image: "other/image" },
+    { accessClientId: undefined },
+    { accessClientSecret: "" },
   ]) {
     const { calls, request } = mockRequest();
     await assert.rejects(deployApplication({ ...config, ...invalid }, request));
@@ -130,9 +143,15 @@ test("selected targets require their own configuration before release reservatio
     DOCKER_PASSWORD: "x",
     COOLIFY_URL: config.url,
     COOLIFY_TOKEN: "x",
+    CF_ACCESS_CLIENT_ID: "x",
+    CF_ACCESS_CLIENT_SECRET: "x",
     COOLIFY_WEB_APP_UUID: config.uuid,
   };
   validateDelivery(["web"], docker);
+  assert.throws(
+    () => validateDelivery(["web"], { ...docker, CF_ACCESS_CLIENT_SECRET: "" }),
+    /CF_ACCESS_CLIENT_SECRET/,
+  );
   assert.throws(
     () => validateDelivery(["admin"], docker),
     /COOLIFY_ADMIN_APP_UUID/,

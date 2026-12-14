@@ -109,6 +109,7 @@ Configure these repository secrets before selecting web or admin:
   `lamarcke/game-node-web` and `lamarcke/game-node-admin` Docker Hub repositories.
 - `COOLIFY_URL`: HTTPS Coolify origin, without a path, credentials, or query string.
 - `COOLIFY_TOKEN`: access to read/update/deploy the selected applications.
+- `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`: Cloudflare Access service token for `coolify.gamenode.app`.
 
 Configure repository variables:
 

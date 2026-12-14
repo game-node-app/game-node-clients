@@ -4,8 +4,14 @@ const { readFileSync } = require("node:fs");
  * Validates the Coolify endpoint and returns the `api` helper plus the origin.
  * Shared by the release deploy and the staging preview flow.
  */
-function createCoolifyClient({ url, token, request = fetch }) {
-  if (!url || !token)
+function createCoolifyClient({
+  url,
+  token,
+  accessClientId,
+  accessClientSecret,
+  request = fetch,
+}) {
+  if (!url || !token || !accessClientId || !accessClientSecret)
     throw new Error("Missing or invalid Coolify deployment configuration.");
   const base = new URL(url);
   if (
@@ -24,6 +30,8 @@ function createCoolifyClient({ url, token, request = fetch }) {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
+        "CF-Access-Client-Id": accessClientId,
+        "CF-Access-Client-Secret": accessClientSecret,
       },
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
@@ -73,13 +81,28 @@ async function waitForDeployment(
 }
 
 async function deployApplication(
-  { url, token, uuid, image, tag, healthUrl },
+  {
+    url,
+    token,
+    accessClientId,
+    accessClientSecret,
+    uuid,
+    image,
+    tag,
+    healthUrl,
+  },
   request = fetch,
   wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ) {
   if (!/^[a-zA-Z0-9]+$/.test(uuid || "") || !/^[a-f0-9]{40}$/.test(tag || ""))
     throw new Error("Missing or invalid Coolify deployment configuration.");
-  const { api } = createCoolifyClient({ url, token, request });
+  const { api } = createCoolifyClient({
+    url,
+    token,
+    accessClientId,
+    accessClientSecret,
+    request,
+  });
   const healthUrls = new Map([
     ["lamarcke/game-node-web", "https://gamenode.app"],
     ["lamarcke/game-node-admin", "https://admin.gamenode.app"],
@@ -119,6 +142,8 @@ if (require.main === module) {
   deployApplication({
     url: process.env.COOLIFY_URL,
     token: process.env.COOLIFY_TOKEN,
+    accessClientId: process.env.CF_ACCESS_CLIENT_ID,
+    accessClientSecret: process.env.CF_ACCESS_CLIENT_SECRET,
     uuid: process.env[`COOLIFY_${app.toUpperCase()}_APP_UUID`],
     image: `lamarcke/game-node-${app}`,
     tag: release.source,

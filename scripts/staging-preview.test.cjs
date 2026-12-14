@@ -12,6 +12,8 @@ const sha = "a".repeat(40);
 const config = {
     url: "https://coolify.example.test",
     token: "test-token",
+    accessClientId: "access-client-id",
+    accessClientSecret: "access-client-secret",
     uuid: "webapp",
 };
 const previewConfig = {
@@ -68,6 +70,15 @@ test("opens a preview with the PR image tag and waits for its deployment", async
     });
     assert.equal(calls.at(-1).url.includes("/deployments/"), true);
     assert.ok(calls.every((call) => call.redirect === "error"));
+    assert.ok(
+        calls
+            .filter((call) => call.url.startsWith(config.url))
+            .every(
+                (call) =>
+                    call.headers["CF-Access-Client-Id"] === config.accessClientId &&
+                    call.headers["CF-Access-Client-Secret"] === config.accessClientSecret,
+            ),
+    );
 });
 
 test("closes the preview of the pull request", async () => {

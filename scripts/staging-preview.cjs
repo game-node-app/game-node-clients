@@ -29,7 +29,7 @@ async function requireImageApplication(api, applicationPath) {
  * staging API and database; only the web image tag differs per pull request.
  */
 async function openPreview(
-    { url, token, uuid, pullRequestId, pullRequestHtmlUrl, dockerTag },
+    { url, token, accessClientId, accessClientSecret, uuid, pullRequestId, pullRequestHtmlUrl, dockerTag },
     request = fetch,
     wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ) {
@@ -37,7 +37,7 @@ async function openPreview(
     assertPreviewId(pullRequestId);
     assertDockerTag(dockerTag, `pr-${pullRequestId}-`);
     assertPullRequestUrl(pullRequestHtmlUrl, pullRequestId);
-    const { api } = createCoolifyClient({ url, token, request });
+    const { api } = createCoolifyClient({ url, token, accessClientId, accessClientSecret, request });
     const applicationPath = `/applications/${encodeURIComponent(uuid)}`;
     await requireImageApplication(api, applicationPath);
     const result = await api(`${applicationPath}/previews`, "POST", {
@@ -55,10 +55,10 @@ async function openPreview(
 }
 
 /** Deletes the preview and its container when the pull request closes. */
-async function closePreview({ url, token, uuid, pullRequestId }, request = fetch) {
+async function closePreview({ url, token, accessClientId, accessClientSecret, uuid, pullRequestId }, request = fetch) {
     if (!/^[a-zA-Z0-9]+$/.test(uuid || "")) throw new Error("Missing or invalid Coolify deployment configuration.");
     assertPreviewId(pullRequestId);
-    const { api } = createCoolifyClient({ url, token, request });
+    const { api } = createCoolifyClient({ url, token, accessClientId, accessClientSecret, request });
     const applicationPath = `/applications/${encodeURIComponent(uuid)}`;
     await requireImageApplication(api, applicationPath);
     await api(
@@ -72,13 +72,13 @@ async function closePreview({ url, token, uuid, pullRequestId }, request = fetch
 
 /** Deploys the long-lived staging site (staging.gamenode.app) with a main build. */
 async function deployStagingWeb(
-    { url, token, uuid, tag },
+    { url, token, accessClientId, accessClientSecret, uuid, tag },
     request = fetch,
     wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ) {
     if (!/^[a-zA-Z0-9]+$/.test(uuid || "")) throw new Error("Missing or invalid Coolify deployment configuration.");
     assertDockerTag(tag, "staging-");
-    const { api } = createCoolifyClient({ url, token, request });
+    const { api } = createCoolifyClient({ url, token, accessClientId, accessClientSecret, request });
     const applicationPath = `/applications/${encodeURIComponent(uuid)}`;
     await requireImageApplication(api, applicationPath);
     await api(applicationPath, "PATCH", { docker_registry_image_tag: tag });
@@ -167,6 +167,8 @@ if (require.main === module) {
     const config = {
         url: process.env.COOLIFY_URL,
         token: process.env.COOLIFY_TOKEN,
+        accessClientId: process.env.CF_ACCESS_CLIENT_ID,
+        accessClientSecret: process.env.CF_ACCESS_CLIENT_SECRET,
         uuid: process.env.COOLIFY_STAGING_WEB_APP_UUID,
     };
     const command = process.argv[2];

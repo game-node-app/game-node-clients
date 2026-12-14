@@ -52,7 +52,8 @@ Add the `staging` GitHub environment (Settings → Environments) with:
 
 - variable `COOLIFY_STAGING_WEB_APP_UUID` = `ewrgxnsuiqfkw1pdtiqdu7tx`;
 - the repository secrets already used by releases: `DOCKER_USERNAME`,
-  `DOCKER_PASSWORD`, `COOLIFY_URL`, `COOLIFY_TOKEN`.
+  `DOCKER_PASSWORD`, `COOLIFY_URL`, `COOLIFY_TOKEN`, `CF_ACCESS_CLIENT_ID`,
+  `CF_ACCESS_CLIENT_SECRET`.
 
 The Coolify token needs `write` (create/update the preview and set the image
 tag) and `deploy` (deploy it).

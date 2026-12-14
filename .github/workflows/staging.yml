@@ -58,6 +58,8 @@ jobs:
         env:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
         run: bun scripts/staging-preview.cjs open
       - name: Comment preview link
@@ -88,6 +90,8 @@ jobs:
         env:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: bun scripts/staging-preview.cjs close
@@ -129,5 +133,7 @@ jobs:
         env:
           COOLIFY_URL: ${{ secrets.COOLIFY_URL }}
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
           COOLIFY_STAGING_WEB_APP_UUID: ${{ vars.COOLIFY_STAGING_WEB_APP_UUID }}
         run: bun scripts/staging-preview.cjs deploy
