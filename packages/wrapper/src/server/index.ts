@@ -434,6 +434,7 @@ export { ReportQueueEntryDto } from './models/ReportQueueEntryDto';
 export { ReportTargetReportDto } from './models/ReportTargetReportDto';
 export type { ReportTargetSnapshotDto } from './models/ReportTargetSnapshotDto';
 export { RerollGuildBoardEntryResponseDto } from './models/RerollGuildBoardEntryResponseDto';
+export type { RetroAchievementsAchievementDetails } from './models/RetroAchievementsAchievementDetails';
 export type { Review } from './models/Review';
 export type { ReviewCommentDto } from './models/ReviewCommentDto';
 export type { ReviewScoreDistribution } from './models/ReviewScoreDistribution';

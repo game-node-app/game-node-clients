@@ -19,6 +19,7 @@ export namespace NotificationConnectionTargetDto {
         NINTENDO = 'nintendo',
         GOG = 'gog',
         AMAZONGAMES = 'amazongames',
+        RETROACHIEVEMENTS = 'retroachievements',
     }
 }
 

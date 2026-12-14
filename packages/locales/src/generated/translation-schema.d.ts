@@ -2379,6 +2379,7 @@ export type TranslationSchema = {
         ownedByPlayers: string;
         gamerscore: string;
         gamerscoreShort: string;
+        pointsShort: string;
         platformProgress: string;
         storeProgressLabel: string;
         trophies: {
@@ -4944,6 +4945,7 @@ export type TranslationSchema = {
       nintendoWii: string;
       nintendoWiiU: string;
       psn: string;
+      retroAchievements: string;
       steam: string;
       xbox: string;
     };
@@ -5046,6 +5048,7 @@ export type TranslationSchema = {
       autoImport: string;
       gamertag: string;
       psnOnlineId: string;
+      retroAchievementsUsername: string;
       steamProfileUrlExample: string;
       targetCollection: string;
       redirectConnection: string;
@@ -5060,6 +5063,7 @@ export type TranslationSchema = {
       gamertag: string;
       preferredPlatforms: string;
       psnOnlineId: string;
+      retroAchievementsUsername: string;
       steamProfileUrl: string;
       targetCollection: string;
       whatWillDo: string;

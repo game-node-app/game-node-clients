@@ -30,7 +30,8 @@ type PlaytimeSourceLabelKey =
   | "playtime.platforms.emulator"
   | "playtime.platforms.nintendoWii"
   | "playtime.platforms.nintendoWiiU"
-  | "playtime.platforms.nintendoSwitch";
+  | "playtime.platforms.nintendoSwitch"
+  | "playtime.platforms.retroAchievements";
 
 function getSourceLabelKey(
   source: UserPlaytime.source,
@@ -56,6 +57,8 @@ function getSourceLabelKey(
       return "playtime.platforms.nintendoWiiU";
     case UserPlaytime.source.NSWITCH:
       return "playtime.platforms.nintendoSwitch";
+    case UserPlaytime.source.RETROACHIEVEMENTS:
+      return "playtime.platforms.retroAchievements";
     default:
       return "playtime.platforms.steam";
   }

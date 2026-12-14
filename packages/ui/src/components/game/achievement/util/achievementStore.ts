@@ -66,6 +66,8 @@ export function getAchievementStoreLabel(
       return "Amazon Games";
     case GameAchievementGroupDto.source._26:
       return "Epic Games";
+    case GameAchievementGroupDto.source._1003:
+      return "RetroAchievements";
     default:
       return group.sourceAbbreviatedName || group.sourceName;
   }
@@ -94,6 +96,8 @@ export function getAchievementConnectionType(
       return UserConnectionDto.type.AMAZONGAMES;
     case GameAchievementGroupDto.source._26:
       return UserConnectionDto.type.EPICGAMES;
+    case GameAchievementGroupDto.source._1003:
+      return UserConnectionDto.type.RETROACHIEVEMENTS;
     default:
       return undefined;
   }
@@ -119,7 +123,9 @@ export interface AchievementGroupProgress {
 
 /** Rarity of an achievement (global owner share) or Infinity when unknown. */
 function getRarity(achievement: GameAchievementWithObtainedInfo): number {
-  const rarity = achievement.steamDetails?.globalPercentage;
+  const rarity =
+    achievement.steamDetails?.globalPercentage ??
+    achievement.retroAchievementsDetails?.globalPercentage;
   return typeof rarity === "number" && Number.isFinite(rarity)
     ? rarity
     : Number.POSITIVE_INFINITY;

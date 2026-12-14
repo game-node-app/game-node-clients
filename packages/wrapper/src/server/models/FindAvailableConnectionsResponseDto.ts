@@ -30,6 +30,7 @@ export namespace FindAvailableConnectionsResponseDto {
         NINTENDO = 'nintendo',
         GOG = 'gog',
         AMAZONGAMES = 'amazongames',
+        RETROACHIEVEMENTS = 'retroachievements',
     }
     export enum authMode {
         REDIRECT = 'redirect',

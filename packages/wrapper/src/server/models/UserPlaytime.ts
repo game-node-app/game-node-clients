@@ -38,6 +38,7 @@ export namespace UserPlaytime {
         NWII = 'nwii',
         NWIIU = 'nwiiu',
         NSWITCH = 'nswitch',
+        RETROACHIEVEMENTS = 'retroachievements',
     }
 }
 

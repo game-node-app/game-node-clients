@@ -74,7 +74,11 @@ const MatchExternalGameModal = ({ item, opened, onClose }: Props) => {
         <Group>
           <Badge variant="light">{getExternalSourceName(item.category)}</Badge>
           <Text ff="monospace">{item.sourceUid}</Text>
+          {item.platforms && (
+            <Badge variant="outline">{item.platforms}</Badge>
+          )}
         </Group>
+        {item.name && <Text size="sm">{item.name}</Text>}
         <Button variant="default" onClick={searchUtils.open}>
           {gameId ? "Change game" : "Choose game"}
         </Button>

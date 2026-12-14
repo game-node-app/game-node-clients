@@ -36,8 +36,11 @@ const GameAchievementsListItem = ({
   const { t, i18n } = useTranslation();
   const language = i18n?.resolvedLanguage || i18n?.language;
   const trophyType = achievement.psnDetails?.trophyType;
-  const rarity = achievement.steamDetails?.globalPercentage;
+  const rarity =
+    achievement.steamDetails?.globalPercentage ??
+    achievement.retroAchievementsDetails?.globalPercentage;
   const gamerscore = achievement.xboxDetails?.gamerScore;
+  const retroPoints = achievement.retroAchievementsDetails?.points;
   const obtainedAt = achievement.isObtained
     ? formatAchievementDate(achievement.obtainedAt, language)
     : undefined;
@@ -54,6 +57,11 @@ const GameAchievementsListItem = ({
   if (typeof gamerscore === "number" && Number.isFinite(gamerscore)) {
     details.push(
       t("game.page.achievements.gamerscoreShort", { score: gamerscore }),
+    );
+  }
+  if (typeof retroPoints === "number" && Number.isFinite(retroPoints)) {
+    details.push(
+      t("game.page.achievements.pointsShort", { points: retroPoints }),
     );
   }
   if (obtainedAt) {

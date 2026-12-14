@@ -317,8 +317,16 @@ const PreferencesConnectionSetup = ({ type, onClose, onRedirect }: Props) => {
         {requiresIdentifier && (
           <TextInput
             error={errors.userIdentifier?.message}
-            label={t("preferences.labels.psnOnlineId")}
-            description={t("preferences.descriptions.psnOnlineId")}
+            label={
+              type === UserConnectionDto.type.RETROACHIEVEMENTS
+                ? t("preferences.labels.retroAchievementsUsername")
+                : t("preferences.labels.psnOnlineId")
+            }
+            description={
+              type === UserConnectionDto.type.RETROACHIEVEMENTS
+                ? t("preferences.descriptions.retroAchievementsUsername")
+                : t("preferences.descriptions.psnOnlineId")
+            }
             {...register("userIdentifier")}
           />
         )}

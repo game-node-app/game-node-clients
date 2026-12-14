@@ -18,6 +18,7 @@ export namespace ImporterBatchStatusRequestDto {
         NINTENDO = 'nintendo',
         GOG = 'gog',
         AMAZONGAMES = 'amazongames',
+        RETROACHIEVEMENTS = 'retroachievements',
     }
     export enum status {
         PROCESSED = 'processed',

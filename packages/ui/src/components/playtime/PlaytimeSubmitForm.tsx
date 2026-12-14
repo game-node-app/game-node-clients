@@ -68,6 +68,10 @@ const createPlaytimeSourceOptions = (
     value: source.EMULATOR,
   },
   { label: t("playtime.platforms.xbox"), value: source.XBOX },
+  {
+    label: t("playtime.platforms.retroAchievements"),
+    value: source.RETROACHIEVEMENTS,
+  },
 ];
 
 const createPlaytimeSubmitFormSchema = (

@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { PsnAchievementDetails } from './PsnAchievementDetails';
+import type { RetroAchievementsAchievementDetails } from './RetroAchievementsAchievementDetails';
 import type { SteamAchievementDetails } from './SteamAchievementDetails';
 import type { XboxAchievementDetails } from './XboxAchievementDetails';
 export type GameAchievementDto = {
@@ -21,6 +22,7 @@ export type GameAchievementDto = {
     steamDetails?: SteamAchievementDetails | null;
     psnDetails?: PsnAchievementDetails | null;
     xboxDetails?: XboxAchievementDetails | null;
+    retroAchievementsDetails?: RetroAchievementsAchievementDetails | null;
 };
 export namespace GameAchievementDto {
     export enum source {
@@ -48,6 +50,7 @@ export namespace GameAchievementDto {
         '_121' = 121,
         '_1001' = 1001,
         '_1002' = 1002,
+        '_1003' = 1003,
     }
 }
 

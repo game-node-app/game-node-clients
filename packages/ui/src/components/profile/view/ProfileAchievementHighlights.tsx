@@ -96,7 +96,9 @@ function GameAchievementHighlights({
       )}
       {recent.map(({ achievement, sourceName }) => {
         const game = gamesById.get(achievement.gameId);
-        const rarity = achievement.steamDetails?.globalPercentage;
+        const rarity =
+          achievement.steamDetails?.globalPercentage ??
+          achievement.retroAchievementsDetails?.globalPercentage;
         return (
           <Paper
             key={`${achievement.source}-${achievement.externalGameId}-${achievement.externalId}`}
