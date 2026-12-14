@@ -20,11 +20,15 @@ type PlatformLabelKey =
   | "onboarding.welcome.platforms.xbox"
   | "onboarding.welcome.platforms.epic"
   | "onboarding.welcome.platforms.gog"
-  | "onboarding.welcome.platforms.nintendo";
+  | "onboarding.welcome.platforms.nintendo"
+  | "onboarding.welcome.platforms.amazonGames"
+  | "onboarding.welcome.platforms.retroAchievements";
 
 type PlatformShortLabelKey =
   | "onboarding.welcome.platformsShort.playstation"
-  | "onboarding.welcome.platformsShort.epic";
+  | "onboarding.welcome.platformsShort.epic"
+  | "onboarding.welcome.platformsShort.amazonGames"
+  | "onboarding.welcome.platformsShort.retroAchievements";
 
 const PLATFORMS: PlatformEntry[] = [
   { icon: "steam", labelKey: "onboarding.welcome.platforms.steam" },
@@ -41,6 +45,16 @@ const PLATFORMS: PlatformEntry[] = [
   },
   { icon: "gog", labelKey: "onboarding.welcome.platforms.gog" },
   { icon: "nintendo", labelKey: "onboarding.welcome.platforms.nintendo" },
+  {
+    icon: "amazongames",
+    labelKey: "onboarding.welcome.platforms.amazonGames",
+    shortLabelKey: "onboarding.welcome.platformsShort.amazonGames",
+  },
+  {
+    icon: "retroachievements",
+    labelKey: "onboarding.welcome.platforms.retroAchievements",
+    shortLabelKey: "onboarding.welcome.platformsShort.retroAchievements",
+  },
 ];
 
 /**

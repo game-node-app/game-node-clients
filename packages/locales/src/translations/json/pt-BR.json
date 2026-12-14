@@ -2,12 +2,12 @@
   "about": {
     "meta": {
       "title": "Sobre o GameNode",
-      "description": "O GameNode junta sua biblioteca da Steam, PlayStation, Xbox, Epic Games, Nintendo e GOG, guarda suas horas, reviews e conquistas e mostra o que seus amigos estão jogando."
+      "description": "O GameNode junta sua biblioteca da Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements, guarda suas horas, reviews e conquistas e mostra o que seus amigos estão jogando."
     },
     "hero": {
       "titleStart": "Cada jogo que você jogou merece ",
       "titleHighlight": "um lugar.",
-      "description": "O GameNode junta sua biblioteca da Steam, PlayStation, Xbox, Epic Games, Nintendo e GOG, guarda suas horas, reviews e conquistas e mostra o que seus amigos estão jogando.",
+      "description": "O GameNode junta sua biblioteca da Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements, guarda suas horas, reviews e conquistas e mostra o que seus amigos estão jogando.",
       "primaryCta": "Criar minha conta grátis",
       "secondaryCta": "Conhecer o Premium",
       "footnote": "Grátis para organizar. Código aberto.",
@@ -46,7 +46,7 @@
         },
         "sync": {
           "title": "Sincronização",
-          "description": "Steam, PlayStation, Xbox, Epic Games, Nintendo e GOG, com tempo de jogo."
+          "description": "Conecte Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements para sincronizar sua biblioteca."
         },
         "collections": {
           "title": "Coleções",
@@ -266,14 +266,16 @@
     "connections": {
       "eyebrow": "Conexões",
       "title": "Conecte uma vez. Sua biblioteca se atualiza sozinha.",
-      "description": "Importe sua biblioteca e seu tempo de jogo das suas contas Steam, PlayStation, Xbox, Epic Games, Nintendo e GOG.",
+      "description": "Importe sua biblioteca, seu tempo de jogo e suas conquistas das suas contas Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements.",
       "platforms": {
         "steam": "Steam",
         "playstation": "PlayStation",
         "xbox": "Xbox",
         "epicGames": "Epic Games",
         "nintendo": "Nintendo",
-        "gog": "GOG"
+        "gog": "GOG",
+        "amazonGames": "Amazon Games",
+        "retroAchievements": "RetroAchievements"
       },
       "chips": {
         "library": "Biblioteca",
@@ -3434,7 +3436,7 @@
   },
   "journal": {
     "achievements": {
-      "autoUpdate": "Estas informações são atualizadas automaticamente de forma periódica* a partir das plataformas de jogos que você conecta ao seu perfil GameNode, como Steam, Xbox e PlayStation.",
+      "autoUpdate": "Estas informações são atualizadas automaticamente de forma periódica* a partir das plataformas de jogos que você conecta ao seu perfil GameNode, como Steam, Xbox, PlayStation e RetroAchievements.",
       "count_one": "{{count}} conquista",
       "count_other": "{{count}} conquistas",
       "description": "Esta seção do diário é dedicada a exibir as conquistas que você obteve nos jogos que joga. É uma forma de celebrar seus marcos de jogo e compartilhar suas realizações com a comunidade.",
@@ -3449,7 +3451,7 @@
       "updateNote": "*A frequência de atualização pode variar com base na plataforma e nas limitações de sua API.",
       "emptyTitle": "Nenhuma conquista ainda",
       "emptyDescription": "As conquistas que este usuário desbloquear nos jogos vão aparecer aqui.",
-      "emptyDescriptionOwn": "Vincule Steam, PlayStation ou Xbox e as conquistas que você desbloquear vão aparecer aqui.",
+      "emptyDescriptionOwn": "Vincule Steam, PlayStation, Xbox ou RetroAchievements e as conquistas que você desbloquear vão aparecer aqui.",
       "emptyAction": "Vincular conta"
     },
     "loading": "Carregando Diário...",
@@ -3496,7 +3498,7 @@
       "popularReviews": "Reviews que os jogadores estão comentando",
       "connectionsLabel": "CONEXÕES",
       "connectionsTitle": "Suas plataformas. Um único GameNode.",
-      "connectionsDescription": "Uma biblioteca conectada, para reunir sua jornada em cada plataforma.",
+      "connectionsDescription": "Reúna suas bibliotecas da Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements em um só lugar.",
       "aiLabel": "GAMENODE + IA",
       "aiTitle": "Sua biblioteca, dentro do seu assistente.",
       "aiDescription": "Conecte o GameNode ao Claude, ChatGPT, Codex ou Claude Code. Peça recomendações com base no que você joga, atualize seu backlog e escreva reviews conversando. Você aprova cada permissão.",
@@ -3539,7 +3541,7 @@
         },
         "features": {
           "library": "Biblioteca, avaliações e diário de jogos",
-          "import": "Importação da Steam, PSN e Xbox",
+          "import": "Importação da Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements",
           "achievements": "Conquistas e retrospectiva anual",
           "videoCover": "Capa do perfil em vídeo",
           "animatedBorder": "Borda animada no avatar",
@@ -3863,7 +3865,7 @@
         "includeUnrated": "Incluir jogos sem nota"
       },
       "playtime": {
-        "syncedNote": "Usa apenas o tempo sincronizado (Steam, PSN, Xbox).",
+        "syncedNote": "Usa apenas o tempo sincronizado (Steam, PSN, Xbox, Epic Games, Nintendo, GOG, RetroAchievements).",
         "under5": "Menos de 5 h",
         "from5To20": "5–20 h",
         "from20To50": "20–50 h",
@@ -4230,7 +4232,7 @@
     "states": {
       "empty": {
         "title": "Sua biblioteca está vazia",
-        "description": "Importe da Steam, PlayStation, Xbox, GOG ou Epic, ou adicione jogos manualmente.",
+        "description": "Importe da Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games ou RetroAchievements, ou adicione jogos manualmente.",
         "import": "Importar jogos",
         "search": "Buscar jogos"
       },
@@ -5252,7 +5254,7 @@
       },
       "playedThisYear": "Jogados este ano",
       "playtime": "Tempo de Jogo",
-      "playtimeNote1": "Baseado em dados de conexões disponíveis (ex: Steam, PSN).",
+      "playtimeNote1": "Baseado em dados de conexões disponíveis (ex: Steam, PSN, RetroAchievements).",
       "playtimeNote2": "O tempo real de jogo pode ser muito maior.",
       "releaseYear": "Ano de lançamento",
       "reviewed": "Avaliados",
@@ -5970,7 +5972,7 @@
       "comingSoon": "Em breve",
       "available": {
         "library": "Biblioteca de jogos",
-        "imports": "Importação da Steam, PSN e Xbox",
+        "imports": "Importação da Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements",
         "achievements": "Conquistas",
         "reviews": "Avaliações",
         "journal": "Diário de jogos",
@@ -6827,7 +6829,7 @@
       },
       "rows": {
         "library": "Biblioteca, avaliações e diário de jogos",
-        "import": "Importação da Steam, PSN e Xbox",
+        "import": "Importação da Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements",
         "achievements": "Conquistas e retrospectiva anual",
         "sync": "Sincronização de playtime e conquistas",
         "syncFree": "A cada 24 horas",
@@ -6862,7 +6864,7 @@
         "cta": "Começar grátis",
         "features": {
           "library": "Biblioteca, avaliações e diário de jogos",
-          "import": "Importação da Steam, PSN e Xbox",
+          "import": "Importação da Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements",
           "achievements": "Conquistas e retrospectiva anual",
           "collections": "Até 5 coleções"
         }
@@ -7233,7 +7235,7 @@
     },
     "welcome": {
       "title": "Cada jogo que você viveu merece um lugar.",
-      "description": "Reúna Steam, PlayStation, Xbox, Epic, GOG e Nintendo em uma única estante. Monte seu perfil em menos de 1 minuto. Grátis, open source e sem anúncios.",
+      "description": "Reúna Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games e RetroAchievements em uma única estante. Monte seu perfil em menos de 1 minuto. Grátis, open source e sem anúncios.",
       "descriptionCompact": "Reúna Steam, PlayStation, Xbox e seus jogos favoritos em uma estante só sua. Leva menos de 1 minuto, grátis e sem anúncios.",
       "factTime": "Leva ~60 segundos",
       "factFree": "100% gratuito · sem anúncios",
@@ -7247,11 +7249,15 @@
         "xbox": "Xbox",
         "epic": "Epic Games",
         "gog": "GOG",
-        "nintendo": "Nintendo"
+        "nintendo": "Nintendo",
+        "amazonGames": "Amazon Games",
+        "retroAchievements": "RetroAchievements"
       },
       "platformsShort": {
         "playstation": "PSN",
-        "epic": "Epic"
+        "epic": "Epic",
+        "amazonGames": "Amazon",
+        "retroAchievements": "Retro"
       },
       "teaserTitle": "Sua estante está pronta para começar",
       "teaserText": "A cada passo você vê seu perfil e suas capas ganhando forma aqui.",
@@ -7331,6 +7337,8 @@
         "steam": "Biblioteca, horas jogadas e conquistas",
         "playstation": "Troféus, biblioteca e horas jogadas",
         "xbox": "Conquistas, Game Pass e histórico de console",
+        "amazonGames": "Jogos de PC da sua biblioteca da Amazon Games",
+        "retroAchievements": "Jogos retrô e conquistas",
         "other": "Conecte agora ou depois"
       },
       "status": {

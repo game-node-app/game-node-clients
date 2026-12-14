@@ -24,7 +24,7 @@ Secondary audience: the GameNode team uses `apps/admin` to moderate reports and 
 
 ## Product Purpose
 
-A player's history is scattered across stores, consoles and spreadsheets. GameNode brings Steam, PlayStation, Xbox, Epic Games, Nintendo and GOG libraries together into one profile that belongs to the player. That profile holds playtime, reviews and achievements, and shows what they're playing and what they've finished.
+A player's history is scattered across stores, consoles and spreadsheets. GameNode brings Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements libraries together into one profile that belongs to the player. That profile holds playtime, reviews and achievements, and shows what they're playing and what they've finished.
 
 Success means a player trusts GameNode as the complete record of their gaming life and keeps coming back to it, whether to log, plan, review or see what friends are playing.
 
@@ -37,7 +37,7 @@ Success means a player trusts GameNode as the complete record of their gaming li
 
 ## Operating Context
 
-- Platform connections and imports (Steam, PSN, Xbox, Epic, Nintendo, GOG). Some of them use step-by-step linking guides (`apps/web/public/img/*-link-guide.*`).
+- Platform connections and imports (Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games, RetroAchievements). Some of them use step-by-step linking guides (`apps/web/public/img/*-link-guide.*`).
 - Day-to-day logging: game statuses (playing, planned, completed, dropped), journal sessions with hours, achievements synced from connected platforms, and XP and levels earned inside GameNode.
 - Discovery: Explore (trending by week, month or year, with genre and platform filters), time-to-beat estimates and recommendations.
 - Social: following, activity feed, posts, comments, likes and notifications.

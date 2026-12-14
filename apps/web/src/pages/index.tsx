@@ -34,6 +34,21 @@ const PopularSection = dynamic(
 );
 
 const asset = (file: string) => `/img/landing/${file}`;
+
+const CONNECTION_PLATFORMS = [
+  { name: "Steam", icon: "780e4.svg" },
+  { name: "PlayStation", icon: "1255f.svg" },
+  { name: "Xbox", icon: "24331.svg" },
+  { name: "Epic Games", icon: "317b0.svg" },
+  { name: "Nintendo", icon: "nintendo.svg" },
+  { name: "GOG", icon: "b5a83.svg" },
+  { name: "Amazon Games", icon: "amazongames.png" },
+  { name: "RetroAchievements", icon: "retroachievements.png" },
+] as const;
+
+/** Four stacked rows per side of the hub, matching the curve endpoints. */
+const CONNECTION_ROW_TOPS = ["4%", "29.4%", "54.6%", "80%"] as const;
+
 const Home = () => {
   const { t } = useTranslation();
   const userId = useUserId();
@@ -268,7 +283,7 @@ const Home = () => {
           <Box className={styles.diagram}>
             <img
               className={styles.curves}
-              src={asset("e3516.svg")}
+              src={asset("connections-curves-8.svg")}
               alt=""
               loading="lazy"
             />
@@ -281,24 +296,17 @@ const Home = () => {
                 loading="lazy"
               />
             </Box>
-            {[
-              ["Steam", "780e4.svg"],
-              ["Xbox", "24331.svg"],
-              ["PlayStation", "1255f.svg"],
-              ["Epic Games", "317b0.svg"],
-              ["GOG", "b5a83.svg"],
-              ["Ubisoft", "7fdb2.svg"],
-            ].map(([name, file], i) => (
+            {CONNECTION_PLATFORMS.map(({ name, icon }, i) => (
               <Box
                 className={styles.platform}
                 key={name}
                 style={{
-                  left: i < 3 ? "10%" : "82.73%",
-                  top: `${5.26 + (i % 3) * 34.21}%`,
+                  left: i < 4 ? "10%" : "82.73%",
+                  top: CONNECTION_ROW_TOPS[i % 4],
                 }}
               >
                 <Box className={styles.platformIcon}>
-                  <img src={asset(file!)} alt="" loading="lazy" />
+                  <img src={asset(icon)} alt="" loading="lazy" />
                 </Box>
                 <Text size="sm" mt={9}>
                   {name}

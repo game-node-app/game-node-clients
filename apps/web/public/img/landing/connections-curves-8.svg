@@ -1,0 +1,62 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1100" height="500" viewBox="0 0 1100 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Connections Curves">
+<path id="base-0" d="M150 60C283.333 186.667 416.667 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-0" d="M150 60C283.333 186.667 416.667 250 550 250" stroke-width="2" stroke="url(#beam-grad-0)"/>
+<path id="base-1" d="M150 187C283.333 229 416.667 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-1" d="M150 187C283.333 229 416.667 250 550 250" stroke-width="2" stroke="url(#beam-grad-1)"/>
+<path id="base-2" d="M150 313C283.333 271 416.667 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-2" d="M150 313C283.333 271 416.667 250 550 250" stroke-width="2" stroke="url(#beam-grad-2)"/>
+<path id="base-3" d="M150 440C283.333 313.333 416.667 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-3" d="M150 440C283.333 313.333 416.667 250 550 250" stroke-width="2" stroke="url(#beam-grad-3)"/>
+<path id="base-4" d="M950 60C816.667 186.667 683.333 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-4" d="M950 60C816.667 186.667 683.333 250 550 250" stroke-width="2" stroke="url(#beam-grad-4)"/>
+<path id="base-5" d="M950 187C816.667 229 683.333 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-5" d="M950 187C816.667 229 683.333 250 550 250" stroke-width="2" stroke="url(#beam-grad-5)"/>
+<path id="base-6" d="M950 313C816.667 271 683.333 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-6" d="M950 313C816.667 271 683.333 250 550 250" stroke-width="2" stroke="url(#beam-grad-6)"/>
+<path id="base-7" d="M950 440C816.667 313.333 683.333 250 550 250" stroke-width="1.5" stroke="#292929"/>
+<path id="beam-7" d="M950 440C816.667 313.333 683.333 250 550 250" stroke-width="2" stroke="url(#beam-grad-7)"/>
+</g>
+<defs>
+<radialGradient id="beam-grad-0" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(350 155) scale(200 95)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beam-grad-1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(350 218.5) scale(200 31.5)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beam-grad-2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(350 281.5) scale(200 31.5)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beam-grad-3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(350 345) scale(200 95)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beam-grad-4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(750 155) scale(200 95)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beam-grad-5" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(750 218.5) scale(200 31.5)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beam-grad-6" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(750 281.5) scale(200 31.5)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="beam-grad-7" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(750 345) scale(200 95)">
+<stop stop-color="#F15025" stop-opacity="0.9"/>
+<stop offset="0.55" stop-color="#F15025" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#F15025" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

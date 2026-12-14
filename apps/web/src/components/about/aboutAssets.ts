@@ -30,7 +30,10 @@ const PLATFORM_ICONS = {
   playstation: landingAsset("1255f.svg"),
   xbox: landingAsset("24331.svg"),
   epicGames: landingAsset("317b0.svg"),
+  nintendo: aboutAsset("icon-nintendo.svg"),
   gog: landingAsset("b5a83.svg"),
+  amazonGames: aboutAsset("icon-amazongames.png"),
+  retroAchievements: aboutAsset("icon-retroachievements.png"),
 } as const;
 
 export { aboutAsset, landingAsset, LANDING_ASSETS, PLATFORM_ICONS };

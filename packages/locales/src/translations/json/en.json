@@ -2,12 +2,12 @@
   "about": {
     "meta": {
       "title": "About GameNode",
-      "description": "GameNode brings together your Steam, PlayStation, Xbox, Epic Games, Nintendo and GOG libraries, keeps your hours, reviews and achievements, and shows what your friends are playing."
+      "description": "GameNode brings together your Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements libraries, keeps your hours, reviews and achievements, and shows what your friends are playing."
     },
     "hero": {
       "titleStart": "Every game you've played deserves ",
       "titleHighlight": "a place.",
-      "description": "GameNode brings together your Steam, PlayStation, Xbox, Epic Games, Nintendo and GOG libraries, keeps your hours, reviews and achievements, and shows what your friends are playing.",
+      "description": "GameNode brings together your Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements libraries, keeps your hours, reviews and achievements, and shows what your friends are playing.",
       "primaryCta": "Create my free account",
       "secondaryCta": "Explore Premium",
       "footnote": "Free to organize. Open source.",
@@ -46,7 +46,7 @@
         },
         "sync": {
           "title": "Sync",
-          "description": "Steam, PlayStation, Xbox, Epic Games, Nintendo and GOG, with playtime."
+          "description": "Connect Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements to sync your library."
         },
         "collections": {
           "title": "Collections",
@@ -266,14 +266,16 @@
     "connections": {
       "eyebrow": "Connections",
       "title": "Connect once. Your library updates itself.",
-      "description": "Import your library and playtime from your Steam, PlayStation, Xbox, Epic Games, Nintendo and GOG accounts.",
+      "description": "Import your library, playtime and achievements from your Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements accounts.",
       "platforms": {
         "steam": "Steam",
         "playstation": "PlayStation",
         "xbox": "Xbox",
         "epicGames": "Epic Games",
         "nintendo": "Nintendo",
-        "gog": "GOG"
+        "gog": "GOG",
+        "amazonGames": "Amazon Games",
+        "retroAchievements": "RetroAchievements"
       },
       "chips": {
         "library": "Library",
@@ -3434,7 +3436,7 @@
   },
   "journal": {
     "achievements": {
-      "autoUpdate": "This information is automatically updated periodically* from the gaming platforms you connect to your GameNode profile, such as Steam, Xbox and PlayStation.",
+      "autoUpdate": "This information is automatically updated periodically* from the gaming platforms you connect to your GameNode profile, such as Steam, Xbox, PlayStation and RetroAchievements.",
       "count_one": "{{count}} achievement",
       "count_other": "{{count}} achievements",
       "description": "This section of the journal is dedicated to showcasing the achievements you've obtained in the games you play. It's a way to celebrate your gaming milestones and share your accomplishments with the community.",
@@ -3449,7 +3451,7 @@
       "updateNote": "*The update frequency may vary based on the platform and its API limitations.",
       "emptyTitle": "No achievements yet",
       "emptyDescription": "Achievements this user unlocks in their games will show up here.",
-      "emptyDescriptionOwn": "Link Steam, PlayStation or Xbox and the achievements you unlock will show up here.",
+      "emptyDescriptionOwn": "Link Steam, PlayStation, Xbox or RetroAchievements and the achievements you unlock will show up here.",
       "emptyAction": "Link an account"
     },
     "loading": "Loading Journal...",
@@ -3496,7 +3498,7 @@
       "popularReviews": "Reviews players are talking about",
       "connectionsLabel": "CONNECTIONS",
       "connectionsTitle": "Your platforms. One GameNode.",
-      "connectionsDescription": "A connected library to bring together your journey on every platform.",
+      "connectionsDescription": "Bring together your Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements libraries in one place.",
       "aiLabel": "GAMENODE + AI",
       "aiTitle": "Your library, inside your assistant.",
       "aiDescription": "Connect GameNode to Claude, ChatGPT, Codex or Claude Code. Ask for recommendations based on what you play, update your backlog and draft reviews in conversation. You approve every permission.",
@@ -3539,7 +3541,7 @@
         },
         "features": {
           "library": "Library, reviews and game journal",
-          "import": "Steam, PSN and Xbox import",
+          "import": "Imports from Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements",
           "achievements": "Achievements and yearly recap",
           "videoCover": "Video profile cover",
           "animatedBorder": "Animated avatar border",
@@ -3863,7 +3865,7 @@
         "includeUnrated": "Include unrated games"
       },
       "playtime": {
-        "syncedNote": "Uses synced playtime only (Steam, PSN, Xbox).",
+        "syncedNote": "Uses synced playtime only (Steam, PSN, Xbox, Epic Games, Nintendo, GOG, RetroAchievements).",
         "under5": "Under 5 h",
         "from5To20": "5–20 h",
         "from20To50": "20–50 h",
@@ -4230,7 +4232,7 @@
     "states": {
       "empty": {
         "title": "Your library is empty",
-        "description": "Import from Steam, PlayStation, Xbox, GOG or Epic, or add games manually.",
+        "description": "Import from Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games or RetroAchievements, or add games manually.",
         "import": "Import games",
         "search": "Search games"
       },
@@ -5252,7 +5254,7 @@
       },
       "playedThisYear": "Played this year",
       "playtime": "Playtime",
-      "playtimeNote1": "Based on data from available connections (e.g. Steam, PSN).",
+      "playtimeNote1": "Based on data from available connections (e.g. Steam, PSN, RetroAchievements).",
       "playtimeNote2": "Actual playtime may be much greater.",
       "releaseYear": "Release year",
       "reviewed": "Reviewed",
@@ -5970,7 +5972,7 @@
       "comingSoon": "Coming soon",
       "available": {
         "library": "Game library",
-        "imports": "Steam, PSN and Xbox imports",
+        "imports": "Imports from Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements",
         "achievements": "Achievements",
         "reviews": "Reviews",
         "journal": "Game journal",
@@ -6827,7 +6829,7 @@
       },
       "rows": {
         "library": "Library, reviews, and game journal",
-        "import": "Steam, PSN, and Xbox import",
+        "import": "Imports from Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements",
         "achievements": "Achievements and yearly wrapped",
         "sync": "Playtime and achievement sync",
         "syncFree": "Every 24 hours",
@@ -6862,7 +6864,7 @@
         "cta": "Start free",
         "features": {
           "library": "Library, reviews, and game journal",
-          "import": "Steam, PSN, and Xbox import",
+          "import": "Imports from Steam, PSN, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements",
           "achievements": "Achievements and yearly wrapped",
           "collections": "Up to 5 collections"
         }
@@ -7233,7 +7235,7 @@
     },
     "welcome": {
       "title": "Every game you have lived deserves a place.",
-      "description": "Bring Steam, PlayStation, Xbox, Epic, GOG and Nintendo together on one shelf. Set up your profile in under a minute. Free, open source and no ads.",
+      "description": "Bring Steam, PlayStation, Xbox, Epic Games, Nintendo, GOG, Amazon Games and RetroAchievements together on one shelf. Set up your profile in under a minute. Free, open source and no ads.",
       "descriptionCompact": "Bring Steam, PlayStation, Xbox and your favorite games onto a shelf of your own. It takes under a minute, free and no ads.",
       "factTime": "Takes about 60 seconds",
       "factFree": "100% free, no ads",
@@ -7247,11 +7249,15 @@
         "xbox": "Xbox",
         "epic": "Epic Games",
         "gog": "GOG",
-        "nintendo": "Nintendo"
+        "nintendo": "Nintendo",
+        "amazonGames": "Amazon Games",
+        "retroAchievements": "RetroAchievements"
       },
       "platformsShort": {
         "playstation": "PSN",
-        "epic": "Epic"
+        "epic": "Epic",
+        "amazonGames": "Amazon",
+        "retroAchievements": "Retro"
       },
       "teaserTitle": "Your shelf is ready to begin",
       "teaserText": "At each step you see your profile and covers take shape here.",
@@ -7331,6 +7337,8 @@
         "steam": "Library, playtime and achievements",
         "playstation": "Trophies, library and playtime",
         "xbox": "Achievements, Game Pass and console history",
+        "amazonGames": "PC games in your Amazon Games library",
+        "retroAchievements": "Retro games and achievements",
         "other": "Connect now or later"
       },
       "status": {
