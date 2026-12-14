@@ -14,6 +14,7 @@ export const IMPORTER_VALID_SOURCES = [
   "nintendo",
   "gog",
   "amazongames",
+  "retroachievements",
 ] as const;
 
 export type ImporterSource = (typeof IMPORTER_VALID_SOURCES)[number];

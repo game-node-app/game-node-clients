@@ -7,6 +7,7 @@ export type UnmappedExternalGameDto = {
     sourceUid: string;
     category: UnmappedExternalGameDto.category;
     name: string | null;
+    platforms: string | null;
     ownerCount: number;
 };
 export namespace UnmappedExternalGameDto {
@@ -35,6 +36,7 @@ export namespace UnmappedExternalGameDto {
         '_121' = 121,
         '_1001' = 1001,
         '_1002' = 1002,
+        '_1003' = 1003,
     }
 }
 

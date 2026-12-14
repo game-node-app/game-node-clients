@@ -31,6 +31,7 @@ export namespace UserConnectionDto {
         NINTENDO = 'nintendo',
         GOG = 'gog',
         AMAZONGAMES = 'amazongames',
+        RETROACHIEVEMENTS = 'retroachievements',
     }
 }
 

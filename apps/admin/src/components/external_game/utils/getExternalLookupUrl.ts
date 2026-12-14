@@ -10,6 +10,8 @@ export function getExternalLookupUrl(item: {
     case EGameExternalGameCategory.EpicGamesNamespace:
       // An Epic namespace is a sandbox ID on egdata.
       return `https://egdata.app/sandboxes/${item.sourceUid}`;
+    case EGameExternalGameCategory.RetroAchievements:
+      return `https://retroachievements.org/game/${item.sourceUid}`;
     default:
       return undefined;
   }

@@ -49,6 +49,7 @@ export namespace JournalAchievementsGameGroup {
         '_121' = 121,
         '_1001' = 1001,
         '_1002' = 1002,
+        '_1003' = 1003,
     }
 }
 

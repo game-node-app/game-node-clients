@@ -42,6 +42,11 @@ const mocks = vi.hoisted(() => ({
         authMode: "delegated_code",
         isImporterViable: true,
       },
+      {
+        type: "retroachievements",
+        authMode: "public_identifier",
+        isImporterViable: true,
+      },
     ],
     error: null as Error | null,
     isLoading: false,
@@ -237,6 +242,34 @@ describe("shared connection setup", () => {
       ).toHaveBeenCalledWith({
         type: "psn",
         userIdentifier: "online-id",
+        isAutoImportEnabled: false,
+        autoImportCollectionId: undefined,
+      }),
+    );
+    expect(
+      ConnectionsService.connectionsControllerInitRedirectAuthV1,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("uses the RetroAchievements username label and submits without redirecting", async () => {
+    renderUI(
+      <PreferencesConnectionSetup
+        type={UserConnectionDto.type.RETROACHIEVEMENTS}
+      />,
+    );
+    expect(
+      screen.getByLabelText("preferences.labels.retroAchievementsUsername"),
+    ).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "  RetroPlayer  " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "actions.submit" }));
+    await waitFor(() =>
+      expect(
+        ConnectionsService.connectionsControllerCreateOrUpdateV1,
+      ).toHaveBeenCalledWith({
+        type: "retroachievements",
+        userIdentifier: "RetroPlayer",
         isAutoImportEnabled: false,
         autoImportCollectionId: undefined,
       }),

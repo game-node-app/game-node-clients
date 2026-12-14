@@ -66,22 +66,6 @@ export class ConnectionsService {
         });
     }
     /**
-     * @param type
-     * @returns void
-     * @throws ApiError
-     */
-    public static connectionsControllerRetrySyncV1(
-        type: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/v1/connections/own/{type}/sync',
-            path: {
-                'type': type,
-            },
-        });
-    }
-    /**
      * @param userId
      * @returns UserConnectionDto
      * @throws ApiError
@@ -210,6 +194,22 @@ export class ConnectionsService {
             },
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param type
+     * @returns void
+     * @throws ApiError
+     */
+    public static connectionsControllerRetrySyncV1(
+        type: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/v1/connections/own/{type}/sync',
+            path: {
+                'type': type,
+            },
         });
     }
 }

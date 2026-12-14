@@ -21,6 +21,7 @@ const SOURCE_LABEL_KEYS = {
   [UserPlaytime.source.NWII]: "playtime.platforms.nintendoWii",
   [UserPlaytime.source.NWIIU]: "playtime.platforms.nintendoWiiU",
   [UserPlaytime.source.NSWITCH]: "playtime.platforms.nintendoSwitch",
+  [UserPlaytime.source.RETROACHIEVEMENTS]: "playtime.platforms.retroAchievements",
 } as const satisfies Record<UserPlaytime.source, string>;
 
 const formatHours = (seconds: number) => `${Math.ceil(seconds / 3600)} h`;

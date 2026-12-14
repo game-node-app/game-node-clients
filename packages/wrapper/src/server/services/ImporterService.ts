@@ -81,7 +81,7 @@ export class ImporterService {
      * @throws ApiError
      */
     public static importerControllerImportBatchV1(
-        source: 'steam' | 'psn' | 'xbox' | 'epicgames' | 'nintendo' | 'gog' | 'amazongames',
+        source: 'steam' | 'psn' | 'xbox' | 'epicgames' | 'nintendo' | 'gog' | 'amazongames' | 'retroachievements',
         requestBody: ImporterBatchImportRequestDto,
     ): CancelablePromise<ImporterBatchImportResponseDto> {
         return __request(OpenAPI, {

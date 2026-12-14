@@ -20,7 +20,7 @@ export class ExternalGameService {
      * @throws ApiError
      */
     public static externalGameControllerFindAllV1(
-        category?: 1 | 3 | 5 | 10 | 11 | 13 | 14 | 15 | 20 | 22 | 23 | 26 | 28 | 29 | 30 | 31 | 32 | 36 | 37 | 54 | 55 | 121 | 1001 | 1002,
+        category?: 1 | 3 | 5 | 10 | 11 | 13 | 14 | 15 | 20 | 22 | 23 | 26 | 28 | 29 | 30 | 31 | 32 | 36 | 37 | 54 | 55 | 121 | 1001 | 1002 | 1003,
         uids?: Array<string>,
         limit: number = 20,
         offset?: number,
@@ -59,7 +59,7 @@ export class ExternalGameService {
      * @throws ApiError
      */
     public static externalGameControllerFindUnmappedEntriesV1(
-        category?: 1 | 3 | 5 | 10 | 11 | 13 | 14 | 15 | 20 | 22 | 23 | 26 | 28 | 29 | 30 | 31 | 32 | 36 | 37 | 54 | 55 | 121 | 1001 | 1002,
+        category?: 1 | 3 | 5 | 10 | 11 | 13 | 14 | 15 | 20 | 22 | 23 | 26 | 28 | 29 | 30 | 31 | 32 | 36 | 37 | 54 | 55 | 121 | 1001 | 1002 | 1003,
         limit: number = 20,
         offset?: number,
     ): CancelablePromise<FindUnmappedExternalGamesResponseDto> {

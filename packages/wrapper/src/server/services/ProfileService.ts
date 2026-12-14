@@ -106,7 +106,7 @@ export class ProfileService {
      * @throws ApiError
      */
     public static profileControllerSlugAvailableV1(
-        username?: string,
+        username: string,
     ): CancelablePromise<SlugAvailabilityDto> {
         return __request(OpenAPI, {
             method: 'GET',

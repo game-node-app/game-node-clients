@@ -21,6 +21,10 @@ export function getConnectionProfileURL(connection: UserConnectionDto) {
       type.EPICGAMES,
       () => `https://store.epicgames.com/u/${connection.sourceUserId}`,
     )
+    .with(
+      type.RETROACHIEVEMENTS,
+      () => `https://retroachievements.org/user/${connection.sourceUsername}`,
+    )
     // These providers have no public profile URL mapped here.
     .with(type.NINTENDO, type.GOG, type.AMAZONGAMES, () => undefined)
     .exhaustive();

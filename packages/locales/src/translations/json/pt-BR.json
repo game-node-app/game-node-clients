@@ -2375,6 +2375,7 @@
         "ownedByPlayers": "{{percent}}% dos jogadores",
         "gamerscore": "Gamerscore {{obtained}} de {{total}}",
         "gamerscoreShort": "+{{score}} G",
+        "pointsShort": "+{{points}} pts",
         "platformProgress": "Progresso por plataforma",
         "storeProgressLabel": "Progresso de conquistas em {{store}}",
         "trophies": {
@@ -4940,6 +4941,7 @@
       "nintendoWii": "Nintendo Wii",
       "nintendoWiiU": "Nintendo Wii U",
       "psn": "PSN",
+      "retroAchievements": "RetroAchievements",
       "steam": "Steam",
       "xbox": "Xbox"
     },
@@ -5042,6 +5044,7 @@
       "autoImport": "Importar automaticamente jogos recém-detectados para sua biblioteca.",
       "gamertag": "É o nome que aparece no seu console ou nos apps do Xbox.",
       "psnOnlineId": "Normalmente é o seu nome de usuário.",
+      "retroAchievementsUsername": "Seu nome de usuário público no RetroAchievements.",
       "steamProfileUrlExample": "ex.: https://steamcommunity.com/id/seu-usuario/",
       "targetCollection": "Os jogos serão adicionados diretamente à sua biblioteca se não especificado.",
       "redirectConnection": "Entre em {{type}} para verificar e conectar sua conta de jogos.",
@@ -5056,6 +5059,7 @@
       "gamertag": "Seu Gamertag",
       "preferredPlatforms": "Plataformas Preferidas",
       "psnOnlineId": "Seu ID online da PSN",
+      "retroAchievementsUsername": "Seu nome de usuário no RetroAchievements",
       "steamProfileUrl": "URL pública do seu perfil Steam",
       "targetCollection": "Coleção de destino (opcional)",
       "whatWillDo": "O que isso fará"

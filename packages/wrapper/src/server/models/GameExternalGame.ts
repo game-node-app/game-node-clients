@@ -53,6 +53,7 @@ export namespace GameExternalGame {
         '_121' = 121,
         '_1001' = 1001,
         '_1002' = 1002,
+        '_1003' = 1003,
     }
     export enum media {
         '_1' = 1,

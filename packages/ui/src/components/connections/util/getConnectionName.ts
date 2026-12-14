@@ -10,5 +10,6 @@ export const getConnectionName = (type: UserConnectionDto.type) => {
     .with(UserConnectionDto.type.NINTENDO, () => "Nintendo")
     .with(UserConnectionDto.type.GOG, () => "GOG")
     .with(UserConnectionDto.type.AMAZONGAMES, () => "Amazon Games")
+    .with(UserConnectionDto.type.RETROACHIEVEMENTS, () => "RetroAchievements")
     .exhaustive();
 };

@@ -21,4 +21,5 @@ export enum EGameExternalGameCategory {
   Gamejolt = 55,
   EpicGamesNamespace = 1001,
   NintendoTitleId = 1002,
+  RetroAchievements = 1003,
 }

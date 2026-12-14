@@ -16,7 +16,8 @@ export type Profile = {
     username: string;
     /**
      * Public profile address (`gamenode.app/:slug`). Null when the username has no latin characters,
-     * and unique so two usernames cannot share an address.
+     * and unique so two usernames cannot share an address. Wider than the username because NFKD
+     * expansion and the `-2` backfill suffix add characters.
      */
     slug: string | null;
     bio: string;

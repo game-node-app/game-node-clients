@@ -19,6 +19,14 @@ const COLUMNS: MRT_ColumnDef<UnmappedExternalGameDto>[] = [
     accessorKey: "sourceUid",
   },
   {
+    header: "Name",
+    accessorKey: "name",
+  },
+  {
+    header: "Platforms",
+    accessorKey: "platforms",
+  },
+  {
     header: "Visit",
     Cell: ({ row }) => {
       const url = getExternalLookupUrl(row.original);

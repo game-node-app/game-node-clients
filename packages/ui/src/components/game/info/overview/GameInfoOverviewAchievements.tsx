@@ -20,8 +20,14 @@ interface AchievementWithSource {
 }
 
 const rarestFirst = (a: AchievementWithSource, b: AchievementWithSource) => {
-  const aRarity = a.achievement.steamDetails?.globalPercentage ?? Infinity;
-  const bRarity = b.achievement.steamDetails?.globalPercentage ?? Infinity;
+  const aRarity =
+    a.achievement.steamDetails?.globalPercentage ??
+    a.achievement.retroAchievementsDetails?.globalPercentage ??
+    Infinity;
+  const bRarity =
+    b.achievement.steamDetails?.globalPercentage ??
+    b.achievement.retroAchievementsDetails?.globalPercentage ??
+    Infinity;
   if (aRarity !== bRarity) return aRarity - bRarity;
   return (b.achievement.obtainedAt ?? "").localeCompare(
     a.achievement.obtainedAt ?? "",
@@ -142,7 +148,9 @@ export function GameInfoOverviewAchievements({
           data-slot="overview-achievement-cards"
         >
           {obtainedWithSource.map(({ achievement, sourceName }, index) => {
-            const rarity = achievement.steamDetails?.globalPercentage;
+            const rarity =
+              achievement.steamDetails?.globalPercentage ??
+              achievement.retroAchievementsDetails?.globalPercentage;
             const rarityPercent =
               rarity != null
                 ? new Intl.NumberFormat(locale, {
