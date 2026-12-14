@@ -25,10 +25,9 @@ import { GameNodeLogo } from "#@/components/general/GameNodeLogo";
 import { useAuthPath } from "#@/context";
 import { useRouter } from "#@/util/link";
 import { ThemeScope } from "#@/theme/ThemeScope";
-import { AuthProvider, ProviderButton } from "./ProviderButton";
+import { AUTH_PROVIDERS, AuthProvider, ProviderButton } from "./ProviderButton";
+import { rememberPendingSignIn } from "../pendingSignIn";
 import classes from "./SignIn.module.css";
-
-const PROVIDERS: AuthProvider[] = ["google", "discord", "twitter"];
 
 /**
  * Storage contract: a single provider id (`google`, `discord` or `twitter`) under this key.
@@ -40,7 +39,7 @@ const readLastUsedProvider = (): AuthProvider | null => {
   if (typeof window === "undefined") return null;
   try {
     const stored = window.localStorage.getItem(LAST_USED_PROVIDER_STORAGE_KEY);
-    return stored && (PROVIDERS as readonly string[]).includes(stored)
+    return stored && (AUTH_PROVIDERS as readonly string[]).includes(stored)
       ? (stored as AuthProvider)
       : null;
   } catch {
@@ -184,6 +183,7 @@ const SignInScreen = ({
 
   const signIn = (provider: AuthProvider) => {
     rememberLastUsedProvider(provider);
+    rememberPendingSignIn(provider);
     setPending(provider);
     setFailed(false);
     // A fresh attempt supersedes the error from the URL.
@@ -335,7 +335,7 @@ const SignInScreen = ({
             </div>
           ) : (
             <div className={classes.buttons}>
-              {PROVIDERS.map((provider) => (
+              {AUTH_PROVIDERS.map((provider) => (
                 <ProviderButton
                   key={provider}
                   provider={provider}

@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, renderHook } from "@testing-library/react";
+import React from "react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  ConnectionsService,
   FindAvailableConnectionsResponseDto,
+  ImporterBatchImportResponseDto,
+  ImporterService,
   OwnUserConnectionDto,
   UserConnectionDto,
 } from "@repo/wrapper/server";
@@ -11,14 +16,28 @@ import {
   isStoreImportable,
   requiresReauth,
   shouldStartImport,
+  useOnboardingStores,
   type StoreConnectionRow,
 } from "../../../../../packages/ui/src/components/onboarding/stores/useOnboardingStores";
 import { useStoreRowLabels } from "../../../../../packages/ui/src/components/onboarding/stores/useStoreRowLabels";
+import { setAnalyticsSink } from "../../../../../packages/ui/src/util/analytics";
 
 // The row copy is chosen from the state; the keys themselves are asserted.
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+
+vi.mock("@mantine/notifications", () => ({
+  notifications: {
+    show: vi.fn(),
+    update: vi.fn(),
+  },
+}));
+
+vi.mock(
+  "../../../../../packages/ui/src/components/auth/hooks/useUserId",
+  () => ({ useUserId: () => "test-user-id" }),
+);
 
 function connection(
   overrides: Partial<OwnUserConnectionDto> = {},
@@ -369,5 +388,133 @@ describe("useStoreRowLabels", () => {
     expect(
       describeRow(row({ connection: connection({ unprocessedCount: 7 }) })),
     ).toBe("onboarding.stores.pendingGames");
+  });
+});
+
+function createWrapper() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return function QueryWrapper({ children }: { children: React.ReactNode }) {
+    return (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+  };
+}
+
+describe("useOnboardingStores - import analytics", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    setAnalyticsSink(null);
+  });
+
+  function mockConnections() {
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindAvailableConnectionsV1",
+    ).mockResolvedValue([]);
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindOwnV1",
+    ).mockResolvedValue([]);
+  }
+
+  it("emits one success or failure event per settled store type", async () => {
+    mockConnections();
+    const importSpy = vi
+      .spyOn(ImporterService, "importerControllerImportBatchV1")
+      .mockResolvedValueOnce({ importedCount: 5, skippedCount: 0 })
+      .mockRejectedValueOnce(new Error("boom"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(() => useOnboardingStores(), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      await result.current.startImports([
+        UserConnectionDto.type.STEAM,
+        UserConnectionDto.type.PSN,
+      ]);
+    });
+
+    expect(importSpy).toHaveBeenNthCalledWith(1, "steam", { importAll: true });
+    expect(importSpy).toHaveBeenNthCalledWith(2, "psn", { importAll: true });
+    expect(sink).toHaveBeenCalledTimes(2);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "steam",
+        surface: "onboarding",
+        outcome: "success",
+        requested_count: null,
+        imported_count: 5,
+      },
+      expect.any(Date),
+    );
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "psn",
+        surface: "onboarding",
+        outcome: "failed",
+        requested_count: null,
+        imported_count: 0,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits the event even after the user leaves the step", async () => {
+    mockConnections();
+    let resolveImport!: (value: ImporterBatchImportResponseDto) => void;
+    const pending = new Promise<ImporterBatchImportResponseDto>((resolve) => {
+      resolveImport = resolve;
+    });
+    vi.spyOn(
+      ImporterService,
+      "importerControllerImportBatchV1",
+    ).mockImplementation(() => pending as never);
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result, unmount } = renderHook(() => useOnboardingStores(), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    let importPromise!: Promise<void>;
+    act(() => {
+      importPromise = result.current.startImports([
+        UserConnectionDto.type.XBOX,
+      ]);
+    });
+    unmount();
+
+    expect(sink).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveImport({ importedCount: 4, skippedCount: 0 });
+      await importPromise;
+    });
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "xbox",
+        surface: "onboarding",
+        outcome: "success",
+        requested_count: null,
+        imported_count: 4,
+      },
+      expect.any(Date),
+    );
   });
 });

@@ -19,6 +19,8 @@ import {
 } from "@repo/ui";
 import { DEFAULT_SUPPORTER_PREFERENCES } from "../../../../../packages/ui/src/components/supporter/perks/supporterPerks";
 import { SupporterSettingsView } from "../../../../../packages/ui/src/components/supporter/settings/SupporterSettingsView";
+import { PENDING_CHECKOUT_STORAGE_KEY } from "../../../../../packages/ui/src/components/supporter/util/supporterCheckoutPending";
+import { setAnalyticsSink } from "../../../../../packages/ui/src/util/analytics";
 import { setProjectContext } from "../../../../../packages/ui/src/util/projectContext";
 import type {
   SupporterOffers,
@@ -292,8 +294,15 @@ function renderView(
   return render(viewElement(client, props));
 }
 
+const analyticsEvents: Array<{ name: string; properties: unknown }> = [];
+
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  analyticsEvents.length = 0;
+  setAnalyticsSink((name, properties) => {
+    analyticsEvents.push({ name, properties });
+  });
 
   setProjectContext({
     client: "web",
@@ -348,6 +357,9 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
+  setAnalyticsSink(() => {});
+  setAnalyticsSink(null);
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -784,5 +796,184 @@ describe("SupporterSettingsView", () => {
       ).disabled,
     ).toBe(false);
     expect(mocks.profile.invalidate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SupporterSettingsView analytics", () => {
+  const eventsNamed = (name: string) =>
+    analyticsEvents.filter((event) => event.name === name);
+
+  it("tracks checkout_started after the session is created and before opening the URL", async () => {
+    mocks.status.data = FREE_STATUS;
+    let checkoutEventsBeforeOpen = -1;
+    mocks.checkout.mutate.mockImplementation(
+      (_variables: unknown, callbacks?: MutationCallbacks) => {
+        callbacks?.onSuccess?.({ url: CHECKOUT_URL });
+      },
+    );
+    mocks.openExternalUrl.mockImplementation(async () => {
+      checkoutEventsBeforeOpen = eventsNamed("checkout_started").length;
+    });
+
+    renderView({ interval: "yearly" });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "supporter.plans.yearlyCta" }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.openExternalUrl).toHaveBeenCalledWith(CHECKOUT_URL),
+    );
+    expect(checkoutEventsBeforeOpen).toBe(1);
+    expect(eventsNamed("checkout_started")).toEqual([
+      { name: "checkout_started", properties: { interval: "yearly" } },
+    ]);
+    const stored = JSON.parse(
+      localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY) ?? "null",
+    );
+    expect(stored).toMatchObject({
+      userId: "user-1",
+      interval: "yearly",
+      startedAt: expect.any(Number),
+    });
+  });
+
+  it("does not track checkout_started when checkout fails", () => {
+    mocks.status.data = FREE_STATUS;
+    mocks.checkout.mutate.mockImplementation(
+      (_variables: unknown, callbacks?: MutationCallbacks) => {
+        callbacks?.onError?.(apiError(409));
+      },
+    );
+
+    renderView();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "supporter.plans.monthlyCta" }),
+    );
+
+    expect(eventsNamed("checkout_started")).toHaveLength(0);
+    expect(localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("emits subscription_started once with the purchased interval after returning without checkout=success", async () => {
+    mocks.status.data = FREE_STATUS;
+    mocks.checkout.mutate.mockImplementation(
+      (_variables: unknown, callbacks?: MutationCallbacks) => {
+        callbacks?.onSuccess?.({ url: CHECKOUT_URL });
+      },
+    );
+    const view = renderView({ interval: "yearly" });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "supporter.plans.yearlyCta" }),
+    );
+    await waitFor(() =>
+      expect(mocks.openExternalUrl).toHaveBeenCalledWith(CHECKOUT_URL),
+    );
+    expect(eventsNamed("subscription_started")).toHaveLength(0);
+
+    // Full page load (web) or app resume (native) without `?checkout=success`.
+    view.unmount();
+    mocks.status.data = ACTIVE_STATUS;
+    renderView();
+
+    await waitFor(() =>
+      expect(eventsNamed("subscription_started")).toHaveLength(1),
+    );
+    expect(eventsNamed("subscription_started")[0].properties).toEqual({
+      interval: "yearly",
+    });
+    expect(localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("emits nothing for an existing supporter without a pending checkout", () => {
+    mocks.status.data = ACTIVE_STATUS;
+
+    renderView();
+
+    expect(eventsNamed("subscription_started")).toHaveLength(0);
+  });
+
+  it("emits subscription_started once under StrictMode and remounts", () => {
+    localStorage.setItem(
+      PENDING_CHECKOUT_STORAGE_KEY,
+      JSON.stringify({
+        userId: "user-1",
+        interval: "monthly",
+        startedAt: Date.now(),
+      }),
+    );
+    mocks.status.data = ACTIVE_STATUS;
+    const first = render(
+      <React.StrictMode>{viewElement(createClient())}</React.StrictMode>,
+    );
+
+    expect(eventsNamed("subscription_started")).toEqual([
+      { name: "subscription_started", properties: { interval: "monthly" } },
+    ]);
+
+    first.unmount();
+    render(viewElement(createClient()));
+
+    expect(eventsNamed("subscription_started")).toHaveLength(1);
+  });
+
+  it("ignores and removes a pending checkout from another user", () => {
+    localStorage.setItem(
+      PENDING_CHECKOUT_STORAGE_KEY,
+      JSON.stringify({
+        userId: "user-2",
+        interval: "yearly",
+        startedAt: Date.now(),
+      }),
+    );
+    mocks.status.data = ACTIVE_STATUS;
+
+    renderView();
+
+    expect(eventsNamed("subscription_started")).toHaveLength(0);
+    expect(localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY)).toBeNull();
+  });
+
+  it("ignores and removes an expired pending checkout", () => {
+    localStorage.setItem(
+      PENDING_CHECKOUT_STORAGE_KEY,
+      JSON.stringify({
+        userId: "user-1",
+        interval: "monthly",
+        startedAt: Date.now() - 25 * 60 * 60 * 1000,
+      }),
+    );
+    mocks.status.data = ACTIVE_STATUS;
+
+    renderView();
+
+    expect(eventsNamed("subscription_started")).toHaveLength(0);
+    expect(localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each([
+    ["invalid JSON", "{not-json"],
+    [
+      "unknown interval",
+      JSON.stringify({
+        userId: "user-1",
+        interval: "weekly",
+        startedAt: Date.now(),
+      }),
+    ],
+    [
+      "missing timestamp",
+      JSON.stringify({ userId: "user-1", interval: "monthly" }),
+    ],
+  ])("ignores and removes a malformed pending checkout (%s)", (_label, raw) => {
+    localStorage.setItem(PENDING_CHECKOUT_STORAGE_KEY, raw);
+    mocks.status.data = ACTIVE_STATUS;
+
+    renderView();
+
+    expect(eventsNamed("subscription_started")).toHaveLength(0);
+    expect(localStorage.getItem(PENDING_CHECKOUT_STORAGE_KEY)).toBeNull();
   });
 });

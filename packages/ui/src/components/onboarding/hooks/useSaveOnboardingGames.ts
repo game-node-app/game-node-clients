@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { OnboardingService } from "@repo/wrapper/server";
-import { createErrorNotification } from "#@/util";
+import { createErrorNotification, trackEvent } from "#@/util";
 import type { OnboardingPick } from "../types";
 import { toApiPickStatus } from "./onboardingApiMappings";
 import { invalidateOnboardingResults } from "./invalidateOnboardingResults";
@@ -23,7 +23,25 @@ export function useSaveOnboardingGames() {
           isFavorite: pick.isFavorite,
         })),
       }),
-    onSuccess: () => invalidateOnboardingResults(queryClient),
+    onSuccess: (result, picks) => {
+      const statusByGameId = new Map(
+        picks.map((pick) => [pick.gameId, toApiPickStatus(pick.status)]),
+      );
+
+      for (const gameId of result.createdGameIds) {
+        const status = statusByGameId.get(gameId);
+
+        if (status == null) continue;
+
+        trackEvent("game_added", {
+          game_id: gameId,
+          status,
+          surface: "onboarding",
+        });
+      }
+
+      return invalidateOnboardingResults(queryClient);
+    },
     onError: createErrorNotification,
   });
 }

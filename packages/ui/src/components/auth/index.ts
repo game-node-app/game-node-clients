@@ -11,6 +11,7 @@ export * from "./getAuthErrorKey";
 export * from "./getSafeRedirectPath";
 export * from "./handleAuthError";
 export * from "./oauthRequest";
+export * from "./pendingSignIn";
 export * from "./roles";
 export * from "./signOut";
 export * from "./hooks/index";

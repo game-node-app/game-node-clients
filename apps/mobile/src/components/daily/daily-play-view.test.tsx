@@ -1,21 +1,42 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   DailyPlayResponseDto,
   DailyService,
   GameRepositoryService,
 } from "@repo/wrapper/server";
+import { useDailyPlay } from "../../../../../packages/ui/src/components/daily/hooks/useDailyPlay";
 import { DailyPlayView } from "../../../../../packages/ui/src/components/daily/view/DailyPlayView";
+import { setAnalyticsSink } from "../../../../../packages/ui/src/util/analytics";
 import {
+  createTestQueryClient,
   playResponse,
   renderDaily,
   stubMatchMedia,
   todayResponse,
 } from "./dailyTestUtils";
 
+const mocks = vi.hoisted(() => ({
+  userId: undefined as string | undefined,
+}));
+
+const analyticsEvents: Array<{ name: string; properties: unknown }> = [];
+
 vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
-  authClient: { useSession: () => ({ data: null, isPending: false }) },
+  authClient: {
+    useSession: () => ({
+      data: mocks.userId ? { user: { id: mocks.userId } } : null,
+      isPending: false,
+    }),
+  },
 }));
 
 vi.mock("@repo/locales", () => ({
@@ -56,7 +77,24 @@ const won = playResponse({
   },
 });
 
+function renderPlay(
+  puzzleId = 1,
+  options?: Parameters<typeof useDailyPlay>[1],
+) {
+  const client = createTestQueryClient();
+  const view = renderHook(() => useDailyPlay(puzzleId, options), {
+    wrapper: ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+  return { ...view, client };
+}
+
 beforeEach(() => {
+  analyticsEvents.length = 0;
+  setAnalyticsSink((name, properties) => {
+    analyticsEvents.push({ name, properties });
+  });
   vi.spyOn(DailyService, "dailyControllerFindTodayV1").mockResolvedValue(
     todayResponse() as never,
   );
@@ -69,6 +107,9 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  setAnalyticsSink(() => {});
+  setAnalyticsSink(null);
+  mocks.userId = undefined;
   vi.restoreAllMocks();
 });
 
@@ -128,5 +169,166 @@ describe("DailyPlayView", () => {
       screen.getByRole("navigation", { name: "GameNode Daily" }),
     ).toBeTruthy();
     expect(screen.queryByText("daily.share.title")).toBeNull();
+  });
+});
+
+describe("daily play analytics", () => {
+  it("emits daily_completed when a signed-in guess wins", async () => {
+    mocks.userId = "user-1";
+    const play = vi
+      .spyOn(DailyService, "dailyControllerPlayV1")
+      .mockResolvedValueOnce(playResponse() as never)
+      .mockResolvedValueOnce(
+        playResponse({
+          attempts: 2,
+          status: DailyPlayResponseDto.status.WON,
+          hintAt: null,
+        }) as never,
+      );
+    const { result } = renderPlay();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => result.current.guess(11));
+
+    await waitFor(() => expect(analyticsEvents).toHaveLength(1));
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(analyticsEvents[0]).toEqual({
+      name: "daily_completed",
+      properties: {
+        puzzle_id: 1,
+        kind: "daily",
+        mode: "cover",
+        result: "won",
+        attempts: 2,
+        used_hint: false,
+        is_guest: false,
+      },
+    });
+  });
+
+  it("emits daily_completed with is_guest when a guest loses", async () => {
+    vi.spyOn(DailyService, "dailyControllerPlayV1")
+      .mockResolvedValueOnce(playResponse() as never)
+      .mockResolvedValueOnce(
+        playResponse({
+          attempts: 6,
+          status: DailyPlayResponseDto.status.LOST,
+        }) as never,
+      );
+    const { result } = renderPlay();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => result.current.skip());
+
+    await waitFor(() => expect(analyticsEvents).toHaveLength(1));
+    expect(analyticsEvents[0].properties).toMatchObject({
+      result: "lost",
+      attempts: 6,
+      is_guest: true,
+    });
+  });
+
+  it("marks used_hint when the hint was used before winning", async () => {
+    mocks.userId = "user-1";
+    vi.spyOn(DailyService, "dailyControllerPlayV1")
+      .mockResolvedValueOnce(playResponse() as never)
+      .mockResolvedValueOnce(playResponse({ attempts: 0, hintAt: 0 }) as never)
+      .mockResolvedValueOnce(
+        playResponse({
+          attempts: 1,
+          hintAt: 0,
+          status: DailyPlayResponseDto.status.WON,
+        }) as never,
+      );
+    const { result } = renderPlay();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => result.current.useHint());
+    await waitFor(() => expect(result.current.data?.hintAt).toBe(0));
+    expect(analyticsEvents).toHaveLength(0);
+
+    act(() => result.current.guess(11));
+    await waitFor(() => expect(analyticsEvents).toHaveLength(1));
+    expect(analyticsEvents[0].properties).toMatchObject({
+      used_hint: true,
+      result: "won",
+    });
+  });
+
+  it("emits nothing for a mid-game guess", async () => {
+    mocks.userId = "user-1";
+    vi.spyOn(DailyService, "dailyControllerPlayV1")
+      .mockResolvedValueOnce(playResponse() as never)
+      .mockResolvedValueOnce(playResponse({ attempts: 1 }) as never);
+    const { result } = renderPlay();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => result.current.guess(10));
+    await waitFor(() => expect(result.current.data?.attempts).toBe(1));
+    expect(analyticsEvents).toHaveLength(0);
+  });
+
+  it("emits nothing when loading an already finished puzzle", async () => {
+    mocks.userId = "user-1";
+    vi.spyOn(DailyService, "dailyControllerPlayV1").mockResolvedValue(
+      playResponse({
+        attempts: 2,
+        status: DailyPlayResponseDto.status.WON,
+      }) as never,
+    );
+    const { result } = renderPlay();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(analyticsEvents).toHaveLength(0);
+  });
+
+  it("emits nothing when a guest play is merged after signing in", async () => {
+    mocks.userId = "user-1";
+    localStorage.setItem(
+      "gamenode-daily-results",
+      JSON.stringify({
+        1: {
+          puzzleId: 1,
+          mode: "cover",
+          number: 40,
+          date: "2026-11-17",
+          guesses: [10],
+          hintAt: null,
+          status: "in_progress",
+          attempts: 1,
+          finishedAt: null,
+          results: ["wrong"],
+          kind: "daily",
+        },
+      }),
+    );
+    const play = vi
+      .spyOn(DailyService, "dailyControllerPlayV1")
+      .mockResolvedValueOnce(playResponse() as never)
+      .mockResolvedValueOnce(
+        playResponse({
+          attempts: 2,
+          status: DailyPlayResponseDto.status.WON,
+        }) as never,
+      );
+    const { result } = renderPlay();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(analyticsEvents).toHaveLength(0);
+  });
+
+  it("emits nothing when the request fails", async () => {
+    mocks.userId = "user-1";
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(DailyService, "dailyControllerPlayV1")
+      .mockResolvedValueOnce(playResponse() as never)
+      .mockRejectedValueOnce(new Error("network down") as never);
+    const { result } = renderPlay();
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => result.current.guess(11));
+    await waitFor(() => expect(error).toHaveBeenCalled());
+    expect(analyticsEvents).toHaveLength(0);
   });
 });

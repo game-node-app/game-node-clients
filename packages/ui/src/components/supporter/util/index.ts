@@ -4,6 +4,7 @@
 
 export * from "./getSupporterSettingsHref";
 export * from "./normalizeSupporter";
+export * from "./supporterCheckoutPending";
 export * from "./supporterErrors";
 export * from "./supporterStatus";
 export * from "./useSupporterEntryHref";
