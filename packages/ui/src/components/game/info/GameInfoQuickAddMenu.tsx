@@ -7,7 +7,11 @@ import {
 } from "#@/components";
 import { preferredPlatformsOptions } from "#@/components/preferred-platform/hooks/usePreferredPlatforms";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
-import { createErrorNotification } from "#@/util/createErrorNotification.ts";
+import {
+  createErrorNotification,
+  isNotFoundApiError,
+  trackEvent,
+} from "#@/util";
 import { Menu, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -112,14 +116,18 @@ const GameInfoQuickAddMenu = ({
       }
 
       let collectionEntry: CollectionEntry | undefined = undefined;
+      let wasNotInLibrary: boolean;
 
       try {
         collectionEntry =
           await CollectionsEntriesService.collectionsEntriesControllerFindOwnEntryByGameIdV1(
             game.id!,
           );
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        wasNotInLibrary = collectionEntry == null;
       } catch (err) {
+        // A 404 is the only read error that proves the game was not in the
+        // library; a failed read could still have updated an existing entry.
+        wasNotInLibrary = isNotFoundApiError(err);
         console.log(
           "No existing collection entry found for game id. Proceeding to create one.",
           game.id,
@@ -170,11 +178,24 @@ const GameInfoQuickAddMenu = ({
         },
       );
 
-      return true;
+      return {
+        status: option.status,
+        wasAdded: wasNotInLibrary,
+      };
     },
     onError: createErrorNotification,
-    onSuccess: (isActionPerformed: boolean | undefined) => {
-      if (!isActionPerformed) return;
+    onSuccess: (
+      result: { status: CollectionEntryStatus; wasAdded: boolean } | undefined,
+    ) => {
+      if (!result) return;
+
+      if (result.wasAdded) {
+        trackEvent("game_added", {
+          game_id: game.id!,
+          status: result.status,
+          surface: "quick_add",
+        });
+      }
 
       // The write creates or changes a library entry, so every read derived
       // from the library (grids, sidebar counts, badges) has to refetch.

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DailyService } from "@repo/wrapper/server";
+import { DailyService, type DailyPlayResponseDto } from "@repo/wrapper/server";
 import { authClient } from "#@/components/auth/authClient";
 import {
   readDailyLocalResults,
@@ -9,6 +9,7 @@ import {
   type DailyPuzzleKind,
   toDailyLocalResult,
 } from "#@/components/daily/util/toDailyLocalResult";
+import { trackEvent } from "#@/util";
 import { createErrorNotification } from "#@/util/createErrorNotification";
 
 type Guesses = (number | null)[];
@@ -82,7 +83,22 @@ export function useDailyPlay(
       hintAt?: number | null;
     }) => play(guesses, hintAt),
     onSuccess: (response) => {
+      const previous = queryClient.getQueryData<DailyPlayResponseDto>(queryKey);
       queryClient.setQueryData(queryKey, response);
+      if (
+        previous?.status === "in_progress" &&
+        response.status !== "in_progress"
+      ) {
+        trackEvent("daily_completed", {
+          puzzle_id: response.puzzleId,
+          kind,
+          mode: response.mode,
+          result: response.status,
+          attempts: response.attempts,
+          used_hint: response.hintAt != null,
+          is_guest: !userId,
+        });
+      }
       return queryClient.invalidateQueries({
         queryKey: ["daily"],
         predicate: ({ queryKey }) => shouldRefreshAfterDailyPlay(queryKey),

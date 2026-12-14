@@ -8,12 +8,17 @@ import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { useSupporterCheckout } from "../hooks/useSupporterCheckout";
 import { useSupporterOffers } from "../hooks/useSupporterOffers";
 import { useSupporterStatus } from "../hooks/useSupporterStatus";
+import { trackEvent } from "#@/util";
 import {
   DEFAULT_SUPPORTER_PREFERENCES,
   getActiveSupporterPerks,
 } from "../perks/supporterPerks";
 import type { SupporterInterval } from "../types";
 import { getSupporterErrorKind } from "../util/supporterErrors";
+import {
+  consumePendingCheckout,
+  rememberPendingCheckout,
+} from "../util/supporterCheckoutPending";
 import { SupportersWall } from "../wall";
 import { SupporterAlwaysFreeCard } from "./SupporterAlwaysFreeCard";
 import { SupporterHeroCard } from "./SupporterHeroCard";
@@ -102,6 +107,14 @@ export function SupporterSettingsView({
     }
   }, [billingIsSupporter, profileIsSupporter, ownProfile.isLoading]);
 
+  useEffect(() => {
+    if (!userId || !isSupporter) return;
+    const pendingInterval = consumePendingCheckout(userId);
+    if (pendingInterval) {
+      trackEvent("subscription_started", { interval: pendingInterval });
+    }
+  }, [userId, isSupporter]);
+
   const mode: SupporterPerksSettingsMode = preferences
     ? "edit"
     : isSupporter && !ownProfile.isLoading
@@ -133,6 +146,8 @@ export function SupporterSettingsView({
       { interval: nextInterval, locale: language },
       {
         onSuccess: async ({ url }) => {
+          rememberPendingCheckout(userId, nextInterval);
+          trackEvent("checkout_started", { interval: nextInterval });
           onCheckoutStarted?.();
           await openExternalUrl(url);
         },

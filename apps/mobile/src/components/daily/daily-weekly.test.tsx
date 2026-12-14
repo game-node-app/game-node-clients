@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
+import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   DailyPlayResponseDto,
   DailyPuzzleResultSummaryDto,
@@ -10,8 +18,11 @@ import {
 } from "@repo/wrapper/server";
 import { DailyWeeklyCard } from "../../../../../packages/ui/src/components/daily/weekly/DailyWeeklyCard";
 import { DailyWeeklyFriendsRanking } from "../../../../../packages/ui/src/components/daily/weekly/DailyWeeklyFriendsRanking";
+import { useDailyPlay } from "../../../../../packages/ui/src/components/daily/hooks/useDailyPlay";
 import { DailyWeeklyView } from "../../../../../packages/ui/src/components/daily/weekly/DailyWeeklyView";
+import { setAnalyticsSink } from "../../../../../packages/ui/src/util/analytics";
 import {
+  createTestQueryClient,
   playResponse,
   renderDaily,
   stubMatchMedia,
@@ -73,12 +84,20 @@ const friend = (
 
 const { WON, LOST, IN_PROGRESS } = DailyWeeklyRankingRowDto.status;
 
+const analyticsEvents: Array<{ name: string; properties: unknown }> = [];
+
 beforeEach(() => {
+  analyticsEvents.length = 0;
+  setAnalyticsSink((name, properties) => {
+    analyticsEvents.push({ name, properties });
+  });
   mocks.userId = "me";
 });
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  setAnalyticsSink(() => {});
+  setAnalyticsSink(null);
   vi.restoreAllMocks();
 });
 
@@ -249,5 +268,44 @@ describe("DailyWeeklyView", () => {
     ).toBeTruthy();
     expect(container.querySelector("[data-counted]")).toBeNull();
     expect(ranking).not.toHaveBeenCalled();
+  });
+});
+
+describe("weekly play analytics", () => {
+  it("emits daily_completed with kind weekly", async () => {
+    const client = createTestQueryClient();
+    vi.spyOn(DailyService, "dailyControllerPlayV1")
+      .mockResolvedValueOnce(playResponse({ puzzleId: 90, number: 3 }) as never)
+      .mockResolvedValueOnce(
+        playResponse({
+          puzzleId: 90,
+          number: 3,
+          attempts: 2,
+          hintAt: 1,
+          status: DailyPlayResponseDto.status.WON,
+        }) as never,
+      );
+    const { result } = renderHook(() => useDailyPlay(90, { kind: "weekly" }), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => result.current.guess(7));
+
+    await waitFor(() => expect(analyticsEvents).toHaveLength(1));
+    expect(analyticsEvents[0]).toEqual({
+      name: "daily_completed",
+      properties: {
+        puzzle_id: 90,
+        kind: "weekly",
+        mode: "cover",
+        result: "won",
+        attempts: 2,
+        used_hint: true,
+        is_guest: false,
+      },
+    });
   });
 });

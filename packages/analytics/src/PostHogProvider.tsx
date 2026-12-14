@@ -1,9 +1,15 @@
 import { PropsWithChildren, useEffect } from "react";
 import { PostHogProvider as OriginalProvider } from "posthog-js/react";
 import posthog from "posthog-js";
+import {
+  type AnalyticsSink,
+  setAnalyticsSink,
+  useTrackSignIn,
+} from "@repo/ui";
 import { usePostHogUserListener } from "#@/hooks/usePostHogUserListener";
 
 import { beforeOAuthCapture, isPrivateAuthUrl } from "./oauthPrivacy";
+import { runWhenPageIsPublic } from "./publicPageQueue";
 
 interface Props extends PropsWithChildren {
   appName: string;
@@ -36,8 +42,6 @@ const PostHogProvider = ({
   persistence = "localStorage+cookie",
   children,
 }: Props) => {
-  usePostHogUserListener();
-
   useEffect(() => {
     if (posthogKey && posthogHost) {
       const deferRecording = deferSessionRecordingUntil != undefined;
@@ -62,6 +66,12 @@ const PostHogProvider = ({
         },
       });
       posthog.register({ app_name: appName });
+      const analyticsSink: AnalyticsSink = (name, properties, timestamp) => {
+        runWhenPageIsPublic(() => {
+          posthog.capture(name, properties, { timestamp });
+        });
+      };
+      setAnalyticsSink(analyticsSink);
       if (deferRecording) {
         void deferSessionRecordingUntil.then(() => {
           const start = () => {
@@ -77,6 +87,9 @@ const PostHogProvider = ({
           }
         });
       }
+      return () => {
+        setAnalyticsSink(null);
+      };
     } else {
       console.warn(
         "PostHog key or host not set. Analytics functionality will not be available.",
@@ -91,6 +104,9 @@ const PostHogProvider = ({
     posthogHost,
     posthogKey,
   ]);
+
+  usePostHogUserListener();
+  useTrackSignIn();
 
   return <OriginalProvider client={posthog}>{children}</OriginalProvider>;
 };

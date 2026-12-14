@@ -28,6 +28,7 @@ import {
   formatRelativeTime,
   isPrivateLibraryError,
 } from "../../../../../packages/ui/src/components/importer/util/importerFormat";
+import { setAnalyticsSink } from "../../../../../packages/ui/src/util/analytics";
 import dayjs from "dayjs";
 import type { TFunction } from "i18next";
 
@@ -159,11 +160,13 @@ function createLibraryPrivateError(): ApiError {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  setAnalyticsSink(() => {});
 });
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  setAnalyticsSink(null);
 });
 
 describe("useInfiniteImporterEntries", () => {
@@ -512,6 +515,353 @@ describe("useImporterController - import execution", () => {
     expect(result.current.phase).toBe("result");
     expect(result.current.getRowState(1)).toBe("imported");
     expect(result.current.getRowState(2)).toBe("imported");
+  });
+});
+
+describe("useImporterController - analytics", () => {
+  it("emits one success event for a batched import run", async () => {
+    const entries = Array.from({ length: 12 }, (_, index) =>
+      makeEntry(index + 1),
+    );
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(makePage(entries, { summary: makeSummary(12) }));
+    vi.spyOn(ImporterService, "importerControllerImportBatchV1")
+      .mockResolvedValueOnce({ importedCount: 10, skippedCount: 0 })
+      .mockResolvedValueOnce({ importedCount: 2, skippedCount: 0 });
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(12));
+
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "success",
+        requested_count: 12,
+        imported_count: 12,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits a partial event when some batches fail", async () => {
+    const entries = Array.from({ length: 12 }, (_, index) =>
+      makeEntry(index + 1),
+    );
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(makePage(entries, { summary: makeSummary(12) }));
+    vi.spyOn(ImporterService, "importerControllerImportBatchV1")
+      .mockResolvedValueOnce({ importedCount: 3, skippedCount: 0 })
+      .mockRejectedValueOnce(new Error("boom"));
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(12));
+
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "partial",
+        requested_count: 12,
+        imported_count: 3,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits a failed event when every batch fails", async () => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(
+      makePage([makeEntry(1), makeEntry(2)], { summary: makeSummary(2) }),
+    );
+    vi.spyOn(
+      ImporterService,
+      "importerControllerImportBatchV1",
+    ).mockRejectedValue(new Error("boom"));
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "failed",
+        requested_count: 2,
+        imported_count: 0,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits a stopped event when the user stops the run", async () => {
+    const entries = Array.from({ length: 12 }, (_, index) =>
+      makeEntry(index + 1),
+    );
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(makePage(entries, { summary: makeSummary(12) }));
+
+    let resolveFirstBatch!: (value: ImporterBatchImportResponseDto) => void;
+    const firstBatch = new Promise<ImporterBatchImportResponseDto>(
+      (resolve) => {
+        resolveFirstBatch = resolve;
+      },
+    );
+    vi.spyOn(ImporterService, "importerControllerImportBatchV1")
+      .mockImplementationOnce(() => firstBatch as never)
+      .mockResolvedValue({ importedCount: 2, skippedCount: 0 });
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(12));
+
+    act(() => {
+      void result.current.startImport({ mode: "all" });
+    });
+    await waitFor(() => expect(result.current.phase).toBe("importing"));
+
+    act(() => result.current.requestStopImport());
+
+    await act(async () => {
+      resolveFirstBatch({ importedCount: 10, skippedCount: 0 });
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(result.current.phase).toBe("result"));
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "stopped",
+        requested_count: 12,
+        imported_count: 10,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits an import-all success event with the progress total", async () => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(
+      makePage([makeEntry(1), makeEntry(2)], {
+        hasNextPage: true,
+        summary: makeSummary(30),
+      }),
+    );
+    const importSpy = vi
+      .spyOn(ImporterService, "importerControllerImportBatchV1")
+      .mockResolvedValue({ importedCount: 25, skippedCount: 0 });
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+
+    expect(importSpy).toHaveBeenCalledWith("steam", {
+      importAll: true,
+      excludeExternalGameIds: undefined,
+      status: "planned",
+      collectionIds: [],
+    });
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "success",
+        requested_count: 30,
+        imported_count: 25,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits an import-all failure event", async () => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(
+      makePage([makeEntry(1), makeEntry(2)], {
+        hasNextPage: true,
+        summary: makeSummary(30),
+      }),
+    );
+    vi.spyOn(
+      ImporterService,
+      "importerControllerImportBatchV1",
+    ).mockRejectedValue(new Error("boom"));
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "failed",
+        requested_count: 30,
+        imported_count: 0,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits a new event for a retry run", async () => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(
+      makePage([makeEntry(1), makeEntry(2)], { summary: makeSummary(2) }),
+    );
+    vi.spyOn(ImporterService, "importerControllerImportBatchV1")
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockResolvedValueOnce({ importedCount: 2, skippedCount: 0 });
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+    await act(async () => {
+      await result.current.startImport({ mode: "retryFailed" });
+    });
+
+    expect(sink).toHaveBeenCalledTimes(2);
+    expect(sink).toHaveBeenNthCalledWith(
+      1,
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "failed",
+        requested_count: 2,
+        imported_count: 0,
+      },
+      expect.any(Date),
+    );
+    expect(sink).toHaveBeenNthCalledWith(
+      2,
+      "import_finished",
+      {
+        source: "steam",
+        surface: "importer",
+        outcome: "success",
+        requested_count: 2,
+        imported_count: 2,
+      },
+      expect.any(Date),
+    );
+  });
+
+  it("emits nothing for a run with no targets", async () => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockResolvedValue(makePage([makeEntry(1)], { summary: makeSummary(1) }));
+
+    const sink = vi.fn();
+    setAnalyticsSink(sink);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+
+    await act(async () => {
+      await result.current.startImport({ mode: "retryFailed" });
+    });
+
+    expect(sink).not.toHaveBeenCalled();
   });
 });
 

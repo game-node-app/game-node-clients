@@ -8,8 +8,11 @@ import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage
 import { CenteredLoading } from "#@/components/general/CenteredLoading.tsx";
 import { useOnMobilePlatform } from "#@/components/index.ts";
 import { useReviewForUserIdAndGameId } from "#@/components/review/index.ts";
-import { createErrorNotification } from "#@/util/createErrorNotification.ts";
-import { BaseModalChildrenProps } from "#@/util/index.ts";
+import {
+  BaseModalChildrenProps,
+  createErrorNotification,
+  trackEvent,
+} from "#@/util/index.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Tabs } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -187,6 +190,10 @@ const CollectionEntryEditForm = ({
 
   const collectionEntryMutation = useMutation({
     mutationFn: async (data: TGameAddOrUpdateValues) => {
+      // Snapshot ownership before the write: the entry query may refetch by
+      // the time onSuccess runs, and a failed query leaves it unknown.
+      const wasNotInLibraryBeforeWrite =
+        !collectionEntryQuery.isError && collectionEntryQuery.data == null;
       const collectionIds = data.collectionIds;
 
       await CollectionsEntriesService.collectionsEntriesControllerCreateOrUpdateV1(
@@ -209,11 +216,24 @@ const CollectionEntryEditForm = ({
       if (hasReview) {
         quickReviewMutation.mutate(data.review);
       }
+
+      return {
+        wasAdded: wasNotInLibraryBeforeWrite,
+        status: data.status,
+      };
     },
     onSettled: () => {
       void invalidateLibraryContentQueries(queryClient);
     },
-    onSuccess: () => {
+    onSuccess: (result: { wasAdded: boolean; status: string }) => {
+      if (result.wasAdded) {
+        trackEvent("game_added", {
+          game_id: gameId,
+          status: result.status,
+          surface: "entry_form",
+        });
+      }
+
       notifications.show({
         title: t("notifications.titles.success"),
         message: isUpdateAction

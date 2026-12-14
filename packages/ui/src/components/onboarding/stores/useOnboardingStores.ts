@@ -14,7 +14,7 @@ import {
 } from "#@/components/connections/util/connectionSyncState";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
-import { createErrorNotification } from "#@/util";
+import { createErrorNotification, trackEvent } from "#@/util";
 import type { OnboardingStoreState } from "../types";
 
 /** Polling of a first sync: a few seconds apart, for a bounded time. */
@@ -261,10 +261,25 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
     await Promise.all(
       types.map(async (type) => {
         try {
-          await ImporterService.importerControllerImportBatchV1(type, {
-            importAll: true,
+          const result = await ImporterService.importerControllerImportBatchV1(
+            type,
+            { importAll: true },
+          );
+          trackEvent("import_finished", {
+            source: type,
+            surface: "onboarding",
+            outcome: "success",
+            requested_count: null,
+            imported_count: result.importedCount,
           });
         } catch (error) {
+          trackEvent("import_finished", {
+            source: type,
+            surface: "onboarding",
+            outcome: "failed",
+            requested_count: null,
+            imported_count: 0,
+          });
           // The flow never waits for the import: the user can keep going and
           // import again from the importer screens.
           createErrorNotification(error as Error);

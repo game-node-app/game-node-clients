@@ -5,6 +5,12 @@ import classes from "./SignIn.module.css";
 
 export type AuthProvider = "google" | "discord" | "twitter";
 
+export const AUTH_PROVIDERS: readonly AuthProvider[] = [
+  "google",
+  "discord",
+  "twitter",
+];
+
 const LOGOS = {
   google: GoogleLogo,
   discord: DiscordLogo,

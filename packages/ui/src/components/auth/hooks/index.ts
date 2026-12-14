@@ -3,5 +3,6 @@
  */
 
 export * from "./useRedirectToAuth";
+export * from "./useTrackSignIn";
 export * from "./useUserId";
 export * from "./useUserRoles";

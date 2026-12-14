@@ -25,7 +25,7 @@ import {
   type ImporterRowStatus,
   type ImporterSource,
 } from "#@/components/importer/util/importerFormat";
-import { createErrorNotification } from "#@/util";
+import { createErrorNotification, trackEvent } from "#@/util";
 
 export interface ImporterItem {
   gameId: number;
@@ -392,6 +392,8 @@ export function useImporterController({
     const failedGameIds: number[] = [];
     const failedGameNames: string[] = [];
     let stopped = false;
+    let attemptedBatches = 0;
+    let failedBatches = 0;
 
     for (let index = 0; index < targets.length; index += IMPORTER_BATCH_SIZE) {
       const chunk = targets.slice(index, index + IMPORTER_BATCH_SIZE);
@@ -421,6 +423,8 @@ export function useImporterController({
         return next;
       });
 
+      attemptedBatches += 1;
+
       try {
         const result = await ImporterService.importerControllerImportBatchV1(
           normalizedSource,
@@ -440,6 +444,7 @@ export function useImporterController({
         });
       } catch {
         completed += chunk.length;
+        failedBatches += 1;
         failedGameIds.push(...chunkGameIds);
         failedGameNames.push(...chunk.map((item) => item.name));
         setRowStates((previous) => {
@@ -470,6 +475,20 @@ export function useImporterController({
     queryClient.invalidateQueries({ queryKey: ["connections", "own"] });
     void invalidateLibraryContentQueries(queryClient);
     onHapticSuccess?.();
+
+    trackEvent("import_finished", {
+      source: normalizedSource,
+      surface: "importer",
+      outcome: stopped
+        ? "stopped"
+        : failedBatches === 0
+          ? "success"
+          : failedBatches === attemptedBatches
+            ? "failed"
+            : "partial",
+      requested_count: targets.length,
+      imported_count: imported,
+    });
   }
 
   async function runImportAll(
@@ -506,6 +525,9 @@ export function useImporterController({
       return next;
     });
 
+    let importedCount = 0;
+    let failed = false;
+
     try {
       const result = await ImporterService.importerControllerImportBatchV1(
         normalizedSource,
@@ -517,6 +539,7 @@ export function useImporterController({
         },
       );
 
+      importedCount = result.importedCount;
       setRowStates((previous) => {
         const next = { ...previous };
         for (const gameId of targetGameIds) next[gameId] = "imported";
@@ -533,6 +556,7 @@ export function useImporterController({
           : previous,
       );
     } catch {
+      failed = true;
       setRowStates((previous) => {
         const next = { ...previous };
         for (const gameId of targetGameIds) next[gameId] = "failed";
@@ -556,6 +580,14 @@ export function useImporterController({
     queryClient.invalidateQueries({ queryKey: ["connections", "own"] });
     void invalidateLibraryContentQueries(queryClient);
     onHapticSuccess?.();
+
+    trackEvent("import_finished", {
+      source: normalizedSource,
+      surface: "importer",
+      outcome: failed ? "failed" : "success",
+      requested_count: total,
+      imported_count: importedCount,
+    });
   }
 
   async function startImport({
