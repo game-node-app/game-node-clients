@@ -278,6 +278,8 @@ export type TranslationSchema = {
         epicGames: string;
         nintendo: string;
         gog: string;
+        amazonGames: string;
+        retroAchievements: string;
       };
       chips: {
         library: string;
@@ -7252,10 +7254,14 @@ export type TranslationSchema = {
         epic: string;
         gog: string;
         nintendo: string;
+        amazonGames: string;
+        retroAchievements: string;
       };
       platformsShort: {
         playstation: string;
         epic: string;
+        amazonGames: string;
+        retroAchievements: string;
       };
       teaserTitle: string;
       teaserText: string;
@@ -7335,6 +7341,8 @@ export type TranslationSchema = {
         steam: string;
         playstation: string;
         xbox: string;
+        amazonGames: string;
+        retroAchievements: string;
         other: string;
       };
       status: {

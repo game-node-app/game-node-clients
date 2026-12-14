@@ -97,12 +97,7 @@ const PlanCard = ({
             offersLoading ? (
               <Skeleton h={52} w={180} radius={8} />
             ) : offer ? (
-              <Text
-                fz={52}
-                fw={700}
-                lh="58px"
-                style={{ whiteSpace: "nowrap" }}
-              >
+              <Text fz={52} fw={700} lh="58px" style={{ whiteSpace: "nowrap" }}>
                 {offer.displayAmount}
               </Text>
             ) : (
@@ -177,14 +172,13 @@ const PlanCard = ({
                 key={item}
                 component="li"
                 gap={12}
-                h={32}
+                mih={32}
+                py={4}
                 wrap="nowrap"
               >
                 <img
                   src={icon(
-                    supporter
-                      ? "icon-check-brand.svg"
-                      : "icon-check-white.svg",
+                    supporter ? "icon-check-brand.svg" : "icon-check-white.svg",
                   )}
                   width={16}
                   height={16}
@@ -207,7 +201,8 @@ const PlanCard = ({
                     key={item}
                     component="li"
                     gap={12}
-                    h={32}
+                    mih={32}
+                    py={4}
                     wrap="nowrap"
                   >
                     <img
@@ -232,7 +227,8 @@ const PlanCard = ({
                       key={item}
                       component="li"
                       gap={12}
-                      h={32}
+                      mih={32}
+                      py={4}
                       wrap="nowrap"
                     >
                       <img
@@ -276,12 +272,7 @@ const SupporterSectionBody = () => {
             label: (
               <Group gap={8} justify="center" wrap="nowrap">
                 {t(`${prefix}.yearly`)}
-                <Text
-                  component="span"
-                  className={styles.pill}
-                  fz={12}
-                  fw={700}
-                >
+                <Text component="span" className={styles.pill} fz={12} fw={700}>
                   {t(`${prefix}.yearlyBadge`)}
                 </Text>
               </Group>

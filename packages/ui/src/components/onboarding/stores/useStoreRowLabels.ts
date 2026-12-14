@@ -15,6 +15,12 @@ function getDescriptionKey(row: StoreConnectionRow) {
   if (row.type === UserConnectionDto.type.XBOX) {
     return "onboarding.stores.descriptions.xbox" as const;
   }
+  if (row.type === UserConnectionDto.type.AMAZONGAMES) {
+    return "onboarding.stores.descriptions.amazonGames" as const;
+  }
+  if (row.type === UserConnectionDto.type.RETROACHIEVEMENTS) {
+    return "onboarding.stores.descriptions.retroAchievements" as const;
+  }
 
   return "onboarding.stores.descriptions.other" as const;
 }

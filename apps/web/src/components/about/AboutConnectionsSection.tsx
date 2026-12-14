@@ -6,8 +6,8 @@ import { ABOUT_SECTION_IDS } from "./aboutMockData";
 import { AboutSectionHeader } from "./common/AboutSectionHeader";
 
 /**
- * How the library is imported: six platform cards, the connector and the
- * GameNode hub with the data it keeps in sync.
+ * How the library is imported: every supported platform card, the connector
+ * and the GameNode hub with the data it keeps in sync.
  */
 const AboutConnectionsSection = () => {
   const { t } = useTranslation();

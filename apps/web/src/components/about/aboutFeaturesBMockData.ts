@@ -6,7 +6,7 @@ import { aboutAsset, LANDING_ASSETS, PLATFORM_ICONS } from "./aboutAssets";
  * interface copy is referenced through `about.*` translation keys.
  */
 
-/** Six connections shown around the GameNode hub, in the design order. */
+/** Every supported connection, shown in two rows of four around the hub. */
 const CONNECTION_PLATFORMS = [
   {
     id: "steam",
@@ -31,12 +31,22 @@ const CONNECTION_PLATFORMS = [
   {
     id: "nintendo",
     label: "about.connections.platforms.nintendo",
-    icon: aboutAsset("icon-nintendo.svg"),
+    icon: PLATFORM_ICONS.nintendo,
   },
   {
     id: "gog",
     label: "about.connections.platforms.gog",
     icon: PLATFORM_ICONS.gog,
+  },
+  {
+    id: "amazonGames",
+    label: "about.connections.platforms.amazonGames",
+    icon: PLATFORM_ICONS.amazonGames,
+  },
+  {
+    id: "retroAchievements",
+    label: "about.connections.platforms.retroAchievements",
+    icon: PLATFORM_ICONS.retroAchievements,
   },
 ] as const;
 

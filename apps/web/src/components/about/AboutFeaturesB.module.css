@@ -26,9 +26,9 @@
 
 .platformGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  width: min(100%, 342px);
+  width: min(100%, 360px);
   margin: 36px auto 0;
 }
 
@@ -665,6 +665,13 @@
   margin-top: 32px;
 }
 
+@media (min-width: 40em) {
+  .platformGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 620px);
+  }
+}
+
 @media (min-width: 62em) {
   .section {
     padding-block: 80px;
@@ -674,7 +681,7 @@
 @media (min-width: 75em) {
   .platformGrid {
     width: 100%;
-    grid-template-columns: repeat(6, minmax(0, 176px));
+    grid-template-columns: repeat(4, minmax(0, 176px));
     justify-content: center;
     gap: 20px;
     margin-top: 64px;
@@ -700,7 +707,7 @@
 
   .connectorArc {
     width: 84%;
-    max-width: 924px;
+    max-width: 588px;
     height: 46px;
   }
 
