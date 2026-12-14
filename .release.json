@@ -1,0 +1,28 @@
+{
+  "source": "ab509912a6bf5964e9bc4bd5f8dcfaee1ff74c98",
+  "changesets": [
+    ".changeset/landing-connections-8.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[8c0fdedb5845e5f902655a2c5444b7c412b5ea2a...ab509912a6bf5964e9bc4bd5f8dcfaee1ff74c98]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/ab509912a6bf5964e9bc4bd5f8dcfaee1ff74c98",
+  "versions": {
+    "web": "1.48.1",
+    "mobile": "1.47.1"
+  }
+}
