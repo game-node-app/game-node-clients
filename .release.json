@@ -1,0 +1,28 @@
+{
+  "source": "d96561d2c714736698534c5a7b7f9ca776faa57a",
+  "changesets": [
+    ".changeset/supporter-gif-profile-uploads.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[82f96792a7cd6ad27d8640ab2edb31eb40fb8a34...d96561d2c714736698534c5a7b7f9ca776faa57a]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/d96561d2c714736698534c5a7b7f9ca776faa57a",
+  "versions": {
+    "web": "1.49.0",
+    "mobile": "1.48.0"
+  }
+}
