@@ -1,0 +1,28 @@
+{
+  "source": "b0a046fd8816b2547a142172520d26eb0dff3fd1",
+  "changesets": [
+    ".changeset/capture-notifications.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[80374fe5a4fad9c6be20faf93c564f50124d5e64...b0a046fd8816b2547a142172520d26eb0dff3fd1]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/b0a046fd8816b2547a142172520d26eb0dff3fd1",
+  "versions": {
+    "web": "1.48.2",
+    "mobile": "1.47.2"
+  }
+}
