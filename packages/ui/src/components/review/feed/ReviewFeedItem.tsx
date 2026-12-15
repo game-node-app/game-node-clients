@@ -44,6 +44,7 @@ function useFeedTranslation(item: ReviewFeedItemDto) {
     sourceId: item.id,
     content: item.content,
     authorId: item.profileUserId,
+    preloadedTranslation: item.translation,
   });
   const time = getRelativeReviewTime(
     item.createdAt,
@@ -278,7 +279,7 @@ function ExpandableReviewBody({
     layout === "web" ? styles.reviewClamp6 : styles.reviewClamp7;
 
   return (
-    <>
+    <div className={styles.reviewBodyBlock}>
       <div
         ref={bodyRef}
         className={cn(
@@ -299,7 +300,7 @@ function ExpandableReviewBody({
           {t("reviews.feed.actions.continueReading")}
         </button>
       )}
-    </>
+    </div>
   );
 }
 

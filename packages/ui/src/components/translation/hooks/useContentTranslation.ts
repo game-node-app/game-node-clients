@@ -26,6 +26,14 @@ export interface UseContentTranslationOptions {
   /** Who wrote the text: authors always read their own words untranslated. */
   authorId?: string | null;
   enabled?: boolean;
+  /**
+   * Translation already attached to the item by its list endpoint. When the
+   * prop is present (including `null`), no translation request is made.
+   */
+  preloadedTranslation?: Pick<
+    TranslationResponseDto,
+    "content" | "sourceLanguage"
+  > | null;
 }
 
 export interface ContentTranslationState {
@@ -91,6 +99,7 @@ export function useContentTranslation({
   content,
   authorId,
   enabled = true,
+  preloadedTranslation,
 }: UseContentTranslationOptions): ContentTranslationState {
   const locale = useContentTranslationLocale();
   const viewerId = useUserId();
@@ -108,6 +117,7 @@ export function useContentTranslation({
   const isOwnContent = !!authorId && authorId === viewerId;
   const canTranslate =
     enabled && !isOwnContent && !!sourceId && hasVisibleText(text);
+  const hasPreloadedTranslation = preloadedTranslation !== undefined;
 
   const query = useQuery<TranslationResponseDto | null>({
     queryKey: getContentTranslationKey(
@@ -117,11 +127,15 @@ export function useContentTranslation({
       text,
     ),
     queryFn: () => fetchContentTranslation(sourceType, sourceId!, locale),
-    enabled: canTranslate,
+    enabled: canTranslate && !hasPreloadedTranslation,
     retry: false,
   });
 
-  const translation = canTranslate ? (query.data ?? null) : null;
+  const translation = canTranslate
+    ? hasPreloadedTranslation
+      ? (preloadedTranslation ?? null)
+      : (query.data ?? null)
+    : null;
   const sourceLanguage = primaryLanguageSubtag(translation?.sourceLanguage);
   const translateByDefault =
     isReady &&

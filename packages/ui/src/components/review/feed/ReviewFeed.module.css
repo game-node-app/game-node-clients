@@ -993,6 +993,10 @@
   color: var(--gn-text-subtle);
 }
 
+.reviewBodyBlock {
+  min-width: 0;
+}
+
 .reviewBody {
   margin-top: 17px;
   max-width: 700px;
@@ -2310,9 +2314,12 @@
     margin-top: 6px;
   }
 
-  .page[data-layout="web"] .reviewBody {
+  .page[data-layout="web"] .reviewBodyBlock {
     grid-column: 1 / -1;
     grid-row: 4;
+  }
+
+  .page[data-layout="web"] .reviewBody {
     max-width: none;
     margin-top: 16px;
     font-size: 15px;

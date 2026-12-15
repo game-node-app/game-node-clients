@@ -4,7 +4,10 @@
 /* eslint-disable */
 import type { Profile } from './Profile';
 import type { ReviewFeedAuthorContextDto } from './ReviewFeedAuthorContextDto';
+import type { ReviewFeedFocusDto } from './ReviewFeedFocusDto';
 import type { ReviewFeedGameDto } from './ReviewFeedGameDto';
+import type { ReviewFeedStatisticsDto } from './ReviewFeedStatisticsDto';
+import type { ReviewFeedTranslationDto } from './ReviewFeedTranslationDto';
 export type ReviewFeedItemDto = {
     id: string;
     content: string | null;
@@ -20,5 +23,11 @@ export type ReviewFeedItemDto = {
     createdAt: string;
     updatedAt: string;
     statisticsTargetId: number | null;
+    statistics: ReviewFeedStatisticsDto;
+    /**
+     * Stored translation for the requested `targetLocale`, when available
+     */
+    translation: ReviewFeedTranslationDto | null;
+    focus: ReviewFeedFocusDto;
 };
 

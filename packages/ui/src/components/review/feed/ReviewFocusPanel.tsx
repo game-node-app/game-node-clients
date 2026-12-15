@@ -1,33 +1,24 @@
-import { lazy, Suspense, useMemo, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { lazy, Suspense, useState } from "react";
+import {
+  useMutation,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
 import { useTranslation } from "@repo/locales";
 import {
   CollectionsEntriesService,
   CreateUpdateCollectionEntryDto,
   type ReviewFeedItemDto,
+  type ReviewFeedPaginatedResponseDto,
+  type ReviewFeedViewerEntryDto,
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
-import { useOwnCollectionEntryForGameId } from "#@/components/collection/collection-entry/hooks/useOwnCollectionEntryForGameId";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
-import { useGame } from "#@/components/game/hooks/useGame";
-import { useTimeToBeat } from "#@/components/game/ttb/useTimeToBeat";
-import { useGames } from "#@/components/game/hooks/useGames";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
-import {
-  getLibraryGameDeveloper,
-  getLibraryGameGenre,
-  getLibraryGameYear,
-} from "#@/components/library/util/formatLibraryEntry";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
-import { preferredPlatformsOptions } from "#@/components/preferred-platform/hooks/usePreferredPlatforms";
-import { useReviewsForUserId } from "#@/components/review/hooks/useReviewsForUserId";
-import { useReviewForUserIdAndGameId } from "#@/components/review/hooks/useReviewForUserIdAndGameId";
-import { useReviewsScore } from "#@/components/review/hooks/useReviewsScore";
-import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { createErrorNotification, Link, Modal, cn } from "#@/util";
 import { notifications } from "@mantine/notifications";
-import { usePreferredPlatforms } from "#@/components/preferred-platform/hooks/usePreferredPlatforms";
 import styles from "./ReviewFeed.module.css";
 import { getFeedCoverSrc } from "./feedImage";
 import {
@@ -36,10 +27,6 @@ import {
   formatFeedShortDate,
   getFeedLocale,
 } from "./feedModel";
-import {
-  getReviewFocusGameArt,
-  REVIEW_FEED_FOCUS_GAME_DTO,
-} from "./reviewFocus";
 
 const GameInfoReviewEditorView = lazy(() =>
   import("../../game/info/review/editor/GameInfoReviewEditorView").then(
@@ -50,74 +37,78 @@ const GameInfoReviewEditorView = lazy(() =>
 export interface ReviewFocusPanelProps {
   item: ReviewFeedItemDto;
   layout: "web" | "mobile";
+  /** Enabled preferred platform ids of the signed-in viewer. */
+  preferredPlatformIds?: number[];
 }
 
 type ShelfStatus = "planned" | "playing" | "finished";
 
-export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
+function patchReviewFeedViewerEntry(
+  queryClient: ReturnType<typeof useQueryClient>,
+  gameId: number,
+  status: ShelfStatus,
+  platformIds: number[],
+) {
+  const now = new Date().toISOString();
+  queryClient.setQueriesData<InfiniteData<ReviewFeedPaginatedResponseDto>>(
+    { queryKey: ["reviews", "feed", "list"] },
+    (current) => {
+      if (!current) return current;
+      let changed = false;
+      const pages = current.pages.map((page) => ({
+        ...page,
+        data: page.data.map((item) => {
+          if (item.gameId !== gameId) return item;
+          changed = true;
+          const previous = item.focus.viewerEntry;
+          return {
+            ...item,
+            focus: {
+              ...item.focus,
+              viewerEntry: {
+                status: status as ReviewFeedViewerEntryDto["status"],
+                visibility: previous?.visibility ?? "public",
+                plannedAt:
+                  previous?.plannedAt ?? (status === "planned" ? now : null),
+                finishedAt: status === "finished" ? now : null,
+                collectionIds: previous?.collectionIds ?? [],
+                platformIds,
+              },
+            },
+          };
+        }),
+      }));
+      return changed ? { ...current, pages } : current;
+    },
+  );
+}
+
+export function ReviewFocusPanel({
+  item,
+  layout,
+  preferredPlatformIds,
+}: ReviewFocusPanelProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language || "en";
   const locale = getFeedLocale(language);
   const userId = useUserId();
   const queryClient = useQueryClient();
   const signedIn = !!userId;
-
-  const gameQuery = useGame(item.gameId, REVIEW_FEED_FOCUS_GAME_DTO);
-  const game = gameQuery.data ?? null;
-  const scoreQuery = useReviewsScore(item.gameId);
-  const ttbQuery = useTimeToBeat(item.gameId);
-  const entryQuery = useOwnCollectionEntryForGameId(item.gameId, signedIn);
-  const entry = entryQuery.data ?? null;
-  const reviewQuery = useReviewForUserIdAndGameId(userId, item.gameId);
-  const preferredPlatformsQuery = usePreferredPlatforms({ enabled: signedIn });
-
-  const otherReviewsQuery = useReviewsForUserId(item.profileUserId, 0, 6);
-  const otherReviews = useMemo(
-    () =>
-      (otherReviewsQuery.data?.data ?? []).filter(
-        (review) => review.id !== item.id,
-      ),
-    [item.id, otherReviewsQuery.data],
-  );
-  const otherGameIds = useMemo(
-    () => [...new Set(otherReviews.map((review) => review.gameId))],
-    [otherReviews],
-  );
-  const otherGamesQuery = useGames(
-    { gameIds: otherGameIds, relations: { cover: true } },
-    false,
-  );
-  const otherGamesById = useMemo(
-    () => new Map((otherGamesQuery.data ?? []).map((game) => [game.id, game])),
-    [otherGamesQuery.data],
-  );
-  const otherReviewItems = otherReviews
-    .slice(0, 3)
-    .filter((review) => otherGamesById.has(review.gameId));
+  const focus = item.focus;
+  const entry = focus.viewerEntry;
 
   const [editorOpened, setEditorOpened] = useState(false);
 
   const shelfMutation = useMutation({
     mutationFn: async (status: ShelfStatus) => {
-      let platformIds =
-        entry?.ownedPlatforms?.map((platform) => platform.id) ?? [];
+      let platformIds = [...(entry?.platformIds ?? [])];
       if (platformIds.length === 0) {
-        let preferred = preferredPlatformsQuery.data;
-        if (!preferred) {
-          try {
-            preferred = await queryClient.fetchQuery(
-              preferredPlatformsOptions(),
-            );
-          } catch {
-            preferred = [];
-          }
-        }
-        platformIds = (preferred ?? [])
-          .filter((platform) => platform.enabled)
-          .map((platform) => platform.platformId);
+        platformIds = (preferredPlatformIds ?? []).filter((platformId) =>
+          Number.isFinite(platformId),
+        );
       }
       if (platformIds.length === 0) {
-        const fallbackPlatform = game?.platforms?.[0]?.id;
+        const fallbackPlatform = focus.game.platformIds?.[0];
         if (fallbackPlatform != null) platformIds = [fallbackPlatform];
       }
       if (platformIds.length === 0) {
@@ -128,8 +119,7 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
       await CollectionsEntriesService.collectionsEntriesControllerCreateOrUpdateV1(
         {
           gameId: item.gameId,
-          collectionIds:
-            entry?.collections?.map((collection) => collection.id) ?? [],
+          collectionIds: entry?.collectionIds ?? [],
           platformIds,
           status: status as CreateUpdateCollectionEntryDto.status,
           visibility: entry?.visibility as
@@ -139,10 +129,12 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
           finishedAt: status === "finished" ? now : undefined,
         },
       );
+      return { status, platformIds };
     },
-    onSuccess: () => {
+    onSuccess: ({ status, platformIds }) => {
       void invalidateLibraryContentQueries(queryClient);
       void queryClient.invalidateQueries({ queryKey: ["collection-entries"] });
+      patchReviewFeedViewerEntry(queryClient, item.gameId, status, platformIds);
       notifications.show({
         message: t("library.notifications.statusUpdated"),
       });
@@ -153,29 +145,29 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
   const gameHref = `/game/${item.gameId}?tab=reviews&reviewId=${item.id}`;
   const profileHref = `/profile/${item.profileUserId}`;
   const username = item.profile?.username ?? item.profile?.slug ?? "";
-  const art = getReviewFocusGameArt(game);
   const panelArt =
-    art ?? getFeedCoverSrc(item.game.cover, ImageSize.COVER_BIG_2X);
+    focus.game.artUrl ??
+    getFeedCoverSrc(item.game.cover, ImageSize.COVER_BIG_2X);
 
-  const year = getLibraryGameYear(game ?? undefined);
   const detailsParts = [
-    year != null ? String(year) : undefined,
-    getLibraryGameDeveloper(game ?? undefined),
-    getLibraryGameGenre(game ?? undefined),
+    focus.game.year != null ? String(focus.game.year) : undefined,
+    focus.game.developer,
+    focus.game.genre,
   ].filter((part): part is string => part != null && part.length > 0);
   const detailsLabel = detailsParts.join(" · ");
 
-  const score = scoreQuery.data;
-  const scoreCount = score?.distribution?.total ?? 0;
-  const formattedScore = formatFeedScore(score?.median, locale);
+  const scoreCount = focus.scoreCount;
+  const formattedScore = formatFeedScore(
+    focus.scoreMedian ?? undefined,
+    locale,
+  );
   const showScore = !!formattedScore && scoreCount > 0;
 
-  const ttbMain = ttbQuery.data?.main ?? 0;
+  const ttbMain = focus.timeToBeatSeconds ?? 0;
   const showTtb = ttbMain > 0;
   const ttbHours = Math.max(1, Math.round(ttbMain / 3600));
 
   const shelfValue = (() => {
-    if (entryQuery.isLoading) return "…";
     if (!entry) return t("reviews.feed.focus.notInShelf");
     if (entry.status === "planned") {
       const month = formatFeedMonth(entry.plannedAt, locale);
@@ -197,7 +189,7 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
     if (!entry) {
       return {
         label: t("reviews.feed.focus.wantToPlay"),
-        disabled: entryQuery.isLoading,
+        disabled: shelfMutation.isPending,
         onClick: () => shelfMutation.mutate("planned"),
       };
     }
@@ -209,12 +201,11 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
       };
     }
     if (entry.status === "finished") {
-      const hasReview = reviewQuery.data != null;
       return {
-        label: hasReview
+        label: focus.viewerHasReview
           ? t("reviews.feed.focus.editReview")
           : t("reviews.feed.focus.writeReview"),
-        disabled: reviewQuery.isLoading,
+        disabled: shelfMutation.isPending,
         onClick: () => setEditorOpened(true),
       };
     }
@@ -248,7 +239,7 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
       </div>
 
       <div className={styles.focusInfo}>
-        <h2 className={styles.focusTitle}>{game?.name ?? item.game.name}</h2>
+        <h2 className={styles.focusTitle}>{item.game.name}</h2>
         {detailsLabel && <p className={styles.focusDetails}>{detailsLabel}</p>}
 
         <div className={styles.focusFacts}>
@@ -308,7 +299,7 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
         </div>
       </div>
 
-      {otherReviewItems.length > 0 && (
+      {focus.otherReviews.length > 0 && (
         <>
           <div className={styles.focusDivider} aria-hidden />
           <div>
@@ -321,14 +312,13 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
               </Link>
             </div>
             <div className={styles.otherReviewList}>
-              {otherReviewItems.map((review) => {
-                const otherGame = otherGamesById.get(review.gameId);
-                const otherHref = `/game/${review.gameId}?tab=reviews&reviewId=${review.id}`;
+              {focus.otherReviews.map((review) => {
+                const otherHref = `/game/${review.game.id}?tab=reviews&reviewId=${review.id}`;
                 const date = formatFeedShortDate(
                   new Date(review.createdAt),
                   locale,
                 );
-                const kind = hasReviewContent(review.content)
+                const kind = review.hasContent
                   ? t("reviews.feed.focus.withText")
                   : t("reviews.feed.focus.scoreOnly");
                 return (
@@ -339,10 +329,10 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
                   >
                     <img
                       src={getFeedCoverSrc(
-                        otherGame?.cover,
+                        review.game.cover,
                         ImageSize.COVER_SMALL_2X,
                       )}
-                      alt={otherGame?.name ?? ""}
+                      alt={review.game.name}
                       loading={"lazy"}
                       decoding={"async"}
                       className={styles.otherReviewCover}
@@ -352,7 +342,7 @@ export function ReviewFocusPanel({ item, layout }: ReviewFocusPanelProps) {
                     />
                     <div className={styles.otherReviewBody}>
                       <p className={styles.otherReviewTitle}>
-                        {otherGame?.name ?? ""}
+                        {review.game.name}
                       </p>
                       <GameStarRating
                         value={review.rating}

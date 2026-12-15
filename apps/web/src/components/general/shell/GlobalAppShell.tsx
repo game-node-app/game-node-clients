@@ -69,13 +69,19 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
     return children;
   }
 
+  const hideMobileHeader = pathname === "/reviews" && !isConsole;
+
   return (
     <AppShell
       // The Dock runs the full height (it carries the logo); the topbar starts
       // after it.
       layout={isConsole ? "default" : "alt"}
       header={{
-        height: isConsole ? CONSOLE_HEADER_HEIGHT : DEFAULT_HEADER_HEIGHT,
+        height: hideMobileHeader
+          ? { base: 0, sm: DEFAULT_HEADER_HEIGHT }
+          : isConsole
+            ? CONSOLE_HEADER_HEIGHT
+            : DEFAULT_HEADER_HEIGHT,
       }}
       footer={{ height: 60, offset: false }}
       navbar={
@@ -97,7 +103,10 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           : undefined
       }
       classNames={{
-        header: "bg-transparent md:transition-[margin-inline-start]",
+        header: cn(
+          "bg-transparent md:transition-[margin-inline-start]",
+          hideMobileHeader && "max-md:hidden",
+        ),
         navbar:
           "bg-transparent [@media(max-width:61.99375em)]:!w-[280px] md:overflow-visible md:transition-[width] md:ease-in-out",
         main: isConsole

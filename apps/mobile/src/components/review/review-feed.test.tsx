@@ -43,6 +43,30 @@ function makeItem(
     createdAt: "2026-12-15T12:00:00.000Z",
     updatedAt: "2026-12-15T12:00:00.000Z",
     statisticsTargetId: null,
+    statistics: {
+      viewsCount: 0,
+      likesCount: 0,
+      commentsCount: 0,
+      isLiked: false,
+      isViewed: false,
+    },
+    translation: null,
+    focus: {
+      game: {
+        id: 1,
+        artUrl: null,
+        year: null,
+        developer: null,
+        genre: null,
+        platformIds: [],
+      },
+      scoreMedian: null,
+      scoreCount: 0,
+      timeToBeatSeconds: null,
+      otherReviews: [],
+      viewerEntry: null,
+      viewerHasReview: false,
+    },
   };
 }
 
@@ -50,9 +74,7 @@ describe("review feed model", () => {
   it("classifies empty, short and long reviews", () => {
     expect(getReviewVariant({ content: null })).toBe("scoreOnly");
     expect(getReviewVariant({ content: "<p>   </p>" })).toBe("scoreOnly");
-    expect(getReviewVariant({ content: "<p><img src='x'/></p>" })).toBe(
-      "text",
-    );
+    expect(getReviewVariant({ content: "<p><img src='x'/></p>" })).toBe("text");
     expect(getReviewVariant({ content: "<p>Curto e direto.</p>" })).toBe(
       "phrase",
     );
@@ -165,9 +187,7 @@ describe("RatingRuler", () => {
     fireEvent.click(active as HTMLButtonElement);
     expect(onToggleRating).toHaveBeenCalledWith(4.5);
 
-    const cover = active?.querySelector<HTMLElement>(
-      "[data-ruler-review-id]",
-    );
+    const cover = active?.querySelector<HTMLElement>("[data-ruler-review-id]");
     expect(cover).not.toBeNull();
     fireEvent.click(cover as HTMLElement);
     expect(onCoverClick).toHaveBeenCalledWith("review-4.5-0", 4.5);

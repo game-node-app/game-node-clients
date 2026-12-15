@@ -83,6 +83,7 @@ export class ReviewsService {
      * @param criteria
      * @param rating
      * @param withContent
+     * @param targetLocale
      * @param cursor
      * @param offset Legacy offset fallback for clients that do not send a cursor yet.
      * @param limit
@@ -90,9 +91,10 @@ export class ReviewsService {
      * @throws ApiError
      */
     public static reviewsControllerFindFeedV1(
-        criteria: 'all' | 'following' = 'all',
+        criteria: 'all' | 'following' | 'trending' = 'all',
         rating?: number,
         withContent?: boolean,
+        targetLocale?: 'en' | 'pt-BR',
         cursor?: string,
         offset?: number,
         limit: number = 30,
@@ -104,6 +106,7 @@ export class ReviewsService {
                 'criteria': criteria,
                 'rating': rating,
                 'withContent': withContent,
+                'targetLocale': targetLocale,
                 'cursor': cursor,
                 'offset': offset,
                 'limit': limit,

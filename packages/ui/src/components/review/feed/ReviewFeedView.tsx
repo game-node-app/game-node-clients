@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@repo/locales";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
-import { useGame } from "#@/components/game/hooks/useGame";
 import { useUrlState } from "#@/components/general/hooks/useUrlState";
 import { useAuthPath } from "#@/context";
 import { cn, Link, Modal, useRouter } from "#@/util";
@@ -24,14 +23,8 @@ import { ReviewFeedItem, ReviewScoreOnlyGroup } from "./ReviewFeedItem";
 import { ReviewFocusPanel } from "./ReviewFocusPanel";
 import { RatingRuler, RatingRulerSkeleton } from "./RatingRuler";
 import { ReviewFeedState, ReviewFeedSkeleton } from "./ReviewFeedState";
-import { useReviewFeedSummary } from "./useReviewFeedSummary";
 import { useReviewFeed } from "./useReviewFeed";
-import { useTrendingReviewFeed } from "./useTrendingReviewFeed";
 import { useSettledGameArt } from "./useSettledGameArt";
-import {
-  getReviewFocusGameArt,
-  REVIEW_FEED_FOCUS_GAME_DTO,
-} from "./reviewFocus";
 
 interface ReviewFeedUrlState {
   tab: ReviewFeedTab;
@@ -107,41 +100,34 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
     [setUrlState],
   );
 
-  const summaryQuery = useReviewFeedSummary();
-
-  const infiniteFeed = useReviewFeed({
-    criteria: tab === "following" ? "following" : "all",
+  const feed = useReviewFeed({
+    criteria:
+      tab === "following"
+        ? "following"
+        : tab === "trending"
+          ? "trending"
+          : "all",
     rating: activeRating,
     withContent,
-    enabled: tab !== "trending",
-  });
-  const trendingFeed = useTrendingReviewFeed({
-    rating: activeRating,
-    withContent,
-    enabled: tab === "trending",
+    targetLocale: locale === "pt-BR" ? "pt-BR" : "en",
   });
 
-  const items = tab === "trending" ? trendingFeed.items : infiniteFeed.items;
-  const isLoading =
-    tab === "trending" ? trendingFeed.isLoading : infiniteFeed.isLoading;
-  const isError =
-    tab === "trending" ? trendingFeed.isError : infiniteFeed.isError;
-  const hasNextPage = tab === "trending" ? false : infiniteFeed.hasNextPage;
+  const items = feed.items;
+  const summary = feed.summary;
+  const viewerPreferredPlatformIds = feed.viewer?.preferredPlatformIds ?? [];
+  const isLoading = feed.isLoading;
+  const summaryLoading = isLoading && !summary;
+  const isError = feed.isError;
+  const hasNextPage = tab === "trending" ? false : feed.hasNextPage;
   const isFetchingNextPage =
-    tab === "trending" ? false : infiniteFeed.isFetchingNextPage;
-  const fetchNextPage = infiniteFeed.fetchNextPage;
+    tab === "trending" ? false : feed.isFetchingNextPage;
+  const fetchNextPage = feed.fetchNextPage;
   const refetch = useCallback(() => {
-    if (tab === "trending") {
-      trendingFeed.refetch();
-    } else {
-      void infiniteFeed.refetch();
-    }
-    if (summaryQuery.isError) void summaryQuery.refetch();
-  }, [infiniteFeed, summaryQuery, tab, trendingFeed]);
+    void feed.refetch();
+  }, [feed]);
 
-  const summary = summaryQuery.data;
   const rangeDays = summary?.rangeDays ?? 7;
-  const summaryText = summaryQuery.isLoading
+  const summaryText = summaryLoading
     ? "\u00a0"
     : t(
         layout === "web"
@@ -380,11 +366,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
     return () => window.removeEventListener("keydown", handler);
   }, [effectiveFocusedId, items, layout, scrollToReviewElement]);
 
-  const focusedGameQuery = useGame(
-    focusedItem?.gameId,
-    REVIEW_FEED_FOCUS_GAME_DTO,
-  );
-  const focusedArt = getReviewFocusGameArt(focusedGameQuery.data);
+  const focusedArt = focusedItem?.focus.game.artUrl ?? undefined;
   const settledArt = useSettledGameArt(focusedItem?.gameId, focusedArt);
 
   const blocks = useMemo(() => groupReviewFeedBlocks(items), [items]);
@@ -572,7 +554,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
               ) : (
                 <p className={styles.heroSummary}>{summaryText}</p>
               )}
-              {summaryQuery.isLoading ? (
+              {summaryLoading ? (
                 <RatingRulerSkeleton layout={layout} />
               ) : (
                 <RatingRuler
@@ -631,7 +613,11 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
             {renderFeedContent()}
           </div>
           {layout === "web" && focusedItem && (
-            <ReviewFocusPanel item={focusedItem} layout={"web"} />
+            <ReviewFocusPanel
+              item={focusedItem}
+              layout={"web"}
+              preferredPlatformIds={viewerPreferredPlatformIds}
+            />
           )}
         </div>
       </div>
@@ -650,7 +636,11 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           {mobilePanelItem && (
             <div className={styles.mobileSheet}>
               <div className={styles.sheetHandle} aria-hidden />
-              <ReviewFocusPanel item={mobilePanelItem} layout={"mobile"} />
+              <ReviewFocusPanel
+                item={mobilePanelItem}
+                layout={"mobile"}
+                preferredPlatformIds={viewerPreferredPlatformIds}
+              />
             </div>
           )}
         </Modal>

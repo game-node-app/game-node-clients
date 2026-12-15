@@ -4,8 +4,6 @@
 
 export * from "./useSettledGameArt";
 export * from "./ReviewFeedIndex";
-export * from "./useReviewFeedSummary";
-export * from "./reviewFocus";
 export * from "./ReviewFeedMobileTopbar";
 export * from "./ReviewFeedState";
 export * from "./ReviewFocusPanel";
@@ -17,4 +15,3 @@ export * from "./feedModel";
 export * from "./useReviewFeed";
 export * from "./ReviewFeedItem";
 export * from "./ReviewFeedComments";
-export * from "./useTrendingReviewFeed";

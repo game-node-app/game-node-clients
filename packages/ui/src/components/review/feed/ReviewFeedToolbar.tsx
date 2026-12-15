@@ -16,7 +16,7 @@ export interface ReviewFeedToolbarProps {
   withContent: boolean;
   onWithContentChange: (checked: boolean) => void;
   scrolled: boolean;
-  summary: ReviewFeedSummaryDto | undefined;
+  summary: ReviewFeedSummaryDto | null | undefined;
   activeRating: number | undefined;
   focusedRating: number | undefined;
   onToggleRating: (rating: number) => void;

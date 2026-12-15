@@ -33,7 +33,7 @@ function getCoverSrc(
 
 export interface RatingRulerProps {
   layout: "web" | "mobile";
-  summary: ReviewFeedSummaryDto | undefined;
+  summary: ReviewFeedSummaryDto | null | undefined;
   activeRating: number | undefined;
   onToggleRating: (rating: number) => void;
   onCoverClick: (reviewId: string, rating: number) => void;
