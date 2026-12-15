@@ -2180,13 +2180,14 @@
   }
 
   .page[data-layout="web"] .toolbar {
-    position: static;
+    position: sticky;
+    top: 0;
     height: 64px;
     gap: 10px;
   }
 
   .page[data-layout="web"] :global([data-review-id]) {
-    scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + 16px);
+    scroll-margin-top: 76px;
   }
 
   .page[data-layout="web"] .toolbarCenter {

@@ -178,10 +178,15 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
         layout === "web"
           ? document.querySelector<HTMLElement>(".mantine-AppShell-header")
           : null;
+      const compactWeb =
+        layout === "web" &&
+        window.matchMedia("(max-width: 767.98px)").matches;
       const stickyTop =
         layout === "mobile"
           ? (topbar?.getBoundingClientRect().bottom ?? 60)
-          : (shellHeader?.getBoundingClientRect().bottom ?? 0);
+          : compactWeb
+            ? 0
+            : (shellHeader?.getBoundingClientRect().bottom ?? 0);
       setScrolled(rect.top <= stickyTop + 1);
     };
     check();
