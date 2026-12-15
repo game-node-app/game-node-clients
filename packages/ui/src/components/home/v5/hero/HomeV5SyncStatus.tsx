@@ -193,10 +193,12 @@ export function HomeV5SyncStatus({
     <div className="flex min-w-0 items-center gap-3">
       <span className="shrink-0 text-muted">{icon}</span>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-sm font-semibold leading-[1.4] text-foreground">
+        <p className="line-clamp-2 text-sm font-semibold leading-[1.4] text-foreground">
           {title}
         </p>
-        <p className="text-[13px] leading-[1.4] text-muted">{body}</p>
+        <p className="line-clamp-2 text-[13px] leading-[1.4] text-muted">
+          {body}
+        </p>
       </div>
     </div>
   );

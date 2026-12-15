@@ -3,6 +3,7 @@ import { useDailyLocalResults } from "#@/components/daily/hooks/useDailyLocalRes
 import { useDailyToday } from "#@/components/daily/hooks/useDailyToday";
 import { dailyLocalResults } from "#@/components/daily/util/toDailyLocalResult";
 import { cn } from "#@/util";
+import { V5_WIDE_LIMITS, useV5WideTier } from "../shared";
 import { HomeV5DailyPlayable, type HomeV5Layout } from "./HomeV5DailyPlayable";
 import { useSignUpHref } from "./useSignUpHref";
 import { V5HeroAction } from "./V5HeroAction";
@@ -29,6 +30,7 @@ export function HomeV5VisitorHero({ layout }: Props) {
   const { t } = useTranslation();
   const signUpHref = useSignUpHref();
   const mobile = layout === "mobile";
+  const wideTier = useV5WideTier();
   const { games, active, backdrop, animate, onFocusGame } =
     useVisitorHeroFocus();
   const todayQuery = useDailyToday();
@@ -58,12 +60,20 @@ export function HomeV5VisitorHero({ layout }: Props) {
   // played the Daily (M2b) the card carries the actions and the button is gone.
   const showClearCta = variant === "idle";
   const clearCta = (
-    <V5HeroAction variant={"clear"} href={signUpHref} fullWidth={mobile}>
+    <V5HeroAction
+      variant={"clear"}
+      href={signUpHref}
+      absolute
+      fullWidth={mobile}
+    >
       {t("home.v5.visitor.hero.signUp")}
     </V5HeroAction>
   );
 
-  const covers = games.slice(0, VISITOR_TRENDING_COVERS[layout]);
+  const coverCount = mobile
+    ? VISITOR_TRENDING_COVERS.mobile
+    : V5_WIDE_LIMITS[wideTier].visitorCovers;
+  const covers = games.slice(0, coverCount);
 
   const trending = active && (
     <div
@@ -157,7 +167,9 @@ export function HomeV5VisitorHero({ layout }: Props) {
           "relative w-full",
           mobile
             ? "flex flex-col gap-6"
-            : "grid grid-cols-[minmax(0,1fr)_640px] items-center gap-14 pt-3",
+            : // Beside each other only where the title keeps a readable width;
+              // tablets stack the Daily under the text.
+              "flex flex-col gap-8 pt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_560px] lg:items-center lg:gap-10 xl:grid-cols-[minmax(0,1fr)_640px] xl:gap-14",
         )}
       >
         <div
@@ -181,7 +193,7 @@ export function HomeV5VisitorHero({ layout }: Props) {
               "m-0 w-full text-media/90",
               mobile
                 ? "text-[15px] leading-[1.45]"
-                : "text-[16px] leading-[1.5]",
+                : "text-[16px] leading-[1.5] 2xl:max-w-[70ch]",
             )}
           >
             {description}

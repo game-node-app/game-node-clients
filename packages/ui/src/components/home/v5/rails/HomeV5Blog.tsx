@@ -2,8 +2,10 @@ import { useTranslation } from "@repo/locales";
 import { useBlogPosts } from "#@/components/blog/hooks/useBlogPosts";
 import { cn, Link } from "#@/util";
 import {
+  useV5WideTier,
   V5_SECTION_CONTENT_GAP,
   V5SectionHeader,
+  V5_WIDE_LIMITS,
   type V5Layout,
 } from "../shared";
 import {
@@ -21,20 +23,34 @@ export interface HomeV5BlogProps {
   placement?: "rail" | "main";
 }
 
+/** Static grid classes per main-column post count. */
+function getMainBlogGridClass(columns: number): string {
+  if (columns >= 4) return "md:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4";
+  if (columns === 3) return "md:grid-cols-2 2xl:grid-cols-3";
+  return "md:grid-cols-2";
+}
+
 /**
- * "Blog": up to two published posts with cover, title and category · read
- * time, linking to the post. Hidden when there are no posts or the query fails.
+ * "Blog": published posts with cover, title and category · read time, linking
+ * to the post. The main column adds posts and columns on wider screens; the
+ * rail and mobile keep two. Hidden when there are no posts or the query fails.
  */
 export function HomeV5Blog({ layout, placement = "rail" }: HomeV5BlogProps) {
   const { t } = useTranslation();
-  const postsQuery = useBlogPosts({ limit: HOME_V5_BLOG_LIMIT });
+  const wideTier = useV5WideTier();
+  const main = placement === "main";
+  const wideMain = main && layout === "web";
+  const limit = wideMain
+    ? V5_WIDE_LIMITS[wideTier].blogPosts
+    : HOME_V5_BLOG_LIMIT;
+  const postsQuery = useBlogPosts({ limit });
 
   if (postsQuery.isLoading || postsQuery.isError) return null;
 
-  const posts = (postsQuery.data?.data ?? []).slice(0, HOME_V5_BLOG_LIMIT);
+  const posts = (postsQuery.data?.data ?? []).slice(0, limit);
   if (posts.length === 0) return null;
 
-  const main = placement === "main";
+  const columns = wideMain ? Math.max(2, Math.min(posts.length, limit)) : 2;
   const divider = <div aria-hidden className="h-px w-full shrink-0 bg-line" />;
 
   return (
@@ -61,9 +77,10 @@ export function HomeV5Blog({ layout, placement = "rail" }: HomeV5BlogProps) {
       />
       {main && divider}
       <div
+        data-slot="home-v5-blog-grid"
         className={cn(
           "grid w-full grid-cols-1",
-          main ? "gap-x-9 gap-y-7 md:grid-cols-2" : "gap-3",
+          main ? `gap-x-9 gap-y-7 ${getMainBlogGridClass(columns)}` : "gap-3",
         )}
       >
         {posts.map((post) => {

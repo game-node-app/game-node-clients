@@ -1,6 +1,12 @@
 import { Skeleton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { GameNodeLogo, Link, UserAvatar } from "@repo/ui";
+import {
+  GameNodeLogo,
+  Link,
+  UserAvatar,
+  useAuthPath,
+  useRouter,
+} from "@repo/ui";
 import { IconCamera, IconSearch } from "@tabler/icons-react";
 import { openMainMenu } from "@/util/closeMainMenu";
 
@@ -42,6 +48,10 @@ export function HomeV5MobileTopbar({
   onCamera,
 }: Props) {
   const { t } = useTranslation();
+  const authPath = useAuthPath();
+  const router = useRouter();
+  const current = router.asPath ?? router.pathname;
+  const loginHref = `${authPath}?redirectTo=${encodeURIComponent(current)}`;
 
   if (state === "loading") {
     return (
@@ -63,6 +73,7 @@ export function HomeV5MobileTopbar({
       <div data-home-v5-topbar="visitor" className={TOPBAR_ROW}>
         <Link
           href={"/home"}
+          absolute
           aria-label={t("navigation.home")}
           className={"inline-flex shrink-0 items-center no-underline"}
         >
@@ -77,7 +88,8 @@ export function HomeV5MobileTopbar({
             <IconSearch size={18} aria-hidden />
           </Link>
           <Link
-            href={"/m/auth"}
+            href={loginHref}
+            absolute
             className={
               "inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-media/15 px-[18px] text-[14px] font-semibold leading-[1.4] whitespace-nowrap text-media no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }

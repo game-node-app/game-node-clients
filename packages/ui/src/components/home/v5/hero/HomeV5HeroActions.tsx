@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Menu } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
@@ -93,6 +93,23 @@ export interface HomeV5HeroActionsProps {
   actions: LibraryEntryActions;
   /** "Informar horas" only exists for games without a synced store. */
   showLogPlaytime: boolean;
+  /**
+   * Called with +1 when a menu or dialog of these actions opens and -1 when it
+   * closes (or unmounts), so the hero can stay on this game meanwhile.
+   */
+  onHoldChange?: (delta: 1 | -1) => void;
+}
+
+/** Holds the hero on the current game while `open`. */
+function useHeroHold(
+  open: boolean,
+  onHoldChange: HomeV5HeroActionsProps["onHoldChange"],
+) {
+  useEffect(() => {
+    if (!open || !onHoldChange) return;
+    onHoldChange(1);
+    return () => onHoldChange(-1);
+  }, [open, onHoldChange]);
 }
 
 /**
@@ -107,6 +124,7 @@ export function HomeV5HeroActions({
   entry,
   actions,
   showLogPlaytime,
+  onHoldChange,
 }: HomeV5HeroActionsProps) {
   if (entry) {
     return (
@@ -116,6 +134,7 @@ export function HomeV5HeroActions({
         entry={entry}
         actions={actions}
         showLogPlaytime={showLogPlaytime}
+        onHoldChange={onHoldChange}
       />
     );
   }
@@ -125,6 +144,7 @@ export function HomeV5HeroActions({
       layout={layout}
       game={game}
       showLogPlaytime={showLogPlaytime}
+      onHoldChange={onHoldChange}
     />
   );
 }
@@ -133,6 +153,7 @@ interface InternalActionsProps {
   layout: "web" | "mobile";
   game: Game;
   showLogPlaytime: boolean;
+  onHoldChange: HomeV5HeroActionsProps["onHoldChange"];
 }
 
 function getActionsRowClassName(layout: "web" | "mobile") {
@@ -148,17 +169,29 @@ function OwnedHeroActions({
   entry,
   actions,
   showLogPlaytime,
+  onHoldChange,
 }: InternalActionsProps & {
   entry: CollectionEntry;
   actions: LibraryEntryActions;
 }) {
   const { t } = useTranslation();
   const statusLabel = t(`library.status.${entry.status}`);
+  const [statusOpened, setStatusOpened] = useState(false);
+  useHeroHold(
+    statusOpened ||
+      actions.editOpened ||
+      actions.coverOpened ||
+      actions.collectionPickerOpened ||
+      actions.removeOpened,
+    onHoldChange,
+  );
 
   return (
     <>
       <div className={getActionsRowClassName(layout)}>
         <Menu
+          opened={statusOpened}
+          onChange={setStatusOpened}
           position="bottom-start"
           width={210}
           radius="lg"
@@ -194,7 +227,11 @@ function OwnedHeroActions({
           </Menu.Dropdown>
         </Menu>
 
-        <HeroReviewButton layout={layout} gameId={game.id} />
+        <HeroReviewButton
+          layout={layout}
+          gameId={game.id}
+          onHoldChange={onHoldChange}
+        />
 
         <HeroMoreMenu
           gameId={game.id}
@@ -202,6 +239,7 @@ function OwnedHeroActions({
           isFavorite={entry.isFavorite}
           onToggleFavorite={actions.toggleFavorite}
           onAddToCollection={actions.addToCollections}
+          onHoldChange={onHoldChange}
         />
       </div>
 
@@ -214,9 +252,11 @@ function UnlistedHeroActions({
   layout,
   game,
   showLogPlaytime,
+  onHoldChange,
 }: InternalActionsProps) {
   const { t } = useTranslation();
   const [addOpened, setAddOpened] = useState(false);
+  useHeroHold(addOpened, onHoldChange);
 
   return (
     <>
@@ -235,9 +275,17 @@ function UnlistedHeroActions({
           </span>
         </button>
 
-        <HeroReviewButton layout={layout} gameId={game.id} />
+        <HeroReviewButton
+          layout={layout}
+          gameId={game.id}
+          onHoldChange={onHoldChange}
+        />
 
-        <HeroMoreMenu gameId={game.id} showLogPlaytime={showLogPlaytime} />
+        <HeroMoreMenu
+          gameId={game.id}
+          showLogPlaytime={showLogPlaytime}
+          onHoldChange={onHoldChange}
+        />
       </div>
 
       <CollectionEntryEditModal
@@ -252,14 +300,17 @@ function UnlistedHeroActions({
 function HeroReviewButton({
   layout,
   gameId,
+  onHoldChange,
 }: {
   layout: "web" | "mobile";
   gameId: number;
+  onHoldChange: HomeV5HeroActionsProps["onHoldChange"];
 }) {
   const { t } = useTranslation();
   const userId = useUserId();
   const reviewQuery = useReviewForUserIdAndGameId(userId, gameId);
   const [opened, setOpened] = useState(false);
+  useHeroHold(opened, onHoldChange);
   const hasReview = reviewQuery.data != null;
 
   return (
@@ -301,6 +352,7 @@ interface HeroMoreMenuProps {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   onAddToCollection?: () => void;
+  onHoldChange: HomeV5HeroActionsProps["onHoldChange"];
 }
 
 function HeroMoreMenu({
@@ -309,16 +361,21 @@ function HeroMoreMenu({
   isFavorite = false,
   onToggleFavorite,
   onAddToCollection,
+  onHoldChange,
 }: HeroMoreMenuProps) {
   const { t } = useTranslation();
   const router = useRouter();
+  const [menuOpened, setMenuOpened] = useState(false);
   const [playtimeOpened, setPlaytimeOpened] = useState(false);
+  useHeroHold(menuOpened || playtimeOpened, onHoldChange);
 
   const closePlaytime = () => setPlaytimeOpened(false);
 
   return (
     <>
       <Menu
+        opened={menuOpened}
+        onChange={setMenuOpened}
         position="bottom-end"
         width={240}
         radius="lg"

@@ -73,7 +73,7 @@ const Card = ({
       "flex w-full border border-line bg-paper-1",
       layout === "mobile"
         ? "flex-col gap-4 rounded-2xl p-4"
-        : "max-w-[640px] items-center gap-6 rounded-xl p-5",
+        : "items-center gap-6 rounded-xl p-5 lg:max-w-[640px]",
     )}
   >
     {children}
@@ -89,7 +89,7 @@ const CardSkeleton = ({ layout }: { layout: HomeV5Layout }) => (
       "flex w-full animate-pulse border border-line bg-paper-1",
       layout === "mobile"
         ? "flex-col gap-4 rounded-2xl p-4"
-        : "max-w-[640px] items-center gap-6 rounded-xl p-5",
+        : "items-center gap-6 rounded-xl p-5 lg:max-w-[640px]",
     )}
   >
     <div
@@ -277,6 +277,7 @@ export function HomeV5DailyPlayable({ layout }: Props) {
       <V5HeroAction
         variant={"primary"}
         href={signUpHref}
+        absolute
         fullWidth={mobile}
         className={mobile ? undefined : "min-w-0 flex-1"}
       >
@@ -350,11 +351,7 @@ export function HomeV5DailyPlayable({ layout }: Props) {
         mobile ? "flex-1 gap-1.5" : "w-full gap-2",
       )}
     >
-      <span
-        className={
-          "text-[13px] font-medium leading-[1.4] text-muted whitespace-nowrap"
-        }
-      >
+      <span className={"text-[13px] font-medium leading-[1.4] text-muted"}>
         {t("home.v5.visitor.daily.eyebrow", {
           number: playData.number,
           mode: t(`daily.modes.${playData.mode}.name`),
@@ -376,7 +373,7 @@ export function HomeV5DailyPlayable({ layout }: Props) {
       >
         {t("home.v5.visitor.daily.hint")}
       </p>
-      <div className={"flex items-center gap-1"}>
+      <div className={"flex flex-wrap items-center gap-1"}>
         <span className={"flex items-center gap-1"} aria-hidden>
           {Array.from({ length: playData.maxAttempts }, (_, index) =>
             index < remaining ? (
@@ -391,7 +388,9 @@ export function HomeV5DailyPlayable({ layout }: Props) {
           )}
         </span>
         <span
-          className={"text-[13px] font-medium leading-[1.4] text-foreground"}
+          className={
+            "text-[13px] font-medium leading-[1.4] whitespace-nowrap text-foreground"
+          }
         >
           {t(
             remaining === 1

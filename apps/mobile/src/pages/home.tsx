@@ -6,6 +6,7 @@ import {
   CapturesFeedPageView,
   HomeEventsSection,
   HomeV5Activity,
+  HomeV5Blog,
   HomeV5BringGames,
   HomeV5Captures,
   HomeV5ContextualShortcut,
@@ -14,6 +15,7 @@ import {
   HomeV5FirstVisitHero,
   HomeV5Guild,
   HomeV5Hero,
+  HomeV5RecentReviews,
   HomeV5Trending,
   HomeV5VisitorHero,
   HomeV5WhatToPlay,
@@ -179,7 +181,7 @@ const ConsoleHomePage = () => {
         <IonRefresherContent />
       </IonRefresher>
       {/*<HomeFab contentRef={contentRef} />*/}
-      <BackToTopButton />
+      <BackToTopButton stackAboveFab={false} />
       <OnboardingHomeHeader
         focusHrefs={onboardingFocusHrefs}
         className={"mb-4"}
@@ -239,6 +241,8 @@ const SignedInHome = ({
       <HomeV5ContextualShortcut layout={"mobile"} />
       <HomeV5Trending layout={"mobile"} hidden={isTrendingFallback} />
       <HomeV5Captures layout={"mobile"} onUpload={captureUpload.openUpload} />
+      <HomeV5RecentReviews />
+      <HomeV5Blog layout={"mobile"} placement={"main"} />
       <HomeV5Activity layout={"mobile"} />
       <HomeReleasesPresenter />
     </>
@@ -260,7 +264,10 @@ const FirstVisitHome = ({
       <HomeV5ContextualShortcut layout={"mobile"} />
       <HomeV5Trending layout={"mobile"} />
       <HomeV5Captures layout={"mobile"} onUpload={captureUpload.openUpload} />
+      <HomeV5RecentReviews />
+      <HomeV5Blog layout={"mobile"} placement={"main"} />
       <HomeV5Activity layout={"mobile"} />
+      <HomeReleasesPresenter />
     </>
   );
 };
@@ -275,8 +282,11 @@ const VisitorHome = () => {
       <HomeV5DailyRanking layout={"mobile"} />
       <HomeV5BringGames layout={"mobile"} />
       <HomeV5Captures layout={"mobile"} />
+      <HomeV5RecentReviews />
       <HomeV5Guild layout={"mobile"} />
+      <HomeV5Blog layout={"mobile"} placement={"main"} />
       <HomeV5Activity layout={"mobile"} />
+      <HomeReleasesPresenter />
     </>
   );
 };
@@ -356,7 +366,7 @@ const HomeV5Page = () => {
       >
         <IonRefresherContent />
       </IonRefresher>
-      <BackToTopButton />
+      <BackToTopButton stackAboveFab={false} />
       {loading ? (
         <HomeV5Loading />
       ) : (

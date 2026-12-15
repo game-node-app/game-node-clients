@@ -220,7 +220,9 @@ export function HomeV5WhatToPlay({ layout }: HomeV5WhatToPlayProps) {
         data-slot="home-v5-what-to-play"
         className={cn(
           "flex w-full flex-col overflow-hidden border border-solid border-line bg-paper-1",
-          mobile ? "gap-3 rounded-2xl p-4" : "gap-4 rounded-xl p-5",
+          mobile
+            ? "gap-3 rounded-2xl p-4"
+            : "gap-4 rounded-xl p-5 2xl:flex-row 2xl:items-center 2xl:gap-5",
         )}
       >
         <div
@@ -228,7 +230,7 @@ export function HomeV5WhatToPlay({ layout }: HomeV5WhatToPlayProps) {
             "flex w-full overflow-hidden",
             mobile
               ? "flex-col items-start"
-              : "items-center justify-between gap-3",
+              : "items-center justify-between gap-3 2xl:w-[320px] 2xl:shrink-0 2xl:flex-col 2xl:items-start 2xl:justify-center",
           )}
         >
           <div className="flex min-w-0 flex-col gap-[3px] leading-[1.42]">
@@ -279,7 +281,9 @@ export function HomeV5WhatToPlay({ layout }: HomeV5WhatToPlayProps) {
         <div
           className={cn(
             "flex w-full overflow-hidden",
-            mobile ? "flex-col" : "items-stretch gap-3",
+            mobile
+              ? "flex-col"
+              : "items-stretch gap-3 2xl:w-auto 2xl:min-w-0 2xl:flex-1",
           )}
         >
           {tiles.map(({ game, reason, meta }) => (

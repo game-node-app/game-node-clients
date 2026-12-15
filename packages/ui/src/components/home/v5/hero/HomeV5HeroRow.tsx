@@ -9,6 +9,7 @@ import {
 import { useGames } from "#@/components/game/hooks/useGames";
 import { CONSOLE_GAME_RELATIONS } from "#@/theme/experiences/console/ConsoleGameRow";
 import { handleConsoleRowKeyDown } from "#@/theme/experiences/console/consoleRowNavigation";
+import { V5_WIDE_LIMITS, useV5WideTier } from "../shared";
 import classes from "./HomeV5Hero.module.css";
 
 /** Same pace as the console hero: enough time to see each focused backdrop. */
@@ -27,13 +28,16 @@ export interface HomeV5HeroRowProps {
   onFocusGame: (game: Game) => void;
   layout: "web" | "mobile";
   isLoading?: boolean;
+  /** Stops the mobile autoplay (a dialog of the focused game is open). */
+  paused?: boolean;
 }
 
 /**
- * Console cover row of the hero. Web fits nine covers across the width (the
- * focused one grows with a light border and shadow); mobile is a large,
- * scroll-snapped strip with an autoplay selection (like the console home) and
- * a small dots indicator. Selecting a cover changes the hero's focus game.
+ * Console cover row of the hero. Web fits the tier's cover count across the
+ * width (the focused one grows with a light border and shadow); mobile is a
+ * large, scroll-snapped strip with an autoplay selection (like the console
+ * home) and a small dots indicator. Selecting a cover changes the hero's focus
+ * game.
  */
 export function HomeV5HeroRow({
   gameIds,
@@ -41,9 +45,12 @@ export function HomeV5HeroRow({
   onFocusGame,
   layout,
   isLoading,
+  paused = false,
 }: HomeV5HeroRowProps) {
   const { t } = useTranslation();
   const isMobile = layout === "mobile";
+  const wideTier = useV5WideTier();
+  const skeletonCount = isMobile ? 4 : V5_WIDE_LIMITS[wideTier].heroCovers;
   const rowRef = useRef<HTMLDivElement>(null);
   // Restarts the autoplay countdown whenever the person touches the strip.
   const [interaction, setInteraction] = useState(0);
@@ -63,11 +70,13 @@ export function HomeV5HeroRow({
   const activeIndex = games.findIndex((game) => game.id === activeId);
 
   useEffect(() => {
-    if (!isMobile || games.length < 2 || prefersReducedMotion()) return;
+    if (!isMobile || paused || games.length < 2 || prefersReducedMotion()) {
+      return;
+    }
     const nextGame = games[(Math.max(activeIndex, 0) + 1) % games.length];
     const timeout = setTimeout(() => onFocusGame(nextGame), AUTOPLAY_MS);
     return () => clearTimeout(timeout);
-  }, [activeIndex, games, interaction, isMobile, onFocusGame]);
+  }, [activeIndex, games, interaction, isMobile, onFocusGame, paused]);
 
   // The console row keeps the selected tile at the first position on mobile.
   useEffect(() => {
@@ -94,7 +103,7 @@ export function HomeV5HeroRow({
     return (
       <div className={classes.rowBlock}>
         <div className={classes.row} aria-hidden>
-          {Array.from({ length: isMobile ? 4 : 9 }, (_, index) => (
+          {Array.from({ length: skeletonCount }, (_, index) => (
             <div key={index} className={classes.tileSkeleton} />
           ))}
         </div>

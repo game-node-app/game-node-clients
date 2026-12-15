@@ -15,8 +15,8 @@ import { CONSOLE_GAME_RELATIONS } from "#@/theme/experiences/console/ConsoleGame
 import { getGameArtUrl } from "#@/theme/experiences/console/gameArt";
 
 const TRENDING_LIMIT = 10;
-/** Covers drawn in the hero's "Em alta agora" strip (5 on mobile to match the frame). */
-export const VISITOR_TRENDING_COVERS = { web: 6, mobile: 5 } as const;
+/** Mobile covers of the "Em alta agora" strip; web reads the wide tier limits. */
+export const VISITOR_TRENDING_COVERS = { mobile: 5 } as const;
 
 export interface VisitorHeroBackdrop {
   src: string;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chunkHomeV5CaptureColumns,
   extractHomeV5ReviewExcerpt,
   formatHomeV5CaptureMeta,
   formatHomeV5Score,
@@ -57,6 +58,10 @@ describe("Home V5 main-column model", () => {
       featured: [1],
       covers: [2, 3, 4],
     });
+    expect(pickHomeV5Trending(items, 1, 4)).toEqual({
+      featured: [1],
+      covers: [2, 3, 4, 5],
+    });
     expect(pickHomeV5Trending(items, 0, 5)).toEqual({
       featured: [],
       covers: [1, 2, 3, 4, 5],
@@ -65,5 +70,21 @@ describe("Home V5 main-column model", () => {
       featured: [],
       covers: [],
     });
+  });
+
+  it("groups secondary captures into columns of up to two", () => {
+    expect(chunkHomeV5CaptureColumns([])).toEqual([]);
+    expect(chunkHomeV5CaptureColumns([1])).toEqual([[1]]);
+    expect(chunkHomeV5CaptureColumns([1, 2])).toEqual([[1, 2]]);
+    expect(chunkHomeV5CaptureColumns([1, 2, 3])).toEqual([[1, 2], [3]]);
+    expect(chunkHomeV5CaptureColumns([1, 2, 3, 4])).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
+    expect(chunkHomeV5CaptureColumns([1, 2, 3, 4, 5, 6])).toEqual([
+      [1, 2],
+      [3, 4],
+      [5, 6],
+    ]);
   });
 });

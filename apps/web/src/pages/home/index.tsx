@@ -49,9 +49,11 @@ import {
   useAppExperience,
   useHomeV5HeroFocus,
   useLibrarySummary,
+  useMediaQueryValue,
   useSearchGames,
   useUrlState,
   useUserId,
+  useV5WideTier,
   WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { useDebouncedValue, useLocalStorage } from "@mantine/hooks";
@@ -358,6 +360,14 @@ const ConsoleHomePage = () => {
 
 const FIRST_VISIT_MAX_GAMES = 5;
 
+/**
+ * Phones (below `sm`) have no web frame: the sections that only fit side by
+ * side on web take their mobile frame (M2/M3) there.
+ */
+function useHomeV5PhoneLayout(): "web" | "mobile" {
+  return useMediaQueryValue("(max-width: 47.99em)", false) ? "mobile" : "web";
+}
+
 type HomeV5Variant = "loading" | "visitor" | "firstVisit" | "signedIn";
 
 /**
@@ -387,35 +397,44 @@ function HomeV5Body({
   trendingHidden?: boolean;
 }) {
   const visitor = variant === "visitor";
+  const phoneLayout = useHomeV5PhoneLayout();
+  const wideTier = useV5WideTier();
+  // At wide/ultrawide (1760/2080) a full-width event card would only stretch;
+  // beside the side column it shares the main width with the other sections.
+  // Base and large keep it full width above the columns.
+  const eventsInMainColumn = wideTier === "wide" || wideTier === "ultrawide";
 
   return (
     <div className={"flex w-full flex-col gap-12"}>
       {/* No fixed layout: on phones the section switches to its mobile cards. */}
-      <HomeEventsSection />
-      {/* Main 896 / side 336 with a 48 gap inside the 1280 content width (W1-W3).
-          The columns stretch so the activity list can fill the side one. */}
+      {!eventsInMainColumn && <HomeEventsSection />}
+      {/* Main 896 / side 336 with a 48 gap at the 1280 Figma base width
+          (W1-W3); the main column takes the extra width at wide/ultrawide
+          tiers. The columns stretch so the activity list can fill the side
+          one. */}
       <div className={"flex w-full flex-col gap-12 lg:flex-row"}>
         <div className={"flex min-w-0 flex-1 flex-col gap-12"}>
+          {eventsInMainColumn && <HomeEventsSection />}
           {visitor ? (
             <>
-              <HomeV5Trending layout={"web"} />
-              <HomeV5BringGames layout={"web"} />
-              <HomeV5Captures layout={"web"} />
-              <HomeV5RecentReviews layout={"web"} />
+              <HomeV5Trending layout={phoneLayout} />
+              <HomeV5BringGames layout={phoneLayout} />
+              <HomeV5Captures layout={phoneLayout} />
+              <HomeV5RecentReviews />
             </>
           ) : variant === "firstVisit" ? (
             <>
-              <HomeV5Trending layout={"web"} />
-              <HomeV5Captures layout={"web"} />
-              <HomeV5RecentReviews layout={"web"} />
+              <HomeV5Trending layout={phoneLayout} />
+              <HomeV5Captures layout={phoneLayout} />
+              <HomeV5RecentReviews />
               <HomeV5Blog layout={"web"} placement={"main"} />
             </>
           ) : (
             <>
               <HomeV5WhatToPlay layout={"web"} />
-              <HomeV5Trending layout={"web"} hidden={trendingHidden} />
-              <HomeV5Captures layout={"web"} />
-              <HomeV5RecentReviews layout={"web"} />
+              <HomeV5Trending layout={phoneLayout} hidden={trendingHidden} />
+              <HomeV5Captures layout={phoneLayout} />
+              <HomeV5RecentReviews />
               <HomeV5Blog layout={"web"} placement={"main"} />
             </>
           )}
@@ -491,6 +510,7 @@ const V5HomePage = () => {
   const { t } = useTranslation();
   const userId = useUserId();
   const variant = useHomeV5Variant(userId);
+  const phoneLayout = useHomeV5PhoneLayout();
 
   const [layout] = useLocalStorage<GameViewLayoutOption>({
     key: "search-game-view-layout",
@@ -578,76 +598,75 @@ const V5HomePage = () => {
 
   return (
     // Cancels the shell Container's 16px inline padding so the composition can
-    // use the full 1280px design width (main 896 + gap 48 + side 336).
+    // use the container width: up to 1408px below `2xl`, 1760px at `2xl` and
+    // 2080px at `3xl` (main 896 + gap 48 + side 336 at the base width).
     <div className={"-mx-4"}>
-      <div className={"mx-auto w-full max-w-[1280px]"}>
-        {variant === "loading" ? (
-          <HomeV5LoadingSkeleton />
-        ) : (
-          <>
-            {variant === "visitor" ? (
-              <>
-                <div
-                  className={cn(
-                    isQueryEnabled
-                      ? "hidden"
-                      : // Pull the hero box to the page top so its backdrop art
-                        // paints under the transparent shell header, and give
-                        // the padding back so the content keeps its offset.
-                        "mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)))] [&>section]:pt-[calc(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+18px)]",
-                  )}
-                  aria-hidden={isQueryEnabled || undefined}
-                >
-                  <HomeV5VisitorHero layout={"web"} />
-                </div>
-                <div className={cn(isQueryEnabled ? "pt-0" : "mt-12")}>
-                  {searchBlock}
-                </div>
-              </>
-            ) : variant === "firstVisit" ? (
+      {variant === "loading" ? (
+        <HomeV5LoadingSkeleton />
+      ) : (
+        <>
+          {variant === "visitor" ? (
+            <>
               <div
                 className={cn(
-                  !isQueryEnabled &&
-                    // Same full-bleed pull as the visitor and signed-in heroes.
-                    "mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)))] [&>section]:pt-[calc(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+22px)]",
+                  isQueryEnabled
+                    ? "hidden"
+                    : // Pull the hero box to the page top so its backdrop art
+                      // paints under the transparent shell header, and give
+                      // the padding back so the content keeps its offset.
+                      "mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)))] [&>section]:pt-[calc(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+18px)]",
                 )}
+                aria-hidden={isQueryEnabled || undefined}
               >
-                <HomeV5FirstVisitHero
-                  layout={"web"}
-                  search={searchBlock}
-                  searchActive={isQueryEnabled}
-                />
+                <HomeV5VisitorHero layout={phoneLayout} />
               </div>
-            ) : (
-              <HomeV5Hero
-                layout={"web"}
+              <div className={cn(isQueryEnabled ? "pt-0" : "mt-12")}>
+                {searchBlock}
+              </div>
+            </>
+          ) : variant === "firstVisit" ? (
+            <div
+              className={cn(
+                !isQueryEnabled &&
+                  // Same full-bleed pull as the visitor and signed-in heroes.
+                  "mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)))] [&>section]:pt-[calc(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+22px)]",
+              )}
+            >
+              <HomeV5FirstVisitHero
+                layout={phoneLayout}
                 search={searchBlock}
                 searchActive={isQueryEnabled}
               />
-            )}
-
-            {isQueryEnabled && (
-              <section data-slot={"home-v5-search-results"} className={"mt-6"}>
-                {searchResults}
-              </section>
-            )}
-
-            <div
-              data-slot={"home-v5-sections"}
-              aria-hidden={isQueryEnabled || undefined}
-              className={cn("mt-12", isQueryEnabled && "hidden")}
-            >
-              {variant === "signedIn" ? (
-                <HomeV5SignedInBody />
-              ) : (
-                <HomeV5Body
-                  variant={variant === "visitor" ? "visitor" : "firstVisit"}
-                />
-              )}
             </div>
-          </>
-        )}
-      </div>
+          ) : (
+            <HomeV5Hero
+              layout={phoneLayout}
+              search={searchBlock}
+              searchActive={isQueryEnabled}
+            />
+          )}
+
+          {isQueryEnabled && (
+            <section data-slot={"home-v5-search-results"} className={"mt-6"}>
+              {searchResults}
+            </section>
+          )}
+
+          <div
+            data-slot={"home-v5-sections"}
+            aria-hidden={isQueryEnabled || undefined}
+            className={cn("mt-12", isQueryEnabled && "hidden")}
+          >
+            {variant === "signedIn" ? (
+              <HomeV5SignedInBody />
+            ) : (
+              <HomeV5Body
+                variant={variant === "visitor" ? "visitor" : "firstVisit"}
+              />
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };

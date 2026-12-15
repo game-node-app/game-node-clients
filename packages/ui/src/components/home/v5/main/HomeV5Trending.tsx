@@ -18,13 +18,14 @@ import { useTrendingGames } from "#@/components/statistics/hooks/useTrendingGame
 import { cn, Link } from "#@/util";
 import {
   V5_SECTION_CONTENT_GAP,
+  V5_WIDE_LIMITS,
   V5SectionHeader,
+  useV5WideTier,
   type V5Layout,
 } from "../shared";
 import { formatHomeV5Score, pickHomeV5Trending } from "./mainModel";
 
 const MOBILE_LIMIT = 6;
-const WEB_LIMIT = 4;
 
 export interface HomeV5TrendingProps {
   layout: V5Layout;
@@ -181,7 +182,9 @@ function TrendingCoverTileWeb({ game }: { game: Game }) {
       href={`/game/${game.id}`}
       data-slot="home-v5-trending-cover"
       className={
-        "group flex w-[156px] shrink-0 flex-col gap-[7px] no-underline"
+        // The last cover gives way on narrow columns (tablets, small laptops) so
+        // the spotlight keeps room for its title.
+        "group flex w-[156px] shrink-0 flex-col gap-[7px] no-underline [@container(max-width:759px)]:last:hidden"
       }
     >
       <div
@@ -244,9 +247,9 @@ function TrendingCoverTileMobile({ game }: { game: Game }) {
 
 /**
  * "Em alta esta semana" (main column of every V5 screen). Web draws one large
- * spotlight tile plus three cover tiles; mobile draws a horizontal cover row.
- * Hidden when the page passes `hidden` (the hero already shows trending) or
- * when the trending read fails or is empty.
+ * spotlight tile plus the tier's cover tiles; mobile draws a horizontal cover
+ * row. Hidden when the page passes `hidden` (the hero already shows trending)
+ * or when the trending read fails or is empty.
  */
 export function HomeV5Trending({
   layout,
@@ -254,13 +257,15 @@ export function HomeV5Trending({
 }: HomeV5TrendingProps) {
   const { t } = useTranslation();
   const userId = useUserId();
+  const wideTier = useV5WideTier();
   const mobile = layout === "mobile";
   const signedIn = !!userId;
+  const webCoverCount = V5_WIDE_LIMITS[wideTier].trendingCovers;
 
   const trendingQuery = useTrendingGames(
     {
       offset: 0,
-      limit: mobile ? MOBILE_LIMIT : WEB_LIMIT,
+      limit: mobile ? MOBILE_LIMIT : webCoverCount + 1,
       criteria: {},
       period: StatisticsRankingsRequestDto.period.WEEK,
     },
@@ -271,7 +276,7 @@ export function HomeV5Trending({
   const { featured, covers } = pickHomeV5Trending(
     entries,
     mobile ? 0 : 1,
-    mobile ? MOBILE_LIMIT : 3,
+    mobile ? MOBILE_LIMIT : webCoverCount,
   );
   const visibleIds = [...featured, ...covers]
     .map((entry) => entry.sourceId)
@@ -345,7 +350,11 @@ export function HomeV5Trending({
           ))}
         </div>
       ) : (
-        <div className={"flex w-full items-start gap-4 overflow-hidden"}>
+        <div
+          className={
+            "flex w-full items-start gap-4 overflow-hidden [container-type:inline-size]"
+          }
+        >
           {spotlightGame && (
             <TrendingSpotlight
               game={spotlightGame}

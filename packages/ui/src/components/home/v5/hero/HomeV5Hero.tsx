@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "@repo/locales";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useOwnCollectionEntryForGameId } from "#@/components/collection/collection-entry/hooks/useOwnCollectionEntryForGameId";
@@ -32,42 +32,15 @@ import {
 import { resolveHomeV5SyncState } from "./heroSync";
 import classes from "./HomeV5Hero.module.css";
 
-/**
- * Tallest height the hero content has had at its current width. Switching the
- * focused game changes the title wrap, the meta and the sync card; the hero
- * keeps this height (content anchored to the bottom) so the cover row and the
- * page below stay put. A width change (resize, rotation) starts over.
- */
-function useTallestContentHeight() {
-  const [node, setNode] = useState<HTMLDivElement | null>(null);
-  const [height, setHeight] = useState(0);
-
-  useEffect(() => {
-    if (!node) return;
-    let width = -1;
-    let tallest = 0;
-    const observer = new ResizeObserver(() => {
-      const nextWidth = node.offsetWidth;
-      const nextHeight = node.offsetHeight;
-      if (nextWidth !== width || nextHeight > tallest) {
-        width = nextWidth;
-        tallest = nextHeight;
-        setHeight(nextHeight);
-      }
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [node]);
-
-  return [setNode, height] as const;
-}
-
 export interface HomeV5HeroProps {
   /** Which app renders the hero (their shells differ in geometry). */
   layout: "web" | "mobile";
-  /** Home search UI (web only); mobile opens the dedicated search screen. */
+  /** Inline search UI (web); the app opens its dedicated search screen. */
   search?: ReactNode;
-  /** Collapse the hero to only the search slot while searching (web). */
+  /**
+   * Collapse the hero to only the search slot while searching. The slot keeps
+   * its place in the tree, so the field is not remounted while typing.
+   */
   searchActive?: boolean;
 }
 
@@ -88,9 +61,23 @@ export function HomeV5Hero({
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const userId = useUserId();
-  const focus = useHomeV5HeroFocus();
-  const [contentRef, contentHeight] = useTallestContentHeight();
+  const focus = useHomeV5HeroFocus(layout);
   const focused = focus.focused;
+  const { onFocusGame } = focus;
+
+  // A menu or dialog opened from the actions belongs to the game it was opened
+  // on: pin that game (a refetch could pick another one) and stop the autoplay
+  // until everything is closed.
+  const [holds, setHolds] = useState(0);
+  const held = holds > 0;
+  const handleHoldChange = useCallback(
+    (delta: 1 | -1) => setHolds((count) => count + delta),
+    [],
+  );
+  useEffect(() => {
+    if (held && focused) onFocusGame(focused);
+  }, [held, focused, onFocusGame]);
+
   const focusedId = focused?.id ?? focus.focusedId;
 
   const playtimeQuery = usePlaytimeForGame(userId, focusedId);
@@ -164,21 +151,8 @@ export function HomeV5Hero({
     !sourceStore ||
     (connectionsQuery.isSuccess && !hasSourceConnection);
 
-  // Search active on web: collapse everything but the search slot, so results
-  // start at the top of the page. Mobile has no inline search.
-  if (searchActive) {
-    if (layout === "mobile" || !search) return null;
-    return (
-      <section
-        className={classes.hero}
-        data-home-v5-hero
-        data-layout={layout}
-        data-search-active
-      >
-        <div className={classes.searchOnly}>{search}</div>
-      </section>
-    );
-  }
+  // Without an inline search there is nothing to show while searching.
+  if (searchActive && !search) return null;
 
   // Visitors have their own hero (a different scope); this one is signed-in.
   if (!userId) return null;
@@ -247,87 +221,102 @@ export function HomeV5Hero({
       className={classes.hero}
       data-home-v5-hero
       data-layout={layout}
+      data-search-active={searchActive || undefined}
       data-trending-fallback={focus.isTrendingFallback || undefined}
-      style={
-        contentHeight > 0
-          ? ({ "--hv5-content-min": `${contentHeight}px` } as CSSProperties)
-          : undefined
-      }
     >
-      <div className={classes.media} aria-hidden>
-        {backdrop && (
-          <div
-            key={backdrop}
-            className={classes.backdrop}
-            data-animate={shouldAnimateBackdrop || undefined}
-          >
-            <img
-              className={classes.backdropImage}
-              src={backdrop}
-              alt=""
-              fetchPriority="high"
-            />
-          </div>
-        )}
-        <div className={classes.verticalScrim} />
-        <div className={classes.vignette} />
-      </div>
-
-      <div ref={contentRef} className={cn(classes.content, "media-ink")}>
-        <div className={classes.titleBlock}>
-          <Link href={libraryHref} className={classes.eyebrow}>
-            {eyebrow}
-          </Link>
-          <h1 className={classes.title}>{focused?.name ?? "\u00a0"}</h1>
-          {meta && <p className={classes.meta}>{meta}</p>}
-          <HomeV5SyncStatus
-            state={syncState}
-            variant="line"
-            layout={layout}
-            gameName={focused?.name}
-            onOpenConnections={() =>
-              void router.push("/preferences/connections")
-            }
-            onRetry={handleRetry}
-            onMoveToPlaying={() => actions.setStatus("playing")}
-            onDismissSuggestion={dismissSuggestion}
-          />
+      {!searchActive && (
+        <div className={classes.media} aria-hidden>
+          {backdrop && (
+            <div
+              key={backdrop}
+              className={classes.backdrop}
+              data-animate={shouldAnimateBackdrop || undefined}
+            >
+              <img
+                className={classes.backdropImage}
+                src={backdrop}
+                alt=""
+                fetchPriority="high"
+              />
+            </div>
+          )}
+          <div className={classes.verticalScrim} />
+          <div className={classes.vignette} />
         </div>
+      )}
 
-        {focused && !entryQuery.isLoading ? (
-          <HomeV5HeroActions
-            layout={layout}
-            game={focused}
-            entry={entry}
-            actions={actions}
-            showLogPlaytime={showLogPlaytime}
-          />
-        ) : (
-          // Holds the buttons' row while the focused entry loads.
-          <div className={classes.actions} aria-hidden />
+      <div className={cn(classes.content, !searchActive && "media-ink")}>
+        {!searchActive && (
+          <>
+            {/* Always as tall as its worst case (see `.heading`). */}
+            <div className={classes.heading}>
+              <div className={classes.titleBlock}>
+                <Link href={libraryHref} className={classes.eyebrow}>
+                  {eyebrow}
+                </Link>
+                <h1 className={classes.title} title={focused?.name}>
+                  {focused?.name ?? "\u00a0"}
+                </h1>
+                <p className={classes.meta}>{meta || "\u00a0"}</p>
+                <HomeV5SyncStatus
+                  state={syncState}
+                  variant="line"
+                  layout={layout}
+                  gameName={focused?.name}
+                  onOpenConnections={() =>
+                    void router.push("/preferences/connections")
+                  }
+                  onRetry={handleRetry}
+                  onMoveToPlaying={() => actions.setStatus("playing")}
+                  onDismissSuggestion={dismissSuggestion}
+                />
+              </div>
+
+              {focused && !entryQuery.isLoading ? (
+                <HomeV5HeroActions
+                  layout={layout}
+                  game={focused}
+                  entry={entry}
+                  actions={actions}
+                  showLogPlaytime={showLogPlaytime}
+                  onHoldChange={handleHoldChange}
+                />
+              ) : (
+                // Holds the buttons' row while the focused entry loads.
+                <div className={classes.actions} aria-hidden />
+              )}
+
+              <HomeV5SyncStatus
+                state={syncState}
+                variant="card"
+                layout={layout}
+                gameName={focused?.name}
+                onOpenConnections={() =>
+                  void router.push("/preferences/connections")
+                }
+                onRetry={handleRetry}
+                onMoveToPlaying={() => actions.setStatus("playing")}
+                onDismissSuggestion={dismissSuggestion}
+              />
+            </div>
+
+            <HomeV5HeroRow
+              gameIds={focus.rowGameIds}
+              focusedId={focusedId}
+              onFocusGame={onFocusGame}
+              paused={held}
+              layout={layout}
+              isLoading={focus.isLoading}
+            />
+          </>
         )}
 
-        <HomeV5SyncStatus
-          state={syncState}
-          variant="card"
-          layout={layout}
-          gameName={focused?.name}
-          onOpenConnections={() => void router.push("/preferences/connections")}
-          onRetry={handleRetry}
-          onMoveToPlaying={() => actions.setStatus("playing")}
-          onDismissSuggestion={dismissSuggestion}
-        />
-
-        <HomeV5HeroRow
-          gameIds={focus.rowGameIds}
-          focusedId={focusedId}
-          onFocusGame={focus.onFocusGame}
-          layout={layout}
-          isLoading={focus.isLoading}
-        />
-
-        {layout === "web" && search && (
-          <div className={classes.searchBlock}>{search}</div>
+        {search && (
+          <div
+            className={searchActive ? classes.searchOnly : classes.searchBlock}
+          >
+            {search}
+          </div>
         )}
       </div>
     </section>

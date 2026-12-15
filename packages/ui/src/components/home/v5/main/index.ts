@@ -4,10 +4,7 @@ export {
 } from "./HomeV5WhatToPlay";
 export { HomeV5Trending, type HomeV5TrendingProps } from "./HomeV5Trending";
 export { HomeV5Captures, type HomeV5CapturesProps } from "./HomeV5Captures";
-export {
-  HomeV5RecentReviews,
-  type HomeV5RecentReviewsProps,
-} from "./HomeV5RecentReviews";
+export { HomeV5RecentReviews } from "./HomeV5RecentReviews";
 export {
   HomeV5BringGames,
   type HomeV5BringGamesProps,

@@ -19,18 +19,10 @@
   flex-direction: column;
   justify-content: flex-end;
   width: 100%;
-  /*
-   * The hero never gets shorter than the art (Figma) nor than the tallest
-   * content it has shown at this width (`--hv5-content-min`, set by the
-   * component), and its content sits at the bottom: switching to a game with a
-   * shorter title or no sync card only frees room above the title, so the
-   * cover row, the search and the sections below never move.
-   */
+  /* The hero never gets shorter than the art (Figma); its content sits at the
+     bottom (see `.heading` for why nothing below the title ever moves). */
   box-sizing: border-box;
-  min-height: max(
-    calc(var(--hv5-art-height) - var(--hv5-media-pull)),
-    calc(var(--hv5-content-min, 0px) + var(--hv5-pad-top))
-  );
+  min-height: calc(var(--hv5-art-height) - var(--hv5-media-pull));
   padding-top: var(--hv5-pad-top);
   color: var(--gn-media-text);
 }
@@ -38,11 +30,33 @@
 .hero[data-layout="web"] {
   --hv5-art-height: 644px;
   --hv5-pad-top: 16px;
+  --hv5-gap: 16px;
+  --hv5-title-gap: 6px;
+  --hv5-eyebrow-height: calc(14px * 1.4);
+  --hv5-title-size: 48px;
+  --hv5-title-line: 1.12;
+  --hv5-meta-height: calc(14px * 1.4);
 }
 
 .hero[data-layout="mobile"] {
   --hv5-art-height: 377px;
   --hv5-pad-top: 4px;
+  --hv5-gap: 14px;
+  --hv5-title-gap: 2px;
+  --hv5-eyebrow-height: calc(13px * 1.4);
+  --hv5-title-size: 30px;
+  --hv5-title-line: 1.15;
+  --hv5-meta-height: calc(13px * 1.4);
+}
+
+.hero {
+  --hv5-title-lines: 2;
+  --hv5-actions-height: 44px;
+  /* Tallest sync card (suggestion): padding, two title lines, two body lines,
+     gap and the 44px buttons. Its text is clamped to those lines. */
+  --hv5-card-height: calc(
+    2 * 12px + 2 * 14px * 1.4 + 2px + 2 * 13px * 1.4 + 12px + 44px
+  );
 }
 
 /* The search-only state has no art: no minimum height. */
@@ -231,24 +245,40 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--hv5-gap);
   width: 100%;
 }
 
-.hero[data-layout="mobile"] .content {
-  gap: 14px;
+/*
+ * Title, meta, sync state and buttons. It is always as tall as its worst case
+ * (two title lines, the meta line, the buttons and the tallest sync card),
+ * whatever game is focused, with the content at the bottom: hovering a game
+ * that needs more room never moves the cover row, the search or the sections
+ * below; a game that needs less only leaves empty art above the eyebrow. The
+ * clamps on the title, the meta and the card text keep that worst case a known
+ * size.
+ */
+.heading {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--hv5-gap);
+  width: 100%;
+  min-height: calc(
+    var(--hv5-eyebrow-height) + 2 * var(--hv5-title-gap) +
+      var(--hv5-title-lines) * var(--hv5-title-size) * var(--hv5-title-line) +
+      var(--hv5-meta-height) + 2 * var(--hv5-gap) + var(--hv5-actions-height) +
+      var(--hv5-card-height)
+  );
 }
 
 .titleBlock {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--hv5-title-gap);
   max-width: 100%;
-}
-
-.hero[data-layout="mobile"] .titleBlock {
-  gap: 2px;
 }
 
 .eyebrow {
@@ -277,9 +307,15 @@
 .title {
   margin: 0;
   max-width: min(100%, 22ch);
-  font-size: 48px;
+  /* Long names end in an ellipsis (the full name is the tooltip). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--hv5-title-lines);
+  line-clamp: var(--hv5-title-lines);
+  overflow: hidden;
+  font-size: var(--hv5-title-size);
   font-weight: 800;
-  line-height: 1.12;
+  line-height: var(--hv5-title-line);
   letter-spacing: -0.01em;
   color: var(--gn-media-text);
   text-wrap: balance;
@@ -288,13 +324,12 @@
     0 4px 32px color-mix(in srgb, var(--gn-media-scrim) 80%, transparent);
 }
 
-.hero[data-layout="mobile"] .title {
-  font-size: 30px;
-  line-height: 1.15;
-}
-
 .meta {
   margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 14px;
   line-height: 1.4;
   color: var(--gn-media-text);
@@ -341,7 +376,12 @@
 .row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 131px;
+  /* The web row fills its content width at every tier: covers shrink below the
+     138px cap (9 at 1144/1304, 10 at 1400, 12 at 1760, 14 at 2080) so the last
+     cover ends at the right edge; narrow windows shrink covers instead of
+     pushing the last ones out of reach. The mobile layout below overrides the
+     row with flex, so this cap never applies there. */
+  grid-auto-columns: minmax(0, 138px);
   justify-content: start;
   align-items: center;
   gap: 12px;

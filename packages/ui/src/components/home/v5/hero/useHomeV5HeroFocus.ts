@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   FindAllPlaytimeFiltersDto,
   FindAllPlaytimeResponseDto,
@@ -10,22 +10,36 @@ import { DEFAULT_SEARCH_TRENDING_GAMES_DTO } from "#@/components/game/trending/T
 import { useGames } from "#@/components/game/hooks/useGames";
 import { createLibraryQuery } from "#@/components/library/state";
 import { useLibraryEntries } from "#@/components/library/hooks/useLibraryEntries";
-import { useTrendingGames } from "#@/components/statistics/hooks/useTrendingGames";
+import { trendingGamesOptions } from "#@/components/statistics/hooks/useTrendingGames";
 import {
   ConsoleHeroFocus,
   useConsoleHeroFocus,
 } from "#@/theme/experiences/console/ConsoleHero";
 import { CONSOLE_GAME_RELATIONS } from "#@/theme/experiences/console/ConsoleGameRow";
+import { V5_WIDE_LIMITS, useV5WideTier, type V5WideTier } from "../shared";
 import {
   getHomeV5HeroRowGameIds,
   pickHomeV5HeroFocus,
   type HomeV5HeroFocusSource,
 } from "./heroFocus";
 
-const HERO_PLAYTIME_LIMIT = 10;
-/** Row of the hero: nine covers across the web width (Figma). */
-const HERO_ROW_SIZE = 9;
-const HERO_TRENDING_LIMIT = 10;
+/** Playtime rows can repeat a game per platform, so wider rows fetch extra. */
+const HERO_PLAYTIME_LIMITS: Record<V5WideTier, number> = {
+  base: 10,
+  large: 14,
+  wide: 16,
+  ultrawide: 18,
+};
+/**
+ * Base and large stay at 10 because the SSR prefetch shares that trending
+ * query key with a limit of 10.
+ */
+const HERO_TRENDING_LIMITS: Record<V5WideTier, number> = {
+  base: 10,
+  large: 10,
+  wide: 16,
+  ultrawide: 18,
+};
 const HERO_PLAYTIME_ORDER_BY = { lastPlayedDate: "DESC" } as const;
 
 /** Library query of the "playing, updated last" fallback. */
@@ -58,9 +72,17 @@ export interface HomeV5HeroFocus extends ConsoleHeroFocus {
  * `playing` updated last → trending) and every cover of the row can take it
  * over, which is what makes the backdrop, title, meta and actions follow.
  */
-export function useHomeV5HeroFocus(): HomeV5HeroFocus {
+export function useHomeV5HeroFocus(
+  layout: "web" | "mobile" = "web",
+): HomeV5HeroFocus {
   const userId = useUserId();
   const consoleFocus = useConsoleHeroFocus({ trailer: false });
+  const wideTier = useV5WideTier();
+  // Mobile layout keeps its original size at every viewport width.
+  const tier: V5WideTier = layout === "mobile" ? "base" : wideTier;
+  const rowSize = V5_WIDE_LIMITS[tier].heroCovers;
+  const playtimeLimit = HERO_PLAYTIME_LIMITS[tier];
+  const trendingLimit = HERO_TRENDING_LIMITS[tier];
 
   // Same key as `usePlaytimeForUser` so the requests are shared, but gated on
   // the session: an anonymous render cannot ask for an empty user's playtime.
@@ -71,19 +93,22 @@ export function useHomeV5HeroFocus(): HomeV5HeroFocus {
       userId,
       FindAllPlaytimeFiltersDto.period.ALL,
       0,
-      HERO_PLAYTIME_LIMIT,
+      playtimeLimit,
       HERO_PLAYTIME_ORDER_BY,
       userId ?? null,
     ],
     queryFn: () =>
       PlaytimeService.playtimeControllerFindAllByUserIdWithFiltersV1(userId!, {
         offset: 0,
-        limit: HERO_PLAYTIME_LIMIT,
+        limit: playtimeLimit,
         period: FindAllPlaytimeFiltersDto.period.ALL,
         orderBy: HERO_PLAYTIME_ORDER_BY,
       }),
     enabled: !!userId,
     staleTime: Infinity,
+    // Keep the row while a wider tier fetches, but never across users.
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[2] === userId ? previousData : undefined,
   });
 
   const playtimes = playtimeQuery.data?.data;
@@ -109,10 +134,14 @@ export function useHomeV5HeroFocus(): HomeV5HeroFocus {
   // whenever the viewer has no playtime of their own.
   const trendingEnabled =
     playtimeSettled && librarySettled && !playtimePick.gameId;
-  const trendingQuery = useTrendingGames(
-    { ...DEFAULT_SEARCH_TRENDING_GAMES_DTO, limit: HERO_TRENDING_LIMIT },
-    { enabled: trendingEnabled },
-  );
+  const trendingQuery = useQuery({
+    ...trendingGamesOptions({
+      ...DEFAULT_SEARCH_TRENDING_GAMES_DTO,
+      limit: trendingLimit,
+    }),
+    enabled: trendingEnabled,
+    placeholderData: keepPreviousData,
+  });
   const trendingGameIds = (trendingQuery.data?.items ?? [])
     .map((item) => item.sourceId)
     .filter((id): id is number => typeof id === "number");
@@ -126,12 +155,12 @@ export function useHomeV5HeroFocus(): HomeV5HeroFocus {
   const baseRowGameIds = getHomeV5HeroRowGameIds(
     playtimeGameIds,
     trendingGameIds,
-  ).slice(0, HERO_ROW_SIZE);
+  ).slice(0, rowSize);
   // The focus always has its tile in the row, even when it came from the
   // library fallback instead of the row's own source.
   const rowGameIds =
     pick.gameId != null && !baseRowGameIds.includes(pick.gameId)
-      ? [pick.gameId, ...baseRowGameIds].slice(0, HERO_ROW_SIZE)
+      ? [pick.gameId, ...baseRowGameIds].slice(0, rowSize)
       : baseRowGameIds;
 
   const focusedId = consoleFocus.focused?.id ?? pick.gameId;

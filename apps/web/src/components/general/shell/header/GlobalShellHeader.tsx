@@ -93,7 +93,7 @@ export default function GlobalShellHeader({
       <div className="flex-1" />
       {!userId && isHome ? (
         homeSessionPending ? null : (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               aria-label={t("navigation.search")}
@@ -112,7 +112,9 @@ export default function GlobalShellHeader({
             <Link
               href="/auth"
               prefetch={false}
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-foreground px-[18px] text-[14px] font-semibold leading-[1.4] text-body no-underline transition-colors hover:bg-foreground/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-5"
+              // Phones only fit one button, like the app's visitor topbar; the
+              // hero right below carries the sign-up one.
+              className="hidden h-10 shrink-0 items-center justify-center rounded-lg bg-foreground px-[18px] text-[14px] font-semibold leading-[1.4] text-body no-underline transition-colors sm:inline-flex hover:bg-foreground/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-5"
             >
               {t("daily.ranking.signIn.create")}
             </Link>
