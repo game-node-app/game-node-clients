@@ -61,7 +61,7 @@ export function HomeV5Hero({
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const userId = useUserId();
-  const focus = useHomeV5HeroFocus();
+  const focus = useHomeV5HeroFocus(layout);
   const focused = focus.focused;
   const { onFocusGame } = focus;
 

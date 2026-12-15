@@ -14,12 +14,11 @@ import { useOnboardingStores } from "#@/components/onboarding/stores/useOnboardi
 import type { OnboardingGameInput } from "#@/components/onboarding/types";
 import { useOpenGameSearch } from "#@/context";
 import { cn, createErrorNotification } from "#@/util";
+import { V5_WIDE_LIMITS, useV5WideTier } from "../shared";
 import { V5HeroAction } from "../visitor/V5HeroAction";
 import { useVisitorHeroFocus } from "../visitor/visitorHeroFocus";
 import heroClasses from "../visitor/visitor.module.css";
 import { firstVisitProgress } from "./firstVisitProgress";
-
-const MAX_COVERS = 7;
 
 interface Props {
   layout: "web" | "mobile";
@@ -42,6 +41,10 @@ export function HomeV5FirstVisitHero({
 }: Props) {
   const { t } = useTranslation();
   const mobile = layout === "mobile";
+  const wideTier = useV5WideTier();
+  const maxCovers = mobile
+    ? V5_WIDE_LIMITS.base.firstVisitCovers
+    : V5_WIDE_LIMITS[wideTier].firstVisitCovers;
   const queryClient = useQueryClient();
   const userId = useUserId();
   const { backdrop } = useVisitorHeroFocus();
@@ -63,12 +66,12 @@ export function HomeV5FirstVisitHero({
     addedIds.includes(gameId) || ownEntries.entriesByGameId.has(gameId);
   const markedItems = catalogue.items
     .filter((item) => isMarked(item.id))
-    .slice(0, MAX_COVERS);
+    .slice(0, maxCovers);
   const unmarkedItems = catalogue.items.filter((item) => !isMarked(item.id));
   const covers: OnboardingGameInput[] = [];
   for (
     let markedIndex = 0, unmarkedIndex = 0;
-    covers.length < MAX_COVERS &&
+    covers.length < maxCovers &&
     (markedIndex < markedItems.length || unmarkedIndex < unmarkedItems.length);
 
   ) {
@@ -151,6 +154,19 @@ export function HomeV5FirstVisitHero({
 
   const isLoading = catalogue.isLoading || ownEntries.isLoading;
   const isError = catalogue.isError || ownEntries.isError;
+  // Large and wider web covers fill cells capped at 138px: a full row ends at
+  // the content's right edge and a short one stays packed at the start. Base
+  // and mobile keep their fixed cover frames; skeletons share these classes.
+  const wideRow = !mobile && wideTier !== "base";
+  const cellClass = cn(
+    mobile ? "shrink-0" : "min-w-0 flex-1",
+    wideRow && "max-w-[138px]",
+  );
+  const coverSizeClass = mobile
+    ? "h-[144px] w-[108px]"
+    : wideRow
+      ? "aspect-[116/157] w-full"
+      : "aspect-[116/157] w-[116px] max-w-full";
 
   const coversRow = (
     <div
@@ -160,14 +176,15 @@ export function HomeV5FirstVisitHero({
       )}
     >
       {isLoading
-        ? Array.from({ length: MAX_COVERS }, (_, index) => (
-            <div
-              key={index}
-              className={cn(
-                "shrink-0 animate-pulse rounded-lg bg-paper-3",
-                mobile ? "h-[144px] w-[108px]" : "h-[157px] w-[116px]",
-              )}
-            />
+        ? Array.from({ length: maxCovers }, (_, index) => (
+            <div key={index} className={cellClass}>
+              <div
+                className={cn(
+                  "animate-pulse rounded-lg bg-paper-3",
+                  coverSizeClass,
+                )}
+              />
+            </div>
           ))
         : !isError &&
           covers.map((item) => {
@@ -178,10 +195,7 @@ export function HomeV5FirstVisitHero({
             const coverUrl = item.coverUrl ?? item.heroUrl ?? undefined;
 
             return (
-              <div
-                key={item.id}
-                className={cn(mobile ? "shrink-0" : "min-w-0 flex-1")}
-              >
+              <div key={item.id} className={cellClass}>
                 <button
                   type={"button"}
                   aria-label={t(
@@ -199,9 +213,7 @@ export function HomeV5FirstVisitHero({
                   }
                   className={cn(
                     "relative block cursor-pointer overflow-hidden rounded-lg border-solid p-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60 disabled:cursor-default disabled:opacity-70",
-                    mobile
-                      ? "h-[144px] w-[108px]"
-                      : "aspect-[116/157] w-[116px] max-w-full",
+                    coverSizeClass,
                     marked
                       ? "border-2 border-status-success-text"
                       : "border border-line",

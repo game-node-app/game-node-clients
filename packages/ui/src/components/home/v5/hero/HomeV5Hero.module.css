@@ -376,9 +376,12 @@
 .row {
   display: grid;
   grid-auto-flow: column;
-  /* Nine covers fill the design width; narrower windows shrink them instead of
-     pushing the last ones out of reach. */
-  grid-auto-columns: minmax(0, 131px);
+  /* The web row fills its content width at every tier: covers shrink below the
+     138px cap (9 at 1144/1304, 10 at 1400, 12 at 1760, 14 at 2080) so the last
+     cover ends at the right edge; narrow windows shrink covers instead of
+     pushing the last ones out of reach. The mobile layout below overrides the
+     row with flex, so this cap never applies there. */
+  grid-auto-columns: minmax(0, 138px);
   justify-content: start;
   align-items: center;
   gap: 12px;

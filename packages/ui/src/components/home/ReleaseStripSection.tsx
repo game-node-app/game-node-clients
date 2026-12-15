@@ -6,8 +6,8 @@ import { useTranslation } from "@repo/locales";
 
 // games listed per day column before collapsing into "+N"
 export const GAMES_PER_DAY = 3;
-// the strip scrolls sideways; 7 columns are visible at once on desktop
-const VISIBLE_DAYS = 7;
+// the strip scrolls sideways; render the widest case (12) and let the scroller clip the rest
+const VISIBLE_DAYS = 12;
 
 interface Props extends PropsWithChildren {
   calendarShown?: boolean;

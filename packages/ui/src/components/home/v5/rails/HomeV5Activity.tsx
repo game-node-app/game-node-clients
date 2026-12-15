@@ -6,7 +6,12 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useLibrarySummary } from "#@/components/library/hooks/useLibrarySummary";
 import { cn, Link } from "#@/util";
-import { V5SectionHeader, type V5Layout } from "../shared";
+import {
+  useV5WideTier,
+  V5SectionHeader,
+  V5_WIDE_LIMITS,
+  type V5Layout,
+} from "../shared";
 
 /** First-visit screens title the rail "Comunidade agora" like the visitor ones. */
 const FIRST_VISIT_MAX_GAMES = 5;
@@ -14,8 +19,6 @@ import {
   formatHomeV5ActivityAction,
   getHomeV5ActivityTime,
   groupHomeV5Activities,
-  HOME_V5_ACTIVITY_FETCH_LIMIT,
-  HOME_V5_ACTIVITY_FILL_ROWS_LIMIT,
   HOME_V5_ACTIVITY_ROWS_LIMIT,
   type HomeV5ActivityRow,
 } from "./activityModel";
@@ -55,9 +58,10 @@ function formatRelativeTime(
 
 /**
  * Row list. With `fill` (from `lg`, where the side column sits beside the main
- * one; below it the list keeps the usual four rows) the rows wrap into a second, clipped column when they
- * run out of height, so a row is never cut in half; the clipped ones are also
- * hidden from keyboard and screen readers.
+ * one; below it the list keeps the usual four rows) the rows wrap into a
+ * second or later, clipped column when they run out of height, so a row is
+ * never cut in half; the clipped ones are also hidden from keyboard and
+ * screen readers.
  */
 function ActivityRows({
   fill,
@@ -105,12 +109,13 @@ function ActivityRows({
  */
 export function HomeV5Activity({ layout, fill = false }: HomeV5ActivityProps) {
   const { t } = useTranslation();
+  const wideTier = useV5WideTier();
   const userId = useUserId();
-  const activitiesQuery = useLatestActivities(
-    undefined,
-    0,
-    HOME_V5_ACTIVITY_FETCH_LIMIT,
-  );
+  const fillWide = fill && layout === "web";
+  const limits = fillWide ? V5_WIDE_LIMITS[wideTier] : null;
+  const fetchLimit = limits?.activityFetch ?? V5_WIDE_LIMITS.base.activityFetch;
+  const rowLimit = limits?.activityRows ?? HOME_V5_ACTIVITY_ROWS_LIMIT;
+  const activitiesQuery = useLatestActivities(undefined, 0, fetchLimit);
   const librarySummary = useLibrarySummary({
     ownerId: userId,
     enabled: !!userId,
@@ -120,7 +125,7 @@ export function HomeV5Activity({ layout, fill = false }: HomeV5ActivityProps) {
 
   const rows = groupHomeV5Activities(
     activitiesQuery.data?.data ?? [],
-    fill ? HOME_V5_ACTIVITY_FILL_ROWS_LIMIT : HOME_V5_ACTIVITY_ROWS_LIMIT,
+    rowLimit,
   );
   if (rows.length === 0) return null;
 

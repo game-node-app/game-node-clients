@@ -9,6 +9,7 @@ import {
 import { useGames } from "#@/components/game/hooks/useGames";
 import { CONSOLE_GAME_RELATIONS } from "#@/theme/experiences/console/ConsoleGameRow";
 import { handleConsoleRowKeyDown } from "#@/theme/experiences/console/consoleRowNavigation";
+import { V5_WIDE_LIMITS, useV5WideTier } from "../shared";
 import classes from "./HomeV5Hero.module.css";
 
 /** Same pace as the console hero: enough time to see each focused backdrop. */
@@ -32,10 +33,11 @@ export interface HomeV5HeroRowProps {
 }
 
 /**
- * Console cover row of the hero. Web fits nine covers across the width (the
- * focused one grows with a light border and shadow); mobile is a large,
- * scroll-snapped strip with an autoplay selection (like the console home) and
- * a small dots indicator. Selecting a cover changes the hero's focus game.
+ * Console cover row of the hero. Web fits the tier's cover count across the
+ * width (the focused one grows with a light border and shadow); mobile is a
+ * large, scroll-snapped strip with an autoplay selection (like the console
+ * home) and a small dots indicator. Selecting a cover changes the hero's focus
+ * game.
  */
 export function HomeV5HeroRow({
   gameIds,
@@ -47,6 +49,8 @@ export function HomeV5HeroRow({
 }: HomeV5HeroRowProps) {
   const { t } = useTranslation();
   const isMobile = layout === "mobile";
+  const wideTier = useV5WideTier();
+  const skeletonCount = isMobile ? 4 : V5_WIDE_LIMITS[wideTier].heroCovers;
   const rowRef = useRef<HTMLDivElement>(null);
   // Restarts the autoplay countdown whenever the person touches the strip.
   const [interaction, setInteraction] = useState(0);
@@ -99,7 +103,7 @@ export function HomeV5HeroRow({
     return (
       <div className={classes.rowBlock}>
         <div className={classes.row} aria-hidden>
-          {Array.from({ length: isMobile ? 4 : 9 }, (_, index) => (
+          {Array.from({ length: skeletonCount }, (_, index) => (
             <div key={index} className={classes.tileSkeleton} />
           ))}
         </div>

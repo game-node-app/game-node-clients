@@ -16,12 +16,13 @@ import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatist
 import { cn, Link } from "#@/util";
 import {
   V5_SECTION_CONTENT_GAP,
+  V5_WIDE_LIMITS,
   V5SectionHeader,
+  useV5WideTier,
   type V5Layout,
 } from "../shared";
 import { extractHomeV5ReviewExcerpt, getHomeV5StarStates } from "./mainModel";
 
-const REVIEWS_LIMIT = 4;
 /** Star-only reviews are common, so fetch more and show written ones first. */
 const REVIEWS_FETCH_LIMIT = 20;
 
@@ -154,6 +155,8 @@ function ReviewRow({ activity }: { activity: Activity }) {
 
 function RecentReviewsWeb() {
   const { t } = useTranslation();
+  const wideTier = useV5WideTier();
+  const reviewLimit = V5_WIDE_LIMITS[wideTier].reviews;
   const activitiesQuery = useLatestActivities(
     undefined,
     0,
@@ -169,7 +172,7 @@ function RecentReviewsWeb() {
   const reviews = [
     ...recent.filter(isWritten),
     ...recent.filter((activity) => !isWritten(activity)),
-  ].slice(0, REVIEWS_LIMIT);
+  ].slice(0, reviewLimit);
 
   if (
     activitiesQuery.isLoading ||
@@ -190,7 +193,11 @@ function RecentReviewsWeb() {
     >
       <V5SectionHeader title={t("home.v5.main.reviews.title")} layout={"web"} />
       <div aria-hidden className={"h-px w-full bg-line"} />
-      <div className={"grid w-full grid-cols-1 gap-x-9 gap-y-7 sm:grid-cols-2"}>
+      <div
+        className={
+          "grid w-full grid-cols-1 gap-x-9 gap-y-7 sm:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4"
+        }
+      >
         {reviews.map((activity) => (
           <ReviewRow key={activity.id} activity={activity} />
         ))}
@@ -200,10 +207,10 @@ function RecentReviewsWeb() {
 }
 
 /**
- * "Reviews recentes" (web main column of W1/W2/W3). Four recent community
- * reviews in two columns with the game cover, brand stars, excerpt and comment
- * byline; no like counts. Hidden when empty or failing; not part of the mobile
- * frames, so mobile renders nothing.
+ * "Reviews recentes" (web main column of W1/W2/W3). Recent community reviews
+ * in two rows (columns grow with the width tier) with the game cover, brand
+ * stars, excerpt and comment byline; no like counts. Hidden when empty or
+ * failing; not part of the mobile frames, so mobile renders nothing.
  */
 export function HomeV5RecentReviews({ layout }: HomeV5RecentReviewsProps) {
   if (layout === "mobile") return null;

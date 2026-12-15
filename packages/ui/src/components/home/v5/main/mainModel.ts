@@ -73,7 +73,7 @@ export function formatHomeV5CaptureMeta(
 
 /**
  * Splits the trending list into the featured tile and the cover tiles of the
- * web row: the first item is the spotlight, the next three are covers.
+ * web row: the first item is the spotlight, the next `coverCount` are covers.
  */
 export function pickHomeV5Trending<T>(
   items: readonly T[] | undefined,
@@ -86,4 +86,18 @@ export function pickHomeV5Trending<T>(
     featured: list.slice(0, featuredCount),
     covers: list.slice(featuredCount, featuredCount + coverCount),
   };
+}
+
+/**
+ * Groups the secondary captures into stacked columns of up to two tiles.
+ * A trailing lone capture keeps its own column and fills the full height.
+ */
+export function chunkHomeV5CaptureColumns<T>(
+  items: readonly T[],
+): Array<Array<T>> {
+  const columns: Array<Array<T>> = [];
+  for (let index = 0; index < items.length; index += 2) {
+    columns.push(items.slice(index, index + 2));
+  }
+  return columns;
 }

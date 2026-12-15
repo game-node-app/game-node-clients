@@ -17,13 +17,18 @@ import { CaptureViewerModal } from "#@/components/captures/viewer/CaptureViewerM
 import { cn } from "#@/util";
 import {
   V5_SECTION_CONTENT_GAP,
+  V5_WIDE_LIMITS,
   V5SectionHeader,
+  useV5WideTier,
   type V5Layout,
 } from "../shared";
 import classes from "./captures.module.css";
-import { formatHomeV5CaptureMeta } from "./mainModel";
+import {
+  chunkHomeV5CaptureColumns,
+  formatHomeV5CaptureMeta,
+} from "./mainModel";
 
-const CAPTURES_LIMIT = 3;
+const MOBILE_CAPTURES_LIMIT = 3;
 
 export interface HomeV5CapturesProps {
   layout: V5Layout;
@@ -186,9 +191,10 @@ function CaptureTile({
 
 /**
  * "Capturas da comunidade" (main column of every V5 screen, M1 section 8,
- * M2/M2b section 8, M3 section 7). Web draws one large capture plus two stacked
- * small ones; mobile draws a single card with the byline below. Hidden when
- * there is no public capture or the feed fails.
+ * M2/M2b section 8, M3 section 7). Web draws one large capture plus columns of
+ * two stacked small ones sized by the width tier; mobile draws a single card
+ * with the byline below. Hidden when there is no public capture or the feed
+ * fails.
  */
 export function HomeV5Captures({
   layout,
@@ -197,11 +203,15 @@ export function HomeV5Captures({
 }: HomeV5CapturesProps) {
   const { t } = useTranslation();
   const userId = useUserId();
+  const wideTier = useV5WideTier();
   const signedIn = !!userId;
   const mobile = layout === "mobile";
+  const captureLimit = mobile
+    ? MOBILE_CAPTURES_LIMIT
+    : V5_WIDE_LIMITS[wideTier].captures;
 
   const feed = useCaptureFeed(DEFAULT_CAPTURE_FEED_CRITERIA, {
-    limit: CAPTURES_LIMIT,
+    limit: captureLimit,
   });
   const [noSpoilers] = useSpoilerBlurPreference(userId);
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(
@@ -224,7 +234,7 @@ export function HomeV5Captures({
 
   const groups = (feed.data?.pages.flatMap((page) => page.data) ?? []).slice(
     0,
-    mobile ? 1 : CAPTURES_LIMIT,
+    mobile ? 1 : captureLimit,
   );
 
   if (feed.isLoading || feed.isError || groups.length === 0) {
@@ -291,7 +301,7 @@ export function HomeV5Captures({
   };
 
   const hero = groups[0]!;
-  const secondary = groups.slice(1, CAPTURES_LIMIT);
+  const columns = chunkHomeV5CaptureColumns(groups.slice(1));
 
   return (
     <>
@@ -322,22 +332,20 @@ export function HomeV5Captures({
             </p>
           </div>
         ) : (
-          <div
-            className={cn(
-              "grid h-[272px] w-full gap-3",
-              secondary.length === 0
-                ? "grid-cols-1"
-                : "grid-cols-[minmax(0,1fr)_328px]",
-            )}
-          >
-            {renderTile(hero, "hero", "h-full w-full")}
-            {secondary.length > 0 && (
-              <div className={"flex h-full min-h-0 flex-col gap-3"}>
-                {secondary.map((group) =>
+          <div className={"flex h-[272px] w-full gap-3"}>
+            {renderTile(hero, "hero", "h-full min-w-0 flex-1")}
+            {columns.map((column) => (
+              <div
+                key={column[0]!.id}
+                className={
+                  "flex h-full min-h-0 w-[328px] shrink-0 flex-col gap-3"
+                }
+              >
+                {column.map((group) =>
                   renderTile(group, "small", "min-h-0 flex-1"),
                 )}
               </div>
-            )}
+            ))}
           </div>
         )}
       </section>
