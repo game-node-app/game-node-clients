@@ -5,7 +5,7 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { Link, useRouter } from "#@/util";
 
 const TOPBAR_ROW =
-  "media-ink flex h-[60px] items-center justify-between gap-3 bg-media-content-scrim px-4";
+  "media-ink flex h-[60px] items-center justify-between gap-3 bg-media-content-scrim px-4 backdrop-blur-md";
 
 const ICON_BUTTON =
   "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-media-scrim/60 p-0 text-media no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";

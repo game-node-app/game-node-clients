@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import { useTranslation } from "@repo/locales";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
@@ -156,9 +163,13 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
   >(null);
   const [mobilePanelItem, setMobilePanelItem] =
     useState<ReviewFeedItemDto | null>(null);
+  const [pendingMobileHref, setPendingMobileHref] = useState<string | null>(
+    null,
+  );
   const feedColumnRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const toolbarSentinelRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
   const itemIdsKey = items.map((item) => item.id).join("|");
@@ -166,8 +177,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
   useEffect(() => {
     const toolbar = toolbarRef.current;
     if (!toolbar) return;
-    const check = () => {
-      const rect = toolbar.getBoundingClientRect();
+    const getStickyTop = () => {
       const topbar =
         layout === "mobile"
           ? document.querySelector<HTMLElement>(
@@ -180,13 +190,15 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           : null;
       const compactWeb =
         layout === "web" && window.matchMedia("(max-width: 767.98px)").matches;
-      const stickyTop =
-        layout === "mobile"
-          ? (topbar?.getBoundingClientRect().bottom ?? 60)
-          : compactWeb
-            ? 0
-            : (shellHeader?.getBoundingClientRect().bottom ?? 0);
-      setScrolled(rect.top <= stickyTop + 1);
+      return layout === "mobile"
+        ? (topbar?.getBoundingClientRect().bottom ?? 60)
+        : compactWeb
+          ? 0
+          : (shellHeader?.getBoundingClientRect().bottom ?? 0);
+    };
+    const check = () => {
+      const rect = toolbar.getBoundingClientRect();
+      setScrolled(rect.top <= getStickyTop() + 1);
     };
     check();
     const raf = window.requestAnimationFrame(check);
@@ -196,11 +208,28 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
       capture: true,
     });
     window.addEventListener("resize", check);
+    // IonContent scrolls inside a shadow root, where scroll events do not reach
+    // document listeners; an observer on the toolbar's top edge works for both
+    // window scroll (web) and IonContent (mobile Capacitor app).
+    let observer: IntersectionObserver | undefined;
+    const sentinel = toolbarSentinelRef.current;
+    if (sentinel && typeof IntersectionObserver !== "undefined") {
+      const rootMargin = `-${Math.max(0, Math.round(getStickyTop()))}px 0px 0px 0px`;
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (entry) setScrolled(!entry.isIntersecting);
+        },
+        { rootMargin, threshold: 0 },
+      );
+      observer.observe(sentinel);
+    }
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", check);
       document.removeEventListener("scroll", check, { capture: true });
       window.removeEventListener("resize", check);
+      observer?.disconnect();
     };
   }, [layout, itemIdsKey]);
 
@@ -322,6 +351,36 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
     },
     [scrollToReviewElement],
   );
+
+  // Close the mobile sheet first and navigate after IonModal finishes
+  // dismissing; navigating while the old page still owns the open sheet leaves
+  // it mounted (and visible again on back).
+  const handleMobileLinkClick = useCallback(
+    (href: string, event: ReactMouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.shiftKey
+      ) {
+        return;
+      }
+      event.preventDefault();
+      setPendingMobileHref(href);
+      setMobilePanelItem(null);
+    },
+    [],
+  );
+
+  const handleMobileSheetClose = useCallback(() => {
+    setMobilePanelItem(null);
+    if (!pendingMobileHref) return;
+    const href = pendingMobileHref;
+    setPendingMobileHref(null);
+    void router.push(href);
+  }, [pendingMobileHref, router]);
 
   const indexEntries = useMemo(
     () => getReviewFeedIndexEntries(items, locale, t),
@@ -573,6 +632,12 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           </header>
         </div>
 
+        <div
+          ref={toolbarSentinelRef}
+          aria-hidden
+          data-slot={"review-feed-toolbar-sentinel"}
+          className={"-mb-px h-px w-full"}
+        />
         <ReviewFeedToolbar
           layout={layout}
           tab={tab}
@@ -629,13 +694,16 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
       {layout === "mobile" && (
         <Modal
           opened={mobilePanelItem != null}
-          onClose={() => setMobilePanelItem(null)}
+          onClose={handleMobileSheetClose}
           withCloseButton={false}
           padding={0}
           breakpoints={[0.9, 1]}
           initialBreakpoint={0.9}
           expandToScroll
-          classNames={{ body: "p-0" }}
+          classNames={{
+            content: styles.mobileSheetModal,
+            body: cn("p-0", styles.mobileSheetContent),
+          }}
         >
           {mobilePanelItem && (
             <div className={styles.mobileSheet}>
@@ -644,6 +712,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
                 item={mobilePanelItem}
                 layout={"mobile"}
                 preferredPlatformIds={viewerPreferredPlatformIds}
+                onLinkClick={handleMobileLinkClick}
               />
             </div>
           )}

@@ -491,6 +491,11 @@
 
 .page[data-layout="mobile"] .toolbar[data-scrolled="true"] {
   margin-bottom: 0;
+  /* Match ReviewFeedMobileTopbar's media scrim and blur so the two headers
+     read as one surface once the feed scrolls under them. */
+  background: var(--gn-media-content-scrim);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .toolbarTabs {
@@ -1785,6 +1790,15 @@
 }
 
 /* Mobile bottom sheet ----------------------------------------------------- */
+
+.mobileSheetModal {
+  --background: var(--gn-paper-5);
+  --border-radius: 20px 20px 0 0;
+}
+
+.mobileSheetContent {
+  --background: var(--gn-paper-5);
+}
 
 .mobileSheet {
   display: flex;

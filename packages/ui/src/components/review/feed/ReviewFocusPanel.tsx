@@ -1,4 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import {
   useMutation,
   useQueryClient,
@@ -39,6 +44,11 @@ export interface ReviewFocusPanelProps {
   layout: "web" | "mobile";
   /** Enabled preferred platform ids of the signed-in viewer. */
   preferredPlatformIds?: number[];
+  /** Intercepts link activation (e.g. a bottom sheet closing before navigation). */
+  onLinkClick?: (
+    href: string,
+    event: ReactMouseEvent<HTMLAnchorElement>,
+  ) => void;
 }
 
 type ShelfStatus = "planned" | "playing" | "finished";
@@ -87,6 +97,7 @@ export function ReviewFocusPanel({
   item,
   layout,
   preferredPlatformIds,
+  onLinkClick,
 }: ReviewFocusPanelProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language || "en";
@@ -144,6 +155,10 @@ export function ReviewFocusPanel({
 
   const gameHref = `/game/${item.gameId}?tab=reviews&reviewId=${item.id}`;
   const profileHref = `/profile/${item.profileUserId}`;
+  const linkClick = (href: string) =>
+    onLinkClick
+      ? (event: ReactMouseEvent<HTMLAnchorElement>) => onLinkClick(href, event)
+      : undefined;
   const username = item.profile?.username ?? item.profile?.slug ?? "";
   const panelArt =
     focus.game.artUrl ??
@@ -293,7 +308,11 @@ export function ReviewFocusPanel({
               {primaryAction.label}
             </button>
           )}
-          <Link href={gameHref} className={styles.focusButton}>
+          <Link
+            href={gameHref}
+            className={styles.focusButton}
+            onClick={linkClick(gameHref)}
+          >
             {t("reviews.feed.focus.viewGame")}
           </Link>
         </div>
@@ -307,7 +326,11 @@ export function ReviewFocusPanel({
               <h3 className={styles.focusAuthorTitle}>
                 {t("reviews.feed.focus.moreFrom", { username })}
               </h3>
-              <Link href={profileHref} className={styles.focusProfileLink}>
+              <Link
+                href={profileHref}
+                className={styles.focusProfileLink}
+                onClick={linkClick(profileHref)}
+              >
                 {t("reviews.feed.focus.viewProfile")}
               </Link>
             </div>
@@ -326,6 +349,7 @@ export function ReviewFocusPanel({
                     key={review.id}
                     href={otherHref}
                     className={styles.otherReviewCard}
+                    onClick={linkClick(otherHref)}
                   >
                     <img
                       src={getFeedCoverSrc(
