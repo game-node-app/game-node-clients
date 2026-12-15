@@ -181,7 +181,7 @@ const ConsoleHomePage = () => {
         <IonRefresherContent />
       </IonRefresher>
       {/*<HomeFab contentRef={contentRef} />*/}
-      <BackToTopButton />
+      <BackToTopButton stackAboveFab={false} />
       <OnboardingHomeHeader
         focusHrefs={onboardingFocusHrefs}
         className={"mb-4"}
@@ -366,7 +366,7 @@ const HomeV5Page = () => {
       >
         <IonRefresherContent />
       </IonRefresher>
-      <BackToTopButton />
+      <BackToTopButton stackAboveFab={false} />
       {loading ? (
         <HomeV5Loading />
       ) : (

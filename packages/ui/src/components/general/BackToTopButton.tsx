@@ -12,10 +12,21 @@ import { IconArrowUp } from "@tabler/icons-react";
  * that slot and covering it — e.g. the "send capture" button on the profile.
  */
 const MOBILE_BOTTOM = "calc(160px + env(safe-area-inset-bottom))";
+/** Base floating slot above the tab bar, for pages without their own action. */
+const MOBILE_FLOATING_BOTTOM = "calc(88px + env(safe-area-inset-bottom))";
 
 const useAlwaysActive = () => true;
 
-const BackToTopButton = () => {
+interface BackToTopButtonProps {
+  /**
+   * Stack above the page's floating action slot. Pages with no FAB (Home V5)
+   * can pass `false` to sit in the base slot directly above the tab bar.
+   * @default true
+   */
+  stackAboveFab?: boolean;
+}
+
+const BackToTopButton = ({ stackAboveFab = true }: BackToTopButtonProps) => {
   const onMobilePlatform = useOnMobilePlatform();
   /**
    * Ionic keeps every visited page mounted, so a page that is no longer on
@@ -56,7 +67,9 @@ const BackToTopButton = () => {
       <div
         data-slot={"back-to-top-button"}
         className={"fixed right-4 z-30"}
-        style={{ bottom: MOBILE_BOTTOM }}
+        style={{
+          bottom: stackAboveFab ? MOBILE_BOTTOM : MOBILE_FLOATING_BOTTOM,
+        }}
       >
         {button}
       </div>
