@@ -2090,6 +2090,7 @@
         "eyebrow": "Retrospectiva {{year}}",
         "hours": "{{hours}} h",
         "liveDescription": "{{game}} ficou com {{share}} do seu ano. Ainda dá tempo de mudar o final: o ano fecha em {{date}}.",
+        "liveNoPlaytimeDescription": "Nenhum tempo de jogo registrado ainda. {{games}} jogos e {{finished}} zerados até agora; o ano fecha em {{date}}.",
         "liveGames": "em {{games}} jogos · até hoje",
         "liveHeadline": "Seu {{year}} até agora",
         "livePrimary": "Ver minha retrospectiva",

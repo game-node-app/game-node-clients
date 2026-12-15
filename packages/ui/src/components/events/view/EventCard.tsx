@@ -13,6 +13,7 @@ import { getAwardsScreenHref } from "#@/components/events/util/seasonEvents";
 import { useSeasonEvents } from "#@/components/events/hooks/useSeasonEvents";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { useRecap } from "#@/components/recap/hooks/useRecap";
+import { getRecapPlayedGamesCount } from "#@/components/recap/year/util/recapYear";
 import { cn, Link } from "#@/util";
 import { IconAward } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
@@ -211,7 +212,10 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
   );
 
   const hours = formatPlaytimeHours(recap?.totalPlaytimeSeconds, locale);
-  const gamesCount = formatNumber(recap?.topGames.length, locale);
+  const gamesCount = formatNumber(
+    recap ? getRecapPlayedGamesCount(recap) : undefined,
+    locale,
+  );
   const finishedCount = formatNumber(recap?.totalFinishedGames, locale);
   const topGameShare = formatPercentage(topGame?.share, locale);
   const topGameName = topGame
@@ -520,7 +524,13 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
                 share: topGameShare,
                 date: longDate(closesAt),
               })
-            : undefined,
+            : recap && recap.totalPlaytimeSeconds === 0
+              ? t("events.card.recap.liveNoPlaytimeDescription", {
+                  games: gamesCount,
+                  finished: finishedCount,
+                  date: longDate(closesAt),
+                })
+              : undefined,
         primary: button(t("events.card.recap.livePrimary"), {
           href: recapHref,
         }),

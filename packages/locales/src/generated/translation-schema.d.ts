@@ -2094,6 +2094,7 @@ export type TranslationSchema = {
         eyebrow: string;
         hours: string;
         liveDescription: string;
+        liveNoPlaytimeDescription: string;
         liveGames: string;
         liveHeadline: string;
         livePrimary: string;

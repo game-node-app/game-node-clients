@@ -1,10 +1,9 @@
 import type { Game, RecapTopGameDto } from "@repo/wrapper/server";
-import { useTranslation } from "@repo/locales";
 import {
-  formatPlaytimeHours,
   formatUtcDate,
   useFormatLocale,
 } from "#@/components/events/util/format";
+import { formatPlaytime } from "#@/components/wrapped/card/recapCardTheme";
 import { getCoverUrl } from "#@/components/game/util/getCoverUrl";
 import {
   getSizedImageUrl,
@@ -162,7 +161,6 @@ export function RecapNodesChart({
   today,
   todayLabel,
 }: RecapNodesChartProps) {
-  const { t } = useTranslation();
   const locale = useFormatLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>(RECAP_CHART.designWidth);
@@ -347,10 +345,8 @@ export function RecapNodesChart({
           getCoverUrl(game),
           ImageSize.COVER_SMALL,
         );
-        const hours = formatPlaytimeHours(
-          topGames[chip.node.index]?.totalPlaytimeSeconds,
-          locale,
-        );
+        const seconds = topGames[chip.node.index]?.totalPlaytimeSeconds ?? 0;
+        const duration = formatPlaytime(seconds);
 
         return (
           <div
@@ -376,15 +372,13 @@ export function RecapNodesChart({
               <span className={"text-sm leading-5 font-medium text-foreground"}>
                 {names.get(chip.node.gameId)}
               </span>
-              {hours && (
-                <span
-                  className={
-                    "text-xs leading-none font-bold tracking-[0.06em] text-muted uppercase"
-                  }
-                >
-                  {t("events.card.recap.hours", { hours })}
-                </span>
-              )}
+              <span
+                className={
+                  "text-xs leading-none font-bold tracking-[0.06em] text-muted uppercase"
+                }
+              >
+                {duration}
+              </span>
             </div>
           </div>
         );

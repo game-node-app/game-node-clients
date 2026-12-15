@@ -1,10 +1,10 @@
 import {
   formatPercentage,
-  formatPlaytimeHours,
   formatRating,
   formatUtcDate,
   useFormatLocale,
 } from "#@/components/events/util/format";
+import { formatPlaytime } from "#@/components/wrapped/card/recapCardTheme";
 import { useGames } from "#@/components/game/hooks/useGames";
 import {
   GAME_COVER_PLACEHOLDER,
@@ -71,7 +71,7 @@ export function RecapTopGamesSection({
     t("recap.page.topGames.gameFallback", { id: gameId });
 
   const share = formatPercentage(topGame.share, locale);
-  const hours = formatPlaytimeHours(topGame.totalPlaytimeSeconds, locale);
+  const duration = formatPlaytime(topGame.totalPlaytimeSeconds);
   const finishedAt = formatUtcDate(topGame.finishedAt, locale, {
     day: "numeric",
     month: "short",
@@ -102,7 +102,7 @@ export function RecapTopGamesSection({
 
           <div className={"mt-8 flex flex-wrap gap-x-10 gap-y-4"}>
             <TopGameStat
-              value={t("events.card.recap.hours", { hours: hours ?? "0" })}
+              value={duration}
               label={t("recap.page.topGames.hoursLabel")}
             />
             {finishedAt && (
@@ -135,9 +135,8 @@ export function RecapTopGamesSection({
                     (platformId) => platformMap.get(platformId)?.abbreviation,
                   )
                   .filter((name): name is string => !!name);
-                const entryHours = formatPlaytimeHours(
+                const entryDuration = formatPlaytime(
                   entry.totalPlaytimeSeconds,
-                  locale,
                 );
                 const width = Math.max(
                   3,
@@ -190,15 +189,13 @@ export function RecapTopGamesSection({
                         style={{ width: `${width}%` }}
                       />
                     </div>
-                    {entryHours && (
-                      <span
-                        className={
-                          "w-12 shrink-0 text-right text-xs font-bold tracking-[0.06em] text-foreground uppercase"
-                        }
-                      >
-                        {t("events.card.recap.hours", { hours: entryHours })}
-                      </span>
-                    )}
+                    <span
+                      className={
+                        "w-16 shrink-0 text-right text-xs font-bold tracking-[0.06em] text-foreground uppercase"
+                      }
+                    >
+                      {entryDuration}
+                    </span>
                   </li>
                 );
               })}

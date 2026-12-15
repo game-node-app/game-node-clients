@@ -2090,6 +2090,7 @@
         "eyebrow": "Recap {{year}}",
         "hours": "{{hours}} h",
         "liveDescription": "{{game}} took {{share}} of your year. There's still time to change the ending: the year closes on {{date}}.",
+        "liveNoPlaytimeDescription": "No playtime tracked yet. {{games}} games and {{finished}} finished so far; the year closes on {{date}}.",
         "liveGames": "in {{games}} games · so far",
         "liveHeadline": "Your {{year}} so far",
         "livePrimary": "See my recap",
