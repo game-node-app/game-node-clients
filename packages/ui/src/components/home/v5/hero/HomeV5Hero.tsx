@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "@repo/locales";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useOwnCollectionEntryForGameId } from "#@/components/collection/collection-entry/hooks/useOwnCollectionEntryForGameId";
@@ -38,36 +32,6 @@ import {
 import { resolveHomeV5SyncState } from "./heroSync";
 import classes from "./HomeV5Hero.module.css";
 
-/**
- * Tallest height the hero content has had at its current width. Switching the
- * focused game changes the title wrap, the meta and the sync card; the hero
- * keeps this height (content anchored to the bottom) so the cover row and the
- * page below stay put. A width change (resize, rotation) starts over.
- */
-function useTallestContentHeight() {
-  const [node, setNode] = useState<HTMLDivElement | null>(null);
-  const [height, setHeight] = useState(0);
-
-  useEffect(() => {
-    if (!node) return;
-    let width = -1;
-    let tallest = 0;
-    const observer = new ResizeObserver(() => {
-      const nextWidth = node.offsetWidth;
-      const nextHeight = node.offsetHeight;
-      if (nextWidth !== width || nextHeight > tallest) {
-        width = nextWidth;
-        tallest = nextHeight;
-        setHeight(nextHeight);
-      }
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [node]);
-
-  return [setNode, height] as const;
-}
-
 export interface HomeV5HeroProps {
   /** Which app renders the hero (their shells differ in geometry). */
   layout: "web" | "mobile";
@@ -98,7 +62,6 @@ export function HomeV5Hero({
   const router = useRouter();
   const userId = useUserId();
   const focus = useHomeV5HeroFocus();
-  const [contentRef, contentHeight] = useTallestContentHeight();
   const focused = focus.focused;
   const { onFocusGame } = focus;
 
@@ -260,11 +223,6 @@ export function HomeV5Hero({
       data-layout={layout}
       data-search-active={searchActive || undefined}
       data-trending-fallback={focus.isTrendingFallback || undefined}
-      style={
-        contentHeight > 0
-          ? ({ "--hv5-content-min": `${contentHeight}px` } as CSSProperties)
-          : undefined
-      }
     >
       {!searchActive && (
         <div className={classes.media} aria-hidden>
@@ -287,21 +245,50 @@ export function HomeV5Hero({
         </div>
       )}
 
-      <div
-        ref={contentRef}
-        className={cn(classes.content, !searchActive && "media-ink")}
-      >
+      <div className={cn(classes.content, !searchActive && "media-ink")}>
         {!searchActive && (
           <>
-            <div className={classes.titleBlock}>
-              <Link href={libraryHref} className={classes.eyebrow}>
-                {eyebrow}
-              </Link>
-              <h1 className={classes.title}>{focused?.name ?? "\u00a0"}</h1>
-              {meta && <p className={classes.meta}>{meta}</p>}
+            {/* Always as tall as its worst case (see `.heading`). */}
+            <div className={classes.heading}>
+              <div className={classes.titleBlock}>
+                <Link href={libraryHref} className={classes.eyebrow}>
+                  {eyebrow}
+                </Link>
+                <h1 className={classes.title} title={focused?.name}>
+                  {focused?.name ?? "\u00a0"}
+                </h1>
+                <p className={classes.meta}>{meta || "\u00a0"}</p>
+                <HomeV5SyncStatus
+                  state={syncState}
+                  variant="line"
+                  layout={layout}
+                  gameName={focused?.name}
+                  onOpenConnections={() =>
+                    void router.push("/preferences/connections")
+                  }
+                  onRetry={handleRetry}
+                  onMoveToPlaying={() => actions.setStatus("playing")}
+                  onDismissSuggestion={dismissSuggestion}
+                />
+              </div>
+
+              {focused && !entryQuery.isLoading ? (
+                <HomeV5HeroActions
+                  layout={layout}
+                  game={focused}
+                  entry={entry}
+                  actions={actions}
+                  showLogPlaytime={showLogPlaytime}
+                  onHoldChange={handleHoldChange}
+                />
+              ) : (
+                // Holds the buttons' row while the focused entry loads.
+                <div className={classes.actions} aria-hidden />
+              )}
+
               <HomeV5SyncStatus
                 state={syncState}
-                variant="line"
+                variant="card"
                 layout={layout}
                 gameName={focused?.name}
                 onOpenConnections={() =>
@@ -312,33 +299,6 @@ export function HomeV5Hero({
                 onDismissSuggestion={dismissSuggestion}
               />
             </div>
-
-            {focused && !entryQuery.isLoading ? (
-              <HomeV5HeroActions
-                layout={layout}
-                game={focused}
-                entry={entry}
-                actions={actions}
-                showLogPlaytime={showLogPlaytime}
-                onHoldChange={handleHoldChange}
-              />
-            ) : (
-              // Holds the buttons' row while the focused entry loads.
-              <div className={classes.actions} aria-hidden />
-            )}
-
-            <HomeV5SyncStatus
-              state={syncState}
-              variant="card"
-              layout={layout}
-              gameName={focused?.name}
-              onOpenConnections={() =>
-                void router.push("/preferences/connections")
-              }
-              onRetry={handleRetry}
-              onMoveToPlaying={() => actions.setStatus("playing")}
-              onDismissSuggestion={dismissSuggestion}
-            />
 
             <HomeV5HeroRow
               gameIds={focus.rowGameIds}
