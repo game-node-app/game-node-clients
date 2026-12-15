@@ -105,7 +105,7 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       classNames={{
         header: cn(
           "bg-transparent md:transition-[margin-inline-start]",
-          hideMobileHeader && "max-md:hidden",
+          hideMobileHeader && "[@media(max-width:767.98px)]:hidden",
         ),
         navbar:
           "bg-transparent [@media(max-width:61.99375em)]:!w-[280px] md:overflow-visible md:transition-[width] md:ease-in-out",
