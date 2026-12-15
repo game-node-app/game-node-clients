@@ -1,0 +1,28 @@
+{
+  "source": "82f96792a7cd6ad27d8640ab2edb31eb40fb8a34",
+  "changesets": [
+    ".changeset/fix-recap-zero-playtime.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[b0a046fd8816b2547a142172520d26eb0dff3fd1...82f96792a7cd6ad27d8640ab2edb31eb40fb8a34]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/82f96792a7cd6ad27d8640ab2edb31eb40fb8a34",
+  "versions": {
+    "web": "1.48.3",
+    "mobile": "1.47.3"
+  }
+}
