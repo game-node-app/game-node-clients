@@ -23,6 +23,8 @@ interface V5HeroActionProps {
   variant?: V5HeroActionVariant;
   /** Renders a router link instead of a button. */
   href?: string;
+  /** App-wide route outside the mobile tab prefix (e.g. the auth screen). */
+  absolute?: boolean;
   onClick?: () => void;
   className?: string;
   fullWidth?: boolean;
@@ -38,6 +40,7 @@ export function V5HeroAction({
   children,
   variant = "primary",
   href,
+  absolute,
   onClick,
   className,
   fullWidth,
@@ -47,7 +50,12 @@ export function V5HeroAction({
 
   if (href && !disabled) {
     return (
-      <Link href={href} className={classes} onClick={onClick}>
+      <Link
+        href={href}
+        absolute={absolute}
+        className={classes}
+        onClick={onClick}
+      >
         {children}
       </Link>
     );

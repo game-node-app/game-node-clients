@@ -277,6 +277,7 @@ export function HomeV5DailyPlayable({ layout }: Props) {
       <V5HeroAction
         variant={"primary"}
         href={signUpHref}
+        absolute
         fullWidth={mobile}
         className={mobile ? undefined : "min-w-0 flex-1"}
       >

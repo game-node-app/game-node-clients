@@ -457,7 +457,11 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
             {cta.label}
           </button>
         ) : (
-          <Link href={cta.href} className={ctaClass}>
+          <Link
+            href={cta.href}
+            absolute={cta.href === authHref}
+            className={ctaClass}
+          >
             {cta.label}
           </Link>
         )}

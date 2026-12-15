@@ -60,7 +60,12 @@ export function HomeV5VisitorHero({ layout }: Props) {
   // played the Daily (M2b) the card carries the actions and the button is gone.
   const showClearCta = variant === "idle";
   const clearCta = (
-    <V5HeroAction variant={"clear"} href={signUpHref} fullWidth={mobile}>
+    <V5HeroAction
+      variant={"clear"}
+      href={signUpHref}
+      absolute
+      fullWidth={mobile}
+    >
       {t("home.v5.visitor.hero.signUp")}
     </V5HeroAction>
   );

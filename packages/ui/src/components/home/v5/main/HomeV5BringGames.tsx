@@ -92,6 +92,7 @@ export function HomeV5BringGames({ layout }: HomeV5BringGamesProps) {
 
       <Link
         href={href}
+        absolute
         className={cn(
           "inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-foreground/[0.12] px-[18px] text-[14px] font-semibold leading-[1.4] whitespace-nowrap text-foreground no-underline transition-colors hover:bg-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
           mobile && "w-full",
