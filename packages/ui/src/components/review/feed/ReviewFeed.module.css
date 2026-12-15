@@ -6,9 +6,6 @@
 
 .page {
   --feed-media-width: calc(100cqw + 2 * var(--app-shell-padding, 0px));
-  --feed-media-pull: calc(
-    var(--app-shell-header-offset, 0px) + var(--app-shell-padding, 0px)
-  );
   --feed-media-under-nav: var(--app-shell-navbar-offset, 0px);
   --feed-toolbar-height: 100px;
   position: relative;
@@ -2063,8 +2060,6 @@
   max-width: 620px;
 }
 
-
-
 /* Web at phone widths ----------------------------------------------------- */
 
 @media (max-width: 767.98px) {
@@ -2191,10 +2186,6 @@
   }
 
   .page[data-layout="web"] .toolbarCenter {
-    display: none;
-  }
-
-  .page[data-layout="web"] .toolbar::-webkit-scrollbar {
     display: none;
   }
 
@@ -2407,7 +2398,6 @@
     height: 96px;
   }
 }
-
 
 @media (max-width: 359.98px) {
   .page[data-layout="web"] .toolbar {

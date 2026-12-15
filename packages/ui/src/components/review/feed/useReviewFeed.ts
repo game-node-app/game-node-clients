@@ -94,30 +94,8 @@ export function useReviewFeed({
   const pages = query.data?.pages;
   useEffect(() => {
     if (!pages) return;
-    const actorKey = viewerId ?? "anonymous";
-    const preferences = pages[0]?.viewer?.translationPreferences;
-    if (viewerId && preferences) {
-      const preferencesKey = getContentTranslationPreferencesKey(viewerId);
-      if (queryClient.getQueryData(preferencesKey) === undefined) {
-        queryClient.setQueryData(preferencesKey, preferences);
-      }
-    }
     for (const page of pages) {
-      for (const item of page.data) {
-        const statisticsKey = [
-          "statistics",
-          StatisticsSourceRequestDto.sourceType.REVIEW,
-          item.id,
-          actorKey,
-        ];
-        if (queryClient.getQueryData(statisticsKey) === undefined) {
-          queryClient.setQueryData(statisticsKey, {
-            ...item.statistics,
-            sourceType: StatisticsSourceRequestDto.sourceType.REVIEW,
-            sourceId: item.id,
-          });
-        }
-      }
+      seedFeedSideCaches(queryClient, page, viewerId);
     }
   }, [pages, queryClient, viewerId]);
 

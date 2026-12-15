@@ -179,8 +179,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           ? document.querySelector<HTMLElement>(".mantine-AppShell-header")
           : null;
       const compactWeb =
-        layout === "web" &&
-        window.matchMedia("(max-width: 767.98px)").matches;
+        layout === "web" && window.matchMedia("(max-width: 767.98px)").matches;
       const stickyTop =
         layout === "mobile"
           ? (topbar?.getBoundingClientRect().bottom ?? 60)
