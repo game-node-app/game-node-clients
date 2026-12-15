@@ -392,6 +392,11 @@ const ProfileEditAvatarUploader = ({ onClose }: Props) => {
                         src={selectedFileSrc}
                         aspect={1}
                         isGif={selectedFileIsGif}
+                        crop={
+                          videoPreviewState === "previewable"
+                            ? videoCropPercentages
+                            : undefined
+                        }
                         className={"h-full"}
                       />
                     </Box>

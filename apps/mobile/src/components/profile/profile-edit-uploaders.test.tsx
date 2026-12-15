@@ -322,6 +322,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** The media is scaled and shifted so only the selected crop fills the frame. */
+const expectPreviewFraming = (
+  framing: Record<"width" | "height" | "left" | "top", string>,
+) => {
+  const { width, height, left, top } = screen.getByTestId(
+    "profile-video-preview",
+  ).style;
+  expect({ width, height, left, top }).toEqual(framing);
+};
+
+/** Without a crop the server centres the frame, and so does the preview. */
+const expectCenteredPreview = () => {
+  const preview = screen.getByTestId("profile-video-preview");
+  expect(preview.className).toContain("object-cover");
+  expect(preview.style.left).toBe("");
+  expect(preview.style.width).toBe("");
+};
+
 describe("ProfileEditAvatarUploader", () => {
   it("sends a supporter's GIF through the video flow and keeps the original", async () => {
     const upload = mockUploadAccepted();
@@ -359,6 +377,12 @@ describe("ProfileEditAvatarUploader", () => {
     fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
 
     expect(screen.getByTestId("profile-video-preview").tagName).toBe("IMG");
+    expectPreviewFraming({
+      width: "200%",
+      height: "400%",
+      left: "-20%",
+      top: "-80%",
+    });
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
@@ -429,6 +453,7 @@ describe("ProfileEditAvatarUploader", () => {
     fireEvent.error(screen.getByTestId("profile-video-probe"));
 
     expect(screen.getByTestId("profile-video-center-crop-notice")).toBeTruthy();
+    expectCenteredPreview();
     expect(cropperProps()).toBeUndefined();
 
     await act(async () => {
@@ -477,7 +502,13 @@ describe("ProfileEditAvatarUploader", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
 
-    expect(screen.getByTestId("profile-video-preview")).toBeTruthy();
+    expect(screen.getByTestId("profile-video-preview").tagName).toBe("VIDEO");
+    expectPreviewFraming({
+      width: "200%",
+      height: "400%",
+      left: "-20%",
+      top: "-80%",
+    });
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
@@ -754,12 +785,18 @@ describe("ProfileEditBannerUploader", () => {
     expect(cropperProps()?.aspect).toBe(1280 / 548);
 
     act(() => {
-      cropperProps()?.onCropComplete({ x: 0, y: 0, width: 100, height: 50 });
+      cropperProps()?.onCropComplete({ x: 30, y: 40, width: 50, height: 50 });
     });
 
     fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
 
     expect(screen.getByTestId("profile-video-preview").tagName).toBe("IMG");
+    expectPreviewFraming({
+      width: "200%",
+      height: "200%",
+      left: "-60%",
+      top: "-80%",
+    });
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
@@ -771,9 +808,9 @@ describe("ProfileEditBannerUploader", () => {
     expect(upload).toHaveBeenCalledWith({
       file,
       type: "banner",
-      cropX: 0,
-      cropY: 0,
-      cropWidth: 1,
+      cropX: 0.3,
+      cropY: 0.4,
+      cropWidth: 0.5,
       cropHeight: 0.5,
     });
     expect(getCroppedImg).not.toHaveBeenCalled();
@@ -830,6 +867,7 @@ describe("ProfileEditBannerUploader", () => {
     fireEvent.error(screen.getByTestId("profile-video-probe"));
 
     expect(screen.getByTestId("profile-video-center-crop-notice")).toBeTruthy();
+    expectCenteredPreview();
     expect(cropperProps()).toBeUndefined();
 
     await act(async () => {

@@ -628,6 +628,11 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
                       src={uploadedFileSrc}
                       aspect={BANNER_VIDEO_ASPECT}
                       isGif={selectedFileIsGif}
+                      crop={
+                        videoPreviewState === "previewable"
+                          ? videoCropPercentages
+                          : undefined
+                      }
                       className={"rounded-[10px]"}
                     />
                   )}
