@@ -157,7 +157,9 @@ export function HomeV5VisitorHero({ layout }: Props) {
           "relative w-full",
           mobile
             ? "flex flex-col gap-6"
-            : "grid grid-cols-[minmax(0,1fr)_640px] items-center gap-14 pt-3",
+            : // Beside each other only where the title keeps a readable width;
+              // tablets stack the Daily under the text.
+              "flex flex-col gap-8 pt-3 lg:grid lg:grid-cols-[minmax(0,1fr)_560px] lg:items-center lg:gap-10 xl:grid-cols-[minmax(0,1fr)_640px] xl:gap-14",
         )}
       >
         <div

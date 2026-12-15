@@ -181,7 +181,9 @@ function TrendingCoverTileWeb({ game }: { game: Game }) {
       href={`/game/${game.id}`}
       data-slot="home-v5-trending-cover"
       className={
-        "group flex w-[156px] shrink-0 flex-col gap-[7px] no-underline"
+        // The last cover gives way on narrow columns (tablets, small laptops) so
+        // the spotlight keeps room for its title.
+        "group flex w-[156px] shrink-0 flex-col gap-[7px] no-underline [@container(max-width:759px)]:last:hidden"
       }
     >
       <div
@@ -345,7 +347,11 @@ export function HomeV5Trending({
           ))}
         </div>
       ) : (
-        <div className={"flex w-full items-start gap-4 overflow-hidden"}>
+        <div
+          className={
+            "flex w-full items-start gap-4 overflow-hidden [container-type:inline-size]"
+          }
+        >
           {spotlightGame && (
             <TrendingSpotlight
               game={spotlightGame}

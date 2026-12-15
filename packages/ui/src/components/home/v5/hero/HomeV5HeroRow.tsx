@@ -27,6 +27,8 @@ export interface HomeV5HeroRowProps {
   onFocusGame: (game: Game) => void;
   layout: "web" | "mobile";
   isLoading?: boolean;
+  /** Stops the mobile autoplay (a dialog of the focused game is open). */
+  paused?: boolean;
 }
 
 /**
@@ -41,6 +43,7 @@ export function HomeV5HeroRow({
   onFocusGame,
   layout,
   isLoading,
+  paused = false,
 }: HomeV5HeroRowProps) {
   const { t } = useTranslation();
   const isMobile = layout === "mobile";
@@ -63,11 +66,13 @@ export function HomeV5HeroRow({
   const activeIndex = games.findIndex((game) => game.id === activeId);
 
   useEffect(() => {
-    if (!isMobile || games.length < 2 || prefersReducedMotion()) return;
+    if (!isMobile || paused || games.length < 2 || prefersReducedMotion()) {
+      return;
+    }
     const nextGame = games[(Math.max(activeIndex, 0) + 1) % games.length];
     const timeout = setTimeout(() => onFocusGame(nextGame), AUTOPLAY_MS);
     return () => clearTimeout(timeout);
-  }, [activeIndex, games, interaction, isMobile, onFocusGame]);
+  }, [activeIndex, games, interaction, isMobile, onFocusGame, paused]);
 
   // The console row keeps the selected tile at the first position on mobile.
   useEffect(() => {

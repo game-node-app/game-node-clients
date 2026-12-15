@@ -17,10 +17,13 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IconFolder, IconPlus, IconSearch } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
-import { useLibrary } from "#@/components/library/context/LibraryContext";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
 import { useLibraryBulkAction } from "#@/components/library/hooks/useLibraryBulkAction";
+import { useLibrarySummary } from "#@/components/library/hooks/useLibrarySummary";
 import { useUserLibrary } from "#@/components/library/hooks/useUserLibrary";
 import { LibraryCheckbox } from "#@/components/library/primitives/LibraryCheckbox";
+import { getLibrarySummaryFacets } from "#@/components/library/state";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { cn, createErrorNotification } from "#@/util";
 import { useLibrarySelectionEntries } from "./useLibrarySelectionEntries";
@@ -57,6 +60,9 @@ type CollectionMembership = "checked" | "mixed" | "unchecked";
  *
  * Works for one entry (`entryIds: [id]`) or the current selection; in
  * "select all N" mode the caller passes `filters` instead.
+ *
+ * Outside a `LibraryProvider` (the Home hero) it works on the viewer's own
+ * library and reads the collection counts itself.
  */
 export function LibraryAddToCollectionPicker({
   entryIds,
@@ -66,22 +72,38 @@ export function LibraryAddToCollectionPicker({
   totalCount,
 }: LibraryAddToCollectionPickerProps) {
   const { t } = useTranslation();
-  const { ownerId, isOwner, librarySummary } = useLibrary();
+  const library = useLibraryOptional();
+  const viewerId = useUserId();
+  const ownerId = library?.ownerId ?? viewerId;
+  const isOwner = library?.isOwner ?? viewerId != null;
+  const ownSummary = useLibrarySummary({
+    ownerId,
+    facets: getLibrarySummaryFacets({ isOwner: true, isSignedIn: true }),
+    enabled: library == null,
+  }).data;
+  const librarySummary = library?.librarySummary ?? ownSummary;
   const userLibraryQuery = useUserLibrary(ownerId);
   const queryClient = useQueryClient();
   const bulkAction = useLibraryBulkAction();
   const resolvedEntries = useLibrarySelectionEntries(entryIds);
   // The `entries` prop is a snapshot taken when the host opened the picker and
   // misses membership changes made after that. The listing cache is the same
-  // data refetched after the write, so it wins when it has the entry.
+  // data refetched after the write, so it wins when it has the entry. Outside
+  // the library screen it is the other way around: the listing is not mounted,
+  // so its cache stays stale after a write while the host's entry is live.
+  const listingIsLive = library != null;
   const selectedEntries = useMemo(() => {
+    const snapshot = entries ?? [];
     const byId = new Map<string, CollectionEntryListItemDto>();
-    for (const entry of entries ?? []) byId.set(entry.id, entry);
-    for (const entry of resolvedEntries) byId.set(entry.id, entry);
+    for (const entry of listingIsLive
+      ? [...snapshot, ...resolvedEntries]
+      : [...resolvedEntries, ...snapshot]) {
+      byId.set(entry.id, entry);
+    }
     return entryIds
       .map((id) => byId.get(id))
       .filter((entry): entry is CollectionEntryListItemDto => entry != null);
-  }, [entryIds, entries, resolvedEntries]);
+  }, [entryIds, entries, listingIsLive, resolvedEntries]);
 
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);

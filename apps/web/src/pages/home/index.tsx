@@ -49,6 +49,7 @@ import {
   useAppExperience,
   useHomeV5HeroFocus,
   useLibrarySummary,
+  useMediaQueryValue,
   useSearchGames,
   useUrlState,
   useUserId,
@@ -358,6 +359,14 @@ const ConsoleHomePage = () => {
 
 const FIRST_VISIT_MAX_GAMES = 5;
 
+/**
+ * Phones (below `sm`) have no web frame: the sections that only fit side by
+ * side on web take their mobile frame (M2/M3) there.
+ */
+function useHomeV5PhoneLayout(): "web" | "mobile" {
+  return useMediaQueryValue("(max-width: 47.99em)", false) ? "mobile" : "web";
+}
+
 type HomeV5Variant = "loading" | "visitor" | "firstVisit" | "signedIn";
 
 /**
@@ -387,6 +396,7 @@ function HomeV5Body({
   trendingHidden?: boolean;
 }) {
   const visitor = variant === "visitor";
+  const phoneLayout = useHomeV5PhoneLayout();
 
   return (
     <div className={"flex w-full flex-col gap-12"}>
@@ -398,23 +408,23 @@ function HomeV5Body({
         <div className={"flex min-w-0 flex-1 flex-col gap-12"}>
           {visitor ? (
             <>
-              <HomeV5Trending layout={"web"} />
-              <HomeV5BringGames layout={"web"} />
-              <HomeV5Captures layout={"web"} />
+              <HomeV5Trending layout={phoneLayout} />
+              <HomeV5BringGames layout={phoneLayout} />
+              <HomeV5Captures layout={phoneLayout} />
               <HomeV5RecentReviews layout={"web"} />
             </>
           ) : variant === "firstVisit" ? (
             <>
-              <HomeV5Trending layout={"web"} />
-              <HomeV5Captures layout={"web"} />
+              <HomeV5Trending layout={phoneLayout} />
+              <HomeV5Captures layout={phoneLayout} />
               <HomeV5RecentReviews layout={"web"} />
               <HomeV5Blog layout={"web"} placement={"main"} />
             </>
           ) : (
             <>
               <HomeV5WhatToPlay layout={"web"} />
-              <HomeV5Trending layout={"web"} hidden={trendingHidden} />
-              <HomeV5Captures layout={"web"} />
+              <HomeV5Trending layout={phoneLayout} hidden={trendingHidden} />
+              <HomeV5Captures layout={phoneLayout} />
               <HomeV5RecentReviews layout={"web"} />
               <HomeV5Blog layout={"web"} placement={"main"} />
             </>
@@ -491,6 +501,7 @@ const V5HomePage = () => {
   const { t } = useTranslation();
   const userId = useUserId();
   const variant = useHomeV5Variant(userId);
+  const phoneLayout = useHomeV5PhoneLayout();
 
   const [layout] = useLocalStorage<GameViewLayoutOption>({
     key: "search-game-view-layout",
@@ -598,7 +609,7 @@ const V5HomePage = () => {
                   )}
                   aria-hidden={isQueryEnabled || undefined}
                 >
-                  <HomeV5VisitorHero layout={"web"} />
+                  <HomeV5VisitorHero layout={phoneLayout} />
                 </div>
                 <div className={cn(isQueryEnabled ? "pt-0" : "mt-12")}>
                   {searchBlock}
@@ -613,14 +624,14 @@ const V5HomePage = () => {
                 )}
               >
                 <HomeV5FirstVisitHero
-                  layout={"web"}
+                  layout={phoneLayout}
                   search={searchBlock}
                   searchActive={isQueryEnabled}
                 />
               </div>
             ) : (
               <HomeV5Hero
-                layout={"web"}
+                layout={phoneLayout}
                 search={searchBlock}
                 searchActive={isQueryEnabled}
               />

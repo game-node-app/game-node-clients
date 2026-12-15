@@ -341,7 +341,9 @@
 .row {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 131px;
+  /* Nine covers fill the design width; narrower windows shrink them instead of
+     pushing the last ones out of reach. */
+  grid-auto-columns: minmax(0, 131px);
   justify-content: start;
   align-items: center;
   gap: 12px;

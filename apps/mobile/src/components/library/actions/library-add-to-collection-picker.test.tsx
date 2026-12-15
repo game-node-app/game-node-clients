@@ -75,7 +75,17 @@ function createClient() {
   });
 }
 
-function renderPicker(client: QueryClient, items: typeof ENTRIES = ENTRIES) {
+function renderPicker(
+  client: QueryClient,
+  items: typeof ENTRIES = ENTRIES,
+  { withProvider = true }: { withProvider?: boolean } = {},
+) {
+  const picker = (
+    <LibraryAddToCollectionPicker
+      entryIds={items.map((item) => item.id)}
+      entries={items}
+    />
+  );
   const router = {
     pathname: "/library/viewer-1",
     asPath: "/library/viewer-1",
@@ -88,12 +98,11 @@ function renderPicker(client: QueryClient, items: typeof ENTRIES = ENTRIES) {
     <UIProvider hooks={{ useRouter: () => router }}>
       <QueryClientProvider client={client}>
         <MantineProvider theme={DEFAULT_MANTINE_THEME} forceColorScheme="dark">
-          <LibraryProvider ownerId="viewer-1">
-            <LibraryAddToCollectionPicker
-              entryIds={items.map((item) => item.id)}
-              entries={items}
-            />
-          </LibraryProvider>
+          {withProvider ? (
+            <LibraryProvider ownerId="viewer-1">{picker}</LibraryProvider>
+          ) : (
+            picker
+          )}
         </MantineProvider>
       </QueryClientProvider>
     </UIProvider>,
@@ -208,6 +217,41 @@ it("removes the whole selection when a fully checked collection is unchecked", a
     action: {
       type: BulkCollectionsActionDto.type.COLLECTIONS,
       removeCollectionIds: ["c2"],
+    },
+  });
+});
+
+it("works on the viewer's own library outside a LibraryProvider", async () => {
+  const client = createClient();
+  // The listing is not mounted on Home, so its cache can be older than the
+  // entry the host passes in.
+  client.setQueryData(["library", "entries", "library", "viewer-1"], {
+    pages: [{ data: [entry("e2", ["c2"])], pagination: {} }],
+    pageParams: [0],
+  });
+  const bulkSpy = vi
+    .spyOn(CollectionsEntriesService, "collectionsEntriesBulkControllerApplyV1")
+    .mockResolvedValue({ changed: 1 });
+
+  renderPicker(client, [entry("e2", ["c1"])], { withProvider: false });
+
+  const soulslike = (await screen.findByRole("checkbox", {
+    name: /Soulslike/,
+  })) as HTMLInputElement;
+  expect(soulslike.checked).toBe(true);
+  const backlog = screen.getByRole("checkbox", {
+    name: /Backlog curto/,
+  }) as HTMLInputElement;
+  expect(backlog.checked).toBe(false);
+  expect(await screen.findByText("24")).toBeInTheDocument();
+
+  fireEvent.click(backlog);
+  await waitFor(() => expect(bulkSpy).toHaveBeenCalledTimes(1));
+  expect(bulkSpy.mock.calls[0][0]).toEqual({
+    entryIds: ["e2"],
+    action: {
+      type: BulkCollectionsActionDto.type.COLLECTIONS,
+      addCollectionIds: ["c2"],
     },
   });
 });

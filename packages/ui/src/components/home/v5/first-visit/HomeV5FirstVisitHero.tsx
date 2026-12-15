@@ -23,7 +23,7 @@ const MAX_COVERS = 7;
 
 interface Props {
   layout: "web" | "mobile";
-  /** Home search rendered under the row (web, same as the signed-in hero). */
+  /** Inline search rendered under the row (web, same as the signed-in hero). */
   search?: ReactNode;
   /** While searching, the hero collapses to only the search field. */
   searchActive?: boolean;
@@ -69,8 +69,8 @@ export function HomeV5FirstVisitHero({
   for (
     let markedIndex = 0, unmarkedIndex = 0;
     covers.length < MAX_COVERS &&
-    (markedIndex < markedItems.length ||
-      unmarkedIndex < unmarkedItems.length);
+    (markedIndex < markedItems.length || unmarkedIndex < unmarkedItems.length);
+
   ) {
     const takeMarked =
       markedIndex < markedItems.length &&
@@ -205,9 +205,7 @@ export function HomeV5FirstVisitHero({
                     marked
                       ? "border-2 border-status-success-text"
                       : "border border-line",
-                    marked &&
-                      !removable &&
-                      "disabled:opacity-100",
+                    marked && !removable && "disabled:opacity-100",
                   )}
                 >
                   {coverUrl ? (
@@ -382,13 +380,10 @@ export function HomeV5FirstVisitHero({
         </div>
       )}
       <div className={"relative w-full"}>
-        {searchActive ? (
-          search
-        ) : (
-          <>
-            {content}
-            {!mobile && search && <div className={"mt-8 w-full"}>{search}</div>}
-          </>
+        {!searchActive && content}
+        {/* Same place in the tree while searching, so typing keeps the focus. */}
+        {search && (
+          <div className={cn("w-full", !searchActive && "mt-8")}>{search}</div>
         )}
       </div>
     </section>
