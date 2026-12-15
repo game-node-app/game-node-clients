@@ -450,8 +450,6 @@ export type { ReviewFeedStatisticsDto } from './models/ReviewFeedStatisticsDto';
 export type { ReviewFeedSummaryBucketDto } from './models/ReviewFeedSummaryBucketDto';
 export type { ReviewFeedSummaryCoverDto } from './models/ReviewFeedSummaryCoverDto';
 export { ReviewFeedSummaryDto } from './models/ReviewFeedSummaryDto';
-export type { ReviewFeedTranslationDto } from './models/ReviewFeedTranslationDto';
-export type { ReviewFeedTranslationPreferencesDto } from './models/ReviewFeedTranslationPreferencesDto';
 export type { ReviewFeedViewerDto } from './models/ReviewFeedViewerDto';
 export { ReviewFeedViewerEntryDto } from './models/ReviewFeedViewerEntryDto';
 export type { ReviewScoreDistribution } from './models/ReviewScoreDistribution';

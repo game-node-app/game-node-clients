@@ -116,7 +116,6 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           : "all",
     rating: activeRating,
     withContent,
-    targetLocale: locale === "pt-BR" ? "pt-BR" : "en",
   });
 
   const items = feed.items;
@@ -175,19 +174,14 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
   const itemIdsKey = items.map((item) => item.id).join("|");
 
   useEffect(() => {
+    if (layout !== "mobile") return;
     const toolbar = toolbarRef.current;
     if (!toolbar) return;
     const getStickyTop = () => {
-      if (layout === "mobile") {
-        const topbar = document.querySelector<HTMLElement>(
-          '[data-slot="review-feed-mobile-topbar"]',
-        );
-        return topbar?.getBoundingClientRect().bottom ?? 60;
-      }
-      const shellHeader = document.querySelector<HTMLElement>(
-        ".mantine-AppShell-header",
+      const topbar = document.querySelector<HTMLElement>(
+        '[data-slot="review-feed-mobile-topbar"]',
       );
-      return shellHeader?.getBoundingClientRect().bottom ?? 0;
+      return topbar?.getBoundingClientRect().bottom ?? 60;
     };
     const check = () => {
       const rect = toolbar.getBoundingClientRect();
@@ -202,8 +196,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
     });
     window.addEventListener("resize", check);
     // IonContent scrolls inside a shadow root, where scroll events do not reach
-    // document listeners; an observer on the toolbar's top edge works for both
-    // window scroll (web) and IonContent (mobile Capacitor app).
+    // document listeners; an observer on the toolbar's top edge works there.
     let observer: IntersectionObserver | undefined;
     const sentinel = toolbarSentinelRef.current;
     if (sentinel && typeof IntersectionObserver !== "undefined") {
@@ -625,12 +618,14 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           </header>
         </div>
 
-        <div
-          ref={toolbarSentinelRef}
-          aria-hidden
-          data-slot={"review-feed-toolbar-sentinel"}
-          className={"-mb-px h-px w-full"}
-        />
+        {layout === "mobile" && (
+          <div
+            ref={toolbarSentinelRef}
+            aria-hidden
+            data-slot={"review-feed-toolbar-sentinel"}
+            className={"-mb-px h-px w-full"}
+          />
+        )}
         <ReviewFeedToolbar
           layout={layout}
           tab={tab}
@@ -638,10 +633,6 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           withContent={withContent}
           onWithContentChange={setWithContent}
           scrolled={scrolled}
-          summary={summary}
-          activeRating={activeRating}
-          focusedRating={focusedItem?.rating}
-          onToggleRating={toggleRating}
           isSignedIn={signedIn}
           toolbarRef={toolbarRef}
         />

@@ -232,29 +232,6 @@ describe("useContentTranslation", () => {
     expect(second.result.current.animate).toBe(false);
   });
 
-  it("uses a translation supplied by its list endpoint without requesting one", async () => {
-    signIn();
-    mockPreferences({ autoTranslate: true, keepOriginal: [] });
-    const spy = mockTranslations();
-    const { result } = renderHook(
-      () =>
-        useContentTranslation({
-          sourceType: REVIEW,
-          sourceId: "pt-7",
-          content: "original",
-          preloadedTranslation: {
-            content: "from the feed",
-            sourceLanguage: "pt",
-          },
-        }),
-      { wrapper: createWrapper(newQueryClient()) },
-    );
-
-    await waitFor(() => expect(result.current.content).toBe("from the feed"));
-    expect(result.current.isShowingTranslation).toBe(true);
-    expect(spy).not.toHaveBeenCalled();
-  });
-
   it("batches ids requested in the same tick into one request", async () => {
     const spy = mockTranslations();
     const wrapper = createWrapper(newQueryClient());

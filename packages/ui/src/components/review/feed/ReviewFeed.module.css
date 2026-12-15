@@ -196,7 +196,7 @@
 }
 
 .page :global([data-review-id]) {
-  scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + 72px);
+  scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + 16px);
 }
 
 .page[data-layout="mobile"] :global([data-review-id]) {
@@ -451,12 +451,9 @@
   }
 }
 
-/* Sticky toolbar ---------------------------------------------------------- */
+/* Toolbar ------------------------------------------------------------------ */
 
 .toolbar {
-  position: sticky;
-  top: var(--app-shell-header-offset, 0px);
-  z-index: 20;
   display: flex;
   width: 100%;
   height: 100px;
@@ -465,13 +462,12 @@
   gap: 24px;
   border-bottom: 1px solid var(--gn-line);
   background: transparent;
-  transition:
-    height 180ms ease,
-    background-color 180ms ease;
+  transition: background-color 180ms ease;
 }
 
 .page[data-layout="mobile"] .toolbar {
   /* IonContent's top padding already equals the safe area + topbar height. */
+  position: sticky;
   top: 0;
   z-index: 15;
   height: 64px;
@@ -479,17 +475,7 @@
   padding-inline: 16px;
 }
 
-.toolbar[data-scrolled="true"] {
-  height: 64px;
-  /* Keep the toolbar's flow height at 100px so collapsing never shifts the feed. */
-  margin-bottom: 36px;
-  background: color-mix(in srgb, var(--gn-nav-canvas) 92%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-
 .page[data-layout="mobile"] .toolbar[data-scrolled="true"] {
-  margin-bottom: 0;
   /* Match ReviewFeedMobileTopbar's media scrim and blur so the two headers
      read as one surface once the feed scrolls under them. */
   background: var(--gn-media-content-scrim);
@@ -544,10 +530,6 @@
   background: var(--gn-brand);
 }
 
-.toolbar[data-scrolled="true"] .tabButton[data-active="true"]::after {
-  bottom: 14px;
-}
-
 .page[data-layout="mobile"] .tabButton {
   font-size: 14px;
 }
@@ -559,69 +541,6 @@
 .tabButton:focus-visible {
   outline: 2px solid var(--gn-focus);
   outline-offset: 2px;
-}
-
-.toolbarCenter {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-}
-
-.collapsedBars {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 32px;
-}
-
-.collapsedBarLabel {
-  align-self: center;
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--gn-text-subtle);
-}
-
-.collapsedBarButton {
-  display: inline-flex;
-  width: 12px;
-  height: 32px;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  transition: opacity 150ms ease;
-}
-
-.collapsedBarButton:disabled {
-  cursor: default;
-}
-
-.collapsedBarButton:focus-visible {
-  outline: 2px solid var(--gn-focus);
-  outline-offset: 2px;
-}
-
-.collapsedBarButton[data-dimmed="true"] {
-  opacity: 0.28;
-}
-
-.collapsedBar {
-  display: block;
-  width: 12px;
-  border-radius: 2px;
-  background: var(--gn-text-subtle);
-}
-
-.collapsedBarButton[data-rating="1"] .collapsedBar {
-  background: var(--gn-line-strong);
-}
-
-.collapsedBarButton[data-active="true"] .collapsedBar {
-  background: var(--gn-text);
 }
 
 .toolbarRight {
@@ -996,6 +915,10 @@
 
 .reviewBodyBlock {
   min-width: 0;
+}
+
+.reviewTranslationToggle {
+  margin-top: 12px;
 }
 
 .reviewBody {
@@ -2187,21 +2110,12 @@
   }
 
   .page[data-layout="web"] .toolbar {
-    position: static;
     height: 64px;
     gap: 10px;
   }
 
   .page[data-layout="web"] :global([data-review-id]) {
     scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + 16px);
-  }
-
-  .page[data-layout="web"] .toolbarCenter {
-    display: none;
-  }
-
-  .page[data-layout="web"] .toolbar[data-scrolled="true"] {
-    margin-bottom: 0;
   }
 
   .page[data-layout="web"] .toolbarTabs {

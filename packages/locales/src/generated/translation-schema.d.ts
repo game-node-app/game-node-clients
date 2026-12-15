@@ -7962,9 +7962,6 @@ export type TranslationSchema = {
         dropped: string;
         ongoing: string;
       };
-      meta: {
-        translatedFrom: string;
-      };
       time: {
         now: string;
         minutes: string;

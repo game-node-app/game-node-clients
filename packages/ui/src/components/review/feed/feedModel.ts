@@ -302,17 +302,3 @@ export function formatFeedDayLabel(
 export function getFocusMetaKind(variant: ReviewVariant) {
   return variant === "scoreOnly" ? "scoreOnly" : "withText";
 }
-
-/** Height of each collapsed rating bar in the sticky bar (Figma W3). */
-export const COLLAPSED_RATING_BAR_HEIGHT: Record<number, number> = {
-  0.5: 3.5,
-  1: 2,
-  1.5: 3.5,
-  2: 7,
-  2.5: 7,
-  3: 14,
-  3.5: 17.5,
-  4: 21,
-  4.5: 17.5,
-  5: 28,
-};

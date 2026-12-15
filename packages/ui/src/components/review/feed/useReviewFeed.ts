@@ -12,7 +12,6 @@ import {
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { authClient } from "#@/components/auth/authClient";
-import { getContentTranslationPreferencesKey } from "#@/components/translation/hooks/useContentTranslationPreferences";
 
 export const REVIEW_FEED_PAGE_SIZE = 30;
 export const TRENDING_FEED_LIMIT = 50;
@@ -24,7 +23,6 @@ export interface UseReviewFeedOptions {
   criteria: ReviewFeedCriteria;
   rating?: number;
   withContent?: boolean;
-  targetLocale: "en" | "pt-BR";
   enabled?: boolean;
 }
 
@@ -32,14 +30,12 @@ export const getReviewFeedQueryKey = ({
   criteria,
   rating,
   withContent,
-  targetLocale,
   viewerId,
 }: UseReviewFeedOptions & { viewerId?: string }) => [
   ...REVIEW_FEED_LIST_QUERY_KEY,
   criteria,
   rating ?? null,
   withContent === true ? true : null,
-  targetLocale,
   viewerId ?? null,
 ];
 
@@ -47,7 +43,6 @@ export function useReviewFeed({
   criteria,
   rating,
   withContent,
-  targetLocale,
   enabled = true,
 }: UseReviewFeedOptions) {
   const viewerId = useUserId();
@@ -57,7 +52,6 @@ export function useReviewFeed({
     criteria,
     rating,
     withContent,
-    targetLocale,
     viewerId,
   });
   const requestEnabled = enabled && !sessionPending;
@@ -74,12 +68,11 @@ export function useReviewFeed({
         criteria,
         rating,
         withContent === true ? true : undefined,
-        targetLocale,
         pageParam ?? undefined,
         undefined,
         criteria === "trending" ? TRENDING_FEED_LIMIT : REVIEW_FEED_PAGE_SIZE,
       );
-      seedFeedSideCaches(queryClient, response, viewerId);
+      seedFeedStatistics(queryClient, response, viewerId);
       return response;
     },
     initialPageParam: null as string | null,
@@ -95,7 +88,7 @@ export function useReviewFeed({
   useEffect(() => {
     if (!pages) return;
     for (const page of pages) {
-      seedFeedSideCaches(queryClient, page, viewerId);
+      seedFeedStatistics(queryClient, page, viewerId);
     }
   }, [pages, queryClient, viewerId]);
 
@@ -116,19 +109,12 @@ export function useReviewFeed({
   };
 }
 
-function seedFeedSideCaches(
+function seedFeedStatistics(
   queryClient: ReturnType<typeof useQueryClient>,
   response: ReviewFeedPaginatedResponseDto,
   viewerId: string | undefined,
 ) {
   const actorKey = viewerId ?? "anonymous";
-  const preferences = response.viewer?.translationPreferences;
-  if (viewerId && preferences) {
-    const preferencesKey = getContentTranslationPreferencesKey(viewerId);
-    if (queryClient.getQueryData(preferencesKey) === undefined) {
-      queryClient.setQueryData(preferencesKey, preferences);
-    }
-  }
   for (const item of response.data) {
     const statisticsKey = [
       "statistics",

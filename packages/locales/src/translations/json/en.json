@@ -7958,9 +7958,6 @@
         "dropped": "Dropped",
         "ongoing": "Ongoing"
       },
-      "meta": {
-        "translatedFrom": "translated from {{language}}"
-      },
       "time": {
         "now": "now",
         "minutes": "{{count}} min ago",

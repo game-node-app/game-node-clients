@@ -51,7 +51,6 @@ function makeItem(
       isLiked: false,
       isViewed: false,
     },
-    translation: null,
     focus: {
       game: {
         id: 1,

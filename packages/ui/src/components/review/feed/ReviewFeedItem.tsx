@@ -15,8 +15,14 @@ import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { useUserLike } from "#@/components/statistics/hooks/useUserLike";
-import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
-import { getLanguageDisplayName } from "#@/components/translation/util/contentTranslationText";
+import {
+  useContentTranslation,
+  type ContentTranslationState,
+} from "#@/components/translation/hooks/useContentTranslation";
+import {
+  ContentTranslationSwap,
+  ContentTranslationToggle,
+} from "#@/components/translation/view/ContentTranslationToggle";
 import { cn, Link } from "#@/util";
 import styles from "./ReviewFeed.module.css";
 import { getFeedCoverSrc } from "./feedImage";
@@ -44,23 +50,12 @@ function useFeedTranslation(item: ReviewFeedItemDto) {
     sourceId: item.id,
     content: item.content,
     authorId: item.profileUserId,
-    preloadedTranslation: item.translation,
   });
-  const time = getRelativeReviewTime(
+  const timeLabel = getRelativeReviewTime(
     item.createdAt,
     getFeedLocale(i18n.resolvedLanguage || i18n.language || "en"),
     t,
   );
-  const uiLanguage = i18n.resolvedLanguage || i18n.language || "en";
-  const translatedLanguage =
-    translation.isShowingTranslation && translation.sourceLanguage
-      ? getLanguageDisplayName(translation.sourceLanguage, uiLanguage)
-      : null;
-  const timeLabel = translatedLanguage
-    ? `${time} · ${t("reviews.feed.meta.translatedFrom", {
-        language: translatedLanguage,
-      })}`
-    : time;
   return { translation, timeLabel };
 }
 
@@ -249,9 +244,11 @@ function FeedActions({
 
 function ExpandableReviewBody({
   content,
+  translation,
   layout,
 }: {
   content: string | null | undefined;
+  translation: ContentTranslationState;
   layout: "web" | "mobile";
 }) {
   const { t } = useTranslation();
@@ -289,7 +286,9 @@ function ExpandableReviewBody({
         )}
         data-slot={"review-feed-body"}
       >
-        <RichTextContent content={content} />
+        <ContentTranslationSwap translation={translation}>
+          <RichTextContent content={content} />
+        </ContentTranslationSwap>
       </div>
       {canExpand && !expanded && (
         <button
@@ -452,7 +451,11 @@ export function ReviewFeedItem({
       >
         <div className={styles.phraseMain}>
           <ReviewHeader item={item} layout={layout} timeLabel={timeLabel} />
-          <p className={styles.phraseText}>{displayText}</p>
+          <p className={styles.phraseText}>
+            <ContentTranslationSwap translation={translation} inline>
+              {displayText}
+            </ContentTranslationSwap>
+          </p>
           {layout === "web" ? (
             <>
               <Link href={gameHref} className={styles.phraseGame}>
@@ -491,6 +494,10 @@ export function ReviewFeedItem({
               </div>
             </div>
           )}
+          <ContentTranslationToggle
+            translation={translation}
+            className={styles.reviewTranslationToggle}
+          />
           <FeedActions
             item={item}
             commentsOpen={commentsOpen}
@@ -530,7 +537,15 @@ export function ReviewFeedItem({
               />
               <ReviewContextLine item={item} />
             </div>
-            <ExpandableReviewBody content={displayHtml} layout={layout} />
+            <ExpandableReviewBody
+              content={displayHtml}
+              translation={translation}
+              layout={layout}
+            />
+            <ContentTranslationToggle
+              translation={translation}
+              className={styles.reviewTranslationToggle}
+            />
             <FeedActions
               item={item}
               commentsOpen={commentsOpen}
@@ -565,7 +580,15 @@ export function ReviewFeedItem({
           <ReviewContextLine item={item} className={styles.mobileContextLine} />
         </div>
       </div>
-      <ExpandableReviewBody content={displayHtml} layout={layout} />
+      <ExpandableReviewBody
+        content={displayHtml}
+        translation={translation}
+        layout={layout}
+      />
+      <ContentTranslationToggle
+        translation={translation}
+        className={styles.reviewTranslationToggle}
+      />
       <FeedActions
         item={item}
         commentsOpen={commentsOpen}

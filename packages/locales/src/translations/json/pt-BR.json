@@ -7958,9 +7958,6 @@
         "dropped": "Abandonado",
         "ongoing": "Em andamento"
       },
-      "meta": {
-        "translatedFrom": "traduzido do {{language}}"
-      },
       "time": {
         "now": "agora",
         "minutes": "há {{count}} min",
