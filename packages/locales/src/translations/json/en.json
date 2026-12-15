@@ -5299,14 +5299,14 @@
       "video": "Video",
       "avatarVideo": "Avatar video",
       "bannerVideo": "Banner video",
-      "avatarVideoHelp": "Short video, cropped into a circle.",
-      "bannerVideoHelp": "Wide short video, cropped to the banner area."
+      "avatarVideoHelp": "Short video or GIF, cropped into a circle. Only the first 8 seconds are kept.",
+      "bannerVideoHelp": "Wide short video or GIF, cropped to the banner area. Only the first 8 seconds are kept."
     },
     "crop": {
-      "title": "Frame your video",
+      "title": "Frame your video or GIF",
       "help": "Drag to reposition and use the slider to zoom. Only the framed area is kept.",
       "zoom": "Zoom",
-      "centerCropNotice": "This video can't be previewed on your device. The server will center it and crop it for you."
+      "centerCropNotice": "This video or GIF can't be previewed on your device. The server will center it and crop it for you."
     },
     "prepare": {
       "title": "Optimizing your video",
@@ -5316,36 +5316,35 @@
       "failedFallback": "We couldn't optimize the video on your device. Uploading the original file instead."
     },
     "supporter": {
-      "title": "Profile videos are a supporter benefit",
-      "description": "Support GameNode to upload a short video as your avatar or banner.",
+      "title": "Profile videos and GIFs are a supporter benefit",
+      "description": "Support GameNode to upload a short video or GIF as your avatar or banner.",
       "link": "See supporter plans"
     },
     "upload": {
       "messages": {
-        "accepted": "Video received. We're processing it now.",
-        "alreadyProcessing": "A video is already being processed for this space. We'll update it when it's ready.",
-        "invalidFile": "This video format isn't supported. Try MP4, MOV, WebM or Matroska.",
-        "forbidden": "Profile videos are a supporter benefit.",
-        "tooLarge": "This video is larger than 64 MiB. Choose a smaller file.",
-        "throttled": "Too many video uploads. Wait a few minutes and try again.",
-        "failed": "We couldn't upload this video. Try again.",
-        "invalidVideoSource": "Choose a video before uploading.",
-        "gifNotSupported": "GIF is no longer supported for avatars or banners. Choose a static image instead.",
+        "accepted": "Video or GIF received. We're processing it now.",
+        "alreadyProcessing": "A video or GIF is already being processed for this space. We'll update it when it's ready.",
+        "invalidFile": "This file format isn't supported. Try MP4, MOV, WebM, Matroska or GIF.",
+        "forbidden": "Profile videos and GIFs are a supporter benefit.",
+        "tooLarge": "This file is too large. Choose a smaller file.",
+        "throttled": "Too many uploads. Wait a few minutes and try again.",
+        "failed": "We couldn't upload this file. Try again.",
+        "invalidVideoSource": "Choose a file before uploading.",
         "imageTooLarge": "This image is larger than {{size}}MB. Choose a smaller file."
       }
     },
     "status": {
-      "processing": "Processing video...",
-      "processingHint": "Your current picture stays until the new video is ready.",
-      "ready": "Video ready",
-      "failed": "Video processing failed",
+      "processing": "Processing your upload...",
+      "processingHint": "Your current picture stays until the new upload is ready.",
+      "ready": "Upload ready",
+      "failed": "Processing failed",
       "errors": {
-        "conversion_failed": "We couldn't convert this video. Try a different file.",
-        "output_too_large": "The converted video would be too large. Try a shorter or smaller video.",
-        "upload_failed": "We couldn't store this video. Try again.",
-        "source_missing": "The uploaded video was lost before processing. Upload it again.",
+        "conversion_failed": "We couldn't convert this file. Try a different file.",
+        "output_too_large": "The converted file would be too large. Try a shorter or smaller file.",
+        "upload_failed": "We couldn't store this file. Try again.",
+        "source_missing": "The uploaded file was lost before processing. Upload it again.",
         "timeout": "Processing took too long. Try again.",
-        "unknown": "We couldn't process this video."
+        "unknown": "We couldn't process this file."
       }
     }
   },

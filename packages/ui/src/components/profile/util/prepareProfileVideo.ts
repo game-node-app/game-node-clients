@@ -1,4 +1,5 @@
 import type { VideoCropArea } from "#@/components/profile/util/normalizeVideoCrop";
+import { isGifFile } from "#@/components/profile/util/profileVideoFile";
 
 export type ProfileVideoSlot = "avatar" | "banner";
 
@@ -121,8 +122,9 @@ const abortError = () => new DOMException("Aborted", "AbortError");
  * shrinks what is uploaded.
  *
  * Resolves to `null` whenever the device cannot do it or anything fails, so
- * the caller falls back to uploading the original file. Rejects with an
- * `AbortError` only when `signal` is aborted.
+ * the caller falls back to uploading the original file. GIFs always resolve to
+ * `null` because mediabunny cannot read them; the server converts the original.
+ * Rejects with an `AbortError` only when `signal` is aborted.
  */
 export async function prepareProfileVideo({
   file,
@@ -133,6 +135,7 @@ export async function prepareProfileVideo({
 }: PrepareProfileVideoOptions): Promise<File | null> {
   if (!isVideoPreparationSupported()) return null;
   if (signal?.aborted) throw abortError();
+  if (isGifFile(file)) return null;
 
   let input: import("mediabunny").Input | undefined;
   let conversion: import("mediabunny").Conversion | undefined;

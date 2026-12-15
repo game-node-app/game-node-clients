@@ -5334,7 +5334,6 @@ export type TranslationSchema = {
         throttled: string;
         failed: string;
         invalidVideoSource: string;
-        gifNotSupported: string;
         imageTooLarge: string;
       };
     };

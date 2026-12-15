@@ -28,7 +28,13 @@ const mocks = vi.hoisted(() => ({
   prepare: vi.fn(),
   dropzoneProps: undefined as Record<string, unknown> | undefined,
   cropperProps: undefined as Record<string, unknown> | undefined,
+  mediabunnyLoaded: false,
 }));
+
+vi.mock("mediabunny", () => {
+  mocks.mediabunnyLoaded = true;
+  return {};
+});
 
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({
@@ -169,6 +175,7 @@ beforeEach(() => {
   mocks.prepare.mockReset();
   mocks.dropzoneProps = undefined;
   mocks.cropperProps = undefined;
+  mocks.mediabunnyLoaded = false;
 
   window.matchMedia = vi.fn().mockReturnValue({
     matches: false,
@@ -188,6 +195,29 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("prepareProfileVideo", () => {
+  it("returns null for a GIF without loading mediabunny", async () => {
+    vi.stubGlobal("VideoEncoder", function VideoEncoder() {});
+    vi.stubGlobal("VideoDecoder", function VideoDecoder() {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const actual = await vi.importActual<
+      typeof import("../../../../../packages/ui/src/components/profile/util/prepareProfileVideo")
+    >(
+      "../../../../../packages/ui/src/components/profile/util/prepareProfileVideo",
+    );
+
+    const result = await actual.prepareProfileVideo({
+      file: new File(["gif"], "avatar.gif", { type: "image/gif" }),
+      slot: "avatar",
+    });
+
+    expect(result).toBeNull();
+    expect(mocks.mediabunnyLoaded).toBe(false);
+    expect(warn).not.toHaveBeenCalled();
+  });
 });
 
 describe("computeCropRect", () => {
