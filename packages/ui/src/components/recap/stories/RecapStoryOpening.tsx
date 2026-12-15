@@ -4,6 +4,7 @@ import {
 } from "#@/components/events/util/format";
 import type { YearRecap } from "#@/components/recap/types";
 import { getUtcMonthName } from "#@/components/recap/stories/recapStories";
+import { getRecapPlayedGamesCount } from "#@/components/recap/year/util/recapYear";
 import { RecapStoryFrame } from "#@/components/recap/stories/RecapStoryFrame";
 import { RecapCover } from "#@/components/wrapped/card/RecapCover";
 import {
@@ -28,8 +29,9 @@ interface Props {
 export function RecapStoryOpening({ recap, games, locale }: Props) {
   const { t } = useTranslation();
   const hours = formatPlaytimeHours(recap.totalPlaytimeSeconds, locale) ?? "0";
-  const gameCount = recap.topGames.length;
+  const gameCount = getRecapPlayedGamesCount(recap);
   const gamesLabel = formatNumber(gameCount, locale) ?? "0";
+  const nodesLabel = formatNumber(recap.topGames.length, locale) ?? "0";
   const finishedLabel = formatNumber(recap.totalFinishedGames, locale) ?? "0";
   const monthly = recap.calendar?.monthlyPlaytimeSeconds ?? null;
   const topMonth = recap.calendar?.topMonth?.month ?? null;
@@ -51,7 +53,7 @@ export function RecapStoryOpening({ recap, games, locale }: Props) {
           {t("recap.stories.opening.summary", {
             games: gamesLabel,
             finished: finishedLabel,
-            nodes: gamesLabel,
+            nodes: nodesLabel,
           })}
         </div>
       </div>

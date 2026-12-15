@@ -28,6 +28,21 @@ export function getRecapStoriesHref(year: number, userId: string): string {
   return `/recap/${year}/${userId}/stories`;
 }
 
+/**
+ * Distinct games the user played in the year. `playedGames` includes library
+ * entries without recorded playtime, so it can exceed the hours-ranked
+ * `topGames`; fall back to `topGames` when the rows are absent.
+ */
+export function getRecapPlayedGamesCount(
+  recap: Pick<YearRecap, "playedGames" | "topGames">,
+): number {
+  const ids = new Set<number>();
+  for (const playedGame of recap.playedGames ?? []) {
+    ids.add(playedGame.gameId);
+  }
+  return ids.size > 0 ? ids.size : recap.topGames.length;
+}
+
 export interface RecapCalendarDay {
   /** Zero-based position in `dailyPlaytimeSeconds`. */
   index: number;

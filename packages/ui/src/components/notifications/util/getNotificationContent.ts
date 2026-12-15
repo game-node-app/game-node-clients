@@ -165,6 +165,8 @@ function getTargetLabel(target: NotificationTarget, t: TFunction): string {
       return t("notifications.targets.review");
     case "post":
       return t("notifications.targets.post");
+    case "capture":
+      return t("notifications.targets.capture");
     case "activity":
       return t("notifications.targets.activity");
     default:
@@ -262,6 +264,11 @@ export function getNotificationContent(
           break;
         case "comment":
           message = t("notifications.messages.likedComment", {
+            count: pluralCount,
+          });
+          break;
+        case "capture":
+          message = t("notifications.messages.likedCapture", {
             count: pluralCount,
           });
           break;

@@ -131,7 +131,7 @@ describe("RecapTopGamesSection", () => {
     // The hours show in the stats row and in the top-5 row of the same game.
     expect(
       screen.getAllByText(
-        `events.card.recap.hours:${JSON.stringify({ hours: "86" })}`,
+        "86h",
       ),
     ).toHaveLength(2);
     expect(screen.getByText("recap.page.topGames.hoursLabel")).toBeTruthy();

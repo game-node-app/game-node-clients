@@ -2093,6 +2093,7 @@
         "eyebrow": "Recap {{year}}",
         "hours": "{{hours}} h",
         "liveDescription": "{{game}} took {{share}} of your year. There's still time to change the ending: the year closes on {{date}}.",
+        "liveNoPlaytimeDescription": "No playtime tracked yet. {{games}} games and {{finished}} finished so far; the year closes on {{date}}.",
         "liveGames": "in {{games}} games · so far",
         "liveHeadline": "Your {{year}} so far",
         "livePrimary": "See my recap",
@@ -5203,6 +5204,8 @@
       "likedPost_other": "liked your post.",
       "likedComment_one": "liked your comment.",
       "likedComment_other": "liked your comment.",
+      "likedCapture_one": "liked your capture.",
+      "likedCapture_other": "liked your capture.",
       "gameSuffix": "of {{name}}",
       "commented_one": "commented on your {{target}}: \"{{text}}\"",
       "commented_other": "commented on your {{target}}: \"{{text}}\"",
@@ -5234,6 +5237,7 @@
       "review": "review",
       "post": "post",
       "activity": "activity",
+      "capture": "capture",
       "content": "content"
     },
     "time": {

@@ -2093,6 +2093,7 @@
         "eyebrow": "Retrospectiva {{year}}",
         "hours": "{{hours}} h",
         "liveDescription": "{{game}} ficou com {{share}} do seu ano. Ainda dá tempo de mudar o final: o ano fecha em {{date}}.",
+        "liveNoPlaytimeDescription": "Nenhum tempo de jogo registrado ainda. {{games}} jogos e {{finished}} zerados até agora; o ano fecha em {{date}}.",
         "liveGames": "em {{games}} jogos · até hoje",
         "liveHeadline": "Seu {{year}} até agora",
         "livePrimary": "Ver minha retrospectiva",
@@ -5203,6 +5204,8 @@
       "likedPost_other": "curtiram seu post.",
       "likedComment_one": "curtiu seu comentário.",
       "likedComment_other": "curtiram seu comentário.",
+      "likedCapture_one": "curtiu sua captura.",
+      "likedCapture_other": "curtiram sua captura.",
       "gameSuffix": "de {{name}}",
       "commented_one": "comentou na sua {{target}}: \"{{text}}\"",
       "commented_other": "comentaram na sua {{target}}: \"{{text}}\"",
@@ -5234,6 +5237,7 @@
       "review": "review",
       "post": "publicação",
       "activity": "atividade",
+      "capture": "captura",
       "content": "publicação"
     },
     "time": {

@@ -10,6 +10,7 @@ import {
   useFormatLocale,
 } from "#@/components/events/util/format";
 import {
+  getRecapPlayedGamesCount,
   getRecapShareUrl,
   getRecapStoriesHref,
 } from "#@/components/recap/year/util/recapYear";
@@ -39,6 +40,7 @@ export function RecapHero({ year, recap, phase }: RecapHeroProps) {
   const username = profile.data?.username;
 
   const topGames = recap.topGames;
+  const playedGamesCount = getRecapPlayedGamesCount(recap);
   const gamesQuery = useGames(
     {
       gameIds: topGames.map((topGame) => topGame.gameId),
@@ -114,11 +116,11 @@ export function RecapHero({ year, recap, phase }: RecapHeroProps) {
           {username
             ? t("recap.page.hero.summaryNamed", {
                 name: username,
-                games: topGames.length,
+                games: playedGamesCount,
                 finished: finishedGames,
               })
             : t("recap.page.hero.summary", {
-                games: topGames.length,
+                games: playedGamesCount,
                 finished: finishedGames,
               })}
         </RecapLead>
@@ -144,57 +146,61 @@ export function RecapHero({ year, recap, phase }: RecapHeroProps) {
         </div>
       </div>
 
-      <div className={"mt-10 flex flex-col gap-4 md:mt-14"}>
-        <div
-          className={
-            "flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
-          }
-        >
-          <h2
+      {topGames.length > 0 && (
+        <div className={"mt-10 flex flex-col gap-4 md:mt-14"}>
+          <div
             className={
-              "m-0 text-xs leading-none font-bold tracking-[0.06em] text-muted uppercase"
+              "flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
             }
           >
-            {chartTitle}
-          </h2>
-          <div className={"flex flex-wrap items-center gap-x-5 gap-y-1"}>
-            <div className={"flex items-center gap-2"}>
-              <span
-                aria-hidden={"true"}
-                className={"size-2.5 shrink-0 rounded-full bg-brand"}
-              />
-              <span className={"text-sm text-muted"}>
-                {t("recap.page.hero.chartSize")}
-              </span>
-            </div>
-            {isLive && (
+            <h2
+              className={
+                "m-0 text-xs leading-none font-bold tracking-[0.06em] text-muted uppercase"
+              }
+            >
+              {chartTitle}
+            </h2>
+            <div className={"flex flex-wrap items-center gap-x-5 gap-y-1"}>
               <div className={"flex items-center gap-2"}>
                 <span
                   aria-hidden={"true"}
-                  className={"h-3 w-0.5 shrink-0 bg-muted"}
+                  className={"size-2.5 shrink-0 rounded-full bg-brand"}
                 />
-                <span
-                  data-testid={"recap-hero-updates"}
-                  className={"text-sm text-muted"}
-                >
-                  {t("recap.page.hero.updates")}
+                <span className={"text-sm text-muted"}>
+                  {t("recap.page.hero.chartSize")}
                 </span>
               </div>
-            )}
+              {isLive && (
+                <div className={"flex items-center gap-2"}>
+                  <span
+                    aria-hidden={"true"}
+                    className={"h-3 w-0.5 shrink-0 bg-muted"}
+                  />
+                  <span
+                    data-testid={"recap-hero-updates"}
+                    className={"text-sm text-muted"}
+                  >
+                    {t("recap.page.hero.updates")}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
+          <RecapNodesChart
+            year={year}
+            topGames={topGames}
+            games={gamesQuery.data}
+            label={chartTitle}
+            gameLabel={gameLabel}
+            today={isLive ? recap.updatedAt : null}
+            todayLabel={
+              isLive && today
+                ? t("recap.page.hero.today", { date: today })
+                : null
+            }
+          />
         </div>
-        <RecapNodesChart
-          year={year}
-          topGames={topGames}
-          games={gamesQuery.data}
-          label={chartTitle}
-          gameLabel={gameLabel}
-          today={isLive ? recap.updatedAt : null}
-          todayLabel={
-            isLive && today ? t("recap.page.hero.today", { date: today }) : null
-          }
-        />
-      </div>
+      )}
     </section>
   );
 }
