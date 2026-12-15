@@ -188,7 +188,16 @@ function RecentReviewsWeb() {
         V5_SECTION_CONTENT_GAP["web"],
       )}
     >
-      <V5SectionHeader title={t("home.v5.main.reviews.title")} layout={"web"} />
+      <V5SectionHeader
+        title={t("home.v5.main.reviews.title")}
+        layout={"web"}
+        actions={[
+          {
+            label: t("home.v5.main.reviews.seeAll"),
+            href: "/reviews",
+          },
+        ]}
+      />
       <div aria-hidden className={"h-px w-full bg-line"} />
       <div className={"grid w-full grid-cols-1 gap-x-9 gap-y-7 sm:grid-cols-2"}>
         {reviews.map((activity) => (

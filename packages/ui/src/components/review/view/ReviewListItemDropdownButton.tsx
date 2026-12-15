@@ -9,7 +9,7 @@ import {
 } from "../../../../../wrapper/src/server";
 
 interface IReviewListItemDropdownProps {
-  review: Review;
+  review: Pick<Review, "id" | "profileUserId">;
   onEditStart?: () => void;
   /** Smaller dots trigger for compact cards. */
   compact?: boolean;

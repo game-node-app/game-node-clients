@@ -437,6 +437,14 @@ export { RerollGuildBoardEntryResponseDto } from './models/RerollGuildBoardEntry
 export type { RetroAchievementsAchievementDetails } from './models/RetroAchievementsAchievementDetails';
 export type { Review } from './models/Review';
 export type { ReviewCommentDto } from './models/ReviewCommentDto';
+export { ReviewFeedAuthorContextDto } from './models/ReviewFeedAuthorContextDto';
+export type { ReviewFeedGameCoverDto } from './models/ReviewFeedGameCoverDto';
+export type { ReviewFeedGameDto } from './models/ReviewFeedGameDto';
+export type { ReviewFeedItemDto } from './models/ReviewFeedItemDto';
+export type { ReviewFeedPaginatedResponseDto } from './models/ReviewFeedPaginatedResponseDto';
+export type { ReviewFeedSummaryBucketDto } from './models/ReviewFeedSummaryBucketDto';
+export type { ReviewFeedSummaryCoverDto } from './models/ReviewFeedSummaryCoverDto';
+export { ReviewFeedSummaryDto } from './models/ReviewFeedSummaryDto';
 export type { ReviewScoreDistribution } from './models/ReviewScoreDistribution';
 export type { ReviewScoreResponseDto } from './models/ReviewScoreResponseDto';
 export type { RotatePsnNpssoDto } from './models/RotatePsnNpssoDto';

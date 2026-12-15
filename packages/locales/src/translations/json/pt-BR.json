@@ -3436,7 +3436,8 @@
           "title": "Reviews recentes",
           "bylineComments_one": "por {{username}} · {{count}} comentário",
           "bylineComments_other": "por {{username}} · {{count}} comentários",
-          "bylineNoComments": "por {{username}} · seja a primeira pessoa a comentar"
+          "bylineNoComments": "por {{username}} · seja a primeira pessoa a comentar",
+          "seeAll": "Ver todas →"
         },
         "bringGames": {
           "title": "Traga os jogos que você já tem",
@@ -7904,6 +7905,129 @@
       "loadFailed": "Não foi possível carregar",
       "usernameCheckFailed": "Não foi possível verificar o nome",
       "generic": "Algo deu errado"
+    }
+  },
+  "reviews": {
+    "feed": {
+      "title": "Reviews",
+      "loadingMore": "Carregando mais reviews…",
+      "hero": {
+        "summaryWeek": "{{count}} nesta semana. Escolha uma nota para filtrar.",
+        "summaryMonth": "{{count}} nos últimos 30 dias. Escolha uma nota para filtrar.",
+        "summaryWeekMobile": "{{count}} nesta semana. Toque em uma nota para filtrar.",
+        "summaryMonthMobile": "{{count}} nos últimos 30 dias. Toque em uma nota para filtrar.",
+        "writeReview": "Escrever review"
+      },
+      "ruler": {
+        "label": "Filtrar reviews por nota",
+        "rating": "Nota {{rating}}",
+        "count_one": "{{count}} review",
+        "count_other": "{{count}} reviews",
+        "filterSummary": "Reviews com nota {{rating}}",
+        "clear": "Limpar"
+      },
+      "tabs": {
+        "label": "Feed de reviews",
+        "recent": "Recentes",
+        "trending": "Em alta",
+        "following": "Seguindo"
+      },
+      "filters": {
+        "withContentWeb": "Só com texto",
+        "withContentMobile": "Com texto"
+      },
+      "actions": {
+        "like": "Curtir",
+        "comment": "Comentar",
+        "comments_one": "{{count}} comentário",
+        "comments_other": "{{count}} comentários",
+        "continueReading": "Continuar lendo",
+        "openGamePanel": "Abrir painel do jogo {{game}}"
+      },
+      "context": {
+        "hours": "{{hours}} h jogadas"
+      },
+      "status": {
+        "playing": "Jogando",
+        "finished": "Finalizado",
+        "planned": "Planejado",
+        "dropped": "Abandonado",
+        "ongoing": "Em andamento"
+      },
+      "meta": {
+        "translatedFrom": "traduzido do {{language}}"
+      },
+      "time": {
+        "now": "agora",
+        "minutes": "há {{count}} min",
+        "hours": "há {{count}} h",
+        "yesterday": "ontem",
+        "days": "há {{count}} d"
+      },
+      "scoreOnly": {
+        "title": "Só a nota",
+        "description_one": "{{count}} review sem texto",
+        "description_other": "{{count}} reviews sem texto"
+      },
+      "empty": {
+        "followingTitle": "Ninguém que você segue escreveu ainda",
+        "followingBody": "Siga pessoas com gosto parecido e as reviews delas aparecem aqui.",
+        "followingAction": "Encontrar pessoas",
+        "filterTitleWeek": "Nenhuma review com nota {{rating}} nesta semana",
+        "filterTitleMonth": "Nenhuma review com nota {{rating}} nos últimos 30 dias",
+        "filterContentTitleWeek": "Nenhuma review com texto nesta semana",
+        "filterContentTitleMonth": "Nenhuma review com texto nos últimos 30 dias",
+        "filterBody": "Escolha outra nota ou volte para o feed completo.",
+        "filterAction": "Limpar filtro",
+        "feedTitle": "Nenhuma review ainda",
+        "feedBody": "Seja a primeira pessoa a avaliar um jogo.",
+        "feedAction": "Escrever review",
+        "errorTitle": "Não deu para carregar as reviews",
+        "errorBody": "Verifique a conexão e tente de novo.",
+        "errorAction": "Tentar de novo",
+        "endTitle": "Você chegou ao fim",
+        "endBody": "Terminou um jogo há pouco? Escreva a próxima.",
+        "endAction": "Escrever review"
+      },
+      "focus": {
+        "gameScore": "Nota no GameNode",
+        "scoreCount_one": "{{score}} · {{count}} review",
+        "scoreCount_other": "{{score}} · {{count}} reviews",
+        "timeToBeat": "Tempo para terminar",
+        "aboutHours": "cerca de {{hours}} h",
+        "inYourShelf": "Na sua estante",
+        "notInShelf": "Ainda não",
+        "inQueueSince": "Na fila desde {{month}}",
+        "finishedIn": "Finalizado em {{month}}",
+        "wantToPlay": "Quero jogar",
+        "startPlaying": "Começar a jogar",
+        "markFinished": "Marcar como finalizado",
+        "writeReview": "Escrever review",
+        "editReview": "Editar review",
+        "viewGame": "Ver jogo",
+        "moreFrom": "Mais de {{username}}",
+        "viewProfile": "Ver perfil →",
+        "withText": "com texto",
+        "scoreOnly": "só a nota",
+        "noPlatform": "Configure uma plataforma preferida para adicionar jogos à sua estante.",
+        "reviewModalTitle": "Sua avaliação"
+      },
+      "index": {
+        "label": "Índice de reviews",
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "nextPrevious": "próxima e anterior"
+      },
+      "comments": {
+        "title": "Comentários",
+        "placeholder": "Escreva um comentário",
+        "submit": "Comentar",
+        "loginToComment": "Entrar para comentar",
+        "viewAll": "Ver todos",
+        "showLess": "Ver menos",
+        "empty": "Seja a primeira pessoa a comentar.",
+        "profile": "Ver perfil"
+      }
     }
   }
 }

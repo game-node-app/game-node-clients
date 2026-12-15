@@ -3436,7 +3436,8 @@
           "title": "Recent reviews",
           "bylineComments_one": "by {{username}} · {{count}} comment",
           "bylineComments_other": "by {{username}} · {{count}} comments",
-          "bylineNoComments": "by {{username}} · be the first to comment"
+          "bylineNoComments": "by {{username}} · be the first to comment",
+          "seeAll": "See all →"
         },
         "bringGames": {
           "title": "Bring the games you already own",
@@ -7904,6 +7905,129 @@
       "loadFailed": "Could not load",
       "usernameCheckFailed": "Could not check the username",
       "generic": "Something went wrong"
+    }
+  },
+  "reviews": {
+    "feed": {
+      "title": "Reviews",
+      "loadingMore": "Loading more reviews…",
+      "hero": {
+        "summaryWeek": "{{count}} this week. Pick a rating to filter.",
+        "summaryMonth": "{{count}} in the last 30 days. Pick a rating to filter.",
+        "summaryWeekMobile": "{{count}} this week. Tap a rating to filter.",
+        "summaryMonthMobile": "{{count}} in the last 30 days. Tap a rating to filter.",
+        "writeReview": "Write review"
+      },
+      "ruler": {
+        "label": "Filter reviews by rating",
+        "rating": "Rating {{rating}}",
+        "count_one": "{{count}} review",
+        "count_other": "{{count}} reviews",
+        "filterSummary": "Reviews rated {{rating}}",
+        "clear": "Clear"
+      },
+      "tabs": {
+        "label": "Review feed",
+        "recent": "Recent",
+        "trending": "Trending",
+        "following": "Following"
+      },
+      "filters": {
+        "withContentWeb": "Only with text",
+        "withContentMobile": "With text"
+      },
+      "actions": {
+        "like": "Like",
+        "comment": "Comment",
+        "comments_one": "{{count}} comment",
+        "comments_other": "{{count}} comments",
+        "continueReading": "Continue reading",
+        "openGamePanel": "Open game panel for {{game}}"
+      },
+      "context": {
+        "hours": "{{hours}} h played"
+      },
+      "status": {
+        "playing": "Playing",
+        "finished": "Finished",
+        "planned": "Planned",
+        "dropped": "Dropped",
+        "ongoing": "Ongoing"
+      },
+      "meta": {
+        "translatedFrom": "translated from {{language}}"
+      },
+      "time": {
+        "now": "now",
+        "minutes": "{{count}} min ago",
+        "hours": "{{count}} h ago",
+        "yesterday": "yesterday",
+        "days": "{{count}} d ago"
+      },
+      "scoreOnly": {
+        "title": "Score only",
+        "description_one": "{{count}} review without text",
+        "description_other": "{{count}} reviews without text"
+      },
+      "empty": {
+        "followingTitle": "Nobody you follow has written yet",
+        "followingBody": "Follow people with similar taste and their reviews show up here.",
+        "followingAction": "Find people",
+        "filterTitleWeek": "No reviews rated {{rating}} this week",
+        "filterTitleMonth": "No reviews rated {{rating}} in the last 30 days",
+        "filterContentTitleWeek": "No reviews with text this week",
+        "filterContentTitleMonth": "No reviews with text in the last 30 days",
+        "filterBody": "Pick another rating or go back to the full feed.",
+        "filterAction": "Clear filter",
+        "feedTitle": "No reviews yet",
+        "feedBody": "Be the first to review a game.",
+        "feedAction": "Write review",
+        "errorTitle": "Couldn't load reviews",
+        "errorBody": "Check your connection and try again.",
+        "errorAction": "Try again",
+        "endTitle": "You've reached the end",
+        "endBody": "Just finished a game? Write the next one.",
+        "endAction": "Write review"
+      },
+      "focus": {
+        "gameScore": "GameNode score",
+        "scoreCount_one": "{{score}} · {{count}} review",
+        "scoreCount_other": "{{score}} · {{count}} reviews",
+        "timeToBeat": "Time to beat",
+        "aboutHours": "about {{hours}} h",
+        "inYourShelf": "In your shelf",
+        "notInShelf": "Not yet",
+        "inQueueSince": "In queue since {{month}}",
+        "finishedIn": "Finished in {{month}}",
+        "wantToPlay": "Want to play",
+        "startPlaying": "Start playing",
+        "markFinished": "Mark as finished",
+        "writeReview": "Write review",
+        "editReview": "Edit review",
+        "viewGame": "View game",
+        "moreFrom": "More from {{username}}",
+        "viewProfile": "View profile →",
+        "withText": "with text",
+        "scoreOnly": "score only",
+        "noPlatform": "Configure a preferred platform to add games to your shelf.",
+        "reviewModalTitle": "Your review"
+      },
+      "index": {
+        "label": "Review feed index",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "nextPrevious": "next and previous"
+      },
+      "comments": {
+        "title": "Comments",
+        "placeholder": "Write a comment",
+        "submit": "Comment",
+        "loginToComment": "Log in to comment",
+        "viewAll": "View all",
+        "showLess": "Show less",
+        "empty": "Be the first to comment.",
+        "profile": "View profile"
+      }
     }
   }
 }

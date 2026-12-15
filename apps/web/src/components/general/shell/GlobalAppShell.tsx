@@ -15,7 +15,9 @@ import dynamic from "next/dynamic";
  */
 const SettingsModal = dynamic(
   () =>
-    import("@repo/ui/lazy/SettingsModal").then((module) => module.SettingsModal),
+    import("@repo/ui/lazy/SettingsModal").then(
+      (module) => module.SettingsModal,
+    ),
   { ssr: false },
 );
 
@@ -135,9 +137,11 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       )}
       <AppShell.Main
         className={cn(
-          (isConsole || pathname === "/home") && "overflow-x-clip",
-          // the home hero (every experience) sizes its full-bleed art from 100cqw
-          pathname === "/home" && "[container-type:inline-size]",
+          (isConsole || pathname === "/home" || pathname === "/reviews") &&
+            "overflow-x-clip",
+          // the home/reviews heroes size their full-bleed art from 100cqw
+          (pathname === "/home" || pathname === "/reviews") &&
+            "[container-type:inline-size]",
         )}
       >
         {/* Grows past `xl` on wide monitors so ultrawide screens are not mostly
@@ -145,7 +149,10 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
             the grid column counts grow together (`2xl`/`3xl`). */}
         <Container
           fluid
-          className={"max-w-screen-xl 2xl:max-w-[110rem] 3xl:max-w-[130rem]"}
+          className={cn(
+            "max-w-screen-xl 2xl:max-w-[110rem] 3xl:max-w-[130rem]",
+            pathname === "/reviews" && "min-[1800px]:max-w-[1760px]",
+          )}
         >
           {children}
         </Container>

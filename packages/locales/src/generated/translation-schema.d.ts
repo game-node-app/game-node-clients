@@ -3441,6 +3441,7 @@ export type TranslationSchema = {
           bylineComments_one: string;
           bylineComments_other: string;
           bylineNoComments: string;
+          seeAll: string;
         };
         bringGames: {
           title: string;
@@ -7908,6 +7909,129 @@ export type TranslationSchema = {
       loadFailed: string;
       usernameCheckFailed: string;
       generic: string;
+    };
+  };
+  reviews: {
+    feed: {
+      title: string;
+      loadingMore: string;
+      hero: {
+        summaryWeek: string;
+        summaryMonth: string;
+        summaryWeekMobile: string;
+        summaryMonthMobile: string;
+        writeReview: string;
+      };
+      ruler: {
+        label: string;
+        rating: string;
+        count_one: string;
+        count_other: string;
+        filterSummary: string;
+        clear: string;
+      };
+      tabs: {
+        label: string;
+        recent: string;
+        trending: string;
+        following: string;
+      };
+      filters: {
+        withContentWeb: string;
+        withContentMobile: string;
+      };
+      actions: {
+        like: string;
+        comment: string;
+        comments_one: string;
+        comments_other: string;
+        continueReading: string;
+        openGamePanel: string;
+      };
+      context: {
+        hours: string;
+      };
+      status: {
+        playing: string;
+        finished: string;
+        planned: string;
+        dropped: string;
+        ongoing: string;
+      };
+      meta: {
+        translatedFrom: string;
+      };
+      time: {
+        now: string;
+        minutes: string;
+        hours: string;
+        yesterday: string;
+        days: string;
+      };
+      scoreOnly: {
+        title: string;
+        description_one: string;
+        description_other: string;
+      };
+      empty: {
+        followingTitle: string;
+        followingBody: string;
+        followingAction: string;
+        filterTitleWeek: string;
+        filterTitleMonth: string;
+        filterContentTitleWeek: string;
+        filterContentTitleMonth: string;
+        filterBody: string;
+        filterAction: string;
+        feedTitle: string;
+        feedBody: string;
+        feedAction: string;
+        errorTitle: string;
+        errorBody: string;
+        errorAction: string;
+        endTitle: string;
+        endBody: string;
+        endAction: string;
+      };
+      focus: {
+        gameScore: string;
+        scoreCount_one: string;
+        scoreCount_other: string;
+        timeToBeat: string;
+        aboutHours: string;
+        inYourShelf: string;
+        notInShelf: string;
+        inQueueSince: string;
+        finishedIn: string;
+        wantToPlay: string;
+        startPlaying: string;
+        markFinished: string;
+        writeReview: string;
+        editReview: string;
+        viewGame: string;
+        moreFrom: string;
+        viewProfile: string;
+        withText: string;
+        scoreOnly: string;
+        noPlatform: string;
+        reviewModalTitle: string;
+      };
+      index: {
+        label: string;
+        today: string;
+        yesterday: string;
+        nextPrevious: string;
+      };
+      comments: {
+        title: string;
+        placeholder: string;
+        submit: string;
+        loginToComment: string;
+        viewAll: string;
+        showLess: string;
+        empty: string;
+        profile: string;
+      };
     };
   };
 };

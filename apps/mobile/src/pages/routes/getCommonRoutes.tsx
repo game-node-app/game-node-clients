@@ -40,6 +40,7 @@ import RecapStatsPage from "@/pages/recap/recap_stats";
 import RecapStoriesPage from "@/pages/recap/stories";
 import JournalAchievementsPage from "@/pages/journal/journal_achievements";
 import { JournalPage } from "@/pages/journal/journal";
+import ReviewsPage from "@/pages/reviews";
 import ConnectionCallbackPage from "@/pages/connection_callback";
 import DailyPage from "@/pages/daily";
 import DailyPlayPage from "@/pages/daily/play";
@@ -374,6 +375,12 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-auth`}
       path={`${prefix}${UTILITY_ROUTES.auth}`}
       render={() => <AuthPage />}
+    />,
+    <Route
+      exact
+      key={`${prefix}-reviews`}
+      path={`${prefix}/reviews`}
+      render={() => <ReviewsPage />}
     />,
     <Route
       exact

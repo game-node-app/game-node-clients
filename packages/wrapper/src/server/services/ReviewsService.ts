@@ -7,6 +7,8 @@ import type { FindAllReviewsByIdDto } from '../models/FindAllReviewsByIdDto';
 import type { FindReviewPaginatedDto } from '../models/FindReviewPaginatedDto';
 import type { Object } from '../models/Object';
 import type { Review } from '../models/Review';
+import type { ReviewFeedPaginatedResponseDto } from '../models/ReviewFeedPaginatedResponseDto';
+import type { ReviewFeedSummaryDto } from '../models/ReviewFeedSummaryDto';
 import type { ReviewScoreResponseDto } from '../models/ReviewScoreResponseDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -75,6 +77,47 @@ export class ReviewsService {
             query: {
                 'gameId': gameId,
             },
+        });
+    }
+    /**
+     * @param criteria
+     * @param rating
+     * @param withContent
+     * @param cursor
+     * @param offset Legacy offset fallback for clients that do not send a cursor yet.
+     * @param limit
+     * @returns ReviewFeedPaginatedResponseDto
+     * @throws ApiError
+     */
+    public static reviewsControllerFindFeedV1(
+        criteria: 'all' | 'following' = 'all',
+        rating?: number,
+        withContent?: boolean,
+        cursor?: string,
+        offset?: number,
+        limit: number = 30,
+    ): CancelablePromise<ReviewFeedPaginatedResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/reviews/feed',
+            query: {
+                'criteria': criteria,
+                'rating': rating,
+                'withContent': withContent,
+                'cursor': cursor,
+                'offset': offset,
+                'limit': limit,
+            },
+        });
+    }
+    /**
+     * @returns ReviewFeedSummaryDto
+     * @throws ApiError
+     */
+    public static reviewsControllerGetFeedSummaryV1(): CancelablePromise<ReviewFeedSummaryDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/reviews/feed/summary',
         });
     }
     /**

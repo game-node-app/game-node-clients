@@ -10,6 +10,8 @@ import { useMemo } from "react";
 interface Props extends Partial<EditorOptions> {
   onClick?: () => void;
   className?: string;
+  /** Overrides the default comment prompt in the editor placeholder. */
+  placeholderText?: string;
 }
 
 const createCommentEditorExtensions = (placeholder: string) => [
@@ -19,10 +21,15 @@ const createCommentEditorExtensions = (placeholder: string) => [
   }),
 ];
 
-const CommentEditor = ({ onClick, className, ...editorOptions }: Props) => {
+const CommentEditor = ({
+  onClick,
+  className,
+  placeholderText,
+  ...editorOptions
+}: Props) => {
   const { t } = useTranslation();
 
-  const placeholder = t("comment.placeholders.writeComment");
+  const placeholder = placeholderText ?? t("comment.placeholders.writeComment");
   const extensions = useMemo(
     () => createCommentEditorExtensions(placeholder),
     [placeholder],
