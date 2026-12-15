@@ -233,6 +233,14 @@ const dropFile = (file: File) => {
 };
 
 const mp4File = () => new File(["video"], "clip.mp4", { type: "video/mp4" });
+const gifFile = (name = "avatar.gif") =>
+  new File(["gif"], name, { type: "image/gif" });
+
+const rejectGifTooLarge = () => {
+  const file = gifFile();
+  Object.defineProperty(file, "size", { value: 15 * 1024 ** 2 + 1 });
+  return file;
+};
 
 function makeCapture() {
   return {
@@ -314,17 +322,155 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** The media is scaled and shifted so only the selected crop fills the frame. */
+const expectPreviewFraming = (
+  framing: Record<"width" | "height" | "left" | "top", string>,
+) => {
+  const { width, height, left, top } = screen.getByTestId(
+    "profile-video-preview",
+  ).style;
+  expect({ width, height, left, top }).toEqual(framing);
+};
+
+/** Without a crop the server centres the frame, and so does the preview. */
+const expectCenteredPreview = () => {
+  const preview = screen.getByTestId("profile-video-preview");
+  expect(preview.className).toContain("object-cover");
+  expect(preview.style.left).toBe("");
+  expect(preview.style.width).toBe("");
+};
+
 describe("ProfileEditAvatarUploader", () => {
-  it("rejects a GIF before any crop or upload", () => {
+  it("sends a supporter's GIF through the video flow and keeps the original", async () => {
+    const upload = mockUploadAccepted();
+    const updateImage = vi
+      .spyOn(ProfileService, "profileControllerUpdateImageV1")
+      .mockResolvedValue(undefined);
+    const file = gifFile();
+    vi.mocked(getCroppedImg).mockClear();
+
     renderUploader(<ProfileEditAvatarUploader />);
 
     expect(mocks.isSupporter).toBe(true);
-    dropFile(new File(["gif"], "avatar.gif", { type: "image/gif" }));
+    expect(dropzoneProps().accept).toHaveProperty("image/gif");
+    expect(dropzoneProps().accept["image/gif"]).toEqual([".gif"]);
+
+    dropFile(file);
+
+    const probe = screen.getByTestId("profile-video-probe");
+    expect(probe.tagName).toBe("IMG");
+    fireEvent.load(probe);
+
+    expect(cropperProps()?.image).toBe("blob:preview");
+    expect(cropperProps()).not.toHaveProperty("video");
+    expect(cropperProps()?.aspect).toBe(1);
+
+    act(() => {
+      cropperProps()?.onCropComplete({
+        x: 10,
+        y: 20,
+        width: 50,
+        height: 25,
+      });
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
+
+    expect(screen.getByTestId("profile-video-preview").tagName).toBe("IMG");
+    expectPreviewFraming({
+      width: "200%",
+      height: "400%",
+      left: "-20%",
+      top: "-80%",
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
+    });
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const payload = upload.mock.calls[0][0];
+    expect(payload.file).toBe(file);
+    expect(upload).toHaveBeenCalledWith({
+      file,
+      type: "avatar",
+      cropX: 0.1,
+      cropY: 0.2,
+      cropWidth: 0.5,
+      cropHeight: 0.25,
+    });
+    expect(getCroppedImg).not.toHaveBeenCalled();
+    expect(updateImage).not.toHaveBeenCalled();
+  });
+
+  it("detects a GIF by extension when the MIME type is empty", () => {
+    renderUploader(<ProfileEditAvatarUploader />);
+
+    dropFile(new File(["gif"], "avatar.GIF", { type: "" }));
+
+    const probe = screen.getByTestId("profile-video-probe");
+    expect(probe.tagName).toBe("IMG");
+    fireEvent.load(probe);
+    expect(cropperProps()?.image).toBe("blob:preview");
+    expect(cropperProps()).not.toHaveProperty("video");
+  });
+
+  it("rejects a GIF above 15 MiB before probing", () => {
+    renderUploader(<ProfileEditAvatarUploader />);
+
+    dropFile(rejectGifTooLarge());
 
     expect(screen.getByTestId("profile-upload-error").textContent).toBe(
-      "profileVideo.upload.messages.gifNotSupported",
+      'upload.messages.rejectedTooLarge:{"size":"15"}',
     );
+    expect(screen.queryByTestId("profile-video-probe")).toBeNull();
     expect(cropperProps()).toBeUndefined();
+  });
+
+  it("rejects a non-supporter's GIF with the forbidden message", () => {
+    mocks.isSupporter = false;
+
+    renderUploader(<ProfileEditAvatarUploader />);
+
+    expect(dropzoneProps().accept).not.toHaveProperty("image/gif");
+    dropFile(gifFile());
+
+    expect(screen.getByTestId("profile-upload-error").textContent).toBe(
+      "profileVideo.upload.messages.forbidden",
+    );
+    expect(screen.queryByTestId("profile-video-probe")).toBeNull();
+    expect(cropperProps()).toBeUndefined();
+  });
+
+  it("skips cropping when a GIF cannot be previewed", async () => {
+    const upload = mockUploadAccepted();
+    const file = gifFile();
+
+    renderUploader(<ProfileEditAvatarUploader />);
+
+    dropFile(file);
+
+    fireEvent.error(screen.getByTestId("profile-video-probe"));
+
+    expect(screen.getByTestId("profile-video-center-crop-notice")).toBeTruthy();
+    expectCenteredPreview();
+    expect(cropperProps()).toBeUndefined();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
+    });
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const payload = upload.mock.calls[0][0];
+    expect(payload.file).toBe(file);
+    expect(upload).toHaveBeenCalledWith({
+      file,
+      type: "avatar",
+      cropX: undefined,
+      cropY: undefined,
+      cropWidth: undefined,
+      cropHeight: undefined,
+    });
   });
 
   it("lets a supporter select a video and uploads the normalized crop", async () => {
@@ -334,7 +480,7 @@ describe("ProfileEditAvatarUploader", () => {
     renderUploader(<ProfileEditAvatarUploader />);
 
     expect(dropzoneProps().accept).toHaveProperty("video/mp4");
-    expect(dropzoneProps().accept).not.toHaveProperty("image/gif");
+    expect(dropzoneProps().accept).toHaveProperty("image/gif");
 
     dropFile(file);
 
@@ -356,7 +502,13 @@ describe("ProfileEditAvatarUploader", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
 
-    expect(screen.getByTestId("profile-video-preview")).toBeTruthy();
+    expect(screen.getByTestId("profile-video-preview").tagName).toBe("VIDEO");
+    expectPreviewFraming({
+      width: "200%",
+      height: "400%",
+      left: "-20%",
+      top: "-80%",
+    });
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
@@ -606,6 +758,132 @@ describe("ProfileEditBannerUploader", () => {
       cropY: 0,
       cropWidth: 1,
       cropHeight: 0.5,
+    });
+  });
+
+  it("sends a supporter's GIF through the video flow and keeps the original", async () => {
+    const upload = mockUploadAccepted();
+    const updateImage = vi
+      .spyOn(ProfileService, "profileControllerUpdateImageV1")
+      .mockResolvedValue(undefined);
+    const file = gifFile("banner.gif");
+    vi.mocked(getCroppedImg).mockClear();
+
+    renderUploader(<ProfileEditBannerUploader />);
+
+    expect(dropzoneProps().accept).toHaveProperty("image/gif");
+    expect(dropzoneProps().accept["image/gif"]).toEqual([".gif"]);
+
+    dropFile(file);
+
+    const probe = screen.getByTestId("profile-video-probe");
+    expect(probe.tagName).toBe("IMG");
+    fireEvent.load(probe);
+
+    expect(cropperProps()?.image).toBe("blob:preview");
+    expect(cropperProps()).not.toHaveProperty("video");
+    expect(cropperProps()?.aspect).toBe(1280 / 548);
+
+    act(() => {
+      cropperProps()?.onCropComplete({ x: 30, y: 40, width: 50, height: 50 });
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
+
+    expect(screen.getByTestId("profile-video-preview").tagName).toBe("IMG");
+    expectPreviewFraming({
+      width: "200%",
+      height: "200%",
+      left: "-60%",
+      top: "-80%",
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
+    });
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const payload = upload.mock.calls[0][0];
+    expect(payload.file).toBe(file);
+    expect(upload).toHaveBeenCalledWith({
+      file,
+      type: "banner",
+      cropX: 0.3,
+      cropY: 0.4,
+      cropWidth: 0.5,
+      cropHeight: 0.5,
+    });
+    expect(getCroppedImg).not.toHaveBeenCalled();
+    expect(updateImage).not.toHaveBeenCalled();
+  });
+
+  it("detects a GIF by extension when the MIME type is empty", () => {
+    renderUploader(<ProfileEditBannerUploader />);
+
+    dropFile(new File(["gif"], "banner.GIF", { type: "" }));
+
+    const probe = screen.getByTestId("profile-video-probe");
+    expect(probe.tagName).toBe("IMG");
+    fireEvent.load(probe);
+    expect(cropperProps()?.image).toBe("blob:preview");
+    expect(cropperProps()).not.toHaveProperty("video");
+  });
+
+  it("rejects a GIF above 15 MiB before probing", () => {
+    renderUploader(<ProfileEditBannerUploader />);
+
+    dropFile(rejectGifTooLarge());
+
+    expect(screen.getByTestId("profile-upload-error").textContent).toBe(
+      'upload.messages.rejectedTooLarge:{"size":"15"}',
+    );
+    expect(screen.queryByTestId("profile-video-probe")).toBeNull();
+    expect(cropperProps()).toBeUndefined();
+  });
+
+  it("rejects a non-supporter's GIF with the forbidden message", () => {
+    mocks.isSupporter = false;
+
+    renderUploader(<ProfileEditBannerUploader />);
+
+    expect(dropzoneProps().accept).not.toHaveProperty("image/gif");
+    dropFile(gifFile("banner.gif"));
+
+    expect(screen.getByTestId("profile-upload-error").textContent).toBe(
+      "profileVideo.upload.messages.forbidden",
+    );
+    expect(screen.queryByTestId("profile-video-probe")).toBeNull();
+    expect(cropperProps()).toBeUndefined();
+  });
+
+  it("skips cropping when a GIF cannot be previewed", async () => {
+    const upload = mockUploadAccepted();
+    const file = gifFile("banner.gif");
+
+    renderUploader(<ProfileEditBannerUploader />);
+
+    dropFile(file);
+
+    fireEvent.error(screen.getByTestId("profile-video-probe"));
+
+    expect(screen.getByTestId("profile-video-center-crop-notice")).toBeTruthy();
+    expectCenteredPreview();
+    expect(cropperProps()).toBeUndefined();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "actions.confirm" }));
+    });
+
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    const payload = upload.mock.calls[0][0];
+    expect(payload.file).toBe(file);
+    expect(upload).toHaveBeenCalledWith({
+      file,
+      type: "banner",
+      cropX: undefined,
+      cropY: undefined,
+      cropWidth: undefined,
+      cropHeight: undefined,
     });
   });
 

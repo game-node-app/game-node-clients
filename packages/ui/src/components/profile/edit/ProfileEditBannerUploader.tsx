@@ -22,11 +22,15 @@ import type { VideoCropArea } from "#@/components/profile/util/normalizeVideoCro
 import { normalizeVideoCrop } from "#@/components/profile/util/normalizeVideoCrop";
 import {
   PROFILE_BANNER_IMAGE_ACCEPT,
+  PROFILE_GIF_MAX_SIZE,
   PROFILE_VIDEO_ACCEPT,
   PROFILE_VIDEO_MAX_SIZE,
 } from "#@/components/profile/util/profileUploadAccept";
 import { PROFILE_BANNER_DESKTOP_ASPECT } from "#@/components/profile/util/profileBannerLayout";
-import { isProfileVideoFile } from "#@/components/profile/util/profileVideoFile";
+import {
+  isGifFile,
+  isProfileVideoFile,
+} from "#@/components/profile/util/profileVideoFile";
 import { useSupporterStatus } from "#@/components/supporter/hooks/useSupporterStatus";
 import { ProfileBannerPreview } from "#@/components/profile/edit/ProfileBannerPreview";
 import { createErrorNotification } from "#@/util";
@@ -60,6 +64,7 @@ const BANNER_VIDEO_ASPECT = 1280 / 548;
 const BANNER_SUPPORTER_ACCEPT: Accept = {
   ...PROFILE_BANNER_IMAGE_ACCEPT,
   ...PROFILE_VIDEO_ACCEPT,
+  "image/gif": [".gif"],
 };
 
 type SelectedFileKind = "image" | "video";
@@ -112,6 +117,8 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
    * Stepper
    */
   const [currentStep, setCurrentStep] = useState<number>(0);
+  const selectedFileIsGif =
+    selectedFile != undefined && isGifFile(selectedFile);
 
   const cropRevision = useRef(0);
   const pendingCrop = useRef<{ timer?: ReturnType<typeof setTimeout> }>({});
@@ -343,15 +350,18 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
     setSelectionError(undefined);
 
     const isVideo = isProfileVideoFile(file);
-    const isGif =
-      file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
+    const isGif = isGifFile(file);
 
-    if (isGif) {
-      setSelectionError(t("profileVideo.upload.messages.gifNotSupported"));
-      return;
-    }
     if (isVideo && !isSupporter) {
       setSelectionError(t("profileVideo.upload.messages.forbidden"));
+      return;
+    }
+    if (isGif && file.size > PROFILE_GIF_MAX_SIZE) {
+      setSelectionError(
+        t("upload.messages.rejectedTooLarge", {
+          size: (PROFILE_GIF_MAX_SIZE / 1024 ** 2).toFixed(0),
+        }),
+      );
       return;
     }
     if (isVideo && file.size > PROFILE_VIDEO_MAX_SIZE) {
@@ -467,6 +477,7 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
               <ProfileVideoCropStep
                 src={uploadedFileSrc}
                 aspect={BANNER_VIDEO_ASPECT}
+                isGif={selectedFileIsGif}
                 cropShape={"rect"}
                 showGrid={true}
                 onCropComplete={handleVideoCropComplete}
@@ -481,6 +492,7 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
               {uploadedFileSrc && (
                 <ProfileVideoProbe
                   src={uploadedFileSrc}
+                  isGif={selectedFileIsGif}
                   onResult={handleVideoProbeResult}
                 />
               )}
@@ -615,6 +627,12 @@ const ProfileEditBannerUploader = ({ onClose }: BaseModalChildrenProps) => {
                     <ProfileVideoPreview
                       src={uploadedFileSrc}
                       aspect={BANNER_VIDEO_ASPECT}
+                      isGif={selectedFileIsGif}
+                      crop={
+                        videoPreviewState === "previewable"
+                          ? videoCropPercentages
+                          : undefined
+                      }
                       className={"rounded-[10px]"}
                     />
                   )}

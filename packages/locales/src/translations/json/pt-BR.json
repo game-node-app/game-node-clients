@@ -5299,14 +5299,14 @@
       "video": "Vídeo",
       "avatarVideo": "Vídeo do avatar",
       "bannerVideo": "Vídeo do banner",
-      "avatarVideoHelp": "Vídeo curto, cortado em círculo.",
-      "bannerVideoHelp": "Vídeo curto e largo, cortado na área do banner."
+      "avatarVideoHelp": "Vídeo curto ou GIF, cortado em círculo. Apenas os primeiros 8 segundos são mantidos.",
+      "bannerVideoHelp": "Vídeo curto e largo ou GIF, cortado na área do banner. Apenas os primeiros 8 segundos são mantidos."
     },
     "crop": {
-      "title": "Enquadre seu vídeo",
+      "title": "Enquadre seu vídeo ou GIF",
       "help": "Arraste para reposicionar e use o controle para ampliar. Apenas a área enquadrada é mantida.",
       "zoom": "Zoom",
-      "centerCropNotice": "Não é possível pré-visualizar este vídeo no seu dispositivo. O servidor vai centralizá-lo e cortá-lo para você."
+      "centerCropNotice": "Não é possível pré-visualizar este vídeo ou GIF no seu dispositivo. O servidor vai centralizá-lo e cortá-lo para você."
     },
     "prepare": {
       "title": "Otimizando seu vídeo",
@@ -5316,36 +5316,35 @@
       "failedFallback": "Não conseguimos otimizar o vídeo no seu dispositivo. Enviando o arquivo original."
     },
     "supporter": {
-      "title": "Vídeos de perfil são um benefício para apoiadores",
-      "description": "Apoie o GameNode para enviar um vídeo curto como seu avatar ou banner.",
+      "title": "Vídeos e GIFs de perfil são um benefício para apoiadores",
+      "description": "Apoie o GameNode para enviar um vídeo curto ou GIF como seu avatar ou banner.",
       "link": "Ver planos de apoiador"
     },
     "upload": {
       "messages": {
-        "accepted": "Vídeo recebido. Estamos processando agora.",
-        "alreadyProcessing": "Já existe um vídeo sendo processado neste espaço. Vamos atualizá-lo quando estiver pronto.",
-        "invalidFile": "Este formato de vídeo não é aceito. Tente MP4, MOV, WebM ou Matroska.",
-        "forbidden": "Vídeos de perfil são um benefício para apoiadores.",
-        "tooLarge": "Este vídeo tem mais de 64 MiB. Escolha um arquivo menor.",
-        "throttled": "Muitos envios de vídeo. Aguarde alguns minutos e tente novamente.",
-        "failed": "Não foi possível enviar este vídeo. Tente novamente.",
-        "invalidVideoSource": "Escolha um vídeo antes de enviar.",
-        "gifNotSupported": "GIF não é mais aceito para avatares ou banners. Escolha uma imagem estática.",
+        "accepted": "Vídeo ou GIF recebido. Estamos processando agora.",
+        "alreadyProcessing": "Já existe um vídeo ou GIF sendo processado neste espaço. Vamos atualizá-lo quando estiver pronto.",
+        "invalidFile": "Este formato de arquivo não é aceito. Tente MP4, MOV, WebM, Matroska ou GIF.",
+        "forbidden": "Vídeos e GIFs de perfil são um benefício para apoiadores.",
+        "tooLarge": "Este arquivo é grande demais. Escolha um arquivo menor.",
+        "throttled": "Muitos envios. Aguarde alguns minutos e tente novamente.",
+        "failed": "Não foi possível enviar este arquivo. Tente novamente.",
+        "invalidVideoSource": "Escolha um arquivo antes de enviar.",
         "imageTooLarge": "Esta imagem tem mais de {{size}}MB. Escolha um arquivo menor."
       }
     },
     "status": {
-      "processing": "Processando vídeo...",
-      "processingHint": "Sua imagem atual continua até o novo vídeo ficar pronto.",
-      "ready": "Vídeo pronto",
-      "failed": "Falha ao processar o vídeo",
+      "processing": "Processando seu envio...",
+      "processingHint": "Sua imagem atual continua até o novo envio ficar pronto.",
+      "ready": "Envio pronto",
+      "failed": "Falha no processamento",
       "errors": {
-        "conversion_failed": "Não foi possível converter este vídeo. Tente outro arquivo.",
-        "output_too_large": "O vídeo convertido ficaria grande demais. Tente um vídeo mais curto ou menor.",
-        "upload_failed": "Não foi possível armazenar este vídeo. Tente novamente.",
-        "source_missing": "O vídeo enviado se perdeu antes do processamento. Envie novamente.",
+        "conversion_failed": "Não foi possível converter este arquivo. Tente outro arquivo.",
+        "output_too_large": "O arquivo convertido ficaria grande demais. Tente um arquivo mais curto ou menor.",
+        "upload_failed": "Não foi possível armazenar este arquivo. Tente novamente.",
+        "source_missing": "O arquivo enviado se perdeu antes do processamento. Envie novamente.",
         "timeout": "O processamento demorou demais. Tente novamente.",
-        "unknown": "Não foi possível processar este vídeo."
+        "unknown": "Não foi possível processar este arquivo."
       }
     }
   },

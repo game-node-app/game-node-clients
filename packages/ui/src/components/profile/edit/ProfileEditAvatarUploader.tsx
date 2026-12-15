@@ -14,10 +14,14 @@ import type { VideoCropArea } from "#@/components/profile/util/normalizeVideoCro
 import { normalizeVideoCrop } from "#@/components/profile/util/normalizeVideoCrop";
 import {
   PROFILE_AVATAR_IMAGE_ACCEPT,
+  PROFILE_GIF_MAX_SIZE,
   PROFILE_VIDEO_ACCEPT,
   PROFILE_VIDEO_MAX_SIZE,
 } from "#@/components/profile/util/profileUploadAccept";
-import { isProfileVideoFile } from "#@/components/profile/util/profileVideoFile";
+import {
+  isGifFile,
+  isProfileVideoFile,
+} from "#@/components/profile/util/profileVideoFile";
 import { useSupporterStatus } from "#@/components/supporter/hooks/useSupporterStatus";
 import { createErrorNotification } from "#@/util";
 import { base64ToBlob, getCroppedImg } from "#@/util/imageUtils";
@@ -49,6 +53,7 @@ const AVATAR_IMAGE_MAX_SIZE = 10 * 1024 * 1000;
 const AVATAR_SUPPORTER_ACCEPT: Accept = {
   ...PROFILE_AVATAR_IMAGE_ACCEPT,
   ...PROFILE_VIDEO_ACCEPT,
+  "image/gif": [".gif"],
 };
 
 type SelectedFileKind = "image" | "video";
@@ -91,6 +96,8 @@ const ProfileEditAvatarUploader = ({ onClose }: Props) => {
    * Stepper
    */
   const [currentStep, setCurrentStep] = useState<number>(0);
+  const selectedFileIsGif =
+    selectedFile != undefined && isGifFile(selectedFile);
 
   const onCropComplete = async (_: Area, croppedAreaPixels: Area) => {
     const croppedImage = await getCroppedImg(
@@ -229,15 +236,18 @@ const ProfileEditAvatarUploader = ({ onClose }: Props) => {
     setSelectionError(undefined);
 
     const isVideo = isProfileVideoFile(file);
-    const isGif =
-      file.type === "image/gif" || file.name.toLowerCase().endsWith(".gif");
+    const isGif = isGifFile(file);
 
-    if (isGif) {
-      setSelectionError(t("profileVideo.upload.messages.gifNotSupported"));
-      return;
-    }
     if (isVideo && !isSupporter) {
       setSelectionError(t("profileVideo.upload.messages.forbidden"));
+      return;
+    }
+    if (isGif && file.size > PROFILE_GIF_MAX_SIZE) {
+      setSelectionError(
+        t("upload.messages.rejectedTooLarge", {
+          size: (PROFILE_GIF_MAX_SIZE / 1024 ** 2).toFixed(0),
+        }),
+      );
       return;
     }
     if (isVideo && file.size > PROFILE_VIDEO_MAX_SIZE) {
@@ -308,6 +318,7 @@ const ProfileEditAvatarUploader = ({ onClose }: Props) => {
               <ProfileVideoCropStep
                 src={selectedFileSrc}
                 aspect={1}
+                isGif={selectedFileIsGif}
                 cropShape={"round"}
                 showGrid={false}
                 onCropComplete={handleVideoCropComplete}
@@ -322,6 +333,7 @@ const ProfileEditAvatarUploader = ({ onClose }: Props) => {
               {selectedFileSrc && (
                 <ProfileVideoProbe
                   src={selectedFileSrc}
+                  isGif={selectedFileIsGif}
                   onResult={handleVideoProbeResult}
                 />
               )}
@@ -379,6 +391,12 @@ const ProfileEditAvatarUploader = ({ onClose }: Props) => {
                       <ProfileVideoPreview
                         src={selectedFileSrc}
                         aspect={1}
+                        isGif={selectedFileIsGif}
+                        crop={
+                          videoPreviewState === "previewable"
+                            ? videoCropPercentages
+                            : undefined
+                        }
                         className={"h-full"}
                       />
                     </Box>

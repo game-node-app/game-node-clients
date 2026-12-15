@@ -11,6 +11,8 @@ const MAX_ZOOM = 2;
 export interface ProfileVideoCropStepProps {
   src: string;
   aspect: number;
+  /** GIFs are cropped as an `<img>`; `<video>` cannot open them. */
+  isGif?: boolean;
   /** Round for avatars, rect for banners. */
   cropShape?: "rect" | "round";
   showGrid?: boolean;
@@ -31,6 +33,7 @@ export interface ProfileVideoCropStepProps {
 export function ProfileVideoCropStep({
   src,
   aspect,
+  isGif = false,
   cropShape = "rect",
   showGrid = true,
   onCropComplete,
@@ -41,6 +44,7 @@ export function ProfileVideoCropStep({
   const { t } = useTranslation();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(MIN_ZOOM);
+  const mediaProps = isGif ? { image: src } : { video: src };
 
   return (
     <Stack gap={"sm"} className={"w-full"}>
@@ -56,7 +60,7 @@ export function ProfileVideoCropStep({
         }
       >
         <Cropper
-          video={src}
+          {...mediaProps}
           crop={crop}
           zoom={zoom}
           aspect={aspect}

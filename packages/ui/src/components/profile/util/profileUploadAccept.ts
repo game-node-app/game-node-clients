@@ -16,15 +16,21 @@ export const PROFILE_VIDEO_ACCEPT: Accept = {
 /** 64 MiB, the server-side limit for a profile video upload. */
 export const PROFILE_VIDEO_MAX_SIZE = 64 * 1024 ** 2;
 
-/** Avatars only accept static images; GIF uploads are rejected server-side. */
+/** 15 MiB, the server-side limit for a profile GIF upload. */
+export const PROFILE_GIF_MAX_SIZE = 15 * 1024 ** 2;
+
+/**
+ * Static avatar formats. GIFs are a supporter format that goes through the
+ * video flow instead.
+ */
 export const PROFILE_AVATAR_IMAGE_ACCEPT: Accept = {
   "image/png": [".png"],
   "image/jpeg": [".jpg", ".jpeg"],
 };
 
 /**
- * Banners keep every image format the shared canvas re-encodes to JPEG, except
- * GIF, which is no longer accepted for profile images.
+ * Banners keep every image format the shared canvas re-encodes to JPEG. GIFs
+ * are a supporter format that goes through the video flow instead.
  */
 export const PROFILE_BANNER_IMAGE_ACCEPT: Accept = {
   "image/png": [".png"],
