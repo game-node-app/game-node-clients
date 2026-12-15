@@ -100,10 +100,40 @@
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--gn-media-scrim) 18%, transparent) 0%,
-    transparent 22%,
-    transparent calc(100% - 120px),
-    var(--gn-paper-7) 100%
+    transparent 22%
   );
+}
+
+/*
+ * Bottom fade into the page background, shared by every layout and theme. It
+ * must paint above the vignette: below it, the vignette darkens the last rows
+ * of the art on the left and leaves a visible line against the page. Long and
+ * eased so bright artwork has no visible start or end either.
+ */
+.media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--hv5-bottom-fade);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--gn-body) 6%, transparent) 16%,
+    color-mix(in srgb, var(--gn-body) 18%, transparent) 30%,
+    color-mix(in srgb, var(--gn-body) 36%, transparent) 44%,
+    color-mix(in srgb, var(--gn-body) 58%, transparent) 58%,
+    color-mix(in srgb, var(--gn-body) 78%, transparent) 72%,
+    color-mix(in srgb, var(--gn-body) 92%, transparent) 86%,
+    var(--gn-body) 100%
+  );
+}
+
+.hero[data-layout="web"] .media::after {
+  --hv5-bottom-fade: clamp(220px, 42%, 300px);
+}
+
+.hero[data-layout="mobile"] .media::after {
+  --hv5-bottom-fade: clamp(140px, 36%, 180px);
 }
 
 /* Left vignette that keeps the title readable over bright artwork (Figma). */
@@ -123,9 +153,7 @@
     180deg,
     color-mix(in srgb, var(--gn-media-scrim) 55%, transparent) 0%,
     color-mix(in srgb, var(--gn-media-scrim) 22%, transparent) 18%,
-    transparent 40%,
-    transparent calc(100% - 120px),
-    var(--gn-paper-7) 100%
+    transparent 40%
   );
 }
 
@@ -334,6 +362,13 @@
   scroll-padding-inline: 2px;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
+  /* The right edge fades the covers themselves (Figma); a painted gradient
+     would show as a dark box over the art. Only the mask's alpha is used. */
+  mask-image: linear-gradient(
+    90deg,
+    var(--gn-body) calc(100% - 44px),
+    transparent
+  );
 }
 
 .hero[data-layout="mobile"] .row::-webkit-scrollbar {
@@ -409,22 +444,6 @@
   width: 102px;
   height: 136px;
   aspect-ratio: auto;
-}
-
-/* Right edge of the mobile strip fades into the page (Figma). */
-.edgeFade {
-  display: none;
-}
-
-.hero[data-layout="mobile"] .edgeFade {
-  display: block;
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 44px;
-  height: 146px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--gn-paper-7));
 }
 
 .dots {

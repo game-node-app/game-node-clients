@@ -3438,7 +3438,6 @@ export type TranslationSchema = {
         };
         reviews: {
           title: string;
-          viewAll: string;
           bylineComments_one: string;
           bylineComments_other: string;
           bylineNoComments: string;
@@ -3498,10 +3497,6 @@ export type TranslationSchema = {
             obtainedAllAndPlatinum: string;
             obtainedAllAndPlatinumNoGame: string;
           };
-        };
-        releases: {
-          title: string;
-          calendar: string;
         };
         blog: {
           title: string;

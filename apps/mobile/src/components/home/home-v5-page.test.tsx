@@ -133,7 +133,8 @@ vi.mock("@repo/ui", async () => {
         "data-user": props.userId,
       }),
     BackToTopButton: () => null,
-    buildPresenterComponent: () => () => null,
+    buildPresenterComponent: (key: string) => () =>
+      key === "HomeReleases" ? slot("releases") : null,
     CapturesFeedPageView: () => null,
     HomeView: () => null,
     HomeEventsSection: ({ layout }: { layout?: string }) =>
@@ -179,8 +180,6 @@ vi.mock("@repo/ui", async () => {
       }),
     HomeV5VisitorHero: ({ layout }: { layout?: string }) =>
       slot("visitor-hero", { "data-layout": layout }),
-    HomeV5WeekReleases: ({ layout }: { layout?: string }) =>
-      slot("week-releases", { "data-layout": layout }),
     HomeV5WhatToPlay: ({ layout }: { layout?: string }) =>
       slot("what-to-play", { "data-layout": layout }),
     OnboardingHomeHeader: () => null,
@@ -288,7 +287,7 @@ describe("mobile Home V5 composition", () => {
       "trending",
       "captures",
       "activity",
-      "week-releases",
+      "releases",
     ]);
 
     const topbar = document.querySelector("[data-home-v5-topbar]");

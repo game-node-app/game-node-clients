@@ -1,6 +1,6 @@
 import classes from "./ReleaseCalendar.module.css";
 import type { PropsWithChildren } from "react";
-import { Button, Skeleton, Text } from "@mantine/core";
+import { Button, Skeleton } from "@mantine/core";
 import { IconCalendar } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 
@@ -27,7 +27,7 @@ const ReleaseStripSection = ({
   return (
     <section className={classes.strip} aria-label={title}>
       <div className={classes.stripHeader}>
-        <Text className={classes.title}>{title}</Text>
+        <h2 className={classes.stripTitle}>{title}</h2>
         <Button
           variant={"default"}
           size={"xs"}

@@ -39,7 +39,6 @@ import {
   HomeV5RecentReviews,
   HomeV5Trending,
   HomeV5VisitorHero,
-  HomeV5WeekReleases,
   HomeV5WhatToPlay,
   HomeView,
   OnboardingHomeHeader,
@@ -375,9 +374,7 @@ function useHomeV5Variant(userId: string | undefined): HomeV5Variant {
   }
   if (library.isPending) return "loading";
   if (library.isError || library.data == null) return "signedIn";
-  return library.data.total < FIRST_VISIT_MAX_GAMES
-    ? "firstVisit"
-    : "signedIn";
+  return library.data.total < FIRST_VISIT_MAX_GAMES ? "firstVisit" : "signedIn";
 }
 
 type HomeV5BodyVariant = Exclude<HomeV5Variant, "loading">;
@@ -393,9 +390,11 @@ function HomeV5Body({
 
   return (
     <div className={"flex w-full flex-col gap-12"}>
-      <HomeEventsSection layout={"web"} />
-      {/* Main 896 / side 336 with a 48 gap inside the 1280 content width (W1-W3). */}
-      <div className={"flex w-full flex-col gap-12 lg:flex-row lg:items-start"}>
+      {/* No fixed layout: on phones the section switches to its mobile cards. */}
+      <HomeEventsSection />
+      {/* Main 896 / side 336 with a 48 gap inside the 1280 content width (W1-W3).
+          The columns stretch so the activity list can fill the side one. */}
+      <div className={"flex w-full flex-col gap-12 lg:flex-row"}>
         <div className={"flex min-w-0 flex-1 flex-col gap-12"}>
           {visitor ? (
             <>
@@ -409,6 +408,7 @@ function HomeV5Body({
               <HomeV5Trending layout={"web"} />
               <HomeV5Captures layout={"web"} />
               <HomeV5RecentReviews layout={"web"} />
+              <HomeV5Blog layout={"web"} placement={"main"} />
             </>
           ) : (
             <>
@@ -416,30 +416,36 @@ function HomeV5Body({
               <HomeV5Trending layout={"web"} hidden={trendingHidden} />
               <HomeV5Captures layout={"web"} />
               <HomeV5RecentReviews layout={"web"} />
+              <HomeV5Blog layout={"web"} placement={"main"} />
             </>
           )}
         </div>
-        <aside className={"flex w-full shrink-0 flex-col gap-7 lg:w-[336px]"}>
+        {/* Below `lg` the side column moves under the main one as two columns;
+            an odd last section takes the whole row. */}
+        <aside
+          className={
+            "grid w-full shrink-0 grid-cols-1 items-start gap-7 sm:grid-cols-2 sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 lg:flex lg:w-[336px] lg:flex-col"
+          }
+        >
           {visitor ? (
             <>
               <HomeV5DailyRanking layout={"web"} />
               <HomeV5Guild layout={"web"} />
-              <HomeV5Activity layout={"web"} />
-              <HomeV5WeekReleases layout={"web"} />
               <HomeV5Blog layout={"web"} />
+              <HomeV5Activity layout={"web"} fill />
             </>
           ) : (
             <>
               <HomeV5DailyCard layout={"web"} />
               <HomeV5Guild layout={"web"} />
               <HomeV5ContextualShortcut layout={"web"} />
-              <HomeV5Activity layout={"web"} />
-              <HomeV5WeekReleases layout={"web"} />
-              <HomeV5Blog layout={"web"} />
+              <HomeV5Activity layout={"web"} fill />
             </>
           )}
         </aside>
       </div>
+      {/* Full width: the 30-day release strip with the month calendar on demand. */}
+      <HomeReleasesPresenter />
     </div>
   );
 }
@@ -450,7 +456,9 @@ function HomeV5Body({
  */
 function HomeV5SignedInBody() {
   const { isTrendingFallback } = useHomeV5HeroFocus();
-  return <HomeV5Body variant={"signedIn"} trendingHidden={isTrendingFallback} />;
+  return (
+    <HomeV5Body variant={"signedIn"} trendingHidden={isTrendingFallback} />
+  );
 }
 
 function HomeV5LoadingSkeleton() {
@@ -468,9 +476,7 @@ function HomeV5LoadingSkeleton() {
           <div className={"h-[272px] w-full rounded-xl bg-paper-1"} />
           <div className={"h-[160px] w-full rounded-xl bg-paper-1"} />
         </div>
-        <aside
-          className={"flex w-full shrink-0 flex-col gap-7 lg:w-[336px]"}
-        >
+        <aside className={"flex w-full shrink-0 flex-col gap-7 lg:w-[336px]"}>
           <div className={"h-[273px] w-full rounded-xl bg-paper-1"} />
           <div className={"h-[280px] w-full rounded-xl bg-paper-1"} />
           <div className={"h-[140px] w-full rounded-xl bg-paper-1"} />

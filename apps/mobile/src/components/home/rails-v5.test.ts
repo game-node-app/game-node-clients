@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 import {
   ActivityResponseDto as Activity,
@@ -9,10 +8,6 @@ import {
   getHomeV5ActivityTime,
   groupHomeV5Activities,
 } from "../../../../../packages/ui/src/components/home/v5/rails/activityModel";
-import {
-  formatHomeV5ReleaseMonth,
-  getHomeV5WeekReleases,
-} from "../../../../../packages/ui/src/components/home/v5/rails/releasesModel";
 import {
   getHomeV5BlogCategory,
   getHomeV5ReadingMinutes,
@@ -59,9 +54,6 @@ function activity(
     ...rest,
   } as Activity;
 }
-
-const game = (id: number, name = `Game ${id}`) =>
-  ({ id, name, platforms: [{ abbreviation: "PC" }] }) as Game;
 
 describe("home v5 activity grouping", () => {
   it("collapses consecutive activities of the same person, type and game", () => {
@@ -151,80 +143,21 @@ describe("home v5 activity grouping", () => {
 
   it("formats short relative times", () => {
     const now = new Date("2026-12-14T12:00:00.000Z");
-    expect(
-      getHomeV5ActivityTime("2026-12-14T11:59:40.000Z", now),
-    ).toEqual({ kind: "now" });
-    expect(
-      getHomeV5ActivityTime("2026-12-14T11:42:00.000Z", now),
-    ).toEqual({ kind: "minutes", count: 18 });
-    expect(
-      getHomeV5ActivityTime("2026-12-14T10:00:00.000Z", now),
-    ).toEqual({ kind: "hours", count: 2 });
-    expect(
-      getHomeV5ActivityTime("2026-12-11T12:00:00.000Z", now),
-    ).toEqual({ kind: "days", count: 3 });
-  });
-});
-
-describe("home v5 week releases", () => {
-  const today = dayjs("2026-12-14"); // Monday
-
-  it("keeps only the current week, ordered by date, capped to three items", () => {
-    const gamesByDay = new Map<string, Game[]>([
-      ["2026-12-13", [game(1)]], // previous week
-      ["2026-12-14", [game(2), game(3)]],
-      ["2026-12-15", [game(4)]],
-      ["2026-12-16", [game(5)]],
-      ["2026-12-19", [game(6)]], // Saturday, last day of the week
-      ["2026-12-20", [game(7)]], // next week (Sunday first)
-    ]);
-
-    const releases = getHomeV5WeekReleases(gamesByDay, { today });
-
-    expect(releases.map(({ dateKey, game }) => [dateKey, game.id])).toEqual([
-      ["2026-12-14", 2],
-      ["2026-12-14", 3],
-      ["2026-12-15", 4],
-    ]);
-  });
-
-  it("stops at the end of the week and includes the whole week from a Sunday", () => {
-    const gamesByDay = new Map<string, Game[]>([
-      ["2026-12-14", [game(1)]],
-      ["2026-12-19", [game(2)]],
-      ["2026-12-20", [game(3)]],
-    ]);
-    expect(
-      getHomeV5WeekReleases(gamesByDay, { today, limit: 10 }).map(
-        ({ game }) => game.id,
-      ),
-    ).toEqual([1, 2]);
-
-    const sunday = dayjs("2026-12-20");
-    const nextWeek = new Map<string, Game[]>([
-      ["2026-12-20", [game(4)]],
-      ["2026-12-21", [game(5)]],
-      ["2026-12-26", [game(6)]],
-      ["2026-12-27", [game(7)]],
-    ]);
-    expect(
-      getHomeV5WeekReleases(nextWeek, { today: sunday, limit: 10 }).map(
-        ({ game }) => game.id,
-      ),
-    ).toEqual([4, 5, 6]);
-  });
-
-  it("returns an empty list when the week has no releases", () => {
-    const gamesByDay = new Map<string, Game[]>([
-      ["2026-12-21", [game(1)]],
-    ]);
-    expect(getHomeV5WeekReleases(gamesByDay, { today })).toEqual([]);
-    expect(getHomeV5WeekReleases(new Map(), { today, limit: 3 })).toEqual([]);
-  });
-
-  it("formats the date block month in the locale", () => {
-    expect(formatHomeV5ReleaseMonth("2026-12-14", "pt-BR")).toBe("dez");
-    expect(formatHomeV5ReleaseMonth("2026-12-14", "en")).toBe("Dec");
+    expect(getHomeV5ActivityTime("2026-12-14T11:59:40.000Z", now)).toEqual({
+      kind: "now",
+    });
+    expect(getHomeV5ActivityTime("2026-12-14T11:42:00.000Z", now)).toEqual({
+      kind: "minutes",
+      count: 18,
+    });
+    expect(getHomeV5ActivityTime("2026-12-14T10:00:00.000Z", now)).toEqual({
+      kind: "hours",
+      count: 2,
+    });
+    expect(getHomeV5ActivityTime("2026-12-11T12:00:00.000Z", now)).toEqual({
+      kind: "days",
+      count: 3,
+    });
   });
 });
 

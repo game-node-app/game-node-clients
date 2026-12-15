@@ -11,6 +11,7 @@ import {
   useGameCoverImage,
 } from "#@/components/game/hooks/useGameCoverImage";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
+import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { cn, Link } from "#@/util";
 import {
@@ -20,7 +21,9 @@ import {
 } from "../shared";
 import { extractHomeV5ReviewExcerpt, getHomeV5StarStates } from "./mainModel";
 
-const REVIEWS_LIMIT = 2;
+const REVIEWS_LIMIT = 4;
+/** Star-only reviews are common, so fetch more and show written ones first. */
+const REVIEWS_FETCH_LIMIT = 20;
 
 export interface HomeV5RecentReviewsProps {
   layout: V5Layout;
@@ -154,13 +157,19 @@ function RecentReviewsWeb() {
   const activitiesQuery = useLatestActivities(
     undefined,
     0,
-    REVIEWS_LIMIT,
+    REVIEWS_FETCH_LIMIT,
     Activity.type.REVIEW,
   );
 
-  const reviews = (activitiesQuery.data?.data ?? [])
-    .filter((activity) => activity.review != null)
-    .slice(0, REVIEWS_LIMIT);
+  const recent = (activitiesQuery.data?.data ?? []).filter(
+    (activity) => activity.review != null,
+  );
+  const isWritten = (activity: Activity) =>
+    hasReviewContent(activity.review?.content);
+  const reviews = [
+    ...recent.filter(isWritten),
+    ...recent.filter((activity) => !isWritten(activity)),
+  ].slice(0, REVIEWS_LIMIT);
 
   if (
     activitiesQuery.isLoading ||
@@ -179,18 +188,9 @@ function RecentReviewsWeb() {
         V5_SECTION_CONTENT_GAP["web"],
       )}
     >
-      <V5SectionHeader
-        title={t("home.v5.main.reviews.title")}
-        layout={"web"}
-        actions={[
-          {
-            label: t("home.v5.main.reviews.viewAll"),
-            href: "/activity/all",
-          },
-        ]}
-      />
+      <V5SectionHeader title={t("home.v5.main.reviews.title")} layout={"web"} />
       <div aria-hidden className={"h-px w-full bg-line"} />
-      <div className={"grid w-full grid-cols-2 gap-9"}>
+      <div className={"grid w-full grid-cols-1 gap-x-9 gap-y-7 sm:grid-cols-2"}>
         {reviews.map((activity) => (
           <ReviewRow key={activity.id} activity={activity} />
         ))}
@@ -200,8 +200,8 @@ function RecentReviewsWeb() {
 }
 
 /**
- * "Reviews recentes" (web main column of W1/W2/W3). Two recent community
- * reviews side by side with the game cover, brand stars, excerpt and comment
+ * "Reviews recentes" (web main column of W1/W2/W3). Four recent community
+ * reviews in two columns with the game cover, brand stars, excerpt and comment
  * byline; no like counts. Hidden when empty or failing; not part of the mobile
  * frames, so mobile renders nothing.
  */

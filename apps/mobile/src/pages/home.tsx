@@ -16,7 +16,6 @@ import {
   HomeV5Hero,
   HomeV5Trending,
   HomeV5VisitorHero,
-  HomeV5WeekReleases,
   HomeV5WhatToPlay,
   HomeView,
   OnboardingHomeHeader,
@@ -241,7 +240,7 @@ const SignedInHome = ({
       <HomeV5Trending layout={"mobile"} hidden={isTrendingFallback} />
       <HomeV5Captures layout={"mobile"} onUpload={captureUpload.openUpload} />
       <HomeV5Activity layout={"mobile"} />
-      <HomeV5WeekReleases layout={"mobile"} />
+      <HomeReleasesPresenter />
     </>
   );
 };

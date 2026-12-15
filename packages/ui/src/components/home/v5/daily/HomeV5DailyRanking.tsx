@@ -40,7 +40,7 @@ const HomeV5DailyRanking = ({ layout = "mobile" }: HomeV5DailyRankingProps) => {
     <div
       className={cn(
         "flex flex-col items-start gap-[14px]",
-        layout === "web" ? "w-[336px] max-w-full" : "w-full",
+        layout === "web" ? "w-full lg:w-[336px]" : "w-full",
       )}
     >
       <div className="h-px w-full shrink-0 bg-line" />

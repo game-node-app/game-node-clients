@@ -136,12 +136,9 @@
   min-width: 22px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: color-mix(
-    in srgb,
-    var(--mantine-primary-color-filled) 35%,
-    transparent
-  );
-  color: var(--gn-text);
+  /* Brand tint + its light text: a pair that stays readable in light themes. */
+  background: var(--gn-brand-tint);
+  color: var(--gn-brand-light-text);
   font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.4;
@@ -354,6 +351,21 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Same scale as the Home section headers: 18/600 on wide screens, 16/600 on phones. */
+.stripTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--mantine-color-text);
+}
+
+@media (min-width: 48em) {
+  .stripTitle {
+    font-size: 18px;
+  }
 }
 
 .stripHeader {

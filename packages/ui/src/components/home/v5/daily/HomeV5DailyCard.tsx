@@ -108,7 +108,7 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
   const remainingTime = useDailyRemaining(todayQuery.data?.nextResetAt);
   const now = useCardNow();
 
-  const widthClass = layout === "web" ? "w-[336px] max-w-full" : "w-full";
+  const widthClass = layout === "web" ? "w-full lg:w-[336px]" : "w-full";
 
   if (todayQuery.isLoading || (signedIn && resultsQuery.isLoading)) {
     return <Skeleton height={273} radius={12} className={widthClass} />;

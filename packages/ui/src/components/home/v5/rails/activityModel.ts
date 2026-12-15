@@ -8,6 +8,8 @@ import { getAchievementText } from "#@/components/achievement/util/achievementDe
 
 /** Rows shown by the rail (Figma: four rows on both web and mobile). */
 export const HOME_V5_ACTIVITY_ROWS_LIMIT = 4;
+/** Row cap when the list fills the height left in the side column. */
+export const HOME_V5_ACTIVITY_FILL_ROWS_LIMIT = 12;
 /**
  * Activities fetched so collapsing consecutive events into one row still
  * leaves enough rows to fill the rail.

@@ -37,7 +37,7 @@ export interface HomeV5GuildProps {
 }
 
 const widthClassFor = (layout: HomeV5GuildLayout) =>
-  layout === "web" ? "w-[336px] max-w-full" : "w-full";
+  layout === "web" ? "w-full lg:w-[336px]" : "w-full";
 
 function toLinaPose(pose: string | null | undefined): LinaPose {
   return pose === "happy" ? "happy" : "neutral";

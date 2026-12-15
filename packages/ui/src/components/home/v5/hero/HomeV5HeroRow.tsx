@@ -152,7 +152,6 @@ export function HomeV5HeroRow({
             );
           })}
         </div>
-        {isMobile && <div className={classes.edgeFade} aria-hidden />}
       </div>
       {isMobile && games.length > 1 && (
         <div

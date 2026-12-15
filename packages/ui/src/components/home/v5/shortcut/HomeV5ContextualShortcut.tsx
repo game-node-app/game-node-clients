@@ -64,7 +64,7 @@ const ONBOARDING_STEP_KEYS = {
 >;
 
 const widthClassFor = (layout: HomeV5ContextualShortcutLayout) =>
-  layout === "web" ? "w-[336px] max-w-full" : "w-full";
+  layout === "web" ? "w-full lg:w-[336px]" : "w-full";
 
 const ICONS: Record<HomeV5ShortcutIcon, typeof IconTrophy> = {
   trophy: IconTrophy,

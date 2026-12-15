@@ -3434,7 +3434,6 @@
         },
         "reviews": {
           "title": "Reviews recentes",
-          "viewAll": "Ver todas →",
           "bylineComments_one": "por {{username}} · {{count}} comentário",
           "bylineComments_other": "por {{username}} · {{count}} comentários",
           "bylineNoComments": "por {{username}} · seja a primeira pessoa a comentar"
@@ -3494,10 +3493,6 @@
             "obtainedAllAndPlatinum": "obteve a platina e completou todas as conquistas em {{game}}",
             "obtainedAllAndPlatinumNoGame": "obteve a platina e completou todas as conquistas"
           }
-        },
-        "releases": {
-          "title": "Lançamentos da semana",
-          "calendar": "Calendário →"
         },
         "blog": {
           "title": "Blog",
