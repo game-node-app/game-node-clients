@@ -23,7 +23,6 @@ import { LibraryEntryActionDialogs } from "#@/components/library/actions/Library
 import { LibraryStatusMenuItems } from "#@/components/library/actions/LibraryStatusMenuItems";
 import type { LibraryEntryActions } from "#@/components/library/actions/useLibraryEntryActions";
 import { cn, Modal, useRouter } from "#@/util";
-import classes from "./HomeV5Hero.module.css";
 
 // Both editors pull in heavy dependencies (Tiptap, react-hook-form, dates), so
 // they only load once the dialog is opened.
@@ -40,8 +39,7 @@ const PlaytimeSubmitForm = lazy(() =>
 );
 
 const actionButtonClassName = cn(
-  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[color-mix(in_srgb,var(--gn-media-text)_14%,transparent)] px-[18px] text-sm font-semibold text-media transition-colors hover:bg-[color-mix(in_srgb,var(--gn-media-text)_22%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-media",
-  classes.actionButton,
+  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-media-content-scrim px-[18px] text-sm font-semibold text-media transition-colors hover:bg-media-scrim-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-media",
 );
 
 /**

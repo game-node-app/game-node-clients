@@ -150,24 +150,39 @@
   --hv5-bottom-fade: clamp(140px, 36%, 180px);
 }
 
-/* Left vignette that keeps the title readable over bright artwork (Figma). */
+/*
+ * Left vignette that keeps the title block readable over bright artwork
+ * (Figma). Strong enough through the title's widest 22ch line over white art.
+ */
 .vignette {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--gn-media-scrim) 62%, transparent) 0%,
-    color-mix(in srgb, var(--gn-media-scrim) 28%, transparent) 42%,
-    transparent 72%
+    color-mix(in srgb, var(--gn-media-scrim) 84%, transparent) 0%,
+    color-mix(in srgb, var(--gn-media-scrim) 72%, transparent) 26%,
+    color-mix(in srgb, var(--gn-media-scrim) 60%, transparent) 46%,
+    color-mix(in srgb, var(--gn-media-scrim) 48%, transparent) 62%,
+    color-mix(in srgb, var(--gn-media-scrim) 30%, transparent) 78%,
+    transparent 94%
   );
 }
 
+/*
+ * Mobile stacks the whole text block across the full width, so the top-only
+ * wash was not enough over bright artwork (white explosion, yellow key art):
+ * keep the art darkened through the heading, buttons and sync line, then hand
+ * over to the bottom fade into the page background.
+ */
 .hero[data-layout="mobile"] .verticalScrim {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--gn-media-scrim) 55%, transparent) 0%,
-    color-mix(in srgb, var(--gn-media-scrim) 22%, transparent) 18%,
-    transparent 40%
+    color-mix(in srgb, var(--gn-media-scrim) 50%, transparent) 0%,
+    color-mix(in srgb, var(--gn-media-scrim) 58%, transparent) 16%,
+    color-mix(in srgb, var(--gn-media-scrim) 66%, transparent) 34%,
+    color-mix(in srgb, var(--gn-media-scrim) 72%, transparent) 58%,
+    color-mix(in srgb, var(--gn-media-scrim) 82%, transparent) 82%,
+    var(--gn-body) 100%
   );
 }
 
@@ -227,17 +242,6 @@
     transparent calc(100% - 120px),
     var(--gn-paper-7) 100%
   );
-}
-
-/* Hero action buttons: the 14% ink tint is too weak over the light-theme
-   paper wash; on light themes use the media surface + ink pair. */
-:global(:root[data-mantine-color-scheme="light"]) .actionButton {
-  background-color: var(--gn-media-content-scrim);
-  color: var(--gn-media-text);
-}
-
-:global(:root[data-mantine-color-scheme="light"]) .actionButton:hover {
-  background-color: var(--gn-media-scrim-strong);
 }
 
 .content {
@@ -339,6 +343,13 @@
 
 .hero[data-layout="mobile"] .meta {
   font-size: 13px;
+}
+
+/* Sync line ("Xbox synced 19 min ago") sits on the open artwork with no card
+   behind it, so it needs the same shadow as the meta line. */
+.syncLine {
+  text-shadow: 0 2px 8px
+    color-mix(in srgb, var(--gn-media-scrim) 65%, transparent);
 }
 
 .actions {

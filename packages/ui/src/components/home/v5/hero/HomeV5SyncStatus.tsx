@@ -20,6 +20,7 @@ import {
   isHomeV5SyncLineState,
   type HomeV5SyncState,
 } from "./heroSync";
+import classes from "./HomeV5Hero.module.css";
 
 export interface HomeV5SyncStatusProps {
   state: HomeV5SyncState;
@@ -97,7 +98,10 @@ export function HomeV5SyncStatus({
 
     return (
       <div
-        className="flex items-center gap-1.5 text-sm text-media"
+        className={cn(
+          "flex items-center gap-1.5 text-sm text-media",
+          classes.syncLine,
+        )}
         data-slot="home-v5-sync-line"
       >
         <span className="shrink-0 text-media">{icon}</span>
