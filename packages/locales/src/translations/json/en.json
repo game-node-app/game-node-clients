@@ -4864,6 +4864,8 @@
       "likedPost_other": "liked your post.",
       "likedComment_one": "liked your comment.",
       "likedComment_other": "liked your comment.",
+      "likedCapture_one": "liked your capture.",
+      "likedCapture_other": "liked your capture.",
       "gameSuffix": "of {{name}}",
       "commented_one": "commented on your {{target}}: \"{{text}}\"",
       "commented_other": "commented on your {{target}}: \"{{text}}\"",
@@ -4895,6 +4897,7 @@
       "review": "review",
       "post": "post",
       "activity": "activity",
+      "capture": "capture",
       "content": "content"
     },
     "time": {

@@ -37,6 +37,8 @@ export async function navigateToNotificationTarget(
 
   if (target.type === "post") {
     await router.push(`/posts?postId=${target.id}`);
+  } else if (target.type === "capture") {
+    await router.push(`/captures/${target.id}`);
   } else if (target.type === "activity") {
     await router.push(`/activity/detail/${target.id}`);
   } else if (target.type === "profile") {

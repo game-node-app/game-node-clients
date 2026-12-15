@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   NotificationAchievementTargetDto,
   NotificationAwardsTargetDto,
+  NotificationCaptureTargetDto,
   NotificationConnectionTargetDto,
   NotificationContentTargetDto,
   NotificationGoalTargetDto,
@@ -30,6 +31,15 @@ describe("navigateToNotificationTarget", () => {
 
   it.each([
     ["post", "/posts?postId=post-456", { type: "post", id: "post-456" }],
+    [
+      "capture",
+      "/captures/capture-123",
+      {
+        type: NotificationCaptureTargetDto.type.CAPTURE,
+        id: "capture-123",
+        focusId: "comment-1",
+      },
+    ],
     [
       "activity",
       "/activity/detail/act-789",

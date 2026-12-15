@@ -4864,6 +4864,8 @@
       "likedPost_other": "curtiram seu post.",
       "likedComment_one": "curtiu seu comentário.",
       "likedComment_other": "curtiram seu comentário.",
+      "likedCapture_one": "curtiu sua captura.",
+      "likedCapture_other": "curtiram sua captura.",
       "gameSuffix": "de {{name}}",
       "commented_one": "comentou na sua {{target}}: \"{{text}}\"",
       "commented_other": "comentaram na sua {{target}}: \"{{text}}\"",
@@ -4895,6 +4897,7 @@
       "review": "review",
       "post": "publicação",
       "activity": "atividade",
+      "capture": "captura",
       "content": "publicação"
     },
     "time": {

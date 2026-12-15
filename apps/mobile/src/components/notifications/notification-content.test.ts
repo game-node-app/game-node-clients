@@ -3,6 +3,7 @@ import {
   NotificationAchievementTargetDto,
   NotificationActivityTargetDto,
   NotificationAwardsTargetDto,
+  NotificationCaptureTargetDto,
   NotificationConnectionTargetDto,
   NotificationContentTargetDto,
   NotificationGoalTargetDto,
@@ -171,6 +172,22 @@ describe("getNotificationContent - content.liked", () => {
     expect(result.message).toBe(expected);
   });
 
+  it("uses the capture message for capture targets in both languages", () => {
+    const target = {
+      type: NotificationCaptureTargetDto.type.CAPTURE,
+      id: "capture-1",
+    };
+    expect(content({ actors: [alice], actorCount: 1, target }).message).toBe(
+      "liked your capture.",
+    );
+    expect(
+      getNotificationContent(
+        makeItem({ actors: [alice], actorCount: 2, target }),
+        ptBR,
+      ).message,
+    ).toBe("curtiram sua captura.");
+  });
+
   it("uses the comment message for comment targets", () => {
     const result = content({
       actors: [alice],
@@ -295,6 +312,22 @@ describe("getNotificationContent - comments", () => {
     });
 
     expect(result.message).toBe("commented on your post.");
+  });
+
+  it("labels capture comment targets", () => {
+    const result = content({
+      type: "comment.created",
+      actors: [alice],
+      actorCount: 1,
+      preview: textPreview("Great shot!"),
+      target: {
+        type: NotificationCaptureTargetDto.type.CAPTURE,
+        id: "capture-1",
+        focusId: "comment-1",
+      },
+    });
+
+    expect(result.message).toBe('commented on your capture: "Great shot!"');
   });
 
   it("uses the content target label when the target is missing", () => {
