@@ -4868,6 +4868,8 @@ export type TranslationSchema = {
       likedPost_other: string;
       likedComment_one: string;
       likedComment_other: string;
+      likedCapture_one: string;
+      likedCapture_other: string;
       gameSuffix: string;
       commented_one: string;
       commented_other: string;
@@ -4899,6 +4901,7 @@ export type TranslationSchema = {
       review: string;
       post: string;
       activity: string;
+      capture: string;
       content: string;
     };
     time: {

@@ -6,6 +6,7 @@ import type { NotificationAchievementTargetDto } from './NotificationAchievement
 import type { NotificationActivityTargetDto } from './NotificationActivityTargetDto';
 import type { NotificationActorDto } from './NotificationActorDto';
 import type { NotificationAwardsTargetDto } from './NotificationAwardsTargetDto';
+import type { NotificationCaptureTargetDto } from './NotificationCaptureTargetDto';
 import type { NotificationConnectionTargetDto } from './NotificationConnectionTargetDto';
 import type { NotificationContentTargetDto } from './NotificationContentTargetDto';
 import type { NotificationGoalTargetDto } from './NotificationGoalTargetDto';
@@ -21,7 +22,7 @@ export type NotificationInboxItemDto = {
     type: string;
     actors: Array<NotificationActorDto>;
     preview: (NotificationTextPreviewDto | NotificationImportPreviewDto) | null;
-    target: (NotificationContentTargetDto | NotificationActivityTargetDto | NotificationProfileTargetDto | NotificationImporterTargetDto | NotificationAchievementTargetDto | NotificationConnectionTargetDto | NotificationAwardsTargetDto | NotificationRecapTargetDto | NotificationGoalTargetDto | NotificationGuildTargetDto | NotificationGuildBountyTargetDto) | null;
+    target: (NotificationContentTargetDto | NotificationCaptureTargetDto | NotificationActivityTargetDto | NotificationProfileTargetDto | NotificationImporterTargetDto | NotificationAchievementTargetDto | NotificationConnectionTargetDto | NotificationAwardsTargetDto | NotificationRecapTargetDto | NotificationGoalTargetDto | NotificationGuildTargetDto | NotificationGuildBountyTargetDto) | null;
     eventCount: number;
     actorCount: number;
     lastEventAt: string;

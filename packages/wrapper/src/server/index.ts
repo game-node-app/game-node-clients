@@ -325,6 +325,7 @@ export { NotificationActivityTargetDto } from './models/NotificationActivityTarg
 export type { NotificationActorDto } from './models/NotificationActorDto';
 export type { NotificationAvatarDto } from './models/NotificationAvatarDto';
 export { NotificationAwardsTargetDto } from './models/NotificationAwardsTargetDto';
+export { NotificationCaptureTargetDto } from './models/NotificationCaptureTargetDto';
 export { NotificationConnectionTargetDto } from './models/NotificationConnectionTargetDto';
 export { NotificationContentTargetDto } from './models/NotificationContentTargetDto';
 export type { NotificationGameContextDto } from './models/NotificationGameContextDto';
