@@ -341,12 +341,12 @@
 }
 
 .page[data-layout="mobile"] .rulerLabels {
-  min-height: 30px;
+  min-height: 40px;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 0;
-  padding-top: 6px;
+  padding: 5px 2px;
 }
 
 .rulerRating {
@@ -380,7 +380,6 @@
 }
 
 .page[data-layout="mobile"] .rulerColumn[data-active="true"] .rulerLabels {
-  padding: 4px 2px;
   border-radius: 6px;
   background: var(--gn-media-text);
   color: var(--gn-nav-canvas);
@@ -2136,12 +2135,12 @@
   }
 
   .page[data-layout="web"] .rulerLabels {
-    min-height: 30px;
+    min-height: 40px;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
     gap: 0;
-    padding-top: 6px;
+    padding: 5px 2px;
   }
 
   .page[data-layout="web"] .rulerRating {
@@ -2161,7 +2160,6 @@
   }
 
   .page[data-layout="web"] .rulerColumn[data-active="true"] .rulerLabels {
-    padding: 4px 2px;
     border-radius: 6px;
     background: var(--gn-media-text);
   }
