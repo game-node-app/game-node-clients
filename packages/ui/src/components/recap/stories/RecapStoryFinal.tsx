@@ -4,6 +4,7 @@ import {
 } from "#@/components/events/util/format";
 import type { YearRecap } from "#@/components/recap/types";
 import { getUtcMonthName } from "#@/components/recap/stories/recapStories";
+import { getRecapPlayedGamesCount } from "#@/components/recap/year/util/recapYear";
 import { RecapStoryFrame } from "#@/components/recap/stories/RecapStoryFrame";
 import { RecapCover } from "#@/components/wrapped/card/RecapCover";
 import {
@@ -49,7 +50,8 @@ function FinalStat({ value }: { value: string }) {
 export function RecapStoryFinal({ recap, games, username, locale }: Props) {
   const { t } = useTranslation();
   const hours = formatPlaytimeHours(recap.totalPlaytimeSeconds, locale) ?? "0";
-  const gameCount = formatNumber(recap.topGames.length, locale) ?? "0";
+  const gameCount =
+    formatNumber(getRecapPlayedGamesCount(recap), locale) ?? "0";
   const finishedCount = formatNumber(recap.totalFinishedGames, locale) ?? "0";
   const topGame = recap.topGames[0];
   const topGameName = topGame

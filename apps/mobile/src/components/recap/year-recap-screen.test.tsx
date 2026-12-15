@@ -18,6 +18,8 @@ import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
 import type { LinkComponentProps } from "../../../../../packages/ui/src/util/link";
 import {
   buildGame,
+  buildPlatform,
+  buildPlayedGame,
   buildTopGame,
   buildYearRecap,
   RECAP_YEAR,
@@ -246,6 +248,38 @@ describe("YearRecapScreen hero", () => {
         })}`,
       ),
     ).toBeTruthy();
+  });
+
+  it("counts library-only games and hides the hours chart without playtime", async () => {
+    const platform = buildPlatform(6, "PC", "PC");
+    vi.spyOn(RecapService, "recapControllerGetRecapStatusV1").mockResolvedValue(
+      status(),
+    );
+    vi.spyOn(RecapService, "recapControllerGetRecapByYearV1").mockResolvedValue(
+      buildYearRecap({
+        totalPlaytimeSeconds: 0,
+        totalFinishedGames: 2,
+        topGames: [],
+        playedGames: [1, 2, 3, 4].map((gameId) => ({
+          ...buildPlayedGame({ gameId, platformId: 6, platform }),
+          totalPlaytimeSeconds: 0,
+        })),
+      }) as unknown as YearRecapDto,
+    );
+
+    renderScreen();
+
+    expect(
+      await screen.findByText(
+        `recap.page.hero.summaryNamed:${JSON.stringify({
+          name: "marina",
+          games: 4,
+          finished: "2",
+        })}`,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("recap-hero-chart")).toBeNull();
+    expect(screen.queryByTestId("recap-hero-updates")).toBeNull();
   });
 
   it("hides the live marker and the daily note on a final Recap", async () => {
