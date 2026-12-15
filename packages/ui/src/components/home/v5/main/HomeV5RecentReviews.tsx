@@ -19,16 +19,11 @@ import {
   V5_WIDE_LIMITS,
   V5SectionHeader,
   useV5WideTier,
-  type V5Layout,
 } from "../shared";
 import { extractHomeV5ReviewExcerpt, getHomeV5StarStates } from "./mainModel";
 
 /** Star-only reviews are common, so fetch more and show written ones first. */
 const REVIEWS_FETCH_LIMIT = 20;
-
-export interface HomeV5RecentReviewsProps {
-  layout: V5Layout;
-}
 
 function ReviewCover({ game }: { game: Game | null | undefined }) {
   const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG_2X);
@@ -153,7 +148,13 @@ function ReviewRow({ activity }: { activity: Activity }) {
   );
 }
 
-function RecentReviewsWeb() {
+/**
+ * "Reviews recentes" (web main column of W1/W2/W3). Recent community reviews
+ * in two rows (columns grow with the width tier) with the game cover, brand
+ * stars, excerpt and comment byline; no like counts. Hidden when empty or
+ * failing.
+ */
+export function HomeV5RecentReviews() {
   const { t } = useTranslation();
   const wideTier = useV5WideTier();
   const reviewLimit = V5_WIDE_LIMITS[wideTier].reviews;
@@ -204,16 +205,4 @@ function RecentReviewsWeb() {
       </div>
     </section>
   );
-}
-
-/**
- * "Reviews recentes" (web main column of W1/W2/W3). Recent community reviews
- * in two rows (columns grow with the width tier) with the game cover, brand
- * stars, excerpt and comment byline; no like counts. Hidden when empty or
- * failing; not part of the mobile frames, so mobile renders nothing.
- */
-export function HomeV5RecentReviews({ layout }: HomeV5RecentReviewsProps) {
-  if (layout === "mobile") return null;
-
-  return <RecentReviewsWeb />;
 }

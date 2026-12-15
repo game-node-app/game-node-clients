@@ -102,6 +102,14 @@ vi.mock("@repo/ui", async () => {
     },
     useUserId: () => mocks.userId,
     useAppExperience: () => mocks.experience,
+    useAuthPath: () => "/m/auth",
+    useRouter: () => ({
+      pathname: "/home",
+      asPath: "/home",
+      back: vi.fn(),
+      push: vi.fn(),
+      query: new URLSearchParams(),
+    }),
     useLibrarySummary: () => ({
       data:
         mocks.libraryTotal == null ? undefined : { total: mocks.libraryTotal },
@@ -115,10 +123,12 @@ vi.mock("@repo/ui", async () => {
       classes.filter(Boolean).join(" "),
     Link: ({
       href,
+      absolute: _absolute,
       children,
       ...rest
     }: {
       href: string;
+      absolute?: boolean;
       children?: ReactNode;
       [key: string]: unknown;
     }) => React.createElement("a", { href, ...rest }, children),
@@ -141,6 +151,18 @@ vi.mock("@repo/ui", async () => {
       slot("events", { "data-layout": layout }),
     HomeV5Activity: ({ layout }: { layout?: string }) =>
       slot("activity", { "data-layout": layout }),
+    HomeV5Blog: ({
+      layout,
+      placement,
+    }: {
+      layout?: string;
+      placement?: string;
+    }) =>
+      slot("blog", {
+        "data-layout": layout,
+        "data-placement": placement,
+      }),
+    HomeV5RecentReviews: () => slot("reviews"),
     HomeV5BringGames: ({ layout }: { layout?: string }) =>
       slot("bring-games", { "data-layout": layout }),
     HomeV5Captures: ({
@@ -239,8 +261,11 @@ describe("mobile Home V5 composition", () => {
       "daily-ranking",
       "bring-games",
       "captures",
+      "reviews",
       "guild",
+      "blog",
       "activity",
+      "releases",
     ]);
     expect(
       document
@@ -252,7 +277,9 @@ describe("mobile Home V5 composition", () => {
     expect(topbar?.getAttribute("data-home-v5-topbar")).toBe("visitor");
     expect(topbar?.querySelector("[data-slot='wordmark']")).toBeTruthy();
     const login = screen.getByText("actions.login");
-    expect(login.getAttribute("href")).toBe("/m/auth");
+    expect(login.getAttribute("href")).toBe(
+      `/m/auth?redirectTo=${encodeURIComponent("/home")}`,
+    );
     expect(
       topbar
         ?.querySelector("a[aria-label='common.search']")
@@ -286,6 +313,8 @@ describe("mobile Home V5 composition", () => {
       "shortcut",
       "trending",
       "captures",
+      "reviews",
+      "blog",
       "activity",
       "releases",
     ]);
@@ -340,7 +369,10 @@ describe("mobile Home V5 composition", () => {
       "shortcut",
       "trending",
       "captures",
+      "reviews",
+      "blog",
       "activity",
+      "releases",
     ]);
 
     const topbar = document.querySelector("[data-home-v5-topbar]");

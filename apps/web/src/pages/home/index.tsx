@@ -420,13 +420,13 @@ function HomeV5Body({
               <HomeV5Trending layout={phoneLayout} />
               <HomeV5BringGames layout={phoneLayout} />
               <HomeV5Captures layout={phoneLayout} />
-              <HomeV5RecentReviews layout={"web"} />
+              <HomeV5RecentReviews />
             </>
           ) : variant === "firstVisit" ? (
             <>
               <HomeV5Trending layout={phoneLayout} />
               <HomeV5Captures layout={phoneLayout} />
-              <HomeV5RecentReviews layout={"web"} />
+              <HomeV5RecentReviews />
               <HomeV5Blog layout={"web"} placement={"main"} />
             </>
           ) : (
@@ -434,7 +434,7 @@ function HomeV5Body({
               <HomeV5WhatToPlay layout={"web"} />
               <HomeV5Trending layout={phoneLayout} hidden={trendingHidden} />
               <HomeV5Captures layout={phoneLayout} />
-              <HomeV5RecentReviews layout={"web"} />
+              <HomeV5RecentReviews />
               <HomeV5Blog layout={"web"} placement={"main"} />
             </>
           )}
