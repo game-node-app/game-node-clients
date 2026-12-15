@@ -12,6 +12,11 @@ export interface RecapLiveArtProps {
   monthlyPlaytimeSeconds: number[] | null | undefined;
   /** Highlights the current month and dashes the rest (live Recap only). */
   year: number | null;
+  /**
+   * Visitor teaser (V5 `w2-acontecendo`): the strip becomes faded decoration
+   * with fixed bars and no data, hidden from assistive tech.
+   */
+  decorative?: boolean;
   className?: string;
 }
 
@@ -36,6 +41,7 @@ export function RecapLiveArt({
   caption,
   monthlyPlaytimeSeconds,
   year,
+  decorative = false,
   className,
 }: RecapLiveArtProps) {
   const { t } = useTranslation();
@@ -72,6 +78,7 @@ export function RecapLiveArt({
         values={monthlyPlaytimeSeconds}
         year={year}
         maxBarHeight={size.bar}
+        decorative={decorative}
       />
     </div>
   );

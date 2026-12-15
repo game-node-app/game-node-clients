@@ -17,12 +17,29 @@ export interface RecapMonthlyBarsProps {
   year?: number | null;
   /** Height of the busiest month's bar. */
   maxBarHeight?: number;
+  /**
+   * Visitor teaser of the Home card (`w2-acontecendo`): a fixed, faded strip
+   * that is pure decoration — no data, nothing announced to screen readers.
+   * Ignores `values` and `year`.
+   */
+  decorative?: boolean;
   className?: string;
 }
 
 const MONTHS = 12;
 /** Tallest bar of the strip (frame `5444:2138`); the strip is 96 px with the letters. */
 const DEFAULT_MAX_BAR_HEIGHT = 76;
+
+/**
+ * The design's example year of the visitor teaser, January first. December is
+ * the dashed "still to come" month and November the highlighted current one,
+ * exactly like `w2-acontecendo`.
+ */
+const DECORATIVE_VALUES = [
+  18, 53, 76, 31, 23, 27, 35, 29, 37, 45, 49, 76,
+] as const;
+const DECORATIVE_MAX = 76;
+const DECORATIVE_CURRENT_MONTH = 10;
 
 /**
  * The 12-column monthly playtime strip of the Retrospectiva card (frame
@@ -33,11 +50,14 @@ export function RecapMonthlyBars({
   values,
   year,
   maxBarHeight = DEFAULT_MAX_BAR_HEIGHT,
+  decorative = false,
   className,
 }: RecapMonthlyBarsProps) {
   const { t } = useTranslation();
   const locale = useFormatLocale();
-  const source = (values ?? []).slice(0, MONTHS);
+  const source = decorative
+    ? DECORATIVE_VALUES
+    : (values ?? []).slice(0, MONTHS);
 
   if (source.length === 0) {
     return null;
@@ -47,10 +67,13 @@ export function RecapMonthlyBars({
     { length: MONTHS },
     (_, index) => source[index] ?? 0,
   );
-  const max = Math.max(...months, 1);
+  const max = decorative ? DECORATIVE_MAX : Math.max(...months, 1);
   const today = new Date();
-  const currentMonth =
-    year != null && year === today.getFullYear() ? today.getMonth() : null;
+  const currentMonth = decorative
+    ? DECORATIVE_CURRENT_MONTH
+    : year != null && year === today.getFullYear()
+      ? today.getMonth()
+      : null;
   const initials = new Intl.DateTimeFormat(locale, {
     month: "narrow",
     timeZone: "UTC",
@@ -58,10 +81,18 @@ export function RecapMonthlyBars({
 
   return (
     <div
-      data-testid={"recap-monthly-bars"}
-      role={"img"}
-      aria-label={t("events.card.recap.monthlyLabel")}
-      className={cn("grid w-full grid-cols-12 gap-1", className)}
+      data-testid={
+        decorative ? "recap-monthly-bars-decor" : "recap-monthly-bars"
+      }
+      data-decorative={decorative || undefined}
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : t("events.card.recap.monthlyLabel")}
+      aria-hidden={decorative ? true : undefined}
+      className={cn(
+        "grid w-full grid-cols-12 gap-1",
+        decorative && "opacity-35",
+        className,
+      )}
     >
       {months.map((value, index) => {
         const isFuture = currentMonth != null && index > currentMonth;

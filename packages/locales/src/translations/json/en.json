@@ -2072,6 +2072,7 @@
         "visitorVotingAction": "Sign in to vote",
         "visitorVotingDescription": "Sign in to build your ballot and see how much of each nominee you played.",
         "visitorVotingHeadline": "Vote for the best of the year",
+        "votingClosing": "Voting closes on {{date}}.",
         "votingGoty": "You played {{played}} of the {{total}} Game of the Year nominees",
         "votingHeadline": "{{count}} categories left in your ballot",
         "votingHeadlineSingle": "1 category left in your ballot",
@@ -2079,10 +2080,12 @@
         "votingProgress": "Your ballot {{voted}} of {{total}} categories",
         "votingProgressCount": "{{voted}} of {{total}} categories",
         "votingProgressLabel": "Your ballot",
-        "votingSecondary": "View ballot"
+        "votingSecondary": "View ballot",
+        "votingStart": "Vote now"
       },
       "recap": {
         "closedDownload": "Download card",
+        "closedEyebrow": "Your {{year}} Recap",
         "closedGames": "in {{games}} games · {{year}} closed",
         "closedHeadline": "Your {{year}} is wrapped. Ready to share?",
         "closedPrimary": "View stories",
@@ -2098,7 +2101,8 @@
         "monthlyLabel": "Hours per month",
         "visitorAction": "Create account",
         "visitorDescription": "The GameNode Recap shows your hours, your games and what you played the most.",
-        "visitorHeadline": "Create your account and see your year"
+        "visitorHeadline": "Create your account and see your year",
+        "visitorStatsCaption": "how much have you played?"
       },
       "timeline": {
         "nominations": "Nominations",
@@ -2885,7 +2889,7 @@
       },
       "field_vigil": {
         "title": "Field Vigil",
-        "description": "Log 4 hours of playtime this week."
+        "description": "Play 4 hours this week."
       },
       "backlog_taste_test": {
         "title": "Backlog Taste Test",
@@ -3225,7 +3229,342 @@
     "trendingViewGame": "View game",
     "trendingPause": "Pause featured games rotation",
     "trendingPlay": "Resume featured games rotation",
-    "trendingError": "Couldn't load trending games."
+    "trendingError": "Couldn't load trending games.",
+    "v5": {
+      "daily": {
+        "title": "Daily Nodes",
+        "subtitle": {
+          "aJogar": "Four new games every day, the same challenge for everyone.",
+          "missing": "{{count}} to go to close the day.",
+          "missingOne": "1 to go to close the day.",
+          "concluded": "Day complete. Come back tomorrow for day {{next}}."
+        },
+        "streak": {
+          "one": "1 day",
+          "other": "{{count}} days"
+        },
+        "modes": {
+          "cover": "Cover",
+          "artwork": "Artwork",
+          "keywords": "Words",
+          "specs": "Specs"
+        },
+        "modeProgress": "{{attempts}} of {{max}}",
+        "status": {
+          "now": "Now",
+          "lives": "{{count}} lives",
+          "livesOne": "{{count}} life"
+        },
+        "cta": {
+          "play": "Play today's Daily",
+          "continue": "Continue in {{mode}}",
+          "playNow": "Play now",
+          "share": "Share result",
+          "saveStreak": "Save my streak"
+        },
+        "risk": {
+          "warning": "Play today so you don't lose your {{count}}-day streak.",
+          "warningOne": "Play today so you don't lose your {{count}}-day streak."
+        },
+        "visitor": {
+          "won": {
+            "cover": "You got the cover! Create your account to keep your streak.",
+            "artwork": "You got the artwork! Create your account to keep your streak.",
+            "keywords": "You got the keywords! Create your account to keep your streak.",
+            "specs": "You got the specs! Create your account to keep your streak."
+          },
+          "lost": "Not this time. Create your account to keep your streak."
+        },
+        "footer": {
+          "howToPlay": "How to play →",
+          "ranking": "Ranking →",
+          "weekPosition": "#{{position}} this week →",
+          "playNext": "Play {{mode}} →"
+        },
+        "time": {
+          "endsSoon": "Ends in {{time}}"
+        },
+        "ranking": {
+          "thisWeek": "This week →",
+          "oneStep": "You're one step away",
+          "oneStepHint": "Create your account to appear here"
+        }
+      },
+      "hero": {
+        "eyebrow": {
+          "recentlyPlayed": "Recently played · Library ({{count}}) →",
+          "recentlyPlayedNoCount": "Recently played · Library →",
+          "playingNow": "Playing now · Library ({{count}}) →",
+          "playingNowNoCount": "Playing now · Library →",
+          "trending": "Trending now · Library ({{count}}) →",
+          "trendingNoCount": "Trending now · Library →"
+        },
+        "meta": {
+          "hours": "{{hours}} h played",
+          "playedToday": "played today",
+          "playedYesterday": "played yesterday",
+          "playedDaysAgo": "played {{count}} days ago",
+          "inLibrarySince": "In your library since {{month}}"
+        },
+        "stores": {
+          "steam": "Steam",
+          "playstation": "PlayStation",
+          "xbox": "Xbox",
+          "epicGames": "Epic Games",
+          "gog": "GOG",
+          "nintendo": "Nintendo",
+          "amazonGames": "Amazon Games",
+          "retroAchievements": "RetroAchievements"
+        },
+        "sync": {
+          "upToDate": "{{store}} synced {{time}}",
+          "upToDateNoTime": "{{store}} synced",
+          "syncing": "Syncing {{store}}…",
+          "manual": "Hours informed by you",
+          "noStoreTitle": "Your hours can come in by themselves",
+          "noStoreBody": "Connect a store and GameNode updates everything for you.",
+          "connect": "Connect",
+          "reauthTitle": "{{store}} asked for a new login",
+          "reauthBody": "Your hours stopped updating on {{date}}.",
+          "reauthBodyNoDate": "Your hours stopped updating",
+          "reconnect": "Reconnect",
+          "failedTitle": "Couldn't sync {{store}}",
+          "retry": "Try again",
+          "suggestionStarted": "You started {{game}}",
+          "suggestionReturned": "You came back to {{game}}",
+          "suggestionBody": "{{store}} logged {{hours}} h, but it's marked as {{status}}.",
+          "moveToPlaying": "Move to Playing",
+          "notNow": "Not now",
+          "time": {
+            "now": "now",
+            "minutes": "{{count}} min ago",
+            "hours": "{{count}} h ago",
+            "days": "{{count}} d ago"
+          }
+        },
+        "actions": {
+          "review": "Review",
+          "editReview": "Edit review",
+          "addToShelf": "Add to shelf",
+          "more": "More actions",
+          "changeStatus": "Change status: {{status}}",
+          "openGamePage": "Open game page",
+          "favorite": "Favorite",
+          "unfavorite": "Remove from favorites",
+          "addToCollection": "Add to a collection",
+          "logPlaytime": "Inform hours"
+        },
+        "search": {
+          "placeholder": "Search games, genres or studios...",
+          "tip": "Tip: press and hold a game for quick actions · typing collapses the banner",
+          "includeExtras": "Include DLCs and extras"
+        },
+        "a11y": {
+          "covers": "Featured games"
+        }
+      },
+      "visitor": {
+        "hero": {
+          "title": "All your games on one shelf of your own",
+          "titleWon": "Nice! Your day {{day}} is already counting",
+          "titleLost": "Not this time. But your day {{day}} is still counting",
+          "description": "Gather Steam, PlayStation, Xbox, Epic, GOG and Nintendo, track what you've played and find your next game. Free and ad-free.",
+          "descriptionShort": "Gather your platforms and find your next game. Free and ad-free.",
+          "descriptionPlayed": "Create your account to keep your streak, join the weekly ranking and build your shelf with the games you already own.",
+          "descriptionPlayedShort": "Create your account to keep your streak and join the ranking.",
+          "trendingLabel": "Trending now · {{game}}",
+          "signUp": "Create a free account"
+        },
+        "daily": {
+          "eyebrow": "Daily Nodes #{{number}} · {{mode}}",
+          "question": "Which game is this?",
+          "hint": "Each miss reveals another part of the cover.",
+          "lives": "{{count}} lives",
+          "livesOne": "{{count}} life",
+          "playingFootnote": "No sign-up needed. The result is saved on this device.",
+          "lost": "Not this time",
+          "streakDay": "Day {{count}} of your streak",
+          "weekLabel": "Streak week",
+          "weekday": {
+            "mon": "M",
+            "tue": "T",
+            "wed": "W",
+            "thu": "T",
+            "fri": "F",
+            "sat": "S",
+            "sun": "S"
+          },
+          "saveStreak": "Save my streak",
+          "next": "Next: {{mode}}",
+          "resultFootnote": "Create a free account and this result comes with you."
+        }
+      },
+      "firstVisit": {
+        "eyebrow": "Start your shelf",
+        "title": "What have you played?",
+        "description": "Mark 5 games and we'll suggest your next one. If you prefer, import everything at once.",
+        "descriptionShort": "Mark 5 games and we'll suggest your next one.",
+        "import": "Import platforms",
+        "importing": "Importing your library…",
+        "search": "Search",
+        "progress": "{{count}} of 5 marked",
+        "progressShort": "{{count}} of 5",
+        "progressLabel": "Progress",
+        "addGame": "Mark {{name}}",
+        "removeGame": "Unmark {{name}}",
+        "markedGame": "{{name}} marked"
+      },
+      "main": {
+        "whatToPlay": {
+          "subtitle": "You have {{count}} planned games. Three good picks for today.",
+          "adjust": "Adjust",
+          "drawMobile": "Draw from my backlog",
+          "mobileReason": "{{reason}} ({{meta}})"
+        },
+        "trending": {
+          "title": "Trending this week",
+          "exploreWeb": "Browse catalog →",
+          "exploreMobile": "Explore →",
+          "inLibrary": "In your library"
+        },
+        "captures": {
+          "title": "Community captures",
+          "upload": "Send a capture",
+          "viewGallery": "View gallery →",
+          "quote": "“{{caption}}”"
+        },
+        "reviews": {
+          "title": "Recent reviews",
+          "bylineComments_one": "by {{username}} · {{count}} comment",
+          "bylineComments_other": "by {{username}} · {{count}} comments",
+          "bylineNoComments": "by {{username}} · be the first to comment",
+          "seeAll": "See all →"
+        },
+        "bringGames": {
+          "title": "Bring the games you already own",
+          "description": "Connect an account and your hours and achievements come along.",
+          "cta": "Import my shelf"
+        }
+      },
+      "rails": {
+        "activity": {
+          "titleSignedIn": "Activity",
+          "titleCommunity": "Community now",
+          "seeAll": "See all →",
+          "time": {
+            "now": "now",
+            "minutes": "{{count}} min",
+            "hours": "{{count}} h",
+            "days": "{{count}} d"
+          },
+          "actions": {
+            "finished": "finished {{game}}",
+            "finishedNoGame": "finished a game",
+            "started": "started {{game}}",
+            "startedNoGame": "started a game",
+            "dropped": "dropped {{game}}",
+            "droppedNoGame": "dropped a game",
+            "added": "added {{game}} to their shelf",
+            "addedNoGame": "added a game to their shelf",
+            "addedMany_one": "added {{count}} game",
+            "addedMany_other": "added {{count}} games",
+            "reviewed": "reviewed {{game}}",
+            "reviewedNoGame": "reviewed a game",
+            "reviewedMany_one": "reviewed {{count}} game",
+            "reviewedMany_other": "reviewed {{count}} games",
+            "posted": "posted about {{game}}",
+            "postedNoGame": "posted about a game",
+            "postedMany_one": "posted about {{count}} game",
+            "postedMany_other": "posted about {{count}} games",
+            "followed": "followed {{username}}",
+            "followedNoTarget": "followed someone",
+            "followedMany_one": "followed {{count}} person",
+            "followedMany_other": "followed {{count}} people",
+            "unlockedAchievement": "unlocked {{name}} tier {{tier}}",
+            "unlockedAchievementUnknown": "unlocked an achievement",
+            "unlockedAchievements_one": "unlocked {{count}} achievement",
+            "unlockedAchievements_other": "unlocked {{count}} achievements",
+            "obtainedAchievements_one": "unlocked {{count}} achievement in {{game}}",
+            "obtainedAchievements_other": "unlocked {{count}} achievements in {{game}}",
+            "obtainedAchievementsNoGame_one": "unlocked {{count}} achievement",
+            "obtainedAchievementsNoGame_other": "unlocked {{count}} achievements",
+            "completedAllAchievements": "completed all achievements in {{game}}",
+            "completedAllAchievementsNoGame": "completed all achievements",
+            "obtainedPlatinum": "earned the platinum trophy in {{game}}",
+            "obtainedPlatinumNoGame": "earned the platinum trophy",
+            "obtainedAllAndPlatinum": "earned the platinum and completed all achievements in {{game}}",
+            "obtainedAllAndPlatinumNoGame": "earned the platinum and completed all achievements"
+          }
+        },
+        "blog": {
+          "title": "Blog",
+          "readMore": "Read more →",
+          "readingMinutes": "{{count}} min"
+        }
+      },
+      "guild": {
+        "actions": {
+          "openTavern": "Open the Tavern ▸",
+          "knowGuild": "Meet the Guild ▸",
+          "viewOrders": "View orders ▸",
+          "claim": "Turn in"
+        },
+        "readyStamp": "READY",
+        "firstVisit": {
+          "title": "First shelf",
+          "description": "Add 5 games to your shelf.",
+          "progress": "{{current}} / {{target}}",
+          "progressLabel": "First shelf progress"
+        },
+        "empty": {
+          "title": "Board refreshed",
+          "description": "New orders this week. Pick one to get started."
+        },
+        "contract": {
+          "progressHours": "{{current}} / {{target}} h",
+          "progressCount": "{{current}} / {{target}}",
+          "progressLabel": "Contract progress"
+        }
+      },
+      "shortcut": {
+        "onboarding": {
+          "welcome": {
+            "title": "Start your profile",
+            "subtitle": "Set up your shelf in a few steps"
+          },
+          "identity": {
+            "title": "Finish your profile",
+            "subtitle": "Avatar and address still missing"
+          },
+          "stores": {
+            "title": "Connect your stores",
+            "subtitle": "Import your games automatically"
+          },
+          "games": {
+            "title": "Pick your games",
+            "subtitle": "Mark your first games on the shelf"
+          },
+          "preferences": {
+            "title": "Choose your focus",
+            "subtitle": "Personalize what shows on your Home"
+          },
+          "done": {
+            "title": "Finish your profile",
+            "subtitle": "Almost done"
+          }
+        },
+        "import": {
+          "title_one": "1 game waiting for you",
+          "title_other": "{{count}} games waiting for you",
+          "subtitle": "Import them to your shelf"
+        },
+        "achievement": {
+          "title": "Almost there: {{name}}",
+          "subtitle": "{{value}} of {{next}} {{unit}}",
+          "subtitleNoUnit": "{{value}} of {{next}}"
+        }
+      }
+    }
   },
   "importer": {
     "buttons": {
@@ -7569,6 +7908,126 @@
       "loadFailed": "Could not load",
       "usernameCheckFailed": "Could not check the username",
       "generic": "Something went wrong"
+    }
+  },
+  "reviews": {
+    "feed": {
+      "title": "Reviews",
+      "loadingMore": "Loading more reviews…",
+      "hero": {
+        "summaryWeek": "{{count}} this week. Pick a rating to filter.",
+        "summaryMonth": "{{count}} in the last 30 days. Pick a rating to filter.",
+        "summaryWeekMobile": "{{count}} this week. Tap a rating to filter.",
+        "summaryMonthMobile": "{{count}} in the last 30 days. Tap a rating to filter.",
+        "writeReview": "Write review"
+      },
+      "ruler": {
+        "label": "Filter reviews by rating",
+        "rating": "Rating {{rating}}",
+        "count_one": "{{count}} review",
+        "count_other": "{{count}} reviews",
+        "filterSummary": "Reviews rated {{rating}}",
+        "clear": "Clear"
+      },
+      "tabs": {
+        "label": "Review feed",
+        "recent": "Recent",
+        "trending": "Trending",
+        "following": "Following"
+      },
+      "filters": {
+        "withContentWeb": "Only with text",
+        "withContentMobile": "With text"
+      },
+      "actions": {
+        "like": "Like",
+        "comment": "Comment",
+        "comments_one": "{{count}} comment",
+        "comments_other": "{{count}} comments",
+        "continueReading": "Continue reading",
+        "openGamePanel": "Open game panel for {{game}}"
+      },
+      "context": {
+        "hours": "{{hours}} h played"
+      },
+      "status": {
+        "playing": "Playing",
+        "finished": "Finished",
+        "planned": "Planned",
+        "dropped": "Dropped",
+        "ongoing": "Ongoing"
+      },
+      "time": {
+        "now": "now",
+        "minutes": "{{count}} min ago",
+        "hours": "{{count}} h ago",
+        "yesterday": "yesterday",
+        "days": "{{count}} d ago"
+      },
+      "scoreOnly": {
+        "title": "Score only",
+        "description_one": "{{count}} review without text",
+        "description_other": "{{count}} reviews without text"
+      },
+      "empty": {
+        "followingTitle": "Nobody you follow has written yet",
+        "followingBody": "Follow people with similar taste and their reviews show up here.",
+        "followingAction": "Find people",
+        "filterTitleWeek": "No reviews rated {{rating}} this week",
+        "filterTitleMonth": "No reviews rated {{rating}} in the last 30 days",
+        "filterContentTitleWeek": "No reviews with text this week",
+        "filterContentTitleMonth": "No reviews with text in the last 30 days",
+        "filterBody": "Pick another rating or go back to the full feed.",
+        "filterAction": "Clear filter",
+        "feedTitle": "No reviews yet",
+        "feedBody": "Be the first to review a game.",
+        "feedAction": "Write review",
+        "errorTitle": "Couldn't load reviews",
+        "errorBody": "Check your connection and try again.",
+        "errorAction": "Try again",
+        "endTitle": "You've reached the end",
+        "endBody": "Just finished a game? Write the next one.",
+        "endAction": "Write review"
+      },
+      "focus": {
+        "gameScore": "GameNode score",
+        "scoreCount_one": "{{score}} · {{count}} review",
+        "scoreCount_other": "{{score}} · {{count}} reviews",
+        "timeToBeat": "Time to beat",
+        "aboutHours": "about {{hours}} h",
+        "inYourShelf": "In your shelf",
+        "notInShelf": "Not yet",
+        "inQueueSince": "In queue since {{month}}",
+        "finishedIn": "Finished in {{month}}",
+        "wantToPlay": "Want to play",
+        "startPlaying": "Start playing",
+        "markFinished": "Mark as finished",
+        "writeReview": "Write review",
+        "editReview": "Edit review",
+        "viewGame": "View game",
+        "moreFrom": "More from {{username}}",
+        "viewProfile": "View profile →",
+        "withText": "with text",
+        "scoreOnly": "score only",
+        "noPlatform": "Configure a preferred platform to add games to your shelf.",
+        "reviewModalTitle": "Your review"
+      },
+      "index": {
+        "label": "Review feed index",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "nextPrevious": "next and previous"
+      },
+      "comments": {
+        "title": "Comments",
+        "placeholder": "Write a comment",
+        "submit": "Comment",
+        "loginToComment": "Log in to comment",
+        "viewAll": "View all",
+        "showLess": "Show less",
+        "empty": "Be the first to comment.",
+        "profile": "View profile"
+      }
     }
   }
 }

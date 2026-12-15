@@ -6,6 +6,8 @@ import { getTabAwareHref } from "@/util/getTabAwareHref";
 interface Props extends ComponentPropsWithRef<"a"> {
   href: string;
   replace?: boolean;
+  /** App-wide route outside the tab prefix (e.g. the auth screen). */
+  absolute?: boolean;
 }
 
 const isModifiedEvent = (event: MouseEvent) =>
@@ -37,12 +39,13 @@ function parsePath(path: string) {
 export function LinkWrapper({
   href,
   replace,
+  absolute,
   onClick,
   target,
   ...rest
 }: Props) {
   const history = useHistory();
-  const to = getTabAwareHref(href);
+  const to = absolute ? href : getTabAwareHref(href);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     try {

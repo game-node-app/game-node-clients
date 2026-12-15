@@ -63,8 +63,8 @@ function setViewport(isMobile: boolean) {
   );
 }
 
-function renderSection() {
-  return render(<HomeEventsSection />, {
+function renderSection(props: Parameters<typeof HomeEventsSection>[0] = {}) {
+  return render(<HomeEventsSection {...props} />, {
     wrapper: ({ children }) => <MantineProvider>{children}</MantineProvider>,
   });
 }
@@ -198,6 +198,31 @@ describe("HomeEventsSection", () => {
       screen.getByTestId("home-events-section").getAttribute("data-layout"),
     ).toBe("carousel");
     expect(screen.getAllByTestId(/^event-card-/)).toHaveLength(2);
+    expect(
+      screen.getAllByTestId(/^event-card-/)[0].getAttribute("data-layout"),
+    ).toBe("mobile");
+  });
+
+  it("honours the explicit `layout` prop over the viewport", () => {
+    setViewport(false);
+    seasonState.value = season({
+      awardsEvent: { year: 2026 } as SeasonEvents["awardsEvent"],
+      awardsEntry: {
+        kind: "voting",
+        showHomeCard: true,
+        dockBadge: "live",
+        href: "/awards/2026/vote",
+      },
+      recapEntry: { kind: "live", year: 2026 },
+      recapYear: 2026,
+      recapHref: "/recap/2026/user-1",
+    });
+
+    renderSection({ layout: "mobile" });
+
+    expect(
+      screen.getByTestId("home-events-section").getAttribute("data-layout"),
+    ).toBe("carousel");
     expect(
       screen.getAllByTestId(/^event-card-/)[0].getAttribute("data-layout"),
     ).toBe("mobile");

@@ -5,20 +5,21 @@ import styles from "../guild.module.css";
 import { GuildIcon } from "./GuildIcon";
 
 export type LinaPose = "neutral" | "happy";
-export type LinaScale = 5 | 6;
+export type LinaScale = 1.5 | 5 | 6;
 
 export interface LinaSpriteProps {
   /** `happy` swaps the face for the happy eyes + smile layers (design D4). */
   pose: LinaPose;
   /** Open-mouth layer toggles while the dialogue types (design D5). */
   isTalking: boolean;
-  /** 6x desktop (192x204) or 5x mobile (160x170). */
+  /** 6x desktop (192x204), 5x mobile (160x170) or 1.5x Home card (48x51). */
   scale: LinaScale;
   /** Celebrate with four hops before returning to breathing (accepted state). */
   hop?: boolean;
 }
 
 const LAYER_SIZE: Record<LinaScale, { width: number; height: number }> = {
+  1.5: { width: 48, height: 51 },
   5: { width: 160, height: 170 },
   6: { width: 192, height: 204 },
 };
@@ -35,13 +36,20 @@ export function LinaSprite({
   hop = false,
 }: LinaSpriteProps) {
   const { width, height } = LAYER_SIZE[scale];
+  const isSmall = scale === 1.5;
   const isMobile = scale === 5;
   const breathingClass = hop
     ? styles.animHop
+    : isSmall
+      ? styles.animBreatheSmall
+      : isMobile
+        ? styles.animBreatheMobile
+        : styles.animBreathe;
+  const braidsClass = isSmall
+    ? styles.animBraidsSmall
     : isMobile
-      ? styles.animBreatheMobile
-      : styles.animBreathe;
-  const braidsClass = isMobile ? styles.animBraidsMobile : styles.animBraids;
+      ? styles.animBraidsMobile
+      : styles.animBraids;
   const isHappy = pose === "happy";
 
   return (

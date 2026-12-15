@@ -169,28 +169,30 @@ export function useItemStatistics<
     ...useQuery<ResultData, ApiError>({
       queryKey,
       enabled: canonicalId !== undefined,
-      initialData: canSeed
-        ? () => {
-            const existing = queryClient.getQueryCache().find({
-              queryKey,
-              exact: true,
-            });
-            if (
-              existing &&
-              (existing.state.data !== undefined ||
-                existing.state.dataUpdateCount > 0 ||
-                existing.state.errorUpdateCount > 0 ||
-                existing.state.fetchStatus !== "idle")
-            ) {
-              return undefined;
-            }
-            return {
-              likesCount: initialStatistics.likesCount,
-              isLiked: initialStatistics.isLiked,
-            } as ResultData;
+      ...(canSeed
+        ? {
+            initialData: () => {
+              const existing = queryClient.getQueryCache().find({
+                queryKey,
+                exact: true,
+              });
+              if (
+                existing &&
+                (existing.state.data !== undefined ||
+                  existing.state.dataUpdateCount > 0 ||
+                  existing.state.errorUpdateCount > 0 ||
+                  existing.state.fetchStatus !== "idle")
+              ) {
+                return undefined;
+              }
+              return {
+                likesCount: initialStatistics.likesCount,
+                isLiked: initialStatistics.isLiked,
+              } as ResultData;
+            },
+            staleTime: Infinity,
           }
-        : undefined,
-      staleTime: canSeed ? Infinity : undefined,
+        : {}),
       queryFn: async (): Promise<ResultData> => {
         if (canonicalId === undefined)
           throw new Error("Invalid statistics source");

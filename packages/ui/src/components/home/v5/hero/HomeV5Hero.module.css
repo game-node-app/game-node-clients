@@ -1,0 +1,548 @@
+/*
+ * Signed-in Home V5 hero: full-bleed artwork of the focused game under the
+ * title, actions, sync state, cover row and search. Colors come from the media
+ * pair (`--gn-media-scrim*` / `--gn-media-text*`) while the art is behind the
+ * content, and from the theme tokens for the search block below it.
+ */
+
+.hero {
+  /* The shell's query container excludes its padding from 100cqw. */
+  --hv5-media-width: calc(100cqw + 2 * var(--app-shell-padding, 0px));
+  --hv5-media-pull: var(
+    --console-backdrop-pull,
+    calc(var(--app-shell-header-offset, 0px) + var(--app-shell-padding, 0px))
+  );
+  --hv5-media-under-nav: var(--app-shell-navbar-offset, 0px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  /* The hero never gets shorter than the art (Figma); its content sits at the
+     bottom (see `.heading` for why nothing below the title ever moves). */
+  box-sizing: border-box;
+  min-height: calc(var(--hv5-art-height) - var(--hv5-media-pull));
+  padding-top: var(--hv5-pad-top);
+  color: var(--gn-media-text);
+}
+
+.hero[data-layout="web"] {
+  --hv5-art-height: 644px;
+  --hv5-pad-top: 16px;
+  --hv5-gap: 16px;
+  --hv5-title-gap: 6px;
+  --hv5-eyebrow-height: calc(14px * 1.4);
+  --hv5-title-size: 48px;
+  --hv5-title-line: 1.12;
+  --hv5-meta-height: calc(14px * 1.4);
+}
+
+.hero[data-layout="mobile"] {
+  --hv5-art-height: 377px;
+  --hv5-pad-top: 4px;
+  --hv5-gap: 14px;
+  --hv5-title-gap: 2px;
+  --hv5-eyebrow-height: calc(13px * 1.4);
+  --hv5-title-size: 30px;
+  --hv5-title-line: 1.15;
+  --hv5-meta-height: calc(13px * 1.4);
+}
+
+.hero {
+  --hv5-title-lines: 2;
+  --hv5-actions-height: 44px;
+  /* Tallest sync card (suggestion): padding, two title lines, two body lines,
+     gap and the 44px buttons. Its text is clamped to those lines. */
+  --hv5-card-height: calc(
+    2 * 12px + 2 * 14px * 1.4 + 2px + 2 * 13px * 1.4 + 12px + 44px
+  );
+}
+
+/* The search-only state has no art: no minimum height. */
+.hero[data-search-active] {
+  min-height: 0;
+}
+
+/*
+ * Artwork layer: grows under the app header and, on web, under the Dock, and
+ * ends exactly at the bottom of the hero. It must never extend past it: the
+ * hero is positioned, so overflowing art would paint over the next section.
+ */
+.media {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--hv5-media-pull));
+  left: calc(50% - var(--hv5-media-under-nav) / 2);
+  width: calc(var(--hv5-media-width) + var(--hv5-media-under-nav));
+  height: calc(100% + var(--hv5-media-pull));
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--gn-media-placeholder);
+}
+
+.backdrop,
+.backdropImage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.backdropImage {
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+/* Only crossfade when switching covers after mount, so the first paint (LCP) is immediate. */
+.backdrop[data-animate="true"] {
+  animation: home-v5-fade-in 450ms ease both;
+}
+
+@keyframes home-v5-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fades the art into the page background at the bottom and dims the top edge. */
+.verticalScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-media-scrim) 18%, transparent) 0%,
+    transparent 22%
+  );
+}
+
+/*
+ * Bottom fade into the page background, shared by every layout and theme. It
+ * must paint above the vignette: below it, the vignette darkens the last rows
+ * of the art on the left and leaves a visible line against the page. Long and
+ * eased so bright artwork has no visible start or end either.
+ */
+.media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--hv5-bottom-fade);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--gn-body) 6%, transparent) 16%,
+    color-mix(in srgb, var(--gn-body) 18%, transparent) 30%,
+    color-mix(in srgb, var(--gn-body) 36%, transparent) 44%,
+    color-mix(in srgb, var(--gn-body) 58%, transparent) 58%,
+    color-mix(in srgb, var(--gn-body) 78%, transparent) 72%,
+    color-mix(in srgb, var(--gn-body) 92%, transparent) 86%,
+    var(--gn-body) 100%
+  );
+}
+
+.hero[data-layout="web"] .media::after {
+  --hv5-bottom-fade: clamp(220px, 42%, 300px);
+}
+
+.hero[data-layout="mobile"] .media::after {
+  --hv5-bottom-fade: clamp(140px, 36%, 180px);
+}
+
+/*
+ * Left vignette that keeps the title block readable over bright artwork
+ * (Figma). Strong enough through the title's widest 22ch line over white art.
+ */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--gn-media-scrim) 84%, transparent) 0%,
+    color-mix(in srgb, var(--gn-media-scrim) 72%, transparent) 26%,
+    color-mix(in srgb, var(--gn-media-scrim) 60%, transparent) 46%,
+    color-mix(in srgb, var(--gn-media-scrim) 48%, transparent) 62%,
+    color-mix(in srgb, var(--gn-media-scrim) 30%, transparent) 78%,
+    transparent 94%
+  );
+}
+
+/*
+ * Mobile stacks the whole text block across the full width, so the top-only
+ * wash was not enough over bright artwork (white explosion, yellow key art):
+ * keep the art darkened through the heading, buttons and sync line, then hand
+ * over to the bottom fade into the page background.
+ */
+.hero[data-layout="mobile"] .verticalScrim {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-media-scrim) 50%, transparent) 0%,
+    color-mix(in srgb, var(--gn-media-scrim) 58%, transparent) 16%,
+    color-mix(in srgb, var(--gn-media-scrim) 66%, transparent) 34%,
+    color-mix(in srgb, var(--gn-media-scrim) 72%, transparent) 58%,
+    color-mix(in srgb, var(--gn-media-scrim) 82%, transparent) 82%,
+    var(--gn-body) 100%
+  );
+}
+
+.hero[data-layout="mobile"] .vignette {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-media-scrim) 20%, transparent) 0%,
+    transparent 48%
+  );
+}
+
+/*
+ * Light color-scheme themes (Ruins): the media ink is dark and the scrim is
+ * paper, so the dark-theme feathered vignette leaves dark text over the art.
+ * Wash the text column, the top header area and the search strip with the
+ * media pair; the right-middle of the art still shows through. Dark themes
+ * (GameNode) keep the rules above untouched.
+ */
+:global(:root[data-mantine-color-scheme="light"])
+  .hero[data-layout="web"]
+  .verticalScrim {
+  background: linear-gradient(
+    180deg,
+    var(--gn-media-content-scrim) 0%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 88%, transparent) 12%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 55%, transparent) 26%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 20%, transparent) 44%,
+    color-mix(in srgb, var(--gn-media-scrim) 25%, transparent) 58%,
+    color-mix(in srgb, var(--gn-media-scrim) 86%, transparent) 76%,
+    var(--gn-paper-7) 100%
+  );
+}
+
+:global(:root[data-mantine-color-scheme="light"])
+  .hero[data-layout="web"]
+  .vignette {
+  background: linear-gradient(
+    90deg,
+    var(--gn-media-content-scrim) 0%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 92%, transparent) 34%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 84%, transparent) 52%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 45%, transparent) 68%,
+    transparent 84%
+  );
+}
+
+:global(:root[data-mantine-color-scheme="light"])
+  .hero[data-layout="mobile"]
+  .verticalScrim {
+  background: linear-gradient(
+    180deg,
+    var(--gn-media-content-scrim) 0%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 94%, transparent) 34%,
+    color-mix(in srgb, var(--gn-media-scrim-strong) 88%, transparent) 48%,
+    color-mix(in srgb, var(--gn-media-scrim) 70%, transparent) 60%,
+    color-mix(in srgb, var(--gn-media-scrim) 40%, transparent) 72%,
+    transparent calc(100% - 120px),
+    var(--gn-paper-7) 100%
+  );
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hv5-gap);
+  width: 100%;
+}
+
+/*
+ * Title, meta, sync state and buttons. It is always as tall as its worst case
+ * (two title lines, the meta line, the buttons and the tallest sync card),
+ * whatever game is focused, with the content at the bottom: hovering a game
+ * that needs more room never moves the cover row, the search or the sections
+ * below; a game that needs less only leaves empty art above the eyebrow. The
+ * clamps on the title, the meta and the card text keep that worst case a known
+ * size.
+ */
+.heading {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--hv5-gap);
+  width: 100%;
+  min-height: calc(
+    var(--hv5-eyebrow-height) + 2 * var(--hv5-title-gap) +
+      var(--hv5-title-lines) * var(--hv5-title-size) * var(--hv5-title-line) +
+      var(--hv5-meta-height) + 2 * var(--hv5-gap) + var(--hv5-actions-height) +
+      var(--hv5-card-height)
+  );
+}
+
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hv5-title-gap);
+  max-width: 100%;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  opacity: 0.85;
+  color: var(--gn-media-text);
+  text-decoration: none;
+  text-shadow: 0 2px 8px
+    color-mix(in srgb, var(--gn-media-scrim) 60%, transparent);
+}
+
+.hero[data-layout="mobile"] .eyebrow {
+  font-size: 13px;
+}
+
+.eyebrow:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.title {
+  margin: 0;
+  max-width: min(100%, 22ch);
+  /* Long names end in an ellipsis (the full name is the tooltip). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--hv5-title-lines);
+  line-clamp: var(--hv5-title-lines);
+  overflow: hidden;
+  font-size: var(--hv5-title-size);
+  font-weight: 800;
+  line-height: var(--hv5-title-line);
+  letter-spacing: -0.01em;
+  color: var(--gn-media-text);
+  text-wrap: balance;
+  text-shadow:
+    0 2px 4px color-mix(in srgb, var(--gn-media-scrim) 70%, transparent),
+    0 4px 32px color-mix(in srgb, var(--gn-media-scrim) 80%, transparent);
+}
+
+.meta {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--gn-media-text);
+  text-shadow: 0 2px 8px
+    color-mix(in srgb, var(--gn-media-scrim) 65%, transparent);
+}
+
+.hero[data-layout="mobile"] .meta {
+  font-size: 13px;
+}
+
+/* Sync line ("Xbox synced 19 min ago") sits on the open artwork with no card
+   behind it, so it needs the same shadow as the meta line. */
+.syncLine {
+  text-shadow: 0 2px 8px
+    color-mix(in srgb, var(--gn-media-scrim) 65%, transparent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  /* Same height as the buttons, so the placeholder shown while the entry loads
+     keeps the title block still. */
+  min-height: 44px;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.hero[data-layout="mobile"] .actions {
+  gap: 8px;
+}
+
+.rowWrap {
+  position: relative;
+  width: 100%;
+}
+
+.rowBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.hero[data-layout="mobile"] .rowWrap {
+  height: 146px;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  /* The web row fills its content width at every tier: covers shrink below the
+     138px cap (9 at 1144/1304, 10 at 1400, 12 at 1760, 14 at 2080) so the last
+     cover ends at the right edge; narrow windows shrink covers instead of
+     pushing the last ones out of reach. The mobile layout below overrides the
+     row with flex, so this cap never applies there. */
+  grid-auto-columns: minmax(0, 138px);
+  justify-content: start;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 0 6px;
+  overflow: visible;
+}
+
+.hero[data-layout="mobile"] .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 146px;
+  padding: 2px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  /* The right edge fades the covers themselves (Figma); a painted gradient
+     would show as a dark box over the art. Only the mask's alpha is used. */
+  mask-image: linear-gradient(
+    90deg,
+    var(--gn-body) calc(100% - 44px),
+    transparent
+  );
+}
+
+.hero[data-layout="mobile"] .row::-webkit-scrollbar {
+  display: none;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 131 / 175;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gn-media-text) 8%, transparent);
+  border-radius: 8px;
+  background: var(--gn-media-placeholder);
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile:hover {
+  border-color: color-mix(in srgb, var(--gn-media-text) 32%, transparent);
+}
+
+.tile[data-active] {
+  z-index: 1;
+  border: 1.5px solid color-mix(in srgb, var(--gn-media-text) 78%, transparent);
+  box-shadow: 0 10px 24px
+    color-mix(in srgb, var(--gn-media-scrim) 55%, transparent);
+  transform: scale(1.035);
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--gn-media-text);
+  outline-offset: 2px;
+}
+
+.hero[data-layout="mobile"] .tile {
+  flex: 0 0 102px;
+  width: 102px;
+  height: 136px;
+  aspect-ratio: auto;
+  scroll-snap-align: start;
+}
+
+.hero[data-layout="mobile"] .tile[data-active] {
+  flex-basis: 106px;
+  width: 106px;
+  height: 142px;
+  border-color: color-mix(in srgb, var(--gn-media-text) 85%, transparent);
+  transform: none;
+}
+
+.tileSkeleton {
+  width: 100%;
+  aspect-ratio: 131 / 175;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gn-media-text) 8%, transparent);
+}
+
+.hero[data-layout="mobile"] .tileSkeleton {
+  flex: 0 0 102px;
+  width: 102px;
+  height: 136px;
+  aspect-ratio: auto;
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.dot {
+  width: 4px;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gn-media-text) 25%, transparent);
+  cursor: pointer;
+  transition:
+    width 150ms ease,
+    background-color 150ms ease;
+}
+
+.dot[data-active] {
+  width: 16px;
+  background: var(--gn-accent);
+}
+
+.searchBlock {
+  width: 100%;
+  padding-top: 4px;
+}
+
+.searchOnly {
+  position: relative;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop[data-animate="true"] {
+    animation: none;
+  }
+
+  .tile,
+  .dot {
+    transition: none;
+  }
+
+  .hero[data-layout="mobile"] .row {
+    scroll-behavior: auto;
+  }
+}

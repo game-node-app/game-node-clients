@@ -1,13 +1,13 @@
 import classes from "./ReleaseCalendar.module.css";
 import type { PropsWithChildren } from "react";
-import { Button, Skeleton, Text } from "@mantine/core";
+import { Button, Skeleton } from "@mantine/core";
 import { IconCalendar } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 
 // games listed per day column before collapsing into "+N"
 export const GAMES_PER_DAY = 3;
-// the strip scrolls sideways; 7 columns are visible at once on desktop
-const VISIBLE_DAYS = 7;
+// the strip scrolls sideways; render the widest case (12) and let the scroller clip the rest
+const VISIBLE_DAYS = 12;
 
 interface Props extends PropsWithChildren {
   calendarShown?: boolean;
@@ -27,7 +27,7 @@ const ReleaseStripSection = ({
   return (
     <section className={classes.strip} aria-label={title}>
       <div className={classes.stripHeader}>
-        <Text className={classes.title}>{title}</Text>
+        <h2 className={classes.stripTitle}>{title}</h2>
         <Button
           variant={"default"}
           size={"xs"}

@@ -1,0 +1,83 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+/*
+ * The art fills the whole width of the viewport behind the hero content and
+ * fades into the page background at the bottom, like the console hero.
+ */
+.media {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--gn-media-placeholder);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.backdropImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+/* Only crossfade when a tile other than the default one is focused. */
+.backdrop[data-animate="true"] {
+  animation: visitor-hero-fade-in 450ms ease both;
+}
+
+@keyframes visitor-hero-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * Scrim behind the hero text, built from the media pair like the signed-in
+ * hero. The last stretch fades into the page background below the content so
+ * the hero blends into the page in every theme.
+ */
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-media-scrim) 12%, transparent) 0%,
+    color-mix(in srgb, var(--gn-media-scrim) 62%, transparent) 36%,
+    color-mix(in srgb, var(--gn-media-scrim) 82%, transparent) 78%,
+    var(--gn-body) 96%
+  );
+}
+
+/*
+ * Light color schemes (on the root or a ThemeScope) use dark ink over a pale
+ * scrim: keep the paper wash opaque enough behind the whole text block (title,
+ * copy, progress label) so dark artwork underneath cannot drop it below AA
+ * contrast. Dark schemes keep the lighter gradient above.
+ */
+:global([data-mantine-color-scheme="light"]) .media::after {
+  background: linear-gradient(
+    180deg,
+    var(--gn-media-content-scrim) 0%,
+    var(--gn-media-content-scrim) 78%,
+    var(--gn-body) 96%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    animation: none;
+  }
+}

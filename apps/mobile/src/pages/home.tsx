@@ -1,29 +1,46 @@
-import { cn, useUserId } from "@repo/ui";
-import { AppPage } from "@/components/general/AppPage.tsx";
-import { HomeActivityShelf } from "@/components/home/HomeActivityShelf";
-import { useMobileCaptureUpload } from "@/components/captures/useMobileCaptureUpload";
-import { IonButton, IonRefresher, IonRefresherContent } from "@ionic/react";
-import { Stack } from "@mantine/core";
-import { useTranslation } from "@repo/locales";
+import { cn, useAppExperience, useUserId } from "@repo/ui";
 import {
+  authClient,
   BackToTopButton,
   buildPresenterComponent,
   CapturesFeedPageView,
   HomeEventsSection,
+  HomeV5Activity,
+  HomeV5Blog,
+  HomeV5BringGames,
+  HomeV5Captures,
+  HomeV5ContextualShortcut,
+  HomeV5DailyCard,
+  HomeV5DailyRanking,
+  HomeV5FirstVisitHero,
+  HomeV5Guild,
+  HomeV5Hero,
+  HomeV5RecentReviews,
+  HomeV5Trending,
+  HomeV5VisitorHero,
+  HomeV5WhatToPlay,
   HomeView,
   OnboardingHomeHeader,
   RecentBlogPostsCarousel,
   ReleaseStrip,
   TrendingGamesList,
   TrendingReviewCarousel,
+  useHomeV5HeroFocus,
+  useLibrarySummary,
   WhatToPlayHomeBlock,
 } from "@repo/ui";
+import { AppPage } from "@/components/general/AppPage.tsx";
+import { HomeActivityShelf } from "@/components/home/HomeActivityShelf";
+import { HomeV5MobileTopbar } from "@/components/home/HomeV5MobileTopbar";
+import homeV5Styles from "@/components/home/home-v5.module.css";
+import { useMobileCaptureUpload } from "@/components/captures/useMobileCaptureUpload";
+import { IonButton, IonRefresher, IonRefresherContent } from "@ionic/react";
+import { Skeleton, Stack } from "@mantine/core";
+import { useTranslation } from "@repo/locales";
 import { ActivityResponseDto, OnboardingFocusMode } from "@repo/wrapper/server";
+import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import { IconCamera } from "@tabler/icons-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { useRef } from "react";
-import ActivityType = ActivityResponseDto.type;
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const HomeViewPresenter = buildPresenterComponent("HomeView", HomeView);
 const RecentBlogPostsPresenter = buildPresenterComponent(
@@ -35,23 +52,63 @@ const HomeReleasesPresenter = buildPresenterComponent(
   ReleaseStrip,
 );
 
+/** Same threshold as `HomeV5FirstVisitHero`/`HomeV5DailyCard`/Guild first visit. */
+const FIRST_VISIT_MAX_GAMES = 5;
+
+/**
+ * Reads the Home V5 blocks share; pull-to-refresh invalidates each root so the
+ * hero, Daily, events, trending, captures, rails and library state refresh.
+ */
+const HOME_REFRESH_QUERY_KEYS: readonly (readonly unknown[])[] = [
+  ["library"],
+  ["game", "all", "collectionType"],
+  ["recommendation"],
+  ["statistics", "trending"],
+  ["activities"],
+  ["activity"],
+  ["captures"],
+  ["comments"],
+  ["posts", "feed"],
+  ["blog"],
+  ["recap"],
+  ["awards"],
+  ["daily"],
+  ["guild"],
+  ["playtime"],
+  ["connections"],
+  ["onboarding"],
+  ["achievements"],
+  ["userProfile"],
+];
+
+function refreshHomeQueries(queryClient: QueryClient) {
+  return Promise.all(
+    HOME_REFRESH_QUERY_KEYS.map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey: [...queryKey] }),
+    ),
+  );
+}
+
 // Entrance animation plays only on the first Home mount after the app opens.
 let homeEntrancePlayed = false;
 
-const HomePage = () => {
+function useHomeEntranceAnimation() {
   const [animateEntrance] = useState(() => !homeEntrancePlayed);
   useEffect(() => {
     homeEntrancePlayed = true;
   }, []);
+  return animateEntrance;
+}
 
+/** Console experience (Xbox theme): the existing console Home, unchanged. */
+const ConsoleHomePage = () => {
+  const animateEntrance = useHomeEntranceAnimation();
   const { t } = useTranslation();
   const contentRef =
     useRef<
       import("react").ComponentRef<typeof import("@ionic/react").IonContent>
     >(null);
-
   const queryClient = useQueryClient();
-
   const userId = useUserId();
   const captureUpload = useMobileCaptureUpload({ userId });
   // Routes of the features behind each onboarding focus mode (the journal is
@@ -74,7 +131,7 @@ const HomePage = () => {
   const lastReviewsShelf = (
     <HomeActivityShelf
       title={t("home.lastReviews")}
-      type={ActivityType.REVIEW}
+      type={ActivityResponseDto.type.REVIEW}
     />
   );
   // M5: the compact Community feed carries its own title + "see all" link to
@@ -117,42 +174,14 @@ const HomePage = () => {
       <IonRefresher
         slot={"fixed"}
         onIonRefresh={async (evt) => {
-          const promises: Promise<unknown>[] = [
-            queryClient.invalidateQueries({
-              queryKey: ["game", "all", "collectionType"],
-            }),
-            queryClient.invalidateQueries({
-              queryKey: ["recommendation"],
-            }),
-            queryClient.invalidateQueries({
-              queryKey: ["activities"],
-            }),
-            queryClient.invalidateQueries({
-              queryKey: ["comments"],
-            }),
-            queryClient.invalidateQueries({
-              queryKey: ["posts", "feed"],
-            }),
-            queryClient.invalidateQueries({
-              queryKey: ["blog"],
-            }),
-            queryClient.invalidateQueries({
-              queryKey: ["recap"],
-            }),
-            queryClient.invalidateQueries({
-              queryKey: ["captures"],
-            }),
-          ];
-
-          await Promise.all(promises);
-
+          await refreshHomeQueries(queryClient);
           evt.detail.complete();
         }}
       >
         <IonRefresherContent />
       </IonRefresher>
       {/*<HomeFab contentRef={contentRef} />*/}
-      <BackToTopButton />
+      <BackToTopButton stackAboveFab={false} />
       <OnboardingHomeHeader
         focusHrefs={onboardingFocusHrefs}
         className={"mb-4"}
@@ -185,6 +214,187 @@ const HomePage = () => {
       {captureUpload.modals}
     </AppPage>
   );
+};
+
+interface CaptureUploadControls {
+  openUpload: () => void;
+  modals: ReactNode;
+}
+
+const HomeV5Events = () => <HomeEventsSection layout={"mobile"} />;
+
+/** M1: signed in with 5+ shelf games. */
+const SignedInHome = ({
+  captureUpload,
+}: {
+  captureUpload: CaptureUploadControls;
+}) => {
+  const { isTrendingFallback } = useHomeV5HeroFocus();
+
+  return (
+    <>
+      <HomeV5Hero layout={"mobile"} />
+      <HomeV5DailyCard layout={"mobile"} />
+      <HomeV5Events />
+      <HomeV5WhatToPlay layout={"mobile"} />
+      <HomeV5Guild layout={"mobile"} />
+      <HomeV5ContextualShortcut layout={"mobile"} />
+      <HomeV5Trending layout={"mobile"} hidden={isTrendingFallback} />
+      <HomeV5Captures layout={"mobile"} onUpload={captureUpload.openUpload} />
+      <HomeV5RecentReviews />
+      <HomeV5Blog layout={"mobile"} placement={"main"} />
+      <HomeV5Activity layout={"mobile"} />
+      <HomeReleasesPresenter />
+    </>
+  );
+};
+
+/** M3: signed in with fewer than 5 shelf games. */
+const FirstVisitHome = ({
+  captureUpload,
+}: {
+  captureUpload: CaptureUploadControls;
+}) => {
+  return (
+    <>
+      <HomeV5FirstVisitHero layout={"mobile"} />
+      <HomeV5DailyCard layout={"mobile"} />
+      <HomeV5Events />
+      <HomeV5Guild layout={"mobile"} />
+      <HomeV5ContextualShortcut layout={"mobile"} />
+      <HomeV5Trending layout={"mobile"} />
+      <HomeV5Captures layout={"mobile"} onUpload={captureUpload.openUpload} />
+      <HomeV5RecentReviews />
+      <HomeV5Blog layout={"mobile"} placement={"main"} />
+      <HomeV5Activity layout={"mobile"} />
+      <HomeReleasesPresenter />
+    </>
+  );
+};
+
+/** M2/M2b: visitor. The visitor hero carries the Daily playable and its CTA. */
+const VisitorHome = () => {
+  return (
+    <>
+      <HomeV5VisitorHero layout={"mobile"} />
+      <HomeV5Trending layout={"mobile"} />
+      <HomeV5Events />
+      <HomeV5DailyRanking layout={"mobile"} />
+      <HomeV5BringGames layout={"mobile"} />
+      <HomeV5Captures layout={"mobile"} />
+      <HomeV5RecentReviews />
+      <HomeV5Guild layout={"mobile"} />
+      <HomeV5Blog layout={"mobile"} placement={"main"} />
+      <HomeV5Activity layout={"mobile"} />
+      <HomeReleasesPresenter />
+    </>
+  );
+};
+
+const HomeV5Loading = () => (
+  <div
+    data-testid={"home-v5-skeleton"}
+    aria-busy={"true"}
+    className={homeV5Styles.stack}
+  >
+    <Skeleton height={300} radius={12} />
+    <Skeleton height={273} radius={12} />
+    <Skeleton height={140} radius={12} />
+  </div>
+);
+
+/** Default experience (GameNode and Ruins themes): Home V5 (Figma 10/12). */
+const HomeV5Page = () => {
+  const animateEntrance = useHomeEntranceAnimation();
+  const session = authClient.useSession();
+  const userId = useUserId();
+  const queryClient = useQueryClient();
+  const captureUpload = useMobileCaptureUpload({ userId });
+  const librarySummary = useLibrarySummary({
+    ownerId: userId,
+    enabled: !!userId,
+  });
+
+  const sessionPending = session.isPending;
+  const libraryPending = !!userId && librarySummary.isLoading;
+  const loading = sessionPending || libraryPending;
+  const isFirstVisit =
+    !!userId &&
+    librarySummary.data != undefined &&
+    librarySummary.data.total < FIRST_VISIT_MAX_GAMES;
+  const topbarState = loading
+    ? "loading"
+    : !userId
+      ? "visitor"
+      : isFirstVisit
+        ? "firstVisit"
+        : "signedIn";
+
+  const sessionUser = session.data?.user;
+  const userInitial = (sessionUser?.name ?? sessionUser?.email ?? "")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
+  return (
+    <AppPage
+      topbar={
+        <HomeV5MobileTopbar
+          state={topbarState}
+          userId={userId}
+          userInitial={userInitial}
+          onCamera={captureUpload.openUpload}
+        />
+      }
+      contentProps={{
+        fixedSlotPlacement: "before",
+        style: {
+          containerType: "inline-size",
+          "--gn-home-v5-top-space":
+            "calc(var(--ion-safe-area-top, 0px) + 60px)",
+          "--padding-top": "var(--gn-home-v5-top-space)",
+          "--console-backdrop-pull": "var(--gn-home-v5-top-space)",
+        },
+      }}
+    >
+      <IonRefresher
+        slot={"fixed"}
+        onIonRefresh={async (evt) => {
+          await refreshHomeQueries(queryClient);
+          evt.detail.complete();
+        }}
+      >
+        <IonRefresherContent />
+      </IonRefresher>
+      <BackToTopButton stackAboveFab={false} />
+      {loading ? (
+        <HomeV5Loading />
+      ) : (
+        <div
+          className={cn(homeV5Styles.stack, animateEntrance && "gn-home-enter")}
+        >
+          {!userId ? (
+            <VisitorHome />
+          ) : isFirstVisit ? (
+            <FirstVisitHome captureUpload={captureUpload} />
+          ) : (
+            <SignedInHome captureUpload={captureUpload} />
+          )}
+        </div>
+      )}
+      {captureUpload.modals}
+    </AppPage>
+  );
+};
+
+const HomePage = () => {
+  const experience = useAppExperience();
+
+  if (experience === "console") {
+    return <ConsoleHomePage />;
+  }
+
+  return <HomeV5Page />;
 };
 
 export default HomePage;
