@@ -9,6 +9,7 @@ import {
 import { Group, SimpleGrid, Stack } from "@mantine/core";
 import {
   ActivityItemSkeletons,
+  authClient,
   BackToTopButton,
   buildGameCategoryFilters,
   buildPresenterComponent,
@@ -24,6 +25,22 @@ import {
   HomeCapturesSkeleton,
   HomeEventsSection,
   HomeGameHero,
+  HomeV5Activity,
+  HomeV5Blog,
+  HomeV5BringGames,
+  HomeV5Captures,
+  HomeV5ContextualShortcut,
+  HomeV5DailyCard,
+  HomeV5DailyRanking,
+  HomeV5FirstVisitHero,
+  HomeV5Guild,
+  HomeV5Hero,
+  HomeV5HeroSearch,
+  HomeV5RecentReviews,
+  HomeV5Trending,
+  HomeV5VisitorHero,
+  HomeV5WeekReleases,
+  HomeV5WhatToPlay,
   HomeView,
   OnboardingHomeHeader,
   prefetchHomeHero,
@@ -31,6 +48,8 @@ import {
   ReleaseStripSkeleton,
   TrendingReviewCarouselSkeleton,
   useAppExperience,
+  useHomeV5HeroFocus,
+  useLibrarySummary,
   useSearchGames,
   useUrlState,
   useUserId,
@@ -155,10 +174,10 @@ const HomeReleasesPresenter = buildPresenterComponent("HomeReleases", () => (
   <LazyReleaseStrip />
 ));
 
-const HomePage = () => {
+/** Console (Xbox) experience: unchanged pre-V5 composition. */
+const ConsoleHomePage = () => {
   const { t } = useTranslation();
   const userId = useUserId();
-  const experience = useAppExperience();
 
   const [layout, setLayout] = useLocalStorage<GameViewLayoutOption>({
     key: "search-game-view-layout",
@@ -287,11 +306,7 @@ const HomePage = () => {
   );
 
   return (
-    <div
-      className={"contents"}
-      data-xbox-focus-color={experience === "console" ? "true" : undefined}
-    >
-      <OpenGraph title={"GameNode"} />
+    <div className={"contents"} data-xbox-focus-color={"true"}>
       {/* Above the hero's full-bleed artwork, which is painted under it. */}
       <OnboardingHomeHeader
         part={"resume"}
@@ -339,6 +354,306 @@ const HomePage = () => {
         </Stack>
       </HomeViewPresenter>
     </div>
+  );
+};
+
+const FIRST_VISIT_MAX_GAMES = 5;
+
+type HomeV5Variant = "loading" | "visitor" | "firstVisit" | "signedIn";
+
+/**
+ * Home V5 state per frame: visitor (W2/W2b), first visit (W3: signed in with
+ * fewer than 5 shelf games) or signed in (W1). Waits for the session and, when
+ * signed in, for the library summary so the page never flashes the wrong hero.
+ */
+function useHomeV5Variant(userId: string | undefined): HomeV5Variant {
+  const session = authClient.useSession();
+  const library = useLibrarySummary({ ownerId: userId, enabled: !!userId });
+
+  if (!userId) {
+    return session.isPending ? "loading" : "visitor";
+  }
+  if (library.isPending) return "loading";
+  if (library.isError || library.data == null) return "signedIn";
+  return library.data.total < FIRST_VISIT_MAX_GAMES
+    ? "firstVisit"
+    : "signedIn";
+}
+
+type HomeV5BodyVariant = Exclude<HomeV5Variant, "loading">;
+
+function HomeV5Body({
+  variant,
+  trendingHidden = false,
+}: {
+  variant: HomeV5BodyVariant;
+  trendingHidden?: boolean;
+}) {
+  const visitor = variant === "visitor";
+
+  return (
+    <div className={"flex w-full flex-col gap-12"}>
+      <HomeEventsSection layout={"web"} />
+      {/* Main 896 / side 336 with a 48 gap inside the 1280 content width (W1-W3). */}
+      <div className={"flex w-full flex-col gap-12 lg:flex-row lg:items-start"}>
+        <div className={"flex min-w-0 flex-1 flex-col gap-12"}>
+          {visitor ? (
+            <>
+              <HomeV5Trending layout={"web"} />
+              <HomeV5BringGames layout={"web"} />
+              <HomeV5Captures layout={"web"} />
+              <HomeV5RecentReviews layout={"web"} />
+            </>
+          ) : variant === "firstVisit" ? (
+            <>
+              <HomeV5Trending layout={"web"} />
+              <HomeV5Captures layout={"web"} />
+              <HomeV5RecentReviews layout={"web"} />
+            </>
+          ) : (
+            <>
+              <HomeV5WhatToPlay layout={"web"} />
+              <HomeV5Trending layout={"web"} hidden={trendingHidden} />
+              <HomeV5Captures layout={"web"} />
+              <HomeV5RecentReviews layout={"web"} />
+            </>
+          )}
+        </div>
+        <aside className={"flex w-full shrink-0 flex-col gap-7 lg:w-[336px]"}>
+          {visitor ? (
+            <>
+              <HomeV5DailyRanking layout={"web"} />
+              <HomeV5Guild layout={"web"} />
+              <HomeV5Activity layout={"web"} />
+              <HomeV5WeekReleases layout={"web"} />
+              <HomeV5Blog layout={"web"} />
+            </>
+          ) : (
+            <>
+              <HomeV5DailyCard layout={"web"} />
+              <HomeV5Guild layout={"web"} />
+              <HomeV5ContextualShortcut layout={"web"} />
+              <HomeV5Activity layout={"web"} />
+              <HomeV5WeekReleases layout={"web"} />
+              <HomeV5Blog layout={"web"} />
+            </>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Signed-in (W1) sections need the hero's focus source so "Em alta esta semana"
+ * hides when the hero already falls back to trending.
+ */
+function HomeV5SignedInBody() {
+  const { isTrendingFallback } = useHomeV5HeroFocus();
+  return <HomeV5Body variant={"signedIn"} trendingHidden={isTrendingFallback} />;
+}
+
+function HomeV5LoadingSkeleton() {
+  return (
+    <div
+      data-slot={"home-v5-skeleton"}
+      aria-busy={"true"}
+      className={"flex w-full animate-pulse flex-col"}
+    >
+      <div className={"h-[440px] w-full rounded-xl bg-paper-1"} />
+      <div className={"mt-4 h-11 w-full rounded-lg bg-paper-3"} />
+      <div className={"mt-12 flex flex-col gap-12 lg:flex-row lg:items-start"}>
+        <div className={"flex min-w-0 flex-1 flex-col gap-12"}>
+          <div className={"h-[256px] w-full rounded-xl bg-paper-1"} />
+          <div className={"h-[272px] w-full rounded-xl bg-paper-1"} />
+          <div className={"h-[160px] w-full rounded-xl bg-paper-1"} />
+        </div>
+        <aside
+          className={"flex w-full shrink-0 flex-col gap-7 lg:w-[336px]"}
+        >
+          <div className={"h-[273px] w-full rounded-xl bg-paper-1"} />
+          <div className={"h-[280px] w-full rounded-xl bg-paper-1"} />
+          <div className={"h-[140px] w-full rounded-xl bg-paper-1"} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/** Default experience (GameNode and Ruins): Home V5 composition. */
+const V5HomePage = () => {
+  const { t } = useTranslation();
+  const userId = useUserId();
+  const variant = useHomeV5Variant(userId);
+
+  const [layout] = useLocalStorage<GameViewLayoutOption>({
+    key: "search-game-view-layout",
+    defaultValue: "grid",
+    // prevents SSR errors
+    getInitialValueInEffect: true,
+  });
+
+  const [searchParameters, setSearchParameters] = useUrlState({
+    query: "",
+    page: 1,
+    includeExtraContent: false,
+  });
+
+  const [debouncedQuery] = useDebouncedValue(searchParameters.query, 500);
+
+  // Same scroll reset as the console home: a new query starts at the top,
+  // where the field and the first results are. Skipped on the first render so
+  // a reload keeps the browser's scroll restoration.
+  const lastScrolledQueryRef = useRef(debouncedQuery);
+  useEffect(() => {
+    if (lastScrolledQueryRef.current === debouncedQuery) return;
+    lastScrolledQueryRef.current = debouncedQuery;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [debouncedQuery]);
+
+  const isQueryEnabled =
+    searchParameters.query != undefined && searchParameters.query.length > 2;
+
+  const { data, isLoading, isSuccess, isError, error } = useSearchGames(
+    {
+      query: debouncedQuery,
+      category: buildGameCategoryFilters({
+        includeExtraContent: searchParameters.includeExtraContent,
+        includeDlcs: searchParameters.includeExtraContent,
+      }),
+      page: searchParameters.page,
+    },
+    isQueryEnabled,
+  );
+
+  const isEmpty =
+    isQueryEnabled && isSuccess && data?.data?.items?.length === 0;
+
+  const enablePagination = (data?.pagination?.totalPages ?? 1) > 1;
+
+  const searchBlock = (
+    <HomeV5HeroSearch
+      initialValue={searchParameters.query}
+      onChange={(query) => {
+        // a new (or cleared) query always starts from the first page
+        setSearchParameters({ query, page: 1 });
+      }}
+      includeExtraContent={searchParameters.includeExtraContent}
+      onExtraContentChange={(value) =>
+        setSearchParameters({ includeExtraContent: value })
+      }
+    />
+  );
+
+  const searchResults = (
+    <GameView
+      layout={layout}
+      cols={{ base: 4, md: 6, lg: 8, "2xl": 10, "3xl": 12 }}
+    >
+      {isQueryEnabled && isError && (
+        <CenteredErrorMessage message={getErrorMessage(error)} />
+      )}
+      {isEmpty && (
+        <CenteredErrorMessage message={t("home.noResultsTryAgain")} />
+      )}
+      <GameView.Content items={isQueryEnabled ? data?.data?.items : undefined}>
+        <GameView.LoadingSkeletons isVisible={isQueryEnabled && isLoading} />
+      </GameView.Content>
+      {isQueryEnabled && enablePagination && (
+        <GameView.Pagination
+          className={"mt-4"}
+          page={searchParameters.page}
+          paginationInfo={data?.pagination}
+          onPaginationChange={(page) => setSearchParameters({ page })}
+        />
+      )}
+    </GameView>
+  );
+
+  return (
+    // Cancels the shell Container's 16px inline padding so the composition can
+    // use the full 1280px design width (main 896 + gap 48 + side 336).
+    <div className={"-mx-4"}>
+      <div className={"mx-auto w-full max-w-[1280px]"}>
+        {variant === "loading" ? (
+          <HomeV5LoadingSkeleton />
+        ) : (
+          <>
+            {variant === "visitor" ? (
+              <>
+                <div
+                  className={cn(
+                    isQueryEnabled
+                      ? "hidden"
+                      : // Pull the hero box to the page top so its backdrop art
+                        // paints under the transparent shell header, and give
+                        // the padding back so the content keeps its offset.
+                        "mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)))] [&>section]:pt-[calc(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+18px)]",
+                  )}
+                  aria-hidden={isQueryEnabled || undefined}
+                >
+                  <HomeV5VisitorHero layout={"web"} />
+                </div>
+                <div className={cn(isQueryEnabled ? "pt-0" : "mt-12")}>
+                  {searchBlock}
+                </div>
+              </>
+            ) : variant === "firstVisit" ? (
+              <div
+                className={cn(
+                  !isQueryEnabled &&
+                    // Same full-bleed pull as the visitor and signed-in heroes.
+                    "mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)))] [&>section]:pt-[calc(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+22px)]",
+                )}
+              >
+                <HomeV5FirstVisitHero
+                  layout={"web"}
+                  search={searchBlock}
+                  searchActive={isQueryEnabled}
+                />
+              </div>
+            ) : (
+              <HomeV5Hero
+                layout={"web"}
+                search={searchBlock}
+                searchActive={isQueryEnabled}
+              />
+            )}
+
+            {isQueryEnabled && (
+              <section data-slot={"home-v5-search-results"} className={"mt-6"}>
+                {searchResults}
+              </section>
+            )}
+
+            <div
+              data-slot={"home-v5-sections"}
+              aria-hidden={isQueryEnabled || undefined}
+              className={cn("mt-12", isQueryEnabled && "hidden")}
+            >
+              {variant === "signedIn" ? (
+                <HomeV5SignedInBody />
+              ) : (
+                <HomeV5Body
+                  variant={variant === "visitor" ? "visitor" : "firstVisit"}
+                />
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const HomePage = () => {
+  const experience = useAppExperience();
+
+  return (
+    <>
+      <OpenGraph title={"GameNode"} />
+      {experience === "console" ? <ConsoleHomePage /> : <V5HomePage />}
+    </>
   );
 };
 

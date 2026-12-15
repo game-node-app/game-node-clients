@@ -177,6 +177,7 @@ vi.mock("@repo/ui", async () => {
       hasNextPage: false,
       fetchNextPage: vi.fn(),
     }),
+    useAppExperience: () => "console",
     useRouter: () => ({
       pathname: "/",
       back: () => {},

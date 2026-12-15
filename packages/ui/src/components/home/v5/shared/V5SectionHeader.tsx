@@ -1,0 +1,124 @@
+import type { ReactNode } from "react";
+import { cn, Link } from "#@/util";
+
+export type V5Layout = "web" | "mobile";
+
+export interface V5SectionAction {
+  /** Localized label; links keep their trailing " →" in the copy. */
+  label: string;
+  href?: string;
+  onClick?: () => void;
+}
+
+export interface V5SectionHeaderProps {
+  title: string;
+  layout: V5Layout;
+  actions?: V5SectionAction[];
+  /**
+   * Main-column section (`section`, Figma 18/600 web / 16/600 mobile) or rail
+   * header (`rail`, Figma 15/600 on both layouts with 12/500 actions).
+   */
+  size?: "section" | "rail";
+}
+
+/** Gap between the header row and the section content (Figma 16 / 12). */
+export const V5_SECTION_CONTENT_GAP: Record<V5Layout, string> = {
+  web: "gap-4",
+  mobile: "gap-3",
+};
+
+/** Vertical rhythm of the sections inside the main column (Figma 48 / 12). */
+export const V5_SECTION_STACK_GAP: Record<V5Layout, string> = {
+  web: "gap-12",
+  mobile: "gap-4",
+};
+
+const actionClassName = (layout: V5Layout, rail: boolean) =>
+  cn(
+    "cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 font-medium no-underline text-subtle hover:text-foreground",
+    rail || layout === "mobile"
+      ? "text-[12px] leading-[1.42]"
+      : "text-[13px] leading-[1.42]",
+  );
+
+/**
+ * Header shared by every Home V5 section: the section title on the left and
+ * optional actions (links or buttons) on the right. Section: web 18/600 title
+ * with 13/500 muted actions, mobile 16/600 with 12/500. Rail: web and mobile
+ * 15/600 title with 12/500 muted actions.
+ */
+export function V5SectionHeader({
+  title,
+  layout,
+  actions,
+  size = "section",
+}: V5SectionHeaderProps) {
+  const rail = size === "rail";
+  const visibleActions = (actions ?? []).filter(
+    (action) => action.label.length > 0,
+  );
+
+  return (
+    <div
+      data-slot="home-v5-section-header"
+      data-size={size}
+      className={cn(
+        "flex w-full items-center justify-between gap-3",
+        rail
+          ? layout === "web"
+            ? "leading-[1.4]"
+            : "leading-[1.42]"
+          : layout === "web"
+            ? "leading-[1.25]"
+            : "leading-[1.42]",
+      )}
+    >
+      <h2
+        className={cn(
+          "m-0 min-w-0 truncate font-semibold text-foreground",
+          rail
+            ? "text-[15px]"
+            : layout === "web"
+              ? "text-[18px]"
+              : "text-[16px]",
+        )}
+      >
+        {title}
+      </h2>
+      {visibleActions.length > 0 && (
+        <div
+          className={cn(
+            "flex shrink-0 items-center",
+            layout === "web" ? "gap-4" : "gap-3",
+          )}
+        >
+          {visibleActions.map((action) => {
+            const label: ReactNode = action.label;
+            if (action.href != null) {
+              return (
+                <Link
+                  key={action.label}
+                  href={action.href}
+                  className={actionClassName(layout, rail)}
+                >
+                  {label}
+                </Link>
+              );
+            }
+
+            return (
+              <button
+                key={action.label}
+                type="button"
+                onClick={action.onClick}
+                className={actionClassName(layout, rail)}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

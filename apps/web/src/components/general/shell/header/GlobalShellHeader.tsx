@@ -3,9 +3,10 @@ import { TopbarIconButton } from "@/components/general/shell/header/TopbarIconBu
 import { Button } from "@mantine/core";
 import { toggleSpotlight } from "@mantine/spotlight";
 import { useTranslation } from "@repo/locales";
-import { GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
+import { authClient, GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
 import { IconMenu2 } from "@tabler/icons-react";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { CommandCenterContextProvider } from "../command-center/context/CommandCenterContext";
@@ -45,7 +46,12 @@ export default function GlobalShellHeader({
   toggleSidebar,
 }: IGlobalShellHeaderProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const userId = useUserId();
+  const session = authClient.useSession();
+  const isHome = router.pathname === "/home";
+  // Home V5 waits for the session before choosing visitor vs signed-in actions.
+  const homeSessionPending = isHome && !userId && session.isPending;
   const [modifierKey, setModifierKey] = useState("Ctrl");
 
   useEffect(() => {
@@ -63,8 +69,9 @@ export default function GlobalShellHeader({
     <div className="mx-4 flex h-14 items-center gap-2 rounded-md bg-transparent px-4">
       <CommandCenterContextProvider>
         <CommandCenterModalOutlet />
-        {/* Search is signed-in only for the default experience. */}
-        {userId && <CommandCenter />}
+        {/* V5 Home exposes the search palette to visitors too; other public
+            pages keep the previous signed-in-only button. */}
+        {(userId || isHome) && <CommandCenter />}
       </CommandCenterContextProvider>
       <TopbarIconButton
         label={t("navigation.menu")}
@@ -84,7 +91,34 @@ export default function GlobalShellHeader({
         <GameNodeLogo className="h-7 w-[72.8px]" />
       </Link>
       <div className="flex-1" />
-      {!userId && (
+      {!userId && isHome ? (
+        homeSessionPending ? null : (
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label={t("navigation.search")}
+              onClick={toggleSpotlight}
+              className="flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-solid border-line bg-paper-7/70 text-foreground transition-colors hover:bg-paper-7/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-5"
+            >
+              <NavSearchIcon size={17} />
+            </button>
+            <Link
+              href="/auth"
+              prefetch={false}
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.12] px-[18px] text-[14px] font-semibold leading-[1.4] text-foreground no-underline transition-colors hover:bg-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-5"
+            >
+              {t("daily.ranking.signIn.signIn")}
+            </Link>
+            <Link
+              href="/auth"
+              prefetch={false}
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-foreground px-[18px] text-[14px] font-semibold leading-[1.4] text-body no-underline transition-colors hover:bg-foreground/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-5"
+            >
+              {t("daily.ranking.signIn.create")}
+            </Link>
+          </div>
+        )
+      ) : !userId ? (
         <Button
           component={Link}
           href="/auth"
@@ -93,7 +127,7 @@ export default function GlobalShellHeader({
         >
           {t("auth.signIn")}
         </Button>
-      )}
+      ) : null}
       {userId && (
         <>
           <TopbarIconButton

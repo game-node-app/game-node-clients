@@ -1,0 +1,27 @@
+.root {
+  width: 100%;
+}
+
+/* Figma keycap: 4px radius, 11px medium, canvas fill and subtle border. */
+.root :global(kbd) {
+  display: inline-flex;
+  height: auto;
+  min-width: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border: 1px solid var(--gn-line);
+  border-radius: 4px;
+  background: var(--gn-body);
+  color: var(--gn-dimmed-2);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+@media (max-width: 47.99em) {
+  .root :global(kbd) {
+    display: none;
+  }
+}

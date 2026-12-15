@@ -1,0 +1,20 @@
+.stack {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 24px;
+}
+
+/*
+ * The visitor and first-visit heroes paint their backdrop over their own box
+ * (`inset-block: 0`). Home V5 starts the page under the floating topbar, so
+ * pull the hero box up behind the status bar/topbar and give the space back as
+ * top padding: the artwork covers the topbar (Figma M2/M3) while the content
+ * stays below it.
+ */
+.stack [data-v5-visitor-hero],
+.stack [data-v5-first-visit-hero] {
+  margin-top: calc(-1 * var(--gn-home-v5-top-space, 0px));
+  padding-top: var(--gn-home-v5-top-space, 0px);
+}

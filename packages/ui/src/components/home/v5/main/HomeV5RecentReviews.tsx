@@ -1,0 +1,212 @@
+import { useTranslation } from "@repo/locales";
+import {
+  ActivityResponseDto as Activity,
+  StatisticsSourceRequestDto,
+  type Game,
+} from "@repo/wrapper/server";
+import { IconStar, IconStarFilled } from "@tabler/icons-react";
+import { useLatestActivities } from "#@/components/activity/hooks/useLatestActivities";
+import {
+  GAME_COVER_PLACEHOLDER,
+  useGameCoverImage,
+} from "#@/components/game/hooks/useGameCoverImage";
+import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
+import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
+import { cn, Link } from "#@/util";
+import {
+  V5_SECTION_CONTENT_GAP,
+  V5SectionHeader,
+  type V5Layout,
+} from "../shared";
+import { extractHomeV5ReviewExcerpt, getHomeV5StarStates } from "./mainModel";
+
+const REVIEWS_LIMIT = 2;
+
+export interface HomeV5RecentReviewsProps {
+  layout: V5Layout;
+}
+
+function ReviewCover({ game }: { game: Game | null | undefined }) {
+  const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG_2X);
+
+  return (
+    <img
+      src={src ?? GAME_COVER_PLACEHOLDER}
+      onError={onError}
+      alt={""}
+      loading={"lazy"}
+      decoding={"async"}
+      className={"h-[70px] w-[52px] shrink-0 rounded-sm object-cover"}
+    />
+  );
+}
+
+function ReviewStars({ rating }: { rating: number }) {
+  const stars = getHomeV5StarStates(rating);
+
+  return (
+    <span
+      className={"inline-flex shrink-0 items-center gap-px leading-none"}
+      aria-label={`${rating.toFixed(1)} / 5`}
+    >
+      {stars.map((filled, index) =>
+        filled ? (
+          <IconStarFilled
+            key={index}
+            size={12}
+            className={"text-brand-5"}
+            aria-hidden
+          />
+        ) : (
+          <IconStar
+            key={index}
+            size={12}
+            className={"text-subtle"}
+            aria-hidden
+          />
+        ),
+      )}
+    </span>
+  );
+}
+
+function ReviewRow({ activity }: { activity: Activity }) {
+  const { t } = useTranslation();
+  const review = activity.review;
+  const statistics = useItemStatistics(
+    review?.id,
+    StatisticsSourceRequestDto.sourceType.REVIEW,
+  );
+
+  if (!review) return null;
+
+  const game = activity.game ?? review.game ?? null;
+  const username = activity.profile?.username ?? review.profile?.username ?? "";
+  const commentsCount = statistics.data?.commentsCount ?? 0;
+  const excerpt = extractHomeV5ReviewExcerpt(review.content);
+  const gameId = review.gameId ?? game?.id;
+  const href =
+    gameId != null
+      ? `/game/${gameId}?tab=reviews&reviewId=${review.id}`
+      : undefined;
+
+  const content = (
+    <>
+      <ReviewCover game={game} />
+      <div className={"flex min-w-0 flex-1 flex-col gap-1.5"}>
+        <div className={"flex min-w-0 items-center gap-2"}>
+          <p
+            className={
+              "m-0 truncate text-[14px] font-semibold leading-[1.42] text-foreground"
+            }
+          >
+            {game?.name ?? ""}
+          </p>
+          <ReviewStars rating={review.rating} />
+        </div>
+        {excerpt.length > 0 && (
+          <p
+            className={
+              "m-0 line-clamp-3 text-[13px] leading-[1.42] text-subtle"
+            }
+          >
+            {excerpt}
+          </p>
+        )}
+        <p className={"m-0 truncate text-[12px] leading-[1.42] text-subtle"}>
+          {commentsCount > 0
+            ? t("home.v5.main.reviews.bylineComments", {
+                username,
+                count: commentsCount,
+              })
+            : t("home.v5.main.reviews.bylineNoComments", { username })}
+        </p>
+      </div>
+    </>
+  );
+
+  if (!href) {
+    return (
+      <article
+        data-slot="home-v5-review"
+        className={"flex min-w-0 items-start gap-3.5"}
+      >
+        {content}
+      </article>
+    );
+  }
+
+  return (
+    <Link
+      href={href}
+      data-slot="home-v5-review"
+      className={
+        "group flex min-w-0 items-start gap-3.5 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      }
+    >
+      {content}
+    </Link>
+  );
+}
+
+function RecentReviewsWeb() {
+  const { t } = useTranslation();
+  const activitiesQuery = useLatestActivities(
+    undefined,
+    0,
+    REVIEWS_LIMIT,
+    Activity.type.REVIEW,
+  );
+
+  const reviews = (activitiesQuery.data?.data ?? [])
+    .filter((activity) => activity.review != null)
+    .slice(0, REVIEWS_LIMIT);
+
+  if (
+    activitiesQuery.isLoading ||
+    activitiesQuery.isError ||
+    reviews.length === 0
+  ) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-label={t("home.v5.main.reviews.title")}
+      data-slot="home-v5-recent-reviews"
+      className={cn(
+        "flex w-full flex-col overflow-hidden",
+        V5_SECTION_CONTENT_GAP["web"],
+      )}
+    >
+      <V5SectionHeader
+        title={t("home.v5.main.reviews.title")}
+        layout={"web"}
+        actions={[
+          {
+            label: t("home.v5.main.reviews.viewAll"),
+            href: "/activity/all",
+          },
+        ]}
+      />
+      <div aria-hidden className={"h-px w-full bg-line"} />
+      <div className={"grid w-full grid-cols-2 gap-9"}>
+        {reviews.map((activity) => (
+          <ReviewRow key={activity.id} activity={activity} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * "Reviews recentes" (web main column of W1/W2/W3). Two recent community
+ * reviews side by side with the game cover, brand stars, excerpt and comment
+ * byline; no like counts. Hidden when empty or failing; not part of the mobile
+ * frames, so mobile renders nothing.
+ */
+export function HomeV5RecentReviews({ layout }: HomeV5RecentReviewsProps) {
+  if (layout === "mobile") return null;
+
+  return <RecentReviewsWeb />;
+}

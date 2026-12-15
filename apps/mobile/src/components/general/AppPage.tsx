@@ -57,6 +57,12 @@ interface Props extends PropsWithChildren {
    * @default false
    */
   transparentHeader?: boolean | "media";
+  /**
+   * Replaces the Ionic toolbar with a custom topbar (Home V5 mobile). The
+   * topbar floats over the page content, edge to edge, under the status bar;
+   * the page adds its own top padding for it.
+   */
+  topbar?: React.ReactNode;
 }
 
 /**
@@ -72,6 +78,7 @@ const AppPage = ({
   contentProps,
   endButtons,
   transparentHeader = false,
+  topbar,
   children,
 }: Props) => {
   const userId = useUserId();
@@ -84,84 +91,95 @@ const AppPage = ({
     <IonPage>
       <IonHeader
         className={
-          overMedia
-            ? "ion-no-border gn-media-header absolute inset-x-0 top-0 z-20"
-            : "ion-no-border relative"
+          topbar != undefined
+            ? "ion-no-border absolute inset-x-0 top-0 z-20"
+            : overMedia
+              ? "ion-no-border gn-media-header absolute inset-x-0 top-0 z-20"
+              : "ion-no-border relative"
         }
       >
-        <IonToolbar
-          style={
-            overMedia
-              ? {
-                  "--background": "transparent",
-                  "--color": "var(--gn-media-text)",
-                  "--border-width": "0",
-                }
-              : transparentHeader
-                ? { "--background": "transparent" }
-                : undefined
-          }
-        >
-          <IonButtons slot={"start"}>
-            {withBackButton ? (
-              <IonBackButton />
-            ) : withMenuButton && signedOut ? (
-              <IonButton
-                fill={"solid"}
-                color={"primary"}
-                shape={"round"}
-                className={"ion-margin-start"}
-                style={{
-                  "--padding-start": "18px",
-                  "--padding-end": "18px",
-                  "--border-radius": "9999px",
-                  "--box-shadow": "none",
-                  height: "40px",
-                  minWidth: "88px",
-                  fontWeight: 700,
-                  fontSize: "14px",
-                  letterSpacing: "0.01em",
-                  textTransform: "none",
-                }}
-                onClick={() => {
-                  ionRouter.push("/m/auth", "forward");
-                }}
-              >
-                {t("actions.loginCta")}
-              </IonButton>
-            ) : withMenuButton ? (
-              <IonButton
-                onClick={() => {
-                  openMainMenu().catch(console.error);
-                }}
-              >
-                <UserAvatar userId={userId} size={32} radius={"xl"} />
-              </IonButton>
-            ) : (
-              <IonBackButton />
-            )}
-          </IonButtons>
-          {title != undefined &&
-            !overMedia &&
-            (subtitle ? (
-              <IonTitle>
-                <span className="block truncate text-[17px] leading-[20px] font-semibold">
-                  {title}
-                </span>
-                <span className="block truncate text-[12px] leading-[15px] font-normal text-dimmed-2">
-                  {subtitle}
-                </span>
-              </IonTitle>
-            ) : (
-              <IonTitle>{title}</IonTitle>
-            ))}
-          {(withSearch || endButtons) && (
-            <IonButtons slot={"end"}>
-              {endButtons}
-              {withSearch && <HeaderSearchButton />}
+        {topbar != undefined ? (
+          <div
+            className={"w-full"}
+            style={{ paddingTop: "var(--ion-safe-area-top, 0px)" }}
+          >
+            {topbar}
+          </div>
+        ) : (
+          <IonToolbar
+            style={
+              overMedia
+                ? {
+                    "--background": "transparent",
+                    "--color": "var(--gn-media-text)",
+                    "--border-width": "0",
+                  }
+                : transparentHeader
+                  ? { "--background": "transparent" }
+                  : undefined
+            }
+          >
+            <IonButtons slot={"start"}>
+              {withBackButton ? (
+                <IonBackButton />
+              ) : withMenuButton && signedOut ? (
+                <IonButton
+                  fill={"solid"}
+                  color={"primary"}
+                  shape={"round"}
+                  className={"ion-margin-start"}
+                  style={{
+                    "--padding-start": "18px",
+                    "--padding-end": "18px",
+                    "--border-radius": "9999px",
+                    "--box-shadow": "none",
+                    height: "40px",
+                    minWidth: "88px",
+                    fontWeight: 700,
+                    fontSize: "14px",
+                    letterSpacing: "0.01em",
+                    textTransform: "none",
+                  }}
+                  onClick={() => {
+                    ionRouter.push("/m/auth", "forward");
+                  }}
+                >
+                  {t("actions.loginCta")}
+                </IonButton>
+              ) : withMenuButton ? (
+                <IonButton
+                  onClick={() => {
+                    openMainMenu().catch(console.error);
+                  }}
+                >
+                  <UserAvatar userId={userId} size={32} radius={"xl"} />
+                </IonButton>
+              ) : (
+                <IonBackButton />
+              )}
             </IonButtons>
-          )}
-        </IonToolbar>
+            {title != undefined &&
+              !overMedia &&
+              (subtitle ? (
+                <IonTitle>
+                  <span className="block truncate text-[17px] leading-[20px] font-semibold">
+                    {title}
+                  </span>
+                  <span className="block truncate text-[12px] leading-[15px] font-normal text-dimmed-2">
+                    {subtitle}
+                  </span>
+                </IonTitle>
+              ) : (
+                <IonTitle>{title}</IonTitle>
+              ))}
+            {(withSearch || endButtons) && (
+              <IonButtons slot={"end"}>
+                {endButtons}
+                {withSearch && <HeaderSearchButton />}
+              </IonButtons>
+            )}
+          </IonToolbar>
+        )}
         <QueryProgressBar />
       </IonHeader>
       <ScrollableIonContent className={"ion-padding"} {...contentProps}>

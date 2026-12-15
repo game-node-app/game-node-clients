@@ -2076,6 +2076,7 @@ export type TranslationSchema = {
         visitorVotingAction: string;
         visitorVotingDescription: string;
         visitorVotingHeadline: string;
+        votingClosing: string;
         votingGoty: string;
         votingHeadline: string;
         votingHeadlineSingle: string;
@@ -2084,9 +2085,11 @@ export type TranslationSchema = {
         votingProgressCount: string;
         votingProgressLabel: string;
         votingSecondary: string;
+        votingStart: string;
       };
       recap: {
         closedDownload: string;
+        closedEyebrow: string;
         closedGames: string;
         closedHeadline: string;
         closedPrimary: string;
@@ -2102,6 +2105,7 @@ export type TranslationSchema = {
         visitorAction: string;
         visitorDescription: string;
         visitorHeadline: string;
+        visitorStatsCaption: string;
       };
       timeline: {
         nominations: string;
@@ -3229,6 +3233,345 @@ export type TranslationSchema = {
     trendingPause: string;
     trendingPlay: string;
     trendingError: string;
+    v5: {
+      daily: {
+        title: string;
+        subtitle: {
+          aJogar: string;
+          missing: string;
+          missingOne: string;
+          concluded: string;
+        };
+        streak: {
+          one: string;
+          other: string;
+        };
+        modes: {
+          cover: string;
+          artwork: string;
+          keywords: string;
+          specs: string;
+        };
+        modeProgress: string;
+        status: {
+          now: string;
+          lives: string;
+          livesOne: string;
+        };
+        cta: {
+          play: string;
+          continue: string;
+          playNow: string;
+          share: string;
+          saveStreak: string;
+        };
+        risk: {
+          warning: string;
+          warningOne: string;
+        };
+        visitor: {
+          won: {
+            cover: string;
+            artwork: string;
+            keywords: string;
+            specs: string;
+          };
+          lost: string;
+        };
+        footer: {
+          howToPlay: string;
+          ranking: string;
+          weekPosition: string;
+          playNext: string;
+        };
+        time: {
+          endsSoon: string;
+        };
+        ranking: {
+          thisWeek: string;
+          oneStep: string;
+          oneStepHint: string;
+        };
+      };
+      hero: {
+        eyebrow: {
+          recentlyPlayed: string;
+          recentlyPlayedNoCount: string;
+          playingNow: string;
+          playingNowNoCount: string;
+          trending: string;
+          trendingNoCount: string;
+        };
+        meta: {
+          hours: string;
+          playedToday: string;
+          playedYesterday: string;
+          playedDaysAgo: string;
+          inLibrarySince: string;
+        };
+        stores: {
+          steam: string;
+          playstation: string;
+          xbox: string;
+          epicGames: string;
+          gog: string;
+          nintendo: string;
+          amazonGames: string;
+          retroAchievements: string;
+        };
+        sync: {
+          upToDate: string;
+          upToDateNoTime: string;
+          syncing: string;
+          manual: string;
+          noStoreTitle: string;
+          noStoreBody: string;
+          connect: string;
+          reauthTitle: string;
+          reauthBody: string;
+          reauthBodyNoDate: string;
+          reconnect: string;
+          failedTitle: string;
+          retry: string;
+          suggestionStarted: string;
+          suggestionReturned: string;
+          suggestionBody: string;
+          moveToPlaying: string;
+          notNow: string;
+          time: {
+            now: string;
+            minutes: string;
+            hours: string;
+            days: string;
+          };
+        };
+        actions: {
+          review: string;
+          editReview: string;
+          addToShelf: string;
+          more: string;
+          changeStatus: string;
+          openGamePage: string;
+          favorite: string;
+          unfavorite: string;
+          addToCollection: string;
+          logPlaytime: string;
+        };
+        search: {
+          placeholder: string;
+          tip: string;
+          includeExtras: string;
+        };
+        a11y: {
+          covers: string;
+        };
+      };
+      visitor: {
+        hero: {
+          title: string;
+          titleWon: string;
+          titleLost: string;
+          description: string;
+          descriptionShort: string;
+          descriptionPlayed: string;
+          descriptionPlayedShort: string;
+          trendingLabel: string;
+          signUp: string;
+        };
+        daily: {
+          eyebrow: string;
+          question: string;
+          hint: string;
+          lives: string;
+          livesOne: string;
+          playingFootnote: string;
+          lost: string;
+          streakDay: string;
+          weekLabel: string;
+          weekday: {
+            mon: string;
+            tue: string;
+            wed: string;
+            thu: string;
+            fri: string;
+            sat: string;
+            sun: string;
+          };
+          saveStreak: string;
+          next: string;
+          resultFootnote: string;
+        };
+      };
+      firstVisit: {
+        eyebrow: string;
+        title: string;
+        description: string;
+        descriptionShort: string;
+        import: string;
+        importing: string;
+        search: string;
+        progress: string;
+        progressShort: string;
+        progressLabel: string;
+        addGame: string;
+        removeGame: string;
+        markedGame: string;
+      };
+      main: {
+        whatToPlay: {
+          subtitle: string;
+          adjust: string;
+          drawMobile: string;
+          mobileReason: string;
+        };
+        trending: {
+          title: string;
+          exploreWeb: string;
+          exploreMobile: string;
+          inLibrary: string;
+        };
+        captures: {
+          title: string;
+          upload: string;
+          viewGallery: string;
+          quote: string;
+        };
+        reviews: {
+          title: string;
+          viewAll: string;
+          bylineComments_one: string;
+          bylineComments_other: string;
+          bylineNoComments: string;
+        };
+        bringGames: {
+          title: string;
+          description: string;
+          cta: string;
+        };
+      };
+      rails: {
+        activity: {
+          titleSignedIn: string;
+          titleCommunity: string;
+          seeAll: string;
+          time: {
+            now: string;
+            minutes: string;
+            hours: string;
+            days: string;
+          };
+          actions: {
+            finished: string;
+            finishedNoGame: string;
+            started: string;
+            startedNoGame: string;
+            dropped: string;
+            droppedNoGame: string;
+            added: string;
+            addedNoGame: string;
+            addedMany_one: string;
+            addedMany_other: string;
+            reviewed: string;
+            reviewedNoGame: string;
+            reviewedMany_one: string;
+            reviewedMany_other: string;
+            posted: string;
+            postedNoGame: string;
+            postedMany_one: string;
+            postedMany_other: string;
+            followed: string;
+            followedNoTarget: string;
+            followedMany_one: string;
+            followedMany_other: string;
+            unlockedAchievement: string;
+            unlockedAchievementUnknown: string;
+            unlockedAchievements_one: string;
+            unlockedAchievements_other: string;
+            obtainedAchievements_one: string;
+            obtainedAchievements_other: string;
+            obtainedAchievementsNoGame_one: string;
+            obtainedAchievementsNoGame_other: string;
+            completedAllAchievements: string;
+            completedAllAchievementsNoGame: string;
+            obtainedPlatinum: string;
+            obtainedPlatinumNoGame: string;
+            obtainedAllAndPlatinum: string;
+            obtainedAllAndPlatinumNoGame: string;
+          };
+        };
+        releases: {
+          title: string;
+          calendar: string;
+        };
+        blog: {
+          title: string;
+          readMore: string;
+          readingMinutes: string;
+        };
+      };
+      guild: {
+        actions: {
+          openTavern: string;
+          knowGuild: string;
+          viewOrders: string;
+          claim: string;
+        };
+        readyStamp: string;
+        firstVisit: {
+          title: string;
+          description: string;
+          progress: string;
+          progressLabel: string;
+        };
+        empty: {
+          title: string;
+          description: string;
+        };
+        contract: {
+          progressHours: string;
+          progressCount: string;
+          progressLabel: string;
+        };
+      };
+      shortcut: {
+        onboarding: {
+          welcome: {
+            title: string;
+            subtitle: string;
+          };
+          identity: {
+            title: string;
+            subtitle: string;
+          };
+          stores: {
+            title: string;
+            subtitle: string;
+          };
+          games: {
+            title: string;
+            subtitle: string;
+          };
+          preferences: {
+            title: string;
+            subtitle: string;
+          };
+          done: {
+            title: string;
+            subtitle: string;
+          };
+        };
+        import: {
+          title_one: string;
+          title_other: string;
+          subtitle: string;
+        };
+        achievement: {
+          title: string;
+          subtitle: string;
+          subtitleNoUnit: string;
+        };
+      };
+    };
   };
   importer: {
     buttons: {

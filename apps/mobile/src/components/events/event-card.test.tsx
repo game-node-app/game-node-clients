@@ -530,7 +530,9 @@ describe("EventCard · Awards Votação", () => {
     );
 
     expect(
-      screen.getByText("Você jogou 4 dos 6 indicados a Jogo do Ano."),
+      screen.getByText(
+        /Você jogou 4 dos 6 indicados a Jogo do Ano\. A votação fecha em .+\./,
+      ),
     ).toBeTruthy();
     expect(screen.getByText("Sua cédula")).toBeTruthy();
     expect(screen.getByText("7 de 12 categorias")).toBeTruthy();
@@ -573,6 +575,33 @@ describe("EventCard · Awards Votação", () => {
         "Game 103",
       ),
     );
+  });
+
+  it("starts an empty ballot with the V5 'Votar agora' action", async () => {
+    seasonState.value = season({
+      awardsEvent: awardsEvent("voting"),
+      awardsEntry: {
+        kind: "voting",
+        showHomeCard: true,
+        dockBadge: "live",
+        href: "/awards/2026/vote",
+      },
+      awardsBallot: ballot(0) as unknown as SeasonEvents["awardsBallot"],
+      awardsCategories: [gotyCategory()],
+    });
+
+    renderCard("awards-voting");
+
+    await waitFor(() =>
+      expect(screen.getByText("0 de 12 categorias")).toBeTruthy(),
+    );
+
+    expect(screen.getByText("Faltam 12 categorias na sua cédula")).toBeTruthy();
+    expect(buttonHref("Votar agora")).toBe("/awards/2026/vote");
+    expect(
+      screen.queryByRole("button", { name: "Continuar votando" }),
+    ).toBeNull();
+    expect(screen.getByText("Sua cédula")).toBeTruthy();
   });
 
   it("keeps the visitor card free of ballot progress and authenticated actions", async () => {
@@ -773,6 +802,12 @@ describe("EventCard · Retrospectiva Atualizando", () => {
 
     expect(getRecap).not.toHaveBeenCalled();
     expect(screen.queryByText("412 h")).toBeNull();
+    // V5 `w2-acontecendo`: the teaser shows "? h" and a decorative strip.
+    expect(screen.getByText("? h")).toBeTruthy();
+    expect(screen.getByText("quanto você jogou?")).toBeTruthy();
+    const strip = screen.getByTestId("recap-monthly-bars-decor");
+    expect(strip.getAttribute("aria-hidden")).toBe("true");
+    expect(strip.getAttribute("role")).toBeNull();
     expect(screen.getByRole("button", { name: "Criar conta" })).toBeTruthy();
   });
 });
@@ -793,6 +828,9 @@ describe("EventCard · Retrospectiva Fechada", () => {
         screen.getByText("Seu 2026 fechou. Bora compartilhar?"),
       ).toBeTruthy(),
     );
+
+    // V5 wide closed card: the personal eyebrow.
+    expect(screen.getByText("Sua Retrospectiva 2026")).toBeTruthy();
 
     await waitFor(() =>
       expect(

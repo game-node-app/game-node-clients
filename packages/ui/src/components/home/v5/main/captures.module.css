@@ -1,0 +1,25 @@
+/*
+ * Caption scrims of the community captures. Dark schemes keep the Tailwind
+ * gradient on the element (light ink over a fading dark wash). Light schemes
+ * put dark ink on a pale wash, so the wash must stay opaque behind the whole
+ * caption block, or dark artwork drops the ink below AA contrast.
+ */
+:global([data-mantine-color-scheme="light"]) .heroScrim {
+  height: 100px;
+  background-image: linear-gradient(
+    to top,
+    var(--gn-media-content-scrim) 0%,
+    var(--gn-media-content-scrim) 70%,
+    transparent 100%
+  );
+}
+
+:global([data-mantine-color-scheme="light"]) .smallScrim {
+  height: 48px;
+  background-image: linear-gradient(
+    to top,
+    var(--gn-media-content-scrim) 0%,
+    var(--gn-media-content-scrim) 65%,
+    transparent 100%
+  );
+}

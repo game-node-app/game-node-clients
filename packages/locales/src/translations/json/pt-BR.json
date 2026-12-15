@@ -2072,6 +2072,7 @@
         "visitorVotingAction": "Entrar para votar",
         "visitorVotingDescription": "Entre para montar sua cédula e ver o que já jogou de cada indicado.",
         "visitorVotingHeadline": "Vote nos melhores do ano",
+        "votingClosing": "A votação fecha em {{date}}.",
         "votingGoty": "Você jogou {{played}} dos {{total}} indicados a Jogo do Ano",
         "votingHeadline": "Faltam {{count}} categorias na sua cédula",
         "votingHeadlineSingle": "Falta 1 categoria na sua cédula",
@@ -2079,10 +2080,12 @@
         "votingProgress": "Sua cédula {{voted}} de {{total}} categorias",
         "votingProgressCount": "{{voted}} de {{total}} categorias",
         "votingProgressLabel": "Sua cédula",
-        "votingSecondary": "Ver cédula"
+        "votingSecondary": "Ver cédula",
+        "votingStart": "Votar agora"
       },
       "recap": {
         "closedDownload": "Baixar card",
+        "closedEyebrow": "Sua Retrospectiva {{year}}",
         "closedGames": "em {{games}} jogos · {{year}} fechado",
         "closedHeadline": "Seu {{year}} fechou. Bora compartilhar?",
         "closedPrimary": "Ver stories",
@@ -2097,7 +2100,8 @@
         "monthlyLabel": "Horas por mês",
         "visitorAction": "Criar conta",
         "visitorDescription": "A Retrospectiva do GameNode mostra suas horas, seus jogos e o que você mais jogou no ano.",
-        "visitorHeadline": "Crie sua conta e veja seu ano"
+        "visitorHeadline": "Crie sua conta e veja seu ano",
+        "visitorStatsCaption": "quanto você jogou?"
       },
       "timeline": {
         "nominations": "Indicações",
@@ -2884,7 +2888,7 @@
       },
       "field_vigil": {
         "title": "Vigília de Campo",
-        "description": "Registre 4 horas de jogo nesta semana."
+        "description": "Jogue 4 horas nesta semana."
       },
       "backlog_taste_test": {
         "title": "Teste de Sabor do Backlog",
@@ -3224,7 +3228,346 @@
     "trendingViewGame": "Ver jogo",
     "trendingPause": "Pausar a rotação dos jogos em destaque",
     "trendingPlay": "Retomar a rotação dos jogos em destaque",
-    "trendingError": "Não foi possível carregar os jogos em alta."
+    "trendingError": "Não foi possível carregar os jogos em alta.",
+    "v5": {
+      "daily": {
+        "title": "Daily Nodes",
+        "subtitle": {
+          "aJogar": "Quatro jogos novos todo dia, o mesmo desafio para todo mundo.",
+          "missing": "Faltam {{count}} para fechar o dia.",
+          "missingOne": "Falta 1 para fechar o dia.",
+          "concluded": "Dia fechado. Volte amanhã para o {{next}}º dia."
+        },
+        "streak": {
+          "one": "1 dia",
+          "other": "{{count}} dias"
+        },
+        "modes": {
+          "cover": "Capa",
+          "artwork": "Artwork",
+          "keywords": "Palavras",
+          "specs": "Specs"
+        },
+        "modeProgress": "{{attempts}} de {{max}}",
+        "status": {
+          "now": "Agora",
+          "lives": "{{count}} vidas",
+          "livesOne": "{{count}} vida"
+        },
+        "cta": {
+          "play": "Jogar o Daily de hoje",
+          "continue": "Continuar em {{mode}}",
+          "playNow": "Jogar agora",
+          "share": "Compartilhar resultado",
+          "saveStreak": "Salvar minha sequência"
+        },
+        "risk": {
+          "warning": "Jogue hoje para não perder seus {{count}} dias.",
+          "warningOne": "Jogue hoje para não perder seu {{count}} dia."
+        },
+        "visitor": {
+          "won": {
+            "cover": "Você acertou a capa! Crie sua conta para não perder a sequência.",
+            "artwork": "Você acertou o artwork! Crie sua conta para não perder a sequência.",
+            "keywords": "Você acertou as palavras-chave! Crie sua conta para não perder a sequência.",
+            "specs": "Você acertou as especificações! Crie sua conta para não perder a sequência."
+          },
+          "lost": "Não foi desta vez. Crie sua conta para não perder a sequência."
+        },
+        "footer": {
+          "howToPlay": "Como jogar →",
+          "ranking": "Ranking →",
+          "weekPosition": "{{position}}º na semana →",
+          "playNext": "Jogar {{mode}} →"
+        },
+        "time": {
+          "endsSoon": "Acaba em {{time}}"
+        },
+        "ranking": {
+          "thisWeek": "Esta semana →",
+          "oneStep": "Você está a um passo",
+          "oneStepHint": "Crie sua conta para aparecer aqui"
+        }
+      },
+      "hero": {
+        "eyebrow": {
+          "recentlyPlayed": "Jogados recentemente · Biblioteca ({{count}}) →",
+          "recentlyPlayedNoCount": "Jogados recentemente · Biblioteca →",
+          "playingNow": "Jogando agora · Biblioteca ({{count}}) →",
+          "playingNowNoCount": "Jogando agora · Biblioteca →",
+          "trending": "Em alta agora · Biblioteca ({{count}}) →",
+          "trendingNoCount": "Em alta agora · Biblioteca →"
+        },
+        "meta": {
+          "hours": "{{hours}} h jogadas",
+          "playedToday": "jogou hoje",
+          "playedYesterday": "jogou ontem",
+          "playedDaysAgo": "jogou há {{count}} dias",
+          "inLibrarySince": "Na sua estante desde {{month}}"
+        },
+        "stores": {
+          "steam": "Steam",
+          "playstation": "PlayStation",
+          "xbox": "Xbox",
+          "epicGames": "Epic Games",
+          "gog": "GOG",
+          "nintendo": "Nintendo",
+          "amazonGames": "Amazon Games",
+          "retroAchievements": "RetroAchievements"
+        },
+        "sync": {
+          "upToDate": "{{store}} sincronizada {{time}}",
+          "upToDateNoTime": "{{store}} sincronizada",
+          "syncing": "Sincronizando a {{store}}…",
+          "manual": "Horas informadas por você",
+          "noStoreTitle": "Suas horas podem entrar sozinhas",
+          "noStoreBody": "Conecte uma loja e o GameNode atualiza tudo por você.",
+          "connect": "Conectar",
+          "reauthTitle": "A {{store}} pediu um novo login",
+          "reauthBody": "Suas horas pararam de atualizar em {{date}}.",
+          "reauthBodyNoDate": "Suas horas pararam de atualizar",
+          "reconnect": "Reconectar",
+          "failedTitle": "Não deu para sincronizar a {{store}}",
+          "retry": "Tentar de novo",
+          "suggestionStarted": "Você começou {{game}}",
+          "suggestionReturned": "Você voltou a {{game}}",
+          "suggestionBody": "A {{store}} registrou {{hours}} h, mas ele está como {{status}}.",
+          "moveToPlaying": "Mover para Jogando",
+          "notNow": "Agora não",
+          "time": {
+            "now": "agora",
+            "minutes": "há {{count}} min",
+            "hours": "há {{count}} h",
+            "days": "há {{count}} d"
+          }
+        },
+        "actions": {
+          "review": "Avaliar",
+          "editReview": "Editar avaliação",
+          "addToShelf": "Adicionar à estante",
+          "more": "Mais ações",
+          "changeStatus": "Mudar status: {{status}}",
+          "openGamePage": "Abrir página do jogo",
+          "favorite": "Favoritar",
+          "unfavorite": "Remover dos favoritos",
+          "addToCollection": "Adicionar a uma coleção",
+          "logPlaytime": "Informar horas"
+        },
+        "search": {
+          "placeholder": "Buscar jogos, gêneros ou estúdios...",
+          "tip": "Dica: pressione e segure um jogo para ações rápidas · digitar colapsa o banner",
+          "includeExtras": "Incluir DLCs e extras"
+        },
+        "a11y": {
+          "covers": "Jogos em destaque"
+        }
+      },
+      "visitor": {
+        "hero": {
+          "title": "Todos os seus jogos em uma estante só sua",
+          "titleWon": "Boa! Seu dia {{day}} já está valendo",
+          "titleLost": "Não foi desta vez. Mas seu dia {{day}} já está valendo",
+          "description": "Reúna Steam, PlayStation, Xbox, Epic, GOG e Nintendo, acompanhe o que jogou e descubra o próximo. Grátis e sem anúncios.",
+          "descriptionShort": "Reúna suas plataformas e descubra o próximo. Grátis e sem anúncios.",
+          "descriptionPlayed": "Crie sua conta para guardar a sequência, entrar no ranking da semana e montar sua estante com os jogos que você já tem.",
+          "descriptionPlayedShort": "Crie sua conta para guardar a sequência e entrar no ranking.",
+          "trendingLabel": "Em alta agora · {{game}}",
+          "signUp": "Criar conta grátis"
+        },
+        "daily": {
+          "eyebrow": "Daily Nodes #{{number}} · {{mode}}",
+          "question": "Que jogo é este?",
+          "hint": "Cada erro revela outra parte da capa.",
+          "lives": "{{count}} vidas",
+          "livesOne": "{{count}} vida",
+          "playingFootnote": "Sem cadastro. O resultado fica salvo neste aparelho.",
+          "lost": "Não foi desta vez",
+          "streakDay": "Dia {{count}} da sua sequência",
+          "weekLabel": "Semana da sequência",
+          "weekday": {
+            "mon": "S",
+            "tue": "T",
+            "wed": "Q",
+            "thu": "Q",
+            "fri": "S",
+            "sat": "S",
+            "sun": "D"
+          },
+          "saveStreak": "Salvar minha sequência",
+          "next": "Próximo: {{mode}}",
+          "resultFootnote": "Crie sua conta grátis e este resultado vai junto."
+        }
+      },
+      "firstVisit": {
+        "eyebrow": "Comece sua estante",
+        "title": "O que você já jogou?",
+        "description": "Marque 5 jogos e a gente sugere o próximo. Se preferir, importe tudo de uma vez.",
+        "descriptionShort": "Marque 5 jogos e a gente sugere o próximo.",
+        "import": "Importar plataformas",
+        "importing": "Importando sua biblioteca…",
+        "search": "Buscar",
+        "progress": "{{count}} de 5 marcados",
+        "progressShort": "{{count}} de 5",
+        "progressLabel": "Progresso",
+        "addGame": "Marcar {{name}}",
+        "removeGame": "Desmarcar {{name}}",
+        "markedGame": "{{name}} marcado"
+      },
+      "main": {
+        "whatToPlay": {
+          "subtitle": "Você tem {{count}} jogos planejados. Três boas opções para hoje.",
+          "adjust": "Ajustar",
+          "drawMobile": "Sortear da minha fila",
+          "mobileReason": "{{reason}} ({{meta}})"
+        },
+        "trending": {
+          "title": "Em alta esta semana",
+          "exploreWeb": "Explorar catálogo →",
+          "exploreMobile": "Explorar →",
+          "inLibrary": "Na sua estante"
+        },
+        "captures": {
+          "title": "Capturas da comunidade",
+          "upload": "Enviar captura",
+          "viewGallery": "Ver galeria →",
+          "quote": "“{{caption}}”"
+        },
+        "reviews": {
+          "title": "Reviews recentes",
+          "viewAll": "Ver todas →",
+          "bylineComments_one": "por {{username}} · {{count}} comentário",
+          "bylineComments_other": "por {{username}} · {{count}} comentários",
+          "bylineNoComments": "por {{username}} · seja a primeira pessoa a comentar"
+        },
+        "bringGames": {
+          "title": "Traga os jogos que você já tem",
+          "description": "Conecte uma conta e suas horas e conquistas vêm junto.",
+          "cta": "Importar minha estante"
+        }
+      },
+      "rails": {
+        "activity": {
+          "titleSignedIn": "Atividade",
+          "titleCommunity": "Comunidade agora",
+          "seeAll": "Ver tudo →",
+          "time": {
+            "now": "agora",
+            "minutes": "{{count}} min",
+            "hours": "{{count}} h",
+            "days": "{{count}} d"
+          },
+          "actions": {
+            "finished": "finalizou {{game}}",
+            "finishedNoGame": "finalizou um jogo",
+            "started": "começou {{game}}",
+            "startedNoGame": "começou um jogo",
+            "dropped": "largou {{game}}",
+            "droppedNoGame": "largou um jogo",
+            "added": "adicionou {{game}} à estante",
+            "addedNoGame": "adicionou um jogo à estante",
+            "addedMany_one": "adicionou {{count}} jogo",
+            "addedMany_other": "adicionou {{count}} jogos",
+            "reviewed": "avaliou {{game}}",
+            "reviewedNoGame": "avaliou um jogo",
+            "reviewedMany_one": "avaliou {{count}} jogo",
+            "reviewedMany_other": "avaliou {{count}} jogos",
+            "posted": "publicou sobre {{game}}",
+            "postedNoGame": "publicou sobre um jogo",
+            "postedMany_one": "publicou sobre {{count}} jogo",
+            "postedMany_other": "publicou sobre {{count}} jogos",
+            "followed": "seguiu {{username}}",
+            "followedNoTarget": "seguiu alguém",
+            "followedMany_one": "seguiu {{count}} pessoa",
+            "followedMany_other": "seguiu {{count}} pessoas",
+            "unlockedAchievement": "desbloqueou {{name}} nível {{tier}}",
+            "unlockedAchievementUnknown": "desbloqueou uma conquista",
+            "unlockedAchievements_one": "desbloqueou {{count}} conquista",
+            "unlockedAchievements_other": "desbloqueou {{count}} conquistas",
+            "obtainedAchievements_one": "desbloqueou {{count}} conquista em {{game}}",
+            "obtainedAchievements_other": "desbloqueou {{count}} conquistas em {{game}}",
+            "obtainedAchievementsNoGame_one": "desbloqueou {{count}} conquista",
+            "obtainedAchievementsNoGame_other": "desbloqueou {{count}} conquistas",
+            "completedAllAchievements": "completou todas as conquistas em {{game}}",
+            "completedAllAchievementsNoGame": "completou todas as conquistas",
+            "obtainedPlatinum": "obteve o troféu de platina em {{game}}",
+            "obtainedPlatinumNoGame": "obteve o troféu de platina",
+            "obtainedAllAndPlatinum": "obteve a platina e completou todas as conquistas em {{game}}",
+            "obtainedAllAndPlatinumNoGame": "obteve a platina e completou todas as conquistas"
+          }
+        },
+        "releases": {
+          "title": "Lançamentos da semana",
+          "calendar": "Calendário →"
+        },
+        "blog": {
+          "title": "Blog",
+          "readMore": "Ler mais →",
+          "readingMinutes": "{{count}} min"
+        }
+      },
+      "guild": {
+        "actions": {
+          "openTavern": "Abrir a Taverna ▸",
+          "knowGuild": "Conhecer a Guilda ▸",
+          "viewOrders": "Ver os pedidos ▸",
+          "claim": "Entregar"
+        },
+        "readyStamp": "PRONTO",
+        "firstVisit": {
+          "title": "Primeira estante",
+          "description": "Adicione 5 jogos à sua estante.",
+          "progress": "{{current}} / {{target}}",
+          "progressLabel": "Progresso da Primeira estante"
+        },
+        "empty": {
+          "title": "Quadro atualizado",
+          "description": "Tem pedidos novos esta semana. Escolha um para começar."
+        },
+        "contract": {
+          "progressHours": "{{current}} / {{target}} h",
+          "progressCount": "{{current}} / {{target}}",
+          "progressLabel": "Progresso do contrato"
+        }
+      },
+      "shortcut": {
+        "onboarding": {
+          "welcome": {
+            "title": "Comece seu perfil",
+            "subtitle": "Monte sua estante em poucos passos"
+          },
+          "identity": {
+            "title": "Termine seu perfil",
+            "subtitle": "Faltam o avatar e o endereço"
+          },
+          "stores": {
+            "title": "Conecte suas lojas",
+            "subtitle": "Importe seus jogos automaticamente"
+          },
+          "games": {
+            "title": "Escolha seus jogos",
+            "subtitle": "Marque seus primeiros jogos na estante"
+          },
+          "preferences": {
+            "title": "Escolha seus focos",
+            "subtitle": "Personalize o que aparece na sua Home"
+          },
+          "done": {
+            "title": "Termine seu perfil",
+            "subtitle": "Falta pouco para concluir"
+          }
+        },
+        "import": {
+          "title_one": "1 jogo esperando você",
+          "title_other": "{{count}} jogos esperando você",
+          "subtitle": "Importe para a sua estante"
+        },
+        "achievement": {
+          "title": "Quase lá: {{name}}",
+          "subtitle": "{{value}} de {{next}} {{unit}}",
+          "subtitleNoUnit": "{{value}} de {{next}}"
+        }
+      }
+    }
   },
   "importer": {
     "buttons": {

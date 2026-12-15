@@ -14,7 +14,6 @@ import { useSeasonEvents } from "#@/components/events/hooks/useSeasonEvents";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { useRecap } from "#@/components/recap/hooks/useRecap";
 import { cn, Link } from "#@/util";
-import { IconAward } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import type { Game } from "@repo/wrapper/server";
 import type { ReactNode } from "react";
@@ -227,17 +226,6 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
   const longDate = (value: string | Date | null | undefined) =>
     formatUtcDate(value, locale, { day: "numeric", month: "long" }) ?? "";
 
-  const medalArt = (
-    <div
-      aria-hidden={"true"}
-      className={
-        "flex size-full items-center justify-center text-brand-5 [&>svg]:size-[72px]"
-      }
-    >
-      <IconAward stroke={1.5} />
-    </div>
-  );
-
   const button = (
     label: ReactNode,
     options: {
@@ -293,7 +281,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
       : t("events.card.awards.eyebrowNominationsOpen", { year });
   };
 
-  /** Awards art, centered in the mobile band. */
+  /** Awards art, anchored to the left edge of the 300 px mobile art frame. */
   const awardsArt = (phase: AwardsArtPhase, voted = false) => {
     const art = (
       <AwardsEventArt
@@ -305,8 +293,10 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
       />
     );
 
+    // The mobile `arte` frame of the card is 300×176, anchored to the band's
+    // left edge (a single full-width card keeps the art at its designed size).
     return isMobile ? (
-      <div className={"absolute inset-0 flex justify-center"}>{art}</div>
+      <div className={"absolute left-0 top-0"}>{art}</div>
     ) : (
       art
     );
@@ -372,6 +362,10 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
       categoriesTotal > 0
         ? Math.min(100, (categoriesVoted / categoriesTotal) * 100)
         : 0;
+    // V5: an empty ballot starts with "Votar agora" (`w3-acontecendo`), a
+    // started one keeps "Continuar votando".
+    const isEmptyBallot = ballot != null && categoriesVoted === 0;
+    const votingClosesAt = longDate(awardsEvent.votingEndDate) || null;
 
     return renderCard(
       {
@@ -389,12 +383,22 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
                 }),
         description: isVisitor
           ? t("events.card.awards.visitorVotingDescription")
-          : gotyBallotCategory
-            ? `${t("events.card.awards.votingGoty", {
-                played: gotyBallotCategory.playedNomineesCount,
-                total: gotyBallotCategory.nominees.length,
-              })}.`
-            : undefined,
+          : [
+              gotyBallotCategory
+                ? `${t("events.card.awards.votingGoty", {
+                    played: gotyBallotCategory.playedNomineesCount,
+                    total: gotyBallotCategory.nominees.length,
+                  })}.`
+                : null,
+              // V5 copy: "…  A votação fecha em 20 de dezembro."
+              votingClosesAt
+                ? t("events.card.awards.votingClosing", {
+                    date: votingClosesAt,
+                  })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined,
         details:
           !isVisitor && ballot ? (
             <EventCardBallotProgress
@@ -407,7 +411,12 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
           ? button(t("events.card.awards.visitorVotingAction"), {
               onClick: () => void redirectToAuth(),
             })
-          : button(t("events.card.awards.votingPrimary"), { href }),
+          : button(
+              isEmptyBallot
+                ? t("events.card.awards.votingStart")
+                : t("events.card.awards.votingPrimary"),
+              { href },
+            ),
         secondary: isVisitor
           ? undefined
           : button(t("events.card.awards.votingSecondary"), {
@@ -472,20 +481,40 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
   }
 
   const recapEyebrow = t("events.card.recap.eyebrow", { year: recapYear });
-  /** Stats art: full art frame (Wide/Half), padded inside the band (Mobile). */
-  const recapStats = (caption: string | null, live: boolean) => {
-    const stats = (
+  // V5 wide closed card (`s08-event-card-wide-recap-closed`): "Sua
+  // Retrospectiva 2026" instead of the plain event name.
+  const closedEyebrow = t("events.card.recap.closedEyebrow", {
+    year: recapYear,
+  });
+  /** Full art frame (Wide/Half), or the 260×136 art inside the mobile band. */
+  const recapArtFrame = (stats: ReactNode) =>
+    isMobile ? (
+      <div className={"absolute left-5 top-5 h-[136px] w-[260px]"}>{stats}</div>
+    ) : (
+      stats
+    );
+  const recapStats = (caption: string | null, live: boolean) =>
+    recapArtFrame(
       <RecapLiveArt
         layout={layout}
         hours={hours}
         caption={caption}
         monthlyPlaytimeSeconds={recap?.calendar?.monthlyPlaytimeSeconds}
         year={live ? recapYear : null}
-      />
+      />,
     );
-
-    return isMobile ? <div className={"absolute inset-5"}>{stats}</div> : stats;
-  };
+  // V5 visitor teaser: "? h", the teaser caption and the faded decorative
+  // strip, with no data read and nothing announced to screen readers.
+  const visitorRecapStats = recapArtFrame(
+    <RecapLiveArt
+      layout={layout}
+      hours={"?"}
+      caption={t("events.card.recap.visitorStatsCaption")}
+      monthlyPlaytimeSeconds={null}
+      year={null}
+      decorative
+    />,
+  );
 
   if (kind === "recap-live") {
     if (isVisitor) {
@@ -499,7 +528,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
             onClick: () => void redirectToAuth(),
           }),
         },
-        medalArt,
+        visitorRecapStats,
         "raised",
       );
     }
@@ -545,7 +574,7 @@ export function EventCard({ kind, layout = "wide" }: EventCardProps) {
     {
       layout,
       live: false,
-      eyebrow: recapEyebrow,
+      eyebrow: closedEyebrow,
       headline: t("events.card.recap.closedHeadline", { year: recapYear }),
       description:
         hours && gamesCount && finishedCount

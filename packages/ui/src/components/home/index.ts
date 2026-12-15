@@ -8,3 +8,4 @@ export * from "./ReleaseCalendar";
 export * from "./ReleaseStrip";
 export * from "./ReleaseStripSection";
 export * from "./prefetchHomeHero";
+export * from "./v5/index";

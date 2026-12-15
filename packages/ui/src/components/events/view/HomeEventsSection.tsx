@@ -24,6 +24,13 @@ const DUO_CONTROL_CLASS =
 
 export interface HomeEventsSectionProps {
   className?: string;
+  /**
+   * Layout of the section (Home V5): web keeps the Wide/Half cards, mobile is
+   * the 300 px scroll strip of `m1-content`/`m2-content`. When omitted the
+   * section keeps its responsive `md` fallback, so existing callers (and the
+   * console pack, which reuses them) are unchanged.
+   */
+  layout?: "web" | "mobile";
 }
 
 const AWARDS_CARD_KIND: Record<string, EventCardKind> = {
@@ -41,15 +48,21 @@ const AWARDS_CARD_KIND: Record<string, EventCardKind> = {
  * - 1 card: Wide on web;
  * - 2 cards: Half + Half on web, Awards first, in a carousel so both keep the
  *   design's size when the column is narrower than two Half cards;
- * - below `md`: horizontal carousel with a 300 px card and a peek of the next
- *   (a single card fills the full width instead).
+ * - mobile layout: horizontal scroll strip with a 300 px card and a peek of
+ *   the next (a single card fills the full width instead).
  *
  * It replaces the old `DynamicAwardsOverview`/`DynamicRecapOverview` blocks.
  */
-export function HomeEventsSection({ className }: HomeEventsSectionProps) {
+export function HomeEventsSection({
+  className,
+  layout,
+}: HomeEventsSectionProps) {
   const { t } = useTranslation();
   const season = useSeasonEvents();
-  const isCarousel = useMediaQueryValue(HOME_EVENTS_CAROUSEL_QUERY, false);
+  const mediaIsCarousel = useMediaQueryValue(HOME_EVENTS_CAROUSEL_QUERY, false);
+  // The app goes through `layout` (V5); without it the responsive fallback
+  // keeps the previous behaviour for existing callers.
+  const isMobileLayout = layout ? layout === "mobile" : mediaIsCarousel;
 
   if (season.isLoading) {
     return null;
@@ -74,34 +87,37 @@ export function HomeEventsSection({ className }: HomeEventsSectionProps) {
     return null;
   }
 
-  const layout = isCarousel ? "carousel" : kinds.length === 1 ? "wide" : "duo";
+  const layoutMode = isMobileLayout
+    ? "carousel"
+    : kinds.length === 1
+      ? "wide"
+      : "duo";
 
   return (
     <section
       data-testid={"home-events-section"}
-      data-layout={layout}
+      data-layout={layoutMode}
       aria-label={t("events.home.carouselLabel")}
       className={cn("w-full", className)}
     >
-      <Stack gap={"sm"} className={"w-full"}>
+      <Stack gap={isMobileLayout ? 12 : 16} className={"w-full"}>
+        {/* V5 section header: 18/600 web, 16/600 mobile (`6342:3818`). */}
         <Title
           order={2}
-          fz={22}
-          fw={700}
-          lh={1.25}
-          lts={"-0.01em"}
-          c="var(--gn-text)"
+          fz={isMobileLayout ? 16 : 18}
+          fw={600}
+          lh={isMobileLayout ? 1.4 : 1.25}
+          className={"text-foreground"}
         >
           {t("events.home.title")}
         </Title>
-        {isCarousel ? (
+        {isMobileLayout ? (
           <Carousel
             data-testid={"home-events-carousel"}
             aria-label={t("events.home.carouselLabel")}
             slideSize={kinds.length === 1 ? "100%" : 300}
-            slideGap={"md"}
+            slideGap={12}
             withControls={false}
-            withIndicators
             emblaOptions={{ align: "start", slidesToScroll: 1 }}
             className={"w-full"}
           >
