@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import {
   formatFeedRating,
+  getReviewFeedIndexEntries,
   getReviewVariant,
   groupReviewFeedBlocks,
   isGroupedScoreOnlyBlock,
@@ -116,6 +117,78 @@ describe("review feed model", () => {
     expect(formatFeedRating(4.5, "pt-BR")).toBe("4,5");
     expect(formatFeedRating(4.5, "en")).toBe("4.5");
     expect(formatFeedRating(4, "en")).toBe("4");
+  });
+
+  it("gives repeated non-consecutive days unique index keys", () => {
+    const withDate = (id: string, monthIndex: number, day: number) => ({
+      ...makeItem(id, "<p>Texto</p>"),
+      createdAt: new Date(2025, monthIndex, day, 12).toISOString(),
+    });
+    const items = [
+      withDate("1", 5, 6),
+      withDate("2", 5, 5),
+      withDate("3", 4, 31),
+      withDate("4", 5, 5),
+      withDate("5", 3, 2),
+    ];
+    const t = ((key: string) => key) as Parameters<
+      typeof getReviewFeedIndexEntries
+    >[2];
+
+    const groups = getReviewFeedIndexEntries(items, "en", t);
+
+    expect(groups).toHaveLength(5);
+    expect(groups.map((group) => group.label)).toEqual([
+      "June 6",
+      "June 5",
+      "May 31",
+      "June 5",
+      "April 2",
+    ]);
+    expect(groups.map((group) => group.items.map((item) => item.id))).toEqual([
+      ["1"],
+      ["2"],
+      ["3"],
+      ["4"],
+      ["5"],
+    ]);
+    expect(new Set(groups.map((group) => group.key)).size).toBe(5);
+    expect(groups.map((group) => group.key)).toEqual([
+      "2025-5-6",
+      "2025-5-5",
+      "2025-4-31",
+      "2025-5-5#1",
+      "2025-3-2",
+    ]);
+  });
+
+  it("still groups consecutive items of the same day", () => {
+    const withDate = (id: string, monthIndex: number, day: number) => ({
+      ...makeItem(id, "<p>Texto</p>"),
+      createdAt: new Date(2025, monthIndex, day, 12).toISOString(),
+    });
+    const items = [
+      withDate("1", 5, 5),
+      withDate("2", 5, 5),
+      withDate("3", 5, 4),
+      withDate("4", 5, 5),
+    ];
+    const t = ((key: string) => key) as Parameters<
+      typeof getReviewFeedIndexEntries
+    >[2];
+
+    const groups = getReviewFeedIndexEntries(items, "en", t);
+
+    expect(groups.map((group) => group.key)).toEqual([
+      "2025-5-5",
+      "2025-5-4",
+      "2025-5-5#1",
+    ]);
+    expect(groups.map((group) => group.items.map((item) => item.id))).toEqual([
+      ["1", "2"],
+      ["3"],
+      ["4"],
+    ]);
   });
 });
 

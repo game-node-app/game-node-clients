@@ -1382,7 +1382,7 @@
 
 .commentsPanel {
   display: flex;
-  width: 100%;
+  width: auto;
   max-width: 716px;
   flex-direction: column;
   gap: 18px;
@@ -2187,14 +2187,13 @@
   }
 
   .page[data-layout="web"] .toolbar {
-    position: sticky;
-    top: 0;
+    position: static;
     height: 64px;
     gap: 10px;
   }
 
   .page[data-layout="web"] :global([data-review-id]) {
-    scroll-margin-top: 76px;
+    scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + 16px);
   }
 
   .page[data-layout="web"] .toolbarCenter {

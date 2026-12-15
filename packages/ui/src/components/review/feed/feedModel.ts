@@ -70,22 +70,32 @@ export function getReviewFeedIndexEntries(
     label: string;
     items: ReviewFeedItemDto[];
   }> = [];
+  const usedKeys = new Set<string>();
+  let previousDayKey: string | undefined;
 
   for (const item of entries) {
     const date = new Date(item.createdAt);
-    const key = Number.isNaN(date.getTime())
+    const dayKey = Number.isNaN(date.getTime())
       ? "unknown"
       : `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
     const last = groups[groups.length - 1];
-    if (last && last.key === key) {
+    if (last && previousDayKey === dayKey) {
       last.items.push(item);
-    } else {
-      groups.push({
-        key,
-        label: formatFeedDayLabel(date, locale, t),
-        items: [item],
-      });
+      continue;
     }
+    let key = dayKey;
+    let suffix = 1;
+    while (usedKeys.has(key)) {
+      key = `${dayKey}#${suffix}`;
+      suffix += 1;
+    }
+    usedKeys.add(key);
+    previousDayKey = dayKey;
+    groups.push({
+      key,
+      label: formatFeedDayLabel(date, locale, t),
+      items: [item],
+    });
   }
 
   return groups;

@@ -178,23 +178,16 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
     const toolbar = toolbarRef.current;
     if (!toolbar) return;
     const getStickyTop = () => {
-      const topbar =
-        layout === "mobile"
-          ? document.querySelector<HTMLElement>(
-              '[data-slot="review-feed-mobile-topbar"]',
-            )
-          : null;
-      const shellHeader =
-        layout === "web"
-          ? document.querySelector<HTMLElement>(".mantine-AppShell-header")
-          : null;
-      const compactWeb =
-        layout === "web" && window.matchMedia("(max-width: 767.98px)").matches;
-      return layout === "mobile"
-        ? (topbar?.getBoundingClientRect().bottom ?? 60)
-        : compactWeb
-          ? 0
-          : (shellHeader?.getBoundingClientRect().bottom ?? 0);
+      if (layout === "mobile") {
+        const topbar = document.querySelector<HTMLElement>(
+          '[data-slot="review-feed-mobile-topbar"]',
+        );
+        return topbar?.getBoundingClientRect().bottom ?? 60;
+      }
+      const shellHeader = document.querySelector<HTMLElement>(
+        ".mantine-AppShell-header",
+      );
+      return shellHeader?.getBoundingClientRect().bottom ?? 0;
     };
     const check = () => {
       const rect = toolbar.getBoundingClientRect();

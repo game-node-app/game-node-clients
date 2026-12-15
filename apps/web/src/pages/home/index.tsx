@@ -601,6 +601,7 @@ const V5HomePage = () => {
     // use the container width: up to 1408px below `2xl`, 1760px at `2xl` and
     // 2080px at `3xl` (main 896 + gap 48 + side 336 at the base width).
     <div className={"-mx-4"}>
+      <BackToTopButton />
       {variant === "loading" ? (
         <HomeV5LoadingSkeleton />
       ) : (

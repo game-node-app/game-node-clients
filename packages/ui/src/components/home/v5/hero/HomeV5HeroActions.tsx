@@ -113,8 +113,8 @@ function useHeroHold(
 /**
  * "Ações do jogo" of the hero: library status (menu), review and ⋯ menu in the
  * annotated order (open game page, favorite, add to a collection, inform
- * hours). A game with hours but outside the library swaps the status button
- * for "Adicionar à estante".
+ * hours). A game outside the library swaps the status button for "Adicionar à
+ * estante" and has no review action: reviews require a library entry.
  */
 export function HomeV5HeroActions({
   layout,
@@ -272,12 +272,6 @@ function UnlistedHeroActions({
             {t("home.v5.hero.actions.addToShelf")}
           </span>
         </button>
-
-        <HeroReviewButton
-          layout={layout}
-          gameId={game.id}
-          onHoldChange={onHoldChange}
-        />
 
         <HeroMoreMenu
           gameId={game.id}
