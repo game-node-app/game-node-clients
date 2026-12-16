@@ -227,14 +227,15 @@
   flex-shrink: 0;
   flex-direction: column;
   gap: 24px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gn-line-strong) transparent;
 }
 
 .sideColumn > * {
   flex-shrink: 0;
+}
+
+.sideColumn > .authorRail {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 @media (min-width: 1800px) {
@@ -625,6 +626,7 @@
 
 .authorRailHeader {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -653,8 +655,13 @@
 
 .authorRailList {
   display: flex;
+  min-height: 0;
   flex-direction: column;
   gap: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gn-line-strong) transparent;
 }
 
 .authorRailItem {
