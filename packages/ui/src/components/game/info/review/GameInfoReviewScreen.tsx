@@ -262,11 +262,24 @@ export function GameInfoReviewScreen({
 
   const handleAuthorSheetClose = useCallback(() => {
     setAuthorSheetItem(null);
+  }, []);
+
+  const handleAuthorSheetDismissed = useCallback(() => {
     if (!pendingMobileHref) return;
     const href = pendingMobileHref;
     setPendingMobileHref(null);
     void router.push(href);
   }, [pendingMobileHref, router]);
+
+  useEffect(() => {
+    if (feedLayout === "mobile") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    setAuthorSheetItem(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    setCommentsItem(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cancel pending navigation dropped with the sheet
+    setPendingMobileHref(null);
+  }, [feedLayout]);
 
   if (!gameId) return null;
 
@@ -307,7 +320,7 @@ export function GameInfoReviewScreen({
       );
     }
 
-    if (isError) {
+    if (isError && items.length === 0) {
       return (
         <ReviewFeedState
           title={t("reviews.feed.empty.errorTitle")}
@@ -389,7 +402,12 @@ export function GameInfoReviewScreen({
           isLoading={isFetchingNextPage}
           isError={isFetchNextPageError}
           onRetry={() => void fetchNextPage()}
-          endOfList={!hasNextPage && !isFetchingNextPage && items.length > 0}
+          endOfList={
+            sort !== "trending" &&
+            !hasNextPage &&
+            !isFetchingNextPage &&
+            items.length > 0
+          }
           count={
             activeFilterCount > 0 ? filteredCount : totalReviews || items.length
           }
@@ -466,7 +484,9 @@ export function GameInfoReviewScreen({
           <GameOwnReviewBlock
             gameId={gameId}
             gameName={resolvedGameName}
-            ownReview={ownReview ?? null}
+            ownReview={ownReview}
+            ownReviewError={isError && ownReview === undefined}
+            onRetryOwnReview={() => void refetch()}
             layout={feedLayout}
             onOpenCommentsSheet={
               feedLayout === "mobile" ? setCommentsItem : undefined
@@ -577,7 +597,9 @@ export function GameInfoReviewScreen({
                 <GameOwnReviewBlock
                   gameId={gameId}
                   gameName={resolvedGameName}
-                  ownReview={ownReview ?? null}
+                  ownReview={ownReview}
+                  ownReviewError={isError && ownReview === undefined}
+                  onRetryOwnReview={() => void refetch()}
                   layout="web"
                 />
               </>
@@ -602,6 +624,7 @@ export function GameInfoReviewScreen({
           <GameAuthorSheet
             item={authorSheetItem}
             onClose={handleAuthorSheetClose}
+            onDismissed={handleAuthorSheetDismissed}
             onLinkClick={handleMobileLinkClick}
           />
           <ReviewCommentsSheet

@@ -87,7 +87,14 @@ function parseSort(value: unknown): ProfileReviewsFeedSort {
 }
 
 function parseRating(value: unknown): number | undefined {
-  const numeric = typeof value === "number" ? value : Number(value);
+  let numeric: number;
+  if (typeof value === "number") {
+    numeric = value;
+  } else if (typeof value === "string" && value.trim() !== "") {
+    numeric = Number(value);
+  } else {
+    return undefined;
+  }
   if (!Number.isFinite(numeric)) return undefined;
   return REVIEW_FEED_RATINGS.includes(numeric as never) ? numeric : undefined;
 }
@@ -183,7 +190,7 @@ function ProfileReviewListView({
 
   const items = feed.items;
   const summaryLoading = feed.isLoading && !summary;
-  const profileEmpty = !!summary && summary.total === 0;
+  const profileEmpty = !!feed.summary && feed.summary.total === 0;
   const activeBucketCount =
     activeRating != null
       ? (summary?.buckets.find((bucket) => bucket.rating === activeRating)
@@ -225,21 +232,51 @@ function ProfileReviewListView({
   const [focusedReviewId, setFocusedReviewId] = useState<string | undefined>(
     undefined,
   );
-  const [pendingScrollReviewId, setPendingScrollReviewId] = useState<
-    string | null
-  >(null);
-  const [mobileFocusItem, setMobileFocusItem] =
-    useState<ReviewFeedItemDto | null>(null);
+  const [pendingScrollTarget, setPendingScrollTarget] = useState<{
+    reviewId: string;
+    sort: ProfileReviewsFeedSort;
+    rating?: number;
+    withContent: boolean;
+  } | null>(null);
+  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
   const [commentsReview, setCommentsReview] =
     useState<ReviewFeedItemDto | null>(null);
-  const [editingGameId, setEditingGameId] = useState<number | null>(null);
+  const [editingTarget, setEditingTarget] = useState<{
+    gameId: number;
+    session: number;
+  } | null>(null);
+  const editorSessionRef = useRef(0);
   const [pendingMobileHref, setPendingMobileHref] = useState<string | null>(
     null,
   );
   const feedColumnRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
+  const mobileFocusItem = selectedReviewId
+    ? (items.find((item) => item.id === selectedReviewId) ?? null)
+    : null;
 
   const itemIdsKey = items.map((item) => item.id).join("|");
+
+  useEffect(() => {
+    if (!selectedReviewId) return;
+    if (items.some((item) => item.id === selectedReviewId)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the selected review left the active feed
+    setSelectedReviewId(null);
+  }, [items, selectedReviewId]);
+
+  useEffect(() => {
+    if (!showRail) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the focus sheet unmounts when the rail returns
+    setSelectedReviewId(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cancel navigation tied to the removed sheet
+    setPendingMobileHref(null);
+  }, [showRail]);
+
+  useEffect(() => {
+    if (itemLayout === "mobile") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the comments sheet unmounts on desktop layout
+    setCommentsReview(null);
+  }, [itemLayout]);
 
   // Keep focus on an item that still exists after a sort/filter change.
   useEffect(() => {
@@ -334,13 +371,23 @@ function ProfileReviewListView({
   // A ruler cover whose review is not in the current list filters by rating
   // and scrolls to it once the matching item renders.
   useEffect(() => {
-    if (!pendingScrollReviewId) return;
-    const found = scrollToReviewElement(pendingScrollReviewId);
+    if (!pendingScrollTarget) return;
+    if (
+      pendingScrollTarget.sort !== sort ||
+      pendingScrollTarget.rating !== activeRating ||
+      pendingScrollTarget.withContent !== withContent
+    ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a later filter or sort replaces the seek
+      setPendingScrollTarget(null);
+      return;
+    }
+    const { reviewId } = pendingScrollTarget;
+    const found = scrollToReviewElement(reviewId);
     if (found) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll target rendered after a filter change
-      setFocusedReviewId(pendingScrollReviewId);
+      setFocusedReviewId(reviewId);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll target rendered after a filter change
-      setPendingScrollReviewId(null);
+      setPendingScrollTarget(null);
       return;
     }
     if (isFetching) return;
@@ -350,15 +397,18 @@ function ProfileReviewListView({
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the target is not in this list
-    setPendingScrollReviewId(null);
+    setPendingScrollTarget(null);
   }, [
+    activeRating,
     fetchNextPage,
     hasNextPage,
     isFetchNextPageError,
     isFetching,
     itemIdsKey,
-    pendingScrollReviewId,
+    pendingScrollTarget,
     scrollToReviewElement,
+    sort,
+    withContent,
   ]);
 
   const handleRulerCoverClick = useCallback(
@@ -367,11 +417,16 @@ function ProfileReviewListView({
         setFocusedReviewId(reviewId);
         return;
       }
-      setPendingScrollReviewId(reviewId);
+      setPendingScrollTarget({
+        reviewId,
+        sort,
+        rating,
+        withContent: false,
+      });
       // The ruler covers every review, so the text filter could hide the target.
       setUrlState({ reviewRating: rating, reviewWithContent: undefined });
     },
-    [scrollToReviewElement, setUrlState],
+    [scrollToReviewElement, setUrlState, sort],
   );
 
   // Close the mobile sheet first and navigate after it dismisses; navigating
@@ -390,18 +445,35 @@ function ProfileReviewListView({
       }
       event.preventDefault();
       setPendingMobileHref(href);
-      setMobileFocusItem(null);
+      setSelectedReviewId(null);
     },
     [],
   );
 
-  const handleMobileSheetClose = useCallback(() => {
-    setMobileFocusItem(null);
+  const closeMobileSheet = useCallback(() => {
+    setSelectedReviewId(null);
+  }, []);
+
+  const handleMobileSheetDismissed = useCallback(() => {
     if (!pendingMobileHref) return;
     const href = pendingMobileHref;
     setPendingMobileHref(null);
     void router.push(href);
   }, [pendingMobileHref, router]);
+
+  const openEditor = useCallback((gameId: number) => {
+    editorSessionRef.current += 1;
+    setEditingTarget({
+      gameId,
+      session: editorSessionRef.current,
+    });
+  }, []);
+
+  const closeEditor = useCallback((session?: number | null) => {
+    if (session != null && session !== editorSessionRef.current) return;
+    editorSessionRef.current += 1;
+    setEditingTarget(null);
+  }, []);
 
   const handleRetry = useCallback(() => {
     void feed.refetch();
@@ -476,12 +548,16 @@ function ProfileReviewListView({
               context={"profile"}
               layout={itemLayout}
               onFocused={(focused) => setFocusedReviewId(focused.id)}
-              onOpenGameSheet={!showRail ? setMobileFocusItem : undefined}
+              onOpenGameSheet={
+                !showRail
+                  ? (selected) => setSelectedReviewId(selected.id)
+                  : undefined
+              }
               onOpenCommentsSheet={
                 itemLayout === "mobile" ? setCommentsReview : undefined
               }
               onEditStart={
-                isOwnProfile ? () => setEditingGameId(item.gameId) : undefined
+                isOwnProfile ? () => openEditor(item.gameId) : undefined
               }
             />
           </div>
@@ -550,7 +626,7 @@ function ProfileReviewListView({
         {summaryText && <p className={styles.summary}>{summaryText}</p>}
       </header>
 
-      {feed.isError && !summary && !feed.isLoading ? (
+      {feed.isError && !feed.summary && !feed.isLoading ? (
         <ReviewFeedState
           title={t("reviews.feed.empty.errorTitle")}
           body={t("reviews.feed.empty.errorBody")}
@@ -674,7 +750,8 @@ function ProfileReviewListView({
       {!showRail && (
         <Modal
           opened={mobileFocusItem != null}
-          onClose={handleMobileSheetClose}
+          onClose={closeMobileSheet}
+          onDismissed={handleMobileSheetDismissed}
           withCloseButton={false}
           padding={0}
           breakpoints={[0.9, 1]}
@@ -708,16 +785,17 @@ function ProfileReviewListView({
       )}
 
       <Modal
-        opened={editingGameId != null}
-        onClose={() => setEditingGameId(null)}
+        opened={editingTarget != null}
+        onClose={() => closeEditor(editingTarget?.session)}
         title={t("reviews.feed.focus.reviewModalTitle")}
         size={"xl"}
       >
-        {editingGameId != null && (
+        {editingTarget != null && (
           <Suspense fallback={<CenteredLoading />}>
             <GameInfoReviewEditorView
-              gameId={editingGameId}
-              onSaved={() => setEditingGameId(null)}
+              gameId={editingTarget.gameId}
+              editMode
+              onSaved={() => closeEditor(editingTarget.session)}
             />
           </Suspense>
         )}

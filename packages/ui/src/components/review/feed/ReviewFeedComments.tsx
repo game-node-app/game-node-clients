@@ -14,6 +14,7 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { CommentEditor } from "#@/components/comment/editor/CommentEditor";
 import { useInfiniteComments } from "#@/components/comment/hooks/useInfiniteComments";
 import type { UserComment } from "#@/components/comment/types";
+import { invalidateCommentSourceQueries } from "#@/components/comment/util/invalidateCommentQueries";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
@@ -170,29 +171,25 @@ export function ReviewCommentComposer({
   const [hasContent, setHasContent] = useState(false);
 
   const createComment = useMutation({
-    mutationFn: async (content: string) => {
+    mutationFn: async ({
+      reviewId: submittedReviewId,
+      content,
+    }: {
+      reviewId: string;
+      content: string;
+    }) => {
       await CommentService.commentControllerCreateV1({
-        sourceId: reviewId,
+        sourceId: submittedReviewId,
         sourceType: CreateCommentDto.sourceType.REVIEW,
         content,
       });
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({
-        queryKey: [
-          "comments",
-          "cursor",
-          FindAllCommentsDto.sourceType.REVIEW,
-          reviewId,
-        ],
-      });
-      void queryClient.invalidateQueries({
-        queryKey: [
-          "statistics",
-          FindAllCommentsDto.sourceType.REVIEW,
-          reviewId,
-        ],
-      });
+    onSuccess: (_data, variables) => {
+      invalidateCommentSourceQueries(
+        queryClient,
+        FindAllCommentsDto.sourceType.REVIEW,
+        variables.reviewId,
+      );
       editorRef.current?.commands.clearContent();
       setHasContent(false);
       notifications.show({
@@ -205,8 +202,8 @@ export function ReviewCommentComposer({
 
   const submit = () => {
     const editor = editorRef.current;
-    if (!editor || editor.isDestroyed || editor.isEmpty) return;
-    createComment.mutate(editor.getHTML());
+    if (!reviewId || !editor || editor.isDestroyed || editor.isEmpty) return;
+    createComment.mutate({ reviewId, content: editor.getHTML() });
   };
 
   if (!userId) {

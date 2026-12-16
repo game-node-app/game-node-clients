@@ -88,6 +88,7 @@ export function ReviewCommentsSheet({
     <Modal
       opened={opened}
       onClose={onClose}
+      dialogLabel={title}
       withCloseButton={false}
       padding={0}
       breakpoints={[0.9, 1]}

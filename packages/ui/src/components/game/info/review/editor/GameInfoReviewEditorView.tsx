@@ -44,6 +44,11 @@ interface IGameInfoReviewEditorViewProps {
   onSaved?: () => void;
   /** Alias kept for the review feed's focus panel modal. */
   onReviewSaved?: () => void;
+  /**
+   * Opens an existing review directly in edit mode (used by explicit Edit
+   * actions). Creating a review already opens in edit mode by default.
+   */
+  editMode?: boolean;
 }
 
 const GameInfoReviewEditorView = ({
@@ -51,12 +56,13 @@ const GameInfoReviewEditorView = ({
   variant = "default",
   onSaved,
   onReviewSaved,
+  editMode = false,
 }: IGameInfoReviewEditorViewProps) => {
   const { t } = useTranslation();
   const editReviewId = useRouter().query.get("editReviewId");
   const isPanel = variant === "panel";
-  const [isEditMode, setIsEditMode] = useState<boolean>(!isPanel);
-  const hasSetEditMode = useRef<boolean>(false);
+  const [isEditMode, setIsEditMode] = useState<boolean>(editMode || !isPanel);
+  const hasSetEditMode = useRef<boolean>(editMode);
   const [editorContentLength, setEditorContentLength] = useState<number>();
 
   const { watch, handleSubmit, formState, setValue } =
@@ -119,14 +125,12 @@ const GameInfoReviewEditorView = ({
 
   const ownReviewId = reviewQuery.data?.id;
   useEffect(() => {
-    if (
-      ownReviewId &&
-      (!hasSetEditMode.current || ownReviewId === editReviewId)
-    ) {
+    if (editMode || !ownReviewId) return;
+    if (!hasSetEditMode.current || ownReviewId === editReviewId) {
       setIsEditMode(ownReviewId === editReviewId);
       hasSetEditMode.current = true;
     }
-  }, [editReviewId, ownReviewId]);
+  }, [editMode, editReviewId, ownReviewId]);
 
   useEffect(() => {
     if (reviewQuery.data && !formState.dirtyFields.rating) {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "@repo/locales";
 import {
   StatisticsSourceRequestDto,
@@ -27,8 +27,12 @@ import { GameInfoReviewEditorView } from "./editor/GameInfoReviewEditorView";
 export interface GameOwnReviewBlockProps {
   gameId: number;
   gameName?: string;
-  ownReview: ReviewFeedItemDto | null;
+  /** `undefined` means the viewer's own-review lookup has not resolved yet. */
+  ownReview: ReviewFeedItemDto | null | undefined;
   layout: "web" | "mobile";
+  /** The own-review lookup failed and has no data to display. */
+  ownReviewError?: boolean;
+  onRetryOwnReview?: () => void;
   onOpenCommentsSheet?: (item: ReviewFeedItemDto) => void;
 }
 
@@ -37,12 +41,15 @@ export function GameOwnReviewBlock({
   gameName,
   ownReview,
   layout,
+  ownReviewError = false,
+  onRetryOwnReview,
   onOpenCommentsSheet,
 }: GameOwnReviewBlockProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language || "en";
   const locale = getFeedLocale(language);
-  const [editorOpened, setEditorOpened] = useState(false);
+  const [editorSession, setEditorSession] = useState<number | null>(null);
+  const editorSessionRef = useRef(0);
   const [addModalOpened, setAddModalOpened] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const collectionEntryQuery = useOwnCollectionEntryForGameId(gameId);
@@ -58,20 +65,53 @@ export function GameOwnReviewBlock({
     StatisticsSourceRequestDto.sourceType.REVIEW,
   );
 
+  const startEditor = () => {
+    editorSessionRef.current += 1;
+    setEditorSession(editorSessionRef.current);
+  };
+
+  const closeEditor = (session?: number | null) => {
+    if (session != null && session !== editorSessionRef.current) return;
+    editorSessionRef.current += 1;
+    setEditorSession(null);
+  };
+
+  const handleEditorSaved = (session: number) => {
+    if (session !== editorSessionRef.current) return;
+    editorSessionRef.current += 1;
+    setEditorSession(null);
+  };
+
   const openEditor = () => {
     if (ownReview != null) {
-      setEditorOpened(true);
+      startEditor();
       return;
     }
-    if (collectionEntryQuery.isPending) {
-      return;
-    }
+    if (collectionEntryQuery.isPending) return;
+    if (collectionEntryQuery.isError) return;
     if (collectionEntryQuery.data != undefined) {
-      setEditorOpened(true);
+      startEditor();
     } else {
       setAddModalOpened(true);
     }
   };
+
+  const renderLibraryError = () => (
+    <div className={styles.ownEmpty} data-slot="game-own-review-library-error">
+      <p className={styles.ownEmptyBody}>
+        {t("collectionEntry.messages.fetchError")}
+      </p>
+      <button
+        type="button"
+        className={styles.ownEmptyAction}
+        data-slot="game-own-review-library-retry"
+        disabled={collectionEntryQuery.isFetching}
+        onClick={() => void collectionEntryQuery.refetch()}
+      >
+        {t("actions.retry")}
+      </button>
+    </div>
+  );
 
   const renderReview = (review: ReviewFeedItemDto) => {
     const username = review.profile?.username ?? review.profile?.slug ?? "";
@@ -200,52 +240,91 @@ export function GameOwnReviewBlock({
     );
   };
 
-  const renderEmpty = () => (
-    <div className={styles.ownEmpty}>
-      <h3 className={styles.ownEmptyTitle}>
-        {t("reviews.game.ownReview.emptyTitle", {
-          game: gameName ?? "",
-        })}
-      </h3>
-      <p className={styles.ownEmptyBody}>
-        {t("reviews.game.ownReview.emptyBody")}
-      </p>
-      <button
-        type="button"
-        className={styles.ownEmptyAction}
-        data-slot="game-own-review-start"
-        disabled={collectionEntryQuery.isPending}
-        onClick={openEditor}
-      >
-        {t("reviews.game.ownReview.emptyAction")}
-      </button>
-    </div>
-  );
+  const renderEmpty = () => {
+    if (collectionEntryQuery.isError) return renderLibraryError();
+    return (
+      <div className={styles.ownEmpty}>
+        <h3 className={styles.ownEmptyTitle}>
+          {t("reviews.game.ownReview.emptyTitle", {
+            game: gameName ?? "",
+          })}
+        </h3>
+        <p className={styles.ownEmptyBody}>
+          {t("reviews.game.ownReview.emptyBody")}
+        </p>
+        <button
+          type="button"
+          className={styles.ownEmptyAction}
+          data-slot="game-own-review-start"
+          disabled={collectionEntryQuery.isPending}
+          onClick={openEditor}
+        >
+          {t("reviews.game.ownReview.emptyAction")}
+        </button>
+      </div>
+    );
+  };
+
+  const renderUnresolved = () => {
+    if (!ownReviewError) return <CenteredLoading />;
+    return (
+      <div className={styles.ownEmpty} data-slot="game-own-review-unresolved">
+        <p className={styles.ownEmptyBody}>
+          {t("reviews.feed.empty.errorBody")}
+        </p>
+        <button
+          type="button"
+          className={styles.ownEmptyAction}
+          data-slot="game-own-review-retry"
+          disabled={!onRetryOwnReview}
+          onClick={onRetryOwnReview}
+        >
+          {t("reviews.feed.empty.errorAction")}
+        </button>
+      </div>
+    );
+  };
+
+  const state =
+    ownReview === undefined
+      ? ownReviewError
+        ? "error"
+        : "loading"
+      : ownReview
+        ? "review"
+        : "empty";
 
   return (
     <>
       <div
         className={styles.ownReview}
         data-slot="game-own-review"
-        data-state={ownReview ? "review" : "empty"}
+        data-state={state}
       >
-        {ownReview ? renderReview(ownReview) : renderEmpty()}
+        {ownReview === undefined
+          ? renderUnresolved()
+          : ownReview
+            ? renderReview(ownReview)
+            : renderEmpty()}
       </div>
 
       <Modal
-        opened={editorOpened}
-        onClose={() => setEditorOpened(false)}
+        opened={editorSession != null}
+        onClose={() => closeEditor(editorSession)}
         title={t("review.titles.yourReview")}
         size="xl"
       >
-        {editorOpened &&
-          (collectionEntryQuery.data != undefined ? (
+        {editorSession != null &&
+          (collectionEntryQuery.isPending ? (
+            <CenteredLoading />
+          ) : collectionEntryQuery.isError ? (
+            renderLibraryError()
+          ) : (
             <GameInfoReviewEditorView
               gameId={gameId}
-              onSaved={() => setEditorOpened(false)}
+              editMode={ownReview != null}
+              onSaved={() => handleEditorSaved(editorSession)}
             />
-          ) : (
-            <CenteredLoading />
           ))}
       </Modal>
 

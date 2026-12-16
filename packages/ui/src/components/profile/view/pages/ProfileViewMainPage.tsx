@@ -1,6 +1,9 @@
 import {
   lazy,
   Suspense,
+  useCallback,
+  useEffect,
+  useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
 } from "react";
@@ -73,14 +76,37 @@ const ProfileViewMainPage = ({
   const isLoading = reviewsFeed.isLoading;
   const isError = reviewsFeed.isError;
 
-  const [mobileFocusItem, setMobileFocusItem] =
-    useState<ReviewFeedItemDto | null>(null);
+  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
   const [commentsReview, setCommentsReview] =
     useState<ReviewFeedItemDto | null>(null);
-  const [editingGameId, setEditingGameId] = useState<number | null>(null);
+  const [editingTarget, setEditingTarget] = useState<{
+    gameId: number;
+    session: number;
+  } | null>(null);
+  const editorSessionRef = useRef(0);
   const [pendingMobileHref, setPendingMobileHref] = useState<string | null>(
     null,
   );
+  const mobileFocusItem = selectedReviewId
+    ? (items.find((item) => item.id === selectedReviewId) ?? null)
+    : null;
+
+  useEffect(() => {
+    if (!selectedReviewId) return;
+    if (items.some((item) => item.id === selectedReviewId)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the selected review left the active feed
+    setSelectedReviewId(null);
+  }, [items, selectedReviewId]);
+
+  useEffect(() => {
+    if (isMobileLayout) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    setSelectedReviewId(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    setCommentsReview(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cancel navigation tied to the removed sheet
+    setPendingMobileHref(null);
+  }, [isMobileLayout]);
 
   const handleMobileLinkClick = (
     href: string,
@@ -98,15 +124,32 @@ const ProfileViewMainPage = ({
     }
     event.preventDefault();
     setPendingMobileHref(href);
-    setMobileFocusItem(null);
+    setSelectedReviewId(null);
   };
 
-  const handleMobileSheetClose = () => {
-    setMobileFocusItem(null);
+  const closeMobileSheet = useCallback(() => {
+    setSelectedReviewId(null);
+  }, []);
+
+  const handleMobileSheetDismissed = useCallback(() => {
     if (!pendingMobileHref) return;
     const href = pendingMobileHref;
     setPendingMobileHref(null);
     void router.push(href);
+  }, [pendingMobileHref, router]);
+
+  const openEditor = (gameId: number) => {
+    editorSessionRef.current += 1;
+    setEditingTarget({
+      gameId,
+      session: editorSessionRef.current,
+    });
+  };
+
+  const closeEditor = (session?: number | null) => {
+    if (session != null && session !== editorSessionRef.current) return;
+    editorSessionRef.current += 1;
+    setEditingTarget(null);
   };
 
   const showEmptyState =
@@ -220,14 +263,16 @@ const ProfileViewMainPage = ({
                             context={"profile"}
                             layout={isMobileLayout ? "mobile" : "web"}
                             onOpenGameSheet={
-                              isMobileLayout ? setMobileFocusItem : undefined
+                              isMobileLayout
+                                ? (selected) => setSelectedReviewId(selected.id)
+                                : undefined
                             }
                             onOpenCommentsSheet={
                               isMobileLayout ? setCommentsReview : undefined
                             }
                             onEditStart={
                               isOwnProfile
-                                ? () => setEditingGameId(item.gameId)
+                                ? () => openEditor(item.gameId)
                                 : undefined
                             }
                           />
@@ -274,7 +319,8 @@ const ProfileViewMainPage = ({
         <>
           <Modal
             opened={mobileFocusItem != null}
-            onClose={handleMobileSheetClose}
+            onClose={closeMobileSheet}
+            onDismissed={handleMobileSheetDismissed}
             withCloseButton={false}
             padding={0}
             breakpoints={[0.9, 1]}
@@ -308,16 +354,17 @@ const ProfileViewMainPage = ({
       )}
 
       <Modal
-        opened={editingGameId != null}
-        onClose={() => setEditingGameId(null)}
+        opened={editingTarget != null}
+        onClose={() => closeEditor(editingTarget?.session)}
         title={t("reviews.feed.focus.reviewModalTitle")}
         size={"xl"}
       >
-        {editingGameId != null && (
+        {editingTarget != null && (
           <Suspense fallback={<CenteredLoading />}>
             <GameInfoReviewEditorView
-              gameId={editingGameId}
-              onSaved={() => setEditingGameId(null)}
+              gameId={editingTarget.gameId}
+              editMode
+              onSaved={() => closeEditor(editingTarget.session)}
             />
           </Suspense>
         )}

@@ -1,4 +1,5 @@
 import type { CommentSource } from "#@/components/comment/types";
+import { invalidateCommentSourceQueries } from "#@/components/comment/util/invalidateCommentQueries";
 import { createErrorNotification, Modal } from "#@/util";
 import { BaseModalProps } from "#@/util/types/modal-props";
 import { Button, Group, Stack, Text } from "@mantine/core";
@@ -29,13 +30,7 @@ const CommentsRemoveModal = ({
       });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["comments", sourceType, sourceId],
-      });
-      // the comment count on the source's card comes from its statistics
-      void queryClient.invalidateQueries({
-        queryKey: ["statistics", sourceType, sourceId],
-      });
+      invalidateCommentSourceQueries(queryClient, sourceType, sourceId);
     },
     onSuccess: () => {
       notifications.show({

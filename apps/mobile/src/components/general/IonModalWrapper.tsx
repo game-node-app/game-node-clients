@@ -26,7 +26,9 @@ export const toSheetBreakpoints = (
 const IonModalWrapper = ({
   opened,
   onClose,
+  onDismissed,
   title,
+  dialogLabel,
   breakpoints,
   initialBreakpoint,
   onBreakpointChange,
@@ -51,8 +53,10 @@ const IonModalWrapper = ({
   return (
     <IonModal
       isOpen={opened}
+      aria-label={dialogLabel ?? title}
       onDidDismiss={() => {
         onClose();
+        onDismissed?.();
       }}
       breakpoints={toSheetBreakpoints(breakpoints)}
       initialBreakpoint={initialBreakpoint}
