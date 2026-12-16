@@ -80,7 +80,8 @@ export function GameInfoReviewScreen({
   const router = useRouter();
   const userId = useUserId();
   const narrow = useMediaQuery(COMPACT_QUERY, false);
-  const isCompact = layout === "mobile" || narrow;
+  const mobileApp = layout === "mobile";
+  const isCompact = mobileApp || narrow;
   const feedLayout: "web" | "mobile" = isCompact ? "mobile" : "web";
 
   const [urlState, setUrlState] = useUrlState<GameReviewsUrlState>(
@@ -439,54 +440,54 @@ export function GameInfoReviewScreen({
         </div>
       )}
 
-      <div className={styles.toolbarWrap} data-slot="game-reviews-toolbar-wrap">
-        <ReviewListToolbar
-          layout={feedLayout}
-          tabs={tabs}
-          activeTab={sort}
-          onTabChange={setSort}
-          tabsLabel={t("reviews.game.tabs.label")}
-          right={
-            isCompact ? (
-              <button
-                type="button"
-                className={cn(
-                  styles.filterButton,
-                  activeFilterCount > 0 && styles.filterButtonActive,
-                )}
-                data-slot="game-reviews-filter-button"
-                data-active={activeFilterCount > 0 || undefined}
-                onClick={() => setFilterSheetOpened(true)}
-              >
-                <IconFilter size={16} aria-hidden />
-                <span>
-                  {activeFilterCount > 0
-                    ? t("reviews.game.ratingsFilter.filterButtonActive", {
-                        count: activeFilterCount,
-                      })
-                    : t("reviews.game.ratingsFilter.filterButton")}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                role="switch"
-                className={styles.switchButton}
-                data-slot="game-reviews-with-content-switch"
-                data-checked={withContent}
-                aria-checked={withContent}
-                aria-label={t("reviews.game.ratingsFilter.onlyWithTextTitle")}
-                onClick={() => setWithContent(!withContent)}
-              >
-                <span className={styles.switchTrack} aria-hidden>
-                  <span className={styles.switchKnob} />
-                </span>
-                <span>{t("reviews.game.ratingsFilter.onlyWithTextTitle")}</span>
-              </button>
-            )
-          }
-        />
-      </div>
+      <ReviewListToolbar
+        layout={feedLayout}
+        sticky={mobileApp}
+        className={styles.toolbar}
+        tabs={tabs}
+        activeTab={sort}
+        onTabChange={setSort}
+        tabsLabel={t("reviews.game.tabs.label")}
+        right={
+          isCompact ? (
+            <button
+              type="button"
+              className={cn(
+                styles.filterButton,
+                activeFilterCount > 0 && styles.filterButtonActive,
+              )}
+              data-slot="game-reviews-filter-button"
+              data-active={activeFilterCount > 0 || undefined}
+              onClick={() => setFilterSheetOpened(true)}
+            >
+              <IconFilter size={16} aria-hidden />
+              <span>
+                {activeFilterCount > 0
+                  ? t("reviews.game.ratingsFilter.filterButtonActive", {
+                      count: activeFilterCount,
+                    })
+                  : t("reviews.game.ratingsFilter.filterButton")}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              role="switch"
+              className={styles.switchButton}
+              data-slot="game-reviews-with-content-switch"
+              data-checked={withContent}
+              aria-checked={withContent}
+              aria-label={t("reviews.game.ratingsFilter.onlyWithTextTitle")}
+              onClick={() => setWithContent(!withContent)}
+            >
+              <span className={styles.switchTrack} aria-hidden>
+                <span className={styles.switchKnob} />
+              </span>
+              <span>{t("reviews.game.ratingsFilter.onlyWithTextTitle")}</span>
+            </button>
+          )
+        }
+      />
 
       {isCompact && (rating != null || withContent) && (
         <div

@@ -35,7 +35,7 @@ import {
   useProfileReviewsFeed,
   type ProfileReviewsFeedSort,
 } from "#@/components/review/feed/useProfileReviewsFeed";
-import { cn, Modal, useRouter } from "#@/util";
+import { cn, Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
 import feedStyles from "#@/components/review/feed/ReviewFeed.module.css";
 import styles from "./ProfileReviews.module.css";
 
@@ -93,9 +93,12 @@ function ProfileReviewListView({
 
   const isMobileViewport = useMediaQuery(MOBILE_QUERY, false);
   const hideRail = useMediaQuery(HIDE_RAIL_QUERY, false);
+  const mobileApp =
+    layout === "mobile" ||
+    (layout !== "web" && PROJECT_CONTEXT?.client === "mobile");
   const itemLayout: "web" | "mobile" =
-    layout === "mobile" || isMobileViewport ? "mobile" : "web";
-  const showRail = layout !== "mobile" && !hideRail && !isMobileViewport;
+    mobileApp || isMobileViewport ? "mobile" : "web";
+  const showRail = !mobileApp && !hideRail && !isMobileViewport;
 
   const [urlState, setUrlState] = useUrlState<ProfileReviewUrlState>({
     reviewSort: "recent",
@@ -200,53 +203,8 @@ function ProfileReviewListView({
   );
   const feedColumnRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const toolbarSentinelRef = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
 
   const itemIdsKey = items.map((item) => item.id).join("|");
-
-  useEffect(() => {
-    if (itemLayout !== "mobile") return;
-    const toolbar = toolbarRef.current;
-    if (!toolbar) return;
-    const getStickyTop = () => {
-      const topbar = document.querySelector<HTMLElement>(
-        '[data-slot="review-feed-mobile-topbar"]',
-      );
-      return topbar?.getBoundingClientRect().bottom ?? 0;
-    };
-    const check = () => {
-      const rect = toolbar.getBoundingClientRect();
-      setScrolled(rect.top <= getStickyTop() + 1);
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    document.addEventListener("scroll", check, {
-      passive: true,
-      capture: true,
-    });
-    window.addEventListener("resize", check);
-    let observer: IntersectionObserver | undefined;
-    const sentinel = toolbarSentinelRef.current;
-    if (sentinel && typeof IntersectionObserver !== "undefined") {
-      const rootMargin = `-${Math.max(0, Math.round(getStickyTop()))}px 0px 0px 0px`;
-      observer = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[entries.length - 1];
-          if (entry) setScrolled(!entry.isIntersecting);
-        },
-        { rootMargin, threshold: 0 },
-      );
-      observer.observe(sentinel);
-    }
-    return () => {
-      window.removeEventListener("scroll", check);
-      document.removeEventListener("scroll", check, { capture: true });
-      window.removeEventListener("resize", check);
-      observer?.disconnect();
-    };
-  }, [itemLayout, itemIdsKey]);
 
   // Keep focus on an item that still exists after a sort/filter change.
   useEffect(() => {
@@ -521,6 +479,7 @@ function ProfileReviewListView({
     <div
       className={styles.page}
       data-layout={itemLayout}
+      data-mobile-app={mobileApp ? "true" : undefined}
       data-slot={"profile-reviews"}
     >
       <header className={styles.header}>
@@ -573,16 +532,9 @@ function ProfileReviewListView({
               onCoverClick={handleRulerCoverClick}
             />
           </div>
-          {itemLayout === "mobile" && (
-            <div
-              ref={toolbarSentinelRef}
-              aria-hidden
-              data-slot={"review-feed-toolbar-sentinel"}
-              className={styles.toolbarSentinel}
-            />
-          )}
           <ReviewListToolbar<ProfileReviewsFeedSort>
             layout={itemLayout}
+            sticky={mobileApp}
             tabs={[
               { value: "recent", label: t("reviews.profile.tabs.recent") },
               { value: "rating", label: t("reviews.profile.tabs.rating") },
@@ -590,9 +542,6 @@ function ProfileReviewListView({
             activeTab={sort}
             onTabChange={setSort}
             tabsLabel={t("reviews.profile.tabs.label")}
-            scrolled={scrolled}
-            toolbarRef={toolbarRef}
-            className={styles.toolbar}
             right={
               <button
                 type={"button"}

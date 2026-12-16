@@ -556,12 +556,10 @@
   gap: 24px;
   border-bottom: 1px solid var(--gn-line);
   background: transparent;
+  transition: background-color 180ms ease;
 }
 
 .listToolbar[data-layout="mobile"] {
-  position: sticky;
-  top: 0;
-  z-index: 15;
   /* Full-bleed bar over the page's 16px gutter; tabs stay on the content edge. */
   width: calc(100% + 32px);
   margin-inline: -16px;
@@ -569,10 +567,23 @@
   padding-inline: 16px;
 }
 
-.listToolbar[data-layout="mobile"][data-scrolled="true"] {
+.listToolbar[data-sticky="true"] {
+  position: sticky;
+  top: var(--gn-sticky-toolbar-top, 0px);
+  z-index: 15;
+}
+
+.listToolbar[data-sticky="true"][data-scrolled="true"] {
+  /* Same scrim and blur as the dedicated Reviews feed toolbar. */
   background: var(--gn-media-content-scrim);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+}
+
+.listToolbarSentinel {
+  width: 100%;
+  height: 1px;
+  margin-bottom: -1px;
 }
 
 .listToolbarTabs {
@@ -1602,7 +1613,7 @@
 
 .focusRail {
   position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 80px);
+  top: 0;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -1950,7 +1961,7 @@
 
 .indexRail {
   position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 80px);
+  top: 0;
   display: none;
   width: 100%;
   min-width: 0;

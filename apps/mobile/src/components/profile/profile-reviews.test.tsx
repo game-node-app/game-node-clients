@@ -1391,4 +1391,66 @@ describe("ProfileReviewListView", () => {
       expect(push).toHaveBeenCalled();
     });
   });
+
+  it("only sticks the toolbar on the native mobile app, not on web viewports", async () => {
+    const item = makeContextualItem({
+      id: "sticky-1",
+      content: "<p>Sticky review</p>",
+    });
+    mockProfileFeed(() =>
+      makeResponse([item], {
+        summary: { total: 1, median: 4, buckets: [] },
+      }),
+    );
+    const client = createClient();
+    seedStats(client, [item]);
+
+    const web = renderWithProviders(
+      <ProfileReviewListView userId={"user-1"} layout={"web"} />,
+      { client, viewport: 390 },
+    );
+    await waitFor(() => {
+      expect(
+        web.container.querySelector('[data-review-id="sticky-1"]'),
+      ).not.toBeNull();
+    });
+    const webToolbar = web.container.querySelector(
+      '[data-slot="review-list-toolbar"]',
+    );
+    expect(webToolbar?.getAttribute("data-layout")).toBe("mobile");
+    expect(webToolbar?.getAttribute("data-sticky")).toBeNull();
+    expect(
+      web.container.querySelector('[data-slot="review-feed-toolbar-sentinel"]'),
+    ).toBeNull();
+    web.unmount();
+
+    const mobile = renderWithProviders(
+      <ProfileReviewListView
+        userId={"user-1"}
+        layout={"mobile"}
+        showTitle={false}
+      />,
+      { client, viewport: 390 },
+    );
+    await waitFor(() => {
+      expect(
+        mobile.container.querySelector('[data-review-id="sticky-1"]'),
+      ).not.toBeNull();
+    });
+    const mobileToolbar = mobile.container.querySelector(
+      '[data-slot="review-list-toolbar"]',
+    );
+    const sentinel = mobile.container.querySelector(
+      '[data-slot="review-feed-toolbar-sentinel"]',
+    );
+    expect(mobileToolbar?.getAttribute("data-sticky")).toBe("true");
+    expect(mobileToolbar?.getAttribute("data-scrolled")).not.toBeNull();
+    expect(sentinel).not.toBeNull();
+    expect(sentinel?.nextElementSibling).toBe(mobileToolbar);
+
+    act(() => {
+      triggerIntersection(sentinel as Element, false);
+    });
+    expect(mobileToolbar?.getAttribute("data-scrolled")).toBe("true");
+  });
 });

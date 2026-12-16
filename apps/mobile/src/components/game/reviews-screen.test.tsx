@@ -1293,4 +1293,35 @@ describe("GameInfoReviewScreen mobile", () => {
     expect(footer?.textContent).toContain("18");
     expect(footer?.textContent).not.toContain("Você viu a avaliação.");
   });
+
+  it("only sticks the toolbar on the native mobile layout", () => {
+    state.items = [makeItem("r1")];
+    state.score = makeScore(1, 4, { 4: 1 });
+    const { wrapper } = createWrapper();
+    const web = render(<GameInfoReviewScreen gameId={7} layout="web" />, {
+      wrapper,
+    });
+    expect(
+      web.container
+        .querySelector('[data-slot="review-list-toolbar"]')
+        ?.getAttribute("data-sticky"),
+    ).toBeNull();
+    expect(
+      web.container.querySelector('[data-slot="review-feed-toolbar-sentinel"]'),
+    ).toBeNull();
+    web.unmount();
+
+    const mobile = render(<GameInfoReviewScreen gameId={7} layout="mobile" />, {
+      wrapper,
+    });
+    const toolbar = mobile.container.querySelector(
+      '[data-slot="review-list-toolbar"]',
+    );
+    const sentinel = mobile.container.querySelector(
+      '[data-slot="review-feed-toolbar-sentinel"]',
+    );
+    expect(toolbar?.getAttribute("data-sticky")).toBe("true");
+    expect(sentinel).not.toBeNull();
+    expect(sentinel?.nextElementSibling).toBe(toolbar);
+  });
 });

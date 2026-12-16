@@ -50,18 +50,12 @@
   margin-top: 20px;
 }
 
-.toolbarWrap {
-  position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px));
-  z-index: 20;
+.toolbar {
   margin-top: 20px;
-  background: var(--gn-body);
 }
 
-.screen[data-layout="mobile"] .toolbarWrap {
-  position: static;
+.screen[data-layout="mobile"] .toolbar {
   margin-top: 16px;
-  background: transparent;
 }
 
 .filterButton {
@@ -210,23 +204,28 @@
 .mainColumn {
   display: flex;
   min-width: 0;
-  max-width: 760px;
   flex: 1;
   flex-direction: column;
 }
 
-.screen[data-layout="mobile"] .mainColumn {
-  max-width: none;
-}
-
 .sideColumn {
   position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 80px);
+  top: 0;
   display: flex;
   width: 336px;
   flex-shrink: 0;
   flex-direction: column;
   gap: 24px;
+}
+
+@media (min-width: 1800px) {
+  .body {
+    gap: 56px;
+  }
+
+  .sideColumn {
+    width: 400px;
+  }
 }
 
 .feedBlock {
