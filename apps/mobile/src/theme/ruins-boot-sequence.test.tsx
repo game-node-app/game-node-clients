@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { renderToString } from "react-dom/server";
@@ -134,6 +135,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  HotkeyManager.resetInstance();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -265,6 +267,31 @@ describe("RuinsBootSequence", () => {
       );
     });
     expect(container.ownerDocument.querySelector(ROOT)).toBeNull();
+  });
+
+  it("swallows Enter and skips when a text input has focus", async () => {
+    setPreferences("always");
+    const { container } = await mount();
+    await advance(300);
+
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    try {
+      input.focus();
+      const enter = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      });
+      await act(async () => {
+        input.dispatchEvent(enter);
+      });
+
+      expect(enter.defaultPrevented).toBe(true);
+      expect(container.ownerDocument.querySelector(ROOT)).toBeNull();
+    } finally {
+      input.remove();
+    }
   });
 
   it("skips with a tap or click", async () => {

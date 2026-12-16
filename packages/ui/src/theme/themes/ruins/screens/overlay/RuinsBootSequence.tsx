@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTranslation } from "@repo/locales";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useEntrySplashDone } from "#@/context/UIProvider";
+import { HOTKEYS } from "#@/util/hotkeys";
 import {
   getLocalDateString,
   readLastBootDate,
@@ -193,16 +195,13 @@ function RuinsBootScreen({
 
   // Tap, click, Esc or Enter skip at any time. Enter is swallowed so it does
   // not activate whatever has focus underneath.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" && event.key !== "Enter") return;
-      event.preventDefault();
-      event.stopPropagation();
-      onDone();
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onDone]);
+  useHotkey(HOTKEYS.ruinsBoot.skip, onDone, {
+    capture: true,
+    ignoreInputs: false,
+    ignoreDefaultPrevented: false,
+    requireReset: true,
+    target: typeof window === "undefined" ? undefined : window,
+  });
 
   // A live region only announces content added after it is mounted.
   useEffect(() => {

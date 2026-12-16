@@ -1,10 +1,12 @@
 import React, { createContext, useContext } from "react";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
   ShareFilePayload,
   UIHookRegistry,
   UIPresenterRegistry,
 } from "#@/context/registry.ts";
 import { downloadFile } from "#@/util/downloadFile";
+import { HOTKEYS_PROVIDER_DEFAULTS } from "#@/util/hotkeys";
 
 interface UIProviderContext {
   presenters: Partial<UIPresenterRegistry>;
@@ -49,7 +51,9 @@ export const UIProvider = ({
 
   return (
     <PresenterContext.Provider value={value}>
-      {children}
+      <HotkeysProvider defaultOptions={HOTKEYS_PROVIDER_DEFAULTS}>
+        {children}
+      </HotkeysProvider>
     </PresenterContext.Provider>
   );
 };

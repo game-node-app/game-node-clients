@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
 import { setupDom } from "@/components/mcp/testUtils";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsModal } from "../../../../../packages/ui/src/components/settings/SettingsModal";
@@ -102,7 +109,10 @@ beforeEach(() => {
   signedOut();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  HotkeyManager.resetInstance();
+});
 
 describe("SettingsModal authentication", () => {
   it("redirects a signed-out visitor once, returning to the full settings URL", async () => {
@@ -153,6 +163,94 @@ describe("SettingsModal authentication", () => {
 
     expect(screen.getByTestId("settings-modal")).toBeTruthy();
     expect(mocks.push).not.toHaveBeenCalled();
+  });
+
+  it("closes on Escape from the settings content", async () => {
+    signedIn();
+    homepageWith("settings=profile");
+
+    renderSettingsModal();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith("/home", {
+        replace: true,
+        shallow: true,
+        scroll: false,
+      }),
+    );
+  });
+
+  it("does not close on Escape while focus is inside a menu, then closes after it is gone", async () => {
+    signedIn();
+    homepageWith("settings=profile");
+
+    renderSettingsModal();
+
+    const panel = screen.getByTestId("settings-panel");
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.textContent = "Menu action";
+    menu.appendChild(item);
+    panel.appendChild(menu);
+    item.focus();
+
+    fireEvent.keyDown(item, { key: "Escape" });
+    expect(mocks.push).not.toHaveBeenCalled();
+
+    menu.remove();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith("/home", {
+        replace: true,
+        shallow: true,
+        scroll: false,
+      }),
+    );
+  });
+
+  it("leaves Escape to controls portaled outside the settings content", async () => {
+    signedIn();
+    homepageWith("settings=profile");
+
+    renderSettingsModal();
+
+    // Mantine's Combobox portals a search input to the body, outside the
+    // settings content root; escape there dismisses the dropdown only.
+    const search = document.createElement("input");
+    search.type = "text";
+    document.body.appendChild(search);
+    search.focus();
+
+    try {
+      const escape = new KeyboardEvent("keydown", {
+        key: "Escape",
+        code: "Escape",
+        bubbles: true,
+        cancelable: true,
+      });
+      search.dispatchEvent(escape);
+
+      expect(escape.defaultPrevented).toBe(false);
+      expect(mocks.push).not.toHaveBeenCalled();
+    } finally {
+      search.remove();
+    }
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    await waitFor(() =>
+      expect(mocks.push).toHaveBeenCalledWith("/home", {
+        replace: true,
+        shallow: true,
+        scroll: false,
+      }),
+    );
   });
 });
 

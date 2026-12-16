@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { ModalComponentProps } from "#@/util";
 import { Modal } from "@mantine/core";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
 
 const MantineModalWrapper = (props: ModalComponentProps) => {
   const {
@@ -15,6 +16,7 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
     classNames,
     ...modalProps
   } = props;
+  const scopeId = `modal:${useId()}`;
 
   // Ionic-only props: Mantine would forward them to the DOM as unknown attributes.
   void breakpoints;
@@ -40,12 +42,14 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
     : classNames;
 
   return (
-    <Modal
-      {...modalProps}
-      opened={opened}
-      title={modalTitle}
-      classNames={modalClassNames}
-    />
+    <HotkeysProvider scope={scopeId} exclusive enabled={Boolean(opened)}>
+      <Modal
+        {...modalProps}
+        opened={opened}
+        title={modalTitle}
+        classNames={modalClassNames}
+      />
+    </HotkeysProvider>
   );
 };
 

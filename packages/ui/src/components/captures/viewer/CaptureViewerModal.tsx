@@ -20,6 +20,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
 import {
@@ -62,6 +63,7 @@ import {
   IconZoomOut,
 } from "@tabler/icons-react";
 import { createErrorNotification, Link, Modal, cn } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 import { ThemeScope } from "#@/theme/ThemeScope";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
@@ -139,6 +141,8 @@ const MOBILE_SHEET_COLLAPSED_RATIO = 0.46;
 const MOBILE_SHEET_EXPANDED_TOP = 56;
 /** One tap of the zoom buttons. */
 const ZOOM_BUTTON_STEP = 1.5;
+/** Visible hint on the cinema-mode button, kept in sync with the binding. */
+const CINEMA_SHORTCUT = HOTKEYS.captures.toggleCinema;
 /** A plain click on the desktop photo zooms to this level. */
 const ZOOM_CLICK_SCALE = 2;
 /** Double tap zooms to this level, a second double tap resets it. */
@@ -495,115 +499,79 @@ function CaptureViewerContent({
     });
   }, [currentCapture, viewerId, toggleLikeMutation]);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        editModalOpened ||
-        reportModalOpened ||
-        reportedCommentId !== null ||
-        deleteModalOpened
-      ) {
-        return;
-      }
+  const zoomOut = () => zoomByFactor(1 / ZOOM_BUTTON_STEP);
 
-      const target = event.target as HTMLElement | null;
+  // Mantine's nested modals portal outside this viewer, so a key aimed at
+  // another dialog must never close the viewer even if its exclusive scope is
+  // temporarily bypassed. Claim the event only when the viewer handles it, so
+  // an external dialog can still process its own Escape.
+  const handleViewerEscape = (event: KeyboardEvent) => {
+    const targetDialog =
+      event.target instanceof Element
+        ? event.target.closest('[role="dialog"]')
+        : null;
 
-      // Mantine's Modal handles Escape in a capture-phase window listener and
-      // closes on it. With a nested modal open, that state update re-registers
-      // this listener before the same real event bubbles here, so the guard
-      // above no longer applies; a key aimed at another dialog (the nested
-      // modals portal outside this one) must be ignored regardless of state.
-      const targetDialog =
-        target instanceof Element ? target.closest('[role="dialog"]') : null;
+    if (targetDialog && !targetDialog.querySelector("[data-gn-media-viewer]")) {
+      return;
+    }
 
-      if (
-        targetDialog &&
-        !targetDialog.querySelector("[data-gn-media-viewer]")
-      ) {
-        return;
-      }
+    event.preventDefault();
 
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
+    if (cinemaMode) {
+      setCinemaMode(false);
+      return;
+    }
 
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+    onClose();
+  };
 
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        navigateBy(-1);
-        return;
-      }
-
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        navigateBy(1);
-        return;
-      }
-
-      if (event.code === "KeyL") {
-        event.preventDefault();
-        toggleLike();
-        return;
-      }
-
-      if (event.code === "KeyF") {
-        event.preventDefault();
-        setCinemaMode((previous) => !previous);
-        return;
-      }
-
-      if (event.key === "+" || event.key === "=") {
-        event.preventDefault();
-        zoomByFactor(ZOOM_BUTTON_STEP);
-        return;
-      }
-
-      if (event.key === "-" || event.key === "_") {
-        event.preventDefault();
-        zoomByFactor(1 / ZOOM_BUTTON_STEP);
-        return;
-      }
-
-      if (event.key === "0") {
-        event.preventDefault();
-        resetImageZoom();
-        return;
-      }
-
-      if (event.key === "Escape") {
-        event.preventDefault();
-
-        if (cinemaMode) {
-          setCinemaMode(false);
-          return;
-        }
-
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [
-    cinemaMode,
-    deleteModalOpened,
-    editModalOpened,
-    navigateBy,
-    onClose,
-    reportModalOpened,
-    reportedCommentId,
-    resetImageZoom,
-    toggleLike,
-    zoomByFactor,
-  ]);
+  useHotkeys(
+    [
+      {
+        hotkey: HOTKEYS.captures.previous,
+        callback: () => navigateBy(-1),
+      },
+      {
+        hotkey: HOTKEYS.captures.next,
+        callback: () => navigateBy(1),
+      },
+      {
+        hotkey: HOTKEYS.captures.toggleLike,
+        callback: toggleLike,
+        options: { requireReset: true },
+      },
+      {
+        hotkey: HOTKEYS.captures.toggleCinema,
+        callback: () => setCinemaMode((previous) => !previous),
+        options: { requireReset: true },
+      },
+      {
+        hotkey: HOTKEYS.captures.zoomIn,
+        callback: () => zoomByFactor(ZOOM_BUTTON_STEP),
+      },
+      {
+        hotkey: HOTKEYS.captures.zoomOut,
+        callback: zoomOut,
+      },
+      {
+        hotkey: HOTKEYS.captures.resetZoom,
+        callback: resetImageZoom,
+      },
+      {
+        hotkey: HOTKEYS.captures.close,
+        callback: handleViewerEscape,
+        options: {
+          preventDefault: false,
+          requireReset: true,
+          stopPropagation: false,
+        },
+      },
+    ],
+    {
+      ignoreInputs: true,
+      target: typeof window === "undefined" ? undefined : window,
+    },
+  );
 
   if (!currentCapture) {
     return (
@@ -1363,7 +1331,7 @@ function CaptureViewerContent({
                 aria-pressed={cinemaMode}
                 onClick={() => setCinemaMode((previous) => !previous)}
               >
-                {t("captures.viewer.cinemaMode")} [F]
+                {t("captures.viewer.cinemaMode")} [{CINEMA_SHORTCUT}]
               </Button>
               <Tooltip label={t("captures.common.share")} withArrow>
                 <ActionIcon

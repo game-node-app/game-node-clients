@@ -1,4 +1,5 @@
 import { useCallback, type KeyboardEvent } from "react";
+import { matchesKeyboardEvent } from "@tanstack/react-hotkeys";
 import type { LibraryItem } from "#@/components/library/hooks/useLibraryItems";
 import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
 import {
@@ -6,16 +7,9 @@ import {
   type LibraryEntryStatus,
 } from "#@/components/library/state";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { HOTKEYS, isTypingTarget } from "#@/util/hotkeys";
 import { dispatchLibraryEntryShortcut } from "./LibraryEntryShortcutHost";
 import { useLibraryEntryActions } from "./useLibraryEntryActions";
-
-/** Elements where a bare letter must type instead of firing a shortcut. */
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-}
 
 /** Focus is on the cover itself or any control inside it (the cover button,
  * the row or the `⋯` trigger that takes focus when its menu closes). */
@@ -90,42 +84,41 @@ export function useLibraryEntryShortcuts(item: LibraryItem): {
   }, [item, library]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (!isOwner || event.defaultPrevented) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!isOwner || event.defaultPrevented || event.nativeEvent.repeat) return;
     if (isTypingTarget(event.target) || !isCoverTarget(event)) return;
 
-    const key = event.key.toLowerCase();
+    const nativeEvent = event.nativeEvent;
 
-    if (key === " " || key === "spacebar") {
+    if (matchesKeyboardEvent(nativeEvent, HOTKEYS.library.quickEditSpace)) {
       if (!isCoverSpaceTarget(event.target)) return;
       event.preventDefault();
       openQuickEdit();
       return;
     }
 
-    if (key === "c") {
+    if (matchesKeyboardEvent(nativeEvent, HOTKEYS.library.addToCollection)) {
       event.preventDefault();
       dispatchLibraryEntryShortcut({ item, action: "collection" });
       return;
     }
 
-    if (key === "e") {
+    if (matchesKeyboardEvent(nativeEvent, HOTKEYS.library.quickEdit)) {
       event.preventDefault();
       openQuickEdit();
       return;
     }
 
-    if (key === "f") {
+    if (matchesKeyboardEvent(nativeEvent, HOTKEYS.library.toggleFavorite)) {
       event.preventDefault();
       actions.toggleFavorite();
       return;
     }
 
-    const statusIndex = Number(key) - 1;
+    const statusIndex = HOTKEYS.library.statuses.findIndex((hotkey) =>
+      matchesKeyboardEvent(nativeEvent, hotkey),
+    );
     const status: LibraryEntryStatus | undefined =
-      Number.isInteger(statusIndex) && key.length === 1
-        ? LIBRARY_ENTRY_STATUSES[statusIndex]
-        : undefined;
+      statusIndex >= 0 ? LIBRARY_ENTRY_STATUSES[statusIndex] : undefined;
 
     if (status != null) {
       event.preventDefault();

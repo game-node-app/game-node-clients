@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
 import { I18nProvider } from "@repo/locales";
 import {
   CollectionsEntriesService,
@@ -40,6 +41,8 @@ const mocks = vi.hoisted(() => {
     games: {
       42: game(42, "Dishonored"),
       43: game(43, "Prey"),
+      44: game(44, "Deathloop"),
+      45: game(45, "Mooncrash"),
     } as Record<number, unknown>,
   };
 });
@@ -54,6 +57,17 @@ vi.mock("../../../../../packages/ui/src/components/game/hooks/useGame", () => ({
     isLoading: false,
   }),
 }));
+vi.mock(
+  "../../../../../packages/ui/src/components/game/hooks/useGames",
+  () => ({
+    useGames: (dto: { gameIds?: number[] }) => ({
+      data: (dto.gameIds ?? [])
+        .map((id) => mocks.games[id])
+        .filter((game) => game != null),
+      isLoading: false,
+    }),
+  }),
+);
 vi.mock(
   "../../../../../packages/ui/src/components/game/hooks/useGameCoverImage",
   () => ({
@@ -106,6 +120,7 @@ const externalSuggestion = (gameId: number) => ({
 const draw = vi.fn();
 const options = vi.fn();
 const count = vi.fn();
+const duel = vi.fn();
 const fetchSuggestion = vi.fn();
 const notifications = vi.hoisted(() => ({ show: vi.fn() }));
 
@@ -158,6 +173,14 @@ beforeEach(() => {
   draw
     .mockResolvedValueOnce({ count: 3, suggestion: suggestion(42) })
     .mockResolvedValueOnce({ count: 3, suggestion: suggestion(43) });
+  duel.mockResolvedValue({
+    items: [42, 43, 44, 45].map((gameId) => ({
+      gameId,
+      ttbMainSeconds: 12 * 3600,
+      platformAbbreviations: ["PC"],
+      plannedAt: "2024-01-01T00:00:00.000Z",
+    })),
+  });
   fetchSuggestion.mockImplementation((body: { gameId: number }) =>
     Promise.resolve(suggestion(body.gameId)),
   );
@@ -178,12 +201,17 @@ beforeEach(() => {
     RecommendationService,
     "recommendationPickerControllerSuggestionV1",
   ).mockImplementation(fetchSuggestion);
+  vi.spyOn(
+    RecommendationService,
+    "recommendationPickerControllerDuelV1",
+  ).mockImplementation(duel);
 });
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   vi.restoreAllMocks();
+  HotkeyManager.resetInstance();
 });
 
 describe("duel bracket", () => {
@@ -412,5 +440,94 @@ describe("picker modal", () => {
     expect(editModal.getAttribute("data-game-id")).toBe("42");
     // The picker stays open behind the edit modal.
     expect(screen.getByText("Your next playthrough")).toBeInTheDocument();
+  });
+
+  it("drives the duel bracket with arrow keys and Space from a focused card", async () => {
+    renderModal();
+
+    fireEvent.click(await screen.findByRole("button", { name: /duel of 8/i }));
+    expect(
+      await screen.findByText("Which one would you play today?"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "1",
+    );
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuemax",
+      "3",
+    );
+
+    const leftCard = screen.getByRole("button", { name: /Dishonored/ });
+    leftCard.focus();
+    fireEvent.keyDown(leftCard, { key: "ArrowLeft", code: "ArrowLeft" });
+
+    await waitFor(() =>
+      expect(screen.getByRole("progressbar")).toHaveAttribute(
+        "aria-valuenow",
+        "2",
+      ),
+    );
+    expect(
+      screen.getByRole("button", { name: /Deathloop/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Mooncrash/ }),
+    ).toBeInTheDocument();
+
+    const skipButton = screen.getByRole("button", { name: "Neither one" });
+    skipButton.focus();
+    fireEvent.keyDown(skipButton, { key: " ", code: "Space" });
+
+    expect(
+      await screen.findByText("Your next playthrough"),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("Dishonored")).toBeInTheDocument();
+  });
+
+  it("follows ArrowRight once per press and ignores repeated keydowns", async () => {
+    renderModal();
+
+    fireEvent.click(await screen.findByRole("button", { name: /duel of 8/i }));
+    await screen.findByText("Which one would you play today?");
+
+    fireEvent.keyDown(document.body, { key: "ArrowRight", code: "ArrowRight" });
+    await waitFor(() =>
+      expect(screen.getByRole("progressbar")).toHaveAttribute(
+        "aria-valuenow",
+        "2",
+      ),
+    );
+    expect(
+      screen.getByRole("button", { name: /Deathloop/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Mooncrash/ }),
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(document.body, {
+      key: "ArrowRight",
+      code: "ArrowRight",
+      repeat: true,
+    });
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "2",
+    );
+    expect(
+      screen.queryByRole("button", { name: /Prey/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Deathloop/ }),
+    ).toBeInTheDocument();
+
+    fireEvent.keyUp(document.body, { key: "ArrowRight", code: "ArrowRight" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight", code: "ArrowRight" });
+    await waitFor(() =>
+      expect(screen.getByRole("progressbar")).toHaveAttribute(
+        "aria-valuenow",
+        "3",
+      ),
+    );
   });
 });

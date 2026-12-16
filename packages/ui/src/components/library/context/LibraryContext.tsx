@@ -13,7 +13,9 @@ import {
   LibrarySummaryResponseDto,
   LibraryView,
 } from "@repo/wrapper/server";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import {
   COLLECTION_LIBRARY_QUERY_DEFAULTS,
@@ -259,17 +261,14 @@ export function LibraryProvider({
 
   // Esc closes the quick-edit panel (the panel itself may also be a modal on
   // mobile, which handles the key; this keeps the desktop surface in sync).
-  useEffect(() => {
-    if (panelEntry == null) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      setPanelEntry(null);
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [panelEntry]);
+  // Register only while the panel is open so pages that wrap the provider
+  // without a panel do not claim Escape. TanStack yields Escape to open
+  // menus/dialogs and suspends it while an exclusive modal scope is active.
+  useHotkey(
+    panelEntry != null ? HOTKEYS.library.closePanel : null,
+    () => setPanelEntry(null),
+    { requireReset: true },
+  );
 
   const value = useMemo<LibraryContextValue>(
     () => ({
