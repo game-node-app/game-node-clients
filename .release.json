@@ -1,0 +1,28 @@
+{
+  "source": "34a05bfe90f16af4d1e91d7271f13a126f5789ba",
+  "changesets": [
+    ".changeset/game-profile-reviews.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[f35429e5dbd0b46d4383e4913513a672b5b4f6a8...34a05bfe90f16af4d1e91d7271f13a126f5789ba]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/34a05bfe90f16af4d1e91d7271f13a126f5789ba",
+  "versions": {
+    "web": "1.51.0",
+    "mobile": "1.50.0"
+  }
+}
