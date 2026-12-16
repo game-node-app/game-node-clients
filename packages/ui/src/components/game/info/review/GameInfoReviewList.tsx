@@ -1,8 +1,4 @@
-import {
-  CenteredErrorMessage,
-  CenteredLoading,
-  ReviewListItemModal,
-} from "#@/components";
+import { CenteredErrorMessage, CenteredLoading } from "#@/components";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { GameReviewCard } from "#@/components/game/info/review/GameReviewCard";
 import { GameReviewPagination } from "#@/components/game/info/review/GameReviewPagination";
@@ -41,8 +37,6 @@ const SORT_ORDER_BY: Record<
 
 export interface GameInfoReviewListProps {
   gameId: number;
-  /** Deep link (`?reviewId=`): opened in a modal and pinned atop "Em alta". */
-  targetReviewId?: string;
   className?: string;
 }
 
@@ -53,7 +47,6 @@ export interface GameInfoReviewListProps {
  */
 export function GameInfoReviewList({
   gameId,
-  targetReviewId,
   className,
 }: GameInfoReviewListProps) {
   const { t, i18n } = useTranslation();
@@ -73,7 +66,6 @@ export function GameInfoReviewList({
       offset,
       limit: PAGE_SIZE,
       gameId,
-      reviewId: targetReviewId,
       excludeOwn: true,
     },
     { enabled: isTrending },
@@ -176,8 +168,6 @@ export function GameInfoReviewList({
       className={cn("flex w-full min-w-0 flex-col gap-3", className)}
       data-slot="game-review-list"
     >
-      <ReviewListItemModal reviewId={targetReviewId} />
-
       {/* Figma: title 18 semibold + caption 12 dimmed, filter chips right
           aligned on desktop and stacked under the title on mobile. */}
       <header className="flex w-full flex-col gap-2 pt-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3">

@@ -30,7 +30,6 @@ import {
   useGameReviewsFeed,
   type GameReviewsFeedSort,
 } from "#@/components/review/feed/useGameReviewsFeed";
-import { ReviewListItemModal } from "#@/components/review/modal/ReviewListItemModal";
 import { cn, useRouter } from "#@/util";
 import styles from "./GameReviews.module.css";
 import { GameAuthorRail } from "./GameAuthorRail";
@@ -41,8 +40,6 @@ import { GameReviewsFilterSheet } from "./GameReviewsFilterSheet";
 
 export interface GameInfoReviewScreenProps {
   gameId: number;
-  /** `?reviewId=` deep link, forwarded to the community list. */
-  targetReviewId?: string;
   /** `mobile` forces the compact layout regardless of the viewport. */
   layout?: "web" | "mobile";
   gameName?: string;
@@ -78,7 +75,6 @@ function parseRating(value: unknown): number | undefined {
 
 export function GameInfoReviewScreen({
   gameId,
-  targetReviewId,
   layout = "web",
   gameName,
 }: GameInfoReviewScreenProps) {
@@ -418,8 +414,6 @@ export function GameInfoReviewScreen({
       data-layout={feedLayout}
       data-slot="game-reviews"
     >
-      <ReviewListItemModal reviewId={targetReviewId} />
-
       <header className={styles.header}>
         <h2 className={styles.title} data-slot="game-reviews-title">
           {t("reviews.game.title")}

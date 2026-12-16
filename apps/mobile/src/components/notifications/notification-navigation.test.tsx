@@ -188,7 +188,7 @@ describe("navigateToNotificationTarget", () => {
 
     expect(reviewSpy).toHaveBeenCalledWith("rev-333");
     expect(router.push).toHaveBeenCalledWith(
-      "/game/777?tab=reviews&reviewId=rev-333",
+      "/game/777?tab=reviews",
     );
   });
 

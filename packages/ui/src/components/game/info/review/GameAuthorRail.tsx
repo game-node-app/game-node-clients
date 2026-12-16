@@ -62,7 +62,7 @@ export function GameAuthorRail({
       </div>
       <div className={styles.authorRailList}>
         {otherReviews.map((review) => {
-          const otherHref = `/game/${review.game.id}?tab=reviews&reviewId=${review.id}`;
+          const otherHref = `/game/${review.game.id}?tab=reviews`;
           const date = formatFeedShortDate(new Date(review.createdAt), locale);
           const kind = review.hasContent
             ? t("reviews.feed.focus.withText")

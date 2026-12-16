@@ -187,7 +187,7 @@ export function ReviewFocusPanel({
     onError: createErrorNotification,
   });
 
-  const gameHref = `/game/${item.gameId}?tab=reviews&reviewId=${item.id}`;
+  const gameHref = `/game/${item.gameId}?tab=reviews`;
   const profileHref = `/profile/${item.profileUserId}`;
   const linkClick = (href: string) =>
     onLinkClick
@@ -377,7 +377,7 @@ export function ReviewFocusPanel({
             </div>
             <div className={styles.otherReviewList}>
               {focus.otherReviews.map((review) => {
-                const otherHref = `/game/${review.game.id}?tab=reviews&reviewId=${review.id}`;
+                const otherHref = `/game/${review.game.id}?tab=reviews`;
                 const date = formatFeedShortDate(
                   new Date(review.createdAt),
                   locale,

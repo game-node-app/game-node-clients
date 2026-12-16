@@ -44,7 +44,6 @@ const GamePage = ({ gameId }: Props) => {
 
   const [params, setParams] = useUrlState({
     tab: GameInfoTabValue.overview,
-    reviewId: undefined as string | undefined,
   });
 
   const currentTab = params.tab;
@@ -143,7 +142,6 @@ const GamePage = ({ gameId }: Props) => {
         >
           <GameInfoReviewScreen
             gameId={gameId}
-            targetReviewId={params.reviewId}
             layout="mobile"
             gameName={game?.name}
           />

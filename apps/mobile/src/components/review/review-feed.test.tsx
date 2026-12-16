@@ -778,7 +778,7 @@ describe("contextual review items", () => {
       { wrapper: createComponentWrapper(client) },
     );
 
-    const href = "/game/7?tab=reviews&reviewId=r5";
+    const href = "/game/7?tab=reviews";
     const links = Array.from(view.container.querySelectorAll("a"));
     expect(
       links.some(
@@ -845,7 +845,7 @@ describe("contextual review items", () => {
       Array.from(view.container.querySelectorAll("a")).some(
         (anchor) =>
           anchor.textContent === "Hades" &&
-          anchor.getAttribute("href") === "/game/7?tab=reviews&reviewId=r6",
+          anchor.getAttribute("href") === "/game/7?tab=reviews",
       ),
     ).toBe(true);
   });
@@ -890,7 +890,7 @@ describe("contextual review items", () => {
         ?.textContent,
     ).toContain("Muito bom");
     const title = view.getByRole("link", { name: "Hades" });
-    expect(title.getAttribute("href")).toBe("/game/7?tab=reviews&reviewId=r7");
+    expect(title.getAttribute("href")).toBe("/game/7?tab=reviews");
   });
 
   it.each(["game", "profile"] as const)(

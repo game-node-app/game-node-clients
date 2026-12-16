@@ -100,7 +100,7 @@ function GameCoverControl({
   imageSize?: ImageSize;
 }) {
   const { t } = useTranslation();
-  const gameHref = `/game/${item.gameId}?tab=reviews&reviewId=${item.id}`;
+  const gameHref = `/game/${item.gameId}?tab=reviews`;
   const src = getFeedCoverSrc(item.game.cover, imageSize);
   const image = (
     <img
@@ -246,7 +246,7 @@ export function ContextualReviewItem({
   const hasContent = getReviewDisplayText(item.content).length > 0;
   const displayHtml = translation.content ?? item.content;
   const username = item.profile?.username ?? item.profile?.slug ?? "";
-  const gameHref = `/game/${item.gameId}?tab=reviews&reviewId=${item.id}`;
+  const gameHref = `/game/${item.gameId}?tab=reviews`;
   const contextText = getReviewAuthorContextText(
     item,
     locale,

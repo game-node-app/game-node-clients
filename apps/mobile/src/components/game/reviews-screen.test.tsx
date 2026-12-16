@@ -156,7 +156,6 @@ const state = vi.hoisted(() => ({
   isFetchNextPageError: false,
   fetchNextPage: vi.fn(),
   refetch: vi.fn(),
-  modalIds: [] as (string | undefined)[],
   editorProps: [] as Record<string, unknown>[],
   commentsSheetProps: [] as Record<string, unknown>[],
   isFollowing: false,
@@ -297,16 +296,6 @@ vi.mock(
         },
         "menu",
       ),
-  }),
-);
-
-vi.mock(
-  "../../../../../packages/ui/src/components/review/modal/ReviewListItemModal",
-  () => ({
-    ReviewListItemModal: (props: { reviewId?: string }) => {
-      state.modalIds.push(props.reviewId);
-      return null;
-    },
   }),
 );
 
@@ -589,7 +578,6 @@ function resetState() {
   state.isFetchNextPageError = false;
   state.fetchNextPage.mockReset();
   state.refetch.mockReset();
-  state.modalIds = [];
   state.editorProps = [];
   state.commentsSheetProps = [];
   state.isFollowing = false;
@@ -622,17 +610,13 @@ afterEach(() => {
 });
 
 describe("GameInfoReviewScreen desktop", () => {
-  it("renders the header, keeps the deep link and wires the sort tabs and switch", () => {
+  it("renders the header and wires the sort tabs and switch", () => {
     state.items = [makeItem("r1"), makeItem("r2", { username: "Sol" })];
     state.score = makeScore(12, 4.5, { 5: 4, 4: 3, 3: 2, 2: 2, 1: 1 });
-    const { wrapper, push } = createWrapper("tab=reviews&reviewId=deep");
+    const { wrapper, push } = createWrapper("tab=reviews");
 
     const page = render(
-      <GameInfoReviewScreen
-        gameId={7}
-        targetReviewId="deep"
-        gameName="Hades"
-      />,
+      <GameInfoReviewScreen gameId={7} gameName="Hades" />,
       { wrapper },
     );
 
@@ -643,7 +627,6 @@ describe("GameInfoReviewScreen desktop", () => {
       page.container.querySelector('[data-slot="game-reviews-summary"]')
         ?.textContent,
     ).toBe("12 avaliações de quem jogou");
-    expect(state.modalIds.at(-1)).toBe("deep");
 
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((tab) => tab.textContent)).toEqual([
@@ -664,7 +647,7 @@ describe("GameInfoReviewScreen desktop", () => {
     // The existing query parameters are preserved when review state changes.
     const pushedUrl = String(push.mock.calls.at(-1)?.[0]);
     expect(pushedUrl).toContain("tab=reviews");
-    expect(pushedUrl).toContain("reviewId=deep");
+    expect(pushedUrl).not.toContain("reviewId=");
 
     fireEvent.click(screen.getByRole("tab", { name: "Maior nota" }));
     expect(state.feedArgs.at(-1)).toEqual(

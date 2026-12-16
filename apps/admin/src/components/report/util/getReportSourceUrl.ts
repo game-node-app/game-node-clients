@@ -28,13 +28,13 @@ export function getReportSourceUrl(
   switch (detail.sourceType) {
     case ReportDetailDto.sourceType.REVIEW:
       return snapshot.gameId != null
-        ? `/game/${snapshot.gameId}?reviewId=${detail.targetId}`
+        ? `/game/${snapshot.gameId}?tab=reviews`
         : undefined;
     case ReportDetailDto.sourceType.POST:
       return `/posts?postId=${detail.targetId}`;
     case ReportDetailDto.sourceType.REVIEW_COMMENT:
       return snapshot.gameId != null && snapshot.rootId
-        ? `/game/${snapshot.gameId}?reviewId=${snapshot.rootId}`
+        ? `/game/${snapshot.gameId}?tab=reviews`
         : undefined;
     case ReportDetailDto.sourceType.ACTIVITY_COMMENT:
       return snapshot.rootId

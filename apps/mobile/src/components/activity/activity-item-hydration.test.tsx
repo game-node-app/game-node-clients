@@ -333,7 +333,7 @@ describe("ActivityItem hydration", () => {
     expect(screen.getByText("Followed")).toBeTruthy();
     expect(
       screen.getByText("Portal 2").closest("a")?.getAttribute("href"),
-    ).toBe("/game/7?reviewId=rev-1");
+    ).toBe("/game/7?tab=reviews");
     expect(container.querySelector('a[href="/game/undefined"]')).toBeNull();
     expectNoActivityRequests(spies);
   });
