@@ -1,0 +1,28 @@
+{
+  "source": "f35429e5dbd0b46d4383e4913513a672b5b4f6a8",
+  "changesets": [
+    ".changeset/franchise-card-link.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[edf740bf12859bfe8dbf79eda7e1673e620bbffb...f35429e5dbd0b46d4383e4913513a672b5b4f6a8]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/f35429e5dbd0b46d4383e4913513a672b5b4f6a8",
+  "versions": {
+    "web": "1.50.2",
+    "mobile": "1.49.1"
+  }
+}
