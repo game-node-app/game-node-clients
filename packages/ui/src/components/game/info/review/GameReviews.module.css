@@ -217,13 +217,24 @@
 }
 
 .sideColumn {
+  --gn-side-column-top: calc(var(--app-shell-header-offset, 0px) + 16px);
   position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 16px);
+  top: var(--gn-side-column-top);
   display: flex;
   width: 336px;
+  max-height: calc(100vh - var(--gn-side-column-top) - 16px);
+  max-height: calc(100dvh - var(--gn-side-column-top) - 16px);
   flex-shrink: 0;
   flex-direction: column;
   gap: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gn-line-strong) transparent;
+}
+
+.sideColumn > * {
+  flex-shrink: 0;
 }
 
 @media (min-width: 1800px) {

@@ -1632,14 +1632,25 @@
 /* Focus rail / panel ------------------------------------------------------ */
 
 .focusRail {
+  --gn-focus-rail-top: calc(var(--app-shell-header-offset, 0px) + 16px);
   position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 16px);
+  top: var(--gn-focus-rail-top);
   display: flex;
   width: 100%;
   min-width: 0;
+  max-height: calc(100vh - var(--gn-focus-rail-top) - 16px);
+  max-height: calc(100dvh - var(--gn-focus-rail-top) - 16px);
   align-self: start;
   flex-direction: column;
   gap: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gn-line-strong) transparent;
+}
+
+.focusRail > * {
+  flex-shrink: 0;
 }
 
 .focusArt {
@@ -1966,13 +1977,17 @@
 /* Wide screen index ------------------------------------------------------- */
 
 .indexRail {
+  --gn-index-rail-top: calc(var(--app-shell-header-offset, 0px) + 16px);
   position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 16px);
+  top: var(--gn-index-rail-top);
   display: none;
   width: 100%;
   min-width: 0;
+  max-height: calc(100vh - var(--gn-index-rail-top) - 16px);
+  max-height: calc(100dvh - var(--gn-index-rail-top) - 16px);
   align-self: start;
   flex-direction: column;
+  overflow: hidden;
 }
 
 @media (min-width: 1800px) {
@@ -1983,8 +1998,14 @@
 
 .indexNav {
   display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gn-line-strong) transparent;
 }
 
 .indexGroup {
@@ -2053,6 +2074,7 @@
 
 .indexShortcuts {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   margin-top: 16px;
