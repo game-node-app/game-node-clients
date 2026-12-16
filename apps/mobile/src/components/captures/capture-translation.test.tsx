@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
 import type { ReactElement, ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
 import {
@@ -9,6 +10,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
 import {
   CancelablePromise,
   CapturesService,
@@ -265,6 +267,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  HotkeyManager.resetInstance();
   // Some jsdom versions do not implement scrollIntoView; individual tests stub
   // it, so make sure the prototype is clean for the next one.
   delete (Element.prototype as unknown as Record<string, unknown>)
@@ -612,5 +615,199 @@ describe("capture viewer interactions", () => {
 
     expect(scrolledThumb.getAttribute("aria-current")).toBe("true");
     expect(scrolledThumb.getAttribute("aria-label")).toBe("2 de 6");
+  });
+});
+
+describe("capture viewer keyboard hotkeys", () => {
+  const renderedImages = () =>
+    Array.from(
+      document.querySelectorAll<HTMLImageElement>("img[data-capture-image]"),
+    );
+
+  it("zooms the capture with +, =, -, _ and resets it with 0", async () => {
+    mockTranslations();
+    mockComments([]);
+
+    renderWithProviders(
+      <CaptureViewerModal
+        opened
+        onClose={vi.fn()}
+        captures={[makeCapture()]}
+      />,
+    );
+
+    expect(
+      renderedImages().every((image) =>
+        image.style.transform.includes("scale(1)"),
+      ),
+    ).toBe(true);
+
+    fireEvent.keyDown(window, { key: "=", code: "Equal" });
+    await waitFor(() =>
+      expect(
+        renderedImages().some((image) =>
+          image.style.transform.includes("scale(1.5)"),
+        ),
+      ).toBe(true),
+    );
+
+    fireEvent.keyDown(window, { key: "-", code: "Minus" });
+    await waitFor(() =>
+      expect(
+        renderedImages().every((image) =>
+          image.style.transform.includes("scale(1)"),
+        ),
+      ).toBe(true),
+    );
+
+    fireEvent.keyDown(window, { key: "+", code: "Equal", shiftKey: true });
+    await waitFor(() =>
+      expect(
+        renderedImages().some((image) =>
+          image.style.transform.includes("scale(1.5)"),
+        ),
+      ).toBe(true),
+    );
+
+    fireEvent.keyDown(window, {
+      key: "_",
+      code: "Minus",
+      shiftKey: true,
+    });
+    await waitFor(() =>
+      expect(
+        renderedImages().every((image) =>
+          image.style.transform.includes("scale(1)"),
+        ),
+      ).toBe(true),
+    );
+
+    fireEvent.keyDown(window, { key: "=", code: "Equal" });
+    await waitFor(() =>
+      expect(
+        renderedImages().some((image) =>
+          image.style.transform.includes("scale(1.5)"),
+        ),
+      ).toBe(true),
+    );
+
+    fireEvent.keyDown(window, { key: "0", code: "Digit0" });
+    await waitFor(() =>
+      expect(
+        renderedImages().every((image) =>
+          image.style.transform.includes("scale(1)"),
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it("keeps Escape out of text fields but closes from the viewer", async () => {
+    mockTranslations();
+    mockComments([]);
+    const onClose = vi.fn();
+
+    renderWithProviders(
+      <CaptureViewerModal
+        opened
+        onClose={onClose}
+        captures={[makeCapture()]}
+      />,
+    );
+
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    input.focus();
+    fireEvent.keyDown(input, { key: "Escape", code: "Escape" });
+
+    expect(onClose).not.toHaveBeenCalled();
+    input.remove();
+
+    const viewer = document.querySelector("[data-gn-media-viewer]");
+    expect(viewer).not.toBeNull();
+    fireEvent.keyDown(viewer!, { key: "Escape", code: "Escape" });
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("closes the viewer when Escape is pressed on the document body", async () => {
+    mockTranslations();
+    mockComments([]);
+    const onClose = vi.fn();
+
+    renderWithProviders(
+      <CaptureViewerModal
+        opened
+        onClose={onClose}
+        captures={[makeCapture()]}
+      />,
+    );
+
+    fireEvent.keyDown(document.body, { key: "Escape", code: "Escape" });
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("leaves Escape to an external dialog opened over the viewer", () => {
+    mockTranslations();
+    mockComments([]);
+    const onClose = vi.fn();
+
+    renderWithProviders(
+      <CaptureViewerModal
+        opened
+        onClose={onClose}
+        captures={[makeCapture()]}
+      />,
+    );
+
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "External dialog action";
+    dialog.appendChild(button);
+    document.body.appendChild(dialog);
+    button.focus();
+
+    try {
+      const escape = new KeyboardEvent("keydown", {
+        key: "Escape",
+        code: "Escape",
+        bubbles: true,
+        cancelable: true,
+      });
+      button.dispatchEvent(escape);
+
+      expect(onClose).not.toHaveBeenCalled();
+      expect(escape.defaultPrevented).toBe(false);
+    } finally {
+      dialog.remove();
+    }
+  });
+
+  it("toggles cinema mode only once while F repeats", async () => {
+    mockTranslations();
+    mockComments([]);
+
+    renderWithProviders(
+      <CaptureViewerModal
+        opened
+        onClose={vi.fn()}
+        captures={[makeCapture()]}
+      />,
+    );
+
+    const cinemaButton = screen.getByRole("button", {
+      name: /captures\.viewer\.cinemaMode/,
+    });
+    expect(cinemaButton).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.keyDown(window, { key: "f", code: "KeyF" });
+    await waitFor(() =>
+      expect(cinemaButton).toHaveAttribute("aria-pressed", "true"),
+    );
+
+    fireEvent.keyDown(window, { key: "f", code: "KeyF", repeat: true });
+    expect(cinemaButton).toHaveAttribute("aria-pressed", "true");
   });
 });

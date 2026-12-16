@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import {
   IconAdjustmentsHorizontal,
   IconArrowsSort,
@@ -14,6 +15,7 @@ import {
 } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import { cn } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 import { useLibrary } from "#@/components/library/context/LibraryContext";
 import { useOptionalCollectionReorder } from "#@/components/library/collection/LibraryCollectionReorderProvider";
 import { LibraryToolbarButton } from "#@/components/library/primitives/LibraryToolbarButton";
@@ -72,6 +74,10 @@ export function LibraryToolbar({
   const searchRef = useRef<HTMLInputElement>(null);
   const [searchValue, setSearchValue] = useState(query.search);
 
+  useHotkey(HOTKEYS.searchFocus, () => searchRef.current?.focus(), {
+    requireReset: true,
+  });
+
   // The URL is the source of truth: back/forward and saved views update the input.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the URL query into the input
@@ -87,31 +93,6 @@ export function LibraryToolbar({
     }, SEARCH_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
   }, [patchQuery, query.search, searchValue]);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) {
-        return;
-      }
-
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (
-        target?.isContentEditable ||
-        tag === "input" ||
-        tag === "textarea" ||
-        tag === "select"
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-      searchRef.current?.focus();
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   const activeFilterCount = countActiveLibraryFilters(query);
   const sortLabel = t(
@@ -187,7 +168,7 @@ export function LibraryToolbar({
           data-slot="library-search-input"
         />
         <kbd className="hidden h-[18px] shrink-0 items-center rounded-sm border border-nav-border bg-nav-raised px-1.5 text-[11px] font-medium text-nav-muted @[52rem]:inline-flex">
-          {t("library.toolbar.searchShortcut")}
+          {HOTKEYS.searchFocus}
         </kbd>
       </div>
 

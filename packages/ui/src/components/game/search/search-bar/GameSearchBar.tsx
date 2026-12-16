@@ -1,8 +1,10 @@
 import { CloseButton, TextInput, TextInputProps } from "@mantine/core";
-import { useDebouncedCallback, useHotkeys } from "@mantine/hooks";
+import { useDebouncedCallback } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconSearch } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import { useHotkey } from "@tanstack/react-hotkeys";
+import { HOTKEYS } from "#@/util/hotkeys";
 import classes from "./GameSearchBar.module.css";
 
 interface Props extends Omit<TextInputProps, "onChange"> {
@@ -35,7 +37,9 @@ const GameSearchBar = ({
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   // "/" jumps to the search from anywhere outside a text field.
-  useHotkeys([["/", () => inputRef.current?.focus()]]);
+  useHotkey(HOTKEYS.searchFocus, () => inputRef.current?.focus(), {
+    requireReset: true,
+  });
 
   const [query, setQuery] = useState(initialValue ?? "");
   // Last value this field reported, to tell our own updates of `initialValue`
@@ -70,6 +74,7 @@ const GameSearchBar = ({
       size={"lg"}
       placeholder={t("game.searchPlaceholder")}
       aria-label={t("game.searchPlaceholder")}
+      aria-keyshortcuts={HOTKEYS.searchFocus}
       value={query}
       onChange={(event) => {
         const value = event.currentTarget.value;
@@ -90,7 +95,7 @@ const GameSearchBar = ({
               "hidden md:inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-line bg-paper-2 px-1.5 font-mono text-xs text-dimmed"
             }
           >
-            /
+            {HOTKEYS.searchFocus}
           </kbd>
         ) : (
           <CloseButton

@@ -1,5 +1,7 @@
 import { ModalComponentProps } from "#@/util";
 import { Modal } from "@mantine/core";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
+import { useId } from "react";
 
 const MantineModalWrapper = (props: ModalComponentProps) => {
   const {
@@ -9,6 +11,7 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
     expandToScroll,
     ...modalProps
   } = props;
+  const scopeId = `modal:${useId()}`;
 
   // Ionic-only props: Mantine would forward them to the DOM as unknown attributes.
   void breakpoints;
@@ -16,7 +19,15 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
   void onBreakpointChange;
   void expandToScroll;
 
-  return <Modal {...modalProps} title={props.title} />;
+  return (
+    <HotkeysProvider
+      scope={scopeId}
+      exclusive
+      enabled={Boolean(modalProps.opened)}
+    >
+      <Modal {...modalProps} title={props.title} />
+    </HotkeysProvider>
+  );
 };
 
 export { MantineModalWrapper };

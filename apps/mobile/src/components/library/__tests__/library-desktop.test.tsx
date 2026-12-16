@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
 import {
   CollectionEntriesPaginatedResponseDto,
   CollectionsEntriesService,
@@ -188,7 +189,11 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
   vi.restoreAllMocks();
+  HotkeyManager.resetInstance();
 });
 
 describe("LibrarySidebar", () => {
@@ -299,6 +304,48 @@ describe("LibraryToolbar sorting", () => {
         }),
       ),
     );
+  });
+});
+
+describe("LibraryToolbar search shortcut", () => {
+  it("focuses the search input with / from the page", async () => {
+    render(
+      <LibraryProvider ownerId="owner-1">
+        <LibraryToolbar />
+      </LibraryProvider>,
+      { wrapper: createWrapper() },
+    );
+
+    const search = await screen.findByPlaceholderText("Buscar na biblioteca");
+    expect(search).not.toHaveFocus();
+
+    fireEvent.keyDown(document.body, { key: "/", code: "Slash" });
+
+    expect(search).toHaveFocus();
+  });
+
+  it("leaves / alone while another text field is focused", async () => {
+    render(
+      <LibraryProvider ownerId="owner-1">
+        <LibraryToolbar />
+      </LibraryProvider>,
+      { wrapper: createWrapper() },
+    );
+
+    const search = await screen.findByPlaceholderText("Buscar na biblioteca");
+    const otherInput = document.createElement("input");
+    otherInput.type = "text";
+    document.body.append(otherInput);
+
+    try {
+      otherInput.focus();
+      fireEvent.keyDown(otherInput, { key: "/", code: "Slash" });
+
+      expect(otherInput).toHaveFocus();
+      expect(search).not.toHaveFocus();
+    } finally {
+      otherInput.remove();
+    }
   });
 });
 

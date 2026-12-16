@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Tooltip } from "@mantine/core";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useTranslation } from "@repo/locales";
 import {
   IconChevronLeft,
@@ -11,6 +12,7 @@ import {
   type LibraryEntryNavMatch,
 } from "#@/components/library/state/libraryEntryNavigation";
 import { cn, useRouter } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 import { EntryIconButton } from "../primitives";
 
 export interface CollectionEntryNavBarProps {
@@ -25,17 +27,6 @@ export interface CollectionEntryNavBarProps {
   showSidebarToggle?: boolean;
   onOpenSidebar?: () => void;
   className?: string;
-}
-
-function isTypingTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return (
-    tag === "INPUT" ||
-    tag === "TEXTAREA" ||
-    tag === "SELECT" ||
-    target.isContentEditable
-  );
 }
 
 /**
@@ -93,42 +84,48 @@ export function CollectionEntryNavBar({
     void router.push(`/library/${userId}/collection/entry/${nextId}`);
   };
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        isTypingTarget(event.target)
-      ) {
-        return;
-      }
-      // A modal (Mantine role=dialog) or an open menu owns the keyboard.
-      if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+  // Shared modals suspend this global scope, but unscoped dialogs and menus
+  // may not use the wrapper. Keep the old guard for those overlays, and only
+  // claim the event when we actually navigate.
+  const hasBlockingOverlay = () =>
+    document.querySelector('[role="dialog"], [role="menu"]') != null;
 
-      if (event.key === "Escape") {
-        event.preventDefault();
-        goBack();
-        return;
-      }
-      if (event.key === "j" || event.key === "J") {
-        if (!nextId) return;
-        event.preventDefault();
-        goNext();
-        return;
-      }
-      if (event.key === "k" || event.key === "K") {
-        if (!prevId) return;
-        event.preventDefault();
-        goPrev();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the handlers only depend on the resolved ids
-  }, [backHref, nextId, onGoBack, prevId, userId]);
+  useHotkeys(
+    [
+      {
+        hotkey: HOTKEYS.collectionEntry.back,
+        callback: (event) => {
+          if (hasBlockingOverlay()) return;
+          event.preventDefault();
+          goBack();
+        },
+        options: { requireReset: true },
+      },
+      {
+        hotkey: HOTKEYS.collectionEntry.next,
+        callback: (event) => {
+          if (hasBlockingOverlay()) return;
+          event.preventDefault();
+          goNext();
+        },
+        options: { enabled: nextId != null, requireReset: true },
+      },
+      {
+        hotkey: HOTKEYS.collectionEntry.previous,
+        callback: (event) => {
+          if (hasBlockingOverlay()) return;
+          event.preventDefault();
+          goPrev();
+        },
+        options: { enabled: prevId != null, requireReset: true },
+      },
+    ],
+    {
+      ignoreInputs: true,
+      preventDefault: false,
+      stopPropagation: false,
+    },
+  );
 
   return (
     <nav
