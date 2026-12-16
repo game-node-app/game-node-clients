@@ -1,11 +1,9 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { Container, Paper } from "@mantine/core";
 import {
   CenteredLoading,
   ProfileReviewListView,
   useUserProfile,
-  DetailsBox,
 } from "@repo/ui";
 import { useTranslation } from "@repo/locales";
 import { ProfileOpenGraph } from "@/components/general/ProfileOpenGraph";
@@ -19,7 +17,6 @@ const Index = ({ seoProfile }: SeoProfileProps) => {
   const { userId } = router.query;
 
   const profileQuery = useUserProfile(userId as string);
-  const username = profileQuery.data?.username;
   const openGraph = (
     <ProfileOpenGraph
       profile={seoProfile}
@@ -38,24 +35,12 @@ const Index = ({ seoProfile }: SeoProfileProps) => {
     );
   }
   return (
-    <Container
-      fluid
-      mih={"100%"}
-      className={"flex flex-wrap justify-center"}
-      p={0}
-    >
+    <>
       {openGraph}
-      <Paper
-        w={{
-          base: "100%",
-          lg: "80%",
-        }}
-      >
-        <DetailsBox title={`${username}'s Reviews`}>
-          <ProfileReviewListView userId={userId as string} />
-        </DetailsBox>
-      </Paper>
-    </Container>
+      <div className="mx-auto w-full max-w-[1144px] px-4 py-6">
+        <ProfileReviewListView userId={userId as string} layout="web" />
+      </div>
+    </>
   );
 };
 

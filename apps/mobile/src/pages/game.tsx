@@ -101,6 +101,9 @@ const GamePage = ({ gameId }: Props) => {
               queryKey: ["review", gameId],
             }),
             queryClient.invalidateQueries({
+              queryKey: ["reviews", "game-feed", gameId],
+            }),
+            queryClient.invalidateQueries({
               queryKey: ["posts", "infinite"],
             }),
             queryClient.invalidateQueries({
@@ -141,6 +144,8 @@ const GamePage = ({ gameId }: Props) => {
           <GameInfoReviewScreen
             gameId={gameId}
             targetReviewId={params.reviewId}
+            layout="mobile"
+            gameName={game?.name}
           />
         </Tabs.Panel>
         <Tabs.Panel

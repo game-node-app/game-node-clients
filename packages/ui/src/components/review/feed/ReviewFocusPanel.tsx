@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useState,
+  type ComponentType,
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import {
@@ -13,6 +14,7 @@ import { useTranslation } from "@repo/locales";
 import {
   CollectionsEntriesService,
   CreateUpdateCollectionEntryDto,
+  type ProfileReviewsFeedResponseDto,
   type ReviewFeedItemDto,
   type ReviewFeedPaginatedResponseDto,
   type ReviewFeedViewerEntryDto,
@@ -49,9 +51,53 @@ export interface ReviewFocusPanelProps {
     href: string,
     event: ReactMouseEvent<HTMLAnchorElement>,
   ) => void;
+  /** Whether the "More from {username}" block is shown on the game page. */
+  showOtherReviews?: boolean;
+  /** On the viewer's own profile the primary action edits their review. */
+  isOwnProfile?: boolean;
+  /** Called after the review editor saves a review. */
+  onReviewSaved?: () => void;
 }
 
 type ShelfStatus = "planned" | "playing" | "finished";
+
+function patchFeedItemsViewerEntry<T extends { data: ReviewFeedItemDto[] }>(
+  current: InfiniteData<T> | undefined,
+  gameId: number,
+  status: ShelfStatus,
+  platformIds: number[],
+  now: string,
+): InfiniteData<T> | undefined {
+  if (!current) return current;
+  let changed = false;
+  const pages = current.pages.map((page) => {
+    let pageChanged = false;
+    const data = page.data.map((item) => {
+      if (item.gameId !== gameId) return item;
+      pageChanged = true;
+      const previous = item.focus.viewerEntry;
+      return {
+        ...item,
+        focus: {
+          ...item.focus,
+          viewerEntry: {
+            status: status as ReviewFeedViewerEntryDto["status"],
+            visibility: previous?.visibility ?? "public",
+            plannedAt:
+              previous?.plannedAt ?? (status === "planned" ? now : null),
+            finishedAt: status === "finished" ? now : null,
+            collectionIds: previous?.collectionIds ?? [],
+            platformIds,
+          },
+        },
+      };
+    });
+    if (!pageChanged) return page;
+    changed = true;
+    return { ...page, data };
+  });
+  return changed ? { ...current, pages } : current;
+}
 
 function patchReviewFeedViewerEntry(
   queryClient: ReturnType<typeof useQueryClient>,
@@ -60,44 +106,32 @@ function patchReviewFeedViewerEntry(
   platformIds: number[],
 ) {
   const now = new Date().toISOString();
+  const patch = <T extends { data: ReviewFeedItemDto[] }>(
+    current: InfiniteData<T> | undefined,
+  ) => patchFeedItemsViewerEntry(current, gameId, status, platformIds, now);
   queryClient.setQueriesData<InfiniteData<ReviewFeedPaginatedResponseDto>>(
     { queryKey: ["reviews", "feed", "list"] },
-    (current) => {
-      if (!current) return current;
-      let changed = false;
-      const pages = current.pages.map((page) => ({
-        ...page,
-        data: page.data.map((item) => {
-          if (item.gameId !== gameId) return item;
-          changed = true;
-          const previous = item.focus.viewerEntry;
-          return {
-            ...item,
-            focus: {
-              ...item.focus,
-              viewerEntry: {
-                status: status as ReviewFeedViewerEntryDto["status"],
-                visibility: previous?.visibility ?? "public",
-                plannedAt:
-                  previous?.plannedAt ?? (status === "planned" ? now : null),
-                finishedAt: status === "finished" ? now : null,
-                collectionIds: previous?.collectionIds ?? [],
-                platformIds,
-              },
-            },
-          };
-        }),
-      }));
-      return changed ? { ...current, pages } : current;
-    },
+    patch,
+  );
+  queryClient.setQueriesData<InfiniteData<ProfileReviewsFeedResponseDto>>(
+    { queryKey: ["reviews", "profile-feed"] },
+    patch,
   );
 }
+
+const ReviewEditorView = GameInfoReviewEditorView as unknown as ComponentType<{
+  gameId: number;
+  onReviewSaved?: () => void;
+}>;
 
 export function ReviewFocusPanel({
   item,
   layout,
   preferredPlatformIds,
   onLinkClick,
+  showOtherReviews = true,
+  isOwnProfile = false,
+  onReviewSaved,
 }: ReviewFocusPanelProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language || "en";
@@ -200,6 +234,13 @@ export function ReviewFocusPanel({
   })();
 
   const primaryAction = (() => {
+    if (isOwnProfile) {
+      return {
+        label: t("reviews.profile.editReview"),
+        disabled: false,
+        onClick: () => setEditorOpened(true),
+      };
+    }
     if (!signedIn) return null;
     if (!entry) {
       return {
@@ -318,7 +359,7 @@ export function ReviewFocusPanel({
         </div>
       </div>
 
-      {focus.otherReviews.length > 0 && (
+      {showOtherReviews && focus.otherReviews.length > 0 && (
         <>
           <div className={styles.focusDivider} aria-hidden />
           <div>
@@ -393,7 +434,13 @@ export function ReviewFocusPanel({
       >
         {editorOpened && (
           <Suspense fallback={<CenteredLoading />}>
-            <GameInfoReviewEditorView gameId={item.gameId} />
+            <ReviewEditorView
+              gameId={item.gameId}
+              onReviewSaved={() => {
+                setEditorOpened(false);
+                onReviewSaved?.();
+              }}
+            />
           </Suspense>
         )}
       </Modal>

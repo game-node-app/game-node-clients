@@ -8028,6 +8028,110 @@
         "empty": "Seja a primeira pessoa a comentar.",
         "profile": "Ver perfil"
       }
+    },
+    "game": {
+      "title": "Avaliações da comunidade",
+      "summary_one": "{{count}} avaliação de quem jogou",
+      "summary_other": "{{count}} avaliações de quem jogou",
+      "summaryMobile_one": "{{count}} avaliação, mediana {{median}}",
+      "summaryMobile_other": "{{count}} avaliações, mediana {{median}}",
+      "summaryMobileNoMedian_one": "{{count}} avaliação",
+      "summaryMobileNoMedian_other": "{{count}} avaliações",
+      "tabs": {
+        "label": "Ordenar avaliações",
+        "trending": "Em alta",
+        "recent": "Recentes",
+        "rating": "Maior nota"
+      },
+      "ratingsFilter": {
+        "title": "Notas",
+        "median": "Mediana {{median}}",
+        "clear": "Limpar",
+        "rowLabel": "{{rating}} estrelas, {{count}} avaliações",
+        "filterButton": "Filtrar",
+        "filterButtonActive": "Filtrar · {{count}}",
+        "sheetTitle": "Filtrar avaliações",
+        "onlyWithTextTitle": "Só com texto",
+        "onlyWithTextDesc": "Esconde quem deixou só a nota",
+        "applyWithCount_one": "Ver {{count}} avaliação",
+        "applyWithCount_other": "Ver {{count}} avaliações",
+        "apply": "Ver avaliações",
+        "activeSummaryStar_one": "{{count}} avaliação com {{rating}} estrelas",
+        "activeSummaryStar_other": "{{count}} avaliações com {{rating}} estrelas",
+        "activeSummaryStarOne_one": "{{count}} avaliação com 1 estrela",
+        "activeSummaryStarOne_other": "{{count}} avaliações com 1 estrela",
+        "activeSummaryWithText": "Avaliações com texto",
+        "activeSummaryStarAndText": "Avaliações com texto e nota {{rating}}"
+      },
+      "ownReview": {
+        "title": "Sua avaliação",
+        "edit": "Editar avaliação",
+        "emptyTitle": "Já jogou {{game}}?",
+        "emptyBody": "Dê sua nota. O texto é opcional.",
+        "emptyAction": "Avaliar jogo",
+        "likes_one": "{{count}} curtida",
+        "likes_other": "{{count}} curtidas"
+      },
+      "authorSheet": {
+        "hoursInGame": "{{hours}} h em {{game}}",
+        "follow": "Seguir",
+        "following": "Seguindo",
+        "viewProfile": "Ver perfil",
+        "openProfilePanel": "Abrir painel de {{username}}"
+      },
+      "states": {
+        "emptyTitle": "Ainda não há avaliações",
+        "emptyBody": "Seja a primeira pessoa a avaliar este jogo.",
+        "filterEmptyRatingTitle": "Nenhuma avaliação com nota {{rating}}",
+        "filterEmptyTextTitle": "Nenhuma avaliação com texto",
+        "filterEmptyBothTitle": "Nenhuma avaliação com texto e nota {{rating}}",
+        "filterEmptyBody": "Escolha outra nota ou desligue Só com texto.",
+        "clearFilter": "Limpar filtro",
+        "loadMoreError": "Não deu para carregar mais avaliações.",
+        "retry": "Tentar de novo",
+        "endOfList_one": "Você viu a avaliação.",
+        "endOfList_other": "Você viu as {{count}} avaliações."
+      }
+    },
+    "profile": {
+      "title": "Reviews",
+      "mobileTitle": "Reviews de {{username}}",
+      "summaryWeb_one": "{{count}} review, mediana {{median}}. Escolha uma nota para filtrar.",
+      "summaryWeb_other": "{{count}} reviews, mediana {{median}}. Escolha uma nota para filtrar.",
+      "summaryMobile_one": "{{count}} review, mediana {{median}}. Toque em uma nota para filtrar.",
+      "summaryMobile_other": "{{count}} reviews, mediana {{median}}. Toque em uma nota para filtrar.",
+      "summaryNoMedian_one": "{{count}} review",
+      "summaryNoMedian_other": "{{count}} reviews",
+      "tabs": {
+        "label": "Ordenar reviews",
+        "recent": "Recentes",
+        "rating": "Maior nota"
+      },
+      "contextHoursCompact": "{{hours}} h",
+      "filterSummary_one": "{{count}} review com nota {{rating}}",
+      "filterSummary_other": "{{count}} reviews com nota {{rating}}",
+      "overviewViewAll_one": "Ver a {{count}} review",
+      "overviewViewAll_other": "Ver as {{count}} reviews",
+      "emptyTitle": "{{username}} ainda não publicou reviews",
+      "emptyOwnTitle": "Você ainda não publicou reviews",
+      "emptyBody": "As notas e os textos aparecem aqui assim que a primeira for publicada.",
+      "filterEmptyRatingTitle": "Nenhuma review com nota {{rating}}",
+      "filterEmptyTextTitle": "Nenhuma review com texto",
+      "filterEmptyBothTitle": "Nenhuma review com texto e nota {{rating}}",
+      "filterEmptyBody": "Escolha outra nota ou desligue Só com texto.",
+      "loadMoreError": "Não deu para carregar mais reviews.",
+      "endOfList_one": "Você viu a review.",
+      "endOfList_other": "Você viu as {{count}} reviews.",
+      "editReview": "Editar review"
+    },
+    "comments": {
+      "sheetTitle_one": "{{count}} comentário",
+      "sheetTitle_other": "{{count}} comentários",
+      "sheetTitleEmpty": "Comentários",
+      "starsLabel_one": "{{rating}} estrela",
+      "starsLabel_other": "{{rating}} estrelas",
+      "loadMore": "Carregar mais comentários",
+      "loadMoreError": "Não deu para carregar mais comentários."
     }
   }
 }

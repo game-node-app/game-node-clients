@@ -1,0 +1,280 @@
+/*
+ * Profile reviews tab (web + mobile). Every color comes from generated theme
+ * tokens so GameNode and Ruins follow the active theme.
+ */
+
+.page {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--gn-text);
+}
+
+.summary {
+  min-height: 20px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--gn-text-chalk);
+}
+
+.page[data-layout="mobile"] .summary {
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-subtle);
+}
+
+.rulerWrap {
+  width: 100%;
+}
+
+.page[data-layout="web"] .toolbar {
+  position: sticky;
+  top: calc(var(--app-shell-header-offset, 0px));
+  z-index: 20;
+  background: var(--gn-body);
+}
+
+.toolbarSentinel {
+  width: 100%;
+  height: 1px;
+  margin-bottom: -1px;
+}
+
+.switchButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.switchButton:hover {
+  color: var(--gn-text);
+}
+
+.switchButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.switchTrack {
+  position: relative;
+  display: inline-flex;
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 3px;
+  border: 1px solid var(--gn-line);
+  border-radius: 999px;
+  background: var(--gn-nav-raised);
+  transition: background-color 150ms ease;
+}
+
+.switchButton[data-checked="true"] .switchTrack {
+  background: var(--gn-brand);
+  border-color: var(--gn-brand);
+}
+
+.switchKnob {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--gn-text-subtle);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.switchButton[data-checked="true"] .switchKnob {
+  background: var(--gn-brand-filled-text);
+  transform: translateX(10px);
+}
+
+.filterSummaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding-top: 20px;
+}
+
+.page[data-layout="mobile"] .filterSummaryRow {
+  padding-top: 16px;
+}
+
+.filterSummaryText {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.page[data-layout="mobile"] .filterSummaryText {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.clearFilterButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.clearFilterButton:hover {
+  color: var(--gn-text);
+}
+
+.clearFilterButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.body {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  gap: 48px;
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+.page[data-layout="mobile"] .body {
+  display: block;
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+.feedColumn {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 760px;
+  flex: 1;
+  flex-direction: column;
+}
+
+.page[data-layout="mobile"] .feedColumn {
+  max-width: none;
+}
+
+.feedBlock {
+  width: 100%;
+  padding: 28px 0;
+}
+
+.feedBlock:first-child {
+  padding-top: 0;
+}
+
+.feedBlock:last-child {
+  padding-bottom: 0;
+}
+
+.feedBlock + .feedBlock {
+  border-top: 1px solid var(--gn-line);
+}
+
+.page[data-layout="mobile"] .feedBlock {
+  padding: 20px 0;
+}
+
+.page[data-layout="mobile"] .feedBlock:first-child {
+  padding-top: 0;
+}
+
+.page[data-layout="mobile"] .feedBlock:last-child {
+  padding-bottom: 0;
+}
+
+.loadMoreSentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.focusRail {
+  width: 336px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+.page :global([data-review-id]) {
+  scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + 96px);
+}
+
+.page[data-layout="mobile"] :global([data-review-id]) {
+  scroll-margin-top: calc(var(--ion-safe-area-top, 0px) + 140px);
+}
+
+/* Mobile bottom sheet ----------------------------------------------------- */
+
+.mobileSheetModal {
+  --background: var(--gn-paper-5);
+  --border-radius: 20px 20px 0 0;
+}
+
+.mobileSheetContent {
+  --background: var(--gn-paper-5);
+}
+
+.mobileSheet {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  padding: 0 16px 32px;
+  border-radius: 20px 20px 0 0;
+  background: var(--gn-paper-5);
+  color: var(--gn-text);
+}
+
+.sheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 14px;
+  border-radius: 999px;
+  background: var(--gn-line-strong);
+}
+
+/* ion-modal already draws its own drag handle; keep only the spacing. */
+:global(ion-modal) .sheetHandle {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchKnob {
+    transition: none;
+  }
+}

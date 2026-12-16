@@ -6,6 +6,7 @@ import type { ActivityCommentDto } from '../models/ActivityCommentDto';
 import type { CreateCommentDto } from '../models/CreateCommentDto';
 import type { DeleteCommentDto } from '../models/DeleteCommentDto';
 import type { FindAllCommentsDto } from '../models/FindAllCommentsDto';
+import type { FindCommentsCursorResponseDto } from '../models/FindCommentsCursorResponseDto';
 import type { FindCommentsPaginatedResponseDto } from '../models/FindCommentsPaginatedResponseDto';
 import type { Object } from '../models/Object';
 import type { PostCommentDto } from '../models/PostCommentDto';
@@ -135,6 +136,31 @@ export class CommentService {
             },
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * @param sourceId
+     * @param sourceType
+     * @param cursor
+     * @param limit
+     * @returns FindCommentsCursorResponseDto
+     * @throws ApiError
+     */
+    public static commentControllerFindAllCursorV1(
+        sourceId: string,
+        sourceType: 'review' | 'activity' | 'post',
+        cursor?: string,
+        limit: number = 20,
+    ): CancelablePromise<FindCommentsCursorResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/comment/cursor',
+            query: {
+                'sourceId': sourceId,
+                'sourceType': sourceType,
+                'cursor': cursor,
+                'limit': limit,
+            },
         });
     }
 }

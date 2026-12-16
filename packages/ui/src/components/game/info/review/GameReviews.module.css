@@ -1,0 +1,920 @@
+/*
+ * Game page reviews screen (desktop >= 1280px and compact/mobile layout).
+ * Every color comes from the generated theme tokens so GameNode and Ruins both
+ * follow the active theme.
+ */
+
+.screen {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--gn-text);
+}
+
+.screen[data-layout="mobile"] .title {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.summaryDesktop {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--gn-text-subtle);
+}
+
+.summaryMobile {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gn-text-subtle);
+}
+
+.mobileOwnWrap {
+  margin-top: 20px;
+}
+
+.toolbarWrap {
+  position: sticky;
+  top: calc(var(--app-shell-header-offset, 0px));
+  z-index: 20;
+  margin-top: 20px;
+  background: var(--gn-body);
+}
+
+.screen[data-layout="mobile"] .toolbarWrap {
+  position: static;
+  margin-top: 16px;
+  background: transparent;
+}
+
+.filterButton {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--gn-line-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gn-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filterButtonActive {
+  border-color: var(--gn-brand);
+}
+
+.filterButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.switchButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.switchButton:hover {
+  color: var(--gn-text);
+}
+
+.switchButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.switchTrack {
+  position: relative;
+  display: inline-flex;
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 3px;
+  border: 1px solid var(--gn-line);
+  border-radius: 999px;
+  background: var(--gn-nav-raised);
+  transition: background-color 150ms ease;
+}
+
+.switchButton[data-checked="true"] .switchTrack {
+  border-color: var(--gn-brand);
+  background: var(--gn-brand);
+}
+
+.switchKnob {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--gn-text-subtle);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.switchButton[data-checked="true"] .switchKnob {
+  background: var(--gn-brand-filled-text);
+  transform: translateX(10px);
+}
+
+.filterSummaryRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.filterSummaryText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.clearFilterButton {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.clearFilterButton:hover {
+  color: var(--gn-text);
+}
+
+.clearFilterButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+/* Body -------------------------------------------------------------------- */
+
+.body {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 48px;
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+.screen[data-layout="mobile"] .body {
+  display: block;
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+.mainColumn {
+  display: flex;
+  min-width: 0;
+  max-width: 760px;
+  flex: 1;
+  flex-direction: column;
+}
+
+.screen[data-layout="mobile"] .mainColumn {
+  max-width: none;
+}
+
+.sideColumn {
+  position: sticky;
+  top: calc(var(--app-shell-header-offset, 0px) + 80px);
+  display: flex;
+  width: 336px;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.feedBlock {
+  width: 100%;
+  padding: 28px 0;
+}
+
+.feedBlock:first-child {
+  padding-top: 0;
+}
+
+.feedBlock:last-child {
+  padding-bottom: 0;
+}
+
+.feedBlock + .feedBlock {
+  border-top: 1px solid var(--gn-line);
+}
+
+.screen[data-layout="mobile"] .feedBlock {
+  padding: 20px 0;
+}
+
+.screen[data-layout="mobile"] .feedBlock:first-child {
+  padding-top: 0;
+}
+
+.screen[data-layout="mobile"] .feedBlock:last-child {
+  padding-bottom: 0;
+}
+
+.loadMoreSentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.hairline {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+  background: var(--gn-line);
+}
+
+/* Ratings filter ---------------------------------------------------------- */
+
+.ratingFilter {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filterHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filterTitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.filterMeta {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-subtle);
+}
+
+.clearButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--gn-text);
+}
+
+.ratingRows {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ratingRow {
+  display: flex;
+  width: 100%;
+  height: 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gn-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    opacity 150ms ease,
+    background-color 150ms ease;
+}
+
+.ratingFilter[data-layout="mobile"] .ratingRow {
+  height: 48px;
+}
+
+.ratingRow:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gn-text) 6%, transparent);
+}
+
+.ratingRow:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: -2px;
+}
+
+.ratingRow:disabled {
+  cursor: default;
+}
+
+.ratingRow[data-state="selected"] {
+  background: color-mix(in srgb, var(--gn-text) 12%, transparent);
+}
+
+.ratingRow[data-state="dimmed"] {
+  opacity: 0.45;
+}
+
+.ratingNumber {
+  width: 12px;
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.ratingStar {
+  flex-shrink: 0;
+  color: var(--gn-brand);
+}
+
+.ratingTrack {
+  position: relative;
+  display: block;
+  height: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--gn-line);
+}
+
+.ratingRow[data-state="selected"] .ratingTrack {
+  background: var(--gn-line-strong);
+}
+
+.ratingFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gn-brand);
+}
+
+.ratingCount {
+  width: 32px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-subtle);
+}
+
+/* Own review block -------------------------------------------------------- */
+
+.ownReview {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.ownHeader {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+}
+
+.ownHeaderText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.ownTitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.ownMeta {
+  display: flex;
+  min-width: 0;
+  min-height: 18px;
+  margin-top: 4px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ownContext {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-subtle);
+}
+
+.ownMenu {
+  flex-shrink: 0;
+  margin: -6px -4px -6px 0;
+}
+
+.ownActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.actionButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.actionButton:hover {
+  color: var(--gn-text);
+}
+
+.actionButton[data-liked="true"] {
+  color: var(--gn-brand-4);
+}
+
+.actionButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.ownEditButton {
+  display: inline-flex;
+  width: 100%;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gn-text) 12%, transparent);
+  color: var(--gn-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ownEditButton:hover {
+  background: color-mix(in srgb, var(--gn-text) 20%, transparent);
+}
+
+.ownEditButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.ownEmpty {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ownEmptyTitle {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.ownEmptyBody {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gn-text-subtle);
+}
+
+.ownEmptyAction {
+  display: inline-flex;
+  width: 100%;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ownEmptyAction:hover {
+  opacity: 0.9;
+}
+
+.ownEmptyAction:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+/* Author rail ------------------------------------------------------------- */
+
+.authorRail {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.authorRailHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.authorRailTitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.authorRailProfileLink {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gn-text-subtle);
+  text-decoration: none;
+}
+
+.authorRailProfileLink:hover {
+  color: var(--gn-text);
+  text-decoration: underline;
+}
+
+.authorRailList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.authorRailItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.authorRailItem:hover .authorRailGameTitle {
+  text-decoration: underline;
+}
+
+.authorRailCover {
+  display: block;
+  width: 54px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--gn-paper-4);
+}
+
+.authorRailBody {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.authorRailGameTitle {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.authorRailStars {
+  margin-top: 5px;
+}
+
+.authorRailMeta {
+  margin: 5px 0 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gn-text-subtle);
+}
+
+/* Sheets ------------------------------------------------------------------ */
+
+.sheetModal {
+  --background: var(--gn-paper-5);
+  --border-radius: 20px 20px 0 0;
+}
+
+.sheetContent {
+  --background: var(--gn-paper-5);
+}
+
+.authorSheet,
+.filterSheet {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  border-radius: 20px 20px 0 0;
+  background: var(--gn-paper-5);
+  color: var(--gn-text);
+}
+
+.authorSheet {
+  padding: 0 16px 32px;
+}
+
+.filterSheet {
+  padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.sheetHandle {
+  width: 36px;
+  height: 4px;
+  margin: 10px auto 14px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--gn-line-strong);
+}
+
+/* ion-modal already draws its own drag handle; keep only the spacing. */
+:global(ion-modal) .sheetHandle {
+  visibility: hidden;
+}
+
+.authorSheetHeader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.authorSheetAvatar {
+  flex-shrink: 0;
+}
+
+.authorSheetIdentity {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.authorSheetName {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--gn-text);
+}
+
+.authorSheetContext {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-subtle);
+}
+
+.authorSheetActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.sheetButton {
+  display: inline-flex;
+  height: 44px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gn-text) 12%, transparent);
+  color: var(--gn-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sheetButton:hover {
+  background: color-mix(in srgb, var(--gn-text) 20%, transparent);
+}
+
+.sheetButton:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.sheetButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.sheetButtonFollow:not([data-following="true"]) {
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+}
+
+.sheetButtonFollow:not([data-following="true"]):hover {
+  background: var(--gn-brand);
+  opacity: 0.9;
+}
+
+.sheetHairline {
+  width: 100%;
+  height: 1px;
+  margin: 24px 0 20px;
+  background: var(--gn-line);
+}
+
+.filterSheetTitle {
+  margin: 0 0 16px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--gn-text);
+}
+
+.filterSheetSwitchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+}
+
+.filterSheetSwitchCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.filterSheetSwitchTitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.filterSheetSwitchDesc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-subtle);
+}
+
+.filterSheetFooter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gn-line);
+}
+
+.filterSheetClear {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gn-text) 12%, transparent);
+  color: var(--gn-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filterSheetClear:hover {
+  background: color-mix(in srgb, var(--gn-text) 20%, transparent);
+}
+
+.filterSheetApply {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filterSheetApply:hover {
+  opacity: 0.9;
+}
+
+.filterSheetClear:focus-visible,
+.filterSheetApply:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchKnob,
+  .ratingRow,
+  .actionButton {
+    transition: none;
+  }
+}

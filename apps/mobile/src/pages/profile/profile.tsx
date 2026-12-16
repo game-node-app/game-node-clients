@@ -45,6 +45,7 @@ const ProfilePage = ({ userId }: Props) => {
             ["journal", "overview", userIdToUse],
             ["journal", "achievements", "obtained", userIdToUse],
             ["reviews", "all", userIdToUse],
+            ["reviews", "profile-feed", userIdToUse],
             ["activities", "latest", userIdToUse],
             ["posts", "infinite", undefined, undefined, userIdToUse],
             ["captures"],

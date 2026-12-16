@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -9,23 +9,24 @@ import {
   CreateCommentDto,
   FindAllCommentsDto,
 } from "@repo/wrapper/server";
-import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { CommentEditor } from "#@/components/comment/editor/CommentEditor";
-import { useComments } from "#@/components/comment/hooks/useComments";
+import { useInfiniteComments } from "#@/components/comment/hooks/useInfiniteComments";
+import type { UserComment } from "#@/components/comment/types";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { createErrorNotification, Link } from "#@/util";
 import styles from "./ReviewFeed.module.css";
 import { getFeedLocale, getRelativeReviewTime } from "./feedModel";
-import type { UserComment } from "#@/components/comment/types";
 
 export interface ReviewFeedCommentsProps {
   reviewId: string;
+  layout?: "web" | "mobile";
 }
 
-function FeedCommentRow({ comment }: { comment: UserComment }) {
+export function FeedCommentRow({ comment }: { comment: UserComment }) {
   const { t, i18n } = useTranslation();
   const profileQuery = useUserProfile(comment.profileUserId);
   const username = profileQuery.data?.username ?? "";
@@ -65,31 +66,93 @@ function FeedCommentRow({ comment }: { comment: UserComment }) {
   );
 }
 
-export function ReviewFeedComments({ reviewId }: ReviewFeedCommentsProps) {
+export type ReviewCommentsQuery = ReturnType<typeof useInfiniteComments>;
+
+export interface ReviewCommentsThreadProps {
+  query: ReviewCommentsQuery;
+  className?: string;
+}
+
+export function ReviewCommentsThread({
+  query,
+  className,
+}: ReviewCommentsThreadProps) {
+  const { t } = useTranslation();
+  const { comments, isLoading, isError, hasNextPage, isFetchingNextPage } =
+    query;
+
+  return (
+    <div
+      className={className ?? styles.commentsList}
+      data-slot={"review-feed-comments-list"}
+    >
+      {isLoading &&
+        Array.from({ length: 2 }, (_, index) => (
+          <div key={index} className={styles.commentRow}>
+            <Skeleton height={28} circle width={28} />
+            <div className={styles.commentContent}>
+              <Skeleton height={14} width={120} radius={"sm"} />
+              <Skeleton height={14} width={"70%"} radius={"sm"} mt={6} />
+            </div>
+          </div>
+        ))}
+      {isError && !isLoading && (
+        <p className={styles.commentTime}>{t("comment.messages.fetchError")}</p>
+      )}
+      {!isLoading && !isError && comments.length === 0 && (
+        <p className={styles.commentTime}>{t("reviews.feed.comments.empty")}</p>
+      )}
+      {comments.map((comment) => (
+        <FeedCommentRow key={comment.id} comment={comment} />
+      ))}
+      {query.isFetchNextPageError && (
+        <div
+          className={styles.commentsLoadMoreError}
+          role={"alert"}
+          data-slot={"review-comments-load-more-error"}
+        >
+          <p className={styles.commentsLoadMoreErrorText}>
+            {t("reviews.comments.loadMoreError")}
+          </p>
+          <button
+            type={"button"}
+            className={styles.commentsToggleButton}
+            onClick={() => void query.fetchNextPage()}
+          >
+            {t("actions.retry")}
+          </button>
+        </div>
+      )}
+      {hasNextPage && !isLoading && !query.isFetchNextPageError && (
+        <button
+          type={"button"}
+          className={styles.commentsToggleButton}
+          disabled={isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+          data-slot={"review-comments-load-more"}
+        >
+          {t("reviews.comments.loadMore")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export interface ReviewCommentComposerProps {
+  reviewId: string;
+  className?: string;
+}
+
+export function ReviewCommentComposer({
+  reviewId,
+  className,
+}: ReviewCommentComposerProps) {
   const { t } = useTranslation();
   const userId = useUserId();
   const redirectToAuth = useRedirectToAuth();
   const queryClient = useQueryClient();
   const editorRef = useRef<Editor | null>(null);
-  const [showAll, setShowAll] = useState(false);
   const [hasContent, setHasContent] = useState(false);
-
-  const commentsQuery = useComments({
-    sourceId: reviewId,
-    sourceType: FindAllCommentsDto.sourceType.REVIEW,
-    offset: 0,
-    limit: showAll ? 100 : 3,
-  });
-
-  const comments = useMemo(() => {
-    const data = (commentsQuery.data?.data ?? []) as UserComment[];
-    return data.toSorted((a, b) => {
-      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-    });
-  }, [commentsQuery.data]);
-
-  const totalComments = commentsQuery.data?.pagination.totalItems ?? 0;
-  const hasMore = totalComments > 3;
 
   const createComment = useMutation({
     mutationFn: async (content: string) => {
@@ -101,7 +164,12 @@ export function ReviewFeedComments({ reviewId }: ReviewFeedCommentsProps) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: ["comments", FindAllCommentsDto.sourceType.REVIEW, reviewId],
+        queryKey: [
+          "comments",
+          "cursor",
+          FindAllCommentsDto.sourceType.REVIEW,
+          reviewId,
+        ],
       });
       void queryClient.invalidateQueries({
         queryKey: [
@@ -126,83 +194,71 @@ export function ReviewFeedComments({ reviewId }: ReviewFeedCommentsProps) {
     createComment.mutate(editor.getHTML());
   };
 
+  if (!userId) {
+    return (
+      <button
+        type={"button"}
+        className={className ?? styles.commentLoginButton}
+        onClick={() => void redirectToAuth()}
+        data-slot={"review-comment-login"}
+      >
+        {t("reviews.feed.comments.loginToComment")}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className={className ?? styles.commentEditorBox}
+      data-slot={"review-comment-composer"}
+    >
+      <div className={styles.commentEditorWrapper}>
+        <CommentEditor
+          placeholderText={t("reviews.feed.comments.placeholder")}
+          onCreate={(props) => {
+            // eslint-disable-next-line react/prop-types
+            editorRef.current = props.editor;
+          }}
+          onUpdate={({ editor }) => {
+            setHasContent(!editor.isEmpty);
+          }}
+        />
+      </div>
+      <button
+        type={"button"}
+        className={styles.commentSubmitButton}
+        onClick={submit}
+        disabled={!hasContent || createComment.isPending}
+      >
+        {t("reviews.feed.comments.submit")}
+      </button>
+    </div>
+  );
+}
+
+export function ReviewFeedComments({
+  reviewId,
+  layout,
+}: ReviewFeedCommentsProps) {
+  const { t } = useTranslation();
+  const commentsQuery = useInfiniteComments({
+    sourceId: reviewId,
+    sourceType: FindAllCommentsDto.sourceType.REVIEW,
+  });
+
   return (
     <section
-      className={styles.commentsPanel}
+      className={[
+        styles.commentsPanel,
+        layout === "mobile" ? styles.commentsPanelMobile : undefined,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       aria-label={t("reviews.feed.comments.title")}
       data-slot={"review-feed-comments"}
     >
-      <div className={styles.commentsList}>
-        {commentsQuery.isLoading &&
-          Array.from({ length: 2 }, (_, index) => (
-            <div key={index} className={styles.commentRow}>
-              <Skeleton height={28} circle width={28} />
-              <div className={styles.commentContent}>
-                <Skeleton height={14} width={120} radius={"sm"} />
-                <Skeleton height={14} width={"70%"} radius={"sm"} mt={6} />
-              </div>
-            </div>
-          ))}
-        {commentsQuery.isError && (
-          <p className={styles.commentTime}>
-            {t("comment.messages.fetchError")}
-          </p>
-        )}
-        {!commentsQuery.isLoading &&
-          !commentsQuery.isError &&
-          comments.length === 0 && (
-            <p className={styles.commentTime}>
-              {t("reviews.feed.comments.empty")}
-            </p>
-          )}
-        {comments.map((comment) => (
-          <FeedCommentRow key={comment.id} comment={comment} />
-        ))}
-        {hasMore && !commentsQuery.isLoading && (
-          <button
-            type={"button"}
-            className={styles.commentsToggleButton}
-            onClick={() => setShowAll((previous) => !previous)}
-          >
-            {showAll
-              ? t("reviews.feed.comments.showLess")
-              : t("reviews.feed.comments.viewAll")}
-          </button>
-        )}
-      </div>
-
-      {userId ? (
-        <div className={styles.commentEditorBox}>
-          <div className={styles.commentEditorWrapper}>
-            <CommentEditor
-              placeholderText={t("reviews.feed.comments.placeholder")}
-              onCreate={(props) => {
-                // eslint-disable-next-line react/prop-types
-                editorRef.current = props.editor;
-              }}
-              onUpdate={({ editor }) => {
-                setHasContent(!editor.isEmpty);
-              }}
-            />
-          </div>
-          <button
-            type={"button"}
-            className={styles.commentSubmitButton}
-            onClick={submit}
-            disabled={!hasContent || createComment.isPending}
-          >
-            {t("reviews.feed.comments.submit")}
-          </button>
-        </div>
-      ) : (
-        <button
-          type={"button"}
-          className={styles.commentLoginButton}
-          onClick={() => void redirectToAuth()}
-        >
-          {t("reviews.feed.comments.loginToComment")}
-        </button>
-      )}
+      <ReviewCommentsThread query={commentsQuery} />
+      <ReviewCommentComposer reviewId={reviewId} />
     </section>
   );
 }

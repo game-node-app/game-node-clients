@@ -1,3 +1,10 @@
+import {
+  lazy,
+  Suspense,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
+import { useMediaQuery } from "@mantine/hooks";
 import { RecentActivityList } from "#@/components/activity/RecentActivityList";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { ProfileCapturesSection } from "#@/components/captures/CapturesViews";
@@ -6,26 +13,29 @@ import { JournalHeatmap } from "#@/components/journal/heatmap/view/JournalHeatma
 import { useIsLibraryHidden } from "#@/components/library/hooks/useIsLibraryHidden";
 import { LibraryHiddenState } from "#@/components/library/view/LibraryHiddenState";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
-import { ProfileReviewListItem } from "#@/components/profile/review/ProfileReviewListItem";
+import reviewStyles from "#@/components/profile/review/ProfileReviews.module.css";
 import { ProfileAchievementHighlights } from "#@/components/profile/view/ProfileAchievementHighlights";
 import { ProfileFavoriteGames } from "#@/components/profile/view/ProfileFavoriteGames";
 import { ProfileFooter } from "#@/components/profile/view/ProfileFooter";
 import type { ProfileTab } from "#@/components/profile/view/ProfileViewContent";
-import type { useReviewsForUserId } from "#@/components/review/hooks/useReviewsForUserId";
+import { ContextualReviewItem } from "#@/components/review/feed/ContextualReviewItem";
 import {
-  Box,
-  Group,
-  SimpleGrid,
-  Stack,
-  Tabs,
-  Text,
-  UnstyledButton,
-} from "@mantine/core";
+  formatFeedNumber,
+  getFeedLocale,
+} from "#@/components/review/feed/feedModel";
+import { ReviewCommentsSheet } from "#@/components/review/feed/ReviewCommentsSheet";
+import { ReviewFeedState } from "#@/components/review/feed/ReviewFeedState";
+import { ReviewFocusPanel } from "#@/components/review/feed/ReviewFocusPanel";
+import type { useProfileReviewsFeed } from "#@/components/review/feed/useProfileReviewsFeed";
+import { cn, Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
+import type { ReviewFeedItemDto } from "@repo/wrapper/server";
+import { Box, Group, Stack, Tabs, Text, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 
 interface Props {
   userId: string;
-  reviews: ReturnType<typeof useReviewsForUserId>;
+  reviewsFeed: ReturnType<typeof useProfileReviewsFeed>;
+  totalReviews: number;
   onNavigate: (tab: ProfileTab) => void;
 }
 
@@ -34,11 +44,73 @@ const TEXT_LINK =
 const TAB_STYLE =
   "border-b-2 border-transparent px-1 py-2 text-sm text-dimmed data-[active]:border-[var(--profile-accent,var(--mantine-color-brand-filled))] data-[active]:font-semibold data-[active]:text-foreground";
 
-const ProfileViewMainPage = ({ userId, reviews, onNavigate }: Props) => {
-  const { t } = useTranslation();
+const GameInfoReviewEditorView = lazy(() =>
+  import("../../../game/info/review/editor/GameInfoReviewEditorView").then(
+    (module) => ({ default: module.GameInfoReviewEditorView }),
+  ),
+);
+
+const ProfileViewMainPage = ({
+  userId,
+  reviewsFeed,
+  totalReviews,
+  onNavigate,
+}: Props) => {
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage || i18n.language || "en";
+  const locale = getFeedLocale(language);
   const { data: profile } = useUserProfile(userId);
   const { isHidden } = useIsLibraryHidden(userId, profile);
   const ownUserId = useUserId();
+  const router = useRouter();
+  const isCompactViewport = useMediaQuery("(max-width: 767px)", false);
+  const isMobileLayout =
+    isCompactViewport || PROJECT_CONTEXT?.client === "mobile";
+  const isOwnProfile = ownUserId === userId;
+  const username = profile?.username ?? "";
+  const items = reviewsFeed.items;
+  const isLoading = reviewsFeed.isLoading;
+  const isError = reviewsFeed.isError;
+
+  const [mobileFocusItem, setMobileFocusItem] =
+    useState<ReviewFeedItemDto | null>(null);
+  const [commentsReview, setCommentsReview] =
+    useState<ReviewFeedItemDto | null>(null);
+  const [editingGameId, setEditingGameId] = useState<number | null>(null);
+  const [pendingMobileHref, setPendingMobileHref] = useState<string | null>(
+    null,
+  );
+
+  const handleMobileLinkClick = (
+    href: string,
+    event: ReactMouseEvent<HTMLAnchorElement>,
+  ) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    setPendingMobileHref(href);
+    setMobileFocusItem(null);
+  };
+
+  const handleMobileSheetClose = () => {
+    setMobileFocusItem(null);
+    if (!pendingMobileHref) return;
+    const href = pendingMobileHref;
+    setPendingMobileHref(null);
+    void router.push(href);
+  };
+
+  const showEmptyState =
+    !isLoading && !isError && totalReviews === 0 && items.length === 0;
+  const showReviews = !isLoading && !isError && !showEmptyState;
 
   return (
     <Stack gap="xl" className="min-w-0">
@@ -86,7 +158,14 @@ const ProfileViewMainPage = ({ userId, reviews, onNavigate }: Props) => {
             className="mb-4 flex flex-wrap gap-5"
           >
             <Tabs.Tab value="reviews" className={TAB_STYLE}>
-              {t("profile.tabs.reviews")}
+              <span className="inline-flex items-baseline gap-1.5">
+                {t("profile.tabs.reviews")}
+                {totalReviews > 0 && (
+                  <span className="text-xs font-medium tabular-nums text-subtle">
+                    {formatFeedNumber(totalReviews, locale)}
+                  </span>
+                )}
+              </span>
             </Tabs.Tab>
             {!isHidden && (
               <Tabs.Tab value="activity" className={TAB_STYLE}>
@@ -96,37 +175,60 @@ const ProfileViewMainPage = ({ userId, reviews, onNavigate }: Props) => {
           </Tabs.List>
           <Tabs.Panel value="reviews">
             <Stack gap="md">
-              {reviews.isLoading && <CenteredLoading />}
-              {reviews.isError && (
+              {isLoading && <CenteredLoading />}
+              {!isLoading && isError && (
                 <Text size="sm" c="dimmed">
                   {t("profile.messages.fetchFailed")}
                 </Text>
               )}
-              {reviews.isSuccess && !reviews.data?.data.length && (
-                <Text size="sm" c="dimmed">
-                  {t(
-                    ownUserId === userId
-                      ? "profile.messages.noReviewsOwn"
-                      : "profile.messages.noReviews",
-                  )}
-                </Text>
+              {showEmptyState && (
+                <ReviewFeedState
+                  title={
+                    isOwnProfile
+                      ? t("reviews.profile.emptyOwnTitle")
+                      : t("reviews.profile.emptyTitle", { username })
+                  }
+                  body={t("reviews.profile.emptyBody")}
+                />
               )}
-              {!!reviews.data?.data.length && (
+              {showReviews && (
                 <>
-                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                    {reviews.data.data.map((review) => (
-                      <ProfileReviewListItem
-                        key={review.id}
-                        review={review}
-                        preview
-                      />
-                    ))}
-                  </SimpleGrid>
+                  {items.length > 0 && (
+                    <div className="flex flex-col divide-y divide-line">
+                      {items.map((item) => (
+                        <div
+                          key={item.id}
+                          className="py-5 md:py-7 first:pt-0 last:pb-0"
+                        >
+                          <ContextualReviewItem
+                            item={item}
+                            context={"profile"}
+                            layout={isMobileLayout ? "mobile" : "web"}
+                            onOpenGameSheet={
+                              isMobileLayout ? setMobileFocusItem : undefined
+                            }
+                            onOpenCommentsSheet={
+                              isMobileLayout ? setCommentsReview : undefined
+                            }
+                            onEditStart={
+                              isOwnProfile
+                                ? () => setEditingGameId(item.gameId)
+                                : undefined
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <UnstyledButton
                     className={TEXT_LINK}
                     onClick={() => onNavigate("reviews")}
                   >
-                    {t("profile.overview.allReviews")}
+                    {totalReviews > 0
+                      ? t("reviews.profile.overviewViewAll", {
+                          count: totalReviews,
+                        })
+                      : t("profile.overview.allReviews")}
                   </UnstyledButton>
                 </>
               )}
@@ -152,6 +254,63 @@ const ProfileViewMainPage = ({ userId, reviews, onNavigate }: Props) => {
       </Box>
 
       {profile && <ProfileFooter profile={profile} />}
+
+      {isMobileLayout && (
+        <>
+          <Modal
+            opened={mobileFocusItem != null}
+            onClose={handleMobileSheetClose}
+            withCloseButton={false}
+            padding={0}
+            breakpoints={[0.9, 1]}
+            initialBreakpoint={0.9}
+            expandToScroll
+            classNames={{
+              content: reviewStyles.mobileSheetModal,
+              body: cn("p-0", reviewStyles.mobileSheetContent),
+            }}
+          >
+            {mobileFocusItem && (
+              <div className={reviewStyles.mobileSheet}>
+                <div className={reviewStyles.sheetHandle} aria-hidden />
+                <ReviewFocusPanel
+                  item={mobileFocusItem}
+                  layout={"mobile"}
+                  preferredPlatformIds={
+                    reviewsFeed.viewer?.preferredPlatformIds
+                  }
+                  showOtherReviews={false}
+                  isOwnProfile={isOwnProfile}
+                  onLinkClick={handleMobileLinkClick}
+                />
+              </div>
+            )}
+          </Modal>
+          <ReviewCommentsSheet
+            opened={commentsReview != null}
+            onClose={() => setCommentsReview(null)}
+            reviewId={commentsReview?.id ?? ""}
+            review={commentsReview}
+            context={"profile"}
+          />
+        </>
+      )}
+
+      <Modal
+        opened={editingGameId != null}
+        onClose={() => setEditingGameId(null)}
+        title={t("reviews.feed.focus.reviewModalTitle")}
+        size={"xl"}
+      >
+        {editingGameId != null && (
+          <Suspense fallback={<CenteredLoading />}>
+            <GameInfoReviewEditorView
+              gameId={editingGameId}
+              onSaved={() => setEditingGameId(null)}
+            />
+          </Suspense>
+        )}
+      </Modal>
     </Stack>
   );
 };

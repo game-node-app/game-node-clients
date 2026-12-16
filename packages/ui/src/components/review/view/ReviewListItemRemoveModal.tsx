@@ -26,6 +26,15 @@ const ReviewListItemRemoveModal = ({ reviewId, opened, onClose }: Props) => {
           queryKey: ["reviews", "all", userId],
         });
       }
+      void queryClient.invalidateQueries({
+        queryKey: ["reviews", "game-feed"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["reviews", "profile-feed"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["reviews", "feed"],
+      });
     },
   });
   return (

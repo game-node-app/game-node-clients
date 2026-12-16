@@ -297,6 +297,8 @@ const GameInfoPage = ({
                 <GameInfoReviewScreen
                   gameId={idAsNumber}
                   targetReviewId={reviewId as string | undefined}
+                  layout="web"
+                  gameName={gameQuery.data?.name}
                 />
               )}
             </Tabs.Panel>

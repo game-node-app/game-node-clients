@@ -40,11 +40,17 @@ interface IGameInfoReviewEditorViewProps {
    * @default "default"
    */
   variant?: "default" | "panel";
+  /** Called after the review is saved (e.g. to close a modal). */
+  onSaved?: () => void;
+  /** Alias kept for the review feed's focus panel modal. */
+  onReviewSaved?: () => void;
 }
 
 const GameInfoReviewEditorView = ({
   gameId,
   variant = "default",
+  onSaved,
+  onReviewSaved,
 }: IGameInfoReviewEditorViewProps) => {
   const { t } = useTranslation();
   const editReviewId = useRouter().query.get("editReviewId");
@@ -76,6 +82,8 @@ const GameInfoReviewEditorView = ({
     },
     onSuccess: () => {
       reviewQuery.invalidate();
+      onSaved?.();
+      onReviewSaved?.();
       notifications.show({
         title: t("notifications.titles.success"),
         message:
@@ -95,6 +103,10 @@ const GameInfoReviewEditorView = ({
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["review"] });
       queryClient.invalidateQueries({ queryKey: ["reviews", "all", userId] });
+      queryClient.invalidateQueries({ queryKey: ["reviews", "game-feed"] });
+      queryClient.invalidateQueries({ queryKey: ["reviews", "profile-feed"] });
+      queryClient.invalidateQueries({ queryKey: ["reviews", "feed"] });
+      queryClient.invalidateQueries({ queryKey: ["review", "score"] });
     },
   });
 

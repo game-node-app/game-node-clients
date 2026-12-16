@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 import { useTranslation } from "@repo/locales";
-import type { ReviewFeedSummaryDto } from "@repo/wrapper/server";
+import type { ReviewFeedSummaryBucketDto } from "@repo/wrapper/server";
 import {
   getSafeSizedImageUrl,
   ImageSize,
@@ -33,10 +33,10 @@ function getCoverSrc(
 
 export interface RatingRulerProps {
   layout: "web" | "mobile";
-  summary: ReviewFeedSummaryDto | null | undefined;
+  summary: { buckets: ReviewFeedSummaryBucketDto[] } | null | undefined;
   activeRating: number | undefined;
   onToggleRating: (rating: number) => void;
-  onCoverClick: (reviewId: string, rating: number) => void;
+  onCoverClick?: (reviewId: string, rating: number) => void;
 }
 
 export function RatingRuler({
@@ -76,15 +76,17 @@ export function RatingRuler({
         const ariaLabel = `${ratingLabel}, ${countLabel}`;
 
         const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-          const target = event.target as HTMLElement | null;
-          const coverEl = target?.closest<HTMLElement>(
-            "[data-ruler-review-id]",
-          );
-          const reviewId = coverEl?.dataset.rulerReviewId;
-          if (reviewId) {
-            event.stopPropagation();
-            onCoverClick(reviewId, rating);
-            return;
+          if (onCoverClick) {
+            const target = event.target as HTMLElement | null;
+            const coverEl = target?.closest<HTMLElement>(
+              "[data-ruler-review-id]",
+            );
+            const reviewId = coverEl?.dataset.rulerReviewId;
+            if (reviewId) {
+              event.stopPropagation();
+              onCoverClick(reviewId, rating);
+              return;
+            }
           }
           if (empty) return;
           onToggleRating(rating);

@@ -109,13 +109,21 @@ export function useReviewFeed({
   };
 }
 
-function seedFeedStatistics(
+type FeedStatisticsResponse = {
+  data: ReviewFeedItemDto[];
+  ownReview?: ReviewFeedItemDto | null;
+};
+
+export function seedFeedStatistics(
   queryClient: ReturnType<typeof useQueryClient>,
-  response: ReviewFeedPaginatedResponseDto,
+  response: FeedStatisticsResponse,
   viewerId: string | undefined,
 ) {
   const actorKey = viewerId ?? "anonymous";
-  for (const item of response.data) {
+  const items = response.ownReview
+    ? [...response.data, response.ownReview]
+    : response.data;
+  for (const item of items) {
     const statisticsKey = [
       "statistics",
       StatisticsSourceRequestDto.sourceType.REVIEW,
