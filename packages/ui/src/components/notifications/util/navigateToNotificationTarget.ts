@@ -10,7 +10,7 @@ export type NotificationNavigationRouter = Pick<RouterHookProps, "push">;
  * This is the navigation previously performed by the legacy aggregated
  * notification item, extracted without behavior changes: review targets are
  * resolved through `ReviewsService` on click so the user lands on the review's
- * game page.
+ * game page reviews tab.
  */
 export async function navigateToNotificationTarget(
   target: NotificationInboxItemDto["target"],
@@ -25,9 +25,7 @@ export async function navigateToNotificationTarget(
         target.id,
       );
       if (review?.gameId) {
-        await router.push(
-          `/game/${review.gameId}?tab=reviews&reviewId=${review.id}`,
-        );
+        await router.push(`/game/${review.gameId}?tab=reviews`);
       }
     } catch (err) {
       console.error(err);

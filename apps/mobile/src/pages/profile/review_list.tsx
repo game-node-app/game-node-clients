@@ -13,10 +13,23 @@ interface Props {
 const ProfileReviewListPage = ({ userId }: Props) => {
   const { t } = useTranslation();
   const profileQuery = useUserProfile(userId);
+  const username = profileQuery.data?.username;
   return (
-    <AppPage title={t("navigation.reviews")}>
+    <AppPage
+      title={
+        username
+          ? t("reviews.profile.mobileTitle", { username })
+          : t("navigation.reviews")
+      }
+    >
       {profileQuery.isLoading && <CenteredLoading />}
-      <ProfileReviewListView userId={userId} />
+      <div className="pb-6">
+        <ProfileReviewListView
+          userId={userId}
+          layout="mobile"
+          showTitle={false}
+        />
+      </div>
     </AppPage>
   );
 };

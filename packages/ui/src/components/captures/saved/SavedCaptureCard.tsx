@@ -1,3 +1,4 @@
+import { IconBookmarkFilled } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
@@ -13,8 +14,8 @@ export interface SavedCaptureCardProps {
 
 /**
  * Saved-grid card: the shared capture tile on top and an always-visible
- * attribution footer (these are other people's captures). The bookmark in the
- * tile's top-right corner removes the capture from the list.
+ * attribution footer (these are other people's captures). The bookmark action
+ * lives in the footer so the capture itself stays unobstructed.
  */
 export function SavedCaptureCard({
   capture,
@@ -37,12 +38,11 @@ export function SavedCaptureCard({
       <CaptureTile
         capture={capture}
         onClick={onOpen}
-        onSaveToggle={onSaveToggle}
         showMeta={false}
         className={"rounded-none border-0"}
       />
 
-      <div className={"flex min-w-0 items-center gap-2.5 p-2.5"}>
+      <div className={"flex min-w-0 items-center gap-2 p-2"}>
         <Link
           href={`/profile/${authorId}`}
           aria-label={authorName}
@@ -50,23 +50,38 @@ export function SavedCaptureCard({
         >
           <UserAvatar
             userId={authorId}
-            size={28}
+            size={24}
             radius={"xl"}
             src={getCaptureImageUrl(capture.author?.avatarUrl)}
             name={authorName}
           />
         </Link>
-        <div className={"flex min-w-0 flex-col"}>
+        <div className={"flex min-w-0 flex-1 flex-col"}>
           <Link
             href={`/profile/${authorId}`}
             className={
-              "text-foreground truncate text-sm font-semibold hover:underline"
+              "text-foreground truncate text-[13px] font-semibold hover:underline"
             }
           >
             {authorName}
           </Link>
-          <span className={"text-muted truncate text-xs"}>{gameName}</span>
+          <span className={"text-muted truncate text-[11px]"}>{gameName}</span>
         </div>
+        <button
+          type={"button"}
+          aria-label={
+            capture.isSavedByViewer
+              ? t("captures.saved.unsave")
+              : t("captures.saved.save")
+          }
+          aria-pressed={capture.isSavedByViewer}
+          onClick={() => onSaveToggle(capture)}
+          className={
+            "bg-paper-3 text-foreground hover:bg-paper-4 border-line focus-visible:ring-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2"
+          }
+        >
+          <IconBookmarkFilled size={14} aria-hidden />
+        </button>
       </div>
     </article>
   );

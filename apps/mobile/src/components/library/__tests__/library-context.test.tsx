@@ -10,6 +10,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
 import {
   CollectionsEntriesService,
   LibraryView,
@@ -98,7 +99,11 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
   vi.restoreAllMocks();
+  HotkeyManager.resetInstance();
 });
 
 it("applies the default saved view when the own library opens without parameters", async () => {
@@ -205,6 +210,42 @@ it("opens the quick-edit panel and closes it with Escape", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Abrir painel" }));
   expect(screen.getByTestId("panel-entry").textContent).toBe("entry-1");
+
+  fireEvent.keyDown(document, { key: "Escape" });
+
+  await waitFor(() =>
+    expect(screen.getByTestId("panel-entry").textContent).toBe(""),
+  );
+});
+
+it("yields Escape to a focused dialog or menu before closing the panel", async () => {
+  render(
+    <LibraryProvider ownerId="owner-1">
+      <PanelHost />
+    </LibraryProvider>,
+    { wrapper: createWrapper("") },
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Abrir painel" }));
+  expect(screen.getByTestId("panel-entry").textContent).toBe("entry-1");
+
+  const dialog = document.createElement("div");
+  dialog.setAttribute("role", "dialog");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "OK";
+  dialog.append(button);
+  document.body.append(dialog);
+
+  try {
+    button.focus();
+    expect(document.activeElement).toBe(button);
+
+    fireEvent.keyDown(button, { key: "Escape" });
+    expect(screen.getByTestId("panel-entry").textContent).toBe("entry-1");
+  } finally {
+    dialog.remove();
+  }
 
   fireEvent.keyDown(document, { key: "Escape" });
 

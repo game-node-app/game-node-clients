@@ -70,7 +70,7 @@ function createAccumulator(
   const gameHref =
     gameId != undefined
       ? reviewId
-        ? `/game/${gameId}?reviewId=${reviewId}`
+        ? `/game/${gameId}?tab=reviews`
         : `/game/${gameId}`
       : undefined;
   const obtained = activity.obtainedGameAchievementActivity;

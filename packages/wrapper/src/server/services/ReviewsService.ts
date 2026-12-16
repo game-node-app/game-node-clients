@@ -5,7 +5,9 @@
 import type { CreateReviewDto } from '../models/CreateReviewDto';
 import type { FindAllReviewsByIdDto } from '../models/FindAllReviewsByIdDto';
 import type { FindReviewPaginatedDto } from '../models/FindReviewPaginatedDto';
+import type { GameReviewsFeedResponseDto } from '../models/GameReviewsFeedResponseDto';
 import type { Object } from '../models/Object';
+import type { ProfileReviewsFeedResponseDto } from '../models/ProfileReviewsFeedResponseDto';
 import type { Review } from '../models/Review';
 import type { ReviewFeedPaginatedResponseDto } from '../models/ReviewFeedPaginatedResponseDto';
 import type { ReviewFeedSummaryDto } from '../models/ReviewFeedSummaryDto';
@@ -203,6 +205,72 @@ export class ReviewsService {
             url: '/v1/reviews/{id}',
             path: {
                 'id': id,
+            },
+        });
+    }
+    /**
+     * @param id
+     * @param sort
+     * @param rating
+     * @param withContent
+     * @param cursor
+     * @param limit
+     * @returns GameReviewsFeedResponseDto
+     * @throws ApiError
+     */
+    public static reviewsControllerFindGameFeedV1(
+        id: number,
+        sort: 'trending' | 'recent' | 'rating' = 'trending',
+        rating?: number,
+        withContent?: boolean,
+        cursor?: string,
+        limit: number = 20,
+    ): CancelablePromise<GameReviewsFeedResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/reviews/game/{id}/feed',
+            path: {
+                'id': id,
+            },
+            query: {
+                'sort': sort,
+                'rating': rating,
+                'withContent': withContent,
+                'cursor': cursor,
+                'limit': limit,
+            },
+        });
+    }
+    /**
+     * @param userId
+     * @param sort
+     * @param rating
+     * @param withContent
+     * @param cursor
+     * @param limit
+     * @returns ProfileReviewsFeedResponseDto
+     * @throws ApiError
+     */
+    public static reviewsControllerFindProfileFeedV1(
+        userId: string,
+        sort: 'recent' | 'rating' = 'recent',
+        rating?: number,
+        withContent?: boolean,
+        cursor?: string,
+        limit: number = 20,
+    ): CancelablePromise<ProfileReviewsFeedResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/reviews/profile/{userId}/feed',
+            path: {
+                'userId': userId,
+            },
+            query: {
+                'sort': sort,
+                'rating': rating,
+                'withContent': withContent,
+                'cursor': cursor,
+                'limit': limit,
             },
         });
     }

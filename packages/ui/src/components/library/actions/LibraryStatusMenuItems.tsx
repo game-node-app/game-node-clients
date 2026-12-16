@@ -8,6 +8,7 @@ import {
 } from "#@/components/library/state";
 import { LibraryStatusDot } from "#@/components/library/primitives/LibraryStatusDot";
 import { cn } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 
 /** Figma shortcut hint: h18, 1px border, 11px medium label. */
 export function LibraryShortcutHint({ children }: { children: ReactNode }) {
@@ -58,7 +59,9 @@ export function LibraryStatusMenuItems({
               isCurrent ? (
                 <IconCheck size={16} aria-hidden />
               ) : showShortcuts ? (
-                <LibraryShortcutHint>{index + 1}</LibraryShortcutHint>
+                <LibraryShortcutHint>
+                  {HOTKEYS.library.statuses[index]}
+                </LibraryShortcutHint>
               ) : undefined
             }
             className={cn(

@@ -468,7 +468,7 @@ describe("Notification Inbox - Target navigation", () => {
     });
   });
 
-  it("resolves review target on click to /game/<gameId>?tab=reviews&reviewId=<id>", async () => {
+  it("resolves review target on click to /game/<gameId>?tab=reviews", async () => {
     const onNavigate = vi.fn();
     vi.spyOn(
       ReviewsService,
@@ -500,7 +500,7 @@ describe("Notification Inbox - Target navigation", () => {
         ReviewsService.reviewsControllerFindOneByIdV1,
       ).toHaveBeenCalledWith("rev-333");
       expect(mockRouter.push).toHaveBeenCalledWith(
-        "/game/777?tab=reviews&reviewId=rev-333",
+        "/game/777?tab=reviews",
       );
     });
   });

@@ -6,12 +6,15 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useTranslation } from "@repo/locales";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUrlState } from "#@/components/general/hooks/useUrlState";
 import { useAuthPath } from "#@/context";
+import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
 import { cn, Link, Modal, useRouter } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 import styles from "./ReviewFeed.module.css";
 import {
   formatFeedNumber,
@@ -374,46 +377,39 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
   );
 
   // J/K move focus to the next/previous written review on the web feed.
-  useEffect(() => {
-    if (layout !== "web") return;
-    const handler = (event: KeyboardEvent) => {
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable ||
-          target.getAttribute("role") === "textbox" ||
-          target.closest('[contenteditable="true"], [role="textbox"]') != null)
-      ) {
-        return;
-      }
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const key = event.key.toLowerCase();
-      if (key !== "j" && key !== "k") return;
-      const indexItems = getReviewFeedIndexItems(items);
-      if (indexItems.length === 0) return;
-      event.preventDefault();
-      const currentIndex = indexItems.findIndex(
-        (item) => item.id === effectiveFocusedId,
-      );
-      let nextIndex: number;
-      if (currentIndex === -1) {
-        nextIndex = key === "j" ? 0 : indexItems.length - 1;
-      } else if (key === "j") {
-        nextIndex = Math.min(indexItems.length - 1, currentIndex + 1);
-      } else {
-        nextIndex = Math.max(0, currentIndex - 1);
-      }
-      const nextItem = indexItems[nextIndex];
-      if (!nextItem) return;
-      setFocusedReviewId(nextItem.id);
-      scrollToReviewElement(nextItem.id);
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [effectiveFocusedId, items, layout, scrollToReviewElement]);
+  const moveReviewFocus = (direction: "next" | "previous") => {
+    const indexItems = getReviewFeedIndexItems(items);
+    if (indexItems.length === 0) return;
+    const currentIndex = indexItems.findIndex(
+      (item) => item.id === effectiveFocusedId,
+    );
+    let nextIndex: number;
+    if (currentIndex === -1) {
+      nextIndex = direction === "next" ? 0 : indexItems.length - 1;
+    } else if (direction === "next") {
+      nextIndex = Math.min(indexItems.length - 1, currentIndex + 1);
+    } else {
+      nextIndex = Math.max(0, currentIndex - 1);
+    }
+    const nextItem = indexItems[nextIndex];
+    if (!nextItem) return;
+    setFocusedReviewId(nextItem.id);
+    scrollToReviewElement(nextItem.id);
+  };
+
+  useHotkeys(
+    [
+      {
+        hotkey: HOTKEYS.reviewFeed.next,
+        callback: () => moveReviewFocus("next"),
+      },
+      {
+        hotkey: HOTKEYS.reviewFeed.previous,
+        callback: () => moveReviewFocus("previous"),
+      },
+    ],
+    { enabled: layout === "web" },
+  );
 
   const focusedArt = focusedItem?.focus.game.artUrl ?? undefined;
   const settledArt = useSettledGameArt(focusedItem?.gameId, focusedArt);
@@ -684,14 +680,10 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           breakpoints={[0.9, 1]}
           initialBreakpoint={0.9}
           expandToScroll
-          classNames={{
-            content: styles.mobileSheetModal,
-            body: cn("p-0", styles.mobileSheetContent),
-          }}
+          styles={sheetModalStyles}
         >
           {mobilePanelItem && (
             <div className={styles.mobileSheet}>
-              <div className={styles.sheetHandle} aria-hidden />
               <ReviewFocusPanel
                 item={mobilePanelItem}
                 layout={"mobile"}

@@ -10,6 +10,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MantineProvider } from "@mantine/core";
 import {
@@ -571,6 +572,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   auth.userId = "owner-1";
+  HotkeyManager.resetInstance();
 });
 
 describe("CollectionEntryDetailView desktop owner (W7′)", () => {
@@ -1033,6 +1035,104 @@ describe("CollectionEntryDetailView keyboard navigation and position", () => {
     fireEvent.keyDown(input, { key: "j" });
     expect(push).not.toHaveBeenCalled();
     input.remove();
+  });
+
+  function saveNavigationContext() {
+    const entryIds = Array.from({ length: 248 }, (_, index) => {
+      return `slide-${index + 1}`;
+    });
+    entryIds[11] = "entry-1";
+    saveLibraryEntryNavContext({
+      ownerId: "owner-1",
+      backLabel: "Soulslike",
+      backHref: "/library/owner-1?status=finished",
+      entryIds,
+      totalCount: 248,
+      scrollY: 120,
+      savedAt: Date.now(),
+    });
+  }
+
+  it("follows J on a non-Latin layout through its physical KeyJ code", async () => {
+    saveNavigationContext();
+    renderView();
+    expect(await screen.findByText("12 de 248")).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: "о", code: "KeyJ" });
+
+    await waitFor(() =>
+      expect(push).toHaveBeenLastCalledWith(
+        "/library/owner-1/collection/entry/slide-13",
+      ),
+    );
+  });
+
+  it("ignores Escape aimed at a dialog outside the navigation", async () => {
+    saveNavigationContext();
+    renderView();
+    expect(await screen.findByText("12 de 248")).toBeInTheDocument();
+
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Dialog action";
+    dialog.appendChild(button);
+    document.body.appendChild(dialog);
+    button.focus();
+
+    fireEvent.keyDown(button, { key: "Escape" });
+
+    expect(push).not.toHaveBeenCalled();
+    dialog.remove();
+  });
+
+  it("ignores J while an ARIA menu is focused", async () => {
+    saveNavigationContext();
+    renderView();
+    expect(await screen.findByText("12 de 248")).toBeInTheDocument();
+
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "menuitem");
+    item.textContent = "Menu action";
+    menu.appendChild(item);
+    document.body.appendChild(menu);
+    item.focus();
+
+    fireEvent.keyDown(item, { key: "j", code: "KeyJ" });
+
+    expect(push).not.toHaveBeenCalled();
+    menu.remove();
+  });
+
+  it("ignores J aimed at an unscoped dialog without consuming the key", async () => {
+    saveNavigationContext();
+    renderView();
+    expect(await screen.findByText("12 de 248")).toBeInTheDocument();
+
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Dialog action";
+    dialog.appendChild(button);
+    document.body.appendChild(dialog);
+    button.focus();
+
+    const event = new KeyboardEvent("keydown", {
+      key: "j",
+      code: "KeyJ",
+      bubbles: true,
+      cancelable: true,
+    });
+    button.dispatchEvent(event);
+
+    expect(push).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+    dialog.remove();
   });
 });
 

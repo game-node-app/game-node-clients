@@ -1,18 +1,11 @@
-import { useEffect } from "react";
+import { useHotkeys, type UseHotkeyDefinition } from "@tanstack/react-hotkeys";
 import {
   LIBRARY_ENTRY_STATUSES,
   type LibraryEntryStatus,
 } from "#@/components/library/state";
 import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
+import { HOTKEYS, isTypingTarget } from "#@/util/hotkeys";
 import type { LibraryEntryActions } from "./useLibraryEntryActions";
-
-/** Elements where a bare letter must type instead of firing a shortcut. */
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-}
 
 export type LibraryEntryMenuShortcut =
   | "collection"
@@ -40,12 +33,13 @@ export interface UseLibraryEntryMenuShortcutsOptions {
 /**
  * Makes the `C`/`F`/`E`/`1`–`5` hints of a cover menu real while it is open.
  * Mantine portals the dropdown and moves focus into it, so the focused
- * cover/row never receives those keys. Only one menu is open at a time, so a
- * document listener scoped to the open menu is enough; the portaled status
- * submenu is covered by the same listener.
+ * cover/row never receives those keys. Only the open menu registers its
+ * document hotkeys; closed menus pass an empty definition list, keeping
+ * hundreds of mounted closed menus out of the manager. The portaled status
+ * submenu is covered by the same registrations.
  *
- * Keys are ignored while typing and with Ctrl/Cmd/Alt held, matching
- * `useLibraryEntryShortcuts`.
+ * Focused text fields are left alone through the enabled getter; a focused
+ * menu owns typeahead, so `ignoreInputs` stays false.
  */
 export function useLibraryEntryMenuShortcuts({
   actions,
@@ -54,58 +48,64 @@ export function useLibraryEntryMenuShortcuts({
   shortcuts = ALL_SHORTCUTS,
 }: UseLibraryEntryMenuShortcutsOptions) {
   const library = useLibraryOptional();
+  const isOutsideTextField = () => !isTypingTarget(document.activeElement);
 
-  useEffect(() => {
-    if (!enabled) return;
+  // Closed menus receive no definitions at all; large grids mount hundreds of
+  // them, and even inactive registrations cost an adapter update per render.
+  const definitions: UseHotkeyDefinition[] = !enabled
+    ? []
+    : [
+        {
+          hotkey: shortcuts.includes("collection")
+            ? HOTKEYS.library.addToCollection
+            : null,
+          callback: () => {
+            closeMenu();
+            actions.openCollectionPicker();
+          },
+          options: { enabled: isOutsideTextField },
+        },
+        {
+          hotkey: shortcuts.includes("edit")
+            ? HOTKEYS.library.quickEdit
+            : null,
+          callback: () => {
+            closeMenu();
+            // The hint belongs to "Quick edit": inside the library it opens the
+            // game panel, outside (standalone lists) the entry edit dialog.
+            if (library != null) {
+              library.openPanel(actions.entry);
+              return;
+            }
+            actions.openEdit();
+          },
+          options: { enabled: isOutsideTextField },
+        },
+        {
+          hotkey: shortcuts.includes("favorite")
+            ? HOTKEYS.library.toggleFavorite
+            : null,
+          callback: () => {
+            closeMenu();
+            actions.toggleFavorite();
+          },
+          options: { enabled: isOutsideTextField },
+        },
+        ...LIBRARY_ENTRY_STATUSES.map((status, index) => ({
+          hotkey: shortcuts.includes("status")
+            ? (HOTKEYS.library.statuses[index] ?? null)
+            : null,
+          callback: () => {
+            closeMenu();
+            actions.setStatus(status as LibraryEntryStatus);
+          },
+          options: { enabled: isOutsideTextField },
+        })),
+      ];
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (isTypingTarget(event.target)) return;
-
-      const key = event.key.toLowerCase();
-
-      if (key === "c" && shortcuts.includes("collection")) {
-        event.preventDefault();
-        closeMenu();
-        actions.openCollectionPicker();
-        return;
-      }
-
-      if (key === "e" && shortcuts.includes("edit")) {
-        event.preventDefault();
-        closeMenu();
-        // The hint belongs to "Quick edit": inside the library it opens the
-        // game panel, outside (standalone lists) the entry edit dialog.
-        if (library != null) {
-          library.openPanel(actions.entry);
-          return;
-        }
-        actions.openEdit();
-        return;
-      }
-
-      if (key === "f" && shortcuts.includes("favorite")) {
-        event.preventDefault();
-        closeMenu();
-        actions.toggleFavorite();
-        return;
-      }
-
-      const statusIndex = Number(key) - 1;
-      const status: LibraryEntryStatus | undefined =
-        shortcuts.includes("status") && /^[1-5]$/.test(key)
-          ? LIBRARY_ENTRY_STATUSES[statusIndex]
-          : undefined;
-
-      if (status != null) {
-        event.preventDefault();
-        closeMenu();
-        actions.setStatus(status);
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [actions, closeMenu, enabled, library, shortcuts]);
+  useHotkeys(definitions, {
+    ignoreInputs: false,
+    preventDefault: true,
+    requireReset: true,
+  });
 }

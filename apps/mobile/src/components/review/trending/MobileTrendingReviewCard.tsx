@@ -142,7 +142,7 @@ const MobileTrendingReviewCard = ({ reviewId }: Props) => {
           className={"aspect-[264/354] w-9 shrink-0"}
         />
         <Link
-          href={`/game/${gameId}?reviewId=${reviewId}`}
+          href={`/game/${gameId}?tab=reviews`}
           className={
             "min-w-0 flex-1 after:absolute after:inset-0 after:content-['']"
           }

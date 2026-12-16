@@ -28,7 +28,7 @@ describe("getReportSourceUrl", () => {
         targetId: "review-1",
         targetSnapshot: { gameId: 42 },
       },
-      "/game/42?reviewId=review-1",
+      "/game/42?tab=reviews",
     ],
     [
       "profile without a snapshot",
@@ -64,7 +64,7 @@ describe("getReportSourceUrl", () => {
         targetId: "comment-1",
         targetSnapshot: { gameId: 7, rootId: "review-2" },
       },
-      "/game/7?reviewId=review-2",
+      "/game/7?tab=reviews",
     ],
     [
       "activity_comment",

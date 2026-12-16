@@ -246,28 +246,34 @@
   min-width: 0;
   flex-direction: column;
   align-items: stretch;
+  transition: opacity 180ms ease;
+}
+
+.rulerColumn[data-dimmed="true"] {
+  opacity: 0.28;
+}
+
+.rulerFilterControl {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
   padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition:
-    opacity 180ms ease,
-    background-color 180ms ease;
 }
 
-.rulerColumn:disabled {
+.rulerFilterControl:disabled {
   cursor: default;
 }
 
-.rulerColumn:focus-visible {
+.rulerFilterControl:focus-visible {
   outline: 2px solid var(--gn-media-text);
   outline-offset: 3px;
-}
-
-.rulerColumn[data-dimmed="true"] {
-  opacity: 0.28;
 }
 
 .rulerCovers {
@@ -300,10 +306,19 @@
   display: block;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
   border-radius: 3px;
+  aspect-ratio: 3 / 4;
   background: var(--gn-paper-4);
   cursor: pointer;
+}
+
+.rulerCover:focus-visible {
+  outline: 2px solid var(--gn-media-text);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
 }
 
 .page[data-layout="mobile"] .rulerCover {
@@ -545,6 +560,110 @@
   outline-offset: 2px;
 }
 
+/* Standalone toolbar shared by contextual review pages -------------------- */
+
+.listToolbar {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--gn-line);
+  background: transparent;
+  transition: background-color 180ms ease;
+}
+
+.listToolbar[data-layout="mobile"] {
+  /* Full-bleed bar over the page's 16px gutter; tabs stay on the content edge. */
+  width: calc(100% + 32px);
+  margin-inline: -16px;
+  gap: 12px;
+  padding-inline: 16px;
+}
+
+.listToolbar[data-sticky="true"] {
+  position: sticky;
+  top: var(--gn-sticky-toolbar-top, 0px);
+  z-index: 15;
+}
+
+.listToolbar[data-sticky="true"][data-scrolled="true"] {
+  /* Same scrim and blur as the dedicated Reviews feed toolbar. */
+  background: var(--gn-media-content-scrim);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.listToolbarSentinel {
+  width: 100%;
+  height: 1px;
+  margin-bottom: -1px;
+}
+
+.listToolbarTabs {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  align-self: stretch;
+}
+
+.listToolbar[data-layout="mobile"] .listToolbarTabs {
+  gap: 20px;
+}
+
+.listToolbarTab {
+  position: relative;
+  display: inline-flex;
+  height: 64px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.listToolbarTab:hover {
+  color: var(--gn-text);
+}
+
+.listToolbarTab[data-active="true"] {
+  color: var(--gn-text);
+  font-weight: 600;
+}
+
+.listToolbarTab[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--gn-brand);
+}
+
+.listToolbarTab:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.listToolbar[data-layout="mobile"] .listToolbarTab {
+  font-size: 14px;
+}
+
+.listToolbarRight {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
 .toolbarRight {
   display: flex;
   flex-shrink: 0;
@@ -554,9 +673,11 @@
 
 .switchButton {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
-  padding: 0;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -1331,6 +1452,13 @@
   padding: 16px;
 }
 
+.commentsPanelMobile {
+  max-width: none;
+  margin-top: 16px;
+  margin-left: 0;
+  padding: 16px;
+}
+
 .commentsList {
   display: flex;
   flex-direction: column;
@@ -1397,8 +1525,11 @@
 }
 
 .commentsToggleButton {
+  display: inline-flex;
+  min-height: 44px;
   align-self: flex-start;
-  padding: 0;
+  align-items: center;
+  padding: 0 4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -1499,17 +1630,6 @@
 }
 
 /* Focus rail / panel ------------------------------------------------------ */
-
-.focusRail {
-  position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 80px);
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  align-self: start;
-  flex-direction: column;
-  gap: 20px;
-}
 
 .focusArt {
   overflow: hidden;
@@ -1625,133 +1745,139 @@
   background: var(--gn-line);
 }
 
-.focusAuthorHeader {
+/* Comments loading, retry and mobile sheet -------------------------------- */
+
+.commentsLoadMoreError {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--gn-line);
+  border-radius: 8px;
+  background: var(--gn-paper-5);
 }
 
-.focusAuthorTitle {
+.commentsLoadMoreErrorText {
   margin: 0;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--gn-text);
-}
-
-.focusProfileLink {
-  flex-shrink: 0;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--gn-text-subtle);
-  text-decoration: none;
 }
 
-.focusProfileLink:hover {
-  color: var(--gn-text);
-  text-decoration: underline;
-}
-
-.otherReviewList {
+.commentsSheet {
   display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
+  padding-top: 16px;
+  color: var(--gn-text);
 }
 
-.otherReviewCard {
+:global(ion-modal) .commentsSheet {
+  padding-top: 28px;
+}
+
+.commentsSheetHeader {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  color: inherit;
-  text-decoration: none;
+  padding: 0 16px 12px;
 }
 
-.otherReviewCard:hover .otherReviewTitle {
-  text-decoration: underline;
-}
-
-.otherReviewCover {
-  display: block;
-  width: 54px;
-  height: 72px;
-  flex-shrink: 0;
-  border-radius: 4px;
-  object-fit: cover;
-  background: var(--gn-paper-4);
-}
-
-.otherReviewBody {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.otherReviewTitle {
+.commentsSheetTitle {
   margin: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  line-height: 19px;
-  font-weight: 600;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
   color: var(--gn-text);
 }
 
-.otherReviewStars {
-  margin-top: 5px;
+.commentsSheetSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 16px 14px;
 }
 
-.otherReviewMeta {
-  margin: 5px 0 0;
-  font-size: 12px;
-  line-height: 16px;
+.commentsSheetSummaryMeta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
   color: var(--gn-text-subtle);
+}
+
+.commentsSheetExcerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gn-text-chalk);
+}
+
+.commentsSheetTranslation {
+  margin-top: 2px;
+}
+
+.commentsSheetDivider {
+  height: 1px;
+  width: 100%;
+  margin-top: 8px;
+  background: var(--gn-line);
+}
+
+.commentsSheetBody {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+
+.commentsSheetComposer {
+  flex-shrink: 0;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--gn-line);
+}
+
+.commentsSheetComposerBox {
+  min-height: 52px;
 }
 
 /* Mobile bottom sheet ----------------------------------------------------- */
-
-.mobileSheetModal {
-  --background: var(--gn-paper-5);
-  --border-radius: 20px 20px 0 0;
-}
-
-.mobileSheetContent {
-  --background: var(--gn-paper-5);
-}
 
 .mobileSheet {
   display: flex;
   width: 100%;
   flex-direction: column;
-  padding: 0 16px 32px;
-  border-radius: 20px 20px 0 0;
-  background: var(--gn-paper-5);
+  padding: 16px 16px 32px;
   color: var(--gn-text);
 }
 
-.sheetHandle {
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 14px;
-  border-radius: 999px;
-  background: var(--gn-line-strong);
+:global(ion-modal) .mobileSheet {
+  padding-top: 28px;
 }
 
 /* Wide screen index ------------------------------------------------------- */
 
 .indexRail {
+  --gn-index-rail-top: calc(var(--app-shell-header-offset, 0px) + 16px);
   position: sticky;
-  top: calc(var(--app-shell-header-offset, 0px) + 80px);
+  top: var(--gn-index-rail-top);
   display: none;
   width: 100%;
   min-width: 0;
+  max-height: calc(100vh - var(--gn-index-rail-top) - 16px);
+  max-height: calc(100dvh - var(--gn-index-rail-top) - 16px);
   align-self: start;
   flex-direction: column;
+  overflow: hidden;
 }
 
 @media (min-width: 1800px) {
@@ -1762,8 +1888,14 @@
 
 .indexNav {
   display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gn-line-strong) transparent;
 }
 
 .indexGroup {
@@ -1832,6 +1964,7 @@
 
 .indexShortcuts {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   margin-top: 16px;

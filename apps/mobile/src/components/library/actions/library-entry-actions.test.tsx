@@ -12,6 +12,7 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MantineProvider } from "@mantine/core";
+import { HotkeyManager } from "@tanstack/react-hotkeys";
 import {
   BulkFavoriteActionDto,
   BulkStatusActionDto,
@@ -22,6 +23,7 @@ import { setupDom } from "@/components/mcp/testUtils";
 import { DEFAULT_MANTINE_THEME } from "../../../../../../packages/ui/src/util/theme";
 import { UIProvider } from "../../../../../../packages/ui/src/context/UIProvider";
 import { LibraryEntryActionsMenu } from "../../../../../../packages/ui/src/components/library/actions/LibraryEntryActionsMenu";
+import { LIBRARY_ENTRY_SHORTCUT_EVENT } from "../../../../../../packages/ui/src/components/library/actions/LibraryEntryShortcutHost";
 import { useLibraryEntryMenuShortcuts } from "../../../../../../packages/ui/src/components/library/actions/useLibraryEntryMenuShortcuts";
 import type { LibraryEntryActions } from "../../../../../../packages/ui/src/components/library/actions/useLibraryEntryActions";
 import { useLibraryEntryShortcuts } from "../../../../../../packages/ui/src/components/library/actions/useLibraryEntryShortcuts";
@@ -79,18 +81,43 @@ function wrapperFor(client: QueryClient) {
   };
 }
 
-function keydown(element: HTMLElement, key: string) {
-  const event = {
+interface KeydownInit {
+  code?: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+  isComposing?: boolean;
+  repeat?: boolean;
+}
+
+function keydown(element: HTMLElement, key: string, init: KeydownInit = {}) {
+  const nativeEvent = new KeyboardEvent("keydown", {
+    key,
+    code: init.code ?? "",
+    ctrlKey: init.ctrlKey ?? false,
+    metaKey: init.metaKey ?? false,
+    altKey: init.altKey ?? false,
+    shiftKey: init.shiftKey ?? false,
+    isComposing: init.isComposing ?? false,
+    repeat: init.repeat ?? false,
+    bubbles: true,
+    cancelable: true,
+  });
+  return {
     key,
     target: element,
     currentTarget: element,
-    ctrlKey: false,
-    metaKey: false,
-    altKey: false,
-    defaultPrevented: false,
-    preventDefault: vi.fn(),
-  };
-  return event as unknown as React.KeyboardEvent<HTMLElement>;
+    nativeEvent,
+    ctrlKey: nativeEvent.ctrlKey,
+    metaKey: nativeEvent.metaKey,
+    altKey: nativeEvent.altKey,
+    shiftKey: nativeEvent.shiftKey,
+    get defaultPrevented() {
+      return nativeEvent.defaultPrevented;
+    },
+    preventDefault: () => nativeEvent.preventDefault(),
+  } as unknown as React.KeyboardEvent<HTMLElement>;
 }
 
 function renderShortcuts(client: QueryClient, item: LibraryItem = ITEM) {
@@ -105,7 +132,11 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
   vi.restoreAllMocks();
+  HotkeyManager.resetInstance();
 });
 
 it("toggles the favorite from F with the cover focused", async () => {
@@ -219,12 +250,17 @@ it("does not hijack keys while a closed menu is mounted or a field is focused", 
     { initialProps: { enabled: false } },
   );
 
+  expect(HotkeyManager.getInstance().getRegistrationCount()).toBe(0);
+
   fireEvent.keyDown(document, { key: "f" });
   expect(actions.toggleFavorite).not.toHaveBeenCalled();
 
   rerender({ enabled: true });
   const input = document.createElement("input");
+  input.type = "text";
   document.body.append(input);
+  input.focus();
+  expect(document.activeElement).toBe(input);
 
   fireEvent.keyDown(input, { key: "f" });
   expect(actions.toggleFavorite).not.toHaveBeenCalled();
@@ -233,6 +269,36 @@ it("does not hijack keys while a closed menu is mounted or a field is focused", 
 
   fireEvent.keyDown(document, { key: "f", ctrlKey: true });
   expect(actions.toggleFavorite).not.toHaveBeenCalled();
+});
+
+it("matches open menu hints by physical code for non-Latin layouts", () => {
+  const actions = createMenuActions();
+  const closeMenu = vi.fn();
+
+  renderHook(() =>
+    useLibraryEntryMenuShortcuts({ actions, enabled: true, closeMenu }),
+  );
+
+  fireEvent.keyDown(document, { key: "а", code: "KeyF" });
+  fireEvent.keyDown(document, { key: "с", code: "KeyC" });
+
+  expect(actions.toggleFavorite).toHaveBeenCalledTimes(1);
+  expect(actions.openCollectionPicker).toHaveBeenCalledTimes(1);
+  expect(closeMenu).toHaveBeenCalledTimes(2);
+});
+
+it("ignores repeated keydown events while the cover menu is open", () => {
+  const actions = createMenuActions();
+  const closeMenu = vi.fn();
+
+  renderHook(() =>
+    useLibraryEntryMenuShortcuts({ actions, enabled: true, closeMenu }),
+  );
+
+  fireEvent.keyDown(document, { key: "f", code: "KeyF" });
+  fireEvent.keyDown(document, { key: "f", code: "KeyF", repeat: true });
+
+  expect(actions.toggleFavorite).toHaveBeenCalledTimes(1);
 });
 
 it("keeps only the status hints on the hover status dropdown", () => {
@@ -286,6 +352,93 @@ it("runs shortcuts from a control inside the cover", async () => {
       },
     }),
   );
+});
+
+it("matches cover shortcuts by physical code for non-Latin layouts", async () => {
+  const client = createClient();
+  const bulkSpy = vi
+    .spyOn(CollectionsEntriesService, "collectionsEntriesBulkControllerApplyV1")
+    .mockResolvedValue({ changed: 1 });
+  const shortcutListener = vi.fn();
+  window.addEventListener(LIBRARY_ENTRY_SHORTCUT_EVENT, shortcutListener);
+
+  try {
+    const { getByTestId } = render(<ShortcutProbe />, {
+      wrapper: wrapperFor(client),
+    });
+    const cover = getByTestId("cover");
+
+    fireEvent.keyDown(cover, { key: "а", code: "KeyF" });
+    await waitFor(() =>
+      expect(bulkSpy).toHaveBeenCalledWith({
+        entryIds: ["entry-1"],
+        action: {
+          type: BulkFavoriteActionDto.type.FAVORITE,
+          isFavorite: true,
+        },
+      }),
+    );
+
+    fireEvent.keyDown(cover, { key: "с", code: "KeyC" });
+    await waitFor(() => expect(shortcutListener).toHaveBeenCalledTimes(1));
+    const detail = (
+      shortcutListener.mock.calls[0][0] as CustomEvent<{
+        action: string;
+      }>
+    ).detail;
+    expect(detail.action).toBe("collection");
+  } finally {
+    window.removeEventListener(LIBRARY_ENTRY_SHORTCUT_EVENT, shortcutListener);
+  }
+});
+
+it("ignores cover shortcuts while an IME is composing", async () => {
+  const client = createClient();
+  const bulkSpy = vi
+    .spyOn(CollectionsEntriesService, "collectionsEntriesBulkControllerApplyV1")
+    .mockResolvedValue({ changed: 1 });
+
+  const { getByTestId } = render(<ShortcutProbe />, {
+    wrapper: wrapperFor(client),
+  });
+
+  fireEvent(
+    getByTestId("cover"),
+    new KeyboardEvent("keydown", {
+      key: "f",
+      code: "KeyF",
+      isComposing: true,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  expect(bulkSpy).not.toHaveBeenCalled();
+});
+
+it("ignores repeated keydown events on a focused cover", async () => {
+  const client = createClient();
+  const bulkSpy = vi
+    .spyOn(CollectionsEntriesService, "collectionsEntriesBulkControllerApplyV1")
+    .mockResolvedValue({ changed: 1 });
+
+  const { getByTestId } = render(<ShortcutProbe />, {
+    wrapper: wrapperFor(client),
+  });
+  const cover = getByTestId("cover");
+
+  fireEvent.keyDown(cover, { key: "f", code: "KeyF" });
+  await waitFor(() => expect(bulkSpy).toHaveBeenCalledTimes(1));
+
+  fireEvent.keyDown(cover, { key: "f", code: "KeyF", repeat: true });
+  await act(async () => {
+    await Promise.resolve();
+  });
+
+  expect(bulkSpy).toHaveBeenCalledTimes(1);
 });
 
 it("forwards row shortcuts from a nested control without stealing Enter", () => {

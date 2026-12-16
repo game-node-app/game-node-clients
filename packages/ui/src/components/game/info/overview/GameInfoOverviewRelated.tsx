@@ -9,16 +9,21 @@ import { cn } from "#@/util";
 import { useTranslation } from "@repo/locales";
 import { useState } from "react";
 
-/** Similar covers the design shows before "Ver mais". */
+/** Similar covers the desktop grid shows before "See more". */
 const SIMILAR_GAMES_PREVIEW = 5;
 /** Preview on wide screens, matching the row's columns (7 from 2xl, 8 from 3xl). */
 const SIMILAR_GAMES_PREVIEW_2XL = 7;
 const SIMILAR_GAMES_PREVIEW_3XL = 8;
 
-/** Hides collapsed previews past the columns the current breakpoint shows. */
+/**
+ * Hides collapsed desktop grid previews past the columns the current
+ * breakpoint shows. The mobile horizontal carousel always shows every cover,
+ * so the classes only kick in from `lg` (the grid breakpoint) up.
+ */
 function getPreviewItemClassName(index: number) {
-  if (index >= SIMILAR_GAMES_PREVIEW_2XL) return "hidden 3xl:block";
-  if (index >= SIMILAR_GAMES_PREVIEW) return "hidden 2xl:block";
+  if (index >= SIMILAR_GAMES_PREVIEW_3XL) return "lg:hidden";
+  if (index >= SIMILAR_GAMES_PREVIEW_2XL) return "lg:hidden 3xl:block";
+  if (index >= SIMILAR_GAMES_PREVIEW) return "lg:hidden 2xl:block";
   return undefined;
 }
 
@@ -44,9 +49,10 @@ export interface GameInfoOverviewRelatedProps {
 }
 
 /**
- * Full-width footer of the overview: similar games (5 covers, expandable) and
- * every other relation the game has (other versions, remakes, DLCs…), each
- * rendered with the same row style and only when it has games.
+ * Full-width footer of the overview: similar games (every cover in the mobile
+ * carousel, 5-column preview expandable on the desktop grid) and every other
+ * relation the game has (other versions, remakes, DLCs…), each rendered with
+ * the same row style and only when it has games.
  */
 export function GameInfoOverviewRelated({
   gameId,
@@ -61,16 +67,13 @@ export function GameInfoOverviewRelated({
   const related = useRelatedGames(gameId, { enabled: isNearViewport }).data;
 
   const similarGames = related?.similarGames ?? [];
-  const visibleSimilarGames = expanded
-    ? similarGames
-    : similarGames.slice(0, SIMILAR_GAMES_PREVIEW_3XL);
 
   return (
     <div ref={sectionRef} className="flex w-full flex-col gap-4">
       <GameInfoOverviewGamesRow
         slot="overview-similar-games"
         title={t("game.extra.similarGames")}
-        games={visibleSimilarGames}
+        games={similarGames}
         getItemClassName={expanded ? undefined : getPreviewItemClassName}
         action={
           similarGames.length > SIMILAR_GAMES_PREVIEW ? (
@@ -78,7 +81,9 @@ export function GameInfoOverviewRelated({
               type="button"
               onClick={() => setExpanded((current) => !current)}
               className={cn(
-                "text-[13px] font-medium text-brand",
+                // The mobile carousel shows every cover, so only the desktop
+                // grid needs expand/collapse.
+                "hidden text-[13px] font-medium text-brand lg:inline",
                 // Nothing left to expand when the wide preview already shows all.
                 !expanded &&
                   similarGames.length <= SIMILAR_GAMES_PREVIEW_2XL &&

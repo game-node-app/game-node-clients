@@ -40,7 +40,7 @@ const MobileProfileReviewListItem = ({
     authorId: review.profileUserId,
   });
   const excerpt = getReviewExcerpt(translation.content);
-  const reviewHref = `/game/${review.gameId}?tab=reviews&reviewId=${review.id}`;
+  const reviewHref = `/game/${review.gameId}?tab=reviews`;
 
   return (
     <CardSection>

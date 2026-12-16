@@ -35,6 +35,7 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
   });
 
   const profileUserId = review.profileUserId;
+  const authorName = review.profile?.username ?? review.profile?.slug;
 
   const isScoreOnlyReview = review.content == null;
 
@@ -115,6 +116,13 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
               <ReviewListItemDropdownButton
                 review={review}
                 onEditStart={onEditStart}
+                ariaLabel={
+                  authorName
+                    ? t("reviews.feed.actions.reviewActions", {
+                        username: authorName,
+                      })
+                    : undefined
+                }
               />
             </Group>
           </Group>

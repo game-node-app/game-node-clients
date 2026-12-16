@@ -73,7 +73,6 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
     translation.content ?? `<p>${t("review.messages.noContent")}</p>`;
 
   const gameReviewsHref = `/game/${review.gameId}?tab=reviews`;
-  const reviewHref = `${gameReviewsHref}&reviewId=${review.id}`;
 
   if (preview) {
     const game = gameQuery.data ?? review.game;
@@ -88,7 +87,7 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
           <Stack gap={2} className="min-w-0">
             <Text
               component={Link}
-              href={reviewHref}
+              href={gameReviewsHref}
               size="sm"
               fw={600}
               truncate
@@ -120,6 +119,13 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
                 void router.push(
                   `${gameReviewsHref}&editReviewId=${encodeURIComponent(review.id)}`,
                 )
+              }
+              ariaLabel={
+                review.profile?.username
+                  ? t("reviews.feed.actions.reviewActions", {
+                      username: review.profile.username,
+                    })
+                  : undefined
               }
             />
           </Group>
@@ -171,7 +177,7 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
         <ContentTranslationToggle translation={translation} />
         <Divider className={"w-full mt-auto"} />
         <Group className={"w-full justify-between flex-nowrap"}>
-          <TextLink href={reviewHref} className={"text-dimmed"}>
+          <TextLink href={gameReviewsHref} className={"text-dimmed"}>
             {t("actions.viewMore")}
           </TextLink>
           <Group className={"flex-nowrap"}>

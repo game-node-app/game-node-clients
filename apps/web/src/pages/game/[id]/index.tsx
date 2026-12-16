@@ -183,7 +183,7 @@ const GameInfoPage = ({
 }) => {
   const router = useRouter();
   const experience = useAppExperience();
-  const { id, reviewId } = router.query;
+  const { id } = router.query;
   const [, , incrementView] = useUserView(
     typeof id === "string" ? id : undefined,
     sourceType.GAME,
@@ -296,7 +296,8 @@ const GameInfoPage = ({
               {hasGameId && (
                 <GameInfoReviewScreen
                   gameId={idAsNumber}
-                  targetReviewId={reviewId as string | undefined}
+                  layout="web"
+                  gameName={gameQuery.data?.name}
                 />
               )}
             </Tabs.Panel>

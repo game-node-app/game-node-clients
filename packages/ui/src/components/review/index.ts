@@ -5,6 +5,5 @@
 export * from "./util/index";
 export * from "./trending/index";
 export * from "./view/index";
-export * from "./modal/index";
 export * from "./feed/index";
 export * from "./hooks/index";

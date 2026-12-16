@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 import type { CollectionEntryListItemDto } from "@repo/wrapper/server";
 import { useLibraryOptional } from "#@/components/library/context/LibraryContext";
+import { HOTKEYS } from "#@/util/hotkeys";
 import { LibraryShortcutHint } from "./LibraryStatusMenuItems";
 import { LibraryStatusSubmenu } from "./LibraryStatusSubmenu";
 import { LibraryVisibilitySubmenu } from "./LibraryVisibilitySubmenu";
@@ -56,7 +57,11 @@ export function LibraryEntryMenuItems({
 
       <Menu.Item
         leftSection={<IconBookmarkPlus size={16} />}
-        rightSection={<LibraryShortcutHint>C</LibraryShortcutHint>}
+        rightSection={
+          <LibraryShortcutHint>
+            {HOTKEYS.library.addToCollection}
+          </LibraryShortcutHint>
+        }
         onClick={actions.openCollectionPicker}
         data-slot="library-entry-menu-collection"
       >
@@ -67,7 +72,11 @@ export function LibraryEntryMenuItems({
         leftSection={
           isFavorite ? <IconStarFilled size={16} /> : <IconStar size={16} />
         }
-        rightSection={<LibraryShortcutHint>F</LibraryShortcutHint>}
+        rightSection={
+          <LibraryShortcutHint>
+            {HOTKEYS.library.toggleFavorite}
+          </LibraryShortcutHint>
+        }
         onClick={actions.toggleFavorite}
         disabled={actions.isPending}
         data-slot="library-entry-menu-favorite"
@@ -81,7 +90,9 @@ export function LibraryEntryMenuItems({
 
       <Menu.Item
         leftSection={<IconPencil size={16} />}
-        rightSection={<LibraryShortcutHint>E</LibraryShortcutHint>}
+        rightSection={
+          <LibraryShortcutHint>{HOTKEYS.library.quickEdit}</LibraryShortcutHint>
+        }
         onClick={openQuickEdit}
         data-slot="library-entry-menu-edit"
       >

@@ -138,9 +138,9 @@ export function useActivityItemData(activity: ActivityItemData) {
 
   const game = hasEmbeddedGame ? activity.game : gameQuery.data;
 
-  // A review activity opens the game page focused on that review.
+  // A review activity opens the game page reviews tab.
   const gameHref = review
-    ? `/game/${gameId}?reviewId=${review.id}`
+    ? `/game/${gameId}?tab=reviews`
     : `/game/${gameId}`;
 
   return {

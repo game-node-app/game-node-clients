@@ -138,7 +138,7 @@ export function GameCaptureCard({
 
   return (
     <article
-      className="group/tile min-w-0"
+      className="group/tile relative min-w-0"
       data-slot="game-capture-card"
       data-capture-id={capture.id}
     >
@@ -214,24 +214,6 @@ export function GameCaptureCard({
           />
         )}
 
-        {!spoilerHidden && contextText != undefined && (
-          <CaptureContextBadge
-            icon={<IconClock size={14} aria-hidden />}
-            className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded-[6px] border-0 py-[5px] pl-2 pr-2.5 text-[12px] leading-4 font-medium"
-          >
-            {contextText}
-          </CaptureContextBadge>
-        )}
-
-        {!spoilerHidden && capture.isPinnedInShowcase && (
-          <span
-            className="bg-media-scrim/80 text-media pointer-events-none absolute right-2.5 top-2.5 z-20 grid h-[30px] w-[30px] place-items-center rounded-full backdrop-blur-sm"
-            aria-label={t("captures.showcase.pinned")}
-          >
-            <IconPin size={16} aria-hidden />
-          </span>
-        )}
-
         {!spoilerHidden && (
           <div className="from-media-scrim/85 text-media pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden h-[110px] flex-col justify-end gap-1 bg-gradient-to-t to-transparent px-3 pb-3 opacity-0 transition-opacity duration-200 group-hover/tile:opacity-100 group-focus-within/tile:opacity-100 lg:flex">
             {caption && (
@@ -252,6 +234,42 @@ export function GameCaptureCard({
           </div>
         )}
       </div>
+
+      {/* Phones keep the capture clean: the moment/playtime and pin sit in a
+          compact row under the image instead of over it, even on the two-column
+          masonry. From `sm` up they return to the top corners as one flex row,
+          so the badge truncates before it can collide with the pin. */}
+      {!spoilerHidden &&
+        (contextText != undefined || capture.isPinnedInShowcase) && (
+          <div
+            className="mt-2 flex min-w-0 items-center justify-between gap-2 sm:pointer-events-none sm:absolute sm:inset-x-2.5 sm:top-2.5 sm:z-20 sm:mt-0"
+            data-slot="game-capture-context"
+          >
+            {contextText != undefined && (
+              <CaptureContextBadge
+                icon={<IconClock size={14} aria-hidden />}
+                className="min-w-0 py-[5px] pr-2.5 pl-2 text-[12px] leading-4 font-medium max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent max-sm:px-0 max-sm:py-0 max-sm:text-[12px] max-sm:backdrop-blur-none max-sm:[--gn-media-text:var(--gn-dimmed-2)]"
+              >
+                {contextText}
+              </CaptureContextBadge>
+            )}
+
+            {capture.isPinnedInShowcase && (
+              <span
+                role="img"
+                className="bg-media-scrim/80 text-media pointer-events-none inline-flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full backdrop-blur-sm max-sm:border-line max-sm:bg-paper-2 max-sm:text-dimmed-2 max-sm:h-6 max-sm:w-6 max-sm:border max-sm:backdrop-blur-none"
+                aria-label={t("captures.showcase.pinned")}
+                title={t("captures.showcase.pinned")}
+              >
+                <IconPin
+                  size={16}
+                  className="max-sm:h-3.5 max-sm:w-3.5"
+                  aria-hidden
+                />
+              </span>
+            )}
+          </div>
+        )}
 
       <div className="mt-2 flex h-5 min-w-0 items-center gap-2">
         <Link

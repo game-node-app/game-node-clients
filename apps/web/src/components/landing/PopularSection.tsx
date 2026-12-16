@@ -106,7 +106,7 @@ const ReviewCard = ({
         <Stack gap={4}>
           {/* Stretched link: its ::after covers the whole card, so the card stays one anchor. */}
           <Link
-            href={`/game/${game.id}?reviewId=${reviewId}`}
+            href={`/game/${game.id}?tab=reviews`}
             className={styles.reviewLink}
             tabIndex={duplicate ? -1 : undefined}
           >

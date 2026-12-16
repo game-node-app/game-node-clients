@@ -14,6 +14,7 @@ export * from "./getOffsetAsPage";
 export * from "./getRandomItems";
 export * from "./getServerStoredImages";
 export * from "./getTimeSinceString";
+export * from "./hotkeys";
 export * from "./imageUtils";
 export * from "./jsonDeepEquals";
 export * from "./link";

@@ -124,7 +124,7 @@ describe("xbox activity item", () => {
     const defaultHrefs = hrefs(defaultView.container);
     const xboxHrefs = hrefs(xboxView.container);
 
-    expect(xboxHrefs).toContain("/game/42?reviewId=review-1");
+    expect(xboxHrefs).toContain("/game/42?tab=reviews");
     expect(xboxHrefs).toContain("/profile/user-1");
     expect(new Set(xboxHrefs)).toEqual(new Set(defaultHrefs));
     expect(xboxView.container.textContent).toContain("Tester");

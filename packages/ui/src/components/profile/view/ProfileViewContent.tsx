@@ -1,7 +1,6 @@
 import {
   LibraryHiddenState,
   useIsLibraryHidden,
-  useReviewsForUserId,
   useUserLibrary,
   useUserProfile,
 } from "#@/components";
@@ -9,6 +8,7 @@ import { useCollectionEntriesForUserId } from "#@/components/collection/collecti
 import { useObtainedGameAchievements } from "#@/components/game/achievement/hooks/useObtainedGameAchievements";
 import { filterVisibleCollections } from "#@/components/library/util/filterVisibleCollections";
 import { useInfinitePosts } from "#@/components/posts/hooks/useInfinitePosts";
+import { useProfileReviewsFeed } from "#@/components/review/feed/useProfileReviewsFeed";
 import { ProfileUserInfoWithBanner } from "#@/components/profile/view/ProfileUserInfoWithBanner";
 import { ProfileViewNavbarItem } from "#@/components/profile/view/navbar/ProfileViewNavbarItem";
 import { ProfileViewMainPage } from "#@/components/profile/view/pages/ProfileViewMainPage";
@@ -100,7 +100,6 @@ const PROFILE_TABS = [
   "stats",
 ] as const;
 export type ProfileTab = (typeof PROFILE_TABS)[number];
-const REVIEW_PREVIEW_LIMIT = 6;
 
 const ProfileViewContent = ({ userId }: { userId: string }) => {
   const { t } = useTranslation();
@@ -131,7 +130,12 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
     userId,
     limit: 1,
   });
-  const reviews = useReviewsForUserId(userId, 0, REVIEW_PREVIEW_LIMIT);
+  const reviewsFeed = useProfileReviewsFeed({
+    userId,
+    sort: "recent",
+    withContent: true,
+    limit: 3,
+  });
   const capturesSummary = useUserCapturesSummary(userId);
   const posts = useInfinitePosts({ profileUserId: userId });
   const postsPage = posts.data?.pages[0];
@@ -171,7 +175,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
     {
       tab: "reviews",
       label: t("profile.tabs.reviews"),
-      count: count(reviews.data?.pagination.totalItems),
+      count: count(reviewsFeed.summary?.total),
     },
     {
       tab: "captures",
@@ -199,7 +203,13 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
 
   const panels = {
     games: <LazyProfileGamesListView userId={userId} />,
-    reviews: <LazyProfileReviewListView userId={userId} />,
+    reviews: (
+      <LazyProfileReviewListView
+        userId={userId}
+        headingLevel={2}
+        username={profile?.username}
+      />
+    ),
     // The tab already renders "Back to profile" above the panel.
     captures: (
       <LazyProfileCapturesPageView userId={userId} withBackLink={false} />
@@ -250,7 +260,8 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
         {tab === "main" ? (
           <ProfileViewMainPage
             userId={userId}
-            reviews={reviews}
+            reviewsFeed={reviewsFeed}
+            totalReviews={reviewsFeed.summary?.total ?? 0}
             onNavigate={navigate}
           />
         ) : (

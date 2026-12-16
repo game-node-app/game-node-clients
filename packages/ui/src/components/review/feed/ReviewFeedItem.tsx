@@ -108,6 +108,7 @@ function ReviewHeader({
   layout: "web" | "mobile";
   timeLabel: string;
 }) {
+  const { t } = useTranslation();
   const username = item.profile?.username ?? item.profile?.slug ?? "";
 
   return (
@@ -132,6 +133,11 @@ function ReviewHeader({
         <ReviewListItemDropdownButton
           review={item}
           compact={layout === "mobile"}
+          ariaLabel={
+            username
+              ? t("reviews.feed.actions.reviewActions", { username })
+              : undefined
+          }
         />
       </div>
     </header>
@@ -317,7 +323,7 @@ function ScoreOnlyCardContent({
   const username = item.profile?.username ?? "";
   const time = getRelativeReviewTime(item.createdAt, locale, t);
   const coverSrc = getFeedCoverSrc(item.game.cover, ImageSize.COVER_SMALL_2X);
-  const gameHref = `/game/${item.gameId}?tab=reviews&reviewId=${item.id}`;
+  const gameHref = `/game/${item.gameId}?tab=reviews`;
   const coverImg = (
     <img
       src={coverSrc}
@@ -422,7 +428,7 @@ export function ReviewFeedItem({
   const variant = getReviewVariant(item);
   const displayHtml = translation.content ?? item.content;
   const displayText = getReviewDisplayText(displayHtml);
-  const gameHref = `/game/${item.gameId}?tab=reviews&reviewId=${item.id}`;
+  const gameHref = `/game/${item.gameId}?tab=reviews`;
   const handleFocus = () => onFocused?.(item);
 
   if (variant === "scoreOnly") {

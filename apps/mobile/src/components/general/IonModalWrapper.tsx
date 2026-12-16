@@ -9,7 +9,8 @@ import {
 } from "@ionic/react";
 import { useTranslation } from "@repo/locales";
 import { cn, ModalComponentProps } from "@repo/ui";
-import type { CSSProperties } from "react";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
+import { useId, type CSSProperties } from "react";
 
 /**
  * Ionic only allows a sheet to be dismissed by dragging when the breakpoints
@@ -26,7 +27,9 @@ export const toSheetBreakpoints = (
 const IonModalWrapper = ({
   opened,
   onClose,
+  onDismissed,
   title,
+  dialogLabel,
   breakpoints,
   initialBreakpoint,
   onBreakpointChange,
@@ -38,6 +41,7 @@ const IonModalWrapper = ({
   children,
 }: ModalComponentProps) => {
   const { t } = useTranslation();
+  const scopeId = `modal:${useId()}`;
   const zeroPadding = padding === 0 || p === 0;
   const contentStyle = zeroPadding
     ? ({
@@ -49,57 +53,61 @@ const IonModalWrapper = ({
     : undefined;
 
   return (
-    <IonModal
-      isOpen={opened}
-      onDidDismiss={() => {
-        onClose();
-      }}
-      breakpoints={toSheetBreakpoints(breakpoints)}
-      initialBreakpoint={initialBreakpoint}
-      expandToScroll={expandToScroll}
-      onIonBreakpointDidChange={(evt) => {
-        if (onBreakpointChange) {
-          onBreakpointChange(evt.detail.breakpoint);
-        }
-      }}
-      className={classNames?.content}
-    >
-      {(title || withCloseButton) && (
-        <IonHeader>
-          <IonToolbar>
-            {title && (
-              <IonTitle>
-                {/* IonTitle forces one line; wrap long titles instead of cutting them. */}
-                <span className="line-clamp-2 whitespace-normal leading-tight">
-                  {title}
-                </span>
-              </IonTitle>
-            )}
-            {withCloseButton && (
-              <IonButtons slot="end">
-                <IonButton
-                  onClick={() => {
-                    onClose();
-                  }}
-                >
-                  {t("actions.close")}
-                </IonButton>
-              </IonButtons>
-            )}
-          </IonToolbar>
-        </IonHeader>
-      )}
-      <IonContent
-        className={cn(
-          "w-full",
-          !zeroPadding && "ion-padding",
-          classNames?.body,
-        )}
-        style={contentStyle}
+    <HotkeysProvider scope={scopeId} exclusive enabled={Boolean(opened)}>
+      <IonModal
+        isOpen={opened}
+        aria-label={dialogLabel ?? title}
+        onDidDismiss={() => {
+          onClose();
+          onDismissed?.();
+        }}
+        breakpoints={toSheetBreakpoints(breakpoints)}
+        initialBreakpoint={initialBreakpoint}
+        expandToScroll={expandToScroll}
+        onIonBreakpointDidChange={(evt) => {
+          if (onBreakpointChange) {
+            onBreakpointChange(evt.detail.breakpoint);
+          }
+        }}
+        className={classNames?.content}
       >
-        {children}
-      </IonContent>
-    </IonModal>
+        {(title || withCloseButton) && (
+          <IonHeader>
+            <IonToolbar>
+              {title && (
+                <IonTitle>
+                  {/* IonTitle forces one line; wrap long titles instead of cutting them. */}
+                  <span className="line-clamp-2 whitespace-normal leading-tight">
+                    {title}
+                  </span>
+                </IonTitle>
+              )}
+              {withCloseButton && (
+                <IonButtons slot="end">
+                  <IonButton
+                    onClick={() => {
+                      onClose();
+                    }}
+                  >
+                    {t("actions.close")}
+                  </IonButton>
+                </IonButtons>
+              )}
+            </IonToolbar>
+          </IonHeader>
+        )}
+        <IonContent
+          className={cn(
+            "w-full",
+            !zeroPadding && "ion-padding",
+            classNames?.body,
+          )}
+          style={contentStyle}
+        >
+          {children}
+        </IonContent>
+      </IonModal>
+    </HotkeysProvider>
   );
 };
 

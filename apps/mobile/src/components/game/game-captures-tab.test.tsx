@@ -417,4 +417,50 @@ describe("GameInfoCapturesScreen", () => {
       window.localStorage.getItem("gn-captures-spoiler-blur:viewer-1"),
     ).toBe("0");
   });
+
+  it("keeps the context badge and showcase pin in one bounded row on the phone masonry", async () => {
+    const pinned = makeCapture({
+      id: "pinned-1",
+      moments: ["boss"],
+      playtimeMinutesAtCapture: 18 * 60,
+      isPinnedInShowcase: true,
+    });
+
+    vi.spyOn(
+      GameRepositoryService,
+      "gameRepositoryControllerFindOneByIdV1",
+    ).mockResolvedValue({
+      id: 42,
+      name: "Dishonored 2",
+    } as never);
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerGetGameSummaryV1",
+    ).mockResolvedValue(makeSummary({ total: 1, spoilerHiddenCount: 0 }));
+    vi.spyOn(
+      CapturesService,
+      "capturesControllerFindAllForGameV1",
+    ).mockResolvedValue(page([pinned]));
+
+    const { container } = render(<GameInfoCapturesScreen gameId={42} />, {
+      wrapper: wrapperFor(createClient()),
+    });
+
+    await screen.findByText("1 capture");
+
+    const contextRow = container.querySelector(
+      '[data-slot="game-capture-context"]',
+    );
+    const pin = screen.getByRole("img", { name: "Pinned to showcase" });
+    expect(contextRow).toBeTruthy();
+    expect(contextRow?.textContent).toContain("Boss · 18 h played");
+    expect(contextRow?.contains(pin)).toBe(true);
+
+    const masonry = container.querySelector(
+      '[data-slot="game-captures-masonry"]',
+    );
+    expect(masonry?.className).toContain("columns-2");
+    expect(masonry?.className).toContain("max-sm:-mx-4");
+    expect(masonry?.className).toContain("lg:columns-3");
+  });
 });

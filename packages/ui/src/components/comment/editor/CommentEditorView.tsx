@@ -2,6 +2,7 @@ import { useUserProfile } from "#@/components";
 import { CommentEditor } from "#@/components/comment/editor/CommentEditor";
 import { useComment } from "#@/components/comment/hooks/useComment";
 import { useCommentsContext } from "#@/components/comment/view/context.ts";
+import { invalidateCommentSourceQueries } from "#@/components/comment/util/invalidateCommentQueries";
 import { createErrorNotification } from "#@/util";
 import {
   ActionIcon,
@@ -87,13 +88,7 @@ const CommentEditorView = ({
       });
     },
     onSettled: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["comments", sourceType, sourceId],
-      });
-      // the comment count on the source's card comes from its statistics
-      void queryClient.invalidateQueries({
-        queryKey: ["statistics", sourceType, sourceId],
-      });
+      invalidateCommentSourceQueries(queryClient, sourceType, sourceId);
     },
     onSuccess: () => {
       if (commentId) {

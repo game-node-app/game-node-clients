@@ -663,7 +663,16 @@ export function CaptureShowcaseGrid({
         className: "aspect-[21/9]",
       })}
       {(slotCount > 1 || editable) && (
-        <div className={"grid grid-cols-3 gap-2.5 sm:gap-3"}>
+        <div
+          className={cn(
+            "grid gap-2.5 sm:gap-3",
+            byViewport(
+              "grid-cols-2",
+              "grid-cols-3",
+              "grid-cols-2 sm:grid-cols-3",
+            ),
+          )}
+        >
           {[1, 2, 3].map(
             (index) =>
               renderFrame(index, { className: "aspect-video" }) ??
@@ -672,7 +681,16 @@ export function CaptureShowcaseGrid({
         </div>
       )}
       {(slotCount > 4 || editable) && (
-        <div className={"grid grid-cols-3 gap-2.5 sm:gap-3"}>
+        <div
+          className={cn(
+            "grid gap-2.5 sm:gap-3",
+            byViewport(
+              "grid-cols-2",
+              "grid-cols-3",
+              "grid-cols-2 sm:grid-cols-3",
+            ),
+          )}
+        >
           {[4, 5, 6].map(
             (index) =>
               renderFrame(index, { className: "aspect-video" }) ??
@@ -794,9 +812,9 @@ export function CaptureShowcaseGrid({
           className={cn(
             "grid gap-2.5 sm:gap-3",
             byViewport(
-              "grid-cols-3",
+              "grid-cols-2",
               "grid-cols-6",
-              "grid-cols-3 sm:grid-cols-6",
+              "grid-cols-2 sm:grid-cols-6",
             ),
           )}
         >

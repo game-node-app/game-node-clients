@@ -85,9 +85,7 @@ function ReviewRow({ activity }: { activity: Activity }) {
   const excerpt = extractHomeV5ReviewExcerpt(review.content);
   const gameId = review.gameId ?? game?.id;
   const href =
-    gameId != null
-      ? `/game/${gameId}?tab=reviews&reviewId=${review.id}`
-      : undefined;
+    gameId != null ? `/game/${gameId}?tab=reviews` : undefined;
 
   const content = (
     <>

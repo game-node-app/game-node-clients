@@ -33,6 +33,9 @@ export function getFollowedUserQueryKeyPrefixes(
     // Recap keys start with the year, so only the domain prefix can target them.
     ["recap"],
     ["activities"],
+    ["reviews", "feed", "list", "following"],
+    ["reviews", "profile-feed", followedUserId],
+    ["reviews", "game-feed"],
   ];
 }
 

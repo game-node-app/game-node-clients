@@ -1,6 +1,7 @@
 import { ActionIcon, Box, Group } from "@mantine/core";
+import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTranslation } from "@repo/locales";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { IconX } from "@tabler/icons-react";
 import { SessionAuth } from "#@/components/auth/SessionAuth";
 import { SUPPORTER_CHECKOUT_QUERY_PARAM } from "#@/components/supporter/util/getSupporterSettingsHref";
@@ -11,6 +12,7 @@ import { SettingsSidebar } from "#@/components/settings/SettingsSidebar";
 import { SettingsTabContent } from "#@/components/settings/SettingsTabContent";
 import { SettingsTab } from "#@/components/settings/settingsTabs";
 import { Modal, useRouter } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 
 interface ContentProps {
   tab: SettingsTab;
@@ -55,23 +57,26 @@ function SettingsModalContent({
   const rootRef = useRef<HTMLDivElement>(null);
 
   /**
-   * Esc is handled here instead of by the Modal: nested modals (uploaders,
-   * confirmations) are portals whose React events bubble up to this modal, so
-   * only close when the key was pressed inside this modal's own DOM.
+   * Esc closes only when the key belongs to this modal's own DOM or the page
+   * body. Portaled controls such as the translation language combobox live
+   * outside this root and own their Escape key.
    */
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+  useHotkey(
+    HOTKEYS.settings.close,
+    (event) => {
       const target = event.target as Node | null;
       const root = rootRef.current;
       if (!root) return;
       if (target === document.body || (target && root.contains(target))) {
         close();
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [close]);
+    },
+    {
+      preventDefault: false,
+      requireReset: true,
+      stopPropagation: false,
+    },
+  );
 
   return (
     <Group

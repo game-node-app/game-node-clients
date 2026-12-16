@@ -7932,6 +7932,7 @@ export type TranslationSchema = {
         count_other: string;
         filterSummary: string;
         clear: string;
+        openReview: string;
       };
       tabs: {
         label: string;
@@ -7950,6 +7951,7 @@ export type TranslationSchema = {
         comments_other: string;
         continueReading: string;
         openGamePanel: string;
+        reviewActions: string;
       };
       context: {
         hours: string;
@@ -8015,6 +8017,7 @@ export type TranslationSchema = {
         scoreOnly: string;
         noPlatform: string;
         reviewModalTitle: string;
+        sheetTitle: string;
       };
       index: {
         label: string;
@@ -8032,6 +8035,116 @@ export type TranslationSchema = {
         empty: string;
         profile: string;
       };
+    };
+    game: {
+      title: string;
+      summary_one: string;
+      summary_other: string;
+      summaryMobile_one: string;
+      summaryMobile_other: string;
+      summaryMobileNoMedian_one: string;
+      summaryMobileNoMedian_other: string;
+      tabs: {
+        label: string;
+        trending: string;
+        recent: string;
+        rating: string;
+      };
+      ratingsFilter: {
+        title: string;
+        median: string;
+        clear: string;
+        rowLabel: string;
+        filterButton: string;
+        filterButtonActive: string;
+        sheetTitle: string;
+        onlyWithTextTitle: string;
+        onlyWithTextDesc: string;
+        applyWithCount_one: string;
+        applyWithCount_other: string;
+        apply: string;
+        activeSummaryStar_one: string;
+        activeSummaryStar_other: string;
+        activeSummaryStarOne_one: string;
+        activeSummaryStarOne_other: string;
+        activeSummaryWithText: string;
+        activeSummaryStarAndText: string;
+      };
+      ownReview: {
+        title: string;
+        edit: string;
+        emptyTitle: string;
+        emptyBody: string;
+        emptyAction: string;
+        likes_one: string;
+        likes_other: string;
+      };
+      authorSheet: {
+        hoursInGame: string;
+        follow: string;
+        following: string;
+        viewProfile: string;
+        openProfilePanel: string;
+        sheetTitle: string;
+      };
+      states: {
+        emptyTitle: string;
+        emptyBody: string;
+        filterEmptyRatingTitle: string;
+        filterEmptyTextTitle: string;
+        filterEmptyBothTitle: string;
+        filterEmptyBody: string;
+        clearFilter: string;
+        loadMoreError: string;
+        retry: string;
+        endOfList_one: string;
+        endOfList_other: string;
+      };
+      summaryFiltered: string;
+      summaryFilteredShown: string;
+    };
+    profile: {
+      title: string;
+      mobileTitle: string;
+      summaryWeb_one: string;
+      summaryWeb_other: string;
+      summaryMobile_one: string;
+      summaryMobile_other: string;
+      summaryNoMedian_one: string;
+      summaryNoMedian_other: string;
+      tabs: {
+        label: string;
+        recent: string;
+        rating: string;
+      };
+      contextHoursCompact: string;
+      filterSummary_one: string;
+      filterSummary_other: string;
+      overviewViewAll_one: string;
+      overviewViewAll_other: string;
+      emptyTitle: string;
+      emptyOwnTitle: string;
+      emptyBody: string;
+      filterEmptyRatingTitle: string;
+      filterEmptyTextTitle: string;
+      filterEmptyBothTitle: string;
+      filterEmptyBody: string;
+      loadMoreError: string;
+      endOfList_one: string;
+      endOfList_other: string;
+      editReview: string;
+      summaryFilteredRating: string;
+      overviewNoText: string;
+      summaryFilteredShown: string;
+    };
+    comments: {
+      sheetTitle_one: string;
+      sheetTitle_other: string;
+      sheetTitleEmpty: string;
+      starsLabel_one: string;
+      starsLabel_other: string;
+      loadMore: string;
+      loadMoreError: string;
     };
   };
 };

@@ -4,7 +4,9 @@ import { useGames } from "#@/components/game/hooks/useGames";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
 import { cn, Modal } from "#@/util";
+import { HOTKEYS } from "#@/util/hotkeys";
 import { Button, Loader, Text } from "@mantine/core";
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useTranslation } from "@repo/locales";
 import type {
   Game,
@@ -161,6 +163,39 @@ function getGameDeveloper(game: Game | null | undefined) {
 
 function getDayjsLocale(locale: string) {
   return locale.toLowerCase().startsWith("pt") ? "pt-br" : "en";
+}
+
+/**
+ * Duel keys are rendered inside the shared modal so they inherit its exclusive
+ * hotkey scope; each press must be released before it can choose again.
+ */
+function DuelKeyboardShortcuts({
+  onChoose,
+}: {
+  onChoose: (choice: DuelChoice) => void;
+}) {
+  useHotkeys(
+    [
+      {
+        hotkey: HOTKEYS.whatToPlay.left,
+        callback: () => onChoose("left"),
+        options: { requireReset: true },
+      },
+      {
+        hotkey: HOTKEYS.whatToPlay.right,
+        callback: () => onChoose("right"),
+        options: { requireReset: true },
+      },
+      {
+        hotkey: HOTKEYS.whatToPlay.skip,
+        callback: () => onChoose("skip"),
+        options: { requireReset: true },
+      },
+    ],
+    { ignoreInputs: false },
+  );
+
+  return null;
 }
 
 /**
@@ -480,30 +515,6 @@ const WhatToPlayModal = ({
   const duelStatus = duel != null ? getDuelStatus(duel) : null;
   const duelRound = duel != null ? getDuelRound(duel) : 1;
   const duelTotal = duel?.total ?? 0;
-
-  useEffect(() => {
-    if (!opened || step !== "duel" || duelStatus?.kind !== "playing") {
-      return;
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        applyDuelChoice("left");
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        applyDuelChoice("right");
-      } else if (event.key === " " || event.code === "Space") {
-        event.preventDefault();
-        applyDuelChoice("skip");
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-    // The handler must follow the latest bracket, so every choice re-binds.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, step, duel]);
 
   const selectStatus = (status: PickerStatus) => {
     setSelection((previous) => {
@@ -972,6 +983,9 @@ const WhatToPlayModal = ({
           body: "p-0",
         }}
       >
+        {opened && step === "duel" && duelStatus?.kind === "playing" && (
+          <DuelKeyboardShortcuts onChoose={applyDuelChoice} />
+        )}
         <PickerPanel
           title={panelProps.title}
           subtitle={panelProps.subtitle}

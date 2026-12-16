@@ -1,0 +1,301 @@
+/*
+ * Profile reviews tab (web + mobile). Every color comes from generated theme
+ * tokens so GameNode and Ruins follow the active theme.
+ */
+
+.page {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.identityRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--gn-text);
+}
+
+.page[data-layout="mobile"] .title {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.backLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: var(--gn-text-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--gn-text);
+  text-decoration: underline;
+}
+
+.backLink:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.summary {
+  min-height: 20px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--gn-text-chalk);
+}
+
+.page[data-layout="mobile"] .summary {
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-subtle);
+}
+
+.rulerWrap {
+  width: 100%;
+}
+
+.switchButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+  margin-inline: -4px;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.switchButton:hover {
+  color: var(--gn-text);
+}
+
+.switchButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.switchTrack {
+  position: relative;
+  display: inline-flex;
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 3px;
+  border: 1px solid var(--gn-line);
+  border-radius: 999px;
+  background: var(--gn-nav-raised);
+  transition: background-color 150ms ease;
+}
+
+.switchButton[data-checked="true"] .switchTrack {
+  background: var(--gn-brand);
+  border-color: var(--gn-brand);
+}
+
+.switchKnob {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--gn-text-subtle);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.switchButton[data-checked="true"] .switchKnob {
+  background: var(--gn-brand-filled-text);
+  transform: translateX(10px);
+}
+
+.filterSummaryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding-top: 20px;
+}
+
+.page[data-layout="mobile"] .filterSummaryRow {
+  padding-top: 16px;
+}
+
+.filterSummaryText {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.page[data-layout="mobile"] .filterSummaryText {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.clearFilterButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 4px;
+  margin-inline: -4px;
+  border: 0;
+  background: transparent;
+  color: var(--gn-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.clearFilterButton:hover {
+  color: var(--gn-text);
+}
+
+.clearFilterButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.body {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  gap: 48px;
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+
+.page[data-layout="mobile"] .body {
+  display: block;
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+.feedColumn {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.feedBlock {
+  width: 100%;
+  padding: 28px 0;
+}
+
+.feedBlock:first-child {
+  padding-top: 0;
+}
+
+.feedBlock:last-child {
+  padding-bottom: 0;
+}
+
+.feedBlock + .feedBlock {
+  border-top: 1px solid var(--gn-line);
+}
+
+.page[data-layout="mobile"] .feedBlock {
+  padding: 20px 0;
+}
+
+.page[data-layout="mobile"] .feedBlock:first-child {
+  padding-top: 0;
+}
+
+.page[data-layout="mobile"] .feedBlock:last-child {
+  padding-bottom: 0;
+}
+
+.loadMoreSentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.focusRail {
+  width: 336px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 1800px) {
+  .body {
+    gap: 56px;
+  }
+
+  .focusRail {
+    width: 400px;
+  }
+}
+
+.page :global([data-review-id]) {
+  scroll-margin-top: calc(var(--app-shell-header-offset, 0px) + 16px);
+}
+
+.page[data-mobile-app="true"] :global([data-review-id]) {
+  scroll-margin-top: calc(var(--ion-safe-area-top, 0px) + 140px);
+}
+
+/* Mobile bottom sheet ----------------------------------------------------- */
+
+.mobileSheet {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  padding: 16px 16px 32px;
+  color: var(--gn-text);
+}
+
+:global(ion-modal) .mobileSheet {
+  padding-top: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switchTrack,
+  .switchKnob {
+    transition: none;
+  }
+}
