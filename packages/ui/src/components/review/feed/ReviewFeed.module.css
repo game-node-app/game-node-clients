@@ -1633,7 +1633,7 @@
 
 .focusRail {
   position: sticky;
-  top: 16px;
+  top: calc(var(--app-shell-header-offset, 0px) + 16px);
   display: flex;
   width: 100%;
   min-width: 0;
@@ -1967,7 +1967,7 @@
 
 .indexRail {
   position: sticky;
-  top: 16px;
+  top: calc(var(--app-shell-header-offset, 0px) + 16px);
   display: none;
   width: 100%;
   min-width: 0;

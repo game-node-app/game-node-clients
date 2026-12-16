@@ -218,7 +218,7 @@
 
 .sideColumn {
   position: sticky;
-  top: 16px;
+  top: calc(var(--app-shell-header-offset, 0px) + 16px);
   display: flex;
   width: 336px;
   flex-shrink: 0;
