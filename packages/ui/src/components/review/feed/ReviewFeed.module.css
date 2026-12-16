@@ -1613,7 +1613,7 @@
 
 .focusRail {
   position: sticky;
-  top: 0;
+  top: 16px;
   display: flex;
   width: 100%;
   min-width: 0;
@@ -1961,7 +1961,7 @@
 
 .indexRail {
   position: sticky;
-  top: 0;
+  top: 16px;
   display: none;
   width: 100%;
   min-width: 0;

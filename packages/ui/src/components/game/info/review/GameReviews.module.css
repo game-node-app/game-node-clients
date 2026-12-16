@@ -210,7 +210,7 @@
 
 .sideColumn {
   position: sticky;
-  top: 0;
+  top: 16px;
   display: flex;
   width: 336px;
   flex-shrink: 0;
