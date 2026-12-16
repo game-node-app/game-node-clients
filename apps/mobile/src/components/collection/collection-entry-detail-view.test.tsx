@@ -57,6 +57,8 @@ const messages: Record<string, string> = {
   "library.entryPage.position": "{{current}} de {{total}}",
   "library.entryPage.ownerLibrary": "Biblioteca de {{username}}",
   "library.entryPage.franchise.title": "Da franquia {{name}}",
+  "library.entryPage.franchise.viewAll": "Ver franquia",
+  "library.entryPage.franchise.viewAllMobile": "Ver todas",
   "library.entryPage.comparison.title": "Você e {{username}}",
   "library.entryPage.achievements.progress": "{{obtained}} de {{total}}",
   "library.entryPage.achievements.ownerTitle": "Conquistas de {{username}}",
@@ -661,9 +663,15 @@ describe("CollectionEntryDetailView desktop owner (W7′)", () => {
     ).toHaveLength(1);
 
     // Franchise card and the owner's statuses on its games.
-    expect(screen.getByText("Da franquia Souls")).toBeInTheDocument();
+    const franchiseCard = screen
+      .getByText("Da franquia Souls")
+      .closest('[data-slot="entry-franchise-card"]') as HTMLElement | null;
+    expect(franchiseCard).not.toBeNull();
     expect(screen.getByText("Dark Souls III")).toBeInTheDocument();
     expect(screen.getByText("Demon's Souls")).toBeInTheDocument();
+    expect(
+      within(franchiseCard!).getByRole("link", { name: "Ver franquia" }),
+    ).toHaveAttribute("href", "/franchise/7/souls");
 
     // Achievements card.
     expect(
@@ -778,6 +786,9 @@ describe("CollectionEntryDetailView desktop visitor (W8′)", () => {
     expect(
       within(franchiseCard!).getAllByText("library.status.planned").length,
     ).toBeGreaterThan(0);
+    expect(
+      within(franchiseCard!).getByRole("link", { name: "Ver franquia" }),
+    ).toHaveAttribute("href", "/franchise/7/souls");
   });
 
   it("updates the visitor's own status from the 'Na sua biblioteca' menu", async () => {
@@ -861,6 +872,15 @@ describe("CollectionEntryDetailView mobile owner (M8′)", () => {
     expect(
       screen.getByText("library.entryPage.review.ownTitle"),
     ).toBeInTheDocument();
+
+    // Franchise card's "See all" opens the franchise page, not a modal.
+    const franchiseCard = screen
+      .getByText("Da franquia Souls")
+      .closest('[data-slot="entry-franchise-card"]') as HTMLElement | null;
+    expect(franchiseCard).not.toBeNull();
+    expect(
+      within(franchiseCard!).getByRole("link", { name: "Ver todas" }),
+    ).toHaveAttribute("href", "/franchise/7/souls");
 
     // Journal tab replaces the summary content.
     fireEvent.click(screen.getByRole("tab", { name: "Diário" }));
