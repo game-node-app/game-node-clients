@@ -115,10 +115,10 @@ function SortChip({
 
 /**
  * CAPTURES tab of the game page. Desktop pairs the community masonry with the
- * upload/no-spoilers/moment panels; mobile keeps the compact filters, the
- * two-column masonry and the upload FAB. Captures are the same DTOs the
- * profile gallery uses, so the shared viewer, like mutation and spoiler rules
- * apply unchanged.
+ * upload/no-spoilers/moment panels; mobile keeps the compact filters, a
+ * two-column edge-to-edge masonry and the upload FAB. Captures are the same
+ * DTOs the profile gallery uses, so the shared viewer, like mutation and
+ * spoiler rules apply unchanged.
  */
 export function GameInfoCapturesScreen({
   gameId,
@@ -319,7 +319,7 @@ export function GameInfoCapturesScreen({
 
       {hasCaptures ? (
         <div
-          className="columns-2 gap-2 lg:columns-3 lg:gap-3"
+          className="columns-2 gap-2 max-sm:-mx-4 max-sm:px-2 lg:columns-3 lg:gap-3"
           data-slot="game-captures-masonry"
         >
           {captures.map((capture) => (

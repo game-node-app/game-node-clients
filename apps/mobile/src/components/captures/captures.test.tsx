@@ -449,6 +449,22 @@ describe("CaptureShowcaseGrid", () => {
 
     expect(container.querySelector('[data-layout="ultrawide"]')).toBeTruthy();
     expect(screen.getByText("Panorama do espaço")).toBeTruthy();
+    const strip = container.querySelector('[data-layout="ultrawide"] .grid');
+    expect(strip?.className).toContain("grid-cols-2");
+    expect(strip?.className).toContain("sm:grid-cols-6");
+  });
+
+  it("uses two columns for panorama strips on phones", () => {
+    const { container } = renderWithProviders(
+      <CaptureShowcaseGrid layout="panorama" slots={mosaicSlots} />,
+    );
+
+    const strips = container.querySelectorAll('[data-layout="panorama"] .grid');
+    expect(strips.length).toBeGreaterThan(0);
+    for (const strip of Array.from(strips)) {
+      expect(strip.className).toContain("grid-cols-2");
+      expect(strip.className).toContain("sm:grid-cols-3");
+    }
   });
 
   it("renders the grid layout and reports the clicked slot index", () => {

@@ -19,7 +19,8 @@ import { SavedCaptureCard } from "./SavedCaptureCard";
 /** Start fetching the next page roughly one viewport before the end of the grid. */
 const SAVED_PREFETCH_MARGIN = "0px 0px 100% 0px";
 const SKELETON_COUNT = 6;
-const GRID_CLASS = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3";
+const GRID_CLASS =
+  "grid grid-cols-2 gap-2 max-sm:-mx-4 max-sm:px-2 sm:gap-4 md:grid-cols-3";
 
 interface RemovedFromSavedToastProps {
   message: string;
@@ -46,12 +47,13 @@ function SavedCardSkeleton() {
   return (
     <div className={"bg-paper-2 border-line overflow-hidden rounded-md border"}>
       <Skeleton className={"aspect-video w-full"} radius={0} />
-      <div className={"flex items-center gap-2.5 p-2.5"}>
-        <Skeleton circle height={28} width={28} />
+      <div className={"flex items-center gap-2 p-2"}>
+        <Skeleton circle height={24} width={24} />
         <div className={"flex min-w-0 flex-1 flex-col gap-1.5"}>
           <Skeleton height={12} width={"60%"} radius={"xl"} />
           <Skeleton height={10} width={"40%"} radius={"xl"} />
         </div>
+        <Skeleton circle height={28} width={28} />
       </div>
     </div>
   );
