@@ -1643,14 +1643,15 @@
   align-self: start;
   flex-direction: column;
   gap: 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gn-line-strong) transparent;
 }
 
 .focusRail > * {
   flex-shrink: 0;
+}
+
+.focusRail > [data-slot="review-author-rail"] {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .focusArt {
@@ -1765,94 +1766,6 @@
   width: 100%;
   margin: 20px 0;
   background: var(--gn-line);
-}
-
-.focusAuthorHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.focusAuthorTitle {
-  margin: 0;
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  color: var(--gn-text);
-}
-
-.focusProfileLink {
-  flex-shrink: 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--gn-text-subtle);
-  text-decoration: none;
-}
-
-.focusProfileLink:hover {
-  color: var(--gn-text);
-  text-decoration: underline;
-}
-
-.otherReviewList {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.otherReviewCard {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.otherReviewCard:hover .otherReviewTitle {
-  text-decoration: underline;
-}
-
-.otherReviewCover {
-  display: block;
-  width: 54px;
-  height: 72px;
-  flex-shrink: 0;
-  border-radius: 4px;
-  object-fit: cover;
-  background: var(--gn-paper-4);
-}
-
-.otherReviewBody {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.otherReviewTitle {
-  margin: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-  line-height: 19px;
-  font-weight: 600;
-  color: var(--gn-text);
-}
-
-.otherReviewStars {
-  margin-top: 5px;
-}
-
-.otherReviewMeta {
-  margin: 5px 0 0;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--gn-text-subtle);
 }
 
 /* Comments loading, retry and mobile sheet -------------------------------- */

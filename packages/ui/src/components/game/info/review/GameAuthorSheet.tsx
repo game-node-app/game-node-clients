@@ -12,10 +12,10 @@ import {
   formatFeedHours,
   getFeedLocale,
 } from "#@/components/review/feed/feedModel";
+import { ReviewAuthorRail } from "#@/components/review/feed/ReviewAuthorRail";
 import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
 import { cn, createErrorNotification, Link, Modal } from "#@/util";
 import styles from "./GameReviews.module.css";
-import { GameAuthorRail } from "./GameAuthorRail";
 
 export interface GameAuthorSheetProps {
   item: ReviewFeedItemDto | null;
@@ -186,7 +186,7 @@ export function GameAuthorSheet({
                 data-slot="game-author-sheet-hairline"
                 aria-hidden
               />
-              <GameAuthorRail
+              <ReviewAuthorRail
                 item={item}
                 layout="mobile"
                 onLinkClick={onLinkClick}

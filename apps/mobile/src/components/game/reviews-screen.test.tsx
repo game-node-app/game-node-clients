@@ -902,20 +902,20 @@ describe("GameInfoReviewScreen desktop", () => {
 
     const rail = () =>
       page.container.querySelector(
-        '[data-slot="game-author-rail"]',
+        '[data-slot="review-author-rail"]',
       ) as HTMLElement | null;
 
     expect(rail()?.textContent).toContain("Mais de Luna");
     expect(
       rail()
-        ?.querySelector('[data-slot="game-author-rail-profile-link"]')
+        ?.querySelector('[data-slot="review-author-rail-profile-link"]')
         ?.getAttribute("href"),
     ).toBe("/profile/user-luna");
     expect(rail()?.textContent).toContain("Celeste");
     expect(rail()?.textContent).toContain("com texto");
     expect(rail()?.textContent).toContain("só a nota");
     expect(
-      rail()?.querySelectorAll('[data-slot="game-author-rail-item"]'),
+      rail()?.querySelectorAll('[data-slot="review-author-rail-item"]'),
     ).toHaveLength(3);
 
     fireEvent.mouseEnter(

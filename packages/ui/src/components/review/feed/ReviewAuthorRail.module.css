@@ -1,0 +1,108 @@
+/* "More from {author}" section shared by the review feed and the game page. */
+
+.authorRail {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.authorRailHeader {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.authorRailTitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.authorRailProfileLink {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gn-text-subtle);
+  text-decoration: none;
+}
+
+.authorRailProfileLink:hover {
+  color: var(--gn-text);
+  text-decoration: underline;
+}
+
+.authorRailList {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gn-line-strong) transparent;
+}
+
+.authorRailItem {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.authorRailItem:hover .authorRailGameTitle {
+  text-decoration: underline;
+}
+
+.authorRailCover {
+  display: block;
+  width: 54px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--gn-paper-4);
+}
+
+.authorRailBody {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.authorRailGameTitle {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+  color: var(--gn-text);
+}
+
+.authorRailStars {
+  margin-top: 5px;
+}
+
+.authorRailMeta {
+  margin: 5px 0 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gn-text-subtle);
+}

@@ -16,7 +16,7 @@ import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
 import type { ModalComponentProps } from "../../../../../packages/ui/src/util/modal";
 import { GameRatingFilter } from "../../../../../packages/ui/src/components/game/info/review/GameRatingFilter";
 import { GameOwnReviewBlock } from "../../../../../packages/ui/src/components/game/info/review/GameOwnReviewBlock";
-import { GameAuthorRail } from "../../../../../packages/ui/src/components/game/info/review/GameAuthorRail";
+import { ReviewAuthorRail } from "../../../../../packages/ui/src/components/review/feed/ReviewAuthorRail";
 import { GameAuthorSheet } from "../../../../../packages/ui/src/components/game/info/review/GameAuthorSheet";
 import { GameReviewsFilterSheet } from "../../../../../packages/ui/src/components/game/info/review/GameReviewsFilterSheet";
 
@@ -666,10 +666,10 @@ describe("GameOwnReviewBlock", () => {
   });
 });
 
-describe("GameAuthorRail", () => {
+describe("ReviewAuthorRail", () => {
   it("shows up to three other reviews from the focused author", () => {
     const view = render(
-      <GameAuthorRail
+      <ReviewAuthorRail
         layout="web"
         item={makeItem("r1", {
           username: "Luna",
@@ -685,12 +685,12 @@ describe("GameAuthorRail", () => {
     );
 
     const rail = view.container.querySelector(
-      '[data-slot="game-author-rail"]',
+      '[data-slot="review-author-rail"]',
     ) as HTMLElement;
     expect(rail.textContent).toContain("Mais de Luna");
     expect(
       rail
-        .querySelector('[data-slot="game-author-rail-profile-link"]')
+        .querySelector('[data-slot="review-author-rail-profile-link"]')
         ?.getAttribute("href"),
     ).toBe("/profile/user-luna");
     expect(rail.textContent).toContain("Celeste");
@@ -698,20 +698,20 @@ describe("GameAuthorRail", () => {
     expect(rail.textContent).toContain("só a nota");
     expect(rail.textContent).not.toContain("Inside");
     expect(
-      rail.querySelectorAll('[data-slot="game-author-rail-item"]'),
+      rail.querySelectorAll('[data-slot="review-author-rail-item"]'),
     ).toHaveLength(3);
   });
 
   it("renders nothing when the author has no other reviews", () => {
     const view = render(
-      <GameAuthorRail
+      <ReviewAuthorRail
         layout="web"
         item={makeItem("r1", { otherReviews: [] })}
       />,
       { wrapper: createWrapper().wrapper },
     );
     expect(
-      view.container.querySelector('[data-slot="game-author-rail"]'),
+      view.container.querySelector('[data-slot="review-author-rail"]'),
     ).toBeNull();
   });
 });
@@ -819,7 +819,7 @@ describe("GameAuthorSheet", () => {
       view.container.querySelector('[data-slot="game-author-sheet-hairline"]'),
     ).toBeNull();
     expect(
-      view.container.querySelector('[data-slot="game-author-rail"]'),
+      view.container.querySelector('[data-slot="review-author-rail"]'),
     ).toBeNull();
   });
 });

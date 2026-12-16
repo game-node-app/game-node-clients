@@ -13,6 +13,7 @@ import { IconFilter } from "@tabler/icons-react";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUrlState } from "#@/components/general/hooks/useUrlState";
 import { ContextualReviewItem } from "#@/components/review/feed/ContextualReviewItem";
+import { ReviewAuthorRail } from "#@/components/review/feed/ReviewAuthorRail";
 import { ReviewCommentsSheet } from "#@/components/review/feed/ReviewCommentsSheet";
 import { ReviewFeedCursorFooter } from "#@/components/review/feed/ReviewFeedCursorFooter";
 import { ReviewFeedState } from "#@/components/review/feed/ReviewFeedState";
@@ -32,7 +33,6 @@ import {
 } from "#@/components/review/feed/useGameReviewsFeed";
 import { cn, useRouter } from "#@/util";
 import styles from "./GameReviews.module.css";
-import { GameAuthorRail } from "./GameAuthorRail";
 import { GameAuthorSheet } from "./GameAuthorSheet";
 import { GameOwnReviewBlock } from "./GameOwnReviewBlock";
 import { GameRatingFilter } from "./GameRatingFilter";
@@ -612,7 +612,7 @@ export function GameInfoReviewScreen({
                   data-slot="game-reviews-author-hairline"
                   aria-hidden
                 />
-                <GameAuthorRail item={focusedItem} layout="web" />
+                <ReviewAuthorRail item={focusedItem} layout="web" />
               </>
             )}
           </aside>

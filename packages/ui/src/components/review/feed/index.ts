@@ -12,6 +12,7 @@ export * from "./ReviewFeedState";
 export * from "./ReviewFocusPanel";
 export * from "./feedImage";
 export * from "./RatingRuler";
+export * from "./ReviewAuthorRail";
 export * from "./ReviewCommentsSheet";
 export * from "./ReviewFeedView";
 export * from "./ReviewFeedToolbar";

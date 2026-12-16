@@ -3,15 +3,12 @@ import { useTranslation } from "@repo/locales";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
-import { getFeedCoverSrc } from "#@/components/review/feed/feedImage";
-import {
-  formatFeedShortDate,
-  getFeedLocale,
-} from "#@/components/review/feed/feedModel";
 import { cn, Link } from "#@/util";
-import styles from "./GameReviews.module.css";
+import { getFeedCoverSrc } from "./feedImage";
+import { formatFeedShortDate, getFeedLocale } from "./feedModel";
+import styles from "./ReviewAuthorRail.module.css";
 
-export interface GameAuthorRailProps {
+export interface ReviewAuthorRailProps {
   item: ReviewFeedItemDto | null;
   layout?: "web" | "mobile";
   onLinkClick?: (
@@ -21,12 +18,13 @@ export interface GameAuthorRailProps {
   className?: string;
 }
 
-export function GameAuthorRail({
+/** Other reviews by the focused review's author, shared by every review feed. */
+export function ReviewAuthorRail({
   item,
   layout = "web",
   onLinkClick,
   className,
-}: GameAuthorRailProps) {
+}: ReviewAuthorRailProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language || "en";
   const locale = getFeedLocale(language);
@@ -45,7 +43,7 @@ export function GameAuthorRail({
     <section
       className={cn(styles.authorRail, className)}
       data-layout={layout}
-      data-slot="game-author-rail"
+      data-slot="review-author-rail"
     >
       <div className={styles.authorRailHeader}>
         <h3 className={styles.authorRailTitle}>
@@ -54,13 +52,16 @@ export function GameAuthorRail({
         <Link
           href={profileHref}
           className={styles.authorRailProfileLink}
-          data-slot="game-author-rail-profile-link"
+          data-slot="review-author-rail-profile-link"
           onClick={linkClick(profileHref)}
         >
           {t("reviews.feed.focus.viewProfile")}
         </Link>
       </div>
-      <div className={styles.authorRailList}>
+      <div
+        className={styles.authorRailList}
+        data-slot="review-author-rail-list"
+      >
         {otherReviews.map((review) => {
           const otherHref = `/game/${review.game.id}?tab=reviews`;
           const date = formatFeedShortDate(new Date(review.createdAt), locale);
@@ -72,7 +73,7 @@ export function GameAuthorRail({
               key={review.id}
               href={otherHref}
               className={styles.authorRailItem}
-              data-slot="game-author-rail-item"
+              data-slot="review-author-rail-item"
               onClick={linkClick(otherHref)}
             >
               <img

@@ -24,19 +24,14 @@ import {
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
-import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { createErrorNotification, Link, Modal, cn } from "#@/util";
 import { notifications } from "@mantine/notifications";
 import styles from "./ReviewFeed.module.css";
+import { ReviewAuthorRail } from "./ReviewAuthorRail";
 import { getFeedCoverSrc } from "./feedImage";
-import {
-  formatFeedMonth,
-  formatFeedScore,
-  formatFeedShortDate,
-  getFeedLocale,
-} from "./feedModel";
+import { formatFeedMonth, formatFeedScore, getFeedLocale } from "./feedModel";
 
 const GameInfoReviewEditorView = lazy(() =>
   import("../../game/info/review/editor/GameInfoReviewEditorView").then(
@@ -312,12 +307,10 @@ export function ReviewFocusPanel({
   };
 
   const gameHref = `/game/${item.gameId}?tab=reviews`;
-  const profileHref = `/profile/${item.profileUserId}`;
   const linkClick = (href: string) =>
     onLinkClick
       ? (event: ReactMouseEvent<HTMLAnchorElement>) => onLinkClick(href, event)
       : undefined;
-  const username = item.profile?.username ?? item.profile?.slug ?? "";
   const panelArt =
     focus.game.artUrl ??
     getFeedCoverSrc(item.game.cover, ImageSize.COVER_BIG_2X);
@@ -497,67 +490,11 @@ export function ReviewFocusPanel({
       {showOtherReviews && focus.otherReviews.length > 0 && (
         <>
           <div className={styles.focusDivider} aria-hidden />
-          <div>
-            <div className={styles.focusAuthorHeader}>
-              <h3 className={styles.focusAuthorTitle}>
-                {t("reviews.feed.focus.moreFrom", { username })}
-              </h3>
-              <Link
-                href={profileHref}
-                className={styles.focusProfileLink}
-                onClick={linkClick(profileHref)}
-              >
-                {t("reviews.feed.focus.viewProfile")}
-              </Link>
-            </div>
-            <div className={styles.otherReviewList}>
-              {focus.otherReviews.map((review) => {
-                const otherHref = `/game/${review.game.id}?tab=reviews`;
-                const date = formatFeedShortDate(
-                  new Date(review.createdAt),
-                  locale,
-                );
-                const kind = review.hasContent
-                  ? t("reviews.feed.focus.withText")
-                  : t("reviews.feed.focus.scoreOnly");
-                return (
-                  <Link
-                    key={review.id}
-                    href={otherHref}
-                    className={styles.otherReviewCard}
-                    onClick={linkClick(otherHref)}
-                  >
-                    <img
-                      src={getFeedCoverSrc(
-                        review.game.cover,
-                        ImageSize.COVER_SMALL_2X,
-                      )}
-                      alt={review.game.name}
-                      loading={"lazy"}
-                      decoding={"async"}
-                      className={styles.otherReviewCover}
-                      onError={(event) => {
-                        event.currentTarget.src = "/img/game_placeholder.jpeg";
-                      }}
-                    />
-                    <div className={styles.otherReviewBody}>
-                      <p className={styles.otherReviewTitle}>
-                        {review.game.name}
-                      </p>
-                      <GameStarRating
-                        value={review.rating}
-                        size={14}
-                        className={cn(styles.otherReviewStars, "gap-[1.75px]")}
-                      />
-                      <p className={styles.otherReviewMeta}>
-                        {date} · {kind}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
+          <ReviewAuthorRail
+            item={item}
+            layout="web"
+            onLinkClick={onLinkClick}
+          />
         </>
       )}
 
