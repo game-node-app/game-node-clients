@@ -7927,7 +7927,8 @@
         "count_one": "{{count}} review",
         "count_other": "{{count}} reviews",
         "filterSummary": "Reviews rated {{rating}}",
-        "clear": "Clear"
+        "clear": "Clear",
+        "openReview": "Open {{username}}'s review of {{game}}"
       },
       "tabs": {
         "label": "Review feed",
@@ -7937,7 +7938,7 @@
       },
       "filters": {
         "withContentWeb": "Only with text",
-        "withContentMobile": "With text"
+        "withContentMobile": "Only with text"
       },
       "actions": {
         "like": "Like",
@@ -7945,7 +7946,8 @@
         "comments_one": "{{count}} comment",
         "comments_other": "{{count}} comments",
         "continueReading": "Continue reading",
-        "openGamePanel": "Open game panel for {{game}}"
+        "openGamePanel": "Open game panel for {{game}}",
+        "reviewActions": "Actions for {{username}}'s review"
       },
       "context": {
         "hours": "{{hours}} h played"
@@ -8010,7 +8012,8 @@
         "withText": "with text",
         "scoreOnly": "score only",
         "noPlatform": "Configure a preferred platform to add games to your shelf.",
-        "reviewModalTitle": "Your review"
+        "reviewModalTitle": "Your review",
+        "sheetTitle": "Review details"
       },
       "index": {
         "label": "Review feed index",
@@ -8047,7 +8050,7 @@
         "title": "Ratings",
         "median": "Median {{median}}",
         "clear": "Clear",
-        "rowLabel": "{{rating}} stars, {{count}} reviews",
+        "rowLabel": "{{range}} stars, {{count}} reviews",
         "filterButton": "Filter",
         "filterButtonActive": "Filter · {{count}}",
         "sheetTitle": "Filter reviews",
@@ -8056,12 +8059,12 @@
         "applyWithCount_one": "See {{count}} review",
         "applyWithCount_other": "See {{count}} reviews",
         "apply": "See reviews",
-        "activeSummaryStar_one": "{{count}} review with {{rating}} stars",
-        "activeSummaryStar_other": "{{count}} reviews with {{rating}} stars",
+        "activeSummaryStar_one": "{{count}} review with {{range}} stars",
+        "activeSummaryStar_other": "{{count}} reviews with {{range}} stars",
         "activeSummaryStarOne_one": "{{count}} review with 1 star",
         "activeSummaryStarOne_other": "{{count}} reviews with 1 star",
         "activeSummaryWithText": "Reviews with text",
-        "activeSummaryStarAndText": "Reviews with text rated {{rating}}"
+        "activeSummaryStarAndText": "Reviews with text rated {{range}}"
       },
       "ownReview": {
         "title": "Your review",
@@ -8077,21 +8080,24 @@
         "follow": "Follow",
         "following": "Following",
         "viewProfile": "View profile",
-        "openProfilePanel": "Open {{username}}'s panel"
+        "openProfilePanel": "Open {{username}}'s panel",
+        "sheetTitle": "{{username}}'s profile"
       },
       "states": {
         "emptyTitle": "No reviews yet",
         "emptyBody": "Be the first to review this game.",
-        "filterEmptyRatingTitle": "No reviews rated {{rating}}",
+        "filterEmptyRatingTitle": "No reviews rated {{range}}",
         "filterEmptyTextTitle": "No reviews with text",
-        "filterEmptyBothTitle": "No reviews with text rated {{rating}}",
+        "filterEmptyBothTitle": "No reviews with text rated {{range}}",
         "filterEmptyBody": "Pick another rating or turn off Only with text.",
         "clearFilter": "Clear filter",
         "loadMoreError": "Couldn't load more reviews.",
         "retry": "Try again",
         "endOfList_one": "You've seen the review.",
         "endOfList_other": "You've seen all {{count}} reviews."
-      }
+      },
+      "summaryFiltered": "{{count}} of {{total}} reviews from players",
+      "summaryFilteredShown": "{{count}} of {{total}} reviews shown"
     },
     "profile": {
       "title": "Reviews",
@@ -8108,21 +8114,24 @@
         "rating": "Highest rated"
       },
       "contextHoursCompact": "{{hours}} h",
-      "filterSummary_one": "{{count}} review rated {{rating}}",
-      "filterSummary_other": "{{count}} reviews rated {{rating}}",
+      "filterSummary_one": "{{count}} review rated {{range}}",
+      "filterSummary_other": "{{count}} reviews rated {{range}}",
       "overviewViewAll_one": "See {{count}} review",
       "overviewViewAll_other": "See all {{count}} reviews",
       "emptyTitle": "{{username}} hasn't published reviews yet",
       "emptyOwnTitle": "You haven't published reviews yet",
       "emptyBody": "Ratings and written reviews appear here as soon as the first one is published.",
-      "filterEmptyRatingTitle": "No reviews rated {{rating}}",
+      "filterEmptyRatingTitle": "No reviews rated {{range}}",
       "filterEmptyTextTitle": "No reviews with text",
-      "filterEmptyBothTitle": "No reviews with text rated {{rating}}",
+      "filterEmptyBothTitle": "No reviews with text rated {{range}}",
       "filterEmptyBody": "Pick another rating or turn off Only with text.",
       "loadMoreError": "Couldn't load more reviews.",
       "endOfList_one": "You've seen the review.",
       "endOfList_other": "You've seen all {{count}} reviews.",
-      "editReview": "Edit review"
+      "editReview": "Edit review",
+      "summaryFilteredRating": "{{count}} of {{total}} reviews rated {{range}}",
+      "overviewNoText": "This profile has no written reviews yet.",
+      "summaryFilteredShown": "{{count}} of {{total}} reviews shown"
     },
     "comments": {
       "sheetTitle_one": "{{count}} comment",

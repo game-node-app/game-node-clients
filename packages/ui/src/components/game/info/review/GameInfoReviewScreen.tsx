@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
@@ -15,9 +16,13 @@ import { ContextualReviewItem } from "#@/components/review/feed/ContextualReview
 import { ReviewCommentsSheet } from "#@/components/review/feed/ReviewCommentsSheet";
 import { ReviewFeedCursorFooter } from "#@/components/review/feed/ReviewFeedCursorFooter";
 import { ReviewFeedState } from "#@/components/review/feed/ReviewFeedState";
-import { ReviewListToolbar } from "#@/components/review/feed/ReviewListToolbar";
+import {
+  getReviewListToolbarTabId,
+  ReviewListToolbar,
+} from "#@/components/review/feed/ReviewListToolbar";
 import {
   formatFeedRating,
+  formatFeedRatingRange,
   formatFeedScore,
   getFeedLocale,
 } from "#@/components/review/feed/feedModel";
@@ -55,7 +60,10 @@ const DEFAULT_REVIEW_URL_STATE: GameReviewsUrlState = {
   reviewWithContent: undefined,
 };
 
-const COMPACT_QUERY = "(max-width: 1279px)";
+// Cards switch to the compact layout at the same viewport as the profile
+// reviews list; the side column needs the wider desktop breakpoint below.
+const MOBILE_CARD_QUERY = "(max-width: 767px)";
+const HIDE_SIDE_COLUMN_QUERY = "(max-width: 1279px)";
 
 function parseSort(value: unknown): GameReviewsFeedSort {
   return value === "recent" || value === "rating" || value === "trending"
@@ -79,10 +87,14 @@ export function GameInfoReviewScreen({
   const locale = getFeedLocale(language);
   const router = useRouter();
   const userId = useUserId();
-  const narrow = useMediaQuery(COMPACT_QUERY, false);
+  const narrow = useMediaQuery(MOBILE_CARD_QUERY, false);
+  const hideSideColumn = useMediaQuery(HIDE_SIDE_COLUMN_QUERY, false);
   const mobileApp = layout === "mobile";
-  const isCompact = mobileApp || narrow;
-  const feedLayout: "web" | "mobile" = isCompact ? "mobile" : "web";
+  const isMobileCards = mobileApp || narrow;
+  const feedLayout: "web" | "mobile" = isMobileCards ? "mobile" : "web";
+  const showSideColumn = !mobileApp && !hideSideColumn;
+  const showCompactChrome = !showSideColumn;
+  const listPanelId = useId();
 
   const [urlState, setUrlState] = useUrlState<GameReviewsUrlState>(
     DEFAULT_REVIEW_URL_STATE,
@@ -114,6 +126,17 @@ export function GameInfoReviewScreen({
   const distribution = score?.distribution ?? null;
   const median = score?.median ?? null;
   const totalReviews = score?.distribution.total ?? items.length;
+  const ratingRange =
+    rating != null ? formatFeedRatingRange(rating, language) : undefined;
+  const filteredCount =
+    activeFilterCount === 0
+      ? totalReviews
+      : withContent
+        ? items.length
+        : rating != null
+          ? (distribution?.[String(rating) as "1" | "2" | "3" | "4" | "5"] ??
+            items.length)
+          : items.length;
 
   const [focusedReviewId, setFocusedReviewId] = useState<string | undefined>(
     undefined,
@@ -252,25 +275,21 @@ export function GameInfoReviewScreen({
   if (!gameId) return null;
 
   const filterSummaryText = (() => {
+    const ratingText = rating != null ? formatFeedRating(rating, language) : "";
     if (rating != null && withContent) {
       return t("reviews.game.ratingsFilter.activeSummaryStarAndText", {
-        rating: formatFeedRating(rating, language),
+        rating: ratingText,
+        range: ratingRange,
       });
     }
     if (withContent) {
       return t("reviews.game.ratingsFilter.activeSummaryWithText");
     }
     if (rating != null) {
-      const count =
-        distribution?.[String(rating) as "1" | "2" | "3" | "4" | "5"] ?? 0;
-      if (rating === 1) {
-        return t("reviews.game.ratingsFilter.activeSummaryStarOne", {
-          count,
-        });
-      }
       return t("reviews.game.ratingsFilter.activeSummaryStar", {
-        count,
-        rating: formatFeedRating(rating, language),
+        count: filteredCount,
+        rating: ratingText,
+        range: ratingRange,
       });
     }
     return "";
@@ -314,10 +333,12 @@ export function GameInfoReviewScreen({
           rating != null && withContent
             ? t("reviews.game.states.filterEmptyBothTitle", {
                 rating: ratingText,
+                range: ratingRange,
               })
             : rating != null
               ? t("reviews.game.states.filterEmptyRatingTitle", {
                   rating: ratingText,
+                  range: ratingRange,
                 })
               : t("reviews.game.states.filterEmptyTextTitle");
         return (
@@ -349,8 +370,12 @@ export function GameInfoReviewScreen({
               context="game"
               layout={feedLayout}
               onFocused={handleFocused}
-              onOpenAuthorSheet={isCompact ? setAuthorSheetItem : undefined}
-              onOpenCommentsSheet={isCompact ? setCommentsItem : undefined}
+              onOpenAuthorSheet={
+                feedLayout === "mobile" ? setAuthorSheetItem : undefined
+              }
+              onOpenCommentsSheet={
+                feedLayout === "mobile" ? setCommentsItem : undefined
+              }
             />
           </div>
         ))}
@@ -370,13 +395,7 @@ export function GameInfoReviewScreen({
           onRetry={() => void fetchNextPage()}
           endOfList={!hasNextPage && !isFetchingNextPage && items.length > 0}
           count={
-            activeFilterCount > 0
-              ? withContent
-                ? items.length
-                : (distribution?.[
-                    String(rating) as "1" | "2" | "3" | "4" | "5"
-                  ] ?? items.length)
-              : totalReviews || items.length
+            activeFilterCount > 0 ? filteredCount : totalReviews || items.length
           }
         />
       </>
@@ -405,16 +424,26 @@ export function GameInfoReviewScreen({
         <h2 className={styles.title} data-slot="game-reviews-title">
           {t("reviews.game.title")}
         </h2>
-        {isCompact ? (
+        {isMobileCards ? (
           <p className={styles.summaryMobile} data-slot="game-reviews-summary">
-            {totalReviews > 0 && median != null
-              ? t("reviews.game.summaryMobile", {
-                  count: totalReviews,
-                  median: formatFeedScore(median, locale) ?? "",
-                })
-              : t("reviews.game.summaryMobileNoMedian", {
-                  count: totalReviews,
-                })}
+            {activeFilterCount > 0
+              ? t(
+                  withContent
+                    ? "reviews.game.summaryFilteredShown"
+                    : "reviews.game.summaryFiltered",
+                  {
+                    count: filteredCount,
+                    total: totalReviews,
+                  },
+                )
+              : totalReviews > 0 && median != null
+                ? t("reviews.game.summaryMobile", {
+                    count: totalReviews,
+                    median: formatFeedScore(median, locale) ?? "",
+                  })
+                : t("reviews.game.summaryMobileNoMedian", {
+                    count: totalReviews,
+                  })}
           </p>
         ) : (
           totalReviews > 0 && (
@@ -422,20 +451,32 @@ export function GameInfoReviewScreen({
               className={styles.summaryDesktop}
               data-slot="game-reviews-summary"
             >
-              {t("reviews.game.summary", { count: totalReviews })}
+              {activeFilterCount > 0
+                ? t(
+                    withContent
+                      ? "reviews.game.summaryFilteredShown"
+                      : "reviews.game.summaryFiltered",
+                    {
+                      count: filteredCount,
+                      total: totalReviews,
+                    },
+                  )
+                : t("reviews.game.summary", { count: totalReviews })}
             </p>
           )
         )}
       </header>
 
-      {isCompact && userId && (
+      {showCompactChrome && userId && (
         <div className={styles.mobileOwnWrap}>
           <GameOwnReviewBlock
             gameId={gameId}
             gameName={resolvedGameName}
             ownReview={ownReview ?? null}
             layout={feedLayout}
-            onOpenCommentsSheet={setCommentsItem}
+            onOpenCommentsSheet={
+              feedLayout === "mobile" ? setCommentsItem : undefined
+            }
           />
         </div>
       )}
@@ -448,8 +489,9 @@ export function GameInfoReviewScreen({
         activeTab={sort}
         onTabChange={setSort}
         tabsLabel={t("reviews.game.tabs.label")}
+        panelId={listPanelId}
         right={
-          isCompact ? (
+          showCompactChrome ? (
             <button
               type="button"
               className={cn(
@@ -489,7 +531,7 @@ export function GameInfoReviewScreen({
         }
       />
 
-      {isCompact && (rating != null || withContent) && (
+      {showCompactChrome && (rating != null || withContent) && (
         <div
           className={styles.filterSummaryRow}
           data-slot="game-reviews-filter-summary"
@@ -509,13 +551,17 @@ export function GameInfoReviewScreen({
       <div className={styles.body} data-layout={feedLayout}>
         <div
           ref={feedColumnRef}
+          id={listPanelId}
+          role="tabpanel"
+          aria-labelledby={getReviewListToolbarTabId(listPanelId, sort)}
+          tabIndex={0}
           className={styles.mainColumn}
           data-slot="game-reviews-list"
         >
           {renderList()}
         </div>
 
-        {!isCompact && (
+        {showSideColumn && (
           <aside className={styles.sideColumn} data-slot="game-reviews-side">
             <GameRatingFilter
               layout="web"
@@ -557,7 +603,7 @@ export function GameInfoReviewScreen({
         )}
       </div>
 
-      {isCompact && (
+      {feedLayout === "mobile" && (
         <>
           <GameAuthorSheet
             item={authorSheetItem}
@@ -571,22 +617,24 @@ export function GameInfoReviewScreen({
             review={commentsItem}
             context="game"
           />
-          <GameReviewsFilterSheet
-            opened={filterSheetOpened}
-            onClose={() => setFilterSheetOpened(false)}
-            distribution={distribution}
-            total={totalReviews}
-            rating={rating ?? null}
-            withContent={withContent}
-            onApply={(next) => {
-              setUrlState({
-                reviewRating: next.rating,
-                reviewWithContent: next.withContent ? true : undefined,
-              });
-            }}
-            onClear={clearFilters}
-          />
         </>
+      )}
+      {showCompactChrome && (
+        <GameReviewsFilterSheet
+          opened={filterSheetOpened}
+          onClose={() => setFilterSheetOpened(false)}
+          distribution={distribution}
+          total={totalReviews}
+          rating={rating ?? null}
+          withContent={withContent}
+          onApply={(next) => {
+            setUrlState({
+              reviewRating: next.rating,
+              reviewWithContent: next.withContent ? true : undefined,
+            });
+          }}
+          onClear={clearFilters}
+        />
       )}
     </div>
   );

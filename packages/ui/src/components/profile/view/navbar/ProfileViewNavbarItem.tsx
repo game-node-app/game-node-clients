@@ -1,5 +1,6 @@
 import { Stack, Text, UnstyledButton } from "@mantine/core";
 import { IconChevronRight } from "@tabler/icons-react";
+import { cn } from "#@/util";
 
 export interface ProfileViewNavbarItemProps {
   label: string;
@@ -29,8 +30,10 @@ const ProfileViewNavbarItem = ({
       </Text>
       <Text
         component="span"
-        c="dimmed"
-        className="flex items-center text-center text-[clamp(0.5rem,2.3vw,0.75rem)] [overflow-wrap:normal] sm:gap-1 sm:text-sm"
+        className={cn(
+          "flex w-full items-center justify-center text-center text-xs leading-[1.15] [overflow-wrap:anywhere] sm:w-auto sm:gap-1 sm:text-sm",
+          active ? "text-foreground" : "text-subtle",
+        )}
       >
         {label}
         <IconChevronRight

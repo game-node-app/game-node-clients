@@ -33,6 +33,8 @@ const translations: Record<string, string | { one: string; other: string }> = {
     one: "{{count}} avaliação",
     other: "{{count}} avaliações",
   },
+  "reviews.game.summaryFiltered":
+    "{{count}} de {{total}} avaliações de quem jogou",
   "reviews.game.tabs.label": "Ordenar avaliações",
   "reviews.game.tabs.trending": "Em alta",
   "reviews.game.tabs.recent": "Recentes",
@@ -41,7 +43,7 @@ const translations: Record<string, string | { one: string; other: string }> = {
   "reviews.game.ratingsFilter.median": "Mediana {{median}}",
   "reviews.game.ratingsFilter.clear": "Limpar",
   "reviews.game.ratingsFilter.rowLabel":
-    "{{rating}} estrelas, {{count}} avaliações",
+    "{{range}} estrelas, {{count}} avaliações",
   "reviews.game.ratingsFilter.filterButton": "Filtrar",
   "reviews.game.ratingsFilter.filterButtonActive": "Filtrar · {{count}}",
   "reviews.game.ratingsFilter.sheetTitle": "Filtrar avaliações",
@@ -1073,7 +1075,9 @@ describe("GameInfoReviewScreen mobile", () => {
       wrapper,
     });
 
-    expect(page.container.textContent).toContain("12 avaliações, mediana 4.5");
+    expect(page.container.textContent).toContain(
+      "3 de 12 avaliações de quem jogou",
+    );
     const own = page.container.querySelector(
       '[data-slot="game-own-review"]',
     ) as HTMLElement;

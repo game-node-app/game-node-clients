@@ -7932,6 +7932,7 @@ export type TranslationSchema = {
         count_other: string;
         filterSummary: string;
         clear: string;
+        openReview: string;
       };
       tabs: {
         label: string;
@@ -7950,6 +7951,7 @@ export type TranslationSchema = {
         comments_other: string;
         continueReading: string;
         openGamePanel: string;
+        reviewActions: string;
       };
       context: {
         hours: string;
@@ -8015,6 +8017,7 @@ export type TranslationSchema = {
         scoreOnly: string;
         noPlatform: string;
         reviewModalTitle: string;
+        sheetTitle: string;
       };
       index: {
         label: string;
@@ -8082,6 +8085,7 @@ export type TranslationSchema = {
         following: string;
         viewProfile: string;
         openProfilePanel: string;
+        sheetTitle: string;
       };
       states: {
         emptyTitle: string;
@@ -8096,6 +8100,8 @@ export type TranslationSchema = {
         endOfList_one: string;
         endOfList_other: string;
       };
+      summaryFiltered: string;
+      summaryFilteredShown: string;
     };
     profile: {
       title: string;
@@ -8127,6 +8133,9 @@ export type TranslationSchema = {
       endOfList_one: string;
       endOfList_other: string;
       editReview: string;
+      summaryFilteredRating: string;
+      overviewNoText: string;
+      summaryFilteredShown: string;
     };
     comments: {
       sheetTitle_one: string;

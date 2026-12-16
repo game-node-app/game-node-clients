@@ -9,6 +9,7 @@ import { RecentActivityList } from "#@/components/activity/RecentActivityList";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { ProfileCapturesSection } from "#@/components/captures/CapturesViews";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
+import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
 import { JournalHeatmap } from "#@/components/journal/heatmap/view/JournalHeatmap";
 import { useIsLibraryHidden } from "#@/components/library/hooks/useIsLibraryHidden";
 import { LibraryHiddenState } from "#@/components/library/view/LibraryHiddenState";
@@ -27,9 +28,9 @@ import { ReviewCommentsSheet } from "#@/components/review/feed/ReviewCommentsShe
 import { ReviewFeedState } from "#@/components/review/feed/ReviewFeedState";
 import { ReviewFocusPanel } from "#@/components/review/feed/ReviewFocusPanel";
 import type { useProfileReviewsFeed } from "#@/components/review/feed/useProfileReviewsFeed";
-import { cn, Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
+import { Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
-import { Box, Group, Stack, Tabs, Text, UnstyledButton } from "@mantine/core";
+import { Box, Group, Stack, Tabs, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 
 interface Props {
@@ -177,9 +178,15 @@ const ProfileViewMainPage = ({
             <Stack gap="md">
               {isLoading && <CenteredLoading />}
               {!isLoading && isError && (
-                <Text size="sm" c="dimmed">
-                  {t("profile.messages.fetchFailed")}
-                </Text>
+                <ReviewFeedState
+                  title={t("reviews.feed.empty.errorTitle")}
+                  body={t("reviews.feed.empty.errorBody")}
+                  action={{
+                    label: t("reviews.feed.empty.errorAction"),
+                    variant: "neutral",
+                    onClick: () => void reviewsFeed.refetch(),
+                  }}
+                />
               )}
               {showEmptyState && (
                 <ReviewFeedState
@@ -193,6 +200,14 @@ const ProfileViewMainPage = ({
               )}
               {showReviews && (
                 <>
+                  {items.length === 0 && totalReviews > 0 && (
+                    <p
+                      className="text-sm text-subtle"
+                      data-slot="profile-overview-no-text"
+                    >
+                      {t("reviews.profile.overviewNoText")}
+                    </p>
+                  )}
                   {items.length > 0 && (
                     <div className="flex flex-col divide-y divide-line">
                       {items.map((item) => (
@@ -265,14 +280,10 @@ const ProfileViewMainPage = ({
             breakpoints={[0.9, 1]}
             initialBreakpoint={0.9}
             expandToScroll
-            classNames={{
-              content: reviewStyles.mobileSheetModal,
-              body: cn("p-0", reviewStyles.mobileSheetContent),
-            }}
+            styles={sheetModalStyles}
           >
             {mobileFocusItem && (
               <div className={reviewStyles.mobileSheet}>
-                <div className={reviewStyles.sheetHandle} aria-hidden />
                 <ReviewFocusPanel
                   item={mobileFocusItem}
                   layout={"mobile"}

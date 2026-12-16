@@ -108,6 +108,7 @@ function ReviewHeader({
   layout: "web" | "mobile";
   timeLabel: string;
 }) {
+  const { t } = useTranslation();
   const username = item.profile?.username ?? item.profile?.slug ?? "";
 
   return (
@@ -132,6 +133,11 @@ function ReviewHeader({
         <ReviewListItemDropdownButton
           review={item}
           compact={layout === "mobile"}
+          ariaLabel={
+            username
+              ? t("reviews.feed.actions.reviewActions", { username })
+              : undefined
+          }
         />
       </div>
     </header>

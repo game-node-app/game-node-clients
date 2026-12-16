@@ -203,7 +203,13 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
 
   const panels = {
     games: <LazyProfileGamesListView userId={userId} />,
-    reviews: <LazyProfileReviewListView userId={userId} />,
+    reviews: (
+      <LazyProfileReviewListView
+        userId={userId}
+        headingLevel={2}
+        username={profile?.username}
+      />
+    ),
     // The tab already renders "Back to profile" above the panel.
     captures: (
       <LazyProfileCapturesPageView userId={userId} withBackLink={false} />

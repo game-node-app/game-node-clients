@@ -1,4 +1,3 @@
-import type { MouseEvent } from "react";
 import { useTranslation } from "@repo/locales";
 import type { ReviewFeedSummaryBucketDto } from "@repo/wrapper/server";
 import {
@@ -75,68 +74,75 @@ export function RatingRuler({
         const countLabel = t("reviews.feed.ruler.count", { count });
         const ariaLabel = `${ratingLabel}, ${countLabel}`;
 
-        const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-          if (onCoverClick) {
-            const target = event.target as HTMLElement | null;
-            const coverEl = target?.closest<HTMLElement>(
-              "[data-ruler-review-id]",
-            );
-            const reviewId = coverEl?.dataset.rulerReviewId;
-            if (reviewId) {
-              event.stopPropagation();
-              onCoverClick(reviewId, rating);
-              return;
-            }
-          }
-          if (empty) return;
-          onToggleRating(rating);
-        };
-
         return (
-          <button
+          <div
             key={rating}
-            type="button"
             className={styles.rulerColumn}
-            disabled={empty}
-            aria-pressed={active}
-            aria-label={ariaLabel}
             data-rating={rating}
             data-active={active}
             data-dimmed={dimmed}
-            onClick={handleClick}
           >
-            <span className={styles.rulerCovers} aria-hidden>
-              {covers.map((cover) => (
-                <span
-                  key={cover.reviewId}
-                  className={styles.rulerCover}
-                  data-ruler-review-id={cover.reviewId}
-                  title={`${cover.username} · ${cover.game.name}`}
-                  aria-label={`${cover.username} · ${cover.game.name}`}
-                >
-                  <img
-                    src={getCoverSrc(cover.game.cover)}
-                    alt={""}
-                    loading={"lazy"}
-                    decoding={"async"}
-                    className={styles.rulerCoverImg}
-                    onError={(event) => {
-                      event.currentTarget.src = "/img/game_placeholder.jpeg";
+            <div className={styles.rulerCovers}>
+              {covers.map((cover) => {
+                const coverTitle = `${cover.username} · ${cover.game.name}`;
+                return (
+                  <button
+                    key={cover.reviewId}
+                    type="button"
+                    className={styles.rulerCover}
+                    data-ruler-review-id={cover.reviewId}
+                    title={coverTitle}
+                    aria-label={t("reviews.feed.ruler.openReview", {
+                      username: cover.username,
+                      game: cover.game.name,
+                    })}
+                    onClick={() => {
+                      if (onCoverClick) {
+                        onCoverClick(cover.reviewId, rating);
+                        return;
+                      }
+                      if (!empty) onToggleRating(rating);
                     }}
-                  />
-                </span>
-              ))}
-            </span>
-            <span className={styles.rulerBaseline} aria-hidden />
-            <span className={styles.rulerLabels}>
-              <span className={styles.rulerRating}>{ratingText}</span>
-              {count > 0 && (
-                <span className={styles.rulerCount}>
-                  {new Intl.NumberFormat(locale).format(count)}
-                </span>
-              )}
-            </span>
-          </button>
+                  >
+                    <img
+                      src={getCoverSrc(cover.game.cover)}
+                      alt={""}
+                      loading={"lazy"}
+                      decoding={"async"}
+                      className={styles.rulerCoverImg}
+                      onError={(event) => {
+                        event.currentTarget.src = "/img/game_placeholder.jpeg";
+                      }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className={styles.rulerFilterControl}
+              disabled={empty}
+              aria-pressed={active}
+              aria-label={ariaLabel}
+              data-rating={rating}
+              data-active={active}
+              data-dimmed={dimmed}
+              onClick={() => {
+                if (empty) return;
+                onToggleRating(rating);
+              }}
+            >
+              <span className={styles.rulerBaseline} aria-hidden />
+              <span className={styles.rulerLabels}>
+                <span className={styles.rulerRating}>{ratingText}</span>
+                {count > 0 && (
+                  <span className={styles.rulerCount}>
+                    {new Intl.NumberFormat(locale).format(count)}
+                  </span>
+                )}
+              </span>
+            </button>
+          </div>
         );
       })}
     </div>

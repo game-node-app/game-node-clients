@@ -1,8 +1,10 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import styles from "./ReviewFeed.module.css";
@@ -18,10 +20,16 @@ export interface ReviewListToolbarProps<T extends string = string> {
   activeTab: T;
   onTabChange: (tab: T) => void;
   tabsLabel: string;
+  /** DOM id of the tabpanel controlled by the tabs. */
+  panelId?: string;
   right?: ReactNode;
   /** Sticks the toolbar under the app header on the native mobile app only. */
   sticky?: boolean;
   className?: string;
+}
+
+export function getReviewListToolbarTabId(panelId: string, tab: string) {
+  return `${panelId}-tab-${tab}`;
 }
 
 function getStickyTop(toolbar: HTMLElement) {
@@ -125,17 +133,44 @@ export function ReviewListToolbar<T extends string = string>({
   activeTab,
   onTabChange,
   tabsLabel,
+  panelId,
   right,
   sticky = false,
   className,
 }: ReviewListToolbarProps<T>) {
+  const generatedId = useId();
+  const resolvedPanelId = panelId ?? `${generatedId}-panel`;
   const { toolbarRef, sentinelRef, scrolled, stickyTop } =
     useStickyListToolbar(sticky);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const activeIndex = tabs.findIndex((tab) => tab.value === activeTab);
   const style = sticky
     ? ({
         "--gn-sticky-toolbar-top": `${stickyTop}px`,
       } as CSSProperties)
     : undefined;
+
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+    if (nextIndex == null) return;
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    if (!nextTab) return;
+    onTabChange(nextTab.value);
+    tabRefs.current[nextIndex]?.focus();
+  };
 
   return (
     <>
@@ -161,20 +196,32 @@ export function ReviewListToolbar<T extends string = string>({
           role={"tablist"}
           aria-label={tabsLabel}
         >
-          {tabs.map((tab) => (
-            <button
-              key={tab.value}
-              type={"button"}
-              role={"tab"}
-              aria-selected={activeTab === tab.value}
-              className={styles.listToolbarTab}
-              data-tab={tab.value}
-              data-active={activeTab === tab.value}
-              onClick={() => onTabChange(tab.value)}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {tabs.map((tab, index) => {
+            const selected = activeTab === tab.value;
+            return (
+              <button
+                key={tab.value}
+                ref={(node) => {
+                  tabRefs.current[index] = node;
+                }}
+                id={getReviewListToolbarTabId(resolvedPanelId, tab.value)}
+                type={"button"}
+                role={"tab"}
+                aria-selected={selected}
+                aria-controls={resolvedPanelId}
+                tabIndex={
+                  selected || (activeIndex === -1 && index === 0) ? 0 : -1
+                }
+                className={styles.listToolbarTab}
+                data-tab={tab.value}
+                data-active={selected}
+                onClick={() => onTabChange(tab.value)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
         {right && <div className={styles.listToolbarRight}>{right}</div>}
       </div>

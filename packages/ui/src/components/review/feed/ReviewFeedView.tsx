@@ -11,6 +11,7 @@ import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUrlState } from "#@/components/general/hooks/useUrlState";
 import { useAuthPath } from "#@/context";
+import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
 import { cn, Link, Modal, useRouter } from "#@/util";
 import styles from "./ReviewFeed.module.css";
 import {
@@ -684,14 +685,10 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           breakpoints={[0.9, 1]}
           initialBreakpoint={0.9}
           expandToScroll
-          classNames={{
-            content: styles.mobileSheetModal,
-            body: cn("p-0", styles.mobileSheetContent),
-          }}
+          styles={sheetModalStyles}
         >
           {mobilePanelItem && (
             <div className={styles.mobileSheet}>
-              <div className={styles.sheetHandle} aria-hidden />
               <ReviewFocusPanel
                 item={mobilePanelItem}
                 layout={"mobile"}

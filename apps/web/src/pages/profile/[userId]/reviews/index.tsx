@@ -37,8 +37,13 @@ const Index = ({ seoProfile }: SeoProfileProps) => {
   return (
     <>
       {openGraph}
-      <div className="mx-auto w-full max-w-[1144px] px-4 py-6">
-        <ProfileReviewListView userId={userId as string} layout="web" />
+      <div className="w-full py-6">
+        <ProfileReviewListView
+          userId={userId as string}
+          layout="web"
+          showBackLink
+          username={seoProfile?.username}
+        />
       </div>
     </>
   );

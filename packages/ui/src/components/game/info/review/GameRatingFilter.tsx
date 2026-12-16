@@ -4,6 +4,7 @@ import { IconStarFilled } from "@tabler/icons-react";
 import { cn } from "#@/util";
 import {
   formatFeedNumber,
+  formatFeedRatingRange,
   formatFeedScore,
   getFeedLocale,
 } from "#@/components/review/feed/feedModel";
@@ -105,6 +106,7 @@ export function GameRatingFilter({
             resolvedTotal > 0 ? (count / resolvedTotal) * 100 : 0;
           const selected = activeRating === rating;
           const dimmed = hasSelection && !selected;
+          const range = formatFeedRatingRange(rating, language);
 
           return (
             <button
@@ -117,6 +119,7 @@ export function GameRatingFilter({
               aria-pressed={selected}
               aria-label={t("reviews.game.ratingsFilter.rowLabel", {
                 rating,
+                range,
                 count,
               })}
               disabled={count === 0}
@@ -128,6 +131,9 @@ export function GameRatingFilter({
                 aria-hidden
                 className={styles.ratingStar}
               />
+              <span className={styles.ratingRange} aria-hidden>
+                {range}
+              </span>
               <span
                 className={styles.ratingTrack}
                 data-slot="game-rating-filter-track"

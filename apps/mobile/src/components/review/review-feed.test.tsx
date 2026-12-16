@@ -46,6 +46,7 @@ import {
 } from "../../../../../packages/ui/src/components/review/feed/useProfileReviewsFeed";
 import { ReviewFeedCursorFooter } from "../../../../../packages/ui/src/components/review/feed/ReviewFeedCursorFooter";
 import { ContextualReviewItem } from "../../../../../packages/ui/src/components/review/feed/ContextualReviewItem";
+import { ReviewCommentsThread } from "../../../../../packages/ui/src/components/review/feed/ReviewFeedComments";
 import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
 
 vi.mock("@repo/locales", () => ({
@@ -399,9 +400,16 @@ describe("RatingRuler", () => {
     fireEvent.click(active as HTMLButtonElement);
     expect(onToggleRating).toHaveBeenCalledWith(4.5);
 
-    const cover = active?.querySelector<HTMLElement>("[data-ruler-review-id]");
+    const cover = view.container.querySelector<HTMLButtonElement>(
+      'button[data-ruler-review-id="review-4.5-0"]',
+    );
     expect(cover).not.toBeNull();
-    fireEvent.click(cover as HTMLElement);
+    expect(cover?.tagName).toBe("BUTTON");
+    expect(cover?.getAttribute("aria-label")).toContain(
+      "reviews.feed.ruler.openReview",
+    );
+    expect(view.container.querySelector("button button")).toBeNull();
+    fireEvent.click(cover as HTMLButtonElement);
     expect(onCoverClick).toHaveBeenCalledWith("review-4.5-0", 4.5);
     expect(onToggleRating).toHaveBeenCalledTimes(1);
   });
@@ -431,10 +439,48 @@ describe("RatingRuler", () => {
     const active = view.container.querySelector<HTMLButtonElement>(
       'button[data-rating="4.5"]',
     );
-    const cover = active?.querySelector<HTMLElement>("[data-ruler-review-id]");
+    expect(active?.getAttribute("aria-pressed")).toBe("false");
+    const cover = view.container.querySelector<HTMLButtonElement>(
+      "button[data-ruler-review-id]",
+    );
     expect(cover).not.toBeNull();
-    fireEvent.click(cover as HTMLElement);
+    fireEvent.click(cover as HTMLButtonElement);
     expect(onToggleRating).toHaveBeenCalledWith(4.5);
+  });
+});
+
+describe("review comments thread", () => {
+  it("shows a retry action when the initial comments page fails", async () => {
+    const commentsSpy = vi
+      .spyOn(CommentService, "commentControllerFindAllCursorV1")
+      .mockRejectedValueOnce(new Error("comments failed"))
+      .mockResolvedValueOnce({
+        data: [],
+        nextCursor: null,
+        hasNextPage: false,
+        totalItems: 0,
+      });
+    const client = createClient();
+    const { wrapper } = createHookWrapper(client);
+
+    const { result } = renderHook(
+      () =>
+        useInfiniteComments({
+          sourceId: "review-1",
+          sourceType: FindAllCommentsDto.sourceType.REVIEW,
+        }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    const view = render(<ReviewCommentsThread query={result.current} />, {
+      wrapper: createComponentWrapper(client),
+    });
+    expect(
+      view.container.querySelector('[data-slot="review-comments-error"]'),
+    ).not.toBeNull();
+    fireEvent.click(view.getByRole("button", { name: "actions.retry" }));
+    await waitFor(() => expect(commentsSpy).toHaveBeenCalledTimes(2));
   });
 });
 

@@ -12,6 +12,7 @@ import {
   formatFeedHours,
   getFeedLocale,
 } from "#@/components/review/feed/feedModel";
+import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
 import { cn, createErrorNotification, Link, Modal } from "#@/util";
 import styles from "./GameReviews.module.css";
 import { GameAuthorRail } from "./GameAuthorRail";
@@ -107,14 +108,10 @@ export function GameAuthorSheet({
       breakpoints={[0.9, 1]}
       initialBreakpoint={0.9}
       expandToScroll
-      classNames={{
-        content: styles.sheetModal,
-        body: cn("p-0", styles.sheetContent),
-      }}
+      styles={sheetModalStyles}
     >
       {item && (
         <div className={styles.authorSheet} data-slot="game-author-sheet">
-          <div className={styles.sheetHandle} aria-hidden />
           <div className={styles.authorSheetHeader}>
             <div
               className={styles.authorSheetAvatar}

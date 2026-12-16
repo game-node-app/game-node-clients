@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "@repo/locales";
 import type { ReviewScoreDistribution } from "@repo/wrapper/server";
-import { cn, Modal } from "#@/util";
+import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
+import { Modal } from "#@/util";
 import styles from "./GameReviews.module.css";
 import { GameRatingFilter } from "./GameRatingFilter";
 
@@ -80,13 +81,9 @@ export function GameReviewsFilterSheet({
       breakpoints={[0.75, 1]}
       initialBreakpoint={0.75}
       expandToScroll
-      classNames={{
-        content: styles.sheetModal,
-        body: cn("p-0", styles.sheetContent),
-      }}
+      styles={sheetModalStyles}
     >
       <div className={styles.filterSheet} data-slot="game-reviews-filter-sheet">
-        <div className={styles.sheetHandle} aria-hidden />
         <h2 className={styles.filterSheetTitle}>
           {t("reviews.game.ratingsFilter.sheetTitle")}
         </h2>
@@ -100,30 +97,27 @@ export function GameReviewsFilterSheet({
           onToggleRating={handleToggleRating}
         />
 
-        <div className={styles.filterSheetSwitchRow}>
-          <div className={styles.filterSheetSwitchCopy}>
-            <p className={styles.filterSheetSwitchTitle}>
+        <button
+          type="button"
+          role="switch"
+          className={styles.filterSheetSwitchRow}
+          data-slot="game-reviews-filter-with-content"
+          data-checked={draftWithContent}
+          aria-checked={draftWithContent}
+          onClick={() => setDraftWithContent((previous) => !previous)}
+        >
+          <span className={styles.filterSheetSwitchCopy}>
+            <span className={styles.filterSheetSwitchTitle}>
               {t("reviews.game.ratingsFilter.onlyWithTextTitle")}
-            </p>
-            <p className={styles.filterSheetSwitchDesc}>
-              {t("reviews.game.ratingsFilter.onlyWithTextDesc")}
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            className={styles.switchButton}
-            data-slot="game-reviews-filter-with-content"
-            data-checked={draftWithContent}
-            aria-checked={draftWithContent}
-            aria-label={t("reviews.game.ratingsFilter.onlyWithTextTitle")}
-            onClick={() => setDraftWithContent((previous) => !previous)}
-          >
-            <span className={styles.switchTrack} aria-hidden>
-              <span className={styles.switchKnob} />
             </span>
-          </button>
-        </div>
+            <span className={styles.filterSheetSwitchDesc}>
+              {t("reviews.game.ratingsFilter.onlyWithTextDesc")}
+            </span>
+          </span>
+          <span className={styles.switchTrack} aria-hidden>
+            <span className={styles.switchKnob} />
+          </span>
+        </button>
 
         <div className={styles.filterSheetFooter}>
           <button

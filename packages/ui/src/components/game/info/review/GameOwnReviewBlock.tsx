@@ -121,6 +121,11 @@ export function GameOwnReviewBlock({
               review={review}
               compact={layout === "mobile"}
               onEditStart={openEditor}
+              ariaLabel={
+                username
+                  ? t("reviews.feed.actions.reviewActions", { username })
+                  : undefined
+              }
             />
           </div>
         </header>

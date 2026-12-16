@@ -1,7 +1,13 @@
 import { useTranslation } from "@repo/locales";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
-import { FindAllCommentsDto } from "@repo/wrapper/server";
+import {
+  FindAllCommentsDto,
+  FindTranslationsRequestDto,
+} from "@repo/wrapper/server";
 import { useInfiniteComments } from "#@/components/comment/hooks/useInfiniteComments";
+import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
+import { ContentTranslationToggle } from "#@/components/translation/view/ContentTranslationToggle";
+import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
 import { cn, Modal } from "#@/util";
 import styles from "./ReviewFeed.module.css";
 import { formatFeedRating, getReviewDisplayText } from "./feedModel";
@@ -36,6 +42,13 @@ export function ReviewCommentsSheet({
     enabled: opened,
   });
   const summaryItem = review ?? item ?? null;
+  const excerptTranslation = useContentTranslation({
+    sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
+    sourceId: summaryItem?.id ?? reviewId,
+    content: summaryItem?.content,
+    authorId: summaryItem?.profileUserId,
+    enabled: opened,
+  });
   const title =
     commentsQuery.totalItems > 0
       ? t("reviews.comments.sheetTitle", {
@@ -53,7 +66,9 @@ export function ReviewCommentsSheet({
   const starsLabel = summaryItem
     ? t("reviews.comments.starsLabel", { count: rating, rating: ratingText })
     : "";
-  const excerpt = summaryItem ? getReviewDisplayText(summaryItem.content) : "";
+  const excerpt = summaryItem
+    ? getReviewDisplayText(excerptTranslation.content ?? summaryItem.content)
+    : "";
 
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     if (
@@ -78,13 +93,12 @@ export function ReviewCommentsSheet({
       breakpoints={[0.9, 1]}
       initialBreakpoint={0.9}
       expandToScroll
-      classNames={{
-        content: styles.mobileSheetModal,
-        body: cn("p-0", styles.mobileSheetContent),
+      styles={{
+        ...sheetModalStyles,
+        content: { ...sheetModalStyles.content, height: "90dvh" },
       }}
     >
       <div className={styles.commentsSheet} data-slot={"review-comments-sheet"}>
-        <div className={styles.sheetHandle} aria-hidden />
         <div className={styles.commentsSheetHeader}>
           <h2
             className={styles.commentsSheetTitle}
@@ -103,6 +117,12 @@ export function ReviewCommentsSheet({
             </p>
             {excerpt && (
               <p className={styles.commentsSheetExcerpt}>{excerpt}</p>
+            )}
+            {excerpt && (
+              <ContentTranslationToggle
+                translation={excerptTranslation}
+                className={styles.commentsSheetTranslation}
+              />
             )}
             <div className={styles.commentsSheetDivider} aria-hidden />
           </div>

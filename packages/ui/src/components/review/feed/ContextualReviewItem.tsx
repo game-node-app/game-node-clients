@@ -363,6 +363,9 @@ export function ContextualReviewItem({
       </div>
     );
 
+  const reviewActionsLabel = username
+    ? t("reviews.feed.actions.reviewActions", { username })
+    : t("common.actions");
   const menu = (
     <div
       className={cn(styles.menu, layout === "mobile" && styles.compactMenu)}
@@ -372,6 +375,7 @@ export function ContextualReviewItem({
         review={item}
         compact={layout === "mobile"}
         onEditStart={isOwn ? onEditStart : undefined}
+        ariaLabel={reviewActionsLabel}
       />
     </div>
   );

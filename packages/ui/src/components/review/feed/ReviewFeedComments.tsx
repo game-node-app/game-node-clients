@@ -97,7 +97,22 @@ export function ReviewCommentsThread({
           </div>
         ))}
       {isError && !isLoading && (
-        <p className={styles.commentTime}>{t("comment.messages.fetchError")}</p>
+        <div
+          className={styles.commentsLoadMoreError}
+          role={"alert"}
+          data-slot={"review-comments-error"}
+        >
+          <p className={styles.commentsLoadMoreErrorText}>
+            {t("comment.messages.fetchError")}
+          </p>
+          <button
+            type={"button"}
+            className={styles.commentsToggleButton}
+            onClick={() => void query.refetch()}
+          >
+            {t("actions.retry")}
+          </button>
+        </div>
       )}
       {!isLoading && !isError && comments.length === 0 && (
         <p className={styles.commentTime}>{t("reviews.feed.comments.empty")}</p>

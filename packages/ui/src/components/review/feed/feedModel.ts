@@ -181,6 +181,29 @@ export function formatFeedRating(value: number, language: string | undefined) {
   }).format(value);
 }
 
+/**
+ * Integer score buckets (1–5) use `Math.ceil(rating)`: bucket 4 holds 3.5 and
+ * 4.0 (the `(3, 4]` range), bucket 5 holds 4.5 and 5.0, and so on. Profile
+ * filters use half-star buckets instead.
+ */
+export function getRatingBucketRange(rating: number): [number, number] {
+  return [Math.max(0.5, rating - 0.5), rating];
+}
+
+/** "3.5–4.0" / "3,5–4,0" for an integer rating bucket. */
+export function formatFeedRatingRange(
+  rating: number,
+  language: string | undefined,
+) {
+  const locale = getFeedLocale(language);
+  const [low, high] = getRatingBucketRange(rating);
+  const format = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  return `${format.format(low)}–${format.format(high)}`;
+}
+
 export function formatFeedScore(
   value: number | null | undefined,
   locale: string,

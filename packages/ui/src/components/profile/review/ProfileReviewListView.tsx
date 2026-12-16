@@ -3,23 +3,28 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { useMediaQuery } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
+import { IconArrowLeft } from "@tabler/icons-react";
 import type {
   ProfileReviewsSummaryDto,
   ReviewFeedItemDto,
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
+import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
 import { useUrlState } from "#@/components/general/hooks/useUrlState";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { ContextualReviewItem } from "#@/components/review/feed/ContextualReviewItem";
 import {
   formatFeedRating,
+  formatFeedRatingRange,
   REVIEW_FEED_RATINGS,
 } from "#@/components/review/feed/feedModel";
 import {
@@ -30,12 +35,15 @@ import { ReviewCommentsSheet } from "#@/components/review/feed/ReviewCommentsShe
 import { ReviewFeedCursorFooter } from "#@/components/review/feed/ReviewFeedCursorFooter";
 import { ReviewFeedState } from "#@/components/review/feed/ReviewFeedState";
 import { ReviewFocusPanel } from "#@/components/review/feed/ReviewFocusPanel";
-import { ReviewListToolbar } from "#@/components/review/feed/ReviewListToolbar";
+import {
+  getReviewListToolbarTabId,
+  ReviewListToolbar,
+} from "#@/components/review/feed/ReviewListToolbar";
 import {
   useProfileReviewsFeed,
   type ProfileReviewsFeedSort,
 } from "#@/components/review/feed/useProfileReviewsFeed";
-import { cn, Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
+import { cn, Link, Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
 import feedStyles from "#@/components/review/feed/ReviewFeed.module.css";
 import styles from "./ProfileReviews.module.css";
 
@@ -58,6 +66,12 @@ export interface ProfileReviewListViewProps {
   userId: string;
   layout?: "web" | "mobile";
   showTitle?: boolean;
+  /** The isolated route uses a page `h1`; the profile tab nests it as `h2`. */
+  headingLevel?: 1 | 2;
+  /** Shows "Back to profile" (isolated `/profile/:userId/reviews` route). */
+  showBackLink?: boolean;
+  /** Username from the route's SSR data while the profile query resolves. */
+  username?: string;
 }
 
 function prefersReducedMotion() {
@@ -82,14 +96,19 @@ function ProfileReviewListView({
   userId,
   layout,
   showTitle = true,
+  headingLevel = 1,
+  showBackLink = false,
+  username: fallbackUsername,
 }: ProfileReviewListViewProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language || "en";
   const router = useRouter();
   const ownUserId = useUserId();
   const profileQuery = useUserProfile(userId);
-  const username = profileQuery.data?.username ?? "";
+  const username = profileQuery.data?.username ?? fallbackUsername ?? "";
   const isOwnProfile = !!ownUserId && ownUserId === userId;
+  const listPanelId = useId();
+  const TitleTag = headingLevel === 2 ? "h2" : "h1";
 
   const isMobileViewport = useMediaQuery(MOBILE_QUERY, false);
   const hideRail = useMediaQuery(HIDE_RAIL_QUERY, false);
@@ -171,20 +190,36 @@ function ProfileReviewListView({
           ?.count ?? 0)
       : undefined;
 
+  const ratingRange =
+    activeRating != null
+      ? formatFeedRatingRange(activeRating, language)
+      : undefined;
+  const filteredCount = withContent ? items.length : (activeBucketCount ?? 0);
   const summaryText = summaryLoading
     ? "\u00a0"
     : summary && summary.total > 0
-      ? summary.median != null
-        ? t(
-            itemLayout === "mobile"
-              ? "reviews.profile.summaryMobile"
-              : "reviews.profile.summaryWeb",
-            {
-              count: summary.total,
-              median: formatFeedRating(summary.median, language),
-            },
-          )
-        : t("reviews.profile.summaryNoMedian", { count: summary.total })
+      ? hasActiveFilters
+        ? withContent
+          ? t("reviews.profile.summaryFilteredShown", {
+              count: filteredCount,
+              total: summary.total,
+            })
+          : t("reviews.profile.summaryFilteredRating", {
+              count: filteredCount,
+              total: summary.total,
+              range: ratingRange,
+            })
+        : summary.median != null
+          ? t(
+              itemLayout === "mobile"
+                ? "reviews.profile.summaryMobile"
+                : "reviews.profile.summaryWeb",
+              {
+                count: summary.total,
+                median: formatFeedRating(summary.median, language),
+              },
+            )
+          : t("reviews.profile.summaryNoMedian", { count: summary.total })
       : null;
 
   const [focusedReviewId, setFocusedReviewId] = useState<string | undefined>(
@@ -409,10 +444,12 @@ function ProfileReviewListView({
           activeRating != null && withContent
             ? t("reviews.profile.filterEmptyBothTitle", {
                 rating: formatFeedRating(activeRating, language),
+                range: ratingRange,
               })
             : activeRating != null
               ? t("reviews.profile.filterEmptyRatingTitle", {
                   rating: formatFeedRating(activeRating, language),
+                  range: ratingRange,
                 })
               : t("reviews.profile.filterEmptyTextTitle");
         return (
@@ -483,8 +520,32 @@ function ProfileReviewListView({
       data-slot={"profile-reviews"}
     >
       <header className={styles.header}>
-        {showTitle && itemLayout !== "mobile" && (
-          <h1 className={styles.title}>{t("reviews.profile.title")}</h1>
+        {showTitle && (
+          <div className={styles.headerTop}>
+            <div className={styles.identityRow}>
+              <UserAvatar
+                userId={userId}
+                profile={profileQuery.data}
+                name={username}
+                size={44}
+                radius={"xl"}
+              />
+              <TitleTag
+                className={styles.title}
+                data-slot="profile-reviews-title"
+              >
+                {username
+                  ? t("reviews.profile.mobileTitle", { username })
+                  : t("reviews.profile.title")}
+              </TitleTag>
+            </div>
+            {showBackLink && (
+              <Link href={`/profile/${userId}`} className={styles.backLink}>
+                <IconArrowLeft size={16} aria-hidden />
+                {t("profile.overview.back")}
+              </Link>
+            )}
+          </div>
         )}
         {summaryText && <p className={styles.summary}>{summaryText}</p>}
       </header>
@@ -542,6 +603,7 @@ function ProfileReviewListView({
             activeTab={sort}
             onTabChange={setSort}
             tabsLabel={t("reviews.profile.tabs.label")}
+            panelId={listPanelId}
             right={
               <button
                 type={"button"}
@@ -554,11 +616,7 @@ function ProfileReviewListView({
                 <span className={styles.switchTrack} aria-hidden>
                   <span className={styles.switchKnob} />
                 </span>
-                <span>
-                  {itemLayout === "mobile"
-                    ? t("reviews.feed.filters.withContentMobile")
-                    : t("reviews.feed.filters.withContentWeb")}
-                </span>
+                <span>{t("reviews.feed.filters.withContentWeb")}</span>
               </button>
             }
           />
@@ -568,11 +626,13 @@ function ProfileReviewListView({
                 {activeRating != null && withContent
                   ? t("reviews.game.ratingsFilter.activeSummaryStarAndText", {
                       rating: formatFeedRating(activeRating, language),
+                      range: ratingRange,
                     })
                   : activeRating != null
                     ? t("reviews.profile.filterSummary", {
                         count: activeBucketCount ?? 0,
                         rating: formatFeedRating(activeRating, language),
+                        range: ratingRange,
                       })
                     : t("reviews.game.ratingsFilter.activeSummaryWithText")}
               </p>
@@ -586,7 +646,14 @@ function ProfileReviewListView({
             </div>
           )}
           <div className={styles.body}>
-            <div className={styles.feedColumn} ref={feedColumnRef}>
+            <div
+              id={listPanelId}
+              role="tabpanel"
+              aria-labelledby={getReviewListToolbarTabId(listPanelId, sort)}
+              tabIndex={0}
+              className={styles.feedColumn}
+              ref={feedColumnRef}
+            >
               {renderList()}
             </div>
             {showRail && focusedItem && (
@@ -613,14 +680,10 @@ function ProfileReviewListView({
           breakpoints={[0.9, 1]}
           initialBreakpoint={0.9}
           expandToScroll
-          classNames={{
-            content: styles.mobileSheetModal,
-            body: cn("p-0", styles.mobileSheetContent),
-          }}
+          styles={sheetModalStyles}
         >
           {mobileFocusItem && (
             <div className={styles.mobileSheet}>
-              <div className={styles.sheetHandle} aria-hidden />
               <ReviewFocusPanel
                 item={mobileFocusItem}
                 layout={"mobile"}

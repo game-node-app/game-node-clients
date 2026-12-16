@@ -203,7 +203,7 @@
 }
 
 .mobileTextBody {
-  max-width: none;
+  max-width: 700px;
   font-size: 15px;
   line-height: 24px;
 }
@@ -213,7 +213,10 @@
 }
 
 .continueButton {
+  display: inline-flex;
+  min-height: 44px;
   align-self: flex-start;
+  align-items: center;
   margin-top: 10px;
   padding: 0;
   border: 0;
@@ -245,9 +248,11 @@
 
 .actionButton {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -276,7 +281,10 @@
 }
 
 .compactAvatarControl {
+  min-width: 44px;
+  min-height: 44px;
   flex-shrink: 0;
+  justify-content: center;
 }
 
 .coverMobileControl {
@@ -305,16 +313,18 @@
   display: flex;
   min-width: 0;
   flex-wrap: nowrap;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 8px;
 }
 
 .compactName {
-  display: block;
+  display: -webkit-box;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
   font-size: 14px;
   line-height: 20px;
   font-weight: 600;
@@ -329,6 +339,7 @@
 
 .compactTime {
   flex-shrink: 0;
+  padding-top: 1px;
   white-space: nowrap;
   font-size: 13px;
   line-height: 18px;
@@ -341,16 +352,19 @@
   min-height: 18px;
   margin-top: 4px;
   flex-wrap: nowrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
 }
 
 .compactContext {
+  display: -webkit-box;
   margin: 0;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
   font-size: 13px;
   line-height: 18px;
   color: var(--gn-text-subtle);
@@ -358,6 +372,7 @@
 
 .compactStars {
   flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .compactMenu {
@@ -544,7 +559,7 @@
 
 .cursorRetryButton {
   display: inline-flex;
-  height: 36px;
+  height: 44px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;

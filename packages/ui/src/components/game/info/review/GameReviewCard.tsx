@@ -77,6 +77,11 @@ export function GameReviewCard({
           review={review}
           onEditStart={onEditStart}
           compact
+          ariaLabel={
+            username
+              ? t("reviews.feed.actions.reviewActions", { username })
+              : undefined
+          }
         />
       </header>
 

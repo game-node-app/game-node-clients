@@ -12,6 +12,8 @@ export interface ItemDropdownProps extends PropsWithChildren {
   size?: ActionIconProps["size"];
   /** Icon size of the dots trigger. */
   iconSize?: number;
+  /** Contextual accessible name for the trigger (e.g. the review author). */
+  ariaLabel?: string;
 }
 
 /**
@@ -24,6 +26,7 @@ const ItemDropdown = ({
   children,
   size = "lg",
   iconSize = 30,
+  ariaLabel,
 }: ItemDropdownProps) => {
   const { t } = useTranslation();
   return (
@@ -33,7 +36,7 @@ const ItemDropdown = ({
           variant="subtle"
           c="dimmed"
           size={size}
-          aria-label={t("common.actions")}
+          aria-label={ariaLabel ?? t("common.actions")}
         >
           <IconDots size={iconSize} strokeWidth={3} />
         </ActionIcon>

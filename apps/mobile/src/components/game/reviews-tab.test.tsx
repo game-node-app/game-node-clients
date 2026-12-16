@@ -26,7 +26,7 @@ const translations: Record<string, string | { one: string; other: string }> = {
   "reviews.game.ratingsFilter.median": "Mediana {{median}}",
   "reviews.game.ratingsFilter.clear": "Limpar",
   "reviews.game.ratingsFilter.rowLabel":
-    "{{rating}} estrelas, {{count}} avaliações",
+    "{{range}} estrelas, {{count}} avaliações",
   "reviews.game.ratingsFilter.filterButton": "Filtrar",
   "reviews.game.ratingsFilter.filterButtonActive": "Filtrar · {{count}}",
   "reviews.game.ratingsFilter.sheetTitle": "Filtrar avaliações",
@@ -442,6 +442,9 @@ describe("GameRatingFilter", () => {
     ]);
     expect(rows[4].disabled).toBe(true);
     expect(rows[0].textContent).toContain("4");
+    expect(rows[0].textContent).toContain("4.5–5.0");
+    expect(rows[1].textContent).toContain("3.5–4.0");
+    expect(rows[0].getAttribute("aria-label")).toContain("4.5–5.0 estrelas");
     expect(
       rows[0].querySelector<HTMLElement>(
         '[data-slot="game-rating-filter-fill"]',

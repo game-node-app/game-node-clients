@@ -21,6 +21,7 @@ export * from "./MantineModalWrapper";
 export * from "./NotificationsManager";
 export * from "./RelativeDate";
 export * from "./RoundedIcon";
+export * from "./sheetModalStyles";
 export * from "./TextLink";
 export * from "./TitleLink";
 export * from "./LanguagePickerMenu/index";

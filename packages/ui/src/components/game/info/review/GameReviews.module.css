@@ -60,7 +60,7 @@
 
 .filterButton {
   display: inline-flex;
-  height: 40px;
+  height: 44px;
   align-items: center;
   gap: 8px;
   padding: 0 14px;
@@ -86,9 +86,11 @@
 
 .switchButton {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
-  padding: 0;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -122,7 +124,8 @@
   transition: background-color 150ms ease;
 }
 
-.switchButton[data-checked="true"] .switchTrack {
+.switchButton[data-checked="true"] .switchTrack,
+.filterSheetSwitchRow[data-checked="true"] .switchTrack {
   border-color: var(--gn-brand);
   background: var(--gn-brand);
 }
@@ -138,7 +141,8 @@
     background-color 150ms ease;
 }
 
-.switchButton[data-checked="true"] .switchKnob {
+.switchButton[data-checked="true"] .switchKnob,
+.filterSheetSwitchRow[data-checked="true"] .switchKnob {
   background: var(--gn-brand-filled-text);
   transform: translateX(10px);
 }
@@ -161,8 +165,12 @@
 }
 
 .clearFilterButton {
+  display: inline-flex;
+  min-height: 44px;
   flex-shrink: 0;
-  padding: 0;
+  align-items: center;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -375,6 +383,15 @@
   color: var(--gn-text);
 }
 
+.ratingRange {
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gn-text-subtle);
+  white-space: nowrap;
+}
+
 .ratingStar {
   flex-shrink: 0;
   color: var(--gn-brand);
@@ -481,9 +498,11 @@
 
 .actionButton {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -510,7 +529,7 @@
 .ownEditButton {
   display: inline-flex;
   width: 100%;
-  height: 40px;
+  height: 44px;
   align-items: center;
   justify-content: center;
   margin-top: 16px;
@@ -686,45 +705,26 @@
 
 /* Sheets ------------------------------------------------------------------ */
 
-.sheetModal {
-  --background: var(--gn-paper-5);
-  --border-radius: 20px 20px 0 0;
-}
-
-.sheetContent {
-  --background: var(--gn-paper-5);
-}
-
 .authorSheet,
 .filterSheet {
   display: flex;
   width: 100%;
   flex-direction: column;
-  border-radius: 20px 20px 0 0;
-  background: var(--gn-paper-5);
   color: var(--gn-text);
 }
 
 .authorSheet {
-  padding: 0 16px 32px;
+  padding: 16px 16px 32px;
 }
 
 .filterSheet {
-  padding: 0 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
-.sheetHandle {
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 14px;
-  flex-shrink: 0;
-  border-radius: 999px;
-  background: var(--gn-line-strong);
-}
-
-/* ion-modal already draws its own drag handle; keep only the spacing. */
-:global(ion-modal) .sheetHandle {
-  visibility: hidden;
+/* Ionic draws the sheet drag handle itself; leave room above the content. */
+:global(ion-modal) .authorSheet,
+:global(ion-modal) .filterSheet {
+  padding-top: 28px;
 }
 
 .authorSheetHeader {
@@ -747,6 +747,7 @@
 
 .authorSheetName {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 20px;
   line-height: 26px;
   font-weight: 700;
@@ -827,10 +828,23 @@
 
 .filterSheetSwitchRow {
   display: flex;
+  width: 100%;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 18px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.filterSheetSwitchRow:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
 }
 
 .filterSheetSwitchCopy {
@@ -841,6 +855,7 @@
 }
 
 .filterSheetSwitchTitle {
+  display: block;
   margin: 0;
   font-size: 15px;
   line-height: 20px;
@@ -849,6 +864,7 @@
 }
 
 .filterSheetSwitchDesc {
+  display: block;
   margin: 0;
   font-size: 13px;
   line-height: 18px;

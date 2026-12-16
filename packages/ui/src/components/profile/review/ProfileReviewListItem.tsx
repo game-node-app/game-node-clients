@@ -121,6 +121,13 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
                   `${gameReviewsHref}&editReviewId=${encodeURIComponent(review.id)}`,
                 )
               }
+              ariaLabel={
+                review.profile?.username
+                  ? t("reviews.feed.actions.reviewActions", {
+                      username: review.profile.username,
+                    })
+                  : undefined
+              }
             />
           </Group>
           <Box px="xs" pb={6} className="flex-1 text-sm text-dimmed">

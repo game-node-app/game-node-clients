@@ -246,28 +246,34 @@
   min-width: 0;
   flex-direction: column;
   align-items: stretch;
+  transition: opacity 180ms ease;
+}
+
+.rulerColumn[data-dimmed="true"] {
+  opacity: 0.28;
+}
+
+.rulerFilterControl {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
   padding: 0;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition:
-    opacity 180ms ease,
-    background-color 180ms ease;
 }
 
-.rulerColumn:disabled {
+.rulerFilterControl:disabled {
   cursor: default;
 }
 
-.rulerColumn:focus-visible {
+.rulerFilterControl:focus-visible {
   outline: 2px solid var(--gn-media-text);
   outline-offset: 3px;
-}
-
-.rulerColumn[data-dimmed="true"] {
-  opacity: 0.28;
 }
 
 .rulerCovers {
@@ -300,10 +306,19 @@
   display: block;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
   border-radius: 3px;
+  aspect-ratio: 3 / 4;
   background: var(--gn-paper-4);
   cursor: pointer;
+}
+
+.rulerCover:focus-visible {
+  outline: 2px solid var(--gn-media-text);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
 }
 
 .page[data-layout="mobile"] .rulerCover {
@@ -658,9 +673,11 @@
 
 .switchButton {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
-  padding: 0;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -1508,8 +1525,11 @@
 }
 
 .commentsToggleButton {
+  display: inline-flex;
+  min-height: 44px;
   align-self: flex-start;
-  padding: 0;
+  align-items: center;
+  padding: 0 4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -1850,9 +1870,12 @@
   height: 100%;
   min-height: 0;
   flex-direction: column;
-  border-radius: 20px 20px 0 0;
-  background: var(--gn-paper-5);
+  padding-top: 16px;
   color: var(--gn-text);
+}
+
+:global(ion-modal) .commentsSheet {
+  padding-top: 28px;
 }
 
 .commentsSheetHeader {
@@ -1897,6 +1920,10 @@
   color: var(--gn-text-chalk);
 }
 
+.commentsSheetTranslation {
+  margin-top: 2px;
+}
+
 .commentsSheetDivider {
   height: 1px;
   width: 100%;
@@ -1916,7 +1943,6 @@
   flex-shrink: 0;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--gn-line);
-  background: var(--gn-paper-5);
 }
 
 .commentsSheetComposerBox {
@@ -1925,36 +1951,16 @@
 
 /* Mobile bottom sheet ----------------------------------------------------- */
 
-.mobileSheetModal {
-  --background: var(--gn-paper-5);
-  --border-radius: 20px 20px 0 0;
-}
-
-.mobileSheetContent {
-  --background: var(--gn-paper-5);
-}
-
 .mobileSheet {
   display: flex;
   width: 100%;
   flex-direction: column;
-  padding: 0 16px 32px;
-  border-radius: 20px 20px 0 0;
-  background: var(--gn-paper-5);
+  padding: 16px 16px 32px;
   color: var(--gn-text);
 }
 
-.sheetHandle {
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 14px;
-  border-radius: 999px;
-  background: var(--gn-line-strong);
-}
-
-/* ion-modal already draws its own drag handle; keep only the spacing. */
-:global(ion-modal) .sheetHandle {
-  visibility: hidden;
+:global(ion-modal) .mobileSheet {
+  padding-top: 28px;
 }
 
 /* Wide screen index ------------------------------------------------------- */

@@ -562,11 +562,34 @@ describe("ProfileViewMainPage overview reviews", () => {
       name: /reviews\.profile\.overviewViewAll/,
     });
     expect(seeAll.textContent).toContain('"count":12');
+    expect(screen.getByText("reviews.profile.overviewNoText")).toBeTruthy();
     expect(
       screen.queryByText(
         /reviews\.profile\.emptyOwnTitle|reviews\.profile\.emptyTitle/,
       ),
     ).toBeNull();
+  });
+
+  it("shows a retry action when the overview reviews query fails", () => {
+    const feed = createFeed([], {
+      isError: true,
+      summary: { total: 0, median: null, buckets: [] },
+    });
+    renderWithProviders(
+      <ProfileViewMainPage
+        userId={"user-1"}
+        reviewsFeed={feed}
+        totalReviews={0}
+        onNavigate={vi.fn()}
+      />,
+      { client: createClient() },
+    );
+
+    expect(screen.getByText("reviews.feed.empty.errorTitle")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "reviews.feed.empty.errorAction" }),
+    );
+    expect(feed.refetch).toHaveBeenCalledTimes(1);
   });
 
   it("renders the empty reviews state on the overview for own and other profiles", () => {
@@ -630,7 +653,7 @@ describe("ProfileReviewListView", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "reviews.profile.title" }),
+      screen.getByRole("heading", { name: /reviews\.profile\.mobileTitle/ }),
     ).toBeTruthy();
 
     await waitFor(() => {
@@ -713,6 +736,104 @@ describe("ProfileReviewListView", () => {
     });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     expect(calls.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("renders the profile identity heading at the requested level with a back link and full ARIA tabs", async () => {
+    const items = [
+      makeContextualItem({ id: "aria-1", content: "<p>Review aria</p>" }),
+    ];
+    const calls: FeedCall[] = [];
+    const spy = mockProfileFeed((...args) => {
+      calls.push(args);
+      return makeResponse(items);
+    });
+    const client = createClient();
+    seedStats(client, items);
+    const { container } = renderWithProviders(
+      <ProfileReviewListView
+        userId={"user-1"}
+        layout={"web"}
+        headingLevel={2}
+        showBackLink
+      />,
+      { client, viewport: 1440 },
+    );
+
+    await waitFor(() => {
+      expect(
+        container.querySelector('[data-review-id="aria-1"]'),
+      ).not.toBeNull();
+    });
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: /reviews\.profile\.mobileTitle/,
+      }),
+    ).toBeTruthy();
+    expect(container.querySelector("h1")).toBeNull();
+    const backLink = screen.getByRole("link", {
+      name: /profile\.overview\.back/,
+    });
+    expect(backLink.getAttribute("href")).toBe("/profile/user-1");
+
+    const recentTab = screen.getByRole("tab", {
+      name: "reviews.profile.tabs.recent",
+    });
+    const ratingTab = screen.getByRole("tab", {
+      name: "reviews.profile.tabs.rating",
+    });
+    const panel = screen.getByRole("tabpanel");
+    expect(recentTab.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.getAttribute("aria-labelledby")).toBe(recentTab.id);
+    expect(recentTab.tabIndex).toBe(0);
+    expect(ratingTab.tabIndex).toBe(-1);
+
+    recentTab.focus();
+    fireEvent.keyDown(recentTab, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(ratingTab.getAttribute("aria-selected")).toBe("true");
+      expect(spy).toHaveBeenLastCalledWith(
+        "user-1",
+        "rating",
+        undefined,
+        undefined,
+        undefined,
+        20,
+      );
+    });
+    expect(document.activeElement).toBe(ratingTab);
+    expect(panel.getAttribute("aria-labelledby")).toBe(ratingTab.id);
+
+    fireEvent.keyDown(ratingTab, { key: "Home" });
+    await waitFor(() => {
+      expect(recentTab.getAttribute("aria-selected")).toBe("true");
+    });
+    expect(calls.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("keeps the title on mobile web viewports when showTitle is enabled", async () => {
+    const items = [
+      makeContextualItem({ id: "mobile-title-1", content: "<p>Review</p>" }),
+    ];
+    mockProfileFeed(() => makeResponse(items));
+    const client = createClient();
+    seedStats(client, items);
+    const { container } = renderWithProviders(
+      <ProfileReviewListView userId={"user-1"} layout={"web"} />,
+      { client, viewport: 390 },
+    );
+
+    await waitFor(() => {
+      expect(
+        container.querySelector('[data-review-id="mobile-title-1"]'),
+      ).not.toBeNull();
+    });
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: /reviews\.profile\.mobileTitle/,
+      }),
+    ).toBeTruthy();
   });
 
   it("renders one contextual-review-item per consecutive score-only review without a group", async () => {
@@ -926,13 +1047,11 @@ describe("ProfileReviewListView", () => {
         container.querySelector('[data-review-id="mobile-1"]'),
       ).not.toBeNull();
     });
-    expect(
-      screen.queryByRole("heading", { name: "reviews.profile.title" }),
-    ).toBeNull();
+    expect(screen.queryByRole("heading")).toBeNull();
     expect(container.textContent).toContain("reviews.profile.summaryMobile");
     expect(
       screen.getByRole("switch", {
-        name: "reviews.feed.filters.withContentMobile",
+        name: "reviews.feed.filters.withContentWeb",
       }),
     ).toBeTruthy();
 
@@ -1011,6 +1130,79 @@ describe("ProfileReviewListView", () => {
         undefined,
         20,
       );
+    });
+  });
+
+  it("uses the translated excerpt in the mobile comments sheet", async () => {
+    vi.spyOn(
+      TranslationsService,
+      "translationControllerGetPreferencesV1",
+    ).mockResolvedValue({ autoTranslate: true, keepOriginal: [] });
+    vi.spyOn(
+      TranslationsService,
+      "translationControllerFindTranslationsV1",
+    ).mockResolvedValue([
+      {
+        sourceId: "mobile-comments-translated",
+        sourceLanguage: "pt",
+        targetLocale: "pt-BR",
+        content: "<p>Trecho traduzido</p>",
+      },
+    ] as never);
+    const item = makeContextualItem({
+      id: "mobile-comments-translated",
+      content: "<p>Review comentada</p>",
+      statistics: {
+        viewsCount: 0,
+        likesCount: 0,
+        commentsCount: 1,
+        isLiked: false,
+        isViewed: false,
+      },
+    });
+    mockProfileFeed(() =>
+      makeResponse([item], {
+        summary: { total: 1, median: 4, buckets: [] },
+      }),
+    );
+    vi.spyOn(
+      CommentService,
+      "commentControllerFindAllCursorV1",
+    ).mockResolvedValue({
+      data: [],
+      nextCursor: null,
+      hasNextPage: false,
+      totalItems: 0,
+    });
+    const client = createClient();
+    seedStats(client, [item]);
+    const { container } = renderWithProviders(
+      <ProfileReviewListView
+        userId={"user-1"}
+        layout={"mobile"}
+        showTitle={false}
+      />,
+      { client, viewport: 390 },
+    );
+
+    await waitFor(() => {
+      expect(
+        container.querySelector(
+          '[data-review-id="mobile-comments-translated"]',
+        ),
+      ).not.toBeNull();
+    });
+    fireEvent.click(
+      container.querySelector<HTMLButtonElement>(
+        '[data-slot="review-feed-comment-button"]',
+      ) as HTMLButtonElement,
+    );
+    const modal = await screen.findByTestId("mobile-sheet-modal");
+    const excerpt = modal.querySelector(
+      '[data-slot="review-comments-sheet-summary"] p:nth-of-type(2)',
+    );
+    await waitFor(() => {
+      expect(excerpt?.textContent).toBe("Trecho traduzido");
     });
   });
 

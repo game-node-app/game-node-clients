@@ -15,12 +15,56 @@
   gap: 8px;
 }
 
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.identityRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
 .title {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 28px;
   line-height: 36px;
   font-weight: 700;
   color: var(--gn-text);
+}
+
+.page[data-layout="mobile"] .title {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.backLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  color: var(--gn-text-subtle);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: var(--gn-text);
+  text-decoration: underline;
+}
+
+.backLink:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
 }
 
 .summary {
@@ -44,9 +88,11 @@
 
 .switchButton {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 10px;
-  padding: 0;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -128,7 +174,11 @@
 }
 
 .clearFilterButton {
-  padding: 0;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 4px;
+  margin-inline: -4px;
   border: 0;
   background: transparent;
   color: var(--gn-text-subtle);
@@ -232,36 +282,16 @@
 
 /* Mobile bottom sheet ----------------------------------------------------- */
 
-.mobileSheetModal {
-  --background: var(--gn-paper-5);
-  --border-radius: 20px 20px 0 0;
-}
-
-.mobileSheetContent {
-  --background: var(--gn-paper-5);
-}
-
 .mobileSheet {
   display: flex;
   width: 100%;
   flex-direction: column;
-  padding: 0 16px 32px;
-  border-radius: 20px 20px 0 0;
-  background: var(--gn-paper-5);
+  padding: 16px 16px 32px;
   color: var(--gn-text);
 }
 
-.sheetHandle {
-  width: 36px;
-  height: 4px;
-  margin: 10px auto 14px;
-  border-radius: 999px;
-  background: var(--gn-line-strong);
-}
-
-/* ion-modal already draws its own drag handle; keep only the spacing. */
-:global(ion-modal) .sheetHandle {
-  visibility: hidden;
+:global(ion-modal) .mobileSheet {
+  padding-top: 28px;
 }
 
 @media (prefers-reduced-motion: reduce) {
