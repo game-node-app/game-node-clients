@@ -1,0 +1,27 @@
+/* Sticky right rail shared by the review feed, profile and game page. */
+
+.rail {
+  --gn-review-rail-top: calc(var(--app-shell-header-offset, 0px) + 16px);
+  position: sticky;
+  top: var(--gn-review-rail-top);
+  display: flex;
+  min-width: 0;
+  max-height: calc(100vh - var(--gn-review-rail-top) - 16px);
+  max-height: calc(100dvh - var(--gn-review-rail-top) - 16px);
+  align-self: start;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rail[data-spacing="comfortable"] {
+  gap: 24px;
+}
+
+.rail > * {
+  flex-shrink: 0;
+}
+
+.rail > [data-slot="review-author-rail"] {
+  flex: 1 1 auto;
+  min-height: 0;
+}

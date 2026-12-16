@@ -259,7 +259,6 @@
 .focusRail {
   width: 336px;
   flex-shrink: 0;
-  align-self: stretch;
 }
 
 @media (min-width: 1800px) {

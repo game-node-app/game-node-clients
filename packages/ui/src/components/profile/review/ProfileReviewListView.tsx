@@ -733,15 +733,14 @@ function ProfileReviewListView({
               {renderList()}
             </div>
             {showRail && focusedItem && (
-              <aside className={styles.focusRail}>
-                <ReviewFocusPanel
-                  item={focusedItem}
-                  layout={"web"}
-                  preferredPlatformIds={feed.viewer?.preferredPlatformIds}
-                  showOtherReviews={false}
-                  isOwnProfile={isOwnProfile}
-                />
-              </aside>
+              <ReviewFocusPanel
+                item={focusedItem}
+                layout={"web"}
+                preferredPlatformIds={feed.viewer?.preferredPlatformIds}
+                showOtherReviews={false}
+                isOwnProfile={isOwnProfile}
+                className={styles.focusRail}
+              />
             )}
           </div>
         </>

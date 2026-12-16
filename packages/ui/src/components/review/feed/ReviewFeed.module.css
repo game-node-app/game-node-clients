@@ -1631,29 +1631,6 @@
 
 /* Focus rail / panel ------------------------------------------------------ */
 
-.focusRail {
-  --gn-focus-rail-top: calc(var(--app-shell-header-offset, 0px) + 16px);
-  position: sticky;
-  top: var(--gn-focus-rail-top);
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  max-height: calc(100vh - var(--gn-focus-rail-top) - 16px);
-  max-height: calc(100dvh - var(--gn-focus-rail-top) - 16px);
-  align-self: start;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.focusRail > * {
-  flex-shrink: 0;
-}
-
-.focusRail > [data-slot="review-author-rail"] {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
 .focusArt {
   overflow: hidden;
   width: 100%;

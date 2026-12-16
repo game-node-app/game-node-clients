@@ -15,6 +15,7 @@ import { useUrlState } from "#@/components/general/hooks/useUrlState";
 import { ContextualReviewItem } from "#@/components/review/feed/ContextualReviewItem";
 import { ReviewAuthorRail } from "#@/components/review/feed/ReviewAuthorRail";
 import { ReviewCommentsSheet } from "#@/components/review/feed/ReviewCommentsSheet";
+import { ReviewSideRail } from "#@/components/review/feed/ReviewSideRail";
 import { ReviewFeedCursorFooter } from "#@/components/review/feed/ReviewFeedCursorFooter";
 import { ReviewFeedState } from "#@/components/review/feed/ReviewFeedState";
 import {
@@ -576,7 +577,11 @@ export function GameInfoReviewScreen({
         </div>
 
         {showSideColumn && (
-          <aside className={styles.sideColumn} data-slot="game-reviews-side">
+          <ReviewSideRail
+            spacing="comfortable"
+            className={styles.sideColumn}
+            data-slot="game-reviews-side"
+          >
             <GameRatingFilter
               layout="web"
               distribution={distribution}
@@ -615,7 +620,7 @@ export function GameInfoReviewScreen({
                 <ReviewAuthorRail item={focusedItem} layout="web" />
               </>
             )}
-          </aside>
+          </ReviewSideRail>
         )}
       </div>
 

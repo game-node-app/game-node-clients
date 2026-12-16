@@ -30,6 +30,7 @@ import { createErrorNotification, Link, Modal, cn } from "#@/util";
 import { notifications } from "@mantine/notifications";
 import styles from "./ReviewFeed.module.css";
 import { ReviewAuthorRail } from "./ReviewAuthorRail";
+import { ReviewSideRail } from "./ReviewSideRail";
 import { getFeedCoverSrc } from "./feedImage";
 import { formatFeedMonth, formatFeedScore, getFeedLocale } from "./feedModel";
 
@@ -55,6 +56,7 @@ export interface ReviewFocusPanelProps {
   isOwnProfile?: boolean;
   /** Called after the review editor saves a review. */
   onReviewSaved?: () => void;
+  className?: string;
 }
 
 type ShelfStatus = "planned" | "playing" | "finished";
@@ -159,6 +161,7 @@ export function ReviewFocusPanel({
   showOtherReviews = true,
   isOwnProfile = false,
   onReviewSaved,
+  className,
 }: ReviewFocusPanelProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage || i18n.language || "en";
@@ -394,11 +397,8 @@ export function ReviewFocusPanel({
     };
   })();
 
-  return (
-    <div
-      className={cn(layout === "web" && styles.focusRail)}
-      data-slot={"review-feed-focus-panel"}
-    >
+  const content = (
+    <>
       <div className={styles.focusArt}>
         {panelArt && (
           <img
@@ -514,6 +514,23 @@ export function ReviewFocusPanel({
           </Suspense>
         )}
       </Modal>
+    </>
+  );
+
+  if (layout === "web") {
+    return (
+      <ReviewSideRail
+        className={cn(styles.focusRail, className)}
+        data-slot={"review-feed-focus-panel"}
+      >
+        {content}
+      </ReviewSideRail>
+    );
+  }
+
+  return (
+    <div className={cn(className)} data-slot={"review-feed-focus-panel"}>
+      {content}
     </div>
   );
 }
