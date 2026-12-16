@@ -1,7 +1,7 @@
+import { useEffect, useId, useRef } from "react";
 import { ModalComponentProps } from "#@/util";
 import { Modal } from "@mantine/core";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
-import { useId } from "react";
 
 const MantineModalWrapper = (props: ModalComponentProps) => {
   const {
@@ -9,6 +9,11 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
     initialBreakpoint,
     onBreakpointChange,
     expandToScroll,
+    onDismissed,
+    dialogLabel,
+    opened,
+    title,
+    classNames,
     ...modalProps
   } = props;
   const scopeId = `modal:${useId()}`;
@@ -19,13 +24,31 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
   void onBreakpointChange;
   void expandToScroll;
 
+  const wasOpened = useRef(opened);
+  useEffect(() => {
+    if (wasOpened.current && !opened) {
+      onDismissed?.();
+    }
+    wasOpened.current = opened;
+  }, [opened, onDismissed]);
+
+  const hasHiddenTitle = !title && !!dialogLabel;
+  const modalTitle = title ?? dialogLabel;
+  const modalClassNames = hasHiddenTitle
+    ? {
+        ...classNames,
+        header: ["sr-only", classNames?.header].filter(Boolean).join(" "),
+      }
+    : classNames;
+
   return (
-    <HotkeysProvider
-      scope={scopeId}
-      exclusive
-      enabled={Boolean(modalProps.opened)}
-    >
-      <Modal {...modalProps} title={props.title} />
+    <HotkeysProvider scope={scopeId} exclusive enabled={Boolean(opened)}>
+      <Modal
+        {...modalProps}
+        opened={opened}
+        title={modalTitle}
+        classNames={modalClassNames}
+      />
     </HotkeysProvider>
   );
 };

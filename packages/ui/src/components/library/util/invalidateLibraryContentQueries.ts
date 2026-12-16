@@ -24,6 +24,9 @@ const LIBRARY_CONTENT_QUERY_PREFIXES: readonly (readonly unknown[])[] = [
   ["activities"],
   // Library-size achievements.
   ["achievements", "progress"],
+  // Review feeds render viewer shelf status and library context.
+  ["reviews", "profile-feed"],
+  ["reviews", "feed"],
   // Importer lists hide games already in the library (`excludeInLibrary`).
   ["importer", "entries"],
   // Picker counts and suggestions ("What to play?") come from library contents.

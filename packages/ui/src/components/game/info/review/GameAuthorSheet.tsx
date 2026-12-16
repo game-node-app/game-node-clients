@@ -20,6 +20,7 @@ import { GameAuthorRail } from "./GameAuthorRail";
 export interface GameAuthorSheetProps {
   item: ReviewFeedItemDto | null;
   onClose: () => void;
+  onDismissed?: () => void;
   onLinkClick: (
     href: string,
     event: ReactMouseEvent<HTMLAnchorElement>,
@@ -29,6 +30,7 @@ export interface GameAuthorSheetProps {
 export function GameAuthorSheet({
   item,
   onClose,
+  onDismissed,
   onLinkClick,
 }: GameAuthorSheetProps) {
   const { t, i18n } = useTranslation();
@@ -42,22 +44,26 @@ export function GameAuthorSheet({
   const isFollowing = followStatus.data?.isFollowing ?? false;
 
   const followMutation = useMutation({
-    mutationFn: async (action: "register" | "remove") => {
-      if (!targetUserId) return;
+    mutationFn: async ({
+      action,
+      targetUserId: followedUserId,
+    }: {
+      action: "register" | "remove";
+      targetUserId: string;
+    }) => {
       if (action === "register") {
         if (isFollowing) return;
         await FollowService.followControllerRegisterFollowV1({
-          followedUserId: targetUserId,
+          followedUserId,
         });
         return;
       }
       await FollowService.followControllerRemoveFollowV1({
-        followedUserId: targetUserId,
+        followedUserId,
       });
     },
-    onSuccess: () => {
-      if (!targetUserId) return;
-      void invalidateFollowedUserQueries(queryClient, targetUserId);
+    onSuccess: (_data, variables) => {
+      void invalidateFollowedUserQueries(queryClient, variables.targetUserId);
       void queryClient.invalidateQueries({
         queryKey: ["user", "follow", "info"],
       });
@@ -103,6 +109,7 @@ export function GameAuthorSheet({
     <Modal
       opened={item != null}
       onClose={onClose}
+      onDismissed={onDismissed}
       withCloseButton={false}
       padding={0}
       breakpoints={[0.9, 1]}
@@ -150,7 +157,11 @@ export function GameAuthorSheet({
                   void redirectToAuth();
                   return;
                 }
-                followMutation.mutate(isFollowing ? "remove" : "register");
+                if (!targetUserId) return;
+                followMutation.mutate({
+                  action: isFollowing ? "remove" : "register",
+                  targetUserId,
+                });
               }}
             >
               {t(

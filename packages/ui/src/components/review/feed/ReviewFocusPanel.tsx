@@ -1,8 +1,9 @@
 import {
   lazy,
   Suspense,
+  useCallback,
+  useRef,
   useState,
-  type ComponentType,
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import {
@@ -12,8 +13,10 @@ import {
 } from "@tanstack/react-query";
 import { useTranslation } from "@repo/locales";
 import {
+  ApiError,
   CollectionsEntriesService,
   CreateUpdateCollectionEntryDto,
+  type CollectionEntry,
   type ProfileReviewsFeedResponseDto,
   type ReviewFeedItemDto,
   type ReviewFeedPaginatedResponseDto,
@@ -61,11 +64,35 @@ export interface ReviewFocusPanelProps {
 
 type ShelfStatus = "planned" | "playing" | "finished";
 
+interface ShelfEntryPatch {
+  status: ShelfStatus;
+  platformIds: number[];
+  visibility?: string;
+  collectionIds?: string[];
+}
+
+interface ShelfMutationVariables {
+  gameId: number;
+  status: ShelfStatus;
+  viewerId?: string;
+  preferredPlatformIds: number[];
+  fallbackPlatformIds: number[];
+  snapshotEntry?: {
+    collectionIds: string[];
+    platformIds: number[];
+    visibility?: string;
+  };
+}
+
+interface ShelfMutationResult extends ShelfEntryPatch {
+  gameId: number;
+  viewerId?: string;
+}
+
 function patchFeedItemsViewerEntry<T extends { data: ReviewFeedItemDto[] }>(
   current: InfiniteData<T> | undefined,
   gameId: number,
-  status: ShelfStatus,
-  platformIds: number[],
+  patch: ShelfEntryPatch,
   now: string,
 ): InfiniteData<T> | undefined {
   if (!current) return current;
@@ -76,18 +103,19 @@ function patchFeedItemsViewerEntry<T extends { data: ReviewFeedItemDto[] }>(
       if (item.gameId !== gameId) return item;
       pageChanged = true;
       const previous = item.focus.viewerEntry;
+      const status = patch.status;
       return {
         ...item,
         focus: {
           ...item.focus,
           viewerEntry: {
             status: status as ReviewFeedViewerEntryDto["status"],
-            visibility: previous?.visibility ?? "public",
+            visibility: patch.visibility ?? previous?.visibility ?? "public",
             plannedAt:
               previous?.plannedAt ?? (status === "planned" ? now : null),
             finishedAt: status === "finished" ? now : null,
-            collectionIds: previous?.collectionIds ?? [],
-            platformIds,
+            collectionIds: patch.collectionIds ?? previous?.collectionIds ?? [],
+            platformIds: patch.platformIds,
           },
         },
       };
@@ -101,28 +129,32 @@ function patchFeedItemsViewerEntry<T extends { data: ReviewFeedItemDto[] }>(
 
 function patchReviewFeedViewerEntry(
   queryClient: ReturnType<typeof useQueryClient>,
+  viewerId: string | undefined,
   gameId: number,
-  status: ShelfStatus,
-  platformIds: number[],
+  patch: ShelfEntryPatch,
 ) {
   const now = new Date().toISOString();
-  const patch = <T extends { data: ReviewFeedItemDto[] }>(
+  const viewerPartition = viewerId ?? null;
+  const belongsToViewer = (query: { queryKey: readonly unknown[] }) =>
+    query.queryKey[query.queryKey.length - 1] === viewerPartition;
+  const update = <T extends { data: ReviewFeedItemDto[] }>(
     current: InfiniteData<T> | undefined,
-  ) => patchFeedItemsViewerEntry(current, gameId, status, platformIds, now);
+  ) => patchFeedItemsViewerEntry(current, gameId, patch, now);
   queryClient.setQueriesData<InfiniteData<ReviewFeedPaginatedResponseDto>>(
-    { queryKey: ["reviews", "feed", "list"] },
-    patch,
+    {
+      queryKey: ["reviews", "feed", "list"],
+      predicate: belongsToViewer,
+    },
+    update,
   );
   queryClient.setQueriesData<InfiniteData<ProfileReviewsFeedResponseDto>>(
-    { queryKey: ["reviews", "profile-feed"] },
-    patch,
+    {
+      queryKey: ["reviews", "profile-feed"],
+      predicate: belongsToViewer,
+    },
+    update,
   );
 }
-
-const ReviewEditorView = GameInfoReviewEditorView as unknown as ComponentType<{
-  gameId: number;
-  onReviewSaved?: () => void;
-}>;
 
 export function ReviewFocusPanel({
   item,
@@ -142,50 +174,142 @@ export function ReviewFocusPanel({
   const focus = item.focus;
   const entry = focus.viewerEntry;
 
-  const [editorOpened, setEditorOpened] = useState(false);
+  const [editorSession, setEditorSession] = useState<{
+    id: number;
+    editMode: boolean;
+  } | null>(null);
+  const editorSessionRef = useRef(0);
 
-  const shelfMutation = useMutation({
-    mutationFn: async (status: ShelfStatus) => {
-      let platformIds = [...(entry?.platformIds ?? [])];
+  const openEditor = useCallback((editMode: boolean) => {
+    editorSessionRef.current += 1;
+    setEditorSession({ id: editorSessionRef.current, editMode });
+  }, []);
+
+  const closeEditor = useCallback((id?: number | null) => {
+    if (id != null && id !== editorSessionRef.current) return;
+    editorSessionRef.current += 1;
+    setEditorSession(null);
+  }, []);
+
+  const handleEditorSaved = useCallback(
+    (id: number) => {
+      if (id !== editorSessionRef.current) return;
+      closeEditor(id);
+      onReviewSaved?.();
+    },
+    [closeEditor, onReviewSaved],
+  );
+
+  const shelfMutation = useMutation<
+    ShelfMutationResult,
+    Error,
+    ShelfMutationVariables
+  >({
+    mutationFn: async ({
+      gameId,
+      status,
+      viewerId,
+      preferredPlatformIds: preferredIds,
+      fallbackPlatformIds,
+      snapshotEntry,
+    }) => {
+      let currentEntry: CollectionEntry | null = null;
+      let entryUnavailable = false;
+      try {
+        currentEntry =
+          await CollectionsEntriesService.collectionsEntriesControllerFindOwnEntryByGameIdV1(
+            gameId,
+          );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) {
+          currentEntry = null;
+        } else {
+          entryUnavailable = true;
+        }
+      }
+
+      let platformIds = entryUnavailable
+        ? [...(snapshotEntry?.platformIds ?? [])]
+        : (currentEntry?.ownedPlatforms?.map((platform) => platform.id) ?? []);
       if (platformIds.length === 0) {
-        platformIds = (preferredPlatformIds ?? []).filter((platformId) =>
+        platformIds = preferredIds.filter((platformId) =>
           Number.isFinite(platformId),
         );
       }
       if (platformIds.length === 0) {
-        const fallbackPlatform = focus.game.platformIds?.[0];
+        const fallbackPlatform = fallbackPlatformIds[0];
         if (fallbackPlatform != null) platformIds = [fallbackPlatform];
       }
       if (platformIds.length === 0) {
         throw new Error(t("reviews.feed.focus.noPlatform"));
       }
 
+      const collectionIds = entryUnavailable
+        ? [...(snapshotEntry?.collectionIds ?? [])]
+        : (currentEntry?.collections?.map((collection) => collection.id) ?? []);
+      const visibility = (
+        entryUnavailable ? snapshotEntry?.visibility : currentEntry?.visibility
+      ) as CreateUpdateCollectionEntryDto.visibility | undefined;
       const now = new Date().toISOString();
       await CollectionsEntriesService.collectionsEntriesControllerCreateOrUpdateV1(
         {
-          gameId: item.gameId,
-          collectionIds: entry?.collectionIds ?? [],
+          gameId,
+          collectionIds,
           platformIds,
           status: status as CreateUpdateCollectionEntryDto.status,
-          visibility: entry?.visibility as
-            | CreateUpdateCollectionEntryDto.visibility
-            | undefined,
+          visibility,
           startedAt: status === "playing" ? now : undefined,
           finishedAt: status === "finished" ? now : undefined,
         },
       );
-      return { status, platformIds };
+      return {
+        gameId,
+        status,
+        platformIds,
+        viewerId,
+        visibility,
+        collectionIds,
+      };
     },
-    onSuccess: ({ status, platformIds }) => {
+    onSuccess: ({
+      gameId,
+      status,
+      platformIds,
+      viewerId,
+      visibility,
+      collectionIds,
+    }) => {
       void invalidateLibraryContentQueries(queryClient);
       void queryClient.invalidateQueries({ queryKey: ["collection-entries"] });
-      patchReviewFeedViewerEntry(queryClient, item.gameId, status, platformIds);
+      patchReviewFeedViewerEntry(queryClient, viewerId, gameId, {
+        status,
+        platformIds,
+        visibility,
+        collectionIds,
+      });
       notifications.show({
         message: t("library.notifications.statusUpdated"),
       });
     },
     onError: createErrorNotification,
   });
+
+  const updateShelf = (status: ShelfStatus) => {
+    shelfMutation.mutate({
+      gameId: item.gameId,
+      status,
+      viewerId: userId,
+      preferredPlatformIds: preferredPlatformIds ?? [],
+      fallbackPlatformIds: focus.game.platformIds ?? [],
+      snapshotEntry: entry
+        ? {
+            collectionIds: entry.collectionIds,
+            platformIds: entry.platformIds,
+            visibility: entry.visibility,
+          }
+        : undefined,
+    });
+  };
 
   const gameHref = `/game/${item.gameId}?tab=reviews`;
   const profileHref = `/profile/${item.profileUserId}`;
@@ -238,7 +362,8 @@ export function ReviewFocusPanel({
       return {
         label: t("reviews.profile.editReview"),
         disabled: false,
-        onClick: () => setEditorOpened(true),
+        kind: "edit" as const,
+        editMode: true,
       };
     }
     if (!signedIn) return null;
@@ -246,14 +371,16 @@ export function ReviewFocusPanel({
       return {
         label: t("reviews.feed.focus.wantToPlay"),
         disabled: shelfMutation.isPending,
-        onClick: () => shelfMutation.mutate("planned"),
+        kind: "shelf" as const,
+        status: "planned" as const,
       };
     }
     if (entry.status === "planned") {
       return {
         label: t("reviews.feed.focus.startPlaying"),
         disabled: shelfMutation.isPending,
-        onClick: () => shelfMutation.mutate("playing"),
+        kind: "shelf" as const,
+        status: "playing" as const,
       };
     }
     if (entry.status === "finished") {
@@ -262,13 +389,15 @@ export function ReviewFocusPanel({
           ? t("reviews.feed.focus.editReview")
           : t("reviews.feed.focus.writeReview"),
         disabled: shelfMutation.isPending,
-        onClick: () => setEditorOpened(true),
+        kind: "edit" as const,
+        editMode: focus.viewerHasReview,
       };
     }
     return {
       label: t("reviews.feed.focus.markFinished"),
       disabled: shelfMutation.isPending,
-      onClick: () => shelfMutation.mutate("finished"),
+      kind: "shelf" as const,
+      status: "finished" as const,
     };
   })();
 
@@ -343,7 +472,13 @@ export function ReviewFocusPanel({
               type={"button"}
               className={styles.focusButton}
               disabled={primaryAction.disabled || shelfMutation.isPending}
-              onClick={primaryAction.onClick}
+              onClick={() => {
+                if (primaryAction.kind === "edit") {
+                  openEditor(primaryAction.editMode);
+                } else {
+                  updateShelf(primaryAction.status);
+                }
+              }}
               data-slot={"review-feed-focus-primary"}
             >
               {primaryAction.label}
@@ -427,19 +562,17 @@ export function ReviewFocusPanel({
       )}
 
       <Modal
-        opened={editorOpened}
-        onClose={() => setEditorOpened(false)}
+        opened={editorSession != null}
+        onClose={() => closeEditor(editorSession?.id)}
         title={t("reviews.feed.focus.reviewModalTitle")}
         size={"xl"}
       >
-        {editorOpened && (
+        {editorSession != null && (
           <Suspense fallback={<CenteredLoading />}>
-            <ReviewEditorView
+            <GameInfoReviewEditorView
               gameId={item.gameId}
-              onReviewSaved={() => {
-                setEditorOpened(false);
-                onReviewSaved?.();
-              }}
+              editMode={editorSession.editMode}
+              onReviewSaved={() => handleEditorSaved(editorSession.id)}
             />
           </Suspense>
         )}

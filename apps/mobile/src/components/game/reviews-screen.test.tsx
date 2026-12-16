@@ -391,14 +391,15 @@ function TestModal(props: ModalComponentProps) {
     initialBreakpoint: props.initialBreakpoint,
     withCloseButton: props.withCloseButton,
   });
-  const { opened, onClose } = props;
+  const { opened, onClose, onDismissed } = props;
   const wasOpened = React.useRef(opened);
   React.useEffect(() => {
     if (wasOpened.current && !opened) {
       onClose?.();
+      onDismissed?.();
     }
     wasOpened.current = opened;
-  }, [opened, onClose]);
+  }, [opened, onClose, onDismissed]);
   if (!props.opened) return null;
   return React.createElement(
     "div",
@@ -615,10 +616,9 @@ describe("GameInfoReviewScreen desktop", () => {
     state.score = makeScore(12, 4.5, { 5: 4, 4: 3, 3: 2, 2: 2, 1: 1 });
     const { wrapper, push } = createWrapper("tab=reviews");
 
-    const page = render(
-      <GameInfoReviewScreen gameId={7} gameName="Hades" />,
-      { wrapper },
-    );
+    const page = render(<GameInfoReviewScreen gameId={7} gameName="Hades" />, {
+      wrapper,
+    });
 
     expect(
       screen.getByRole("heading", { name: "Avaliações da comunidade" }),
@@ -1023,11 +1023,23 @@ describe("GameInfoReviewScreen desktop", () => {
     );
   });
 
-  it("shows the load-more error retry and the end-of-list caption", () => {
+  it("does not claim all reviews were seen on the Trending tab", () => {
     state.items = [makeItem("r1")];
     state.score = makeScore(12, 4, { 5: 4 });
     state.hasNextPage = false;
     const { wrapper } = createWrapper();
+    const page = render(<GameInfoReviewScreen gameId={7} />, { wrapper });
+
+    expect(
+      page.container.querySelector('[data-slot="review-feed-end"]'),
+    ).toBeNull();
+  });
+
+  it("shows the load-more error retry and the end-of-list caption on Recentes", () => {
+    state.items = [makeItem("r1")];
+    state.score = makeScore(12, 4, { 5: 4 });
+    state.hasNextPage = false;
+    const { wrapper } = createWrapper("reviewSort=recent");
     const page = render(<GameInfoReviewScreen gameId={7} />, { wrapper });
 
     expect(
@@ -1036,8 +1048,12 @@ describe("GameInfoReviewScreen desktop", () => {
     ).toBe("Você viu todas as 12 avaliações.");
 
     state.hasNextPage = true;
+    state.isError = true;
     state.isFetchNextPageError = true;
     page.rerender(<GameInfoReviewScreen gameId={7} />);
+    expect(
+      page.container.querySelector('[data-review-id="r1"]'),
+    ).not.toBeNull();
     expect(page.container.textContent).toContain(
       "Não foi possível carregar mais avaliações.",
     );
@@ -1270,7 +1286,7 @@ describe("GameInfoReviewScreen mobile", () => {
   it("passes the filtered review count (not activeFilterCount) to the cursor footer", () => {
     state.items = [makeItem("r1"), makeItem("r2")];
     state.score = makeScore(50, 4.5, { 4: 18, 5: 20 });
-    const { wrapper } = createWrapper("reviewRating=4");
+    const { wrapper } = createWrapper("reviewRating=4&reviewSort=recent");
     const page = render(<GameInfoReviewScreen gameId={7} layout="web" />, {
       wrapper,
     });

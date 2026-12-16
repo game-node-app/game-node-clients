@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   useInfiniteQuery,
   useQueryClient,
@@ -104,7 +104,32 @@ export function useGameReviewsFeed({
 
   const items: ReviewFeedItemDto[] = pages?.flatMap((page) => page.data) ?? [];
   const score = pages?.[0]?.score ?? null;
-  const ownReview = pages?.[0]?.ownReview ?? null;
+
+  const firstPage = pages?.[0];
+  const ownReviewKey = `${gameId}:${viewerId ?? ""}`;
+  const [lastOwnReview, setLastOwnReview] = useState<{
+    key: string;
+    ownReview: ReviewFeedItemDto | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!firstPage) return;
+    const nextOwnReview = firstPage.ownReview ?? null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- preserve the known own review while a filtered query loads
+    setLastOwnReview((previous) =>
+      previous?.key === ownReviewKey && previous.ownReview === nextOwnReview
+        ? previous
+        : { key: ownReviewKey, ownReview: nextOwnReview },
+    );
+  }, [firstPage, ownReviewKey]);
+
+  // `undefined` means the own-review lookup has not resolved yet; `null` means
+  // the server confirmed the viewer has no review for this game.
+  const ownReview: ReviewFeedItemDto | null | undefined = firstPage
+    ? (firstPage.ownReview ?? null)
+    : lastOwnReview?.key === ownReviewKey
+      ? lastOwnReview.ownReview
+      : undefined;
+
   const invalidate = () =>
     queryClient.invalidateQueries({ queryKey: queryKey.slice(0, 2) });
 

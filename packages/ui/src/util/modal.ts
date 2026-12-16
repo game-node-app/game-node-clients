@@ -6,6 +6,13 @@ import { buildPresenterComponent } from "#@/context";
 export interface ModalComponentProps extends PropsWithChildren<ModalProps> {
   title?: string;
   /**
+   * Accessible name for dialogs that render their own visible heading instead
+   * of using the presenter's `title`.
+   */
+  dialogLabel?: string;
+  /** Called once the modal finishes closing after `opened` becomes `false`. */
+  onDismissed?: () => void;
+  /**
    * Only valid for "ion-modal".
    */
   breakpoints?: number[];

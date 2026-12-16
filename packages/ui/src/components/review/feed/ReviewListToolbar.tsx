@@ -53,9 +53,7 @@ function getScrollTopOffset(toolbar: HTMLElement, headerBottom: number) {
     ionContent?.shadowRoot?.querySelector<HTMLElement>(".inner-scroll");
   if (!scroller) return 0;
   const scrollerRect = scroller.getBoundingClientRect();
-  const paddingTop =
-    Number.parseFloat(getComputedStyle(scroller).paddingTop) || 0;
-  return Math.round(headerBottom - scrollerRect.top - paddingTop);
+  return Math.round(headerBottom - scrollerRect.top);
 }
 
 function useStickyListToolbar(enabled: boolean) {

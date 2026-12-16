@@ -4,3 +4,4 @@
 
 export * from "./getCommentReportType";
 export * from "./getCommentStatisticsType";
+export * from "./invalidateCommentQueries";
