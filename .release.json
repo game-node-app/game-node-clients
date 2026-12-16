@@ -1,0 +1,24 @@
+{
+  "source": "edf740bf12859bfe8dbf79eda7e1673e620bbffb",
+  "changesets": [
+    ".changeset/review-feed-toolbar-stacking.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[54fd74fab8ff3c7f6961b445c8612ae871c4ea30...edf740bf12859bfe8dbf79eda7e1673e620bbffb]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/edf740bf12859bfe8dbf79eda7e1673e620bbffb",
+  "versions": {
+    "web": "1.50.1"
+  }
+}
