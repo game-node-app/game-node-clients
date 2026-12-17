@@ -18,7 +18,7 @@ import { getUsernameCooldownEnd } from "#@/components/profile/util/usernameCoold
 import { createErrorNotification, getErrorMessage } from "#@/util";
 
 /** Shown in `profile.usernameRules.minLength`. */
-const USERNAME_MIN_LENGTH = 5;
+const USERNAME_MIN_LENGTH = 3;
 /** Server limit (`UpdateProfileDto.username.maxLength`). */
 const USERNAME_MAX_LENGTH = 20;
 

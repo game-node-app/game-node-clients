@@ -68,7 +68,7 @@ const ProfileEditUsernameUpdate = ({ onClose }: Props) => {
             name={"username"}
             id={"username"}
             required
-            minLength={5}
+            minLength={3}
             defaultValue={profile.data?.username}
           />
           <List

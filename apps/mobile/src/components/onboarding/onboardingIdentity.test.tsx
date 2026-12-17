@@ -37,8 +37,12 @@ describe("resolveIdentityUsernameStatus", () => {
   });
 
   it("rejects a name outside the length rule immediately", () => {
-    expect(status("abc").state).toBe("invalid");
+    expect(status("ab").state).toBe("invalid");
     expect(status("a".repeat(21)).state).toBe("invalid");
+  });
+
+  it("accepts a three-character name", () => {
+    expect(status("kis").state).not.toBe("invalid");
   });
 
   it("reports a pending check while the name is still settling", () => {
