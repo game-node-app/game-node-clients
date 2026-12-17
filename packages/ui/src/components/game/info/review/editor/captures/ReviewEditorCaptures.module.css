@@ -380,6 +380,12 @@
   border-color: var(--gn-brand);
 }
 
+.captureBlock[data-merge-target="true"] {
+  border-style: dashed;
+  border-color: var(--gn-brand);
+  background: color-mix(in srgb, var(--gn-brand) 10%, transparent);
+}
+
 .captureGrid {
   display: grid;
   width: 100%;
@@ -407,6 +413,30 @@
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   background: var(--gn-paper-4);
+}
+
+.captureTileAction {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.captureTile:hover .captureTileAction,
+.captureTile:focus-within .captureTileAction,
+.captureGrid[data-layout="mobile"] .captureTileAction {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .captureTileAction {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .captureGrid[data-count="3"] > .captureTile {

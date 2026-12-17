@@ -4,7 +4,7 @@
     /*
     Reverts Tailwind preflight for Tiptap
      */
-    .tiptap * {
+    .tiptap *:not([data-node-view-wrapper]):not([data-node-view-wrapper] *) {
         all: revert;
     }
 
