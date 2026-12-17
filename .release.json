@@ -1,0 +1,28 @@
+{
+  "source": "207dcf5f3ffbb12f46b91625a84b8972903e72e8",
+  "changesets": [
+    ".changeset/great-trains-shop.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[39f8adff855c008c1658edf30756f20a644921f4...207dcf5f3ffbb12f46b91625a84b8972903e72e8]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/207dcf5f3ffbb12f46b91625a84b8972903e72e8",
+  "versions": {
+    "web": "1.51.2",
+    "mobile": "1.50.3"
+  }
+}
