@@ -64,11 +64,11 @@ export function SupporterAccentPicker({
     draft && draft.base === accentColor ? draft.text : accentColor ?? "";
   const isInvalid = Boolean(invalid && invalid.base === accentColor);
 
-  const commit = () => {
-    const normalized = normalizeAccentHex(value);
+  const commit = (text: string) => {
+    const normalized = normalizeAccentHex(text);
 
     if (!normalized) {
-      setInvalid({ base: accentColor, text: value });
+      setInvalid({ base: accentColor, text });
       return;
     }
 
@@ -133,8 +133,8 @@ export function SupporterAccentPicker({
             setDraft({ base: accentColor, text: next });
             setInvalid(null);
           }}
-          onChangeEnd={commit}
-          onBlur={commit}
+          onChangeEnd={(next) => commit(next)}
+          onBlur={(event) => commit(event.currentTarget.value)}
           format={"hex"}
           fixOnBlur={false}
           w={120}

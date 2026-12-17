@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SupporterAccentPicker } from "../../../../../packages/ui/src/components/supporter/perks/SupporterAccentPicker";
 
@@ -81,14 +82,39 @@ describe("SupporterAccentPicker", () => {
     ).toBe("false");
   });
 
-  it("commits a typed valid color in uppercase on blur", () => {
+  it("commits a typed valid color in uppercase without waiting for blur", () => {
     const { onChange } = renderPicker(null);
     const input = getColorInput();
 
     fireEvent.change(input, { target: { value: "#ff8800" } });
-    fireEvent.blur(input);
 
     expect(onChange).toHaveBeenCalledWith("#FF8800");
+    expect(screen.queryByText("supporter.perks.accent.invalid")).toBeNull();
+  });
+
+  it("replaces one committed custom color with another without Reset", () => {
+    function ControlledPicker() {
+      const [accentColor, setAccentColor] = useState<string | null>(null);
+
+      return (
+        <MantineProvider>
+          <SupporterAccentPicker
+            accentColor={accentColor}
+            onChange={setAccentColor}
+          />
+        </MantineProvider>
+      );
+    }
+
+    render(<ControlledPicker />);
+    const input = getColorInput();
+
+    fireEvent.change(input, { target: { value: "#112233" } });
+    expect((input as HTMLInputElement).value).toBe("#112233");
+    expect(screen.queryByText("supporter.perks.accent.invalid")).toBeNull();
+
+    fireEvent.change(input, { target: { value: "#445566" } });
+    expect((input as HTMLInputElement).value).toBe("#445566");
     expect(screen.queryByText("supporter.perks.accent.invalid")).toBeNull();
   });
 
