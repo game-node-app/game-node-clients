@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --bun next dev",
+    "dev": "bun --bun next dev --turbopack",
     "build": "bun run lint && bun --bun next build",
     "start": "bun --bun next start",
     "lint": "bun --bun eslint src && bun ../../packages/config-eslint/bin/lint-css-colors.js src && bun ../../packages/config-eslint/bin/colors.js check",

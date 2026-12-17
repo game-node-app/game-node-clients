@@ -1,12 +1,16 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+/** @type {(phase: string) => import('next').NextConfig} */
+const nextConfig = (phase) => ({
   output: "standalone",
+  // Bun cannot resolve the hashed external module symlinks Turbopack writes to
+  // `.next/dev/node_modules`, so bundle pages-router server dependencies in dev.
+  bundlePagesRouterDependencies: phase === PHASE_DEVELOPMENT_SERVER,
   outputFileTracingRoot: path.join(__dirname, "../../"),
   outputFileTracingIncludes: {
     "/*": [
@@ -105,6 +109,6 @@ const nextConfig = {
       },
     ];
   },
-};
+});
 
 export default nextConfig;

@@ -30,8 +30,11 @@ export default mergeConfig(
             // Isolated per file like `threads`, but workers keep compiled
             // dependencies between files.
             pool: "vmThreads",
+            // Cap parallelism and per-worker heap so the suite stays within a
+            // few GB instead of spawning one ~1GB worker per CPU core.
+            maxWorkers: 2,
             // Contexts are not always collected: recycle a worker that grows.
-            vmMemoryLimit: "1GB",
+            vmMemoryLimit: "512MB",
           },
         },
         {
@@ -42,6 +45,7 @@ export default mergeConfig(
             name: "location",
             include: [LOCATION_TESTS],
             pool: "threads",
+            maxWorkers: 2,
           },
         },
       ],
