@@ -7,7 +7,7 @@ import {
 } from "@repo/wrapper/server";
 
 /** Same rule as the server (`PROFILE_USERNAME_MIN/MAX_LENGTH`). */
-export const ONBOARDING_USERNAME_MIN_LENGTH = 4;
+export const ONBOARDING_USERNAME_MIN_LENGTH = 3;
 export const ONBOARDING_USERNAME_MAX_LENGTH = 20;
 
 /** How long typing pauses before the availability request fires. */

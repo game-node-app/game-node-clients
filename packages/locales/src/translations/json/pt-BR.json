@@ -5626,7 +5626,7 @@
     },
     "usernameRules": {
       "cooldown": "Você só pode alterá-lo novamente após 30 dias",
-      "minLength": "Deve ter pelo menos 5 caracteres",
+      "minLength": "Deve ter pelo menos 3 caracteres",
       "unique": "Deve ser único"
     },
     "search": {
