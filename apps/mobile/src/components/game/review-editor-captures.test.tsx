@@ -508,6 +508,209 @@ describe("GameInfoReviewEditor captures", () => {
     );
   });
 
+  it("removes one capture from an existing multi-capture block", async () => {
+    state.review = makeReview(marker(["c1", "c2", "c3"]), [
+      makeCapture("c1"),
+      makeCapture("c2"),
+      makeCapture("c3"),
+    ]);
+    const view = renderView();
+    const original = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-slot="review-editor-capture-block"][data-capture-ids="c1,c2,c3"]',
+      );
+    await waitFor(() => expect(original()).not.toBeNull());
+
+    const removeButtons = Array.from(
+      original()!.querySelectorAll<HTMLButtonElement>(
+        '[data-slot="review-editor-capture-tile-remove"]',
+      ),
+    );
+    expect(removeButtons).toHaveLength(3);
+    expect(removeButtons[0].querySelector("svg")).not.toBeNull();
+
+    fireEvent.click(removeButtons[0]);
+    await waitFor(() =>
+      expect(
+        view.container.querySelector<HTMLElement>(
+          '[data-slot="review-editor-capture-block"][data-capture-ids="c2,c3"]',
+        ),
+      ).not.toBeNull(),
+    );
+    expect(original()).toBeNull();
+  });
+
+  it("merges a dragged capture block into another existing capture block", async () => {
+    state.review = makeReview(`${marker(["c1", "c2"])}${marker("c3")}`, [
+      makeCapture("c1"),
+      makeCapture("c2"),
+      makeCapture("c3"),
+    ]);
+    const view = renderView();
+    const target = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-slot="review-editor-capture-block"][data-capture-ids="c1,c2"]',
+      );
+    const source = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-slot="review-editor-capture-block"][data-capture-ids="c3"]',
+      );
+    await waitFor(() => expect(target()).not.toBeNull());
+    expect(source()).not.toBeNull();
+
+    const sourceBlock = source() as HTMLElement;
+    const dragHandle = sourceBlock.querySelector(
+      "[data-drag-handle]",
+    ) as HTMLElement;
+    const image = dragHandle.querySelector("img") as HTMLImageElement;
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: vi.fn(() => image),
+    });
+    if (!Range.prototype.getClientRects) {
+      Range.prototype.getClientRects = vi.fn(
+        () => [] as unknown as DOMRectList,
+      );
+    }
+    if (!Range.prototype.getBoundingClientRect) {
+      Range.prototype.getBoundingClientRect = vi.fn(
+        () =>
+          ({
+            x: 0,
+            y: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: 0,
+            height: 0,
+            toJSON: () => ({}),
+          }) as DOMRect,
+      );
+    }
+
+    const dataTransfer = createDataTransfer();
+    fireEvent.mouseDown(dragHandle, { clientX: 10, clientY: 10 });
+    fireEvent.dragStart(image, { dataTransfer, clientX: 10, clientY: 10 });
+    fireEvent.dragOver(target() as HTMLElement, {
+      dataTransfer,
+      clientX: 10,
+      clientY: 10,
+    });
+    await waitFor(() =>
+      expect(
+        target()?.querySelector('[data-merge-target="true"]'),
+      ).not.toBeNull(),
+    );
+    fireEvent.drop(target() as HTMLElement, {
+      dataTransfer,
+      clientX: 10,
+      clientY: 10,
+    });
+
+    await waitFor(() =>
+      expect(
+        view.container.querySelector(
+          '[data-slot="review-editor-capture-block"][data-capture-ids="c1,c2,c3"]',
+        ),
+      ).not.toBeNull(),
+    );
+    expect(source()).toBeNull();
+    expect(captureBlocks(view.container)).toHaveLength(1);
+  });
+
+  it("merges dragged pending upload blocks and publishes one ordered marker", async () => {
+    const createSpy = vi.spyOn(
+      ReviewsService,
+      "reviewsControllerCreateOrUpdateV1",
+    );
+    const view = renderView();
+    await waitFor(() => expect(editorRoot(view.container)).not.toBeNull());
+
+    dropFiles(view.container, [
+      new File(["one"], "one.png", { type: "image/png" }),
+    ]);
+    await waitFor(() =>
+      expect(pendingCaptureBlocks(view.container)).toHaveLength(1),
+    );
+    dropFiles(view.container, [
+      new File(["two"], "two.png", { type: "image/png" }),
+    ]);
+    await waitFor(() =>
+      expect(pendingCaptureBlocks(view.container)).toHaveLength(2),
+    );
+
+    const blocks = pendingCaptureBlocks(view.container);
+    const targetBlock = blocks.find(
+      (block) => block.querySelector('img[alt="one.png"]') != null,
+    ) as HTMLElement;
+    const sourceBlock = blocks.find(
+      (block) => block.querySelector('img[alt="two.png"]') != null,
+    ) as HTMLElement;
+    expect(targetBlock).toBeDefined();
+    expect(sourceBlock).toBeDefined();
+
+    const dragHandle = sourceBlock.querySelector(
+      "[data-drag-handle]",
+    ) as HTMLElement;
+    const image = dragHandle.querySelector('img[alt="two.png"]') as HTMLElement;
+    Object.defineProperty(document, "elementFromPoint", {
+      configurable: true,
+      value: vi.fn(() => image),
+    });
+    if (!Range.prototype.getClientRects) {
+      Range.prototype.getClientRects = vi.fn(
+        () => [] as unknown as DOMRectList,
+      );
+    }
+    if (!Range.prototype.getBoundingClientRect) {
+      Range.prototype.getBoundingClientRect = vi.fn(
+        () =>
+          ({
+            x: 0,
+            y: 0,
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            width: 0,
+            height: 0,
+            toJSON: () => ({}),
+          }) as DOMRect,
+      );
+    }
+
+    const dataTransfer = createDataTransfer();
+    fireEvent.mouseDown(dragHandle, { clientX: 10, clientY: 10 });
+    fireEvent.dragStart(image, { dataTransfer, clientX: 10, clientY: 10 });
+    fireEvent.dragOver(targetBlock, {
+      dataTransfer,
+      clientX: 10,
+      clientY: 10,
+    });
+    fireEvent.drop(targetBlock, {
+      dataTransfer,
+      clientX: 10,
+      clientY: 10,
+    });
+
+    await waitFor(() =>
+      expect(pendingCaptureBlocks(view.container)).toHaveLength(1),
+    );
+    const mergedGrid = pendingCaptureBlocks(view.container)[0].querySelector(
+      '[data-slot="review-editor-capture-pending"]',
+    );
+    expect(mergedGrid).toHaveAttribute("data-count", "2");
+    expect(mergedGrid?.querySelectorAll("img")).toHaveLength(2);
+
+    fireEvent.click(publishButton(view.container));
+    await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
+    const payload = createSpy.mock.calls[0][0] as { content?: string };
+    expect(payload.content).toContain(
+      '<div data-review-captures="accepted-one.png,accepted-two.png"></div>',
+    );
+  });
+
   it("reorders an existing capture by dragging and dropping it", async () => {
     state.review = makeReview(
       `<p>Antes</p>${marker("c1")}<p>Depois</p>${marker("c2")}`,
@@ -1145,6 +1348,89 @@ describe("GameInfoReviewEditor captures", () => {
     expect(CapturesService.capturesControllerRemoveV1).not.toHaveBeenCalled();
   });
 
+  it("groups three dropped files into one visible 3-tile block and publishes one marker", async () => {
+    const createSpy = vi.spyOn(
+      ReviewsService,
+      "reviewsControllerCreateOrUpdateV1",
+    );
+    const view = renderView();
+    await waitFor(() => expect(editorRoot(view.container)).not.toBeNull());
+
+    dropFiles(view.container, [
+      new File(["one"], "ultra-1.png", { type: "image/png" }),
+      new File(["two"], "ultra-2.png", { type: "image/png" }),
+      new File(["three"], "ultra-3.png", { type: "image/png" }),
+    ]);
+    await waitFor(() =>
+      expect(pendingCaptureBlocks(view.container)).toHaveLength(1),
+    );
+    expect(captureBlocks(view.container)).toHaveLength(1);
+    const grid = pendingCaptureBlocks(view.container)[0].querySelector(
+      '[data-slot="review-editor-capture-pending"]',
+    );
+    expect(grid).toHaveAttribute("data-count", "3");
+    expect(grid?.querySelectorAll("img")).toHaveLength(3);
+    expect(
+      view.container.querySelector(
+        '[data-slot="review-editor-capture-counter"]',
+      )?.textContent,
+    ).toContain("3 de 10");
+    expect(uploadState.handler).not.toHaveBeenCalled();
+
+    fireEvent.click(publishButton(view.container));
+    await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
+    const payload = createSpy.mock.calls[0][0] as { content?: string };
+    expect(payload.content).toContain(
+      '<div data-review-captures="accepted-ultra-1.png,accepted-ultra-2.png,accepted-ultra-3.png"></div>',
+    );
+    expect(payload.content?.match(/data-review-captures=/g)).toHaveLength(1);
+    expect(uploadState.handler).toHaveBeenCalledTimes(3);
+    expect(CapturesService.capturesControllerRemoveV1).not.toHaveBeenCalled();
+  });
+
+  it("chunks four dropped files into visible 3 + 1 blocks like picker selections", async () => {
+    const createSpy = vi.spyOn(
+      ReviewsService,
+      "reviewsControllerCreateOrUpdateV1",
+    );
+    const view = renderView();
+    await waitFor(() => expect(editorRoot(view.container)).not.toBeNull());
+
+    dropFiles(view.container, [
+      new File(["one"], "u1.png", { type: "image/png" }),
+      new File(["two"], "u2.png", { type: "image/png" }),
+      new File(["three"], "u3.png", { type: "image/png" }),
+      new File(["four"], "u4.png", { type: "image/png" }),
+    ]);
+    await waitFor(() =>
+      expect(pendingCaptureBlocks(view.container)).toHaveLength(2),
+    );
+    const grids = Array.from(
+      view.container.querySelectorAll<HTMLElement>(
+        '[data-slot="review-editor-capture-pending"]',
+      ),
+    );
+    expect(grids.map((grid) => grid.getAttribute("data-count"))).toEqual([
+      "3",
+      "1",
+    ]);
+    expect(
+      view.container.querySelector(
+        '[data-slot="review-editor-capture-counter"]',
+      )?.textContent,
+    ).toContain("4 de 10");
+
+    fireEvent.click(publishButton(view.container));
+    await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
+    const payload = createSpy.mock.calls[0][0] as { content?: string };
+    expect(payload.content).toContain(
+      '<div data-review-captures="accepted-u1.png,accepted-u2.png,accepted-u3.png"></div>',
+    );
+    expect(payload.content).toContain(
+      '<div data-review-captures="accepted-u4.png"></div>',
+    );
+  });
+
   it("removes pending local files without uploading or deleting them and uploads only the kept file on publish", async () => {
     const createSpy = vi.spyOn(
       ReviewsService,
@@ -1158,26 +1444,22 @@ describe("GameInfoReviewEditor captures", () => {
       new File(["two"], "two.png", { type: "image/png" }),
     ]);
     await waitFor(() =>
-      expect(pendingCaptureBlocks(view.container)).toHaveLength(2),
+      expect(pendingCaptureBlocks(view.container)).toHaveLength(1),
     );
+    const pendingBlock = pendingCaptureBlocks(view.container)[0];
+    const grid = pendingBlock.querySelector<HTMLElement>(
+      '[data-slot="review-editor-capture-pending"]',
+    );
+    expect(grid).toHaveAttribute("data-count", "2");
+    expect(grid?.querySelectorAll("img")).toHaveLength(2);
     expect(uploadState.handler).not.toHaveBeenCalled();
 
-    const removedBlock = pendingCaptureBlocks(view.container)[0];
-    fireEvent.click(removedBlock);
-    await waitFor(() =>
-      expect(
-        view.container.querySelector(
-          '[data-slot="review-editor-capture-actions"]',
-        ),
-      ).not.toBeNull(),
+    const removeButtons = pendingBlock.querySelectorAll<HTMLButtonElement>(
+      '[data-slot="review-editor-capture-tile-remove"]',
     );
-    fireEvent.click(
-      within(
-        view.container.querySelector(
-          '[data-slot="review-editor-capture-actions"]',
-        ) as HTMLElement,
-      ).getByRole("button", { name: "Remover" }),
-    );
+    expect(removeButtons).toHaveLength(2);
+    expect(removeButtons[0].querySelector("svg")).not.toBeNull();
+    fireEvent.click(removeButtons[0]);
     await waitFor(() =>
       expect(pendingCaptureBlocks(view.container)).toHaveLength(1),
     );
@@ -1462,8 +1744,13 @@ describe("GameInfoReviewEditor captures", () => {
       new File(["bad"], "bad.png", { type: "image/png" }),
     ]);
     await waitFor(() =>
-      expect(pendingCaptureBlocks(view.container)).toHaveLength(2),
+      expect(pendingCaptureBlocks(view.container)).toHaveLength(1),
     );
+    expect(
+      pendingCaptureBlocks(view.container)[0].querySelector(
+        '[data-slot="review-editor-capture-pending"]',
+      ),
+    ).toHaveAttribute("data-count", "2");
 
     fireEvent.click(publishButton(view.container));
     await waitFor(() =>
@@ -1484,14 +1771,15 @@ describe("GameInfoReviewEditor captures", () => {
     }) as never;
     fireEvent.click(publishButton(view.container));
     await waitFor(() => expect(createSpy).toHaveBeenCalledTimes(1));
-    expect(createSpy.mock.calls[0][0]).toMatchObject({
-      content: expect.stringContaining(
-        '<div data-review-captures="up-ok"></div>',
-      ),
-    });
-    expect(
-      (createSpy.mock.calls[0][0] as { content?: string }).content,
-    ).toContain('<div data-review-captures="up-bad-ok"></div>');
+    const content = (createSpy.mock.calls[0][0] as { content?: string })
+      .content;
+    expect(content).toContain(
+      '<div data-review-captures="up-ok,up-bad-ok"></div>',
+    );
+    expect(content).not.toContain('<div data-review-captures="up-ok"></div>');
+    expect(content).not.toContain(
+      '<div data-review-captures="up-bad-ok"></div>',
+    );
     expect(uploadedNames).toEqual(["good.png", "bad.png", "bad.png"]);
     expect(CapturesService.capturesControllerRemoveV1).not.toHaveBeenCalled();
   });

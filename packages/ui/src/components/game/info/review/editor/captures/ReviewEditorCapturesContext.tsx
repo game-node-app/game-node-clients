@@ -26,6 +26,11 @@ export interface ReviewEditorCapturesContextValue {
   moveBlock: (localId: string, direction: -1 | 1) => void;
   canMoveBlock: (localId: string, direction: -1 | 1) => boolean;
   removeBlock: (localId: string) => void;
+  removeCapture: (localId: string, captureId: string) => void;
+  beginCaptureDrag: (localId: string) => void;
+  endCaptureDrag: () => void;
+  canDropCaptureOn: (targetLocalId: string) => boolean;
+  mergeCaptureInto: (targetLocalId: string) => boolean;
   retryUpload: (localId: string) => void;
   removeUpload: (localId: string) => void;
   /** Read-only inline view (collection quick-review panel): no capture actions. */
@@ -44,6 +49,11 @@ const defaultContextValue: ReviewEditorCapturesContextValue = {
   moveBlock: noop,
   canMoveBlock: () => false,
   removeBlock: noop,
+  removeCapture: noop,
+  beginCaptureDrag: noop,
+  endCaptureDrag: noop,
+  canDropCaptureOn: () => false,
+  mergeCaptureInto: () => false,
   retryUpload: noop,
   removeUpload: noop,
   readOnly: true,

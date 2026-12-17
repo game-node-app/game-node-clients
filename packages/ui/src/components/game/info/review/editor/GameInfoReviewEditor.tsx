@@ -52,23 +52,29 @@ import {
 import { useEditorCaptureStates } from "./captures/useEditorCaptureStates";
 import { useReviewEditorLayout } from "./captures/useReviewEditorLayout";
 import {
+  canMergeCaptureBlocks,
   findTopLevelCaptureByLocalId,
+  findTopLevelCaptureByUploadId,
   getCaptureBlockReferenceCount,
   getSelectedCaptureLocalId,
   getTopLevelCaptureNodes,
   insertCaptureNodesAtCursor,
+  mergeCaptureBlocks,
   moveCaptureBlockByLocalId,
   removeCaptureBlockByLocalId,
   replaceCaptureBlockWithNodes,
   replaceDocumentWithChildren,
+  setCaptureBlockCaptureIds,
+  setCaptureBlockUploadIds,
 } from "./captures/reviewCaptureDocument";
 import {
   chunkCaptureSelection,
   createCaptureBlockNodeJson,
   createLocalReviewCaptureId,
-  createUploadPlaceholderNodeJson,
+  createUploadBlockNodesJson,
   MAX_REVIEW_CAPTURE_REFERENCES,
   normalizeCaptureIds,
+  normalizeUploadIds,
   REVIEW_CAPTURE_NODE_NAME,
   stripEditorCapturePlaceholders,
 } from "./captures/reviewEditorCaptureModel";
@@ -102,7 +108,9 @@ interface IGameInfoReviewEditorProps {
 }
 
 export const createDefaultReviewEditorExtensions = (placeholder: string) => [
-  StarterKit.configure({ trailingNode: false }),
+  // Capture merging draws its own drop target highlight; ProseMirror's
+  // dropcursor can stay behind after an intercepted merge drop.
+  StarterKit.configure({ trailingNode: false, dropcursor: false }),
   Placeholder.configure({
     placeholder,
   }),
@@ -177,6 +185,7 @@ const GameInfoReviewEditor = ({
   );
 
   const uploadPromisesRef = useRef<Map<string, Promise<void>>>(new Map());
+  const dragSourceLocalIdRef = useRef<string | null>(null);
   const [captureBlocks, setCaptureBlocks] = useState<
     ReturnType<typeof getTopLevelCaptureNodes>
   >([]);
@@ -211,27 +220,12 @@ const GameInfoReviewEditor = ({
   const disabledRef = useRef(disabled);
   disabledRef.current = disabled;
 
-  const updateNodeCaptureIds = useCallback(
-    (localId: string, captureIds: string[]) => {
+  const insertUploadBlockNodes = useCallback(
+    (uploadIds: readonly string[]) => {
       const editor = resolvedEditorRef.current;
-      if (!editor || editor.isDestroyed) return;
-      const target = findTopLevelCaptureByLocalId(editor, localId);
-      if (!target) return;
-      const tr = editor.state.tr.setNodeMarkup(target.pos, undefined, {
-        ...target.node.attrs,
-        captureIds,
-      });
-      editor.view.dispatch(tr);
-    },
-    [resolvedEditorRef],
-  );
-
-  const insertPlaceholderNodes = useCallback(
-    (localIds: readonly string[]) => {
-      const editor = resolvedEditorRef.current;
-      if (!editor || editor.isDestroyed || localIds.length === 0) return;
-      const nodes = localIds.map((localId) =>
-        editor.schema.nodeFromJSON(createUploadPlaceholderNodeJson(localId)),
+      if (!editor || editor.isDestroyed || uploadIds.length === 0) return;
+      const nodes = createUploadBlockNodesJson(uploadIds).map((json) =>
+        editor.schema.nodeFromJSON(json as JSONContent),
       );
       insertCaptureNodesAtCursor(editor, nodes);
     },
@@ -274,7 +268,6 @@ const GameInfoReviewEditor = ({
               },
             };
           });
-          updateNodeCaptureIds(localId, [accepted.id]);
         } catch (error) {
           if (!mountedRef.current) return;
           updateUploads((previous) => {
@@ -297,7 +290,7 @@ const GameInfoReviewEditor = ({
       uploadPromisesRef.current.set(localId, promise);
       return promise;
     },
-    [gameId, updateNodeCaptureIds, updateUploads],
+    [gameId, updateUploads],
   );
 
   const handleFiles = useCallback(
@@ -363,9 +356,9 @@ const GameInfoReviewEditor = ({
         }
         return next;
       });
-      insertPlaceholderNodes(uploadsToStart.map((entry) => entry.localId));
+      insertUploadBlockNodes(uploadsToStart.map((entry) => entry.localId));
     },
-    [insertPlaceholderNodes, resolvedEditorRef, t, updateUploads],
+    [insertUploadBlockNodes, resolvedEditorRef, t, updateUploads],
   );
   handleFilesRef.current = handleFiles;
 
@@ -497,22 +490,95 @@ const GameInfoReviewEditor = ({
     (localId: string) => {
       const editor = resolvedEditorRef.current;
       if (!editor) return;
+      const target = findTopLevelCaptureByLocalId(editor, localId);
       const removed = removeCaptureBlockByLocalId(editor, localId);
       if (!removed) return;
-      if (uploadsRef.current[localId]) {
-        discardLocalUpload(localId);
-        uploadPromisesRef.current.delete(localId);
+      const uploadIdsToDiscard = new Set(target?.uploadIds ?? []);
+      if (uploadsRef.current[localId]) uploadIdsToDiscard.add(localId);
+      for (const uploadId of uploadIdsToDiscard) {
+        discardLocalUpload(uploadId);
+        uploadPromisesRef.current.delete(uploadId);
       }
       setSelectedLocalId((current) => (current === localId ? null : current));
     },
     [discardLocalUpload, resolvedEditorRef],
   );
 
-  const removeUpload = useCallback(
-    (localId: string) => {
-      removeBlock(localId);
+  const removeCapture = useCallback(
+    (localId: string, captureId: string) => {
+      const editor = resolvedEditorRef.current;
+      if (!editor) return;
+      const block = findTopLevelCaptureByLocalId(editor, localId);
+      if (!block || !block.captureIds.includes(captureId)) return;
+      if (block.captureIds.length <= 1) {
+        removeBlock(localId);
+        return;
+      }
+      setCaptureBlockCaptureIds(
+        editor,
+        localId,
+        block.captureIds.filter((id) => id !== captureId),
+      );
     },
-    [removeBlock],
+    [removeBlock, resolvedEditorRef],
+  );
+
+  const beginCaptureDrag = useCallback((localId: string) => {
+    dragSourceLocalIdRef.current = localId;
+  }, []);
+
+  const endCaptureDrag = useCallback(() => {
+    dragSourceLocalIdRef.current = null;
+  }, []);
+
+  const canDropCaptureOn = useCallback(
+    (targetLocalId: string) =>
+      canMergeCaptureBlocks(
+        resolvedEditorRef.current,
+        dragSourceLocalIdRef.current,
+        targetLocalId,
+      ),
+    [resolvedEditorRef],
+  );
+
+  const mergeCaptureInto = useCallback(
+    (targetLocalId: string) => {
+      const sourceLocalId = dragSourceLocalIdRef.current;
+      dragSourceLocalIdRef.current = null;
+      if (!sourceLocalId || sourceLocalId === targetLocalId) return false;
+      const editor = resolvedEditorRef.current;
+      if (!editor) return false;
+      const merged = mergeCaptureBlocks(
+        editor,
+        sourceLocalId,
+        targetLocalId,
+      );
+      if (merged) setSelectedLocalId(null);
+      return merged;
+    },
+    [resolvedEditorRef],
+  );
+
+  const removeUpload = useCallback(
+    (uploadId: string) => {
+      const editor = resolvedEditorRef.current;
+      if (!editor) return;
+      const block = findTopLevelCaptureByUploadId(editor, uploadId);
+      if (!block) {
+        discardLocalUpload(uploadId);
+        uploadPromisesRef.current.delete(uploadId);
+        return;
+      }
+      if (!block.localId || block.uploadIds.length <= 1) {
+        removeBlock(block.localId ?? uploadId);
+        return;
+      }
+      const nextUploadIds = block.uploadIds.filter((id) => id !== uploadId);
+      setCaptureBlockUploadIds(editor, block.localId, nextUploadIds);
+      discardLocalUpload(uploadId);
+      uploadPromisesRef.current.delete(uploadId);
+    },
+    [discardLocalUpload, removeBlock, resolvedEditorRef],
   );
 
   const retryUpload = useCallback(
@@ -528,10 +594,9 @@ const GameInfoReviewEditor = ({
           errorMessage: undefined,
         },
       }));
-      updateNodeCaptureIds(localId, []);
       void runUpload(localId, upload.file);
     },
-    [runUpload, updateNodeCaptureIds, updateUploads],
+    [runUpload, updateUploads],
   );
 
   const openReplacePicker = useCallback(
@@ -580,13 +645,24 @@ const GameInfoReviewEditor = ({
         editor.schema.nodeFromJSON(json as JSONContent),
       );
       if (currentPicker?.mode === "replace") {
+        const target = findTopLevelCaptureByLocalId(
+          editor,
+          currentPicker.localId,
+        );
+        const uploadIdsToDiscard = new Set(target?.uploadIds ?? []);
+        if (uploadsRef.current[currentPicker.localId]) {
+          uploadIdsToDiscard.add(currentPicker.localId);
+        }
         const replaced = replaceCaptureBlockWithNodes(
           editor,
           currentPicker.localId,
           nodes,
         );
         if (replaced) {
-          discardLocalUpload(currentPicker.localId);
+          for (const uploadId of uploadIdsToDiscard) {
+            discardLocalUpload(uploadId);
+            uploadPromisesRef.current.delete(uploadId);
+          }
         } else {
           insertCaptureNodesAtCursor(editor, nodes);
         }
@@ -612,29 +688,37 @@ const GameInfoReviewEditor = ({
       }
 
       // Upload only the local files still referenced by the final content.
-      const referencedLocalIds = new Set<string>();
-      const pendingUploads: Array<{ localId: string; file: File }> = [];
+      const referencedUploadIds = new Set<string>();
+      const pendingUploads: Array<{ uploadId: string; file: File }> = [];
       editor.state.doc.forEach((child) => {
         if (child.type.name !== REVIEW_CAPTURE_NODE_NAME) return;
+        const uploadIds = normalizeUploadIds(child.attrs.uploadIds);
         const localId =
           typeof child.attrs.localId === "string" ? child.attrs.localId : null;
-        if (!localId) return;
-        const upload = uploadsRef.current[localId];
-        if (!upload) return;
-        referencedLocalIds.add(localId);
-        if (!upload.captureId && !uploadPromisesRef.current.has(localId)) {
-          pendingUploads.push({ localId, file: upload.file });
+        const childUploadIds =
+          uploadIds.length > 0
+            ? uploadIds
+            : localId && uploadsRef.current[localId]
+              ? [localId]
+              : [];
+        for (const uploadId of childUploadIds) {
+          const upload = uploadsRef.current[uploadId];
+          if (!upload) continue;
+          referencedUploadIds.add(uploadId);
+          if (!upload.captureId && !uploadPromisesRef.current.has(uploadId)) {
+            pendingUploads.push({ uploadId, file: upload.file });
+          }
         }
       });
       if (pendingUploads.length > 0) {
         await Promise.all(
-          pendingUploads.map(({ localId, file }) => runUpload(localId, file)),
+          pendingUploads.map(({ uploadId, file }) => runUpload(uploadId, file)),
         );
       }
 
       let uploadFailed = false;
-      for (const localId of referencedLocalIds) {
-        const upload = uploadsRef.current[localId];
+      for (const uploadId of referencedUploadIds) {
+        const upload = uploadsRef.current[uploadId];
         if (!upload || !upload.captureId || upload.status === "failed") {
           uploadFailed = true;
         }
@@ -653,10 +737,34 @@ const GameInfoReviewEditor = ({
           return;
         }
         const ids = normalizeCaptureIds(child.attrs.captureIds);
+        const uploadIds = normalizeUploadIds(child.attrs.uploadIds);
         const localId =
           typeof child.attrs.localId === "string" ? child.attrs.localId : null;
-        const upload = localId ? uploadsRef.current[localId] : undefined;
 
+        if (uploadIds.length > 0) {
+          const resolvedIds = uploadIds
+            .map((uploadId) => uploadsRef.current[uploadId]?.captureId)
+            .filter(
+              (captureId): captureId is string =>
+                !!captureId && !failedServerIds.has(captureId),
+            );
+          const normalizedIds = normalizeCaptureIds(resolvedIds);
+          if (normalizedIds.length === 0) {
+            changed = true;
+            return;
+          }
+          nextChildren.push(
+            editor.schema.nodes[REVIEW_CAPTURE_NODE_NAME].create({
+              captureIds: normalizedIds,
+              uploadIds: [],
+              localId,
+            }),
+          );
+          changed = true;
+          return;
+        }
+
+        const upload = localId ? uploadsRef.current[localId] : undefined;
         if (upload) {
           const captureId = upload.captureId!;
           if (
@@ -668,6 +776,7 @@ const GameInfoReviewEditor = ({
             nextChildren.push(
               editor.schema.nodes[REVIEW_CAPTURE_NODE_NAME].create({
                 captureIds: [captureId],
+                uploadIds: [],
                 localId,
               }),
             );
@@ -690,6 +799,7 @@ const GameInfoReviewEditor = ({
           nextChildren.push(
             editor.schema.nodes[REVIEW_CAPTURE_NODE_NAME].create({
               captureIds: kept,
+              uploadIds: [],
               localId,
             }),
           );
@@ -752,6 +862,12 @@ const GameInfoReviewEditor = ({
   const totalReferences = useMemo(() => {
     return captureBlocks.reduce((total, block) => {
       if (block.captureIds.length > 0) return total + block.captureIds.length;
+      if (block.uploadIds.length > 0) {
+        return (
+          total +
+          block.uploadIds.filter((uploadId) => !!uploads[uploadId]).length
+        );
+      }
       return total + (block.localId && uploads[block.localId] ? 1 : 0);
     }, 0);
   }, [captureBlocks, uploads]);
@@ -831,17 +947,27 @@ const GameInfoReviewEditor = ({
       moveBlock,
       canMoveBlock,
       removeBlock,
+      removeCapture,
+      beginCaptureDrag,
+      endCaptureDrag,
+      canDropCaptureOn,
+      mergeCaptureInto,
       retryUpload,
       removeUpload,
       readOnly: false,
     }),
     [
+      beginCaptureDrag,
+      canDropCaptureOn,
       canMoveBlock,
+      endCaptureDrag,
       getCaptureState,
       layout,
+      mergeCaptureInto,
       moveBlock,
       openReplacePicker,
       removeBlock,
+      removeCapture,
       removeUpload,
       retryUpload,
       selectBlock,

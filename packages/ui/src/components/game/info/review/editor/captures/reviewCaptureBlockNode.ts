@@ -12,7 +12,8 @@ import {
 /**
  * Atom block node for 1–3 review captures. It serializes to the exact
  * canonical marker `<div data-review-captures="uuid1,uuid2"></div>`; client
- * only attributes (localId, upload previews/status) are never rendered.
+ * only attributes (localId, uploadIds, upload previews/status) are never
+ * rendered.
  */
 export const ReviewCaptureBlockNode = Node.create({
   name: REVIEW_CAPTURE_NODE_NAME,
@@ -39,6 +40,14 @@ export const ReviewCaptureBlockNode = Node.create({
       localId: {
         default: null,
         parseHTML: () => createLocalReviewCaptureId(),
+        renderHTML: () => null,
+        rendered: false,
+      },
+      // Pending local upload slots (1–3) rendered in the editor grid until the
+      // publish converts them to `captureIds`. Never serialized to review HTML.
+      uploadIds: {
+        default: [],
+        parseHTML: () => [],
         renderHTML: () => null,
         rendered: false,
       },
