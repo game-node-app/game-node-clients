@@ -1,0 +1,33 @@
+{
+  "source": "d09641a23eaf840d6b8b460b362203599c810ad0",
+  "changesets": [
+    ".changeset/review-upload-grouping.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[1a3140ddf2b738a00f90e41b9d5f78a62d00fc74...d09641a23eaf840d6b8b460b362203599c810ad0]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch",
+    "admin": "patch"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/d09641a23eaf840d6b8b460b362203599c810ad0",
+  "versions": {
+    "web": "1.52.1",
+    "admin": "1.13.2",
+    "mobile": "1.51.1"
+  }
+}
