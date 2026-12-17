@@ -1,0 +1,22 @@
+{
+  "source": "bf6a55da739c35c5ead796c35796ecc77242b409",
+  "changesets": [
+    ".changeset/fix-mobile-daily-cta-clipboard-paste.md"
+  ],
+  "apps": [
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[34a05bfe90f16af4d1e91d7271f13a126f5789ba...bf6a55da739c35c5ead796c35796ecc77242b409]",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch"
+  },
+  "docker": [],
+  "mobile": true,
+  "ref": "releases/bf6a55da739c35c5ead796c35796ecc77242b409",
+  "versions": {
+    "mobile": "1.50.1"
+  }
+}
