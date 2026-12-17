@@ -187,4 +187,8 @@ export function invalidateCaptureContentQueries(
   invalidateAllCaptureQueries(queryClient);
   void queryClient.invalidateQueries({ queryKey: ["journal"] });
   void queryClient.invalidateQueries({ queryKey: ["userProfile"] });
+  // Reviews can reference captures; deleting or restricting a capture must
+  // refresh reader cards (omitted/reflowed blocks) and the editor hydration.
+  void queryClient.invalidateQueries({ queryKey: ["reviews"] });
+  void queryClient.invalidateQueries({ queryKey: ["review"] });
 }

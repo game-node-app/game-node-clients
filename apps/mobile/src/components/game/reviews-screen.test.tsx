@@ -561,6 +561,71 @@ function makeScore(
   };
 }
 
+function setReviewRect(
+  container: HTMLElement,
+  id: string,
+  top: number,
+  bottom: number,
+) {
+  const element = container.querySelector(
+    `[data-review-id="${id}"]`,
+  ) as HTMLElement;
+  element.getBoundingClientRect = () =>
+    ({
+      top,
+      bottom,
+      height: bottom - top,
+      left: 0,
+      right: 0,
+      width: 0,
+      x: 0,
+      y: top,
+      toJSON: () => ({}),
+    }) as DOMRect;
+}
+
+function mockScrollMetrics(metrics: {
+  innerHeight: number;
+  scrollHeight: number;
+  scrollY: number;
+}) {
+  const original = {
+    innerHeight: Object.getOwnPropertyDescriptor(window, "innerHeight"),
+    scrollHeight: Object.getOwnPropertyDescriptor(
+      document.documentElement,
+      "scrollHeight",
+    ),
+    scrollY: Object.getOwnPropertyDescriptor(window, "scrollY"),
+  };
+  Object.defineProperty(window, "innerHeight", {
+    configurable: true,
+    value: metrics.innerHeight,
+  });
+  Object.defineProperty(document.documentElement, "scrollHeight", {
+    configurable: true,
+    value: metrics.scrollHeight,
+  });
+  Object.defineProperty(window, "scrollY", {
+    configurable: true,
+    value: metrics.scrollY,
+  });
+  return () => {
+    if (original.innerHeight) {
+      Object.defineProperty(window, "innerHeight", original.innerHeight);
+    }
+    if (original.scrollHeight) {
+      Object.defineProperty(
+        document.documentElement,
+        "scrollHeight",
+        original.scrollHeight,
+      );
+    }
+    if (original.scrollY) {
+      Object.defineProperty(window, "scrollY", original.scrollY);
+    }
+  };
+}
+
 function resetState() {
   state.userId = undefined;
   state.entry = null;
@@ -761,6 +826,16 @@ describe("GameInfoReviewScreen desktop", () => {
       '[data-slot="game-own-review"]',
     ) as HTMLElement;
     expect(own).not.toBeNull();
+    const toolbar = page.container.querySelector(
+      '[data-slot="review-list-toolbar"]',
+    ) as HTMLElement;
+    const sideColumn = page.container.querySelector(
+      '[data-slot="game-reviews-side"]',
+    ) as HTMLElement;
+    expect(
+      own.compareDocumentPosition(toolbar) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(sideColumn.contains(own)).toBe(false);
     expect(own.textContent).toContain("Sua avaliação");
     expect(own.textContent).toContain("Curto e direto.");
     expect(own.textContent).toContain("12 h · Jogando");
@@ -918,22 +993,107 @@ describe("GameInfoReviewScreen desktop", () => {
       rail()?.querySelectorAll('[data-slot="review-author-rail-item"]'),
     ).toHaveLength(3);
 
-    fireEvent.mouseEnter(
-      page.container.querySelector('[data-review-id="r2"]') as HTMLElement,
-    );
-    expect(rail()?.textContent).toContain("Mais de Sol");
-    expect(rail()?.textContent).toContain("Hollow Knight");
-    expect(rail()?.textContent).not.toContain("Celeste");
+    const restoreMetrics = mockScrollMetrics({
+      innerHeight: 900,
+      scrollHeight: 2400,
+      scrollY: 0,
+    });
+    try {
+      // Reading line at 297 crosses r2.
+      setReviewRect(page.container, "r1", -300, -100);
+      setReviewRect(page.container, "r2", 150, 400);
+      setReviewRect(page.container, "r3", 500, 600);
+      fireEvent.scroll(window);
+      expect(rail()?.textContent).toContain("Mais de Sol");
+      expect(rail()?.textContent).toContain("Hollow Knight");
+      expect(rail()?.textContent).not.toContain("Celeste");
 
-    fireEvent.mouseEnter(
-      page.container.querySelector('[data-review-id="r3"]') as HTMLElement,
-    );
-    expect(rail()).toBeNull();
-    expect(
+      // Hovering another review does not steal focus from the reading line.
+      fireEvent.mouseEnter(
+        page.container.querySelector('[data-review-id="r3"]') as HTMLElement,
+      );
+      expect(rail()?.textContent).toContain("Mais de Sol");
+
+      // Reading line crosses r3, whose author has no other reviews.
+      setReviewRect(page.container, "r1", -400, -200);
+      setReviewRect(page.container, "r2", -150, -30);
+      setReviewRect(page.container, "r3", 150, 420);
+      fireEvent.scroll(window);
+      expect(rail()).toBeNull();
+      expect(
+        page.container.querySelector(
+          '[data-slot="game-reviews-author-hairline"]',
+        ),
+      ).toBeNull();
+      // The reserved slot stays in the layout so the rail does not shift.
+      expect(
+        page.container.querySelector('[data-slot="game-reviews-author-slot"]'),
+      ).not.toBeNull();
+    } finally {
+      restoreMetrics();
+    }
+  });
+
+  it("follows the closest review while scrolling and the last review at the bottom", () => {
+    state.items = [
+      makeItem("r1", {
+        username: "Luna",
+        otherReviews: [makeOtherReview("o1")],
+      }),
+      makeItem("r2", {
+        username: "Sol",
+        otherReviews: [makeOtherReview("s1", { gameName: "Hollow Knight" })],
+      }),
+      makeItem("r3", { username: "Ivo", otherReviews: [] }),
+      makeItem("r4", {
+        username: "Nova",
+        otherReviews: [makeOtherReview("n1", { gameName: "Celeste" })],
+      }),
+    ];
+    state.score = makeScore(10, 4, { 5: 4 });
+    const { wrapper } = createWrapper();
+    const page = render(<GameInfoReviewScreen gameId={7} />, { wrapper });
+    const rail = () =>
       page.container.querySelector(
-        '[data-slot="game-reviews-author-hairline"]',
-      ),
-    ).toBeNull();
+        '[data-slot="review-author-rail"]',
+      ) as HTMLElement | null;
+    const restoreMetrics = mockScrollMetrics({
+      innerHeight: 900,
+      scrollHeight: 2400,
+      scrollY: 0,
+    });
+    try {
+      // Reading line at 297 falls in the gap between r1 and r2, closer to r2.
+      setReviewRect(page.container, "r1", -100, 250);
+      setReviewRect(page.container, "r2", 260, 420);
+      setReviewRect(page.container, "r3", 500, 640);
+      setReviewRect(page.container, "r4", 800, 900);
+      fireEvent.scroll(window);
+      expect(rail()?.textContent).toContain("Mais de Sol");
+
+      // Reading line crosses r3, whose author has no other reviews.
+      setReviewRect(page.container, "r1", -400, -200);
+      setReviewRect(page.container, "r2", -150, -30);
+      setReviewRect(page.container, "r3", 150, 420);
+      fireEvent.scroll(window);
+      expect(rail()).toBeNull();
+      expect(
+        page.container.querySelector('[data-slot="game-reviews-author-slot"]'),
+      ).not.toBeNull();
+
+      // The bottom of the page activates the last review, which never reaches
+      // the reading line.
+      Object.defineProperty(window, "scrollY", {
+        configurable: true,
+        value: 1500,
+      });
+      setReviewRect(page.container, "r3", 50, 200);
+      setReviewRect(page.container, "r4", 420, 650);
+      fireEvent.scroll(window);
+      expect(rail()?.textContent).toContain("Mais de Nova");
+    } finally {
+      restoreMetrics();
+    }
   });
 
   it("renders one contextual-review-item per consecutive score-only review without a group on both layouts", () => {
@@ -1297,34 +1457,27 @@ describe("GameInfoReviewScreen mobile", () => {
     expect(footer?.textContent).not.toContain("Você viu a avaliação.");
   });
 
-  it("only sticks the toolbar on the native mobile layout", () => {
+  it("renders the review toolbar as non-sticky in both layouts", () => {
     state.items = [makeItem("r1")];
     state.score = makeScore(1, 4, { 4: 1 });
     const { wrapper } = createWrapper();
-    const web = render(<GameInfoReviewScreen gameId={7} layout="web" />, {
-      wrapper,
-    });
-    expect(
-      web.container
-        .querySelector('[data-slot="review-list-toolbar"]')
-        ?.getAttribute("data-sticky"),
-    ).toBeNull();
-    expect(
-      web.container.querySelector('[data-slot="review-feed-toolbar-sentinel"]'),
-    ).toBeNull();
-    web.unmount();
 
-    const mobile = render(<GameInfoReviewScreen gameId={7} layout="mobile" />, {
-      wrapper,
-    });
-    const toolbar = mobile.container.querySelector(
-      '[data-slot="review-list-toolbar"]',
-    );
-    const sentinel = mobile.container.querySelector(
-      '[data-slot="review-feed-toolbar-sentinel"]',
-    );
-    expect(toolbar?.getAttribute("data-sticky")).toBe("true");
-    expect(sentinel).not.toBeNull();
-    expect(sentinel?.nextElementSibling).toBe(toolbar);
+    for (const layout of ["web", "mobile"] as const) {
+      const page = render(<GameInfoReviewScreen gameId={7} layout={layout} />, {
+        wrapper,
+      });
+      const toolbar = page.container.querySelector(
+        '[data-slot="review-list-toolbar"]',
+      );
+      expect(toolbar).not.toBeNull();
+      expect(toolbar?.getAttribute("data-sticky")).toBeNull();
+      expect(toolbar?.getAttribute("data-scrolled")).toBeNull();
+      expect(
+        page.container.querySelector(
+          '[data-slot="review-feed-toolbar-sentinel"]',
+        ),
+      ).toBeNull();
+      page.unmount();
+    }
   });
 });

@@ -14,6 +14,12 @@ import {
 import { useUserProfile } from "../../profile/hooks/useUserProfile";
 import { UserAvatarGroup } from "../avatar";
 import { RichTextContent } from "../editor/RichTextContent";
+import {
+  countReviewCaptureIds,
+  stripReviewCaptureMarkers,
+} from "../../review/captures/reviewCaptureContent";
+import { hasReviewContent } from "../../review/util/hasReviewContent";
+import { useTranslation } from "@repo/locales";
 import { GameRating } from "../input";
 
 export interface ReviewCardProps {
@@ -30,6 +36,7 @@ export interface ReviewCardProps {
  */
 const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
   useOnMobile();
+  const { t } = useTranslation();
   const reviewQuery = useReview(reviewId, { refetchOnMount: false });
   const gameId = reviewQuery.data?.gameId;
   // Start author profile reads together right after the batched review query so
@@ -65,6 +72,12 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
     gameQuery.data.cover?.url,
     ImageSize.COVER_BIG_2X,
   );
+  const displayContent = stripReviewCaptureMarkers(translation.content);
+  const captureCount = Math.max(
+    reviewQuery.data.captures?.length ?? 0,
+    countReviewCaptureIds(reviewQuery.data.content),
+  );
+  const hasTextContent = hasReviewContent(displayContent);
 
   return (
     <Paper
@@ -107,10 +120,16 @@ const DEFAULT_TrendingReviewCard = ({ reviewId }: ReviewCardProps) => {
         </Group>
 
         <ContentTranslationSwap translation={translation}>
-          <RichTextContent
-            className={"line-clamp-[8]"}
-            content={translation.content}
-          />
+          {hasTextContent ? (
+            <RichTextContent
+              className={"line-clamp-[8]"}
+              content={displayContent}
+            />
+          ) : captureCount > 0 ? (
+            <p className={"m-0 line-clamp-[8]"}>
+              {t("reviews.captures.previewCount", { count: captureCount })}
+            </p>
+          ) : null}
         </ContentTranslationSwap>
         <ContentTranslationToggle translation={translation} tone="media" />
       </div>

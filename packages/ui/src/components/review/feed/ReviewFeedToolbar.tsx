@@ -1,4 +1,3 @@
-import type { Ref } from "react";
 import { useTranslation } from "@repo/locales";
 import styles from "./ReviewFeed.module.css";
 import { type ReviewFeedTab } from "./feedModel";
@@ -9,9 +8,7 @@ export interface ReviewFeedToolbarProps {
   onTabChange: (tab: ReviewFeedTab) => void;
   withContent: boolean;
   onWithContentChange: (checked: boolean) => void;
-  scrolled: boolean;
   isSignedIn: boolean;
-  toolbarRef?: Ref<HTMLDivElement>;
 }
 
 export function ReviewFeedToolbar({
@@ -20,9 +17,7 @@ export function ReviewFeedToolbar({
   onTabChange,
   withContent,
   onWithContentChange,
-  scrolled,
   isSignedIn,
-  toolbarRef,
 }: ReviewFeedToolbarProps) {
   const { t } = useTranslation();
   const tabs: ReviewFeedTab[] = isSignedIn
@@ -31,10 +26,8 @@ export function ReviewFeedToolbar({
 
   return (
     <div
-      ref={toolbarRef}
       className={styles.toolbar}
       data-layout={layout}
-      data-scrolled={layout === "mobile" ? scrolled : undefined}
       data-slot={"review-feed-toolbar"}
     >
       <div

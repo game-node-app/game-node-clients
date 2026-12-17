@@ -11,6 +11,7 @@
   align-self: start;
   flex-direction: column;
   gap: 20px;
+  overflow: hidden;
 }
 
 .rail[data-spacing="comfortable"] {
@@ -22,6 +23,11 @@
 }
 
 .rail > [data-slot="review-author-rail"] {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.rail > [data-slot="game-reviews-author-slot"] {
   flex: 1 1 auto;
   min-height: 0;
 }

@@ -17,6 +17,7 @@ import { useUserLike } from "#@/components/statistics/hooks/useUserLike";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import { ContentTranslationToggle } from "#@/components/translation/view/ContentTranslationToggle";
 import { cn, Link } from "#@/util";
+import { hasReviewCaptureMarker } from "#@/components/review/captures/reviewCaptureContent";
 import styles from "./ContextualReviews.module.css";
 import { getFeedCoverSrc } from "./feedImage";
 import {
@@ -242,8 +243,12 @@ export function ContextualReviewItem({
   const locale = getFeedLocale(language);
   const timeLabel = getRelativeReviewTime(item.createdAt, locale, t);
   const isOwn = !!userId && userId === item.profileUserId;
-  // Reviews render text only, so media-only content has no body to show.
-  const hasContent = getReviewDisplayText(item.content).length > 0;
+  // Media-only content still has no body to show; capture markers and
+  // hydrated captures do count as review content.
+  const hasText = getReviewDisplayText(item.content).length > 0;
+  const hasCaptures =
+    hasReviewCaptureMarker(item.content) || (item.captures?.length ?? 0) > 0;
+  const hasContent = hasText || hasCaptures;
   const displayHtml = translation.content ?? item.content;
   const username = item.profile?.username ?? item.profile?.slug ?? "";
   const gameHref = `/game/${item.gameId}?tab=reviews`;
@@ -385,6 +390,8 @@ export function ContextualReviewItem({
       content={displayHtml}
       layout={layout}
       translation={translation}
+      captures={item.captures ?? []}
+      captureStatuses={item.captureStatuses ?? []}
     />
   ) : null;
 

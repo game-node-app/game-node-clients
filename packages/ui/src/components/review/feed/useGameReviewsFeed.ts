@@ -12,6 +12,7 @@ import {
 import { authClient } from "#@/components/auth/authClient";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { seedFeedStatistics } from "./useReviewFeed";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 
 export const GAME_REVIEWS_FEED_PAGE_SIZE = 20;
 export const GAME_REVIEWS_FEED_QUERY_KEY = ["reviews", "game-feed"] as const;
@@ -92,6 +93,15 @@ export function useGameReviewsFeed({
         ? lastPage.nextCursor
         : undefined,
     enabled: requestEnabled,
+    refetchInterval: (query) =>
+      getReviewCaptureRefetchInterval(
+        query,
+        query.state.data?.pages.flatMap((page) => [
+          ...page.data,
+          ...(page.ownReview ? [page.ownReview] : []),
+        ]),
+      ),
+    refetchIntervalInBackground: false,
   });
 
   const pages = query.data?.pages;

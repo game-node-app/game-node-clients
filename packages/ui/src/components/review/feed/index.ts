@@ -25,3 +25,4 @@ export * from "./ReviewFeedItem";
 export * from "./useGameReviewsFeed";
 export * from "./useProfileReviewsFeed";
 export * from "./ReviewFeedComments";
+export * from "./useReviewFocus";

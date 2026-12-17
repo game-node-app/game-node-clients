@@ -26,6 +26,7 @@ import {
   formatFeedRating,
   formatFeedRatingRange,
   REVIEW_FEED_RATINGS,
+  type ReviewFeedRating,
 } from "#@/components/review/feed/feedModel";
 import {
   RatingRuler,
@@ -46,6 +47,10 @@ import {
 import { cn, Link, Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
 import feedStyles from "#@/components/review/feed/ReviewFeed.module.css";
 import styles from "./ProfileReviews.module.css";
+import {
+  REVIEW_EDITOR_MODAL_CLASS_NAMES,
+  REVIEW_EDITOR_MODAL_STYLES,
+} from "../../game/info/review/editor/reviewEditorModalConfig";
 
 const MOBILE_QUERY = "(max-width: 767px)";
 const HIDE_RAIL_QUERY = "(max-width: 1279px)";
@@ -86,7 +91,7 @@ function parseSort(value: unknown): ProfileReviewsFeedSort {
   return value === "rating" ? "rating" : "recent";
 }
 
-function parseRating(value: unknown): number | undefined {
+function parseRating(value: unknown): ReviewFeedRating | undefined {
   let numeric: number;
   if (typeof value === "number") {
     numeric = value;
@@ -96,7 +101,7 @@ function parseRating(value: unknown): number | undefined {
     return undefined;
   }
   if (!Number.isFinite(numeric)) return undefined;
-  return REVIEW_FEED_RATINGS.includes(numeric as never) ? numeric : undefined;
+  return REVIEW_FEED_RATINGS.find((rating) => rating === numeric);
 }
 
 function ProfileReviewListView({
@@ -671,7 +676,6 @@ function ProfileReviewListView({
           </div>
           <ReviewListToolbar<ProfileReviewsFeedSort>
             layout={itemLayout}
-            sticky={mobileApp}
             tabs={[
               { value: "recent", label: t("reviews.profile.tabs.recent") },
               { value: "rating", label: t("reviews.profile.tabs.rating") },
@@ -786,14 +790,17 @@ function ProfileReviewListView({
       <Modal
         opened={editingTarget != null}
         onClose={() => closeEditor(editingTarget?.session)}
-        title={t("reviews.feed.focus.reviewModalTitle")}
-        size={"xl"}
+        withCloseButton={false}
+        padding={0}
+        styles={REVIEW_EDITOR_MODAL_STYLES}
+        classNames={REVIEW_EDITOR_MODAL_CLASS_NAMES}
       >
         {editingTarget != null && (
           <Suspense fallback={<CenteredLoading />}>
             <GameInfoReviewEditorView
               gameId={editingTarget.gameId}
               editMode
+              onCancel={() => closeEditor(editingTarget.session)}
               onSaved={() => closeEditor(editingTarget.session)}
             />
           </Suspense>

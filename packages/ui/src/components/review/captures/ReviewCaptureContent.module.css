@@ -1,0 +1,218 @@
+/*
+ * Inline capture reader for reviews (game page, review feed and profile).
+ * Only generated theme tokens are used so GameNode and Ruins both work.
+ */
+
+.captureBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.textSegment {
+  min-width: 0;
+}
+
+.leadingText :global(.ProseMirror) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.leadingClamp3 :global(.ProseMirror) {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.leadingClamp4 :global(.ProseMirror) {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.block {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+}
+
+.block[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.block[data-count="1"] > .tile {
+  aspect-ratio: 16 / 9;
+}
+
+.block[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.block[data-count="2"] > .tile {
+  aspect-ratio: 16 / 9;
+}
+
+.block[data-count="2"][data-layout="mobile"] > .tile {
+  aspect-ratio: 4 / 3;
+}
+
+.block[data-count="3"] {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.block[data-count="3"] > .tile {
+  aspect-ratio: 16 / 9;
+}
+
+.tileStack {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.tileStack .tile {
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--gn-paper-4);
+}
+
+.previewTile {
+  width: 100%;
+}
+
+.previewTile[data-layout="web"] {
+  height: 260px;
+}
+
+.previewTile[data-layout="mobile"] {
+  aspect-ratio: 16 / 9;
+}
+
+.tileMedia {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--gn-paper-4);
+}
+
+.tileMedia[data-hidden="true"] {
+  transform: scale(1.08);
+}
+
+.tileImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tileMedia[data-hidden="true"] .tileImage {
+  filter: blur(18px);
+}
+
+.tileFallback {
+  position: absolute;
+  inset: 0;
+  background: var(--gn-paper-4);
+}
+
+.statusTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statusContent {
+  display: flex;
+  max-width: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+  color: var(--gn-text-muted);
+}
+
+.statusTitle {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--gn-text-muted);
+}
+
+.tileButton,
+.spoilerVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.tileButton {
+  background: transparent;
+}
+
+.tileButton:focus-visible,
+.spoilerVeil:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: -2px;
+}
+
+.spoilerVeil {
+  flex-direction: column;
+  gap: 4px;
+  background: color-mix(in srgb, var(--gn-media-scrim-strong) 74%, transparent);
+  color: var(--gn-media-text);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.spoilerTitle {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--gn-media-text);
+}
+
+.spoilerHint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gn-media-text-muted);
+}
+
+.moreOverlay {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gn-media-scrim-strong) 80%, transparent);
+  color: var(--gn-media-text);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}

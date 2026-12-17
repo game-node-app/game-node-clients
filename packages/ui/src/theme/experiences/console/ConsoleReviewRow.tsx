@@ -6,6 +6,10 @@ import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { GameRating } from "#@/components/general/input/GameRating";
 import { useGame } from "#@/components/game/hooks/useGame";
 import { RichTextContent } from "#@/components/general/editor/RichTextContent";
+import {
+  countReviewCaptureIds,
+  stripReviewCaptureMarkers,
+} from "#@/components/review/captures/reviewCaptureContent";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { useReview } from "#@/components/review/hooks/useReview";
@@ -17,6 +21,7 @@ import { handleConsoleRowKeyDown } from "./consoleRowNavigation";
 import classes from "./ConsoleReviewRow.module.css";
 
 const ConsoleReviewCard = ({ reviewId }: { reviewId: string }) => {
+  const { t } = useTranslation();
   const reviewQuery = useReview(reviewId);
   const review = reviewQuery.data;
   const gameQuery = useGame(review?.gameId, {
@@ -32,6 +37,13 @@ const ConsoleReviewCard = ({ reviewId }: { reviewId: string }) => {
 
   // 1280x720: stays sharp on 2x screens at the card's width
   const shot = getGameScreenshotUrl(game, ImageSize.SCREENSHOT_HUGE);
+  const textContent = stripReviewCaptureMarkers(review.content);
+  const captureCount = Math.max(
+    review.captures?.length ?? 0,
+    countReviewCaptureIds(review.content),
+  );
+  const hasReviewBody = hasReviewContent(review.content);
+  const hasTextBody = hasReviewContent(textContent);
 
   return (
     <Link
@@ -57,12 +69,16 @@ const ConsoleReviewCard = ({ reviewId }: { reviewId: string }) => {
       </span>
       <span className={classes.reviewBody}>
         <span className={classes.reviewGame}>{game.name}</span>
-        {hasReviewContent(review.content) && (
+        {hasReviewBody && hasTextBody ? (
           <RichTextContent
             className={classes.reviewText}
-            content={review.content}
+            content={textContent}
           />
-        )}
+        ) : hasReviewBody && captureCount > 0 ? (
+          <span className={classes.reviewText}>
+            {t("reviews.captures.previewCount", { count: captureCount })}
+          </span>
+        ) : null}
       </span>
     </Link>
   );

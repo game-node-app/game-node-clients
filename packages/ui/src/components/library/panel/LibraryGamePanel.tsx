@@ -33,6 +33,10 @@ import {
   useGameCoverImage,
 } from "#@/components/game/hooks/useGameCoverImage";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
+import {
+  countReviewCaptureIds,
+  stripReviewCaptureMarkers,
+} from "#@/components/review/captures/reviewCaptureContent";
 import { useReviewForUserIdAndGameId } from "#@/components/review/hooks/useReviewForUserIdAndGameId";
 import { useCollectionEntryVisibilityMutation } from "#@/components/collection/collection-entry/visibility/useCollectionEntryVisibilityMutation";
 import type { LibraryVisibilityLevel } from "#@/components/collection/collection-entry/visibility/LibraryVisibilityLevel";
@@ -44,6 +48,10 @@ import {
 } from "#@/components/collection/collection-entry/detail/primitives";
 import type { LibraryEntryStatus } from "#@/components/library/state/libraryQuery";
 import { GameInfoReviewEditorView } from "#@/components/game/info/review/editor/GameInfoReviewEditorView";
+import {
+  REVIEW_EDITOR_MODAL_CLASS_NAMES,
+  REVIEW_EDITOR_MODAL_STYLES,
+} from "#@/components/game/info/review/editor/reviewEditorModalConfig";
 import { LibraryStars } from "#@/components/library/primitives/LibraryStars";
 import { LibraryAddToCollectionPicker } from "#@/components/library/actions/LibraryAddToCollectionPicker";
 import { LibraryRemoveEntriesModal } from "#@/components/library/actions/LibraryRemoveEntriesModal";
@@ -117,9 +125,17 @@ function LibraryGamePanelBody({
     toLibraryVisibilityLevel(entry.visibility) ?? "public";
   const rating = reviewQuery.data?.rating ?? entry.rating ?? null;
   const reviewPreview = reviewQuery.data?.content
-    ?.replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+    ? stripReviewCaptureMarkers(reviewQuery.data.content)
+        .replace(/<[^>]*>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+    : "";
+  const reviewCaptureCount = reviewQuery.data
+    ? Math.max(
+        reviewQuery.data.captures?.length ?? 0,
+        countReviewCaptureIds(reviewQuery.data.content),
+      )
+    : 0;
 
   const updateMutation = useMutation({
     mutationFn: (body: CreateUpdateCollectionEntryDto) =>
@@ -469,7 +485,12 @@ function LibraryGamePanelBody({
               </button>
               <div className="w-full rounded-[8px] border border-nav-border bg-nav-raised px-3 py-2.5 text-[13px] leading-5 text-nav-muted">
                 <p className="line-clamp-2">
-                  {reviewPreview || t("library.entryPage.review.emptyOwner")}
+                  {reviewPreview ||
+                    (reviewCaptureCount > 0
+                      ? t("reviews.captures.previewCount", {
+                          count: reviewCaptureCount,
+                        })
+                      : t("library.entryPage.review.emptyOwner"))}
                 </p>
               </div>
             </div>
@@ -549,10 +570,16 @@ function LibraryGamePanelBody({
       <Modal
         opened={reviewOpened}
         onClose={closeReview}
-        title={t("library.entryPage.review.ownTitle")}
-        size="xl"
+        withCloseButton={false}
+        padding={0}
+        styles={REVIEW_EDITOR_MODAL_STYLES}
+        classNames={REVIEW_EDITOR_MODAL_CLASS_NAMES}
       >
-        <GameInfoReviewEditorView gameId={entry.gameId} />
+        <GameInfoReviewEditorView
+          gameId={entry.gameId}
+          onCancel={closeReview}
+          onSaved={closeReview}
+        />
       </Modal>
 
       <LibraryRemoveEntriesModal

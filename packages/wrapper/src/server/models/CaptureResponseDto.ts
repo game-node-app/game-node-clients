@@ -5,6 +5,7 @@
 import type { CaptureAuthorSummaryDto } from './CaptureAuthorSummaryDto';
 import type { CaptureCropDto } from './CaptureCropDto';
 import type { CaptureGameSummaryDto } from './CaptureGameSummaryDto';
+import type { ReviewCaptureUsageDto } from './ReviewCaptureUsageDto';
 export type CaptureResponseDto = {
     id: string;
     profileUserId: string;
@@ -72,6 +73,10 @@ export type CaptureResponseDto = {
      */
     viewerPlaytimeMinutes?: number | null;
     hasViewerFlaggedSpoiler: boolean;
+    /**
+     * Owner-only reviews that reference this capture, latest review first
+     */
+    reviewUsages?: Array<ReviewCaptureUsageDto>;
 };
 export namespace CaptureResponseDto {
     export enum visibility {

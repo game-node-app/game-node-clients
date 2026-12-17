@@ -12,6 +12,7 @@ import {
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { authClient } from "#@/components/auth/authClient";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 
 export const REVIEW_FEED_PAGE_SIZE = 30;
 export const TRENDING_FEED_LIMIT = 50;
@@ -82,6 +83,12 @@ export function useReviewFeed({
         : undefined,
     enabled: requestEnabled,
     placeholderData: (previous) => previous,
+    refetchInterval: (query) =>
+      getReviewCaptureRefetchInterval(
+        query,
+        query.state.data?.pages.flatMap((page) => page.data),
+      ),
+    refetchIntervalInBackground: false,
   });
 
   const pages = query.data?.pages;

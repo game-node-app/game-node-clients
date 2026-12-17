@@ -9,8 +9,9 @@ export interface ReviewSideRailProps extends HTMLAttributes<HTMLElement> {
 }
 
 /**
- * Sticky right rail of the review screens (feed, profile and game page). It
- * scrolls only its `ReviewAuthorRail` list; the remaining sections stay put.
+ * Sticky right rail of the review screens (feed, profile and game page). The
+ * rail stays pinned while long review bodies and the author list scroll inside
+ * their own sections.
  */
 export function ReviewSideRail({
   children,

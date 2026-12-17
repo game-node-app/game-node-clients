@@ -23,6 +23,10 @@ import { LibraryEntryActionDialogs } from "#@/components/library/actions/Library
 import { LibraryStatusMenuItems } from "#@/components/library/actions/LibraryStatusMenuItems";
 import type { LibraryEntryActions } from "#@/components/library/actions/useLibraryEntryActions";
 import { cn, Modal, useRouter } from "#@/util";
+import {
+  REVIEW_EDITOR_MODAL_CLASS_NAMES,
+  REVIEW_EDITOR_MODAL_STYLES,
+} from "../../../game/info/review/editor/reviewEditorModalConfig";
 
 // Both editors pull in heavy dependencies (Tiptap, react-hook-form, dates), so
 // they only load once the dialog is opened.
@@ -325,12 +329,18 @@ function HeroReviewButton({
       <Modal
         opened={opened}
         onClose={() => setOpened(false)}
-        title={t("library.entryPage.review.ownTitle")}
-        size="xl"
+        withCloseButton={false}
+        padding={0}
+        styles={REVIEW_EDITOR_MODAL_STYLES}
+        classNames={REVIEW_EDITOR_MODAL_CLASS_NAMES}
       >
         {opened && (
           <Suspense fallback={<CenteredLoading />}>
-            <GameInfoReviewEditorView gameId={gameId} />
+            <GameInfoReviewEditorView
+              gameId={gameId}
+              onCancel={() => setOpened(false)}
+              onSaved={() => setOpened(false)}
+            />
           </Suspense>
         )}
       </Modal>

@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { Review, ReviewsService } from "@repo/wrapper/server";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 import { createBatchLoader } from "#@/util/createBatchLoader";
 
 /** Review cards mounted together share one `POST /reviews/all` request. */
@@ -30,5 +31,11 @@ export function useReview(
     ...reviewOptions(reviewId),
     ...options,
     enabled: (options?.enabled ?? true) && reviewId != undefined,
+    refetchInterval: (query) =>
+      getReviewCaptureRefetchInterval(
+        query,
+        query.state.data ? [query.state.data] : undefined,
+      ),
+    refetchIntervalInBackground: false,
   });
 }

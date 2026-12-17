@@ -123,6 +123,72 @@ export class ReviewsService {
         });
     }
     /**
+     * @param id
+     * @param sort
+     * @param rating
+     * @param withContent
+     * @param cursor
+     * @param limit
+     * @returns GameReviewsFeedResponseDto
+     * @throws ApiError
+     */
+    public static reviewsControllerFindGameFeedV1(
+        id: number,
+        sort: 'trending' | 'recent' | 'rating' = 'trending',
+        rating?: number,
+        withContent?: boolean,
+        cursor?: string,
+        limit: number = 20,
+    ): CancelablePromise<GameReviewsFeedResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/reviews/game/{id}/feed',
+            path: {
+                'id': id,
+            },
+            query: {
+                'sort': sort,
+                'rating': rating,
+                'withContent': withContent,
+                'cursor': cursor,
+                'limit': limit,
+            },
+        });
+    }
+    /**
+     * @param userId
+     * @param sort
+     * @param rating
+     * @param withContent
+     * @param cursor
+     * @param limit
+     * @returns ProfileReviewsFeedResponseDto
+     * @throws ApiError
+     */
+    public static reviewsControllerFindProfileFeedV1(
+        userId: string,
+        sort: 'recent' | 'rating' = 'recent',
+        rating?: 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5,
+        withContent?: boolean,
+        cursor?: string,
+        limit: number = 20,
+    ): CancelablePromise<ProfileReviewsFeedResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/reviews/profile/{userId}/feed',
+            path: {
+                'userId': userId,
+            },
+            query: {
+                'sort': sort,
+                'rating': rating,
+                'withContent': withContent,
+                'cursor': cursor,
+                'limit': limit,
+            },
+        });
+    }
+    /**
      * @param userId
      * @param offset
      * @param limit
@@ -205,72 +271,6 @@ export class ReviewsService {
             url: '/v1/reviews/{id}',
             path: {
                 'id': id,
-            },
-        });
-    }
-    /**
-     * @param id
-     * @param sort
-     * @param rating
-     * @param withContent
-     * @param cursor
-     * @param limit
-     * @returns GameReviewsFeedResponseDto
-     * @throws ApiError
-     */
-    public static reviewsControllerFindGameFeedV1(
-        id: number,
-        sort: 'trending' | 'recent' | 'rating' = 'trending',
-        rating?: number,
-        withContent?: boolean,
-        cursor?: string,
-        limit: number = 20,
-    ): CancelablePromise<GameReviewsFeedResponseDto> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/v1/reviews/game/{id}/feed',
-            path: {
-                'id': id,
-            },
-            query: {
-                'sort': sort,
-                'rating': rating,
-                'withContent': withContent,
-                'cursor': cursor,
-                'limit': limit,
-            },
-        });
-    }
-    /**
-     * @param userId
-     * @param sort
-     * @param rating
-     * @param withContent
-     * @param cursor
-     * @param limit
-     * @returns ProfileReviewsFeedResponseDto
-     * @throws ApiError
-     */
-    public static reviewsControllerFindProfileFeedV1(
-        userId: string,
-        sort: 'recent' | 'rating' = 'recent',
-        rating?: number,
-        withContent?: boolean,
-        cursor?: string,
-        limit: number = 20,
-    ): CancelablePromise<ProfileReviewsFeedResponseDto> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/v1/reviews/profile/{userId}/feed',
-            path: {
-                'userId': userId,
-            },
-            query: {
-                'sort': sort,
-                'rating': rating,
-                'withContent': withContent,
-                'cursor': cursor,
-                'limit': limit,
             },
         });
     }

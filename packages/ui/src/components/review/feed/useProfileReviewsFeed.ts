@@ -11,7 +11,9 @@ import {
 } from "@repo/wrapper/server";
 import { authClient } from "#@/components/auth/authClient";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import type { ReviewFeedRating } from "./feedModel";
 import { seedFeedStatistics } from "./useReviewFeed";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 
 export const PROFILE_REVIEWS_FEED_PAGE_SIZE = 20;
 export const PROFILE_REVIEWS_FEED_QUERY_KEY = [
@@ -24,7 +26,7 @@ export type ProfileReviewsFeedSort = "recent" | "rating";
 export interface UseProfileReviewsFeedOptions {
   userId: string | undefined;
   sort?: ProfileReviewsFeedSort;
-  rating?: number;
+  rating?: ReviewFeedRating;
   withContent?: boolean;
   limit?: number;
   enabled?: boolean;
@@ -96,6 +98,12 @@ export function useProfileReviewsFeed({
         ? lastPage.nextCursor
         : undefined,
     enabled: requestEnabled,
+    refetchInterval: (query) =>
+      getReviewCaptureRefetchInterval(
+        query,
+        query.state.data?.pages.flatMap((page) => page.data),
+      ),
+    refetchIntervalInBackground: false,
   });
 
   const pages = query.data?.pages;

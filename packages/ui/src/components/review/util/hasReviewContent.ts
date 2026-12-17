@@ -1,11 +1,14 @@
+import { hasReviewCaptureMarker } from "../captures/reviewCaptureContent";
+
 /**
  * Review content is stored as editor HTML, so a review with only stars is
  * `null`, `""` or an empty markup such as `<p></p>`.
  */
 export function hasReviewContent(content: string | null | undefined): boolean {
   if (!content) return false;
-  // Embedded media still counts as content.
+  // Embedded media and capture markers still count as content.
   if (/<(img|iframe|video)\b/i.test(content)) return true;
+  if (hasReviewCaptureMarker(content)) return true;
 
   const text = content
     .replace(/<[^>]*>/g, "")

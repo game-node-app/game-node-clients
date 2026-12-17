@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ReviewsService } from "../../../../../wrapper/src/server";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 
 export function useReviewsForUserId(
   userId: string,
@@ -15,5 +16,8 @@ export function useReviewsForUserId(
         limit,
       );
     },
+    refetchInterval: (query) =>
+      getReviewCaptureRefetchInterval(query, query.state.data?.data),
+    refetchIntervalInBackground: false,
   });
 }

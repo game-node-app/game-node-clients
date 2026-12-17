@@ -39,7 +39,7 @@
 - [x] 4.1 Add `EpicGamesNamespace = 1001` to `apps/admin/src/components/external_game/constants.ts`. Add `utils/getExternalLookupUrl.ts` (Steam → SteamDB, Epic namespace → `egdata.app/sandboxes/<uid>`, otherwise `undefined`), with a jest test covering the three branches and the label "Epic Games Namespace" from `getExternalSourceName`. Run with `yarn workspace admin test getExternalLookupUrl`.
 - [x] 4.2 In `UnmappedExternalGamesTable.tsx`, replace `onVisitClick` and its `alert` with the helper: an anchor `ActionIcon` (`target="_blank"`) that is disabled when no URL exists. Verify in the admin dev server that Steam rows link to SteamDB and other categories show a disabled icon.
 - [x] 4.3 Create `MatchExternalGameModal.tsx` as in D7: a source chip, game choice through `GameSearchSelectModal` with a `useGame` preview, a source URL prefilled from `getExternalLookupUrl` and validated with `URL.canParse`, and submission through `externalGameControllerSubmitExternalGameV1`. On success, notify and invalidate the unmapped query. On 409, show a yellow `Alert` saying IGDB already maps this ID. Wire it to the table's "Match" row action. Verify with `yarn workspace admin lint` and a manual match against a local server: the row disappears after success, and an IGDB-mapped Steam ID shows the 409 alert.
-- [x] 4.4 Create `EpicNamespaceFillPanel.tsx` as in D7: the panel, the trigger button with a loading state, a state `Badge` in stock colors, the job ID, the in-progress text for `active` and `waiting`, an inline error, and the `shortcut:` cast comment. Render it above the table on `pages/dashboard/game/external/index.tsx`. Verify against a local server that the first trigger shows `epic-namespace-fill` with its state, and a second trigger while active shows the in-progress text.
+- [x] 4.4 Create `EpicNamespaceFillPanel.tsx` as in D7: the panel, the trigger button with a loading state, a state `Badge` in stock colors, the job ID, the in-progress text for `active` and `waiting`, an inline error, and the `shortcut:` cast comment. Render it above the table on `pages/dashboard/game/external/index.tsx`. Verify against a local server that the first trigger shows `epic-namespace-fill` with its state, and a second trigger while active shows the in-progress text. **(Superseded by Removal follow-up at the end of this file.)**
 
 ## 5. Integration checks
 
@@ -50,3 +50,7 @@
 
 - Deploy game-node-server's `add-epic-games-connection` before releasing these clients.
 - Archive the change after review.
+
+## Removal follow-up
+
+- [x] **Epic namespace bulk fill removed.** `POST /v1/game/external/fill/epic` does not exist on the server. Synced `packages/wrapper/input/server_swagger.json` to the server swagger and regenerated `@repo/wrapper` without `ExternalGameService.externalGameControllerFillEpicNamespacesV1`; deleted `apps/admin/src/components/external_game/EpicNamespaceFillPanel.tsx` and removed its import and render from `apps/admin/src/pages/dashboard/game/external/index.tsx`.

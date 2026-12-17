@@ -7,3 +7,4 @@ export * from "./trending/index";
 export * from "./view/index";
 export * from "./feed/index";
 export * from "./hooks/index";
+export * from "./captures/index";

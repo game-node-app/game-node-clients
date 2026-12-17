@@ -32,6 +32,7 @@ import {
   useGameReviewsFeed,
   type GameReviewsFeedSort,
 } from "#@/components/review/feed/useGameReviewsFeed";
+import { useReviewFocus } from "#@/components/review/feed/useReviewFocus";
 import { cn, useRouter } from "#@/util";
 import styles from "./GameReviews.module.css";
 import { GameAuthorSheet } from "./GameAuthorSheet";
@@ -135,9 +136,6 @@ export function GameInfoReviewScreen({
             items.length)
           : items.length;
 
-  const [focusedReviewId, setFocusedReviewId] = useState<string | undefined>(
-    undefined,
-  );
   const [authorSheetItem, setAuthorSheetItem] =
     useState<ReviewFeedItemDto | null>(null);
   const [commentsItem, setCommentsItem] = useState<ReviewFeedItemDto | null>(
@@ -152,62 +150,11 @@ export function GameInfoReviewScreen({
 
   const itemsKey = items.map((item) => item.id).join("|");
 
-  useEffect(() => {
-    if (items.length === 0) return;
-    if (focusedReviewId && items.some((item) => item.id === focusedReviewId)) {
-      return;
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- focus follows the current feed list
-    setFocusedReviewId(items[0].id);
-  }, [focusedReviewId, items, itemsKey]);
-
-  const focusedItem =
-    items.find((item) => item.id === focusedReviewId) ?? items[0] ?? null;
-
-  const handleFocused = useCallback((item: ReviewFeedItemDto) => {
-    setFocusedReviewId(item.id);
-  }, []);
-
-  // Follow the review nearest the top third of the viewport.
-  useEffect(() => {
-    const root = feedColumnRef.current;
-    if (!root || typeof IntersectionObserver === "undefined") return;
-    const elements = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-review-id]"),
-    );
-    if (elements.length === 0) return;
-
-    const visible = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = (entry.target as HTMLElement).dataset.reviewId;
-          if (!id) continue;
-          if (entry.isIntersecting) {
-            visible.set(id, entry.boundingClientRect.top);
-          } else {
-            visible.delete(id);
-          }
-        }
-        if (visible.size === 0) return;
-        const targetLine =
-          typeof window === "undefined" ? 0 : window.innerHeight * 0.33;
-        let bestId: string | undefined;
-        let bestDistance = Number.POSITIVE_INFINITY;
-        for (const [id, top] of visible) {
-          const distance = Math.abs(top - targetLine);
-          if (distance < bestDistance) {
-            bestDistance = distance;
-            bestId = id;
-          }
-        }
-        if (bestId) setFocusedReviewId(bestId);
-      },
-      { rootMargin: "-30% 0px -69% 0px", threshold: 0 },
-    );
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [itemsKey, sort, rating, withContent, feedLayout]);
+  const { focusedItem } = useReviewFocus({
+    items,
+    rootRef: feedColumnRef,
+    scopeKey: `${sort}|${rating ?? ""}|${withContent}|${feedLayout}`,
+  });
 
   // Infinite-scroll sentinel (trending has no next page).
   useEffect(() => {
@@ -379,7 +326,6 @@ export function GameInfoReviewScreen({
               item={item}
               context="game"
               layout={feedLayout}
-              onFocused={handleFocused}
               onOpenAuthorSheet={
                 feedLayout === "mobile" ? setAuthorSheetItem : undefined
               }
@@ -480,100 +426,103 @@ export function GameInfoReviewScreen({
         )}
       </header>
 
-      {showCompactChrome && userId && (
-        <div className={styles.mobileOwnWrap}>
-          <GameOwnReviewBlock
-            gameId={gameId}
-            gameName={resolvedGameName}
-            ownReview={ownReview}
-            ownReviewError={isError && ownReview === undefined}
-            onRetryOwnReview={() => void refetch()}
+      <div className={styles.body} data-layout={feedLayout}>
+        <div className={styles.mainColumn}>
+          {userId && (
+            <div className={styles.ownReviewWrap}>
+              <GameOwnReviewBlock
+                gameId={gameId}
+                gameName={resolvedGameName}
+                ownReview={ownReview}
+                ownReviewError={isError && ownReview === undefined}
+                onRetryOwnReview={() => void refetch()}
+                layout={feedLayout}
+                onOpenCommentsSheet={
+                  feedLayout === "mobile" ? setCommentsItem : undefined
+                }
+              />
+            </div>
+          )}
+
+          <ReviewListToolbar
             layout={feedLayout}
-            onOpenCommentsSheet={
-              feedLayout === "mobile" ? setCommentsItem : undefined
+            className={styles.toolbar}
+            tabs={tabs}
+            activeTab={sort}
+            onTabChange={setSort}
+            tabsLabel={t("reviews.game.tabs.label")}
+            panelId={listPanelId}
+            right={
+              showCompactChrome ? (
+                <button
+                  type="button"
+                  className={cn(
+                    styles.filterButton,
+                    activeFilterCount > 0 && styles.filterButtonActive,
+                  )}
+                  data-slot="game-reviews-filter-button"
+                  data-active={activeFilterCount > 0 || undefined}
+                  onClick={() => setFilterSheetOpened(true)}
+                >
+                  <IconFilter size={16} aria-hidden />
+                  <span>
+                    {activeFilterCount > 0
+                      ? t("reviews.game.ratingsFilter.filterButtonActive", {
+                          count: activeFilterCount,
+                        })
+                      : t("reviews.game.ratingsFilter.filterButton")}
+                  </span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  role="switch"
+                  className={styles.switchButton}
+                  data-slot="game-reviews-with-content-switch"
+                  data-checked={withContent}
+                  aria-checked={withContent}
+                  aria-label={t("reviews.game.ratingsFilter.onlyWithTextTitle")}
+                  onClick={() => setWithContent(!withContent)}
+                >
+                  <span className={styles.switchTrack} aria-hidden>
+                    <span className={styles.switchKnob} />
+                  </span>
+                  <span>
+                    {t("reviews.game.ratingsFilter.onlyWithTextTitle")}
+                  </span>
+                </button>
+              )
             }
           />
-        </div>
-      )}
 
-      <ReviewListToolbar
-        layout={feedLayout}
-        sticky={mobileApp}
-        className={styles.toolbar}
-        tabs={tabs}
-        activeTab={sort}
-        onTabChange={setSort}
-        tabsLabel={t("reviews.game.tabs.label")}
-        panelId={listPanelId}
-        right={
-          showCompactChrome ? (
-            <button
-              type="button"
-              className={cn(
-                styles.filterButton,
-                activeFilterCount > 0 && styles.filterButtonActive,
-              )}
-              data-slot="game-reviews-filter-button"
-              data-active={activeFilterCount > 0 || undefined}
-              onClick={() => setFilterSheetOpened(true)}
+          {showCompactChrome && (rating != null || withContent) && (
+            <div
+              className={styles.filterSummaryRow}
+              data-slot="game-reviews-filter-summary"
             >
-              <IconFilter size={16} aria-hidden />
-              <span>
-                {activeFilterCount > 0
-                  ? t("reviews.game.ratingsFilter.filterButtonActive", {
-                      count: activeFilterCount,
-                    })
-                  : t("reviews.game.ratingsFilter.filterButton")}
-              </span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              role="switch"
-              className={styles.switchButton}
-              data-slot="game-reviews-with-content-switch"
-              data-checked={withContent}
-              aria-checked={withContent}
-              aria-label={t("reviews.game.ratingsFilter.onlyWithTextTitle")}
-              onClick={() => setWithContent(!withContent)}
-            >
-              <span className={styles.switchTrack} aria-hidden>
-                <span className={styles.switchKnob} />
-              </span>
-              <span>{t("reviews.game.ratingsFilter.onlyWithTextTitle")}</span>
-            </button>
-          )
-        }
-      />
+              <p className={styles.filterSummaryText}>{filterSummaryText}</p>
+              <button
+                type="button"
+                className={styles.clearFilterButton}
+                data-slot="game-reviews-clear-filters"
+                onClick={clearFilters}
+              >
+                {t("reviews.game.ratingsFilter.clear")}
+              </button>
+            </div>
+          )}
 
-      {showCompactChrome && (rating != null || withContent) && (
-        <div
-          className={styles.filterSummaryRow}
-          data-slot="game-reviews-filter-summary"
-        >
-          <p className={styles.filterSummaryText}>{filterSummaryText}</p>
-          <button
-            type="button"
-            className={styles.clearFilterButton}
-            data-slot="game-reviews-clear-filters"
-            onClick={clearFilters}
+          <div
+            ref={feedColumnRef}
+            id={listPanelId}
+            role="tabpanel"
+            aria-labelledby={getReviewListToolbarTabId(listPanelId, sort)}
+            tabIndex={0}
+            className={styles.listColumn}
+            data-slot="game-reviews-list"
           >
-            {t("reviews.game.ratingsFilter.clear")}
-          </button>
-        </div>
-      )}
-
-      <div className={styles.body} data-layout={feedLayout}>
-        <div
-          ref={feedColumnRef}
-          id={listPanelId}
-          role="tabpanel"
-          aria-labelledby={getReviewListToolbarTabId(listPanelId, sort)}
-          tabIndex={0}
-          className={styles.mainColumn}
-          data-slot="game-reviews-list"
-        >
-          {renderList()}
+            {renderList()}
+          </div>
         </div>
 
         {showSideColumn && (
@@ -592,34 +541,21 @@ export function GameInfoReviewScreen({
               onClear={clearFilters}
             />
 
-            {userId && (
-              <>
-                <div
-                  className={styles.hairline}
-                  data-slot="game-reviews-own-hairline"
-                  aria-hidden
-                />
-                <GameOwnReviewBlock
-                  gameId={gameId}
-                  gameName={resolvedGameName}
-                  ownReview={ownReview}
-                  ownReviewError={isError && ownReview === undefined}
-                  onRetryOwnReview={() => void refetch()}
-                  layout="web"
-                />
-              </>
-            )}
-
-            {hasAuthorOtherReviews && focusedItem && (
-              <>
-                <div
-                  className={styles.hairline}
-                  data-slot="game-reviews-author-hairline"
-                  aria-hidden
-                />
-                <ReviewAuthorRail item={focusedItem} layout="web" />
-              </>
-            )}
+            <div
+              className={styles.authorRailSlot}
+              data-slot="game-reviews-author-slot"
+            >
+              {hasAuthorOtherReviews && focusedItem && (
+                <>
+                  <div
+                    className={styles.hairline}
+                    data-slot="game-reviews-author-hairline"
+                    aria-hidden
+                  />
+                  <ReviewAuthorRail item={focusedItem} layout="web" />
+                </>
+              )}
+            </div>
           </ReviewSideRail>
         )}
       </div>

@@ -1,0 +1,88 @@
+/*
+ * Owner warning shown before deleting or restricting a capture that is used in
+ * a review. Colors come from the generated theme tokens only.
+ */
+
+.modalContent {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.modalBody {
+  padding: 0;
+}
+
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw - 32px);
+  max-width: 416px;
+  margin: 0 auto;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--gn-paper-1);
+  color: var(--gn-text);
+}
+
+.thumbnailRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.thumbnail {
+  display: block;
+  flex-shrink: 0;
+  width: 120px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--gn-paper-3);
+}
+
+.thumbnailBulk {
+  width: 72px;
+  height: 41px;
+}
+
+.thumbnailImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbnailFallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--gn-paper-3);
+}
+
+.title {
+  margin: 18px 0 0;
+  color: var(--gn-text-bright);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.body {
+  margin: 10px 0 0;
+  color: var(--gn-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.actionButton {
+  width: 100%;
+}

@@ -1,22 +1,18 @@
 import { GameRating, ReviewListItemDropdownButton } from "#@/components";
 import { UserAvatarGroup } from "#@/components/general/avatar/UserAvatarGroup";
-import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
+import { ReviewCaptureContent } from "#@/components/review/captures/ReviewCaptureContent";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ItemLikesButton } from "#@/components/statistics/input/ItemLikesButton";
-import {
-  ContentTranslationSwap,
-  ContentTranslationToggle,
-} from "#@/components/translation/view/ContentTranslationToggle";
+import { ContentTranslationToggle } from "#@/components/translation/view/ContentTranslationToggle";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
-import { Box, Divider, Flex, Group, Spoiler, Stack } from "@mantine/core";
+import { Box, Divider, Flex, Group, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
   FindTranslationsRequestDto,
   Review,
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
-import { useState } from "react";
 
 interface IReviewListViewProps {
   review: Review;
@@ -26,7 +22,7 @@ interface IReviewListViewProps {
 const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
   const { t } = useTranslation();
   const onMobile = useOnMobile();
-  const [isReadMore, setIsReadMore] = useState<boolean>(false);
+  const layout = onMobile ? "mobile" : "web";
   const translation = useContentTranslation({
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: review.id,
@@ -37,7 +33,8 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
   const profileUserId = review.profileUserId;
   const authorName = review.profile?.username ?? review.profile?.slug;
 
-  const isScoreOnlyReview = review.content == null;
+  const isScoreOnlyReview =
+    review.content == null && (review.captures?.length ?? 0) === 0;
 
   return (
     <Group className={"w-full p-2 bg-paper-1 @container"}>
@@ -71,20 +68,18 @@ const ReviewListItem = ({ review, onEditStart }: IReviewListViewProps) => {
             <GameRating value={review.rating} size={"xl"} mt={"lg"} />
           ) : (
             <>
-              <Spoiler
-                hideLabel={t("actions.showLess")}
-                showLabel={t("actions.showMore")}
-                expanded={isReadMore}
-                onExpandedChange={setIsReadMore}
-                maxHeight={300}
-              >
-                <ContentTranslationSwap translation={translation}>
-                  <RichTextContent
-                    content={translation.content}
-                    className={"w-full"}
-                  />
-                </ContentTranslationSwap>
-              </Spoiler>
+              <ReviewCaptureContent
+                content={translation.content}
+                captures={review.captures ?? []}
+                captureStatuses={review.captureStatuses ?? []}
+                layout={layout}
+                translation={translation}
+                slot="review-list-item-body"
+                outerClassName="w-full min-w-0"
+                bodyClassName="w-full text-[15px] leading-6 text-foreground"
+                textClampClassName="[&_.ProseMirror]:line-clamp-6"
+                continueButtonClassName="self-start text-sm font-semibold text-brand-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              />
               <ContentTranslationToggle translation={translation} />
             </>
           )}

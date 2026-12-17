@@ -3,9 +3,12 @@ import { useTranslation } from "@repo/locales";
 import {
   ContentTranslationSwap,
   ContentTranslationToggle,
+  countReviewCaptureIds,
   GameRating,
+  hasReviewContent,
   ItemLikesButton,
   ProfileReviewListItemProps,
+  stripReviewCaptureMarkers,
   useContentTranslation,
   useProfileReviewGame,
 } from "@repo/ui";
@@ -18,7 +21,7 @@ import {
 function getReviewExcerpt(html: string | null | undefined): string {
   if (!html) return "";
   const doc = new DOMParser().parseFromString(
-    html.replace(/<\/(p|div|li|h[1-6])>/gi, " "),
+    stripReviewCaptureMarkers(html).replace(/<\/(p|div|li|h[1-6])>/gi, " "),
     "text/html",
   );
   return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
@@ -40,6 +43,10 @@ const MobileProfileReviewListItem = ({
     authorId: review.profileUserId,
   });
   const excerpt = getReviewExcerpt(translation.content);
+  const captureCount = Math.max(
+    review.captures?.length ?? 0,
+    countReviewCaptureIds(review.content),
+  );
   const reviewHref = `/game/${review.gameId}?tab=reviews`;
 
   return (
@@ -53,7 +60,10 @@ const MobileProfileReviewListItem = ({
       <div className="gn-row flex flex-col gap-2 px-3 pb-3 pt-3">
         <ContentTranslationSwap translation={translation}>
           <p className="m-0 line-clamp-3 text-sm leading-5 text-legacy-neutral-300 [overflow-wrap:anywhere]">
-            {excerpt || t("review.messages.noContent")}
+            {excerpt ||
+              (hasReviewContent(review.content) && captureCount > 0
+                ? t("reviews.captures.previewCount", { count: captureCount })
+                : t("review.messages.noContent"))}
           </p>
         </ContentTranslationSwap>
         <div className="flex items-center justify-between gap-3">

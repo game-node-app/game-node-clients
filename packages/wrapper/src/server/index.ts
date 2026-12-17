@@ -441,6 +441,8 @@ export type { ReportTargetSnapshotDto } from './models/ReportTargetSnapshotDto';
 export { RerollGuildBoardEntryResponseDto } from './models/RerollGuildBoardEntryResponseDto';
 export type { RetroAchievementsAchievementDetails } from './models/RetroAchievementsAchievementDetails';
 export type { Review } from './models/Review';
+export { ReviewCaptureStatusDto } from './models/ReviewCaptureStatusDto';
+export type { ReviewCaptureUsageDto } from './models/ReviewCaptureUsageDto';
 export type { ReviewCommentDto } from './models/ReviewCommentDto';
 export { ReviewFeedAuthorContextDto } from './models/ReviewFeedAuthorContextDto';
 export type { ReviewFeedFocusDto } from './models/ReviewFeedFocusDto';

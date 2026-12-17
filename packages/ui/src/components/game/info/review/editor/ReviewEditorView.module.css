@@ -1,0 +1,239 @@
+/*
+ * Modal chrome of the review editor. Only generated theme tokens are used.
+ */
+
+.modal {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  max-height: 900px;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--gn-surface);
+  color: var(--gn-text);
+}
+
+.modal[data-layout="mobile"] {
+  min-height: 100%;
+  max-height: 100%;
+  height: 100%;
+}
+
+@media (max-width: 47.99em) {
+  :global(.gn-review-editor-modal-inner) {
+    align-items: stretch !important;
+    padding: 0 !important;
+  }
+
+  :global(.gn-review-editor-modal-content) {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+.form {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--gn-line);
+  background: var(--gn-surface);
+}
+
+.header[data-layout="mobile"] {
+  padding: 10px 14px;
+}
+
+.cover {
+  width: 42px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--gn-paper-4);
+}
+
+.headerText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  color: var(--gn-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gameName {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gn-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ratingDesktop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ratingMobile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 4px;
+}
+
+.ratingMobileStars {
+  padding-block: 6px;
+}
+
+.closeButton {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gn-text-muted);
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--gn-paper-3);
+  color: var(--gn-text);
+}
+
+.closeButton:focus-visible,
+.cancelButton:focus-visible,
+.publishButton:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 2px;
+}
+
+.body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.bodyMobile {
+  overflow: hidden;
+}
+
+.mobileMeta {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  padding: 0 14px;
+}
+
+.error {
+  margin: 0;
+  padding: 0 18px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gn-status-danger-text);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--gn-line);
+  background: var(--gn-surface);
+}
+
+.cancelButton,
+.publishButton,
+.publishButtonMobile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelButton {
+  border: 1px solid var(--gn-line-strong);
+  background: transparent;
+  color: var(--gn-text);
+}
+
+.publishButton {
+  border: 0;
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+}
+
+.publishButtonMobile {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--gn-brand);
+  color: var(--gn-brand-filled-text);
+}
+
+.publishButton[data-loading="true"],
+.publishButtonMobile[data-loading="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.cancelButton:disabled,
+.publishButton:disabled,
+.publishButtonMobile:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.panelEditor {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+}
+
+.panelGroup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}

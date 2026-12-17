@@ -45,6 +45,7 @@ import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { cn, Link } from "#@/util";
 import { CaptureCreateAlbumModal } from "../albums/CaptureCreateAlbumModal";
 import { CaptureAddToAlbumModal } from "../albums/CaptureAddToAlbumModal";
+import { CaptureUsageWarningModal } from "../warnings";
 import { CaptureProcessingBanner } from "./CaptureProcessingBanner";
 import { useBulkCaptureActionMutation } from "../hooks/useCaptureMutations";
 import { CAPTURE_GALLERY_PAGE_SIZE } from "../hooks/captureQueryKeys";
@@ -329,6 +330,9 @@ export function ProfileCapturesGalleryView({
   const [addToAlbumOpened, setAddToAlbumOpened] = useState(false);
   const [createAlbumOpened, setCreateAlbumOpened] = useState(false);
   const [deleteOpened, setDeleteOpened] = useState(false);
+  const [usageWarning, setUsageWarning] = useState<{
+    action: "delete" | "private" | "followers";
+  } | null>(null);
 
   const capturesQuery = useUserCaptures({
     userId,
@@ -349,6 +353,16 @@ export function ProfileCapturesGalleryView({
   const capturesKey = useMemo(
     () => captures.map((capture) => capture.id).join(","),
     [captures],
+  );
+
+  const selectedWithUsage = useMemo(
+    () =>
+      captures.filter(
+        (capture) =>
+          selectedIds.has(capture.id) &&
+          (capture.reviewUsages?.length ?? 0) > 0,
+      ),
+    [captures, selectedIds],
   );
 
   // Mount the sentinel one frame after the tiles lay out so its first
@@ -493,6 +507,41 @@ export function ProfileCapturesGalleryView({
         },
       },
     );
+  };
+
+  const requestBulkDelete = () => {
+    if (selectedWithUsage.length > 0) {
+      setUsageWarning({ action: "delete" });
+      return;
+    }
+
+    setDeleteOpened(true);
+  };
+
+  const requestBulkVisibility = (visibility: BulkVisibility) => {
+    if (visibility !== "public" && selectedWithUsage.length > 0) {
+      setUsageWarning({ action: visibility });
+      return;
+    }
+
+    runBulk(BulkCaptureAction.action.SET_VISIBILITY, {
+      visibility: BULK_VISIBILITY_ENUM[visibility],
+    });
+  };
+
+  const confirmUsageWarning = () => {
+    const warning = usageWarning;
+    if (!warning) return;
+
+    setUsageWarning(null);
+    if (warning.action === "delete") {
+      runBulk(BulkCaptureAction.action.DELETE);
+      return;
+    }
+
+    runBulk(BulkCaptureAction.action.SET_VISIBILITY, {
+      visibility: BULK_VISIBILITY_ENUM[warning.action],
+    });
   };
 
   const pinCapture = (capture: CaptureResponseDto) => {
@@ -1052,11 +1101,7 @@ export function ProfileCapturesGalleryView({
                     (visibility) => (
                       <Menu.Item
                         key={visibility}
-                        onClick={() =>
-                          runBulk(BulkCaptureAction.action.SET_VISIBILITY, {
-                            visibility: BULK_VISIBILITY_ENUM[visibility],
-                          })
-                        }
+                        onClick={() => requestBulkVisibility(visibility)}
                       >
                         {t(VISIBILITY_LABEL_KEYS[visibility])}
                       </Menu.Item>
@@ -1073,7 +1118,7 @@ export function ProfileCapturesGalleryView({
                   label: "text-status-danger-text",
                   section: "text-status-danger-text",
                 }}
-                onClick={() => setDeleteOpened(true)}
+                onClick={requestBulkDelete}
                 disabled={bulkMutation.isPending}
               >
                 {t("captures.gallery.bulkDelete")}
@@ -1220,6 +1265,16 @@ export function ProfileCapturesGalleryView({
         onClose={() => setDeleteOpened(false)}
         title={t("captures.gallery.bulkDelete")}
         onConfirm={() => runBulk(BulkCaptureAction.action.DELETE)}
+      />
+
+      <CaptureUsageWarningModal
+        opened={usageWarning !== null}
+        onClose={() => setUsageWarning(null)}
+        action={usageWarning?.action ?? "delete"}
+        bulk
+        captures={selectedWithUsage}
+        onConfirm={confirmUsageWarning}
+        loading={bulkMutation.isPending}
       />
     </div>
   );

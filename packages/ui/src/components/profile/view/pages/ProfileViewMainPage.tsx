@@ -32,6 +32,10 @@ import { ReviewFeedState } from "#@/components/review/feed/ReviewFeedState";
 import { ReviewFocusPanel } from "#@/components/review/feed/ReviewFocusPanel";
 import type { useProfileReviewsFeed } from "#@/components/review/feed/useProfileReviewsFeed";
 import { Modal, PROJECT_CONTEXT, useRouter } from "#@/util";
+import {
+  REVIEW_EDITOR_MODAL_CLASS_NAMES,
+  REVIEW_EDITOR_MODAL_STYLES,
+} from "../../../game/info/review/editor/reviewEditorModalConfig";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import { Box, Group, Stack, Tabs, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
@@ -356,14 +360,17 @@ const ProfileViewMainPage = ({
       <Modal
         opened={editingTarget != null}
         onClose={() => closeEditor(editingTarget?.session)}
-        title={t("reviews.feed.focus.reviewModalTitle")}
-        size={"xl"}
+        withCloseButton={false}
+        padding={0}
+        styles={REVIEW_EDITOR_MODAL_STYLES}
+        classNames={REVIEW_EDITOR_MODAL_CLASS_NAMES}
       >
         {editingTarget != null && (
           <Suspense fallback={<CenteredLoading />}>
             <GameInfoReviewEditorView
               gameId={editingTarget.gameId}
               editMode
+              onCancel={() => closeEditor(editingTarget.session)}
               onSaved={() => closeEditor(editingTarget.session)}
             />
           </Suspense>

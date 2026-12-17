@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Button,
   Divider,
@@ -20,6 +20,7 @@ import type {
 import { Modal, type BaseModalProps } from "#@/util";
 import { CaptureMomentChip } from "../primitives";
 import { useUpdateCaptureMutation } from "../hooks";
+import { CaptureUsageWarningModal } from "../warnings";
 import {
   CAPTURE_MAX_CAPTION_LENGTH,
   CAPTURE_MOMENTS,
@@ -84,6 +85,9 @@ function CaptureEditForm({ capture, onClose }: CaptureEditFormProps) {
   const [visibility, setVisibility] = useState<CaptureVisibilityValue>(
     capture.visibility as CaptureVisibilityValue,
   );
+  const [pendingWarningUpdate, setPendingWarningUpdate] =
+    useState<UpdateCaptureDto | null>(null);
+  const warningConfirmRef = useRef(false);
 
   const toggleMoment = (moment: CaptureMomentValue) => {
     setMoments((previous) =>
@@ -93,7 +97,7 @@ function CaptureEditForm({ capture, onClose }: CaptureEditFormProps) {
     );
   };
 
-  const save = () => {
+  const buildUpdate = (): UpdateCaptureDto => {
     const numericThreshold =
       typeof thresholdHours === "number"
         ? thresholdHours
@@ -102,14 +106,20 @@ function CaptureEditForm({ capture, onClose }: CaptureEditFormProps) {
       isSpoiler && Number.isFinite(numericThreshold) && numericThreshold > 0
         ? Math.round(numericThreshold * 60)
         : null;
-    const update: UpdateCaptureDto = {
+
+    return {
       caption: caption.trim() || null,
       moments,
       isSpoiler,
       spoilerThresholdMinutes,
       visibility: visibility as UpdateCaptureDto.visibility,
     };
+  };
 
+  const submitUpdate = (
+    update: UpdateCaptureDto,
+    options?: { onSettled?: () => void },
+  ) => {
     updateCaptureMutation.mutate(
       { captureId: capture.id, update },
       {
@@ -119,8 +129,39 @@ function CaptureEditForm({ capture, onClose }: CaptureEditFormProps) {
           });
           onClose();
         },
+        onSettled: options?.onSettled,
       },
     );
+  };
+
+  const save = () => {
+    const update = buildUpdate();
+    const targetVisibility = update.visibility;
+    const hasReviewUsage = (capture.reviewUsages?.length ?? 0) > 0;
+
+    if (
+      hasReviewUsage &&
+      (targetVisibility === "private" || targetVisibility === "followers")
+    ) {
+      setPendingWarningUpdate(update);
+      return;
+    }
+
+    submitUpdate(update);
+  };
+
+  const confirmWarning = () => {
+    if (warningConfirmRef.current || updateCaptureMutation.isPending) return;
+    const update = pendingWarningUpdate;
+    if (!update) return;
+
+    warningConfirmRef.current = true;
+    setPendingWarningUpdate(null);
+    submitUpdate(update, {
+      onSettled: () => {
+        warningConfirmRef.current = false;
+      },
+    });
   };
 
   return (
@@ -224,6 +265,20 @@ function CaptureEditForm({ capture, onClose }: CaptureEditFormProps) {
           {t("captures.common.save")}
         </Button>
       </Group>
+
+      <CaptureUsageWarningModal
+        opened={pendingWarningUpdate !== null}
+        onClose={() => setPendingWarningUpdate(null)}
+        action={
+          pendingWarningUpdate?.visibility === "followers"
+            ? "followers"
+            : "private"
+        }
+        gameName={capture.reviewUsages?.[0]?.gameName}
+        captures={[capture]}
+        onConfirm={confirmWarning}
+        loading={updateCaptureMutation.isPending}
+      />
     </Stack>
   );
 }

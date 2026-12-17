@@ -5,6 +5,7 @@ import {
 } from "../../../../../wrapper/src/server";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TBasePaginationRequest } from "#@/util/types/pagination";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 
 /**
  * Columns of the review entity the listing accepts in `orderBy` (see the
@@ -40,6 +41,9 @@ export default function useReviewsForGameId(
         );
       },
       enabled: enabled && !!gameId,
+      refetchInterval: (query) =>
+        getReviewCaptureRefetchInterval(query, query.state.data?.data),
+      refetchIntervalInBackground: false,
     }),
 
     queryKey,
