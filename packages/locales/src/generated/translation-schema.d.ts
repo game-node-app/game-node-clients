@@ -1954,6 +1954,10 @@ export type TranslationSchema = {
         gap: string;
         empty: string;
       };
+      guestWarning: {
+        title: string;
+        description: string;
+      };
       signIn: {
         title: string;
         description: string;
@@ -1978,6 +1982,8 @@ export type TranslationSchema = {
         notCounted: string;
         notCountedDescription: string;
         see: string;
+        imported: string;
+        importedDescription: string;
       };
     };
     weekly: {

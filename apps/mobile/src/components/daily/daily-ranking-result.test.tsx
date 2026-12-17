@@ -119,10 +119,23 @@ describe("DailyRankingResultCard", () => {
     const { container } = renderDaily(
       <DailyRankingResultCard
         ranking={summary({ counted: false, pointsEarned: 0 })}
+        isArchive
       />,
     );
     expect(screen.getByText("daily.ranking.result.notCounted")).toBeTruthy();
     expect(container.querySelector("[data-counted=false]")).toBeTruthy();
+  });
+
+  it("explains a result imported from a guest play does not score", () => {
+    renderDaily(
+      <DailyRankingResultCard
+        ranking={summary({ counted: false, pointsEarned: 0 })}
+      />,
+    );
+    expect(screen.getByText("daily.ranking.result.imported")).toBeTruthy();
+    expect(
+      screen.getByText("daily.ranking.result.importedDescription"),
+    ).toBeTruthy();
   });
 
   it("renders nothing without a ranking block", () => {

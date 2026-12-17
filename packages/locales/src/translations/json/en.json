@@ -1950,9 +1950,13 @@
         "gap": "{{points}} pts to the top 100.",
         "empty": "You have no counted result in this list yet. Play today's Daily to get in."
       },
+      "guestWarning": {
+        "title": "Sign in before finishing to earn points",
+        "description": "Guest plays are saved on this device but don't score in the ranking."
+      },
       "signIn": {
         "title": "Sign in to compete in the ranking",
-        "description": "Today's progress is saved on this device and joins the ranking when you sign in.",
+        "description": "Only today's puzzles finished while signed in earn ranking points.",
         "create": "Create account",
         "signIn": "Sign in"
       },
@@ -1973,7 +1977,9 @@
         "bonus": "Includes +{{points}} for solving all four modes today.",
         "notCounted": "Archive plays don't score in the ranking",
         "notCountedDescription": "Only today's puzzles, finished today, earn points.",
-        "see": "See ranking"
+        "see": "See ranking",
+        "imported": "This result was finished before you signed in",
+        "importedDescription": "Guest plays don't score in the ranking. Sign in before playing today's Daily to earn points."
       }
     },
     "weekly": {
