@@ -4,3 +4,5 @@
 
 export * from "./GameInfoReviewEditor";
 export * from "./GameInfoReviewEditorView";
+export * from "./captures/index";
+export * from "./reviewEditorModalConfig";

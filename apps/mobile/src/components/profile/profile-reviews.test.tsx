@@ -1584,7 +1584,7 @@ describe("ProfileReviewListView", () => {
     });
   });
 
-  it("only sticks the toolbar on the native mobile app, not on web viewports", async () => {
+  it("renders the toolbar as non-sticky on mobile and web viewports", async () => {
     const item = makeContextualItem({
       id: "sticky-1",
       content: "<p>Sticky review</p>",
@@ -1611,6 +1611,7 @@ describe("ProfileReviewListView", () => {
     );
     expect(webToolbar?.getAttribute("data-layout")).toBe("mobile");
     expect(webToolbar?.getAttribute("data-sticky")).toBeNull();
+    expect(webToolbar?.getAttribute("data-scrolled")).toBeNull();
     expect(
       web.container.querySelector('[data-slot="review-feed-toolbar-sentinel"]'),
     ).toBeNull();
@@ -1632,17 +1633,12 @@ describe("ProfileReviewListView", () => {
     const mobileToolbar = mobile.container.querySelector(
       '[data-slot="review-list-toolbar"]',
     );
-    const sentinel = mobile.container.querySelector(
-      '[data-slot="review-feed-toolbar-sentinel"]',
-    );
-    expect(mobileToolbar?.getAttribute("data-sticky")).toBe("true");
-    expect(mobileToolbar?.getAttribute("data-scrolled")).not.toBeNull();
-    expect(sentinel).not.toBeNull();
-    expect(sentinel?.nextElementSibling).toBe(mobileToolbar);
-
-    act(() => {
-      triggerIntersection(sentinel as Element, false);
-    });
-    expect(mobileToolbar?.getAttribute("data-scrolled")).toBe("true");
+    expect(mobileToolbar?.getAttribute("data-sticky")).toBeNull();
+    expect(mobileToolbar?.getAttribute("data-scrolled")).toBeNull();
+    expect(
+      mobile.container.querySelector(
+        '[data-slot="review-feed-toolbar-sentinel"]',
+      ),
+    ).toBeNull();
   });
 });

@@ -14,15 +14,17 @@ import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewLi
 import { ReviewFeedComments } from "#@/components/review/feed/ReviewFeedComments";
 import { ContextualReviewBody } from "#@/components/review/feed/ContextualReviewBody";
 import { getReviewAuthorContextText } from "#@/components/review/feed/contextualReviewModel";
-import {
-  getFeedLocale,
-  getReviewDisplayText,
-} from "#@/components/review/feed/feedModel";
+import { getFeedLocale } from "#@/components/review/feed/feedModel";
+import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { useUserLike } from "#@/components/statistics/hooks/useUserLike";
 import { Modal } from "#@/util";
 import styles from "./GameReviews.module.css";
 import { GameInfoReviewEditorView } from "./editor/GameInfoReviewEditorView";
+import {
+  REVIEW_EDITOR_MODAL_CLASS_NAMES,
+  REVIEW_EDITOR_MODAL_STYLES,
+} from "./editor/reviewEditorModalConfig";
 
 export interface GameOwnReviewBlockProps {
   gameId: number;
@@ -115,7 +117,8 @@ export function GameOwnReviewBlock({
 
   const renderReview = (review: ReviewFeedItemDto) => {
     const username = review.profile?.username ?? review.profile?.slug ?? "";
-    const hasContent = getReviewDisplayText(review.content).length > 0;
+    const hasContent =
+      hasReviewContent(review.content) || (review.captures?.length ?? 0) > 0;
     const contextText = getReviewAuthorContextText(
       review,
       locale,
@@ -171,11 +174,15 @@ export function GameOwnReviewBlock({
         </header>
 
         {hasContent && (
-          <ContextualReviewBody
-            content={review.content}
-            layout="mobile"
-            slot="game-own-review-text"
-          />
+          <div className={styles.ownBody} data-slot="game-own-review-body">
+            <ContextualReviewBody
+              content={review.content}
+              layout={layout}
+              slot="game-own-review-text"
+              captures={review.captures ?? []}
+              captureStatuses={review.captureStatuses ?? []}
+            />
+          </div>
         )}
 
         <div className={styles.ownActions}>
@@ -222,16 +229,28 @@ export function GameOwnReviewBlock({
                 : t("reviews.feed.actions.comment")}
             </span>
           </button>
+          {layout === "web" && (
+            <button
+              type="button"
+              className={styles.ownEditButtonCompact}
+              data-slot="game-own-review-edit"
+              onClick={openEditor}
+            >
+              {t("reviews.game.ownReview.edit")}
+            </button>
+          )}
         </div>
 
-        <button
-          type="button"
-          className={styles.ownEditButton}
-          data-slot="game-own-review-edit"
-          onClick={openEditor}
-        >
-          {t("reviews.game.ownReview.edit")}
-        </button>
+        {layout === "mobile" && (
+          <button
+            type="button"
+            className={styles.ownEditButton}
+            data-slot="game-own-review-edit"
+            onClick={openEditor}
+          >
+            {t("reviews.game.ownReview.edit")}
+          </button>
+        )}
 
         {layout === "web" && commentsOpen && (
           <ReviewFeedComments reviewId={review.id} layout="web" />
@@ -311,8 +330,10 @@ export function GameOwnReviewBlock({
       <Modal
         opened={editorSession != null}
         onClose={() => closeEditor(editorSession)}
-        title={t("review.titles.yourReview")}
-        size="xl"
+        withCloseButton={false}
+        padding={0}
+        styles={REVIEW_EDITOR_MODAL_STYLES}
+        classNames={REVIEW_EDITOR_MODAL_CLASS_NAMES}
       >
         {editorSession != null &&
           (collectionEntryQuery.isPending ? (
@@ -323,6 +344,7 @@ export function GameOwnReviewBlock({
             <GameInfoReviewEditorView
               gameId={gameId}
               editMode={ownReview != null}
+              onCancel={() => closeEditor(editorSession)}
               onSaved={() => handleEditorSaved(editorSession)}
             />
           ))}

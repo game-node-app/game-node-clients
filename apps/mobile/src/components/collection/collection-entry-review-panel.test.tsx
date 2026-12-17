@@ -40,6 +40,37 @@ const REVIEW = {
   content: "<p>Great game</p>",
 } as never;
 
+const REVIEW_WITH_CAPTURE = {
+  id: "review-1",
+  rating: 4,
+  content: '<p>Great game</p><div data-review-captures="cap-1"></div>',
+  captures: [
+    {
+      id: "cap-1",
+      profileUserId: "viewer",
+      storageKey: "captures/cap-1.webp",
+      imageUrl: "https://cdn.test/captures/cap-1.webp",
+      moments: [],
+      palette: [],
+      isSpoiler: false,
+      communitySpoilerFlags: 0,
+      visibility: "public",
+      source: "upload",
+      likesCount: 0,
+      commentsCount: 0,
+      savesCount: 0,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      isLikedByViewer: false,
+      isSavedByViewer: false,
+      isPinnedInShowcase: false,
+      viewerShouldBlur: false,
+      hasViewerFlaggedSpoiler: false,
+      caption: "Castelo",
+    },
+  ],
+} as never;
+
 function Harness() {
   const form = useForm<{
     review: { rating?: number | null; content?: string | null };
@@ -126,4 +157,33 @@ it("shows the saved review the first time the Review tab is opened", async () =>
   }) as HTMLInputElement;
   expect(checkedRating.value).toBe("4");
   expect(screen.getByText("Great game")).toBeTruthy();
+});
+
+it("renders existing review captures as ready media instead of deleted boxes", async () => {
+  vi.spyOn(
+    ReviewsService,
+    "reviewsControllerFindOneByUserIdAndGameIdV1",
+  ).mockResolvedValue(REVIEW_WITH_CAPTURE);
+  vi.spyOn(GuildService, "guildControllerGetAccessV1").mockResolvedValue({
+    hasAccess: false,
+  } as never);
+
+  const { queryClient } = renderPanel();
+
+  await waitFor(() =>
+    expect(queryClient.getQueryState(["review", "viewer", 42])?.status).toBe(
+      "success",
+    ),
+  );
+  await act(async () => {});
+
+  fireEvent.click(screen.getByText("review"));
+
+  await waitFor(() =>
+    expect(
+      document.querySelector('img[src="https://cdn.test/captures/cap-1.webp"]'),
+    ).not.toBeNull(),
+  );
+  expect(screen.queryByText("review.editor.captures.deletedTitle")).toBeNull();
+  expect(screen.queryByText("review.editor.captures.deletedHint")).toBeNull();
 });

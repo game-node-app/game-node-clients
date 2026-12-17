@@ -1,6 +1,7 @@
 import { ExtendedUseQueryResult } from "#@/util/types/ExtendedUseQueryResult";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Review, ReviewsService } from "../../../../../wrapper/src/server";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 
 const useReviewForUserIdAndGameId = (
   userId: string | undefined,
@@ -31,6 +32,12 @@ const useReviewForUserIdAndGameId = (
       },
       retry: false,
       retryOnMount: false,
+      refetchInterval: (query) =>
+        getReviewCaptureRefetchInterval(
+          query,
+          query.state.data ? [query.state.data] : undefined,
+        ),
+      refetchIntervalInBackground: false,
     }),
     invalidate,
     queryKey,

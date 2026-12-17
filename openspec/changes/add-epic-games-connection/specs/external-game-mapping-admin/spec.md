@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Gives moderators and admins the tools to maintain GameNode-owned external game mappings in the admin app: identifying and resolving unmapped external games with curated mappings, and starting bulk mapping fills.
+Gives moderators and admins the tools to maintain GameNode-owned external game mappings in the admin app: identifying and resolving unmapped external games with curated mappings. The Epic namespace bulk fill action was removed because the server does not expose `POST /v1/game/external/fill/epic`.
 
 ## ADDED Requirements
 
@@ -32,17 +32,8 @@ The table's "Match" action SHALL let a moderator pick a catalog game, review a p
 - **WHEN** the source URL field is empty or not a valid URL
 - **THEN** submission is blocked with an inline error
 
+## REMOVED Requirements
+
 ### Requirement: Starting the Epic namespace bulk fill
-The external games admin page SHALL show an Epic namespace fill panel that explains what the job does and lets an admin start it through `POST /v1/game/external/fill/epic`. After the trigger, the panel SHALL show the returned job ID and state. A trigger that reports an already queued or active run SHALL be shown as such, not as an error. A rejected trigger, such as from a non-admin, SHALL show the server error.
-
-#### Scenario: Starting a run
-- **WHEN** an admin selects "Run Epic namespace fill"
-- **THEN** the request is sent once, the button shows loading, and the panel then shows `epic-namespace-fill` with its state, such as `waiting` or `active`
-
-#### Scenario: Run already in progress
-- **WHEN** the response state is `active` or `waiting` because a previous run is still going
-- **THEN** the panel shows that a run is already in progress
-
-#### Scenario: Moderator without admin role
-- **WHEN** the server rejects the trigger with HTTP 403
-- **THEN** the panel shows the error and no state badge
+**Reason**: `POST /v1/game/external/fill/epic` does not exist on the server; the admin Epic namespace fill panel and capability were removed from the clients.
+**Migration**: None. Admins resolve unmapped external games through the table's Match action; no bulk fill action is offered.

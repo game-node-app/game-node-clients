@@ -421,8 +421,11 @@ async function uploadCaptureWithProgress(
  * 202) and never invalidates the lists per upload. The queue batches those
  * invalidations once captures become ready.
  */
-export function useUploadCaptureMutation() {
+export function useUploadCaptureMutation(
+  options: { notifyOnError?: boolean } = {},
+) {
   const queryClient = useQueryClient();
+  const notifyOnError = options.notifyOnError ?? true;
 
   return useMutation<
     CaptureUploadAcceptedDto,
@@ -441,7 +444,7 @@ export function useUploadCaptureMutation() {
       }
 
       // Other structured upload errors have per-item UI in the queue.
-      if (!body?.code) {
+      if (!body?.code && notifyOnError) {
         createErrorNotification(error);
       }
     },

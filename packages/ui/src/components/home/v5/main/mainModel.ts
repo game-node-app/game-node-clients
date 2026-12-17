@@ -1,3 +1,4 @@
+import { stripReviewCaptureMarkers } from "#@/components/review/captures/reviewCaptureContent";
 /**
  * Pure formatting helpers of the Home V5 main-column sections. They return data
  * only; localized copy comes from the translation keys at the call site.
@@ -44,8 +45,10 @@ export function extractHomeV5ReviewExcerpt(
   html: string | null | undefined,
 ): string {
   if (!html) return "";
+  const withoutCaptureMarkers = stripReviewCaptureMarkers(html);
+  if (!withoutCaptureMarkers) return "";
 
-  const withBreaks = html.replace(BLOCK_END_RE, " ");
+  const withBreaks = withoutCaptureMarkers.replace(BLOCK_END_RE, " ");
 
   let text: string;
   if (typeof DOMParser !== "undefined") {

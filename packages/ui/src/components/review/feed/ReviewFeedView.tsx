@@ -34,6 +34,7 @@ import { ReviewFocusPanel } from "./ReviewFocusPanel";
 import { RatingRuler, RatingRulerSkeleton } from "./RatingRuler";
 import { ReviewFeedState, ReviewFeedSkeleton } from "./ReviewFeedState";
 import { useReviewFeed } from "./useReviewFeed";
+import { useReviewFocus } from "./useReviewFocus";
 import { useSettledGameArt } from "./useSettledGameArt";
 
 interface ReviewFeedUrlState {
@@ -157,9 +158,6 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
   const findPeopleHref =
     layout === "mobile" ? "/search?type=users" : "/explore";
 
-  const [focusedReviewId, setFocusedReviewId] = useState<string | undefined>(
-    undefined,
-  );
   const [pendingScrollReviewId, setPendingScrollReviewId] = useState<
     string | null
   >(null);
@@ -170,111 +168,15 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
   );
   const feedColumnRef = useRef<HTMLDivElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
-  const toolbarRef = useRef<HTMLDivElement>(null);
-  const toolbarSentinelRef = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
 
   const itemIdsKey = items.map((item) => item.id).join("|");
 
-  useEffect(() => {
-    if (layout !== "mobile") return;
-    const toolbar = toolbarRef.current;
-    if (!toolbar) return;
-    const getStickyTop = () => {
-      const topbar = document.querySelector<HTMLElement>(
-        '[data-slot="review-feed-mobile-topbar"]',
-      );
-      return topbar?.getBoundingClientRect().bottom ?? 60;
-    };
-    const check = () => {
-      const rect = toolbar.getBoundingClientRect();
-      setScrolled(rect.top <= getStickyTop() + 1);
-    };
-    check();
-    const raf = window.requestAnimationFrame(check);
-    window.addEventListener("scroll", check, { passive: true });
-    document.addEventListener("scroll", check, {
-      passive: true,
-      capture: true,
-    });
-    window.addEventListener("resize", check);
-    // IonContent scrolls inside a shadow root, where scroll events do not reach
-    // document listeners; an observer on the toolbar's top edge works there.
-    let observer: IntersectionObserver | undefined;
-    const sentinel = toolbarSentinelRef.current;
-    if (sentinel && typeof IntersectionObserver !== "undefined") {
-      const rootMargin = `-${Math.max(0, Math.round(getStickyTop()))}px 0px 0px 0px`;
-      observer = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[entries.length - 1];
-          if (entry) setScrolled(!entry.isIntersecting);
-        },
-        { rootMargin, threshold: 0 },
-      );
-      observer.observe(sentinel);
-    }
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", check);
-      document.removeEventListener("scroll", check, { capture: true });
-      window.removeEventListener("resize", check);
-      observer?.disconnect();
-    };
-  }, [layout, itemIdsKey]);
-
-  // Keep focus on an item that still exists after a tab/filter change.
-  useEffect(() => {
-    if (items.length === 0) return;
-    if (focusedReviewId && items.some((item) => item.id === focusedReviewId)) {
-      return;
-    }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- focus must follow the new feed list
-    setFocusedReviewId(items[0].id);
-  }, [focusedReviewId, itemIdsKey, items]);
-
-  const focusedItem =
-    items.find((item) => item.id === focusedReviewId) ?? items[0];
+  const { focusedItem, setFocusedReviewId } = useReviewFocus({
+    items,
+    rootRef: feedColumnRef,
+    scopeKey: `${tab}|${activeRating ?? ""}|${withContent}|${layout}`,
+  });
   const effectiveFocusedId = focusedItem?.id;
-
-  // Follow the review nearest the top third of the viewport.
-  useEffect(() => {
-    const root = feedColumnRef.current;
-    if (!root || typeof IntersectionObserver === "undefined") return;
-    const elements = Array.from(
-      root.querySelectorAll<HTMLElement>("[data-review-id]"),
-    );
-    if (elements.length === 0) return;
-
-    const visible = new Map<string, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = (entry.target as HTMLElement).dataset.reviewId;
-          if (!id) continue;
-          if (entry.isIntersecting) {
-            visible.set(id, entry.boundingClientRect.top);
-          } else {
-            visible.delete(id);
-          }
-        }
-        if (visible.size === 0) return;
-        const targetLine = window.innerHeight * 0.33;
-        let bestId: string | undefined;
-        let bestDistance = Number.POSITIVE_INFINITY;
-        for (const [id, top] of visible) {
-          const distance = Math.abs(top - targetLine);
-          if (distance < bestDistance) {
-            bestDistance = distance;
-            bestId = id;
-          }
-        }
-        if (bestId) setFocusedReviewId(bestId);
-      },
-      { rootMargin: "-30% 0px -69% 0px", threshold: 0 },
-    );
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [itemIdsKey, tab, activeRating, withContent, layout]);
 
   // Infinite scroll sentinel.
   useEffect(() => {
@@ -317,7 +219,12 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll target rendered after a filter change
       setPendingScrollReviewId(null);
     }
-  }, [itemIdsKey, pendingScrollReviewId, scrollToReviewElement]);
+  }, [
+    itemIdsKey,
+    pendingScrollReviewId,
+    scrollToReviewElement,
+    setFocusedReviewId,
+  ]);
 
   const handleRulerCoverClick = useCallback(
     (reviewId: string, rating: number) => {
@@ -330,7 +237,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
         setUrlState({ rating });
       }
     },
-    [activeRating, scrollToReviewElement, setUrlState],
+    [activeRating, scrollToReviewElement, setFocusedReviewId, setUrlState],
   );
 
   const handleIndexSelect = useCallback(
@@ -338,7 +245,7 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
       setFocusedReviewId(item.id);
       scrollToReviewElement(item.id);
     },
-    [scrollToReviewElement],
+    [scrollToReviewElement, setFocusedReviewId],
   );
 
   // Close the mobile sheet first and navigate after IonModal finishes
@@ -614,23 +521,13 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
           </header>
         </div>
 
-        {layout === "mobile" && (
-          <div
-            ref={toolbarSentinelRef}
-            aria-hidden
-            data-slot={"review-feed-toolbar-sentinel"}
-            className={"-mb-px h-px w-full"}
-          />
-        )}
         <ReviewFeedToolbar
           layout={layout}
           tab={tab}
           onTabChange={setTab}
           withContent={withContent}
           onWithContentChange={setWithContent}
-          scrolled={scrolled}
           isSignedIn={signedIn}
-          toolbarRef={toolbarRef}
         />
 
         {activeRating != null && (

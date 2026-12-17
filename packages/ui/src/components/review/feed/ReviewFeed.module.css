@@ -484,20 +484,9 @@
 
 .page[data-layout="mobile"] .toolbar {
   /* IonContent's top padding already equals the safe area + topbar height. */
-  position: sticky;
-  top: 0;
-  z-index: 15;
   height: 64px;
   gap: 12px;
   padding-inline: 16px;
-}
-
-.page[data-layout="mobile"] .toolbar[data-scrolled="true"] {
-  /* Match ReviewFeedMobileTopbar's media scrim and blur so the two headers
-     read as one surface once the feed scrolls under them. */
-  background: var(--gn-media-content-scrim);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 .toolbarTabs {
@@ -580,25 +569,6 @@
   margin-inline: -16px;
   gap: 12px;
   padding-inline: 16px;
-}
-
-.listToolbar[data-sticky="true"] {
-  position: sticky;
-  top: var(--gn-sticky-toolbar-top, 0px);
-  z-index: 15;
-}
-
-.listToolbar[data-sticky="true"][data-scrolled="true"] {
-  /* Same scrim and blur as the dedicated Reviews feed toolbar. */
-  background: var(--gn-media-content-scrim);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-.listToolbarSentinel {
-  width: 100%;
-  height: 1px;
-  margin-bottom: -1px;
 }
 
 .listToolbarTabs {
@@ -1893,7 +1863,6 @@
   flex-direction: column;
   gap: 20px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--gn-line-strong) transparent;
 }

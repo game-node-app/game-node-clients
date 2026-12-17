@@ -1390,6 +1390,25 @@ export type TranslationSchema = {
       save: string;
       unsave: string;
     };
+    warnings: {
+      deleteSingleTitle: string;
+      deleteSingleBody: string;
+      deleteBulkTitle: string;
+      deleteBulkBody: string;
+      privateSingleTitle: string;
+      privateSingleBody: string;
+      privateBulkTitle: string;
+      privateBulkBody: string;
+      followersSingleTitle: string;
+      followersSingleBody: string;
+      followersBulkTitle: string;
+      followersBulkBody: string;
+      deleteConfirm: string;
+      privateConfirm: string;
+      privateBulkConfirm: string;
+      followersConfirm: string;
+      followersBulkConfirm: string;
+    };
   };
   collection: {
     actions: {
@@ -6094,6 +6113,82 @@ export type TranslationSchema = {
     titles: {
       yourReview: string;
     };
+    editor: {
+      ratingLabel: string;
+      toolbar: {
+        capture: string;
+        captureCounter: string;
+        bold: string;
+        italic: string;
+        strike: string;
+        heading1: string;
+        heading2: string;
+        heading3: string;
+        heading4: string;
+        quote: string;
+        bulletList: string;
+        orderedList: string;
+        horizontalRule: string;
+      };
+      actions: {
+        publish: string;
+        publishShort: string;
+        cancel: string;
+        replace: string;
+        moveUp: string;
+        moveDown: string;
+        remove: string;
+        retry: string;
+        back: string;
+        close: string;
+      };
+      captures: {
+        uploadingTitle: string;
+        uploadingHint: string;
+        processing: string;
+        failedTitle: string;
+        failedHint: string;
+        publishFailed: string;
+        deletedTitle: string;
+        deletedHint: string;
+        privateWarning_one: string;
+        privateWarning_other: string;
+        dropTitle: string;
+        dropHint: string;
+        invalidType: string;
+        tooLarge: string;
+        limitReached: string;
+      };
+      picker: {
+        title: string;
+        subtitleDesktopRemaining: string;
+        subtitleMobile: string;
+        limitTitle: string;
+        filterCurrentGame: string;
+        filterAllGames: string;
+        searchPlaceholder: string;
+        searchLabel: string;
+        uploadTile: string;
+        uploadTileHintMobile: string;
+        cancel: string;
+        addCountZero: string;
+        addCount_one: string;
+        addCount_other: string;
+        emptyTitle: string;
+        emptyBody: string;
+        emptyUpload: string;
+        emptyAllGames: string;
+        selectionPrivateWarning_one: string;
+        selectionPrivateWarning_other: string;
+        visibilityPrivate: string;
+        visibilityFollowers: string;
+        visibilitySpoiler: string;
+        processingTile: string;
+        failedTile: string;
+        loadMore: string;
+        selectTileLabel: string;
+      };
+    };
   };
   shell: {
     search: {
@@ -7915,6 +8010,17 @@ export type TranslationSchema = {
     };
   };
   reviews: {
+    captures: {
+      spoiler: string;
+      revealWeb: string;
+      revealMobile: string;
+      processing: string;
+      processingFailed: string;
+      collapseMore_one: string;
+      collapseMore_other: string;
+      previewCount_one: string;
+      previewCount_other: string;
+    };
     feed: {
       title: string;
       loadingMore: string;

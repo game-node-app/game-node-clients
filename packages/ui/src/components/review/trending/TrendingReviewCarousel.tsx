@@ -1,6 +1,7 @@
 import React from "react";
 import { useQueries } from "@tanstack/react-query";
 import { reviewOptions } from "#@/components/review/hooks/useReview";
+import { getReviewCaptureRefetchInterval } from "#@/components/review/captures/reviewCapturePolling";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { Carousel, CarouselProps } from "@mantine/carousel";
 import { Skeleton } from "@mantine/core";
@@ -43,7 +44,23 @@ const TrendingReviewCarousel = (props: CarouselProps) => {
   ];
   // Same keys as `useReview`, so the cards reuse these results from the cache.
   const reviewQueries = useQueries({
-    queries: reviewIds.map((id) => reviewOptions(id)),
+    queries: reviewIds.map((id) => ({
+      ...reviewOptions(id),
+      refetchInterval: (query: {
+        state: {
+          data?: {
+            captureStatuses?: { id: string; processingStatus: string }[];
+          } | null;
+          dataUpdateCount: number;
+          errorUpdateCount: number;
+        };
+      }) =>
+        getReviewCaptureRefetchInterval(
+          query,
+          query.state.data ? [query.state.data] : undefined,
+        ),
+      refetchIntervalInBackground: false,
+    })),
   });
   const slides = trendingReviews.isLoading
     ? buildSkeletons()

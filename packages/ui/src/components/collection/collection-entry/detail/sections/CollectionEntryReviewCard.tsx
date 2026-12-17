@@ -9,8 +9,16 @@ import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
 import { GameInfoReviewEditorView } from "#@/components/game/info/review/editor/GameInfoReviewEditorView";
+import {
+  REVIEW_EDITOR_MODAL_CLASS_NAMES,
+  REVIEW_EDITOR_MODAL_STYLES,
+} from "#@/components/game/info/review/editor/reviewEditorModalConfig";
 import { LibraryStars } from "#@/components/library/primitives/LibraryStars";
 import { formatLibraryDate } from "#@/components/library/util/formatLibraryEntry";
+import {
+  countReviewCaptureIds,
+  stripReviewCaptureMarkers,
+} from "#@/components/review/captures/reviewCaptureContent";
 import { useReviewForUserIdAndGameId } from "#@/components/review/hooks/useReviewForUserIdAndGameId";
 import { ReviewListItem } from "#@/components/review/view/ReviewListItem";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
@@ -157,7 +165,18 @@ export function CollectionEntryReviewCard({
   const [mobileReviewOpened, setMobileReviewOpened] = useState(false);
 
   const review = reviewQuery.data ?? null;
-  const excerpt = stripEntryHtml(review?.content);
+  const excerpt = stripEntryHtml(stripReviewCaptureMarkers(review?.content));
+  const captureCount = review
+    ? Math.max(
+        review.captures?.length ?? 0,
+        countReviewCaptureIds(review.content),
+      )
+    : 0;
+  const excerptText =
+    excerpt ||
+    (captureCount > 0
+      ? t("reviews.captures.previewCount", { count: captureCount })
+      : "");
   const isLoading = reviewQuery.isLoading;
   const loadingState = (
     <div className="flex w-full flex-col gap-3">
@@ -220,13 +239,19 @@ export function CollectionEntryReviewCard({
         {review ? <ReviewListItem review={review} /> : null}
       </Modal>
       <Modal
-        title={t("library.entryPage.review.ownTitle")}
         opened={editorOpened}
         onClose={editorOpenedUtils.close}
-        size="xl"
+        withCloseButton={false}
+        padding={0}
         fullScreen={onMobile}
+        styles={REVIEW_EDITOR_MODAL_STYLES}
+        classNames={REVIEW_EDITOR_MODAL_CLASS_NAMES}
       >
-        <GameInfoReviewEditorView gameId={gameId} />
+        <GameInfoReviewEditorView
+          gameId={gameId}
+          onCancel={editorOpenedUtils.close}
+          onSaved={editorOpenedUtils.close}
+        />
       </Modal>
     </>
   );
@@ -261,9 +286,9 @@ export function CollectionEntryReviewCard({
               />
               <div className="pointer-events-none relative z-10 flex flex-col gap-3">
                 <RatingLine review={review} compact />
-                {excerpt ? (
+                {excerptText ? (
                   <p className="line-clamp-3 text-[14px] leading-[21px] text-nav-muted">
-                    {excerpt}
+                    {excerptText}
                   </p>
                 ) : null}
                 <ReviewEngagementRow
@@ -310,9 +335,9 @@ export function CollectionEntryReviewCard({
       {review ? (
         <>
           <RatingLine review={review} compact={false} />
-          {excerpt ? (
+          {excerptText ? (
             <p className="line-clamp-3 text-[14px] leading-[22px] text-nav-muted">
-              {excerpt}
+              {excerptText}
             </p>
           ) : null}
           <ReviewEngagementRow

@@ -31,6 +31,10 @@ import { notifications } from "@mantine/notifications";
 import styles from "./ReviewFeed.module.css";
 import { ReviewAuthorRail } from "./ReviewAuthorRail";
 import { ReviewSideRail } from "./ReviewSideRail";
+import {
+  REVIEW_EDITOR_MODAL_CLASS_NAMES,
+  REVIEW_EDITOR_MODAL_STYLES,
+} from "../../game/info/review/editor/reviewEditorModalConfig";
 import { getFeedCoverSrc } from "./feedImage";
 import { formatFeedMonth, formatFeedScore, getFeedLocale } from "./feedModel";
 
@@ -501,14 +505,17 @@ export function ReviewFocusPanel({
       <Modal
         opened={editorSession != null}
         onClose={() => closeEditor(editorSession?.id)}
-        title={t("reviews.feed.focus.reviewModalTitle")}
-        size={"xl"}
+        withCloseButton={false}
+        padding={0}
+        styles={REVIEW_EDITOR_MODAL_STYLES}
+        classNames={REVIEW_EDITOR_MODAL_CLASS_NAMES}
       >
         {editorSession != null && (
           <Suspense fallback={<CenteredLoading />}>
             <GameInfoReviewEditorView
               gameId={item.gameId}
               editMode={editorSession.editMode}
+              onCancel={() => closeEditor(editorSession.id)}
               onReviewSaved={() => handleEditorSaved(editorSession.id)}
             />
           </Suspense>

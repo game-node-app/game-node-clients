@@ -8,13 +8,17 @@ import {
 import { RelativeDate } from "#@/components/general/RelativeDate";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { RichTextContent } from "#@/components/general/editor/RichTextContent";
+import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
+import { ReviewCaptureContent } from "#@/components/review/captures/ReviewCaptureContent";
+import {
+  countReviewCaptureIds,
+  stripReviewCaptureMarkers,
+} from "#@/components/review/captures/reviewCaptureContent";
+import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
-import {
-  ContentTranslationSwap,
-  ContentTranslationToggle,
-} from "#@/components/translation/view/ContentTranslationToggle";
+import { ContentTranslationToggle } from "#@/components/translation/view/ContentTranslationToggle";
 import { buildPresenterComponent } from "#@/context";
 import { Link, useRouter } from "#@/util";
 import { Box, Divider, Group, Paper, Stack, Text, Title } from "@mantine/core";
@@ -59,6 +63,8 @@ function useProfileReviewGame(review: Review) {
 const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
   const { t } = useTranslation();
   const router = useRouter();
+  const onMobile = useOnMobile();
+  const layout = onMobile ? "mobile" : "web";
   const gameQuery = useProfileReviewGame(review);
   // The compact preview is two lines; only the full item offers a translation.
   const translation = useContentTranslation({
@@ -71,6 +77,14 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
 
   const reviewContent =
     translation.content ?? `<p>${t("review.messages.noContent")}</p>`;
+  const hasContent =
+    hasReviewContent(review.content) || (review.captures?.length ?? 0) > 0;
+  const strippedPreviewContent = stripReviewCaptureMarkers(reviewContent);
+  const previewHasText = hasReviewContent(strippedPreviewContent);
+  const captureCount = Math.max(
+    review.captures?.length ?? 0,
+    countReviewCaptureIds(review.content),
+  );
 
   const gameReviewsHref = `/game/${review.gameId}?tab=reviews`;
 
@@ -130,16 +144,20 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
             />
           </Group>
           <Box px="xs" pb={6} className="flex-1 text-sm text-dimmed">
-            {review.content ? (
-              <RichTextContent
-                content={reviewContent}
-                className="line-clamp-2 break-words"
-              />
-            ) : (
+            {!hasContent ? (
               <Text size="sm" c="dimmed">
                 {t("review.messages.noContent")}
               </Text>
-            )}
+            ) : previewHasText ? (
+              <RichTextContent
+                content={strippedPreviewContent}
+                className="line-clamp-2 break-words"
+              />
+            ) : captureCount > 0 ? (
+              <Text size="sm" c="dimmed">
+                {t("reviews.captures.previewCount", { count: captureCount })}
+              </Text>
+            ) : null}
           </Box>
           <Divider />
           <Group gap={4} px="xs" py={4} justify="space-between">
@@ -168,12 +186,24 @@ const DEFAULT_ProfileReviewListItem = ({ review, preview = false }: Props) => {
         </Title>
       </Stack>
       <Stack className={"w-9/12 lg:w-10/12 px-2 gap-2 min-h-64"}>
-        <ContentTranslationSwap translation={translation}>
-          <RichTextContent
+        {hasContent ? (
+          <ReviewCaptureContent
             content={reviewContent}
-            className={"line-clamp-[12]"}
+            captures={review.captures ?? []}
+            captureStatuses={review.captureStatuses ?? []}
+            layout={layout}
+            translation={translation}
+            slot="profile-review-list-item-body"
+            outerClassName="w-full min-w-0"
+            bodyClassName="w-full text-[15px] leading-6 text-foreground"
+            textClampClassName="[&_.ProseMirror]:line-clamp-[12]"
+            continueButtonClassName="self-start text-sm font-semibold text-brand-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           />
-        </ContentTranslationSwap>
+        ) : (
+          <Text size="sm" c="dimmed">
+            {t("review.messages.noContent")}
+          </Text>
+        )}
         <ContentTranslationToggle translation={translation} />
         <Divider className={"w-full mt-auto"} />
         <Group className={"w-full justify-between flex-nowrap"}>

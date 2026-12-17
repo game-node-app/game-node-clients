@@ -1385,6 +1385,25 @@
       "ownerSavesCount_other": "Salva {{count}} vezes",
       "save": "Salvar captura",
       "unsave": "Remover das salvas"
+    },
+    "warnings": {
+      "deleteSingleTitle": "Apagar captura usada em uma avaliação?",
+      "deleteSingleBody": "Ela também some da sua avaliação de {{game}}. O texto continua lá.",
+      "deleteBulkTitle": "Apagar capturas usadas em avaliações?",
+      "deleteBulkBody": "Elas também somem das suas avaliações. O texto continua lá.",
+      "privateSingleTitle": "Deixar esta captura privada?",
+      "privateSingleBody": "Ela deixa de aparecer na sua avaliação de {{game}}. Se você publicar a avaliação de novo com ela no texto, ela volta a ser pública.",
+      "privateBulkTitle": "Deixar estas capturas privadas?",
+      "privateBulkBody": "Elas deixam de aparecer nas suas avaliações. Se você publicar a avaliação de novo com elas no texto, elas voltam a ser públicas.",
+      "followersSingleTitle": "Deixar esta captura visível só para seguidores?",
+      "followersSingleBody": "Ela deixa de aparecer na sua avaliação de {{game}} para quem não te segue. Se você publicar a avaliação de novo com ela no texto, ela volta a ser pública.",
+      "followersBulkTitle": "Deixar estas capturas visíveis só para seguidores?",
+      "followersBulkBody": "Elas deixam de aparecer nas suas avaliações para quem não te segue. Se você publicar a avaliação de novo com elas no texto, elas voltam a ser públicas.",
+      "deleteConfirm": "Apagar",
+      "privateConfirm": "Deixar privada",
+      "privateBulkConfirm": "Deixar privadas",
+      "followersConfirm": "Deixar para seguidores",
+      "followersBulkConfirm": "Deixar para seguidores"
     }
   },
   "collection": {
@@ -6089,6 +6108,82 @@
     "remove": "Remover avaliação",
     "titles": {
       "yourReview": "Sua avaliação"
+    },
+    "editor": {
+      "ratingLabel": "Nota",
+      "toolbar": {
+        "capture": "Captura",
+        "captureCounter": "{{count}} de {{max}}",
+        "bold": "Negrito",
+        "italic": "Itálico",
+        "strike": "Tachado",
+        "heading1": "Título 1",
+        "heading2": "Título 2",
+        "heading3": "Título 3",
+        "heading4": "Título 4",
+        "quote": "Citação",
+        "bulletList": "Lista com marcadores",
+        "orderedList": "Lista numerada",
+        "horizontalRule": "Linha horizontal"
+      },
+      "actions": {
+        "publish": "Publicar avaliação",
+        "publishShort": "Publicar",
+        "cancel": "Cancelar",
+        "replace": "Trocar",
+        "moveUp": "Subir",
+        "moveDown": "Descer",
+        "remove": "Remover",
+        "retry": "Tentar de novo",
+        "back": "Voltar",
+        "close": "Fechar"
+      },
+      "captures": {
+        "uploadingTitle": "Enviando captura…",
+        "uploadingHint": "Você pode continuar escrevendo",
+        "processing": "Processando…",
+        "failedTitle": "Não foi possível enviar a captura",
+        "failedHint": "Confira a conexão e tente de novo",
+        "publishFailed": "Não foi possível enviar suas capturas. Tente de novo ou remova as que falharam.",
+        "deletedTitle": "Esta captura foi apagada",
+        "deletedHint": "Quem lê não vê este espaço",
+        "privateWarning_one": "1 captura privada vai ficar pública quando você publicar.",
+        "privateWarning_other": "{{count}} capturas privadas vão ficar públicas quando você publicar.",
+        "dropTitle": "Solte para adicionar à avaliação",
+        "dropHint": "PNG, JPG, WebP ou AVIF, até 25 MB",
+        "invalidType": "Use PNG, JPG, WebP ou AVIF.",
+        "tooLarge": "A captura deve ter até 25 MB.",
+        "limitReached": "Limite de 10 capturas atingido"
+      },
+      "picker": {
+        "title": "Adicionar capturas",
+        "subtitleDesktopRemaining": "Cabem mais {{count}} nesta avaliação",
+        "subtitleMobile": "Cabem até 10 nesta avaliação",
+        "limitTitle": "Limite de 10 capturas atingido",
+        "filterCurrentGame": "{{game}} · {{count}}",
+        "filterAllGames": "Todos os jogos",
+        "searchPlaceholder": "Buscar na legenda",
+        "searchLabel": "Buscar na legenda",
+        "uploadTile": "Enviar nova",
+        "uploadTileHintMobile": "da galeria do celular",
+        "cancel": "Cancelar",
+        "addCountZero": "Adicionar 0 capturas",
+        "addCount_one": "Adicionar 1 captura",
+        "addCount_other": "Adicionar {{count}} capturas",
+        "emptyTitle": "Nenhuma captura de {{game}}",
+        "emptyBody": "Envie uma agora ou escolha entre os seus outros jogos.",
+        "emptyUpload": "Enviar captura",
+        "emptyAllGames": "Ver todos os jogos",
+        "selectionPrivateWarning_one": "1 das selecionadas é privada. Ela fica pública quando você publicar a avaliação.",
+        "selectionPrivateWarning_other": "{{count}} das selecionadas são privadas. Elas ficam públicas quando você publicar a avaliação.",
+        "visibilityPrivate": "Privada",
+        "visibilityFollowers": "Seguidores",
+        "visibilitySpoiler": "Spoiler",
+        "processingTile": "Processando…",
+        "failedTile": "Falha no processamento",
+        "loadMore": "Carregar mais",
+        "selectTileLabel": "Selecionar captura"
+      }
     }
   },
   "shell": {
@@ -7911,6 +8006,17 @@
     }
   },
   "reviews": {
+    "captures": {
+      "spoiler": "Spoiler",
+      "revealWeb": "Clique para ver",
+      "revealMobile": "Toque para ver",
+      "processing": "Em processamento…",
+      "processingFailed": "Não foi possível processar esta captura",
+      "collapseMore_one": "+1 captura",
+      "collapseMore_other": "+{{count}} capturas",
+      "previewCount_one": "1 captura",
+      "previewCount_other": "{{count}} capturas"
+    },
     "feed": {
       "title": "Avaliações",
       "loadingMore": "Carregando mais avaliações…",

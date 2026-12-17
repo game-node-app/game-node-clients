@@ -11,9 +11,14 @@ import { GuildReviewLengthHint } from "#@/components/guild/view/GuildReviewLengt
 import { getReviewPlainTextLength } from "#@/components/guild/util/getReviewPlainTextLength";
 import { Input, Stack } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
+import {
+  ReviewEditorCapturesContext,
+  type ReviewEditorCapturesContextValue,
+} from "#@/components/game/info/review/editor/captures/ReviewEditorCapturesContext";
+import { useReviewEditorLayout } from "#@/components/game/info/review/editor/captures/useReviewEditorLayout";
 import { useTranslation } from "@repo/locales";
 import { useEditor } from "@tiptap/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
 
 const CollectionEntryFormReviewPanel = ({
@@ -27,8 +32,41 @@ const CollectionEntryFormReviewPanel = ({
   } = useFormContext<TGameAddOrUpdateValues>();
 
   const userId = useUserId();
+  const layout = useReviewEditorLayout();
 
   const reviewQuery = useReviewForUserIdAndGameId(userId, gameId);
+
+  const capturesById = useMemo(
+    () =>
+      new Map(
+        (reviewQuery.data?.captures ?? []).map((capture) => [
+          capture.id,
+          capture,
+        ]),
+      ),
+    [reviewQuery.data?.captures],
+  );
+
+  const captureContextValue = useMemo<ReviewEditorCapturesContextValue>(
+    () => ({
+      layout,
+      uploads: {},
+      selectedLocalId: null,
+      selectBlock: () => {},
+      getCaptureState: (captureId) => {
+        const capture = capturesById.get(captureId);
+        return capture ? { status: "ready", capture } : { status: "deleted" };
+      },
+      openReplacePicker: () => {},
+      moveBlock: () => {},
+      canMoveBlock: () => false,
+      removeBlock: () => {},
+      retryUpload: () => {},
+      removeUpload: () => {},
+      readOnly: true,
+    }),
+    [capturesById, layout],
+  );
 
   const rating = watch("review.rating");
   const reviewContent = watch("review.content");
@@ -99,9 +137,11 @@ const CollectionEntryFormReviewPanel = ({
           <Input.Wrapper
             description={t("collectionEntry.review.optionalDescription")}
           >
-            <RichTextEditor editor={quickReviewEditor}>
-              <RichTextEditor.Content mih={"20vh"} />
-            </RichTextEditor>
+            <ReviewEditorCapturesContext.Provider value={captureContextValue}>
+              <RichTextEditor editor={quickReviewEditor}>
+                <RichTextEditor.Content mih={"20vh"} />
+              </RichTextEditor>
+            </ReviewEditorCapturesContext.Provider>
           </Input.Wrapper>
           <GuildReviewLengthHint length={reviewLength} />
         </>

@@ -1385,6 +1385,25 @@
       "ownerSavesCount_other": "Saved {{count}} times",
       "save": "Save capture",
       "unsave": "Remove from saved"
+    },
+    "warnings": {
+      "deleteSingleTitle": "Delete capture used in a review?",
+      "deleteSingleBody": "It also disappears from your review of {{game}}. The text stays there.",
+      "deleteBulkTitle": "Delete captures used in reviews?",
+      "deleteBulkBody": "They also disappear from your reviews. The text stays there.",
+      "privateSingleTitle": "Make this capture private?",
+      "privateSingleBody": "It stops appearing in your review of {{game}}. If you publish the review again with it in the text, it becomes public again.",
+      "privateBulkTitle": "Make these captures private?",
+      "privateBulkBody": "They stop appearing in your reviews. If you publish the review again with them in the text, they become public again.",
+      "followersSingleTitle": "Make this capture visible only to followers?",
+      "followersSingleBody": "It stops appearing in your review of {{game}} for people who don't follow you. If you publish the review again with it in the text, it becomes public again.",
+      "followersBulkTitle": "Make these captures visible only to followers?",
+      "followersBulkBody": "They stop appearing in your reviews for people who don't follow you. If you publish the review again with them in the text, they become public again.",
+      "deleteConfirm": "Delete",
+      "privateConfirm": "Make private",
+      "privateBulkConfirm": "Make private",
+      "followersConfirm": "Make followers-only",
+      "followersBulkConfirm": "Make followers-only"
     }
   },
   "collection": {
@@ -6089,6 +6108,82 @@
     "remove": "Remove review",
     "titles": {
       "yourReview": "Your review"
+    },
+    "editor": {
+      "ratingLabel": "Rating",
+      "toolbar": {
+        "capture": "Capture",
+        "captureCounter": "{{count}} of {{max}}",
+        "bold": "Bold",
+        "italic": "Italic",
+        "strike": "Strikethrough",
+        "heading1": "Heading 1",
+        "heading2": "Heading 2",
+        "heading3": "Heading 3",
+        "heading4": "Heading 4",
+        "quote": "Quote",
+        "bulletList": "Bullet list",
+        "orderedList": "Numbered list",
+        "horizontalRule": "Horizontal rule"
+      },
+      "actions": {
+        "publish": "Publish review",
+        "publishShort": "Publish",
+        "cancel": "Cancel",
+        "replace": "Replace",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "remove": "Remove",
+        "retry": "Try again",
+        "back": "Back",
+        "close": "Close"
+      },
+      "captures": {
+        "uploadingTitle": "Uploading capture…",
+        "uploadingHint": "You can keep writing",
+        "processing": "Processing…",
+        "failedTitle": "Couldn't upload the capture",
+        "failedHint": "Check your connection and try again",
+        "publishFailed": "Couldn't upload your captures. Try again or remove the failed ones.",
+        "deletedTitle": "This capture was deleted",
+        "deletedHint": "Readers won't see this space",
+        "privateWarning_one": "1 private capture will become public when you publish.",
+        "privateWarning_other": "{{count}} private captures will become public when you publish.",
+        "dropTitle": "Drop to add to your review",
+        "dropHint": "PNG, JPG, WebP or AVIF, up to 25 MB",
+        "invalidType": "Use PNG, JPG, WebP or AVIF.",
+        "tooLarge": "Captures must be up to 25 MB.",
+        "limitReached": "Limit of 10 captures reached"
+      },
+      "picker": {
+        "title": "Add captures",
+        "subtitleDesktopRemaining": "{{count}} more fit in this review",
+        "subtitleMobile": "Up to 10 fit in this review",
+        "limitTitle": "Limit of 10 captures reached",
+        "filterCurrentGame": "{{game}} · {{count}}",
+        "filterAllGames": "All games",
+        "searchPlaceholder": "Search captions",
+        "searchLabel": "Search captions",
+        "uploadTile": "Upload new",
+        "uploadTileHintMobile": "from your device",
+        "cancel": "Cancel",
+        "addCountZero": "Add 0 captures",
+        "addCount_one": "Add 1 capture",
+        "addCount_other": "Add {{count}} captures",
+        "emptyTitle": "No captures of {{game}}",
+        "emptyBody": "Upload one now or pick from your other games.",
+        "emptyUpload": "Upload capture",
+        "emptyAllGames": "See all games",
+        "selectionPrivateWarning_one": "1 of the selected captures is private. It becomes public when you publish the review.",
+        "selectionPrivateWarning_other": "{{count}} of the selected captures are private. They become public when you publish the review.",
+        "visibilityPrivate": "Private",
+        "visibilityFollowers": "Followers",
+        "visibilitySpoiler": "Spoiler",
+        "processingTile": "Processing…",
+        "failedTile": "Processing failed",
+        "loadMore": "Load more",
+        "selectTileLabel": "Select capture"
+      }
     }
   },
   "shell": {
@@ -7911,6 +8006,17 @@
     }
   },
   "reviews": {
+    "captures": {
+      "spoiler": "Spoiler",
+      "revealWeb": "Click to reveal",
+      "revealMobile": "Tap to reveal",
+      "processing": "Processing…",
+      "processingFailed": "Couldn't process this capture",
+      "collapseMore_one": "+1 capture",
+      "collapseMore_other": "+{{count}} captures",
+      "previewCount_one": "1 capture",
+      "previewCount_other": "{{count}} captures"
+    },
     "feed": {
       "title": "Reviews",
       "loadingMore": "Loading more reviews…",

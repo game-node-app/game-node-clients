@@ -11,6 +11,7 @@ import {
   useGameCoverImage,
 } from "#@/components/game/hooks/useGameCoverImage";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
+import { countReviewCaptureIds } from "#@/components/review/captures/reviewCaptureContent";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { cn, Link } from "#@/util";
@@ -83,9 +84,12 @@ function ReviewRow({ activity }: { activity: Activity }) {
   const username = activity.profile?.username ?? review.profile?.username ?? "";
   const commentsCount = statistics.data?.commentsCount ?? 0;
   const excerpt = extractHomeV5ReviewExcerpt(review.content);
+  const captureCount = Math.max(
+    review.captures?.length ?? 0,
+    countReviewCaptureIds(review.content),
+  );
   const gameId = review.gameId ?? game?.id;
-  const href =
-    gameId != null ? `/game/${gameId}?tab=reviews` : undefined;
+  const href = gameId != null ? `/game/${gameId}?tab=reviews` : undefined;
 
   const content = (
     <>
@@ -101,7 +105,7 @@ function ReviewRow({ activity }: { activity: Activity }) {
           </p>
           <ReviewStars rating={review.rating} />
         </div>
-        {excerpt.length > 0 && (
+        {excerpt.length > 0 ? (
           <p
             className={
               "m-0 line-clamp-3 text-[13px] leading-[1.42] text-subtle"
@@ -109,7 +113,15 @@ function ReviewRow({ activity }: { activity: Activity }) {
           >
             {excerpt}
           </p>
-        )}
+        ) : captureCount > 0 ? (
+          <p
+            className={
+              "m-0 line-clamp-3 text-[13px] leading-[1.42] text-subtle"
+            }
+          >
+            {t("reviews.captures.previewCount", { count: captureCount })}
+          </p>
+        ) : null}
         <p className={"m-0 truncate text-[12px] leading-[1.42] text-subtle"}>
           {commentsCount > 0
             ? t("home.v5.main.reviews.bylineComments", {

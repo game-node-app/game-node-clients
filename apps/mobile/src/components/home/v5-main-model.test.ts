@@ -40,6 +40,16 @@ describe("Home V5 main-column model", () => {
       ),
     ).toBe("Nenhum outro jogo transforma caminhar em algo.");
     expect(extractHomeV5ReviewExcerpt("<p>One</p><p>Two</p>")).toBe("One Two");
+    expect(
+      extractHomeV5ReviewExcerpt(
+        '<p>One</p><div data-review-captures="cap-1"></div><p>Two</p>',
+      ),
+    ).toBe("One Two");
+    expect(
+      extractHomeV5ReviewExcerpt(
+        '<div data-review-captures="cap-1,cap-2"></div>',
+      ),
+    ).toBe("");
     expect(extractHomeV5ReviewExcerpt(null)).toBe("");
     expect(extractHomeV5ReviewExcerpt("  ")).toBe("");
   });

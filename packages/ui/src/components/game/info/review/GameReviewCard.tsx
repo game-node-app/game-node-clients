@@ -1,25 +1,21 @@
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
-import { RichTextContent } from "#@/components/general/editor/RichTextContent";
+import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { IconMessages } from "@tabler/icons-react";
+import { ReviewCaptureContent } from "#@/components/review/captures/ReviewCaptureContent";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { ItemLikesButton } from "#@/components/statistics/input/ItemLikesButton";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
-import {
-  ContentTranslationSwap,
-  ContentTranslationToggle,
-} from "#@/components/translation/view/ContentTranslationToggle";
+import { ContentTranslationToggle } from "#@/components/translation/view/ContentTranslationToggle";
 import { cn, Link } from "#@/util";
-import { Spoiler } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
   FindTranslationsRequestDto,
   Review,
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
-import { useState } from "react";
 
 export interface GameReviewCardProps {
   review: Review;
@@ -39,7 +35,8 @@ export function GameReviewCard({
   className,
 }: GameReviewCardProps) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
+  const onMobile = useOnMobile();
+  const layout = onMobile ? "mobile" : "web";
   const translation = useContentTranslation({
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: review.id,
@@ -47,7 +44,8 @@ export function GameReviewCard({
   });
 
   const username = review.profile?.username;
-  const hasContent = hasReviewContent(review.content);
+  const hasContent =
+    hasReviewContent(review.content) || (review.captures?.length ?? 0) > 0;
 
   return (
     <article
@@ -87,22 +85,18 @@ export function GameReviewCard({
 
       {hasContent && (
         <div className="flex min-w-0 flex-col gap-2 px-1">
-          <Spoiler
-            hideLabel={t("actions.showLess")}
-            showLabel={t("actions.showMore")}
-            expanded={expanded}
-            onExpandedChange={setExpanded}
-            maxHeight={260}
-          >
-            <ContentTranslationSwap translation={translation}>
-              {/* Editors inject paragraphs (`all: revert` gives them 1em
-                  margins); the Figma card is a plain 12/14 text block. */}
-              <RichTextContent
-                content={translation.content}
-                className="text-[12px] leading-[14px] text-foreground [&_.ProseMirror>*]:my-0 [&_.ProseMirror>*+*]:mt-3.5"
-              />
-            </ContentTranslationSwap>
-          </Spoiler>
+          <ReviewCaptureContent
+            content={translation.content}
+            captures={review.captures ?? []}
+            captureStatuses={review.captureStatuses ?? []}
+            layout={layout}
+            translation={translation}
+            slot="game-review-card-body"
+            outerClassName="min-w-0"
+            bodyClassName="text-[12px] leading-[14px] text-foreground [&_.ProseMirror>*]:my-0 [&_.ProseMirror>*+*]:mt-3.5"
+            textClampClassName="[&_.ProseMirror]:line-clamp-3"
+            continueButtonClassName="self-start text-[12px] font-semibold text-brand-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          />
           <ContentTranslationToggle translation={translation} />
         </div>
       )}

@@ -1,5 +1,9 @@
 import type { TFunction } from "i18next";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
+import {
+  hasReviewCaptureMarker,
+  stripReviewCaptureMarkers,
+} from "../captures/reviewCaptureContent";
 
 export const REVIEW_FEED_RATINGS = [
   0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5,
@@ -135,7 +139,7 @@ function decodeEntities(value: string) {
 /** Plain text of review editor HTML, without markup or extra whitespace. */
 export function reviewHtmlToPlainText(html: string | null | undefined): string {
   if (!html) return "";
-  const withBreaks = html.replace(BLOCK_END_RE, " ");
+  const withBreaks = stripReviewCaptureMarkers(html).replace(BLOCK_END_RE, " ");
   let text: string;
   if (typeof DOMParser !== "undefined") {
     try {
@@ -151,12 +155,23 @@ export function reviewHtmlToPlainText(html: string | null | undefined): string {
 }
 
 export function hasReviewMedia(html: string | null | undefined): boolean {
-  return !!html && /<(img|iframe|video)\b/i.test(html);
+  return (
+    !!html &&
+    (/<(img|iframe|video)\b/i.test(html) || hasReviewCaptureMarker(html))
+  );
 }
 
 export function getReviewVariant(
-  item: Pick<ReviewFeedItemDto, "content">,
+  item: Pick<ReviewFeedItemDto, "content"> & {
+    captures?: ReviewFeedItemDto["captures"];
+  },
 ): ReviewVariant {
+  if (
+    hasReviewCaptureMarker(item.content) ||
+    (item.captures?.length ?? 0) > 0
+  ) {
+    return "text";
+  }
   const text = reviewHtmlToPlainText(item.content);
   if (text.length === 0 && !hasReviewMedia(item.content)) return "scoreOnly";
   if (text.length === 0) return "text";

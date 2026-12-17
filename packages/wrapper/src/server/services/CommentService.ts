@@ -32,6 +32,31 @@ export class CommentService {
         });
     }
     /**
+     * @param sourceId
+     * @param sourceType
+     * @param cursor
+     * @param limit
+     * @returns FindCommentsCursorResponseDto
+     * @throws ApiError
+     */
+    public static commentControllerFindAllCursorV1(
+        sourceId: string,
+        sourceType: 'review' | 'activity' | 'post',
+        cursor?: string,
+        limit: number = 20,
+    ): CancelablePromise<FindCommentsCursorResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/comment/cursor',
+            query: {
+                'sourceId': sourceId,
+                'sourceType': sourceType,
+                'cursor': cursor,
+                'limit': limit,
+            },
+        });
+    }
+    /**
      * @param sourceType
      * @param id
      * @returns any Successful response
@@ -136,31 +161,6 @@ export class CommentService {
             },
             body: requestBody,
             mediaType: 'application/json',
-        });
-    }
-    /**
-     * @param sourceId
-     * @param sourceType
-     * @param cursor
-     * @param limit
-     * @returns FindCommentsCursorResponseDto
-     * @throws ApiError
-     */
-    public static commentControllerFindAllCursorV1(
-        sourceId: string,
-        sourceType: 'review' | 'activity' | 'post',
-        cursor?: string,
-        limit: number = 20,
-    ): CancelablePromise<FindCommentsCursorResponseDto> {
-        return __request(OpenAPI, {
-            method: 'GET',
-            url: '/v1/comment/cursor',
-            query: {
-                'sourceId': sourceId,
-                'sourceType': sourceType,
-                'cursor': cursor,
-                'limit': limit,
-            },
         });
     }
 }

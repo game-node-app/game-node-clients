@@ -10,8 +10,8 @@ What shapes the approach:
 - **The server already parses the pasted code.** `parseEpicCode` (game-node-server `src/sync/epic/epic-connection-auth.provider.ts`) accepts a raw 32-hex code or the JSON page body containing `authorizationCode`, and returns 400 for anything else.
 - **The state is consumed before the code is checked.** `ConnectionsService.completeRedirectAuth` calls `consumeState` before the strategy's `completeRedirectAuth`, so every failed callback, including a typo, needs a new init.
 - **Epic never redirects back.** The existing `ConnectionAuthCallback` route stays limited to Steam and Xbox.
-- **The wrapper is generated.** `packages/wrapper/input/server_swagger.json` is behind the server: it lacks `epicgames`, category `1001`, `origin` and `fill/epic`. Regenerating breaks two exhaustive `ts-pattern` matches, `getConnectionName` and `getConnectionProfileURL`, which is how they are meant to catch new providers.
-- **The fill endpoint has no response schema in Swagger.** The controller returns `{ jobId, state }`, but the generated method is typed `any`.
+- **The wrapper is generated.** `packages/wrapper/input/server_swagger.json` is behind the server: it lacks `epicgames`, category `1001` and `origin`. Regenerating breaks two exhaustive `ts-pattern` matches, `getConnectionName` and `getConnectionProfileURL`, which is how they are meant to catch new providers.
+- **Removal note — Epic namespace fill endpoint.** `POST /v1/game/external/fill/epic` does not exist on the server. The wrapper was regenerated without `ExternalGameService.externalGameControllerFillEpicNamespacesV1`, and the admin `EpicNamespaceFillPanel` and its usage were removed.
 - **Admin pieces to reuse:**
   - the `UnmappedExternalGamesTable` built with `mantine-react-table`;
   - `GameSearchSelectModal` from `@repo/ui`, already used by awards;
@@ -111,6 +111,7 @@ The existing form already owns the auto-import settings that init must bind. For
   - Submit calls `externalGameControllerSubmitExternalGameV1`.
   - On success: notify and invalidate the unmapped query.
   - An `ApiError` with status 409 shows a specific inline `Alert color="yellow"`. Other errors use `createErrorNotification`.
+- **Removed — Fill panel.** The `EpicNamespaceFillPanel` described below was removed from the admin page because the server does not expose `POST /v1/game/external/fill/epic`. The historical design is kept for context:
 - **Fill panel** (`EpicNamespaceFillPanel`, new), shown above the table:
   - a `Paper` with a light brand `ThemeIcon` (`IconWand`), a title, a two-line explanation and a "Run Epic namespace fill" button;
   - after a trigger, a `Badge` with the state, in stock colors: `active` blue, `waiting`/`delayed` yellow, `completed` teal, `failed` red;

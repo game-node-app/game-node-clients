@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useState, type Ref } from "react";
 import { useTranslation } from "@repo/locales";
 import {
   FindTranslationsRequestDto,
   StatisticsSourceRequestDto,
+  type CaptureResponseDto,
+  type ReviewCaptureStatusDto,
   type ReviewFeedItemDto,
 } from "@repo/wrapper/server";
 import { IconHeart, IconHeartFilled, IconMessage2 } from "@tabler/icons-react";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
-import { RichTextContent } from "#@/components/general/editor/RichTextContent";
+import { ReviewCaptureContent } from "#@/components/review/captures/ReviewCaptureContent";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
@@ -252,60 +254,31 @@ function ExpandableReviewBody({
   content,
   translation,
   layout,
+  captures,
+  captureStatuses,
 }: {
   content: string | null | undefined;
   translation: ContentTranslationState;
   layout: "web" | "mobile";
+  captures?: CaptureResponseDto[];
+  captureStatuses?: ReviewCaptureStatusDto[];
 }) {
-  const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
-  const [canExpand, setCanExpand] = useState(false);
-  const bodyRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!body) return;
-    const inner = body.querySelector<HTMLElement>(".ProseMirror");
-    if (!inner) return;
-
-    const measure = () => {
-      if (expanded) return;
-      setCanExpand(inner.scrollHeight > inner.clientHeight + 1);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(inner);
-    return () => observer.disconnect();
-  }, [content, expanded, layout]);
-
   const clampClass =
     layout === "web" ? styles.reviewClamp6 : styles.reviewClamp7;
 
   return (
-    <div className={styles.reviewBodyBlock}>
-      <div
-        ref={bodyRef}
-        className={cn(
-          styles.reviewBody,
-          !expanded && styles.reviewClamp,
-          !expanded && clampClass,
-        )}
-        data-slot={"review-feed-body"}
-      >
-        <ContentTranslationSwap translation={translation}>
-          <RichTextContent content={content} />
-        </ContentTranslationSwap>
-      </div>
-      {canExpand && !expanded && (
-        <button
-          type={"button"}
-          className={styles.continueButton}
-          onClick={() => setExpanded(true)}
-        >
-          {t("reviews.feed.actions.continueReading")}
-        </button>
-      )}
-    </div>
+    <ReviewCaptureContent
+      content={content}
+      captures={captures}
+      captureStatuses={captureStatuses}
+      layout={layout}
+      translation={translation}
+      slot={"review-feed-body"}
+      outerClassName={styles.reviewBodyBlock}
+      bodyClassName={styles.reviewBody}
+      textClampClassName={cn(styles.reviewClamp, clampClass)}
+      continueButtonClassName={styles.continueButton}
+    />
   );
 }
 
@@ -547,6 +520,8 @@ export function ReviewFeedItem({
               content={displayHtml}
               translation={translation}
               layout={layout}
+              captures={item.captures ?? []}
+              captureStatuses={item.captureStatuses ?? []}
             />
             <ContentTranslationToggle
               translation={translation}
@@ -590,6 +565,8 @@ export function ReviewFeedItem({
         content={displayHtml}
         translation={translation}
         layout={layout}
+        captures={item.captures ?? []}
+        captureStatuses={item.captureStatuses ?? []}
       />
       <ContentTranslationToggle
         translation={translation}

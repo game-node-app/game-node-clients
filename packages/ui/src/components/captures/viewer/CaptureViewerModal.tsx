@@ -106,6 +106,7 @@ import {
 import { toClearedCoverUpdate, toShowcaseUpdate } from "../util/showcaseUpdate";
 import { CaptureEditModal } from "./CaptureEditModal";
 import { CaptureReportModal } from "./CaptureReportModal";
+import { CaptureUsageWarningModal } from "../warnings";
 import {
   CAPTURE_IMAGE_MAX_ZOOM,
   CAPTURE_SWIPE_THRESHOLD,
@@ -2355,29 +2356,41 @@ function CaptureViewerContent({
         sourceId={reportedCommentId ?? ""}
         sourceType={CreateReportRequestDto.sourceType.CAPTURE_COMMENT}
       />
-      <Modal
-        opened={deleteModalOpened}
-        onClose={() => setDeleteModalOpened(false)}
-        title={t("captures.common.delete")}
-        centered
-      >
-        <Text size="sm">{t("captures.common.delete")}?</Text>
-        <Group justify={"flex-end"} mt={"md"}>
-          <Button
-            variant={"default"}
-            onClick={() => setDeleteModalOpened(false)}
-          >
-            {t("captures.common.cancel")}
-          </Button>
-          <Button
-            color={"red"}
-            loading={deleteCaptureMutation.isPending}
-            onClick={removeCapture}
-          >
-            {t("captures.common.delete")}
-          </Button>
-        </Group>
-      </Modal>
+      {capture.reviewUsages && capture.reviewUsages.length > 0 ? (
+        <CaptureUsageWarningModal
+          opened={deleteModalOpened}
+          onClose={() => setDeleteModalOpened(false)}
+          action={"delete"}
+          gameName={capture.reviewUsages[0]?.gameName}
+          captures={[capture]}
+          onConfirm={removeCapture}
+          loading={deleteCaptureMutation.isPending}
+        />
+      ) : (
+        <Modal
+          opened={deleteModalOpened}
+          onClose={() => setDeleteModalOpened(false)}
+          title={t("captures.common.delete")}
+          centered
+        >
+          <Text size="sm">{t("captures.common.delete")}?</Text>
+          <Group justify={"flex-end"} mt={"md"}>
+            <Button
+              variant={"default"}
+              onClick={() => setDeleteModalOpened(false)}
+            >
+              {t("captures.common.cancel")}
+            </Button>
+            <Button
+              color={"red"}
+              loading={deleteCaptureMutation.isPending}
+              onClick={removeCapture}
+            >
+              {t("captures.common.delete")}
+            </Button>
+          </Group>
+        </Modal>
+      )}
     </ThemeScope>
   );
 }
