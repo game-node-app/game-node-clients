@@ -156,6 +156,50 @@ describe("DailyPlayView", () => {
         .getAllByRole("link")
         .some((link) => link.getAttribute("href") === "/daily/cover/archive"),
     ).toBe(true);
+    expect(screen.queryByText("daily.ranking.guestWarning.title")).toBeNull();
+  });
+
+  it("warns guests on today's daily to sign in before finishing", async () => {
+    mocks.userId = undefined;
+    vi.spyOn(DailyService, "dailyControllerPlayV1").mockResolvedValue(
+      won as never,
+    );
+    renderDaily(<DailyPlayView mode={"cover"} />);
+
+    await screen.findByText("Answer", { selector: "h2" });
+    expect(screen.getByText("daily.ranking.guestWarning.title")).toBeTruthy();
+    expect(
+      screen.getByText("daily.ranking.guestWarning.description"),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getAllByRole("link")
+        .filter(
+          (link) =>
+            link.getAttribute("href") === "/auth?redirectTo=%2Fdaily%2Fcover",
+        ),
+    ).toHaveLength(2);
+  });
+
+  it("explains a guest result imported after signing in does not score", async () => {
+    mocks.userId = "user-1";
+    vi.spyOn(DailyService, "dailyControllerPlayV1").mockResolvedValue({
+      ...won,
+      ranking: {
+        counted: false,
+        pointsEarned: 0,
+        bonusEarned: 0,
+        weekPoints: 262,
+        weekPosition: 5,
+        previousWeekPosition: 5,
+        pointsToTop100: null,
+      },
+    } as never);
+    renderDaily(<DailyPlayView mode={"cover"} />);
+
+    await screen.findByText("Answer", { selector: "h2" });
+    expect(screen.queryByText("daily.ranking.guestWarning.title")).toBeNull();
+    expect(screen.getByText("daily.ranking.result.imported")).toBeTruthy();
   });
 
   it("shows the guess input and lives while in progress", async () => {

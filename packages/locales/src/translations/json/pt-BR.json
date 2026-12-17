@@ -1950,9 +1950,13 @@
         "gap": "Faltam {{points}} pts para o top 100.",
         "empty": "Você ainda não tem resultado nesta lista. Jogue o Daily de hoje para entrar."
       },
+      "guestWarning": {
+        "title": "Entre antes de terminar para ganhar pontos",
+        "description": "Jogadas como visitante ficam salvas neste aparelho, mas não pontuam no ranking."
+      },
       "signIn": {
         "title": "Entre para competir no ranking",
-        "description": "Seu progresso de hoje está salvo neste aparelho e entra no ranking quando você fizer login.",
+        "description": "Só os puzzles de hoje terminados com login na conta valem pontos no ranking.",
         "create": "Criar conta",
         "signIn": "Entrar"
       },
@@ -1973,7 +1977,9 @@
         "bonus": "Inclui +{{points}} por acertar os quatro modos hoje.",
         "notCounted": "Jogos do Arquivo não pontuam no ranking",
         "notCountedDescription": "Só os puzzles de hoje, terminados hoje, valem pontos.",
-        "see": "Ver ranking"
+        "see": "Ver ranking",
+        "imported": "Este resultado foi terminado antes de você entrar",
+        "importedDescription": "Jogadas como visitante não pontuam no ranking. Entre antes de jogar o Daily de hoje para ganhar pontos."
       }
     },
     "weekly": {

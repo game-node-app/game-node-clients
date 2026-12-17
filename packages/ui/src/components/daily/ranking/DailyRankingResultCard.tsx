@@ -15,8 +15,10 @@ import { Link } from "#@/util/link";
  */
 const DailyRankingResultCard = ({
   ranking,
+  isArchive = false,
 }: {
   ranking: DailyRankingSummaryDto | undefined;
+  isArchive?: boolean;
 }) => {
   const { t, i18n } = useTranslation();
   if (!ranking) return null;
@@ -62,9 +64,12 @@ const DailyRankingResultCard = ({
         t("daily.ranking.result.bonus", { points: pts(bonusEarned) }),
       );
     }
-  } else {
+  } else if (isArchive) {
     title = t("daily.ranking.result.notCounted");
     subtitle = [t("daily.ranking.result.notCountedDescription")];
+  } else {
+    title = t("daily.ranking.result.imported");
+    subtitle = [t("daily.ranking.result.importedDescription")];
   }
 
   return (

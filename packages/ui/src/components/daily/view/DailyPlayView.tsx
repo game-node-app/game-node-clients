@@ -3,6 +3,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconArrowRight, IconPuzzleOff } from "@tabler/icons-react";
 import { ErrorState } from "#@/components/general/ErrorState";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useDailyImportOnLogin } from "#@/components/daily/hooks/useDailyImportOnLogin";
 import { useDailyPlay } from "#@/components/daily/hooks/useDailyPlay";
 import { useDailyTodayResults } from "#@/components/daily/hooks/useDailyTodayResults";
@@ -12,6 +13,7 @@ import { DailySharePanel } from "#@/components/daily/result/DailyResultPanel";
 import { DailyErrorState } from "#@/components/daily/view/DailyErrorState";
 import { DailyHowToPlayModal } from "#@/components/daily/view/DailyHowToPlayModal";
 import { DailyRankingResultCard } from "#@/components/daily/ranking/DailyRankingResultCard";
+import { DailyRankingSignInCard } from "#@/components/daily/ranking/DailyRankingSignInCard";
 import { DailyPlayBoard } from "#@/components/daily/view/DailyPlayBoard";
 import { DailyModeStepper } from "#@/components/daily/view/DailyModeStepper";
 import { DailyPlayHeader } from "#@/components/daily/view/DailyPlayHeader";
@@ -26,6 +28,7 @@ interface Props {
 
 const DailyPlayView = ({ mode, puzzleId }: Props) => {
   const { t } = useTranslation();
+  const userId = useUserId();
   useDailyImportOnLogin();
   const { todayQuery, entries } = useDailyTodayResults();
   const [howToPlayOpened, howToPlay] = useDisclosure(false);
@@ -106,6 +109,14 @@ const DailyPlayView = ({ mode, puzzleId }: Props) => {
 
       <Stack className={"w-full gap-5"} maw={specs ? undefined : 640}>
         <DailyStatsLine number={data.number} community={data.community} />
+        {isToday && !userId && (
+          <DailyRankingSignInCard
+            redirectTo={`/daily/${data.mode}`}
+            title={t("daily.ranking.guestWarning.title")}
+            description={t("daily.ranking.guestWarning.description")}
+            className={"shadow-none"}
+          />
+        )}
         <DailyPlayBoard
           play={data}
           onGuess={play.guess}
@@ -119,7 +130,7 @@ const DailyPlayView = ({ mode, puzzleId }: Props) => {
             maxAttempts={data.maxAttempts}
             highlight={data.status === "won" ? data.attempts : "lost"}
           />
-          <DailyRankingResultCard ranking={data.ranking} />
+          <DailyRankingResultCard ranking={data.ranking} isArchive={!isToday} />
           {isToday && (
             <Button
               component={Link}
