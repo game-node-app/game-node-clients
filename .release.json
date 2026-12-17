@@ -1,0 +1,29 @@
+{
+  "source": "39f8adff855c008c1658edf30756f20a644921f4",
+  "changesets": [
+    ".changeset/fix-supporter-accent-picker.md",
+    ".changeset/fix-username-min-length.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[bf6a55da739c35c5ead796c35796ecc77242b409...39f8adff855c008c1658edf30756f20a644921f4]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/39f8adff855c008c1658edf30756f20a644921f4",
+  "versions": {
+    "web": "1.51.1",
+    "mobile": "1.50.2"
+  }
+}
