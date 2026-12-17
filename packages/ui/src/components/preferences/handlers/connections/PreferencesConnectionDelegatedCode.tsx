@@ -106,6 +106,7 @@ const PreferencesConnectionDelegatedCode = ({
   const [guidePlaying, setGuidePlaying] = useState<boolean>();
   const isGuidePlaying = guidePlaying ?? !reducedMotion;
   const [value, setValue] = useState("");
+  const [clipboardError, setClipboardError] = useState(false);
   const [invalid, setInvalid] = useState<"invalid" | "otherAttempt" | false>(
     false,
   );
@@ -304,6 +305,7 @@ const PreferencesConnectionDelegatedCode = ({
               onChange={(e) => {
                 setValue(e.currentTarget.value);
                 setInvalid(false);
+                setClipboardError(false);
               }}
               rightSection={
                 typeof navigator !== "undefined" &&
@@ -315,8 +317,13 @@ const PreferencesConnectionDelegatedCode = ({
                       "preferences.delegatedCode.pasteFromClipboard",
                     )}
                     onClick={async () => {
-                      setValue(await navigator.clipboard.readText());
-                      setInvalid(false);
+                      try {
+                        setValue(await navigator.clipboard.readText());
+                        setInvalid(false);
+                        setClipboardError(false);
+                      } catch {
+                        setClipboardError(true);
+                      }
                     }}
                   >
                     <IconClipboard size={16} />
@@ -324,6 +331,11 @@ const PreferencesConnectionDelegatedCode = ({
                 ) : undefined
               }
             />
+            {clipboardError && (
+              <Text size="xs" c="red" role="alert">
+                {t("preferences.delegatedCode.pasteFromClipboardFailed")}
+              </Text>
+            )}
             <Text size="xs" c="dimmed">
               {t(
                 isUrlCallback

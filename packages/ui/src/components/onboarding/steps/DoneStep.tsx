@@ -218,7 +218,7 @@ export function DoneStep() {
         variant="default"
         radius="md"
         size="md"
-        onClick={() => void router.push("/daily", { absolute: true })}
+        onClick={() => void router.push("/daily")}
       >
         {t("onboarding.done.dailyCta", { number: dailyNumber })}
       </Button>
