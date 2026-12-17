@@ -135,6 +135,25 @@ function renderUI(children: React.ReactNode) {
   return { invalidate, client };
 }
 
+let restoreClipboard: (() => void) | undefined;
+
+function stubClipboard(readText: () => Promise<string>) {
+  restoreClipboard?.();
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { readText },
+  });
+  restoreClipboard = () => {
+    if (original) {
+      Object.defineProperty(navigator, "clipboard", original);
+    } else {
+      Reflect.deleteProperty(navigator, "clipboard");
+    }
+    restoreClipboard = undefined;
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.own.data = undefined;
@@ -185,6 +204,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  restoreClipboard?.();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -454,6 +474,67 @@ describe("delegated code connection setup", () => {
 
   const submit = () =>
     fireEvent.click(screen.getByRole("button", { name: "actions.submit" }));
+
+  it("inserts the pasted clipboard value and clears the validation error", async () => {
+    const readText = vi.fn(async () => CODE);
+    stubClipboard(readText);
+    const { input } = await openPasteStep();
+    fireEvent.change(input, { target: { value: "not a code" } });
+    submit();
+    await screen.findByText("preferences.delegatedCode.invalidCode");
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "preferences.delegatedCode.pasteFromClipboard",
+      }),
+    );
+
+    await waitFor(() =>
+      expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe(
+        CODE,
+      ),
+    );
+    expect(readText).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByText("preferences.delegatedCode.invalidCode"),
+    ).toBeNull();
+  });
+
+  it("shows feedback when clipboard read is denied and still allows manual paste", async () => {
+    const readText = vi.fn(async () => {
+      throw new DOMException("Read permission denied", "NotAllowedError");
+    });
+    stubClipboard(readText);
+    const { input } = await openPasteStep();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "preferences.delegatedCode.pasteFromClipboard",
+      }),
+    );
+
+    await screen.findByText(
+      "preferences.delegatedCode.pasteFromClipboardFailed",
+    );
+    expect(readText).toHaveBeenCalledTimes(1);
+    expect((input as HTMLInputElement).disabled).toBe(false);
+
+    fireEvent.change(input, { target: { value: CODE } });
+    await waitFor(() =>
+      expect(
+        screen.queryByText(
+          "preferences.delegatedCode.pasteFromClipboardFailed",
+        ),
+      ).toBeNull(),
+    );
+    submit();
+    await waitFor(() =>
+      expect(complete()).toHaveBeenCalledWith("epicgames", {
+        state: "state",
+        callbackParams: { code: CODE },
+      }),
+    );
+  });
 
   it("inits once with the settings and opens the URL only on its own click", async () => {
     const { redirect, signIn } = await startFlow();

@@ -5343,6 +5343,7 @@ export type TranslationSchema = {
       expiryHint: string;
       startOver: string;
       pasteFromClipboard: string;
+      pasteFromClipboardFailed: string;
       nintendo: {
         signInHint: string;
         guideAlt: string;

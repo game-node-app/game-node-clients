@@ -5339,6 +5339,7 @@
       "expiryHint": "This sign-in expires in 10 minutes.",
       "startOver": "Start over",
       "pasteFromClipboard": "Paste from clipboard",
+      "pasteFromClipboardFailed": "Couldn't read the clipboard. Paste manually instead.",
       "nintendo": {
         "signInHint": "After signing in, don't click \"Select this account\" on Nintendo's page. Right-click it (or touch and hold on a phone), choose \"Copy link address\", then return to GameNode to paste the link.",
         "guideAlt": "Example: right-click Nintendo's \"Select this account\" button, choose \"Copy link address\", then paste into GameNode's Account link field.",
