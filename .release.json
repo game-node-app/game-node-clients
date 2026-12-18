@@ -1,0 +1,28 @@
+{
+  "source": "95469508a7bd65a938a0e76c3791f0289cdea362",
+  "changesets": [
+    ".changeset/daily-specs-reveal-row.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[dc295f9a8ab8c8bb7bf78cc03a1727849921d495...95469508a7bd65a938a0e76c3791f0289cdea362]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/95469508a7bd65a938a0e76c3791f0289cdea362",
+  "versions": {
+    "web": "1.52.2",
+    "mobile": "1.51.2"
+  }
+}
