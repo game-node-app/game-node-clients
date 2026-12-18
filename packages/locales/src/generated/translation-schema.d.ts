@@ -1772,6 +1772,7 @@ export type TranslationSchema = {
         none: string;
       };
       yearRange: string;
+      answer: string;
       reveal: string;
       hint: string;
       hintConfirm: string;
