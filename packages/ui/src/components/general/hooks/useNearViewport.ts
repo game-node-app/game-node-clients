@@ -42,13 +42,13 @@ export function useNearViewport<T extends Element = HTMLElement>({
     if (isNearViewport) return;
 
     if (!enabled) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- a disabled observer means "always near"
+      // oxlint-disable-next-line react/set-state-in-effect -- a disabled observer means "always near"
       setIsNearViewport(true);
       return;
     }
 
     if (typeof IntersectionObserver === "undefined") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- jsdom has no IntersectionObserver; load eagerly
+      // oxlint-disable-next-line react/set-state-in-effect -- jsdom has no IntersectionObserver; load eagerly
       setIsNearViewport(true);
       return;
     }

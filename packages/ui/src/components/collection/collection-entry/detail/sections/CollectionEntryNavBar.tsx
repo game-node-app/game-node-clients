@@ -49,7 +49,7 @@ export function CollectionEntryNavBar({
   const [nav, setNav] = useState<LibraryEntryNavMatch | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage is only readable after mount (SSR-safe)
+    // oxlint-disable-next-line react/set-state-in-effect -- sessionStorage is only readable after mount (SSR-safe)
     setNav(readLibraryEntryNavContext(userId, collectionEntryId));
   }, [userId, collectionEntryId]);
 

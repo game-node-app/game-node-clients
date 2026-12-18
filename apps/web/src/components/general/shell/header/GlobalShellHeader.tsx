@@ -61,7 +61,7 @@ export default function GlobalShellHeader({
         : "Ctrl";
 
     // Client-only detection: reading navigator during render would cause a hydration mismatch.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setModifierKey(key);
   }, []);
 

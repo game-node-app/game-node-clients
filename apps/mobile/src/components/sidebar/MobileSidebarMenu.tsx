@@ -1,4 +1,4 @@
-// eslint-disable-next-line prettier/prettier, @typescript-eslint/no-unused-expressions
+// oxlint-disable-next-line no-unused-expressions
 // prettier-ignore
 "use no memo";
 import { MobileSidebarButton } from "@/components/sidebar/MobileSidebarButton.tsx";

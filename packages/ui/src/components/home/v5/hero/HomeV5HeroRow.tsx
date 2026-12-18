@@ -62,7 +62,7 @@ export function HomeV5HeroRow({
       gameIds
         .map((id) => gamesQuery.data?.find((game) => game.id === id))
         .filter((game): game is Game => game != undefined),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- key keeps API order
+    // oxlint-disable-next-line react/exhaustive-deps -- key keeps API order
     [idsKey, gamesQuery.data],
   );
 

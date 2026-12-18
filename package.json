@@ -18,8 +18,8 @@
     "wrapper:generate": "turbo build -F @repo/wrapper",
     "locales:generate-types": "bun run --filter @repo/locales translations:types",
     "locales:watch-types": "bun run --filter @repo/locales translations:types:watch",
-    "colors:check": "bun packages/config-eslint/bin/colors.js check --all",
-    "colors:baseline": "bun packages/config-eslint/bin/colors.js baseline",
+    "colors:check": "bun packages/config-oxlint/bin/colors.js check --all",
+    "colors:baseline": "bun packages/config-oxlint/bin/colors.js baseline",
     "themes:generate": "bun run --filter @repo/ui themes:generate && bun run --filter mobile splash:generate",
     "themes:check": "bun run --filter @repo/ui themes:check && bun run --filter mobile splash:check",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
@@ -28,11 +28,13 @@
   "devDependencies": {
     "@changesets/cli": "2.29.8",
     "@changesets/parse": "0.4.3",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
     "prettier": "3.5.3",
     "prettier-plugin-tailwindcss": "^0.5.14",
     "syncpack": "^14.3.0",
     "turbo": "2.11.11",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "yaml": "^2.8.1"
   },
   "engines": {

@@ -221,11 +221,11 @@ export function GameInfoReviewScreen({
 
   useEffect(() => {
     if (feedLayout === "mobile") return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    // oxlint-disable-next-line react/set-state-in-effect -- the compact sheets unmount on wider layouts
     setAuthorSheetItem(null);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    // oxlint-disable-next-line react/set-state-in-effect -- the compact sheets unmount on wider layouts
     setCommentsItem(null);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- cancel pending navigation dropped with the sheet
+    // oxlint-disable-next-line react/set-state-in-effect -- cancel pending navigation dropped with the sheet
     setPendingMobileHref(null);
   }, [feedLayout]);
 

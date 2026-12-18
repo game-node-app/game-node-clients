@@ -35,7 +35,7 @@
  *  only for content artwork (game art, recap/awards artwork, platform brand
  *  marks); UI chrome must be tokenized.
  *
- * CSS files (`.css`, CSS Modules) are not covered: this repo runs ESLint, not
+ * CSS files (`.css`, CSS Modules) are not covered: this repo runs Oxlint, not
  * stylelint. Keep those on generated variables by review.
  */
 

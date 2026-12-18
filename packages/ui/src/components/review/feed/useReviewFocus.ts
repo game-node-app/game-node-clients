@@ -58,7 +58,7 @@ export function useReviewFocus({
   // Keep focus on an item that still exists after a tab/filter change.
   useEffect(() => {
     if (items.length === 0) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- focus must follow the new feed list
+    // oxlint-disable-next-line react/set-state-in-effect -- focus must follow the new feed list
     setFocusedReviewId((previous) => {
       if (previous && items.some((item) => item.id === previous)) {
         return previous;

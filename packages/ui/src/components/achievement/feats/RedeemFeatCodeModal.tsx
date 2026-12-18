@@ -70,9 +70,9 @@ const RedeemFeatCodeModal = ({
     openingRef.current += 1;
     // Reset form state when the parent closes the dialog, exactly the
     // external-prop synchronization effects are meant for.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- parent-controlled close
+    // oxlint-disable-next-line react/set-state-in-effect -- parent-controlled close
     setCode("");
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- parent-controlled close
+    // oxlint-disable-next-line react/set-state-in-effect -- parent-controlled close
     setRedeemed(null);
     resetRedeemMutation();
   }, [opened, resetRedeemMutation]);

@@ -31,7 +31,7 @@ const PostImageRenderer = ({
       unregisterImage(node.attrs.src);
     };
     // Do not add more dependencies here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [node.attrs.src]);
 
   return (

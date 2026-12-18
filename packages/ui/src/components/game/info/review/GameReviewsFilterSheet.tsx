@@ -37,9 +37,9 @@ export function GameReviewsFilterSheet({
 
   useEffect(() => {
     if (!opened) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reopening the sheet resets the draft to the applied filters
+    // oxlint-disable-next-line react/set-state-in-effect -- reopening the sheet resets the draft to the applied filters
     setDraftRating(rating ?? undefined);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reopening the sheet resets the draft to the applied filters
+    // oxlint-disable-next-line react/set-state-in-effect -- reopening the sheet resets the draft to the applied filters
     setDraftWithContent(withContent);
   }, [opened, rating, withContent]);
 

@@ -5,7 +5,7 @@
  * `bun run lint` entry point for the CSS color guard.
  *
  * Usage (from a package directory):
- *   node ../../packages/config-eslint/bin/lint-css-colors.js src
+ *   node ../../packages/config-oxlint/bin/lint-css-colors.js src
  *
  * Files are matched against `hard-coded-colors.js`: migrated styles and new
  * experience/theme packs are errors, legacy styles are warnings. Exits 1 when

@@ -35,7 +35,7 @@ export function LibraryEntryContextMenu({
   const [retainedItem, setRetainedItem] = useState<LibraryItem | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the dialog must outlive the closed menu
+    // oxlint-disable-next-line react/set-state-in-effect -- the dialog must outlive the closed menu
     if (item != null) setRetainedItem(item);
   }, [item]);
 

@@ -47,7 +47,7 @@ export function useGameCoverImage(
 
   useEffect(() => {
     // A new incoming URL starts over: drop the failures of the previous one.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting local failure state is the purpose of this effect
+    // oxlint-disable-next-line react/set-state-in-effect -- resetting local failure state is the purpose of this effect
     setFailure(null);
     requestedFallbacks.current.clear();
   }, [sourceUrl]);

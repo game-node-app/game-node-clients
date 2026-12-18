@@ -26,7 +26,7 @@ export function ThemeColorSchemeSync({
     setColorScheme(colorScheme);
     // `setColorScheme` changes identity with Mantine's internal state; the
     // scheme is the only input that should trigger a sync.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [colorScheme]);
 
   return null;

@@ -90,7 +90,7 @@ export function LibraryMobileViewsManager({
   );
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- collapse the manager rows when it closes
+    // oxlint-disable-next-line react/set-state-in-effect -- collapse the manager rows when it closes
     if (!opened) setExpandedId(null);
   }, [opened]);
 

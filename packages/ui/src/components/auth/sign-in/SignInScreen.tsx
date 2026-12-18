@@ -152,7 +152,7 @@ const SignInScreen = ({
     } else if (!sessionPending && !redirected.current) {
       redirected.current = true;
       if (pendingOAuth) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot resume guarded by `redirected`
+        // oxlint-disable-next-line react/set-state-in-effect -- one-shot resume guarded by `redirected`
         if (oauthQuery) void resumeOAuth();
       } else if (onSignedIn) {
         onSignedIn(target);

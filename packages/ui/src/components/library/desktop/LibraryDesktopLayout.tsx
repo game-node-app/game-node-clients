@@ -69,7 +69,7 @@ export function LibraryDesktopLayout({ className }: LibraryDesktopLayoutProps) {
   // The layout tier and inline capacity decide the default rail state; a
   // manual toggle lasts until either changes.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the rail state when the layout tier or available width tier changes
+    // oxlint-disable-next-line react/set-state-in-effect -- reset the rail state when the layout tier or available width tier changes
     setSidebarOverride(null);
   }, [breakpoint, hasInlineRoom]);
 

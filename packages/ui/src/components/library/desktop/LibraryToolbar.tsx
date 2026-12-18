@@ -80,7 +80,7 @@ export function LibraryToolbar({
 
   // The URL is the source of truth: back/forward and saved views update the input.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the URL query into the input
+    // oxlint-disable-next-line react/set-state-in-effect -- mirror the URL query into the input
     setSearchValue(query.search);
   }, [query.search]);
 

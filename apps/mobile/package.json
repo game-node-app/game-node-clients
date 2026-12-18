@@ -16,7 +16,7 @@
     "preview": "bun --bun vite preview",
     "test": "bun --bun vitest run",
     "test:theme": "bun --bun vitest run src/theme/",
-    "lint": "bun --bun eslint src && bun ../../packages/config-eslint/bin/lint-css-colors.js src && bun ../../packages/config-eslint/bin/colors.js check",
+    "lint": "bun --bun oxlint src && bun ../../packages/config-oxlint/bin/lint-css-colors.js src && bun ../../packages/config-oxlint/bin/colors.js check",
     "sync:native": "bun ../../scripts/sync-mobile.cjs",
     "splash:generate": "bun scripts/generate-native-splash.ts",
     "splash:check": "bun scripts/generate-native-splash.ts --check",
@@ -108,7 +108,6 @@
     "@babel/core": "8.1.7",
     "@capacitor/cli": "8.6.0",
     "@lamarcke/openapi-typescript-codegen": "^0.29.1",
-    "@repo/eslint-config": "workspace:*",
     "@repo/tailwind-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@rolldown/plugin-babel": "0.3.2",
@@ -132,9 +131,10 @@
     "postcss-simple-vars": "^7.0.1",
     "tailwindcss": "3.4.3",
     "terser": "5.39.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "@repo/oxlint-config": "workspace:*"
   },
   "description": "GameNode's hybrid PWA/mobile app"
 }

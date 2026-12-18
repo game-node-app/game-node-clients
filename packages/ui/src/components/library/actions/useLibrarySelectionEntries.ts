@@ -57,6 +57,6 @@ export function useLibrarySelectionEntries(
       .filter((entry): entry is CollectionEntryListItemDto => entry != null);
     // `idsKey` captures every id change; the arrays are recreated by callers.
     // `cacheVersion` only exists to re-read the cache after a listing refetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [queryClient, idsKey, cacheVersion]);
 }

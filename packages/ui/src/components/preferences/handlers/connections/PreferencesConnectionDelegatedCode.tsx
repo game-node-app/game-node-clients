@@ -84,7 +84,7 @@ interface Props {
   type: UserConnectionDto.type;
   state: string;
   authorizationUrl: string;
-  // eslint-disable-next-line no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   onOpen: (url: string) => void | Promise<void>;
   onStartOver: () => void;
   onClose?: () => void;

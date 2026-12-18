@@ -218,12 +218,12 @@ const CollectionEntryDetailView = ({
   const [ownEditorOpened, ownEditorUtils] = useDisclosure(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the query result is the source of truth after a refetch
+    // oxlint-disable-next-line react/set-state-in-effect -- the query result is the source of truth after a refetch
     setLocalEntry(entry ?? null);
   }, [entry]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage is only readable after mount (SSR-safe)
+    // oxlint-disable-next-line react/set-state-in-effect -- sessionStorage is only readable after mount (SSR-safe)
     setNavMatch(readLibraryEntryNavContext(userId, collectionEntryId));
   }, [userId, collectionEntryId]);
 
@@ -490,7 +490,7 @@ const CollectionEntryDetailView = ({
   const overlaySidebar = !hasInlineRoom;
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the rail state when the layout tier or available width tier changes
+    // oxlint-disable-next-line react/set-state-in-effect -- reset the rail state when the layout tier or available width tier changes
     setSidebarOpen(canShowSidebar && hasInlineRoom);
   }, [canShowSidebar, hasInlineRoom]);
 

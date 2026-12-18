@@ -176,7 +176,7 @@ export function LibrarySaveViewModal({
     wasOpened.current = true;
     resetCreate();
     resetUpdate();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the form when the dialog opens
+    // oxlint-disable-next-line react/set-state-in-effect -- reset the form when the dialog opens
     setName(view?.name ?? "");
     setShowInSidebar(view?.showInSidebar ?? true);
     setIsDefault(view?.isDefault ?? false);
@@ -188,7 +188,7 @@ export function LibrarySaveViewModal({
   useEffect(() => {
     if (!opened || view || nameTouched || name.length > 0) return;
     if (suggestedName.length === 0) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- prefill the suggested name once options load
+    // oxlint-disable-next-line react/set-state-in-effect -- prefill the suggested name once options load
     setName(suggestedName);
   }, [opened, view, nameTouched, name, suggestedName]);
 

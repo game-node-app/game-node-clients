@@ -6,7 +6,7 @@ import { useTranslation } from "@repo/locales";
 
 interface Props extends BaseModalProps {
   type: UserConnectionDto.type;
-  // eslint-disable-next-line no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   onRedirect?: (url: string) => void | Promise<void>;
 }
 
