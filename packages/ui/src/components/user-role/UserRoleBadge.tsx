@@ -7,13 +7,14 @@ import {
   IconPencil,
   IconShieldStar,
 } from "@tabler/icons-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type StaffRole = EUserRoles.ADMIN | EUserRoles.MOD | EUserRoles.EDITOR;
 
 export interface UserRoleBadgeProps {
   roles?: readonly string[] | null;
   className?: string;
+  tabIndex?: number;
 }
 
 const STAFF_ROLES: readonly StaffRole[] = [
@@ -58,10 +59,26 @@ function resolveRole(roles?: readonly string[] | null): StaffRole | null {
   return STAFF_ROLES.find((role) => roles.includes(role)) ?? null;
 }
 
-export function UserRoleBadge({ roles, className }: UserRoleBadgeProps) {
+const CLOSE_DELAY_MS = 120;
+
+export function UserRoleBadge({
+  roles,
+  className,
+  tabIndex,
+}: UserRoleBadgeProps) {
   const { t } = useTranslation();
   const [opened, setOpened] = useState(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const role = resolveRole(roles);
+
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current !== null) {
+        clearTimeout(closeTimerRef.current);
+      }
+    },
+    [],
+  );
 
   if (!role) return null;
 
@@ -71,27 +88,58 @@ export function UserRoleBadge({ roles, className }: UserRoleBadgeProps) {
   const description = t(`userRoles.${role}.description`);
   const ariaLabel = t("userRoles.badge.ariaLabel", { role: label });
 
+  const cancelPendingClose = () => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const open = () => {
+    cancelPendingClose();
+    setOpened(true);
+  };
+
+  const close = () => {
+    cancelPendingClose();
+    setOpened(false);
+  };
+
+  const scheduleClose = () => {
+    cancelPendingClose();
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
+      setOpened(false);
+    }, CLOSE_DELAY_MS);
+  };
+
+  const handleChange = (nextOpened: boolean) => {
+    if (!nextOpened) cancelPendingClose();
+    setOpened(nextOpened);
+  };
+
   const trigger = (
     <button
       type="button"
       data-testid="user-role-badge"
       data-role={role}
       aria-label={ariaLabel}
+      tabIndex={tabIndex}
       className={cn(
         "inline-flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-solid p-0 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-focus",
         config.triggerClassName,
         className,
       )}
-      onClick={() => setOpened(true)}
-      onMouseEnter={() => setOpened(true)}
-      onMouseLeave={() => setOpened(false)}
-      onBlur={() => setOpened(false)}
+      onClick={open}
+      onMouseEnter={open}
+      onMouseLeave={scheduleClose}
+      onBlur={close}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
-          setOpened(true);
+          open();
         } else if (event.key === "Escape") {
-          setOpened(false);
+          close();
         }
       }}
     >
@@ -124,7 +172,7 @@ export function UserRoleBadge({ roles, className }: UserRoleBadgeProps) {
   return (
     <Popover
       opened={opened}
-      onChange={setOpened}
+      onChange={handleChange}
       position="bottom"
       withArrow
       shadow="md"
@@ -133,7 +181,12 @@ export function UserRoleBadge({ roles, className }: UserRoleBadgeProps) {
       withinPortal
     >
       <Popover.Target>{trigger}</Popover.Target>
-      <Popover.Dropdown className={DROPDOWN_CLASS} data-testid="user-role-card">
+      <Popover.Dropdown
+        className={DROPDOWN_CLASS}
+        data-testid="user-role-card"
+        onMouseEnter={cancelPendingClose}
+        onMouseLeave={scheduleClose}
+      >
         {content}
       </Popover.Dropdown>
     </Popover>

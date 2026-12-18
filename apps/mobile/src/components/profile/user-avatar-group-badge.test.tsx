@@ -191,6 +191,37 @@ describe("UserAvatarGroup supporter badge", () => {
     const profileLink = screen.getByRole("link");
     expect(profileLink.contains(badge)).toBe(false);
     expect(profileLink.className).not.toContain("contents");
+    expect(badge.className).toContain("relative");
+    expect(badge.className).toContain("z-[1]");
+  });
+
+  it("forwards the requested alignment to the inner group", () => {
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES, ["user"]);
+
+    render(
+      <UserAvatarGroup
+        userId={"u1"}
+        withHorizontalBreak={false}
+        groupProps={{ justify: "center" }}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    const profileLink = screen.getByRole("link");
+    const innerGroup = profileLink.firstElementChild as HTMLElement;
+    expect(innerGroup.style.getPropertyValue("--group-justify")).toBe("center");
+  });
+
+  it("keeps decorative duplicate badges out of the tab order", () => {
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES, ["mod"]);
+
+    render(<UserAvatarGroup userId={"u1"} linkTabIndex={-1} />, {
+      wrapper: Wrapper,
+    });
+
+    expect(
+      screen.getByTestId("user-role-badge").getAttribute("tabindex"),
+    ).toBe("-1");
   });
 
   it("shows no role badge for a user-only profile", () => {

@@ -37,7 +37,12 @@ export const UserAvatarGroup = ({
         className={"inline-flex min-w-0 max-w-full"}
         tabIndex={linkTabIndex}
       >
-        <Group wrap={wrap} gap={gap} className={"min-w-0"}>
+        <Group
+          wrap={wrap}
+          gap={gap}
+          justify={groupProps?.justify}
+          className={"min-w-0"}
+        >
           <UserAvatar {...avatarProps} userId={userId} />
           {withHorizontalBreak && <Break />}
           <Text
@@ -50,7 +55,11 @@ export const UserAvatarGroup = ({
           </Text>
         </Group>
       </Link>
-      <UserRoleBadge roles={profileQuery.data?.roles} />
+      <UserRoleBadge
+        roles={profileQuery.data?.roles}
+        className={"relative z-[1]"}
+        tabIndex={linkTabIndex}
+      />
       {perks?.badge && <SupporterBadge variant={"compact"} perks={perks} />}
     </Group>
   );

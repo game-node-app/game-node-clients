@@ -296,6 +296,7 @@ function ScoreOnlyCardContent({
   onOpenFocus?: (item: ReviewFeedItemDto) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const profileQuery = useUserProfile(item.profileUserId);
   const locale = getFeedLocale(i18n.resolvedLanguage || i18n.language || "en");
   const username = item.profile?.username ?? "";
   const time = getRelativeReviewTime(item.createdAt, locale, t);
@@ -338,10 +339,13 @@ function ScoreOnlyCardContent({
           size={14}
           className={cn(styles.scoreCardStars, "gap-[1.75px]")}
         />
-        <p className={styles.scoreCardMeta}>
-          <Link href={`/profile/${item.profileUserId}`}>{username}</Link>
-          {time ? ` · ${time}` : ""}
-        </p>
+        <div className={styles.scoreCardMetaRow}>
+          <p className={styles.scoreCardMeta}>
+            <Link href={`/profile/${item.profileUserId}`}>{username}</Link>
+            {time ? ` · ${time}` : ""}
+          </p>
+          <UserRoleBadge roles={profileQuery.data?.roles} />
+        </div>
       </div>
     </>
   );

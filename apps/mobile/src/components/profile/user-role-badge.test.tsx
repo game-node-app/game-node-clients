@@ -180,6 +180,38 @@ describe("UserRoleBadge", () => {
     await waitFor(() => expect(badge.getAttribute("aria-expanded")).toBe("false"));
   });
 
+  it("keeps the desktop info open while the pointer moves into the dropdown", async () => {
+    isMobile = false;
+    renderBadge(["admin"]);
+    const badge = screen.getByTestId("user-role-badge");
+
+    fireEvent.mouseEnter(badge);
+    await waitFor(() => expect(screen.getByText("Administrator")).toBeTruthy());
+
+    const card = screen.getByTestId("user-role-card");
+    fireEvent.mouseLeave(badge);
+    fireEvent.mouseEnter(card);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(badge.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.mouseLeave(card);
+    await waitFor(() =>
+      expect(badge.getAttribute("aria-expanded")).toBe("false"),
+    );
+  });
+
+  it("forwards a tab index to the trigger button", () => {
+    render(
+      <MantineProvider>
+        <UserRoleBadge roles={["admin"]} tabIndex={-1} />
+      </MantineProvider>,
+    );
+
+    expect(screen.getByTestId("user-role-badge").getAttribute("tabindex")).toBe(
+      "-1",
+    );
+  });
+
   it("opens and closes the desktop info from the keyboard", async () => {
     isMobile = false;
     renderBadge(["admin"]);

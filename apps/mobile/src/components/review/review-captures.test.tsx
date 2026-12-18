@@ -1011,4 +1011,50 @@ describe("review feed item role badge", () => {
     expect(plainView.container.textContent).toContain("Luna");
     expect(plainView.queryByTestId("user-role-badge")).toBeNull();
   });
+
+  it("shows the staff role badge on score-only feed cards outside the author link", async () => {
+    const staffClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    staffClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["admin"],
+    });
+    const staffView = render(
+      <ReviewFeedItem item={makeItem("role-score-only", null)} layout="web" />,
+      { wrapper: createWrapper(staffClient) },
+    );
+    await waitFor(() =>
+      expect(
+        staffView.getByTestId("user-role-badge").getAttribute("data-role"),
+      ).toBe("admin"),
+    );
+    const badge = staffView.getByTestId("user-role-badge");
+    const authorLink = staffView.container.querySelector(
+      'a[href="/profile/user-1"]',
+    );
+    expect(authorLink?.contains(badge)).toBe(false);
+    cleanup();
+
+    const plainClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    plainClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["user"],
+    });
+    const plainView = render(
+      <ReviewFeedItem
+        item={makeItem("role-score-only-user", null)}
+        layout="web"
+      />,
+      { wrapper: createWrapper(plainClient) },
+    );
+    await waitFor(() =>
+      expect(plainView.container.textContent).toContain("Luna"),
+    );
+    expect(plainView.queryByTestId("user-role-badge")).toBeNull();
+  });
 });
