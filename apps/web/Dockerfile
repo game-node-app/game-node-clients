@@ -1,5 +1,7 @@
 # Bun only: it installs, builds and serves. `node` in these images is Bun's shim.
-FROM oven/bun:1.4.5-alpine AS base
+# Debian (glibc), not Alpine: the type-aware Oxlint binary (tsgolint) is glibc-only,
+# and the web build runs lint before `next build`.
+FROM oven/bun:1.4.5-slim AS base
 ENV CI=true
 
 FROM base AS pruner
