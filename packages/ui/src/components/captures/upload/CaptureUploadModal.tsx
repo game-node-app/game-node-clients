@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useMemo,
   useRef,
   useState,
   type DragEvent as ReactDragEvent,
@@ -26,6 +25,7 @@ import type {
 import { CapturesService } from "@repo/wrapper/server";
 import {
   IconBrandSteam,
+  IconCheck,
   IconCloudUpload,
   IconDeviceGamepad2,
   IconFolder,
@@ -43,11 +43,13 @@ import {
   CAPTURE_ACCEPTED_FILE_ACCEPT,
   CAPTURE_DEFAULT_SPOILER_THRESHOLD_HOURS,
   CAPTURE_UPLOAD_CAPTION_MAX,
+  isCaptureItemEditable,
   isCaptureItemSelectable,
   type CapturePublishOutcome,
   type CaptureUploadModalProps,
   type CaptureUploadModalVariant,
   type CaptureUploadSeed,
+  type QueuedCaptureItem,
 } from "./captureUploadTypes";
 import {
   CAPTURE_MOMENTS,
@@ -194,6 +196,7 @@ function CaptureUploadDesktopContent({
   const [isLoadingMoreSteam, setIsLoadingMoreSteam] = useState(false);
   const [isSteamImporting, setIsSteamImporting] = useState(false);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
+  const [activeLocalId, setActiveLocalId] = useState<string | null>(null);
   const dragDepthRef = useRef(0);
 
   const browseInputRef = useRef<HTMLInputElement>(null);
@@ -242,44 +245,47 @@ function CaptureUploadDesktopContent({
     };
   }, []);
 
-  const selectedItems = queue.selectedItems;
-  const batchItem = selectedItems[0];
-  const batchMoments = useMemo<CaptureMomentValue[]>(
-    () => batchItem?.moments ?? [],
-    [batchItem],
+  const editableItems = queue.items.filter(isCaptureItemEditable);
+  const activeItem =
+    (activeLocalId != null
+      ? editableItems.find((item) => item.localId === activeLocalId)
+      : undefined) ??
+    editableItems[0] ??
+    null;
+  const activeIndex = activeItem
+    ? editableItems.findIndex((item) => item.localId === activeItem.localId) + 1
+    : 0;
+  const selectedEditableItems = queue.items.filter(
+    (item) => item.selected && isCaptureItemEditable(item),
   );
 
-  const batchGame = useMemo(() => {
-    const withGame = selectedItems.filter(
-      (item) => item.gameId != null && item.gameName != null,
-    );
-
-    if (withGame.length === 0) return null;
-
-    const first = withGame[0];
-    const sameGame = selectedItems.every(
-      (item) => item.gameId === first.gameId,
-    );
-
-    return sameGame
+  const activeGame =
+    activeItem &&
+    activeItem.gameId != null &&
+    activeItem.gameName != null
       ? {
-          id: first.gameId as number,
-          name: first.gameName as string,
-          coverUrl: first.gameCoverUrl,
+          id: activeItem.gameId,
+          name: activeItem.gameName,
+          coverUrl: activeItem.gameCoverUrl,
         }
       : null;
-  }, [selectedItems]);
 
   const selectableItems = queue.items.filter(isCaptureItemSelectable);
   const allSelected =
     selectableItems.length > 0 &&
     selectableItems.every((item) => item.selected);
 
-  const captionValue = batchItem?.caption ?? "";
+  const captionValue = activeItem?.caption ?? "";
   const spoilerHours =
-    batchItem?.spoilerThresholdHours ?? CAPTURE_DEFAULT_SPOILER_THRESHOLD_HOURS;
-  const isSpoiler = batchItem?.isSpoiler ?? false;
-  const visibility: CaptureVisibilityValue = batchItem?.visibility ?? "public";
+    activeItem?.spoilerThresholdHours ?? CAPTURE_DEFAULT_SPOILER_THRESHOLD_HOURS;
+  const isSpoiler = activeItem?.isSpoiler ?? false;
+  const visibility: CaptureVisibilityValue =
+    activeItem?.visibility ?? "public";
+  const captionLabel = t("captures.upload.captionLabel", {
+    index: activeIndex,
+    total: editableItems.length,
+    count: captionValue.length,
+  });
 
   const usedBytes = queue.quota?.usedBytes ?? 0;
   const limitBytes = queue.quota?.limitBytes ?? 0;
@@ -291,6 +297,7 @@ function CaptureUploadDesktopContent({
 
   const showQuotaCard = queue.isQuotaFull || queue.quotaBlocked;
   const hasPartialFailure = queue.failedItems.length > 0;
+  const publishedTotal = queue.publishedTotal;
   // While uploads are still being sent (or paused by the backlog) the panel
   // must stay open; once the bytes are in, processing continues server-side
   // and the user can close it with "Done".
@@ -298,7 +305,8 @@ function CaptureUploadDesktopContent({
   const hasBackgroundWork =
     queue.processingCount > 0 ||
     queue.publishedItems.length > 0 ||
-    queue.failedItems.length > 0;
+    queue.failedItems.length > 0 ||
+    publishedTotal > 0;
   const showPublishButton =
     !showQuotaCard && !isSettling && queue.publishableItems.length > 0;
   const showDoneButton =
@@ -306,6 +314,20 @@ function CaptureUploadDesktopContent({
     !isSettling &&
     queue.publishableItems.length === 0 &&
     hasBackgroundWork;
+  const isEmptyInitial = queue.items.length === 0 && publishedTotal === 0;
+  const showSuccessPanel = queue.items.length === 0 && publishedTotal > 0;
+
+  const pendingFooterCount = queue.items.filter(
+    (item) => item.status !== "published" && item.status !== "processing",
+  ).length;
+  const showFooterPending =
+    queue.items.length > 0 && pendingFooterCount > 0;
+  const showFooterUpsell =
+    queue.items.length > 0 && queue.quota != null && queue.quota.isSupporter === false;
+  const footerSummaryPublished = Math.max(
+    queue.publishedCount,
+    publishedTotal,
+  );
 
   // The whole modal is a drop target; the small dropzone tile is only a hint.
   // `dragenter`/`dragleave` fire once per descendant, so a depth counter keeps
@@ -481,12 +503,6 @@ function CaptureUploadDesktopContent({
   const handleOutcome = (outcome: CapturePublishOutcome) => {
     if (outcome.published.length === 0) return;
 
-    notifications.show({
-      color: "brand",
-      message: t("captures.upload.acceptedSuccess", {
-        count: outcome.published.length,
-      }),
-    });
     onPublished?.(outcome.published);
   };
 
@@ -500,39 +516,283 @@ function CaptureUploadDesktopContent({
     handleOutcome(outcome);
   };
 
-  const toggleBatchMoment = (moment: CaptureMomentFilter) => {
-    if (!batchItem) return;
+  const toggleActiveMoment = (moment: CaptureMomentFilter) => {
+    if (!activeItem) return;
 
-    const next = batchItem.moments.includes(moment as CaptureMomentValue)
-      ? batchItem.moments.filter((entry) => entry !== moment)
-      : [...batchItem.moments, moment as CaptureMomentValue];
+    const next = activeItem.moments.includes(moment as CaptureMomentValue)
+      ? activeItem.moments.filter((entry) => entry !== moment)
+      : [...activeItem.moments, moment as CaptureMomentValue];
 
-    queue.applyToSelected({
+    queue.updateItem(activeItem.localId, {
       moments: CAPTURE_MOMENTS.filter((entry) => next.includes(entry)),
     });
   };
 
   const handleCaptionChange = (value: string) => {
-    if (!batchItem) return;
+    if (!activeItem) return;
 
-    queue.updateItem(batchItem.localId, {
+    queue.updateItem(activeItem.localId, {
       caption: value.slice(0, CAPTURE_UPLOAD_CAPTION_MAX),
     });
   };
 
   const handleSpoilerHoursChange = (value: number | string) => {
+    if (!activeItem) return;
+
     const parsed = typeof value === "number" ? value : Number(value);
 
     if (!Number.isFinite(parsed)) return;
 
-    queue.applyToSelected({
+    queue.updateItem(activeItem.localId, {
       spoilerThresholdHours: Math.min(999, Math.max(1, parsed)),
     });
   };
 
+  const handleApplyDetailsToSelected = () => {
+    if (!activeItem) return;
+
+    const patch: Partial<QueuedCaptureItem> = {
+      moments: activeItem.moments,
+      isSpoiler: activeItem.isSpoiler,
+      spoilerThresholdHours: activeItem.spoilerThresholdHours,
+      visibility: activeItem.visibility,
+    };
+
+    if (activeItem.gameId != null) {
+      patch.gameId = activeItem.gameId;
+      patch.gameName = activeItem.gameName;
+      patch.gameCoverUrl = activeItem.gameCoverUrl;
+    }
+
+    queue.applyToSelected(patch);
+  };
+
+  const steamPreviewPanel =
+    steamPanel.preview != null ||
+    steamPanel.loading ||
+    steamPanel.error != null ? (
+      <div className={"border-line bg-paper-2 mt-3 rounded-md border p-3"}>
+        <div className={"flex items-start justify-between gap-2"}>
+          <p
+            className={
+              "text-foreground m-0 flex items-center gap-2 text-sm font-semibold"
+            }
+          >
+            <IconBrandSteam
+              size={16}
+              className={"text-brand-4"}
+              aria-hidden
+            />
+            {t("captures.upload.steamTitle")}
+          </p>
+          <CloseButton
+            size={"sm"}
+            aria-label={t("actions.close")}
+            onClick={() =>
+              setSteamPanel({
+                preview: null,
+                loading: false,
+                error: null,
+              })
+            }
+          />
+        </div>
+
+        {steamPanel.loading && (
+          <div className={"mt-2 flex items-center gap-2"}>
+            <Loader size={"xs"} />
+            <span className={"text-muted text-xs"}>
+              {t("common.loading")}
+            </span>
+          </div>
+        )}
+
+        {steamPanel.error != null && (
+          <p className={"text-status-danger-text m-0 mt-1 text-xs"}>
+            {steamPanel.error}
+          </p>
+        )}
+
+        {steamPanel.preview != null && (
+          <>
+            <p className={"text-muted m-0 mt-1 text-xs"}>
+              {steamPanel.preview.message ??
+                t("captures.upload.steamHint")}
+            </p>
+
+            {steamItems.length > 0 && (
+              <>
+                <div
+                  className={
+                    "mt-2 flex flex-wrap items-center justify-between gap-2"
+                  }
+                >
+                  <p className={"text-muted m-0 text-xs"}>
+                    {t("captures.upload.steamSelected", {
+                      count: selectedSteamItems.length,
+                    })}
+                  </p>
+                  <Button
+                    type={"button"}
+                    variant={"subtle"}
+                    size={"xs"}
+                    onClick={toggleSteamSelectAll}
+                    disabled={importableSteamItems.length === 0}
+                  >
+                    {t("captures.upload.selectAll")}
+                  </Button>
+                </div>
+
+                <ul
+                  className={
+                    "m-0 mt-2 max-h-64 list-none space-y-1 overflow-y-auto p-0"
+                  }
+                >
+                  {steamItems.map((item) => {
+                    const alreadyQueued = queuedExternalIds.has(
+                      item.publishedFileId,
+                    );
+                    const thumbnailUrl =
+                      item.thumbnailUrl ?? item.gameCoverUrl;
+                    const name = item.gameName ?? item.filename;
+                    const hours = formatCapturePlaytimeHours(
+                      item.playtimeMinutes,
+                    );
+                    const meta = [
+                      formatViewerDate(item.capturedAt),
+                      hours != null
+                        ? t("captures.common.hoursPlayed", { hours })
+                        : null,
+                      alreadyQueued
+                        ? t("captures.upload.steamInQueue")
+                        : item.alreadyImported
+                          ? t("captures.upload.steamAlreadyImported")
+                          : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
+
+                    return (
+                      <li
+                        key={item.publishedFileId}
+                        className={
+                          "bg-paper-3 flex items-center gap-2 rounded-sm px-2 py-1.5"
+                        }
+                      >
+                        <Checkbox
+                          size={"xs"}
+                          checked={steamSelection.has(
+                            item.publishedFileId,
+                          )}
+                          disabled={
+                            alreadyQueued || item.alreadyImported
+                          }
+                          aria-label={t(
+                            "captures.upload.steamSelectItem",
+                            { name },
+                          )}
+                          onChange={() =>
+                            toggleSteamItem(item.publishedFileId)
+                          }
+                        />
+                        <span
+                          className={
+                            "bg-paper-4 grid h-10 w-16 shrink-0 place-items-center overflow-hidden rounded"
+                          }
+                        >
+                          {thumbnailUrl ? (
+                            <img
+                              src={thumbnailUrl}
+                              alt={""}
+                              loading={"lazy"}
+                              decoding={"async"}
+                              className={"h-full w-full object-cover"}
+                            />
+                          ) : (
+                            <IconPhoto
+                              size={14}
+                              className={"text-muted"}
+                              aria-hidden
+                            />
+                          )}
+                        </span>
+                        <div className={"min-w-0 flex-1"}>
+                          <p
+                            className={
+                              "text-foreground m-0 truncate text-xs font-semibold"
+                            }
+                          >
+                            {name}
+                          </p>
+                          {meta.length > 0 && (
+                            <p
+                              className={
+                                "text-muted m-0 truncate text-xs"
+                              }
+                            >
+                              {meta}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {steamPanel.preview?.hasNextPage && (
+                  <Button
+                    type={"button"}
+                    variant={"default"}
+                    size={"xs"}
+                    className={"mt-2"}
+                    loading={isLoadingMoreSteam}
+                    onClick={() =>
+                      void loadSteamPreview(
+                        (steamPanel.preview?.page ?? 1) + 1,
+                      )
+                    }
+                  >
+                    {t("captures.upload.steamLoadMore")}
+                  </Button>
+                )}
+              </>
+            )}
+
+            <div className={"mt-2 flex flex-wrap items-center gap-2"}>
+              {steamItems.length > 0 && (
+                <Button
+                  type={"button"}
+                  color={"brand"}
+                  size={"xs"}
+                  loading={isSteamImporting}
+                  disabled={selectedSteamItems.length === 0}
+                  onClick={() => void handleSteamImport()}
+                >
+                  {t("captures.upload.steamAddToQueue", {
+                    count: selectedSteamItems.length,
+                  })}
+                </Button>
+              )}
+              <Button
+                type={"button"}
+                variant={"default"}
+                size={"xs"}
+                leftSection={<IconFolder size={14} aria-hidden />}
+                onClick={() => steamFolderInputRef.current?.click()}
+              >
+                {t("captures.upload.steamHint")}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    ) : null;
+
   return (
     <div
-      className={"bg-paper-1 relative flex max-h-[min(92vh,900px)] flex-col"}
+      className={
+        "bg-paper-1 relative flex max-h-[min(92vh,900px)] flex-col overflow-hidden"
+      }
       onDragEnter={handleFileDragEnter}
       onDragOver={handleFileDragOver}
       onDragLeave={handleFileDragLeave}
@@ -559,7 +819,11 @@ function CaptureUploadDesktopContent({
         />
       </header>
 
-      <div className={"min-h-0 flex-1 overflow-y-auto px-6 py-4"}>
+      <div
+        className={
+          "flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-4 lg:overflow-hidden"
+        }
+      >
         {showQuotaCard ? (
           <CaptureQuotaFullCard
             usedBytes={usedBytes}
@@ -569,558 +833,402 @@ function CaptureUploadDesktopContent({
             onExploreSupporter={onNavigateSupporter}
           />
         ) : (
-          <>
-            <div className={"grid gap-3 sm:grid-cols-3"}>
-              <button
-                type={"button"}
-                onClick={() => browseInputRef.current?.click()}
-                className={
-                  "border-line-strong bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus flex h-full flex-col items-start gap-1 rounded-md border-2 border-dashed p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2"
-                }
-              >
-                <IconCloudUpload
-                  size={20}
-                  className={"text-brand-4"}
-                  aria-hidden
-                />
-                <p className={"text-foreground m-0 text-sm font-semibold"}>
-                  {t("captures.upload.dropzoneTitle")}
-                </p>
-                <p className={"text-muted m-0 text-xs"}>
-                  {t("captures.upload.dropzoneHint")}
-                </p>
-              </button>
-
-              <button
-                type={"button"}
-                onClick={() => void loadSteamPreview()}
-                className={
-                  "border-line bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus flex h-full flex-col items-start gap-1 rounded-md border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2"
-                }
-              >
-                <div
-                  className={"flex w-full items-center justify-between gap-2"}
+          <div className={"flex min-h-0 flex-1 flex-col"}>
+            {isEmptyInitial ? (
+              <div className={"flex flex-col items-center py-8 text-center"}>
+                <button
+                  type={"button"}
+                  onClick={() => browseInputRef.current?.click()}
+                  className={
+                    "border-line-strong bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus flex flex-col items-center gap-2 rounded-md border-2 border-dashed px-8 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2"
+                  }
                 >
-                  <IconBrandSteam
-                    size={20}
+                  <IconCloudUpload
+                    size={28}
                     className={"text-brand-4"}
                     aria-hidden
                   />
-                  <span
-                    className={
-                      "border-brand/30 bg-brand/10 text-brand-4 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
-                    }
-                  >
-                    {t("captures.upload.steamBadge")}
+                  <span className={"text-foreground text-sm font-semibold"}>
+                    {t("captures.upload.dropzoneTitle")}
                   </span>
+                </button>
+                <p className={"text-muted m-0 mt-2 text-xs"}>
+                  {t("captures.upload.dropzoneHint")}
+                </p>
+                <div
+                  className={
+                    "mt-4 flex flex-wrap items-center justify-center gap-2"
+                  }
+                >
+                  <Button
+                    type={"button"}
+                    variant={"default"}
+                    size={"sm"}
+                    leftSection={<IconBrandSteam size={16} aria-hidden />}
+                    onClick={() => void loadSteamPreview()}
+                  >
+                    {t("captures.upload.steamTitle")}
+                  </Button>
+                  <Button
+                    type={"button"}
+                    variant={"default"}
+                    size={"sm"}
+                    leftSection={<IconDeviceGamepad2 size={16} aria-hidden />}
+                    onClick={() => consoleInputRef.current?.click()}
+                  >
+                    {t("captures.upload.consoleTitle")}
+                  </Button>
                 </div>
-                <p className={"text-foreground m-0 text-sm font-semibold"}>
-                  {t("captures.upload.steamTitle")}
-                </p>
-                <p className={"text-muted m-0 text-xs"}>
-                  {t("captures.upload.steamHint")}
-                </p>
-              </button>
-
-              <button
-                type={"button"}
-                onClick={() => consoleInputRef.current?.click()}
+              </div>
+            ) : showSuccessPanel ? (
+              <div
                 className={
-                  "border-line bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus flex h-full flex-col items-start gap-1 rounded-md border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2"
+                  "flex flex-1 flex-col items-center justify-center py-10 text-center"
                 }
               >
-                <IconDeviceGamepad2
-                  size={20}
-                  className={"text-brand-4"}
-                  aria-hidden
-                />
-                <p className={"text-foreground m-0 text-sm font-semibold"}>
-                  {t("captures.upload.consoleTitle")}
+                <span
+                  className={
+                    "bg-status-success-text/15 text-status-success-text grid h-14 w-14 place-items-center rounded-full"
+                  }
+                >
+                  <IconCheck size={28} aria-hidden />
+                </span>
+                <p
+                  className={
+                    "text-foreground m-0 mt-3 text-base font-semibold"
+                  }
+                >
+                  {t("captures.upload.publishedSuccess", {
+                    count: publishedTotal,
+                  })}
                 </p>
-                <p className={"text-muted m-0 text-xs"}>
-                  {t("captures.upload.consoleHint")}
-                </p>
-              </button>
-            </div>
-
-            {(steamPanel.preview != null ||
-              steamPanel.loading ||
-              steamPanel.error != null) && (
-              <div
-                className={"border-line bg-paper-2 mt-3 rounded-md border p-3"}
-              >
-                <div className={"flex items-start justify-between gap-2"}>
-                  <p
-                    className={
-                      "text-foreground m-0 flex items-center gap-2 text-sm font-semibold"
-                    }
+              </div>
+            ) : (
+              <>
+                <div className={"flex flex-wrap items-center gap-2"}>
+                  <Button
+                    type={"button"}
+                    variant={"default"}
+                    size={"xs"}
+                    leftSection={<IconCloudUpload size={14} aria-hidden />}
+                    onClick={() => browseInputRef.current?.click()}
                   >
-                    <IconBrandSteam
-                      size={16}
-                      className={"text-brand-4"}
-                      aria-hidden
-                    />
+                    {t("captures.upload.addMore")}
+                  </Button>
+                  <Button
+                    type={"button"}
+                    variant={"default"}
+                    size={"xs"}
+                    leftSection={<IconBrandSteam size={14} aria-hidden />}
+                    onClick={() => void loadSteamPreview()}
+                  >
                     {t("captures.upload.steamTitle")}
-                  </p>
-                  <CloseButton
-                    size={"sm"}
-                    aria-label={t("actions.close")}
-                    onClick={() =>
-                      setSteamPanel({
-                        preview: null,
-                        loading: false,
-                        error: null,
-                      })
-                    }
-                  />
+                  </Button>
+                  <Button
+                    type={"button"}
+                    variant={"default"}
+                    size={"xs"}
+                    leftSection={<IconDeviceGamepad2 size={14} aria-hidden />}
+                    onClick={() => consoleInputRef.current?.click()}
+                  >
+                    {t("captures.upload.consoleTitle")}
+                  </Button>
                 </div>
 
-                {steamPanel.loading && (
-                  <div className={"mt-2 flex items-center gap-2"}>
-                    <Loader size={"xs"} />
-                    <span className={"text-muted text-xs"}>
-                      {t("common.loading")}
-                    </span>
+                {steamPreviewPanel}
+
+                {hasPartialFailure && (
+                  <CapturePartialFailureCard
+                    className={"mt-3"}
+                    publishedFiles={queue.publishedItems.map((item) => ({
+                      filename: item.file.name,
+                    }))}
+                    failedFiles={queue.failedItems.map((item) => ({
+                      filename: item.file.name,
+                      reason: item.errorMessage,
+                    }))}
+                    onRetryFailed={() => void handleRetryFailed()}
+                    isRetrying={queue.isPublishing}
+                  />
+                )}
+
+                <div
+                  className={
+                    "mt-3 flex min-h-0 flex-1 flex-col gap-4 lg:flex-row"
+                  }
+                >
+                  <div className={"flex min-h-0 min-w-0 flex-1 flex-col"}>
+                    <div
+                      className={
+                        "flex items-center justify-between gap-2"
+                      }
+                    >
+                      <div className={"min-w-0"}>
+                        <p
+                          className={
+                            "text-foreground m-0 text-sm font-semibold"
+                          }
+                        >
+                          {t("captures.upload.queueTitle")}
+                        </p>
+                        <p className={"text-muted m-0 text-xs"}>
+                          {t("captures.upload.queueSummary", {
+                            total: queue.items.length,
+                            ready: queue.publishableItems.length,
+                          })}
+                        </p>
+                      </div>
+                      <Button
+                        type={"button"}
+                        variant={"subtle"}
+                        size={"xs"}
+                        onClick={() => queue.selectAll(!allSelected)}
+                      >
+                        {t("captures.upload.selectAll")}
+                      </Button>
+                    </div>
+
+                    <div
+                      className={
+                        "mt-2 flex max-h-[420px] min-h-0 flex-col gap-2 overflow-y-auto pr-1 lg:max-h-none lg:flex-1"
+                      }
+                    >
+                      {queue.items.map((item) => (
+                        <CaptureUploadRow
+                          key={item.localId}
+                          item={item}
+                          active={activeItem?.localId === item.localId}
+                          selected={item.selected}
+                          quickSuggestions={queue.quickSuggestions}
+                          onActivate={setActiveLocalId}
+                          onToggleSelected={queue.toggleSelected}
+                          onRemove={queue.removeItem}
+                          onOptimize={(localId) =>
+                            void queue.optimizeItem(localId)
+                          }
+                          onChooseGame={queue.assignGame}
+                        />
+                      ))}
+                    </div>
                   </div>
-                )}
 
-                {steamPanel.error != null && (
-                  <p className={"text-status-danger-text m-0 mt-1 text-xs"}>
-                    {steamPanel.error}
-                  </p>
-                )}
-
-                {steamPanel.preview != null && (
-                  <>
-                    <p className={"text-muted m-0 mt-1 text-xs"}>
-                      {steamPanel.preview.message ??
-                        t("captures.upload.steamHint")}
+                  <aside
+                    className={
+                      "border-line bg-paper-2 w-full shrink-0 rounded-md border p-3 lg:max-h-full lg:w-[340px] lg:overflow-y-auto"
+                    }
+                  >
+                    <p
+                      className={
+                        "text-foreground m-0 text-sm font-semibold"
+                      }
+                    >
+                      {t("captures.upload.photoDetailsTitle")}
+                    </p>
+                    <p className={"text-muted m-0 mt-0.5 text-xs"}>
+                      {t("captures.upload.photoDetailsHint")}
                     </p>
 
-                    {steamItems.length > 0 && (
-                      <>
-                        <div
-                          className={
-                            "mt-2 flex flex-wrap items-center justify-between gap-2"
-                          }
-                        >
-                          <p className={"text-muted m-0 text-xs"}>
-                            {t("captures.upload.steamSelected", {
-                              count: selectedSteamItems.length,
-                            })}
-                          </p>
-                          <Button
-                            type={"button"}
-                            variant={"subtle"}
-                            size={"xs"}
-                            onClick={toggleSteamSelectAll}
-                            disabled={importableSteamItems.length === 0}
-                          >
-                            {t("captures.upload.selectAll")}
-                          </Button>
-                        </div>
-
-                        <ul
-                          className={
-                            "m-0 mt-2 max-h-64 list-none space-y-1 overflow-y-auto p-0"
-                          }
-                        >
-                          {steamItems.map((item) => {
-                            const alreadyQueued = queuedExternalIds.has(
-                              item.publishedFileId,
-                            );
-                            const thumbnailUrl =
-                              item.thumbnailUrl ?? item.gameCoverUrl;
-                            const name = item.gameName ?? item.filename;
-                            const hours = formatCapturePlaytimeHours(
-                              item.playtimeMinutes,
-                            );
-                            const meta = [
-                              formatViewerDate(item.capturedAt),
-                              hours != null
-                                ? t("captures.common.hoursPlayed", { hours })
-                                : null,
-                              alreadyQueued
-                                ? t("captures.upload.steamInQueue")
-                                : item.alreadyImported
-                                  ? t("captures.upload.steamAlreadyImported")
-                                  : null,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ");
-
-                            return (
-                              <li
-                                key={item.publishedFileId}
-                                className={
-                                  "bg-paper-3 flex items-center gap-2 rounded-sm px-2 py-1.5"
-                                }
-                              >
-                                <Checkbox
-                                  size={"xs"}
-                                  checked={steamSelection.has(
-                                    item.publishedFileId,
-                                  )}
-                                  disabled={
-                                    alreadyQueued || item.alreadyImported
-                                  }
-                                  aria-label={t(
-                                    "captures.upload.steamSelectItem",
-                                    { name },
-                                  )}
-                                  onChange={() =>
-                                    toggleSteamItem(item.publishedFileId)
-                                  }
-                                />
-                                <span
-                                  className={
-                                    "bg-paper-4 grid h-10 w-16 shrink-0 place-items-center overflow-hidden rounded"
-                                  }
-                                >
-                                  {thumbnailUrl ? (
-                                    <img
-                                      src={thumbnailUrl}
-                                      alt={""}
-                                      loading={"lazy"}
-                                      decoding={"async"}
-                                      className={"h-full w-full object-cover"}
-                                    />
-                                  ) : (
-                                    <IconPhoto
-                                      size={14}
-                                      className={"text-muted"}
-                                      aria-hidden
-                                    />
-                                  )}
-                                </span>
-                                <div className={"min-w-0 flex-1"}>
-                                  <p
-                                    className={
-                                      "text-foreground m-0 truncate text-xs font-semibold"
-                                    }
-                                  >
-                                    {name}
-                                  </p>
-                                  {meta.length > 0 && (
-                                    <p
-                                      className={
-                                        "text-muted m-0 truncate text-xs"
-                                      }
-                                    >
-                                      {meta}
-                                    </p>
-                                  )}
-                                </div>
-                              </li>
-                            );
-                          })}
-                        </ul>
-
-                        {steamPanel.preview?.hasNextPage && (
-                          <Button
-                            type={"button"}
-                            variant={"default"}
-                            size={"xs"}
-                            className={"mt-2"}
-                            loading={isLoadingMoreSteam}
-                            onClick={() =>
-                              void loadSteamPreview(
-                                (steamPanel.preview?.page ?? 1) + 1,
-                              )
-                            }
-                          >
-                            {t("captures.upload.steamLoadMore")}
-                          </Button>
-                        )}
-                      </>
-                    )}
-
-                    <div className={"mt-2 flex flex-wrap items-center gap-2"}>
-                      {steamItems.length > 0 && (
-                        <Button
-                          type={"button"}
-                          color={"brand"}
-                          size={"xs"}
-                          loading={isSteamImporting}
-                          disabled={selectedSteamItems.length === 0}
-                          onClick={() => void handleSteamImport()}
-                        >
-                          {t("captures.upload.steamAddToQueue", {
-                            count: selectedSteamItems.length,
-                          })}
-                        </Button>
-                      )}
+                    {selectedEditableItems.length > 1 && (
                       <Button
                         type={"button"}
                         variant={"default"}
                         size={"xs"}
-                        leftSection={<IconFolder size={14} aria-hidden />}
-                        onClick={() => steamFolderInputRef.current?.click()}
+                        fullWidth
+                        className={"mt-2"}
+                        disabled={!activeItem}
+                        onClick={handleApplyDetailsToSelected}
                       >
-                        {t("captures.upload.steamHint")}
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-
-            {hasPartialFailure && (
-              <CapturePartialFailureCard
-                className={"mt-3"}
-                publishedFiles={queue.publishedItems.map((item) => ({
-                  filename: item.file.name,
-                }))}
-                failedFiles={queue.failedItems.map((item) => ({
-                  filename: item.file.name,
-                  reason: item.errorMessage,
-                }))}
-                onRetryFailed={() => void handleRetryFailed()}
-                onSaveDraft={queue.saveDraft}
-                isRetrying={queue.isPublishing}
-              />
-            )}
-
-            <div className={"mt-4 flex flex-col gap-4 lg:flex-row"}>
-              <div className={"min-w-0 flex-1"}>
-                <div className={"flex items-center justify-between gap-2"}>
-                  <div className={"min-w-0"}>
-                    <p className={"text-foreground m-0 text-sm font-semibold"}>
-                      {t("captures.upload.queueTitle")}
-                    </p>
-                    <p className={"text-muted m-0 text-xs"}>
-                      {t("captures.upload.queueSummary", {
-                        total: queue.items.length,
-                        ready: queue.publishableItems.length,
-                      })}
-                    </p>
-                  </div>
-                  {queue.items.length > 0 && (
-                    <Button
-                      type={"button"}
-                      variant={"subtle"}
-                      size={"xs"}
-                      onClick={() => queue.selectAll(!allSelected)}
-                    >
-                      {t("captures.upload.selectAll")}
-                    </Button>
-                  )}
-                </div>
-
-                {queue.items.length === 0 ? (
-                  <button
-                    type={"button"}
-                    onClick={() => browseInputRef.current?.click()}
-                    className={
-                      "border-line bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus mt-2 flex w-full flex-col items-center justify-center rounded-md border border-dashed px-6 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2"
-                    }
-                  >
-                    <IconPhoto size={24} className={"text-muted"} aria-hidden />
-                    <p
-                      className={
-                        "text-foreground m-0 mt-2 text-sm font-semibold"
-                      }
-                    >
-                      {t("captures.upload.dropzoneTitle")}
-                    </p>
-                    <p className={"text-muted m-0 mt-1 text-xs"}>
-                      {t("captures.upload.dropzoneHint")}
-                    </p>
-                  </button>
-                ) : (
-                  <div
-                    className={
-                      "mt-2 flex max-h-[420px] flex-col gap-2 overflow-y-auto pr-1"
-                    }
-                  >
-                    {queue.items.map((item) => (
-                      <CaptureUploadRow
-                        key={item.localId}
-                        item={item}
-                        selected={item.selected}
-                        quickSuggestions={queue.quickSuggestions}
-                        onSelect={queue.toggleSelected}
-                        onRemove={queue.removeItem}
-                        onOptimize={(localId) =>
-                          void queue.optimizeItem(localId)
-                        }
-                        onChooseGame={queue.assignGame}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <aside
-                className={
-                  "border-line bg-paper-2 w-full shrink-0 rounded-md border p-3 lg:w-[340px]"
-                }
-              >
-                <p className={"text-foreground m-0 text-sm font-semibold"}>
-                  {t("captures.upload.batchDetailsTitle")}
-                </p>
-                <p className={"text-muted m-0 mt-0.5 text-xs"}>
-                  {t("captures.upload.batchDetailsHint", {
-                    count: selectedItems.length,
-                  })}
-                </p>
-
-                <div className={"mt-3"}>
-                  <p
-                    className={
-                      "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                    }
-                  >
-                    {t("captures.upload.gameLabel")}
-                  </p>
-                  <CaptureGamePickerPopover
-                    fullWidth
-                    value={batchGame}
-                    onSelect={queue.assignGameToSelected}
-                    quickSuggestions={queue.quickSuggestions}
-                    disabled={selectedItems.length === 0}
-                  />
-                </div>
-
-                <div className={"mt-3"}>
-                  <p
-                    className={
-                      "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                    }
-                  >
-                    {t("captures.upload.captionSingleLabel")}
-                  </p>
-                  <Textarea
-                    value={captionValue}
-                    onChange={(event) =>
-                      handleCaptionChange(event.currentTarget.value)
-                    }
-                    maxLength={CAPTURE_UPLOAD_CAPTION_MAX}
-                    autosize
-                    minRows={2}
-                    maxRows={4}
-                    size={"xs"}
-                    disabled={!batchItem}
-                    placeholder={t("captures.upload.captionPlaceholder")}
-                    aria-label={t("captures.upload.captionSingleLabel")}
-                  />
-                  <p className={"text-muted m-0 mt-1 text-xs"}>
-                    {t("captures.upload.captionCounterNote", {
-                      count: captionValue.length,
-                      others: Math.max(0, selectedItems.length - 1),
-                    })}
-                  </p>
-                </div>
-
-                <div className={"mt-3"}>
-                  <p
-                    className={
-                      "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                    }
-                  >
-                    {t("captures.viewer.momentsSection")}
-                  </p>
-                  <div className={"flex flex-wrap gap-1.5"}>
-                    {CAPTURE_MOMENTS.map((moment) => (
-                      <CaptureMomentChip
-                        key={moment}
-                        moment={moment}
-                        size={"xs"}
-                        active={batchMoments.includes(moment)}
-                        onClick={toggleBatchMoment}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div
-                  className={
-                    "border-line bg-paper-3 mt-3 rounded-md border p-3"
-                  }
-                >
-                  <div className={"flex items-start justify-between gap-3"}>
-                    <div className={"min-w-0"}>
-                      <p
-                        className={"text-foreground m-0 text-sm font-semibold"}
-                      >
-                        {t("captures.upload.containsSpoiler")}
-                      </p>
-                      <p className={"text-muted m-0 mt-0.5 text-xs"}>
-                        {t("captures.upload.spoilerDescription", {
-                          hours: spoilerHours,
+                        {t("captures.upload.applyToSelected", {
+                          count: selectedEditableItems.length,
                         })}
+                      </Button>
+                    )}
+
+                    <div className={"mt-2"}>
+                      <p
+                        className={
+                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
+                        }
+                      >
+                        {t("captures.upload.gameLabel")}
                       </p>
+                      <CaptureGamePickerPopover
+                        fullWidth
+                        value={activeGame}
+                        onSelect={(game) => {
+                          if (activeItem) {
+                            queue.assignGame(activeItem.localId, game);
+                          }
+                        }}
+                        quickSuggestions={queue.quickSuggestions}
+                        disabled={!activeItem}
+                      />
                     </div>
-                    <Switch
-                      checked={isSpoiler}
-                      disabled={!batchItem}
-                      aria-label={t("captures.upload.containsSpoiler")}
-                      onChange={(event) =>
-                        queue.applyToSelected({
-                          isSpoiler: event.currentTarget.checked,
-                        })
+
+                    <div className={"mt-2"}>
+                      <p
+                        className={
+                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
+                        }
+                      >
+                        {captionLabel}
+                      </p>
+                      <Textarea
+                        value={captionValue}
+                        onChange={(event) =>
+                          handleCaptionChange(event.currentTarget.value)
+                        }
+                        maxLength={CAPTURE_UPLOAD_CAPTION_MAX}
+                        autosize
+                        minRows={2}
+                        maxRows={4}
+                        size={"xs"}
+                        disabled={!activeItem}
+                        placeholder={t(
+                          "captures.upload.captionPlaceholder",
+                        )}
+                        aria-label={captionLabel}
+                      />
+                    </div>
+
+                    <div className={"mt-2"}>
+                      <p
+                        className={
+                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
+                        }
+                      >
+                        {t("captures.visibility.label")}
+                      </p>
+                      <SegmentedControl
+                        fullWidth
+                        size={"xs"}
+                        value={visibility}
+                        disabled={!activeItem}
+                        onChange={(value) => {
+                          if (!activeItem) return;
+
+                          queue.updateItem(activeItem.localId, {
+                            visibility: value as CaptureVisibilityValue,
+                          });
+                        }}
+                        data={VISIBILITY_OPTIONS.map((option) => ({
+                          value: option,
+                          label: t(getVisibilityLabelKey(option)),
+                        }))}
+                      />
+                    </div>
+
+                    <div
+                      className={
+                        "border-line bg-paper-3 mt-2 flex items-center justify-between gap-3 rounded-md border p-2"
                       }
-                    />
-                  </div>
+                    >
+                      <span className={"text-foreground text-sm"}>
+                        {t("captures.upload.pinOnPublish")}
+                      </span>
+                      <Switch
+                        checked={pinToShowcase}
+                        aria-label={t("captures.upload.pinOnPublish")}
+                        onChange={(event) =>
+                          setPinToShowcase(event.currentTarget.checked)
+                        }
+                      />
+                    </div>
 
-                  <div className={"mt-2 flex flex-wrap items-end gap-2"}>
-                    <NumberInput
-                      className={"min-w-[140px] flex-1"}
-                      size={"xs"}
-                      label={t("captures.upload.spoilerThresholdHours")}
-                      value={spoilerHours}
-                      min={1}
-                      max={999}
-                      suffix={" h"}
-                      disabled={!batchItem}
-                      onChange={handleSpoilerHoursChange}
-                    />
-                  </div>
-                </div>
+                    <div className={"mt-2"}>
+                      <p
+                        className={
+                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
+                        }
+                      >
+                        {t("captures.viewer.momentsSection")}
+                      </p>
+                      <div className={"flex flex-wrap gap-1.5"}>
+                        {CAPTURE_MOMENTS.map((moment) => (
+                          <CaptureMomentChip
+                            key={moment}
+                            moment={moment}
+                            size={"xs"}
+                            active={(activeItem?.moments ?? []).includes(
+                              moment,
+                            )}
+                            onClick={
+                              activeItem ? toggleActiveMoment : undefined
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
 
-                <div
-                  className={
-                    "border-line bg-paper-3 mt-3 flex items-center justify-between gap-3 rounded-md border p-3"
-                  }
-                >
-                  <span className={"text-foreground text-sm"}>
-                    {t("captures.upload.pinOnPublish")}
-                  </span>
-                  <Switch
-                    checked={pinToShowcase}
-                    aria-label={t("captures.upload.pinOnPublish")}
-                    onChange={(event) =>
-                      setPinToShowcase(event.currentTarget.checked)
-                    }
-                  />
-                </div>
+                    <div
+                      className={
+                        "border-line bg-paper-3 mt-2 rounded-md border p-2"
+                      }
+                    >
+                      <div
+                        className={
+                          "flex items-start justify-between gap-3"
+                        }
+                      >
+                        <div className={"min-w-0"}>
+                          <p
+                            className={
+                              "text-foreground m-0 text-sm font-semibold"
+                            }
+                          >
+                            {t("captures.upload.containsSpoiler")}
+                          </p>
+                          <p
+                            className={"text-muted m-0 mt-0.5 text-xs"}
+                          >
+                            {t("captures.upload.spoilerDescription", {
+                              hours: spoilerHours,
+                            })}
+                          </p>
+                        </div>
+                        <Switch
+                          checked={isSpoiler}
+                          disabled={!activeItem}
+                          aria-label={t(
+                            "captures.upload.containsSpoiler",
+                          )}
+                          onChange={(event) => {
+                            if (!activeItem) return;
 
-                <div className={"mt-3"}>
-                  <p
-                    className={
-                      "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                    }
-                  >
-                    {t("captures.visibility.label")}
-                  </p>
-                  <SegmentedControl
-                    fullWidth
-                    size={"xs"}
-                    value={visibility}
-                    onChange={(value) =>
-                      queue.applyToSelected({
-                        visibility: value as CaptureVisibilityValue,
-                      })
-                    }
-                    data={VISIBILITY_OPTIONS.map((option) => ({
-                      value: option,
-                      label: t(getVisibilityLabelKey(option)),
-                    }))}
-                  />
+                            queue.updateItem(activeItem.localId, {
+                              isSpoiler: event.currentTarget.checked,
+                            });
+                          }}
+                        />
+                      </div>
+
+                      <div
+                        className={
+                          "mt-2 flex flex-wrap items-end gap-2"
+                        }
+                      >
+                        <NumberInput
+                          className={"min-w-[140px] flex-1"}
+                          size={"xs"}
+                          label={t(
+                            "captures.upload.spoilerThresholdHours",
+                          )}
+                          value={spoilerHours}
+                          min={1}
+                          max={999}
+                          suffix={" h"}
+                          disabled={!activeItem}
+                          onChange={handleSpoilerHoursChange}
+                        />
+                      </div>
+                    </div>
+                  </aside>
                 </div>
-              </aside>
-            </div>
-          </>
+              </>
+            )}
+
+            {isEmptyInitial && steamPreviewPanel}
+          </div>
         )}
       </div>
 
@@ -1158,65 +1266,83 @@ function CaptureUploadDesktopContent({
               />
             </>
           )}
-          <p className={"text-muted m-0 mt-1 text-xs"}>
-            {t("captures.upload.quotaPendingHint", {
-              pending: queue.items.filter(
-                (item) =>
-                  item.status !== "published" && item.status !== "processing",
-              ).length,
-            })}
-          </p>
-
-          {queue.items.length > 0 && (
+          {(showFooterPending || showFooterUpsell) && (
             <div
               className={
                 "text-muted mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"
               }
             >
-              {queue.uploadingCount > 0 && (
+              {showFooterPending && (
                 <span>
-                  {t("captures.upload.summaryUploading", {
-                    count: queue.uploadingCount,
+                  {t("captures.upload.quotaPending", {
+                    count: pendingFooterCount,
                   })}
                 </span>
               )}
-              {queue.waitingCount > 0 && (
-                <span className={"text-status-warning-text"}>
-                  {t("captures.upload.summaryWaiting", {
-                    count: queue.waitingCount,
-                  })}
-                </span>
+              {showFooterPending && showFooterUpsell && (
+                <span aria-hidden>·</span>
               )}
-              {queue.processingCount > 0 && (
-                <span>
-                  {t("captures.upload.summaryProcessing", {
-                    count: queue.processingCount,
-                  })}
-                </span>
-              )}
-              {queue.publishableItems.length > 0 && (
-                <span>
-                  {t("captures.upload.summaryReady", {
-                    count: queue.publishableItems.length,
-                  })}
-                </span>
-              )}
-              {queue.publishedCount > 0 && (
-                <span>
-                  {t("captures.upload.summaryPublished", {
-                    count: queue.publishedCount,
-                  })}
-                </span>
-              )}
-              {queue.failedItems.length > 0 && (
-                <span className={"text-status-danger-text"}>
-                  {t("captures.upload.summaryFailed", {
-                    count: queue.failedItems.length,
-                  })}
-                </span>
+              {showFooterUpsell && (
+                <span>{t("captures.upload.supporterUpsellShort")}</span>
               )}
             </div>
           )}
+
+          <div
+            role={"status"}
+            aria-live={"polite"}
+            aria-atomic={"true"}
+            className={
+              "text-muted mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"
+            }
+          >
+            {(queue.items.length > 0 || footerSummaryPublished > 0) && (
+              <>
+                {queue.uploadingCount > 0 && (
+                  <span>
+                    {t("captures.upload.summaryUploading", {
+                      count: queue.uploadingCount,
+                    })}
+                  </span>
+                )}
+                {queue.waitingCount > 0 && (
+                  <span className={"text-status-warning-text"}>
+                    {t("captures.upload.summaryWaiting", {
+                      count: queue.waitingCount,
+                    })}
+                  </span>
+                )}
+                {queue.processingCount > 0 && (
+                  <span>
+                    {t("captures.upload.summaryProcessing", {
+                      count: queue.processingCount,
+                    })}
+                  </span>
+                )}
+                {queue.publishableItems.length > 0 && (
+                  <span>
+                    {t("captures.upload.summaryReady", {
+                      count: queue.publishableItems.length,
+                    })}
+                  </span>
+                )}
+                {footerSummaryPublished > 0 && (
+                  <span>
+                    {t("captures.upload.summaryPublished", {
+                      count: footerSummaryPublished,
+                    })}
+                  </span>
+                )}
+                {queue.failedItems.length > 0 && (
+                  <span className={"text-status-danger-text"}>
+                    {t("captures.upload.summaryFailed", {
+                      count: queue.failedItems.length,
+                    })}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
 
           {queue.waitingCount > 0 && queue.uploadingCount === 0 && (
             <p className={"text-muted m-0 mt-1 text-xs"}>
@@ -1245,7 +1371,6 @@ function CaptureUploadDesktopContent({
               type={"button"}
               color={"brand"}
               onClick={() => void handlePublish()}
-              loading={queue.isPublishing}
               disabled={queue.publishableItems.length === 0}
             >
               {t("captures.upload.publishReady", {
@@ -1254,7 +1379,12 @@ function CaptureUploadDesktopContent({
             </Button>
           )}
           {!showQuotaCard && isSettling && (
-            <Button type={"button"} color={"brand"} loading disabled>
+            <Button
+              type={"button"}
+              color={"brand"}
+              disabled
+              leftSection={<Loader size={14} />}
+            >
               {queue.waitingCount > 0 && queue.uploadingCount === 0
                 ? t("captures.upload.statusWaiting")
                 : t("captures.upload.footerPublishing")}

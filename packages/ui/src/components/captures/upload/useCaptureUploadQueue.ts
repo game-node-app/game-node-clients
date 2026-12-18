@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { notifications } from "@mantine/notifications";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@repo/locales";
 import type {
@@ -18,7 +17,6 @@ import {
   CAPTURE_MAX_FILE_SIZE_BYTES,
   type CaptureSourceValue,
 } from "../util/captureConstants";
-import { saveCaptureUploadDraft } from "../util/captureDraftStorage";
 import { createCaptureContentInvalidationThrottle } from "../util/captureContentInvalidation";
 import { trackAcceptedCaptureIds } from "../util/captureProcessingTracker";
 import { useCaptureQuota } from "../hooks/useCaptureQuota";
@@ -38,6 +36,7 @@ import {
   CAPTURE_UPLOAD_CONCURRENCY,
   createCapturePreviewUrl,
   createQueuedCaptureItem,
+  isCaptureItemEditable,
   isCaptureItemPublishable,
   isCaptureItemSelectable,
   type CaptureDetectionMethod,
@@ -107,9 +106,14 @@ export function useCaptureUploadQueue(
   >([]);
   const [isPublishing, setIsPublishing] = useState(false);
   const [quotaBlocked, setQuotaBlocked] = useState(false);
+  const [publishedTotal, setPublishedTotal] = useState(0);
   const objectUrls = useRef<Set<string>>(new Set());
   const publishingRef = useRef(false);
   const itemsRef = useRef<QueuedCaptureItem[]>([]);
+  const publishedIdsRef = useRef<Set<string>>(new Set());
+  const publishedRemovalTimersRef = useRef<
+    Map<string, ReturnType<typeof setTimeout>>
+  >(new Map());
   const disposedRef = useRef(false);
   const gateRef = useRef<UploadGate>(createUploadGate());
   const invalidationThrottle = useMemo(
@@ -145,12 +149,34 @@ export function useCaptureUploadQueue(
   }, [items]);
 
   useEffect(() => {
+    let newlyPublished = 0;
+
+    items.forEach((item) => {
+      if (item.status !== "published") return;
+      if (publishedIdsRef.current.has(item.localId)) return;
+
+      publishedIdsRef.current.add(item.localId);
+      newlyPublished += 1;
+    });
+
+    if (newlyPublished > 0) {
+      // oxlint-disable-next-line react/set-state-in-effect -- count unique captures that reached "published" in this session
+      setPublishedTotal((current) => current + newlyPublished);
+    }
+  }, [items]);
+
+
+  useEffect(() => {
     disposedRef.current = false;
     const gate = gateRef.current;
+    const publishedRemovalTimers = publishedRemovalTimersRef.current;
 
     return () => {
       disposedRef.current = true;
       invalidationThrottle.dispose();
+
+      publishedRemovalTimers.forEach((timer) => clearTimeout(timer));
+      publishedRemovalTimers.clear();
 
       if (gate.timer != null) {
         clearTimeout(gate.timer);
@@ -213,6 +239,59 @@ export function useCaptureUploadQueue(
   }, []);
 
   useEffect(() => revokeAllPreviewUrls, [revokeAllPreviewUrls]);
+
+  useEffect(() => {
+    const timers = publishedRemovalTimersRef.current;
+    const publishedIds = new Set(
+      items
+        .filter((item) => item.status === "published")
+        .map((item) => item.localId),
+    );
+
+    for (const [localId, timer] of timers) {
+      if (!publishedIds.has(localId)) {
+        clearTimeout(timer);
+        timers.delete(localId);
+      }
+    }
+
+    const hasBlockingWork = items.some(
+      (item) =>
+        item.status === "uploading" ||
+        item.status === "waiting" ||
+        item.status === "processing" ||
+        item.status === "failed",
+    );
+
+    if (hasBlockingWork) {
+      for (const [localId, timer] of timers) {
+        clearTimeout(timer);
+        timers.delete(localId);
+      }
+      return;
+    }
+
+    publishedIds.forEach((localId) => {
+      if (timers.has(localId)) return;
+
+      const timer = setTimeout(() => {
+        timers.delete(localId);
+
+        const target = itemsRef.current.find(
+          (item) => item.localId === localId,
+        );
+
+        if (!target || target.status !== "published") return;
+
+        revokePreviewUrl(target.previewUrl);
+        updateItems((current) =>
+          current.filter((item) => item.localId !== localId),
+        );
+      }, 1000);
+
+      timers.set(localId, timer);
+    });
+  }, [items, revokePreviewUrl, updateItems]);
 
   const applyDetection = useCallback(
     (
@@ -363,6 +442,12 @@ export function useCaptureUploadQueue(
   const removeItem = useCallback(
     (localId: string) => {
       const target = items.find((item) => item.localId === localId);
+      const timer = publishedRemovalTimersRef.current.get(localId);
+
+      if (timer != null) {
+        clearTimeout(timer);
+        publishedRemovalTimersRef.current.delete(localId);
+      }
 
       if (target) revokePreviewUrl(target.previewUrl);
 
@@ -402,7 +487,7 @@ export function useCaptureUploadQueue(
     (patch: Partial<QueuedCaptureItem>) => {
       updateItems((current) =>
         current.map((item) => {
-          if (!item.selected) return item;
+          if (!item.selected || !isCaptureItemEditable(item)) return item;
 
           const next: QueuedCaptureItem = { ...item, ...patch };
 
@@ -444,17 +529,6 @@ export function useCaptureUploadQueue(
       );
     },
     [updateItems],
-  );
-
-  const assignGameToSelected = useCallback(
-    (game: CaptureGameOption) => {
-      applyToSelected({
-        gameId: game.id,
-        gameName: game.name,
-        gameCoverUrl: game.coverUrl ?? null,
-      });
-    },
-    [applyToSelected],
   );
 
   const optimizeItem = useCallback(
@@ -621,6 +695,7 @@ export function useCaptureUploadQueue(
         return {
           ...item,
           status: "published" as const,
+          selected: false,
           progress: 100,
           uploadedBytes: item.file.size,
         };
@@ -941,36 +1016,11 @@ export function useCaptureUploadQueue(
     [items, publishItems],
   );
 
-  const saveDraft = useCallback(() => {
-    const draft = saveCaptureUploadDraft({
-      userId: userId ?? null,
-      files: items
-        .filter(
-          (item) => item.status !== "published" && item.status !== "processing",
-        )
-        .map((item) => ({
-          filename: item.file.name,
-          sizeBytes: item.file.size,
-          caption: item.caption.trim() || null,
-          moments: item.moments,
-          gameId: item.gameId,
-          isSpoiler: item.isSpoiler,
-          spoilerThresholdMinutes: Math.round(item.spoilerThresholdHours * 60),
-          visibility: item.visibility,
-        })),
-    });
-
-    if (draft != null) {
-      notifications.show({
-        color: "brand",
-        message: t("captures.edge.draftSavedToast"),
-      });
-    }
-
-    return draft != null;
-  }, [items, t, userId]);
-
   const reset = useCallback(() => {
+    publishedRemovalTimersRef.current.forEach((timer) => clearTimeout(timer));
+    publishedRemovalTimersRef.current.clear();
+    publishedIdsRef.current.clear();
+    setPublishedTotal(0);
     updateItems(() => []);
     setQuickSuggestions([]);
     setQuotaBlocked(false);
@@ -1031,6 +1081,7 @@ export function useCaptureUploadQueue(
     waitingCount: waitingItems.length,
     processingCount: processingItems.length,
     publishedCount,
+    publishedTotal,
     isUploadingOrWaiting: uploadingItems.length > 0 || waitingItems.length > 0,
     quickSuggestions,
     quota,
@@ -1044,11 +1095,9 @@ export function useCaptureUploadQueue(
     updateItem,
     applyToSelected,
     assignGame,
-    assignGameToSelected,
     optimizeItem,
     publishSelected,
     retryFailed,
-    saveDraft,
     reset,
   };
 }

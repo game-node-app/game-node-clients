@@ -51,6 +51,7 @@ export function useMobileCaptureUpload({ userId, onPublished }: Options) {
   const modals = (
     <>
       <CaptureUploadModal
+        variant={"mobile"}
         opened={opened}
         onClose={() => setOpened(false)}
         onPublished={handlePublished}
