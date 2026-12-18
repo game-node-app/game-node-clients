@@ -1,0 +1,28 @@
+{
+  "source": "8bed6b484a0d55d89fac4f1d32dbedfdeb7d8068",
+  "changesets": [
+    ".changeset/captures-upload-mobile-flow.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[95469508a7bd65a938a0e76c3791f0289cdea362...8bed6b484a0d55d89fac4f1d32dbedfdeb7d8068]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/8bed6b484a0d55d89fac4f1d32dbedfdeb7d8068",
+  "versions": {
+    "web": "1.53.0",
+    "mobile": "1.52.0"
+  }
+}
