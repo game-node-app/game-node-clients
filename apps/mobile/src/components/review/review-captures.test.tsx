@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import React from "react";
@@ -958,5 +965,51 @@ describe("review capture reader", () => {
     expect(tileFor(view.container, "c1")).not.toBeNull();
     fireEvent.click(view.getByRole("button", { name: "Continuar lendo" }));
     expect(view.container.textContent).toContain("Fim traduzido");
+  });
+});
+
+
+describe("review feed item role badge", () => {
+  it("shows a staff role badge outside the author link and hides it for plain users", async () => {
+    const staffClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    staffClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["editor"],
+    });
+    const staffItem = makeItem("role-feed", "<p>Bom demais</p>");
+    const staffView = render(
+      <ReviewFeedItem item={staffItem} layout="web" />,
+      { wrapper: createWrapper(staffClient) },
+    );
+    await waitFor(() =>
+      expect(
+        staffView.getByTestId("user-role-badge").getAttribute("data-role"),
+      ).toBe("editor"),
+    );
+    const badge = staffView.getByTestId("user-role-badge");
+    const authorLink = staffView.container.querySelector(
+      'a[href="/profile/user-1"]',
+    );
+    expect(authorLink?.contains(badge)).toBe(false);
+    cleanup();
+
+    const plainClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    plainClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["user"],
+    });
+    const plainItem = makeItem("role-feed-user", "<p>Bom demais</p>");
+    const plainView = render(
+      <ReviewFeedItem item={plainItem} layout="web" />,
+      { wrapper: createWrapper(plainClient) },
+    );
+    expect(plainView.container.textContent).toContain("Luna");
+    expect(plainView.queryByTestId("user-role-badge")).toBeNull();
   });
 });

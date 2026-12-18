@@ -12,6 +12,10 @@ export type ProfileResponseDto = {
     customCoverMode: ProfileResponseDto.customCoverMode;
     libraryVisibility: ProfileResponseDto.libraryVisibility;
     /**
+     * The profile's GameNode staff/user roles; role 'user' means no staff badge.
+     */
+    roles: Array<'admin' | 'user' | 'mod' | 'editor'>;
+    /**
      * Public profile address, also returned by GET /v1/profile/by-slug/:slug.
      */
     slug: string | null;

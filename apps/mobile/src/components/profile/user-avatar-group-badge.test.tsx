@@ -16,12 +16,18 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({
-    t: (key: string) =>
+    t: (key: string, values?: Record<string, unknown>) =>
       (
-        ({
-          "supporter.badge.label": "Supporter",
-        }) as Record<string, string>
-      )[key] ?? key,
+        (
+          ({
+            "supporter.badge.label": "Supporter",
+            "userRoles.badge.ariaLabel": "{{role}}. View role details.",
+            "userRoles.admin.label": "Administrator",
+          }) as Record<string, string>
+        )[key] ?? key
+      ).replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
+        String(values?.[name] ?? ""),
+      ),
   }),
   useI18nContext: () => ({ language: "en" }),
 }));
@@ -48,9 +54,13 @@ vi.mock(
   }),
 );
 
-function setProfile(preferences: SupporterPreferencesResponseDto | null) {
+function setProfile(
+  preferences: SupporterPreferencesResponseDto | null,
+  roles: Array<"admin" | "user" | "mod" | "editor"> = ["user"],
+) {
   mocks.profile = {
     customCoverMode: "any",
+    roles,
     isSupporter: preferences != null,
     supporterPreferences: preferences,
     userId: "u1",
@@ -163,5 +173,31 @@ describe("UserAvatarGroup supporter badge", () => {
     render(<UserAvatarGroup userId={"u1"} />, { wrapper: Wrapper });
 
     expect(mocks.presenceCalls).toBe(0);
+  });
+
+  it("shows the role badge for a staff role outside the profile link", () => {
+    setProfile({ ...DEFAULT_SUPPORTER_PREFERENCES, showBadge: true }, [
+      "admin",
+    ]);
+
+    render(<UserAvatarGroup userId={"u1"} />, { wrapper: Wrapper });
+
+    const badge = screen.getByTestId("user-role-badge");
+    expect(badge.getAttribute("data-role")).toBe("admin");
+    expect(badge.getAttribute("aria-label")).toBe(
+      "Administrator. View role details.",
+    );
+
+    const profileLink = screen.getByRole("link");
+    expect(profileLink.contains(badge)).toBe(false);
+    expect(profileLink.className).not.toContain("contents");
+  });
+
+  it("shows no role badge for a user-only profile", () => {
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES, ["user"]);
+
+    render(<UserAvatarGroup userId={"u1"} />, { wrapper: Wrapper });
+
+    expect(screen.queryByTestId("user-role-badge")).toBeNull();
   });
 });

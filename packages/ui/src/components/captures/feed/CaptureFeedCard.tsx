@@ -23,6 +23,7 @@ import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { getProfilePublicUrl } from "#@/components/profile/util/profileUrl";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import {
   ContentTranslationSwap,
   ContentTranslationToggle,
@@ -217,13 +218,14 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
           />
         </Link>
         <div className={"min-w-0 flex-1"}>
-          <p className={"text-foreground m-0 text-sm leading-snug"}>
+          <p className={"text-foreground m-0 flex flex-wrap items-center gap-x-1.5 text-sm leading-snug"}>
             <Link
               href={`/profile/${group.author.userId}`}
               className={"font-semibold hover:underline"}
             >
               {group.author.username}
-            </Link>{" "}
+            </Link>
+            <UserRoleBadge roles={authorProfile.data?.roles} />
             <span className={"text-muted font-normal"}>
               {mediaCount > 1
                 ? t("captures.feed.publishedMultiple", { count: mediaCount })

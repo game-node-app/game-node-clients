@@ -6484,6 +6484,23 @@ export type TranslationSchema = {
       xp: string;
     };
   };
+  userRoles: {
+    badge: {
+      ariaLabel: string;
+    };
+    admin: {
+      label: string;
+      description: string;
+    };
+    mod: {
+      label: string;
+      description: string;
+    };
+    editor: {
+      label: string;
+      description: string;
+    };
+  };
   view: {
     compact: string;
     detailed: string;

@@ -77,6 +77,26 @@
   background: var(--gn-paper-4);
 }
 
+.identityNameRow {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.identityNameRow .authorControl {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.identityNameRow .identityName {
+  margin-top: 0;
+  min-width: 0;
+}
+
 .identityName {
   display: block;
   max-width: 100%;

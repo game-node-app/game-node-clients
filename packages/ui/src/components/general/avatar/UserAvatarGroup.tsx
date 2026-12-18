@@ -3,6 +3,7 @@ import { getActiveSupporterPerks } from "#@/components/supporter/perks/supporter
 import { SupporterBadge } from "#@/components/supporter/perks/SupporterBadge";
 import { Link } from "#@/util";
 import { AvatarProps, Group, GroupProps, Text, TextProps } from "@mantine/core";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { Break } from "../Break";
 import { UserAvatar } from "./UserAvatar";
 
@@ -27,29 +28,30 @@ export const UserAvatarGroup = ({
   const profileQuery = useUserProfile(userId);
   const perks = getActiveSupporterPerks(profileQuery.data);
   const onMobile = useOnMobile();
+  const wrap = groupProps?.wrap ?? (onMobile ? "nowrap" : "wrap");
+  const gap = groupProps?.gap ?? (onMobile ? undefined : 5);
   return (
-    <Link
-      href={`/profile/${profileQuery.data?.userId}`}
-      className={"inline-flex"}
-      tabIndex={linkTabIndex}
-    >
-      <Group
-        wrap={onMobile ? "nowrap" : "wrap"}
-        gap={onMobile ? undefined : 5}
-        {...groupProps}
+    <Group wrap={wrap} gap={gap} {...groupProps}>
+      <Link
+        href={`/profile/${profileQuery.data?.userId}`}
+        className={"inline-flex min-w-0 max-w-full"}
+        tabIndex={linkTabIndex}
       >
-        <UserAvatar {...avatarProps} userId={userId} />
-        {withHorizontalBreak && <Break />}
-        <Text
-          c="var(--gn-text)"
-          lineClamp={2}
-          className={"break-words"}
-          {...textProps}
-        >
-          {profileQuery.data?.username}
-        </Text>
-        {perks?.badge && <SupporterBadge variant={"compact"} perks={perks} />}
-      </Group>
-    </Link>
+        <Group wrap={wrap} gap={gap} className={"min-w-0"}>
+          <UserAvatar {...avatarProps} userId={userId} />
+          {withHorizontalBreak && <Break />}
+          <Text
+            c="var(--gn-text)"
+            lineClamp={2}
+            className={"break-words"}
+            {...textProps}
+          >
+            {profileQuery.data?.username}
+          </Text>
+        </Group>
+      </Link>
+      <UserRoleBadge roles={profileQuery.data?.roles} />
+      {perks?.badge && <SupporterBadge variant={"compact"} perks={perks} />}
+    </Group>
   );
 };
