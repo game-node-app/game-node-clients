@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun next dev --turbopack",
-    "build": "bun run lint && bun --bun next build",
+    "build": "bun --bun next build",
     "start": "bun --bun next start",
     "lint": "bun --bun oxlint src && bun ../../packages/config-oxlint/bin/lint-css-colors.js src && bun ../../packages/config-oxlint/bin/colors.js check",
     "type-check": "bun --bun next typegen && bun --bun tsc --noEmit",
