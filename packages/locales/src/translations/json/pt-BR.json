@@ -1768,6 +1768,7 @@
         "none": "Diferente"
       },
       "yearRange": "Anos de lançamento",
+      "answer": "Resposta",
       "reveal": "Revelado: {{column}}",
       "hint": "Revelar uma coluna",
       "hintConfirm": "Revelar uma das colunas da resposta custa uma tentativa.",

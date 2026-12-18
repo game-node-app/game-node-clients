@@ -1,8 +1,9 @@
 import { Group, Paper, SimpleGrid, Table, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconEye } from "@tabler/icons-react";
 import {
   DailyGuessFeedbackDto,
+  DailyRevealDto,
   DailySpecsColumnsDto,
 } from "@repo/wrapper/server";
 import {
@@ -49,6 +50,12 @@ const stickyStyle = {
   borderRadius: 6,
 } as const;
 
+const revealStyle = {
+  backgroundColor: "var(--gn-brand-tint)",
+  border: "1px solid var(--gn-brand)",
+  borderRadius: 6,
+} as const;
+
 interface MatchContentProps {
   cell: Cell;
 }
@@ -85,10 +92,13 @@ const MatchContent = ({ cell }: MatchContentProps) => {
 interface Props {
   /** Newest first. */
   feedback: DailyGuessFeedbackDto[];
+  reveal?: DailyRevealDto;
 }
 
-const DailySpecsTable = ({ feedback }: Props) => {
+const DailySpecsTable = ({ feedback, reveal }: Props) => {
   const { t } = useTranslation();
+  const revealValue = reveal?.values.join(", ") || "—";
+  const revealColumn = reveal ? t(`daily.specs.columns.${reveal.column}`) : "";
 
   const toCells = (columns: DailySpecsColumnsDto): Cell[] => [
     ...SET_COLUMNS.map((column) => ({
@@ -160,6 +170,31 @@ const DailySpecsTable = ({ feedback }: Props) => {
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
+            {reveal && (
+              <Table.Tr>
+                <Table.Td colSpan={SET_COLUMNS.length + 3} style={revealStyle}>
+                  <Group className={"gap-2 flex-wrap items-start"}>
+                    <IconEye
+                      size={14}
+                      className={"shrink-0 mt-1 text-brand-5"}
+                      aria-hidden
+                    />
+                    <Text span size={"sm"} fw={600}>
+                      {t("daily.specs.answer")}
+                    </Text>
+                    <Text span size={"sm"} c={"dimmed"}>
+                      ·
+                    </Text>
+                    <Text span size={"sm"} fw={600}>
+                      {revealColumn}:
+                    </Text>
+                    <Text span size={"sm"}>
+                      {revealValue}
+                    </Text>
+                  </Group>
+                </Table.Td>
+              </Table.Tr>
+            )}
             {feedback.map((item, index) => (
               <Table.Tr key={index}>
                 <Table.Td style={stickyStyle}>
@@ -183,6 +218,25 @@ const DailySpecsTable = ({ feedback }: Props) => {
       </Table.ScrollContainer>
 
       <div className={"flex flex-col gap-3 md:hidden"}>
+        {reveal && (
+          <Paper withBorder p={"sm"} className={"border-brand bg-brand-tint"}>
+            <Group className={"gap-2 flex-nowrap items-start"}>
+              <IconEye
+                size={14}
+                className={"shrink-0 mt-1 text-brand-5"}
+                aria-hidden
+              />
+              <div className={"min-w-0"}>
+                <Text size={"xs"} className={"opacity-80"}>
+                  {t("daily.specs.answer")} · {revealColumn}
+                </Text>
+                <Text size={"sm"} fw={600}>
+                  {revealValue}
+                </Text>
+              </div>
+            </Group>
+          </Paper>
+        )}
         {feedback.map((item, index) => (
           <Paper key={index} withBorder p={"sm"}>
             <Text fw={600} mb={item.columns ? "xs" : 0}>

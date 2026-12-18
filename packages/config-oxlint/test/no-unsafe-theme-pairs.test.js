@@ -6,7 +6,8 @@ const { RuleTester } = require("oxlint/plugins-dev");
 const rule = require("../rules/no-unsafe-theme-pairs");
 
 RuleTester.describe = describe;
-RuleTester.it = it;
+// Avoid the oxlint setter reading Bun's `it.only`, which throws under CI=true.
+RuleTester.it = (name, fn) => it(name, fn);
 
 const ruleTester = new RuleTester({
   languageOptions: {

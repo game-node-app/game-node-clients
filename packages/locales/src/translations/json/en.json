@@ -1768,6 +1768,7 @@
         "none": "Different"
       },
       "yearRange": "Release years",
+      "answer": "Answer",
       "reveal": "Revealed: {{column}}",
       "hint": "Reveal a column",
       "hintConfirm": "Revealing one of the answer's columns costs one attempt.",

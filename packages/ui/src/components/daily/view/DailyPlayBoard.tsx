@@ -63,7 +63,7 @@ const DailyPlayBoard = ({
       ? hints.imageTokens[hints.imageTokens.length - 1]
       : undefined;
   const guesses = specs ? (
-    <DailySpecsTable feedback={newestFirst} />
+    <DailySpecsTable feedback={newestFirst} reveal={hints.reveal} />
   ) : (
     <DailyGuessList feedback={newestFirst} />
   );

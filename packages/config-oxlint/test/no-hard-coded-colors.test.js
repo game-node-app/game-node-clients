@@ -23,7 +23,8 @@ const rule = require("../rules/no-hard-coded-colors");
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 RuleTester.describe = describe;
-RuleTester.it = it;
+// Avoid the oxlint setter reading Bun's `it.only`, which throws under CI=true.
+RuleTester.it = (name, fn) => it(name, fn);
 
 const ruleTester = new RuleTester({
   languageOptions: {
