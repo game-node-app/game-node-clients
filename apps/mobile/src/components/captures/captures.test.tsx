@@ -77,7 +77,6 @@ vi.mock("@repo/locales", () => {
     "captures.edge.itemTimedOut": "Tempo esgotado",
     "captures.edge.itemPublished": "Publicada",
     "captures.edge.retryFailed": "Tentar novamente ({{count}})",
-    "captures.edge.saveDraft": "Salvar rascunho",
     "captures.edge.quotaFullTitle": "Seu {{limit}} está cheio",
     "captures.edge.quotaFullDescription":
       "Suas {{count}} capturas publicadas continuam online.",
@@ -357,29 +356,26 @@ describe("CaptureEdgeStates", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("wires retry and save draft on the partial failure card", () => {
+  it("wires retry on the partial failure card", () => {
     const onRetryFailed = vi.fn();
-    const onSaveDraft = vi.fn();
     renderWithProviders(
       <CapturePartialFailureCard
         publishedFiles={[{ filename: "published.png" }]}
         failedFiles={[{ filename: "failed.png" }]}
         onRetryFailed={onRetryFailed}
-        onSaveDraft={onSaveDraft}
       />,
     );
 
     expect(screen.getByText("Falha ao enviar 1 de 2 capturas")).toBeTruthy();
     expect(screen.getByText("failed.png")).toBeTruthy();
     expect(screen.getByText("published.png")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Salvar rascunho" })).toBeNull();
 
     fireEvent.click(
       screen.getByRole("button", { name: "Tentar novamente (1)" }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
 
     expect(onRetryFailed).toHaveBeenCalledTimes(1);
-    expect(onSaveDraft).toHaveBeenCalledTimes(1);
   });
 
   it("wires the quota actions to manage captures and the Supporter upsell", () => {

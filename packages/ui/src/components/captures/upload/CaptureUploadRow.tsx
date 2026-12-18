@@ -1,5 +1,11 @@
-import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
-import { ActionIcon, Button, Loader, Progress } from "@mantine/core";
+import type { MouseEvent, ReactNode } from "react";
+import {
+  ActionIcon,
+  Button,
+  Checkbox,
+  Loader,
+  Progress,
+} from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import type { CaptureGameSummaryDto } from "@repo/wrapper/server";
 import {
@@ -7,6 +13,7 @@ import {
   IconCheck,
   IconCloudUpload,
   IconHelpCircle,
+  IconMessage,
   IconPhoto,
   IconWand,
   IconX,
@@ -18,16 +25,20 @@ import {
   getCaptureCropStyle,
 } from "../util/captureConstants";
 import { CaptureGamePickerPopover } from "./CaptureGamePickerPopover";
-import type {
-  CaptureGameOption,
-  QueuedCaptureItem,
+import {
+  isCaptureItemEditable,
+  isCaptureItemSelectable,
+  type CaptureGameOption,
+  type QueuedCaptureItem,
 } from "./captureUploadTypes";
 
 export interface CaptureUploadRowProps {
   item: QueuedCaptureItem;
+  active: boolean;
   selected: boolean;
   quickSuggestions?: readonly CaptureGameSummaryDto[];
-  onSelect: (localId: string) => void;
+  onActivate: (localId: string) => void;
+  onToggleSelected: (localId: string) => void;
   onRemove: (localId: string) => void;
   onOptimize: (localId: string) => void;
   onChooseGame: (localId: string, game: CaptureGameOption) => void;
@@ -45,13 +56,16 @@ const stopPropagation = (event: MouseEvent) => event.stopPropagation();
 /**
  * One row of the W4 upload queue (`Capturas/Linha de envio`): ready, needs
  * game, uploading, oversized and the published/failed aftermath of a batch.
- * Clicking the row toggles it for the batch details panel.
+ * The preview button makes it the active photo; the checkbox toggles
+ * selection.
  */
 export function CaptureUploadRow({
   item,
+  active,
   selected,
   quickSuggestions = [],
-  onSelect,
+  onActivate,
+  onToggleSelected,
   onRemove,
   onOptimize,
   onChooseGame,
@@ -113,7 +127,7 @@ export function CaptureUploadRow({
         };
       case "failed":
         return {
-          label: t("captures.edge.itemTimedOut"),
+          label: t("captures.upload.statusFailed"),
           className:
             "border-status-danger-strong/40 bg-status-danger-strong/10 text-status-danger-text",
           icon: <IconAlertTriangle size={12} aria-hidden />,
@@ -167,36 +181,58 @@ export function CaptureUploadRow({
     item.status !== "processing" &&
     item.status !== "optimizing";
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      onSelect(item.localId);
-    }
-  };
+  const isEditable = isCaptureItemEditable(item);
 
   return (
     <div
-      role={"button"}
-      tabIndex={0}
-      aria-pressed={selected}
       data-status={item.status}
       data-selected={selected}
-      onClick={() => onSelect(item.localId)}
-      onKeyDown={handleKeyDown}
+      data-active={active}
       className={cn(
-        "group/row relative flex w-full cursor-pointer gap-3 rounded-md border p-2.5 text-left transition-colors",
-        "hover:border-line-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+        "group/row relative flex w-full gap-3 rounded-md border p-2.5 text-left transition-colors",
         toneClassName,
-        selected && "ring-brand ring-1",
+        active && "ring-brand ring-1",
         className,
       )}
     >
+      {selected && (
+        <span
+          aria-hidden
+          className={
+            "bg-brand/50 absolute inset-y-1.5 left-0 w-0.5 rounded-full"
+          }
+        />
+      )}
+
       <span
-        className={
-          "bg-paper-3 relative h-14 w-20 shrink-0 overflow-hidden rounded-sm"
-        }
+        onClick={stopPropagation}
+        onKeyDown={(event) => event.stopPropagation()}
+        className={"flex shrink-0 items-center"}
+      >
+        <Checkbox
+          size={"xs"}
+          checked={selected}
+          disabled={!isCaptureItemSelectable(item)}
+          aria-label={t("captures.upload.selectCapture", {
+            name: item.file.name,
+          })}
+          onChange={() => onToggleSelected(item.localId)}
+        />
+      </span>
+
+      <button
+        type={"button"}
+        aria-pressed={active}
+        aria-label={t("captures.upload.editPhoto", { name: item.file.name })}
+        disabled={!isEditable}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (isEditable) onActivate(item.localId);
+        }}
+        className={cn(
+          "bg-paper-3 focus-visible:ring-focus relative h-14 w-20 shrink-0 overflow-hidden rounded-sm focus-visible:outline-none focus-visible:ring-2",
+          !isEditable && "cursor-default",
+        )}
       >
         {item.previewUrl ? (
           <img
@@ -216,7 +252,7 @@ export function CaptureUploadRow({
             <IconPhoto size={18} aria-hidden />
           </span>
         )}
-      </span>
+      </button>
 
       <div className={"min-w-0 flex-1"}>
         <div className={"flex min-w-0 items-center gap-2"}>
@@ -238,6 +274,17 @@ export function CaptureUploadRow({
         >
           {gameTitle}
         </p>
+
+        {item.caption.trim().length > 0 && (
+          <p
+            className={
+              "text-muted m-0 mt-0.5 flex min-w-0 items-center gap-1 text-xs"
+            }
+          >
+            <IconMessage size={12} aria-hidden className={"shrink-0"} />
+            <span className={"truncate"}>{item.caption.trim()}</span>
+          </p>
+        )}
 
         {item.status === "ready" && detectionLabel != null && (
           <p className={"text-muted m-0 mt-0.5 truncate text-xs"}>

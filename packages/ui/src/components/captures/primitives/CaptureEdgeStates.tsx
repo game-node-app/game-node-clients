@@ -4,7 +4,6 @@ import {
   IconCheck,
   IconCloudUpload,
   IconCrown,
-  IconDeviceFloppy,
   IconPhotoScan,
   IconRefresh,
   IconStack2,
@@ -65,7 +64,6 @@ export interface CapturePartialFailureCardProps {
   publishedFiles: readonly CapturePartialFailureFile[];
   failedFiles: readonly CapturePartialFailureFile[];
   onRetryFailed?: () => void;
-  onSaveDraft?: () => void;
   isRetrying?: boolean;
   className?: string;
 }
@@ -113,14 +111,12 @@ function CapturePartialFailureRow({
 
 /**
  * W7 partial-failure card: the queue keeps captions/moments/spoiler settings
- * after some items time out, and offers a retry for the failed files plus a
- * local draft save.
+ * after some items time out, and offers a retry for the failed files.
  */
 export function CapturePartialFailureCard({
   publishedFiles,
   failedFiles,
   onRetryFailed,
-  onSaveDraft,
   isRetrying = false,
   className,
 }: CapturePartialFailureCardProps) {
@@ -189,16 +185,6 @@ export function CapturePartialFailureCard({
             onClick={onRetryFailed}
           >
             {t("captures.edge.retryFailed", { count: failedFiles.length })}
-          </Button>
-        )}
-        {onSaveDraft && (
-          <Button
-            variant={"default"}
-            size={"sm"}
-            leftSection={<IconDeviceFloppy size={16} />}
-            onClick={onSaveDraft}
-          >
-            {t("captures.edge.saveDraft")}
           </Button>
         )}
       </div>

@@ -84,12 +84,26 @@ export interface CaptureGameOption {
   coverUrl?: string | null;
 }
 
-/** Rows the user may check/uncheck for the batch details and publish. */
+const CAPTURE_SELECTABLE_STATUSES: ReadonlySet<CaptureUploadStatus> = new Set([
+  "detecting",
+  "ready",
+  "needs_game",
+]);
+
+/** Rows the user may check/uncheck for the publish batch. */
 export function isCaptureItemSelectable(item: QueuedCaptureItem): boolean {
+  return CAPTURE_SELECTABLE_STATUSES.has(item.status);
+}
+
+/**
+ * Rows whose per-photo details may be edited (including retrying a failed
+ * upload with preserved metadata). Published/in-flight/oversized rows are
+ * immutable from the UI.
+ */
+export function isCaptureItemEditable(item: QueuedCaptureItem): boolean {
   return (
-    item.status !== "too_large" &&
-    item.status !== "uploading" &&
-    item.status !== "optimizing"
+    isCaptureItemSelectable(item) ||
+    item.status === "failed"
   );
 }
 

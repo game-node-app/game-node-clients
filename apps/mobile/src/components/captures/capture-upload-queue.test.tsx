@@ -590,6 +590,311 @@ describe("capture upload queue retries", () => {
   });
 });
 
+describe("capture upload queue lifecycle and edits", () => {
+  function processingEntry(id: string): CaptureProcessingItemDto {
+    return {
+      id,
+      originalFilename: null,
+      gameId: 42,
+      processingStatus: CaptureProcessingItemDto.processingStatus.PROCESSING,
+      processingError: null,
+      createdAt: "2026-01-01T00:00:00.000Z",
+    };
+  }
+
+  it("tracks publishedTotal once and auto-removes published rows after one second", async () => {
+    const { client, result } = await renderReadyQueue(1);
+    const outcome = startPublish(result);
+
+    await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(1));
+    await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+    await outcome;
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(USER_ID),
+      });
+    });
+
+    await waitFor(() =>
+      expect(result.current.items[0]?.status).toBe("published"),
+    );
+
+    expect(result.current.publishedTotal).toBe(1);
+    expect(result.current.publishedCount).toBe(1);
+
+    const publishedItem = result.current.items[0];
+
+    // Published rows leave the selection/batch while they wait to be removed.
+    expect(publishedItem?.selected).toBe(false);
+    expect(result.current.selectedItems).toHaveLength(0);
+
+    act(() => {
+      result.current.toggleSelected(publishedItem.localId);
+    });
+    expect(result.current.items[0]?.selected).toBe(false);
+
+    act(() => {
+      result.current.selectAll(false);
+    });
+    expect(result.current.items[0]?.selected).toBe(false);
+
+    act(() => {
+      result.current.applyToSelected({ isSpoiler: true });
+    });
+    expect(result.current.items[0]?.isSpoiler).toBe(false);
+
+    await waitFor(() => expect(result.current.items).toHaveLength(0), {
+      timeout: 3000,
+    });
+    expect(result.current.publishedTotal).toBe(1);
+    expect(result.current.publishedCount).toBe(0);
+
+    act(() => {
+      result.current.reset();
+    });
+    expect(result.current.publishedTotal).toBe(0);
+  });
+
+  it("keeps published rows while a failed item is present", async () => {
+    const processingSpy = vi.spyOn(
+      CapturesService,
+      "capturesControllerGetProcessingStatusV1",
+    );
+
+    processingSpy.mockResolvedValue(
+      processingResponse({
+        failed: [
+          {
+            id: "capture-1",
+            originalFilename: "capture-1.png",
+            gameId: 42,
+            processingStatus: CaptureProcessingItemDto.processingStatus.FAILED,
+            processingError:
+              CaptureProcessingItemDto.processingError.PROCESSING_FAILED,
+            createdAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
+        failedCount: 1,
+      }),
+    );
+
+    const { client, result } = await renderReadyQueue(2);
+    const outcome = startPublish(result);
+
+    await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(2));
+    await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+    await acceptUpload(FakeXMLHttpRequest.instances[1], "capture-1");
+    await outcome;
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(USER_ID),
+      });
+    });
+
+    await waitFor(() => {
+      expect(
+        result.current.items.filter((item) => item.status === "published"),
+      ).toHaveLength(1);
+      expect(result.current.failedItems).toHaveLength(1);
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+
+    expect(
+      result.current.items.filter((item) => item.status === "published"),
+    ).toHaveLength(1);
+    expect(result.current.publishedTotal).toBe(1);
+    expect(result.current.failedItems).toHaveLength(1);
+  });
+
+  it("keeps published rows while another item is still processing", async () => {
+    const processingSpy = vi.spyOn(
+      CapturesService,
+      "capturesControllerGetProcessingStatusV1",
+    );
+
+    processingSpy.mockResolvedValue(
+      processingResponse({
+        processing: [processingEntry("capture-1")],
+        processingCount: 1,
+      }),
+    );
+
+    const { client, result } = await renderReadyQueue(2);
+    const outcome = startPublish(result);
+
+    await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(2));
+    await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+    await acceptUpload(FakeXMLHttpRequest.instances[1], "capture-1");
+    await outcome;
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(USER_ID),
+      });
+    });
+
+    await waitFor(() => {
+      expect(
+        result.current.items.filter((item) => item.status === "published"),
+      ).toHaveLength(1);
+      expect(
+        result.current.items.filter((item) => item.status === "processing"),
+      ).toHaveLength(1);
+    });
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+
+    expect(
+      result.current.items.filter((item) => item.status === "published"),
+    ).toHaveLength(1);
+    expect(
+      result.current.items.filter((item) => item.status === "processing"),
+    ).toHaveLength(1);
+    expect(result.current.publishedTotal).toBe(1);
+
+    processingSpy.mockResolvedValue(processingResponse());
+
+    await act(async () => {
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(USER_ID),
+      });
+    });
+
+    await waitFor(() => expect(result.current.publishedTotal).toBe(2));
+    await waitFor(() => expect(result.current.items).toHaveLength(0), {
+      timeout: 3000,
+    });
+  });
+
+  it("applyToSelected only patches selected editable rows", async () => {
+    const processingSpy = vi.spyOn(
+      CapturesService,
+      "capturesControllerGetProcessingStatusV1",
+    );
+
+    processingSpy.mockResolvedValue(
+      processingResponse({
+        processing: [processingEntry("capture-1")],
+        processingCount: 1,
+      }),
+    );
+
+    const { client, result } = await renderReadyQueue(3);
+    const [ready0, ready1, ready2] = result.current.items;
+
+    act(() => {
+      result.current.toggleSelected(ready2.localId);
+    });
+    expect(
+      result.current.items.find((item) => item.localId === ready2.localId)
+        ?.selected,
+    ).toBe(false);
+
+    const outcome = startPublish(result);
+
+    await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(2));
+    await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+    await acceptUpload(FakeXMLHttpRequest.instances[1], "capture-1");
+    await outcome;
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      await client.invalidateQueries({
+        queryKey: capturesKeys.processing(USER_ID),
+      });
+    });
+
+    await waitFor(() => {
+      expect(
+        result.current.items.find((item) => item.localId === ready0.localId)
+          ?.status,
+      ).toBe("published");
+      expect(
+        result.current.items.find((item) => item.localId === ready1.localId)
+          ?.status,
+      ).toBe("processing");
+    });
+
+    act(() => {
+      result.current.applyToSelected({ isSpoiler: true });
+    });
+
+    expect(
+      result.current.items.find((item) => item.localId === ready0.localId)
+        ?.isSpoiler,
+    ).toBe(false);
+    expect(
+      result.current.items.find((item) => item.localId === ready1.localId)
+        ?.isSpoiler,
+    ).toBe(false);
+    expect(
+      result.current.items.find((item) => item.localId === ready2.localId)
+        ?.isSpoiler,
+    ).toBe(false);
+
+    act(() => {
+      result.current.toggleSelected(ready2.localId);
+      result.current.applyToSelected({
+        isSpoiler: true,
+        visibility: "private",
+      });
+    });
+
+    expect(
+      result.current.items.find((item) => item.localId === ready0.localId)
+        ?.isSpoiler,
+    ).toBe(false);
+    expect(
+      result.current.items.find((item) => item.localId === ready1.localId)
+        ?.isSpoiler,
+    ).toBe(false);
+    const edited = result.current.items.find(
+      (item) => item.localId === ready2.localId,
+    );
+    expect(edited?.isSpoiler).toBe(true);
+    expect(edited?.visibility).toBe("private");
+
+    act(() => {
+      result.current.toggleSelected(ready0.localId);
+      result.current.toggleSelected(ready1.localId);
+    });
+    expect(
+      result.current.items.find((item) => item.localId === ready0.localId)
+        ?.selected,
+    ).toBe(false);
+    expect(
+      result.current.items.find((item) => item.localId === ready1.localId)
+        ?.selected,
+    ).toBe(true);
+
+    act(() => {
+      result.current.selectAll(false);
+    });
+    expect(
+      result.current.items.find((item) => item.localId === ready0.localId)
+        ?.selected,
+    ).toBe(false);
+    expect(
+      result.current.items.find((item) => item.localId === ready1.localId)
+        ?.selected,
+    ).toBe(true);
+    expect(
+      result.current.items.find((item) => item.localId === ready2.localId)
+        ?.selected,
+    ).toBe(false);
+  });
+});
+
 describe("capture content invalidation throttle", () => {
   it("runs on the leading edge and at most once per five seconds", () => {
     vi.useFakeTimers();
