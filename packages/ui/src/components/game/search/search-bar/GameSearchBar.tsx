@@ -57,9 +57,9 @@ const GameSearchBar = ({
     }
     lastSentRef.current = initialValue;
     triggerDelayedOnChange.cancel();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs the field to an external query change
+    // oxlint-disable-next-line react/set-state-in-effect -- syncs the field to an external query change
     setQuery(initialValue);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [initialValue]);
 
   const submit = (value: string) => {

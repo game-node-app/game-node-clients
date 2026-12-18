@@ -38,7 +38,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "lint": "bun --bun eslint src && bun ../../packages/config-eslint/bin/lint-css-colors.js src && bun ../../packages/config-eslint/bin/colors.js check",
+    "lint": "bun --bun oxlint src && bun ../../packages/config-oxlint/bin/lint-css-colors.js src && bun ../../packages/config-oxlint/bin/colors.js check",
     "type-check": "bun --bun tsc --noEmit",
     "themes:generate": "bun scripts/generate-themes.ts",
     "themes:check": "bun scripts/generate-themes.ts --check",
@@ -94,7 +94,6 @@
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.53.0",
-    "@repo/eslint-config": "workspace:*",
     "@repo/tailwind-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/culori": "4.0.1",
@@ -107,6 +106,7 @@
     "postcss": "8.5.6",
     "tailwindcss": "3.4.3",
     "tsup": "^8.5.0",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2",
+    "@repo/oxlint-config": "workspace:*"
   }
 }

@@ -1,20 +1,16 @@
 "use strict";
 
 const { describe, it } = require("bun:test");
-const { RuleTester } = require("eslint");
-const { parser } = require("typescript-eslint");
+const { RuleTester } = require("oxlint/plugins-dev");
 
 const rule = require("../rules/no-unsafe-theme-pairs");
 
-// Bun does not expose these as globals to dependencies; without them ESLint
-// runs its cases outside the test runner and they are not reported.
 RuleTester.describe = describe;
 RuleTester.it = it;
 
 const ruleTester = new RuleTester({
   languageOptions: {
-    parser,
-    parserOptions: { ecmaFeatures: { jsx: true } },
+    parserOptions: { lang: "tsx" },
   },
 });
 

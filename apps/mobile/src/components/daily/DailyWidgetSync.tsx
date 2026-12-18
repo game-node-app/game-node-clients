@@ -62,7 +62,7 @@ export default function DailyWidgetSync() {
       : WrappedWidget.clearDaily();
     sync.catch(console.error);
     // `entries` is rebuilt each render, `entriesKey` stands in for its content.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [userId, today, results, entriesKey, t]);
 
   return null;

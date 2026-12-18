@@ -141,7 +141,7 @@ export function LibraryCollectionReorderProvider({
     if (!reorderMode || !allLoaded) return;
     if (serverSignature.current === signature) return;
     serverSignature.current = signature;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- follow the loaded server order
+    // oxlint-disable-next-line react/set-state-in-effect -- follow the loaded server order
     setState(null);
   }, [allLoaded, reorderMode, signature]);
 
@@ -149,7 +149,7 @@ export function LibraryCollectionReorderProvider({
   useEffect(() => {
     if (reorderMode) return;
     serverSignature.current = null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the reorder session
+    // oxlint-disable-next-line react/set-state-in-effect -- reset the reorder session
     setState(null);
   }, [reorderMode]);
 
@@ -218,7 +218,7 @@ export function LibraryCollectionReorderProvider({
   useEffect(() => {
     if (!saveSucceeded) return;
     resetSaveOrder();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- clear the saved session
+    // oxlint-disable-next-line react/set-state-in-effect -- clear the saved session
     setState(null);
     serverSignature.current = null;
     setReorderMode(false);
@@ -230,7 +230,7 @@ export function LibraryCollectionReorderProvider({
       color: "yellow",
       message: t("library.reorder.conflict"),
     });
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reload the server order after a conflict
+    // oxlint-disable-next-line react/set-state-in-effect -- reload the server order after a conflict
     setState(null);
     // useSaveCollectionOrder already invalidates the library queries; the
     // active reorder read refetches and the effect above adopts its order.

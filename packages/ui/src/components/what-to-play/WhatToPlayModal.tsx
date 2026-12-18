@@ -473,7 +473,7 @@ const WhatToPlayModal = ({
   useEffect(() => {
     if (!opened) {
       autoDrawStarted.current = false;
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset when the dialog closes
+      // oxlint-disable-next-line react/set-state-in-effect -- reset when the dialog closes
       setAddModalOpened(false);
       return;
     }
@@ -509,7 +509,7 @@ const WhatToPlayModal = ({
     setHasDrawContext(false);
     setStep("filters");
     // Reset only when the modal opens; the initial step is fixed by the opener.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [opened]);
 
   const duelStatus = duel != null ? getDuelStatus(duel) : null;

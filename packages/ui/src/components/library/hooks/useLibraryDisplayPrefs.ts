@@ -102,9 +102,9 @@ export function useLibraryDisplayPrefs(): UseLibraryDisplayPrefsResult {
   useEffect(() => {
     if (readOnMount) return;
     // Storage is an external store: reading it after mount keeps SSR on the defaults.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate device preferences after mount
+    // oxlint-disable-next-line react/set-state-in-effect -- hydrate device preferences after mount
     setGridState(readGridPrefs());
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate device preferences after mount
+    // oxlint-disable-next-line react/set-state-in-effect -- hydrate device preferences after mount
     setTableState(readTablePrefs());
   }, [readOnMount]);
 

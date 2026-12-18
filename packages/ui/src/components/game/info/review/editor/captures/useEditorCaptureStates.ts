@@ -199,7 +199,7 @@ export function useEditorCaptureStates({
     }
     previousProcessingRef.current = currentProcessing;
     if (additions.length > 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- start watching captures that left processing
+      // oxlint-disable-next-line react/set-state-in-effect -- start watching captures that left processing
       setWatchIds((current) => {
         let changed = false;
         const next = new Set(current);
@@ -241,7 +241,7 @@ export function useEditorCaptureStates({
   // Failed captures never resolve through the detail endpoint.
   useEffect(() => {
     if (processingFailedIds.size === 0) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- stop watching captures whose processing failed
+    // oxlint-disable-next-line react/set-state-in-effect -- stop watching captures whose processing failed
     setWatchIds((current) => {
       let changed = false;
       const next = new Set(current);
@@ -294,9 +294,9 @@ export function useEditorCaptureStates({
     });
 
     if (resolved.length > 0) addKnownCaptures(resolved);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- prune resolved detail query ids
+    // oxlint-disable-next-line react/set-state-in-effect -- prune resolved detail query ids
     if (watchChanged) setWatchIds(nextWatch);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- record captures whose detail read failed
+    // oxlint-disable-next-line react/set-state-in-effect -- record captures whose detail read failed
     if (missingChanged) setMissingIds(nextMissing);
   }, [
     detailQueries,

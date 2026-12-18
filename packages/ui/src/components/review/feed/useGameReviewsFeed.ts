@@ -124,7 +124,7 @@ export function useGameReviewsFeed({
   useEffect(() => {
     if (!firstPage) return;
     const nextOwnReview = firstPage.ownReview ?? null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- preserve the known own review while a filtered query loads
+    // oxlint-disable-next-line react/set-state-in-effect -- preserve the known own review while a filtered query loads
     setLastOwnReview((previous) =>
       previous?.key === ownReviewKey && previous.ownReview === nextOwnReview
         ? previous

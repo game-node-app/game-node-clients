@@ -180,7 +180,7 @@ function ProfileReviewListView({
   } | null>(null);
   useEffect(() => {
     if (!feed.summary) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- keep the last loaded summary while a filtered query loads
+    // oxlint-disable-next-line react/set-state-in-effect -- keep the last loaded summary while a filtered query loads
     setLastSummary((previous) =>
       previous &&
       previous.userId === userId &&
@@ -265,21 +265,21 @@ function ProfileReviewListView({
   useEffect(() => {
     if (!selectedReviewId) return;
     if (items.some((item) => item.id === selectedReviewId)) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the selected review left the active feed
+    // oxlint-disable-next-line react/set-state-in-effect -- the selected review left the active feed
     setSelectedReviewId(null);
   }, [items, selectedReviewId]);
 
   useEffect(() => {
     if (!showRail) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the focus sheet unmounts when the rail returns
+    // oxlint-disable-next-line react/set-state-in-effect -- the focus sheet unmounts when the rail returns
     setSelectedReviewId(null);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- cancel navigation tied to the removed sheet
+    // oxlint-disable-next-line react/set-state-in-effect -- cancel navigation tied to the removed sheet
     setPendingMobileHref(null);
   }, [showRail]);
 
   useEffect(() => {
     if (itemLayout === "mobile") return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the comments sheet unmounts on desktop layout
+    // oxlint-disable-next-line react/set-state-in-effect -- the comments sheet unmounts on desktop layout
     setCommentsReview(null);
   }, [itemLayout]);
 
@@ -289,7 +289,7 @@ function ProfileReviewListView({
     if (focusedReviewId && items.some((item) => item.id === focusedReviewId)) {
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- focus must follow the new review list
+    // oxlint-disable-next-line react/set-state-in-effect -- focus must follow the new review list
     setFocusedReviewId(items[0].id);
   }, [focusedReviewId, itemIdsKey, items]);
 
@@ -382,16 +382,16 @@ function ProfileReviewListView({
       pendingScrollTarget.rating !== activeRating ||
       pendingScrollTarget.withContent !== withContent
     ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- a later filter or sort replaces the seek
+      // oxlint-disable-next-line react/set-state-in-effect -- a later filter or sort replaces the seek
       setPendingScrollTarget(null);
       return;
     }
     const { reviewId } = pendingScrollTarget;
     const found = scrollToReviewElement(reviewId);
     if (found) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll target rendered after a filter change
+      // oxlint-disable-next-line react/set-state-in-effect -- scroll target rendered after a filter change
       setFocusedReviewId(reviewId);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll target rendered after a filter change
+      // oxlint-disable-next-line react/set-state-in-effect -- scroll target rendered after a filter change
       setPendingScrollTarget(null);
       return;
     }
@@ -401,7 +401,7 @@ function ProfileReviewListView({
       void fetchNextPage();
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the target is not in this list
+    // oxlint-disable-next-line react/set-state-in-effect -- the target is not in this list
     setPendingScrollTarget(null);
   }, [
     activeRating,

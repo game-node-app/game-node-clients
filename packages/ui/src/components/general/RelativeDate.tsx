@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { useMemo } from "react";
 // Imports the extended DayJS interface
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+// oxlint-disable-next-line no-unused-vars
 import { Text, TextProps } from "@mantine/core";
 import "dayjs/plugin/relativeTime";
 

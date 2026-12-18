@@ -98,7 +98,7 @@ const TrendingGamesHero = ({ games, responsive }: TrendingGamesHeroProps) => {
   const activeGameId = game?.id;
   useEffect(() => {
     // client-only on purpose: Math.random() during render would break SSR hydration
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // oxlint-disable-next-line react/set-state-in-effect
     setPick(Math.floor(Math.random() * 1000));
   }, [activeGameId]);
 

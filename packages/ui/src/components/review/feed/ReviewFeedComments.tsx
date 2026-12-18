@@ -228,7 +228,6 @@ export function ReviewCommentComposer({
         <CommentEditor
           placeholderText={t("reviews.feed.comments.placeholder")}
           onCreate={(props) => {
-            // eslint-disable-next-line react/prop-types
             editorRef.current = props.editor;
           }}
           onUpdate={({ editor }) => {

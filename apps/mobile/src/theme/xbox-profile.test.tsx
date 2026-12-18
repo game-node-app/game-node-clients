@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* eslint-disable react/display-name -- mock components for the test doubles */
+/* oxlint-disable react/display-name -- mock components for the test doubles */
 import React from "react";
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";

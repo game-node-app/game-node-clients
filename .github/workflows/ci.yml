@@ -48,12 +48,12 @@ jobs:
       - name: Check generated theme files
         run: bun run themes:check
       # Unconditional guards: the turbo filter below only lints affected
-      # packages, so token pairing and the config-eslint rules need their own
+      # packages, so token pairing and the config-oxlint rules need their own
       # always-on steps. The theme contrast suite runs in `mobile-tests`.
       - name: Check color tokens
         run: bun run colors:check
-      - name: Test ESLint and CSS color/contrast guards
-        run: bun run --filter @repo/eslint-config test
+      - name: Test Oxlint and CSS color/contrast guards
+        run: bun run --filter @repo/oxlint-config test
       - name: Validate explicit release decision
         id: plan
         env:

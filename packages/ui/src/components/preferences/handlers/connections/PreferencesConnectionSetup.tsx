@@ -44,7 +44,7 @@ type ConnectionSetupFormValues = z.infer<
 
 export interface Props extends BaseModalChildrenProps {
   type: UserConnectionDto.type;
-  // eslint-disable-next-line no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   onRedirect?: (url: string) => void | Promise<void>;
 }
 

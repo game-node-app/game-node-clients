@@ -5,8 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const { describe, it } = require("bun:test");
-const { RuleTester } = require("eslint");
-const { parser } = require("typescript-eslint");
+const { RuleTester } = require("oxlint/plugins-dev");
 
 const {
   COLOR_ENFORCED_PACKAGES,
@@ -23,15 +22,12 @@ const rule = require("../rules/no-hard-coded-colors");
 
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
-// Bun does not expose these as globals to dependencies; without them ESLint
-// runs its cases outside the test runner and they are not reported.
 RuleTester.describe = describe;
 RuleTester.it = it;
 
 const ruleTester = new RuleTester({
   languageOptions: {
-    parser,
-    parserOptions: { ecmaFeatures: { jsx: true } },
+    parserOptions: { lang: "tsx" },
   },
 });
 

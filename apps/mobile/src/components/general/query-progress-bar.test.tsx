@@ -20,7 +20,7 @@ vi.mock("@ionic/react", async () => {
       useEffect(() => {
         if (viewLifecycle.entered) callback();
         // Ionic registers the callback once per page, like this mock.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        // oxlint-disable-next-line react/exhaustive-deps
       }, []);
     },
     useIonViewDidLeave: () => {},

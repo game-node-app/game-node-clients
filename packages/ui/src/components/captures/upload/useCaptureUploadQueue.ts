@@ -590,7 +590,7 @@ export function useCaptureUploadQueue(
     const processingIds = new Set(status.processing.map((entry) => entry.id));
     const failedById = new Map(status.failed.map((entry) => [entry.id, entry]));
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fold each poll snapshot into the queue state machine
+    // oxlint-disable-next-line react/set-state-in-effect -- fold each poll snapshot into the queue state machine
     updateItems((current) => {
       let changed = false;
 

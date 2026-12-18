@@ -8,7 +8,7 @@
     "./server": "./src/server/index.ts"
   },
   "scripts": {
-    "lint": "bun --bun eslint index.ts --max-warnings 0",
+    "lint": "bun --bun oxlint index.ts --max-warnings 0",
     "check-types": "bun run type-check",
     "type-check": "bun --bun tsc --noEmit",
     "build": "bun run wrapper:generate",
@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@lamarcke/openapi-typescript-codegen": "^0.29.1",
-    "@repo/eslint-config": "workspace:*",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2",
+    "@repo/oxlint-config": "workspace:*"
   }
 }

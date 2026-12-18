@@ -104,7 +104,7 @@ export function LibraryMobileSortSheet({
 
   // Reopening always starts with the group picker collapsed.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the picker when the sheet opens
+    // oxlint-disable-next-line react/set-state-in-effect -- reset the picker when the sheet opens
     if (!opened) setGroupExpanded(false);
   }, [opened]);
 

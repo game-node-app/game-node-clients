@@ -1,6 +1,6 @@
-# `@repo/eslint-config`
+# `@repo/oxlint-config`
 
-Collection of internal ESLint configurations.
+Collection of internal Oxlint configurations, custom rules and CSS guards.
 
 ## `gamenode/no-hard-coded-colors`
 
@@ -138,7 +138,7 @@ The rule is `error` by default in `packages/ui`, `apps/web` and `apps/mobile`
 already violated the rule when the default was flipped is recorded in the
 generated `color-baseline.json` (repo-relative path -> violation count). Those
 files stay `warn` (`legacyColorOverrides("<package root>")` in each
-`eslint.config.mjs`, `getCssColorSeverity` in the CSS checker).
+`oxlint.config.mts`, `getCssColorSeverity` in the CSS checker).
 
 ```bash
 bun run colors:check     # fails on new violations or growth (also part of each lint)
@@ -162,10 +162,10 @@ on purpose, and theme definitions are the token source.
 
 ### CSS checker
 
-Each `lint` script runs ESLint and then:
+Each `lint` script runs Oxlint (with type-aware rules via `oxlint-tsgolint`) and then:
 
 ```bash
-bun ../../packages/config-eslint/bin/lint-css-colors.js src
+bun ../../packages/config-oxlint/bin/lint-css-colors.js src
 ```
 
 The CLI prints `file:line:column severity message (rule)` for every finding and
@@ -177,7 +177,7 @@ subset:
 
 ```bash
 cd apps/web
-bun ../../packages/config-eslint/bin/lint-css-colors.js src/components
+bun ../../packages/config-oxlint/bin/lint-css-colors.js src/components
 ```
 
 The nearest `bun.lock` is used as the repo root, so the baseline
@@ -186,7 +186,7 @@ lookup also works when the command runs inside a package.
 ### Tests
 
 ```bash
-bun run --filter @repo/eslint-config test
+bun run --filter @repo/oxlint-config test
 ```
 
 `RuleTester` and the CSS checker run under Bun's test runner. The checker only
@@ -194,10 +194,10 @@ adds `postcss` (already in the workspace through Tailwind) as a dev dependency.
 
 ## TypeScript versions
 
-Every package type-checks with TypeScript 7, the native compiler. It has no
-JavaScript API, which typescript-eslint needs, so this package and the
-repository root (used by editors) stay on TypeScript 6. Linting does not use
-type information, so the two versions never have to agree on a type.
+Every package, the repository root and the editor toolchain use TypeScript 7,
+the native Go compiler. Oxlint type-aware rules run through `oxlint-tsgolint`,
+which is built on the same TypeScript 7 engine, so linting and type checking
+use type information without loading the old JavaScript compiler API.
 
 CI runs this suite, `bun run colors:check` and the mobile theme contrast suite
 (`bun run --filter mobile test:theme`) unconditionally on every PR,

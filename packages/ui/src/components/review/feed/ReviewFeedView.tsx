@@ -214,9 +214,9 @@ export function ReviewFeedView({ layout }: ReviewFeedViewProps) {
     if (!pendingScrollReviewId) return;
     const found = scrollToReviewElement(pendingScrollReviewId);
     if (found) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll target rendered after a filter change
+      // oxlint-disable-next-line react/set-state-in-effect -- scroll target rendered after a filter change
       setFocusedReviewId(pendingScrollReviewId);
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- scroll target rendered after a filter change
+      // oxlint-disable-next-line react/set-state-in-effect -- scroll target rendered after a filter change
       setPendingScrollReviewId(null);
     }
   }, [

@@ -75,14 +75,14 @@ export function useUrlState<T extends object>(
 
   useEffect(() => {
     const parsed = parseFromUrl();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the router URL into local state
+    // oxlint-disable-next-line react/set-state-in-effect -- mirror the router URL into local state
     setState((prev) => {
       const hasChanged = Object.keys(defaultState).some(
         (key) => parsed[key as keyof T] !== prev[key as keyof T],
       );
       return hasChanged ? parsed : prev;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [router.query.toString()]);
 
   return [state, setUrlState];

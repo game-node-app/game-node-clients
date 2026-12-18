@@ -46,7 +46,7 @@ export function useLibraryFilterDraft({
   useEffect(() => {
     if (opened && !wasOpened.current) {
       // The URL is the source of truth; a freshly opened panel starts from it.
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the draft when the panel opens
+      // oxlint-disable-next-line react/set-state-in-effect -- reset the draft when the panel opens
       setDraft(query);
     }
     wasOpened.current = opened;

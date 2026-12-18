@@ -106,7 +106,7 @@ This project features all the latest tools and good practices in web development
 
 ### Design Patterns
 
-- ⛔ **[ESLint](https://eslint.org)** – Find and fix problems in your JavaScript code
+- ⛔ **[Oxlint](https://oxc.rs/docs/guide/usage/linter)** – Find and fix problems in your JavaScript/TypeScript code
 - 🎀 **[Prettier](https://prettier.io)** – An opinionated code formatter, supporting multiple languages and code editors
 - 🐺 **[Husky](https://github.com/typicode/husky)** – Modern native Git hooks made easy
 - 💩 **[lint-staged](https://github.com/okonet/lint-staged)** – Run linters against staged git files and don't let 💩 slip into your code base
@@ -378,7 +378,7 @@ See below the file tree to understand the project structure.
 ┃ ┗ 📂 utils/                   # Useful functions **
 ┣ 📃 .babelrc                   # Default Babel config
 ┣ 📃 .editorconfig              # Editor config
-┣ 📃 eslint.config.mjs          # ESLint config
+┣ 📃 oxlint.config.mts          # Oxlint config
 ┣ 📃 .gitignore                 # Git ignore
 ┣ 📃 .versionrc                 # Versioning config
 ┣ 📃 .commitlintrc              # Commitlint config

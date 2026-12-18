@@ -63,7 +63,7 @@ export function OAuthConsentScreen() {
   useEffect(() => {
     if (!clientId || !session || isPending) return;
     let active = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- drop the previous client before loading the next one
+    // oxlint-disable-next-line react/set-state-in-effect -- drop the previous client before loading the next one
     setClient(null);
     setLoadError(false);
     void authClient

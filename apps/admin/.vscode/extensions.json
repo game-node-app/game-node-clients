@@ -5,7 +5,7 @@
     "mikestead.dotenv",
     "EditorConfig.EditorConfig",
     "usernamehw.errorlens",
-    "dbaeumer.vscode-eslint",
+    "oxc.oxc-vscode",
     "esbenp.prettier-vscode",
     "meganrogge.template-string-converter"
   ]

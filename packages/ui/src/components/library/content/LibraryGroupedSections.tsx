@@ -108,7 +108,7 @@ function useSectionWidth<T extends HTMLElement>() {
 
     const measure = () => setWidth(node.getBoundingClientRect().width);
     // The container width is external layout state, not derived from props.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- measure after mount
+    // oxlint-disable-next-line react/set-state-in-effect -- measure after mount
     measure();
 
     if (typeof ResizeObserver === "undefined") return;
@@ -358,7 +358,7 @@ function LibraryGroupSection({
     const node = sectionRef.current;
     if (!node) return;
     if (typeof IntersectionObserver === "undefined") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- jsdom has no IntersectionObserver; load eagerly
+      // oxlint-disable-next-line react/set-state-in-effect -- jsdom has no IntersectionObserver; load eagerly
       setVisible(true);
       return;
     }

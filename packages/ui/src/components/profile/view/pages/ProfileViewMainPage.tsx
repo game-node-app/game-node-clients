@@ -98,17 +98,17 @@ const ProfileViewMainPage = ({
   useEffect(() => {
     if (!selectedReviewId) return;
     if (items.some((item) => item.id === selectedReviewId)) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the selected review left the active feed
+    // oxlint-disable-next-line react/set-state-in-effect -- the selected review left the active feed
     setSelectedReviewId(null);
   }, [items, selectedReviewId]);
 
   useEffect(() => {
     if (isMobileLayout) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    // oxlint-disable-next-line react/set-state-in-effect -- the compact sheets unmount on wider layouts
     setSelectedReviewId(null);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the compact sheets unmount on wider layouts
+    // oxlint-disable-next-line react/set-state-in-effect -- the compact sheets unmount on wider layouts
     setCommentsReview(null);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- cancel navigation tied to the removed sheet
+    // oxlint-disable-next-line react/set-state-in-effect -- cancel navigation tied to the removed sheet
     setPendingMobileHref(null);
   }, [isMobileLayout]);
 

@@ -40,7 +40,7 @@
  * whole JSX element / object / statement that follows it.
  *
  * Authored stylesheets are covered by `css-colors.js` (same pair check), since
- * this repo runs ESLint only on JS/TS.
+ * this repo runs Oxlint only on JS/TS.
  */
 
 const SOLID_BACKGROUND_CLASSES = new Set([

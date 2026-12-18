@@ -35,7 +35,7 @@ const CollectionEntryStatusSelect = ({
             onChange(userCollection.defaultEntryStatus);
           }
 
-          // eslint-disable-next-line react-hooks/set-state-in-effect -- derived from the selected collections' defaults
+          // oxlint-disable-next-line react/set-state-in-effect -- derived from the selected collections' defaults
           setHasMandatoryStatus(true);
           return;
         }

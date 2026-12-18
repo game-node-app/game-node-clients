@@ -1035,7 +1035,7 @@ function renderCatalog(themes: ResolvedTheme[]): string {
     )
     .join("\n");
 
-  return `/* eslint-disable */
+  return `/* oxlint-disable */
 // ${HEADER[0]}
 // ${HEADER[1]}
 

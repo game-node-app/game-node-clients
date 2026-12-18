@@ -208,7 +208,6 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-game`}
       path={`${prefix}/game/:id`}
       render={(props) => {
-        // eslint-disable-next-line react/prop-types
         const routeId = props.match.params.id;
         const gameId = /^\d+$/.test(routeId) ? Number(routeId) : NaN;
 
@@ -220,7 +219,6 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-profile`}
       path={`${prefix}/profile/:userId`}
       render={(props) => {
-        // eslint-disable-next-line react/prop-types
         const userId = props.match.params.userId;
         return <ProfilePage userId={userId} />;
       }}
@@ -366,7 +364,6 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-importer-type`}
       path={`${prefix}${UTILITY_ROUTES.importerSource}`}
       render={(props) => {
-        // eslint-disable-next-line react/prop-types
         return <ImporterByTypePage source={props.match.params.source} />;
       }}
     />,
@@ -392,7 +389,6 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-activity-detail`}
       path={`${prefix}/activity/detail/:activityId`}
       render={(props) => {
-        // eslint-disable-next-line react/prop-types
         return (
           <ActivityDetailPage activityId={props.match.params.activityId} />
         );

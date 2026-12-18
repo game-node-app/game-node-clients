@@ -267,7 +267,7 @@ export function ReviewCapturePicker({
       }
       return { ids: next, byId };
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-evaluate on capture metadata or block changes
+    // oxlint-disable-next-line react/exhaustive-deps -- only re-evaluate on capture metadata or block changes
   }, [mode, currentBlockIds.join(","), knownById]);
 
   const existingIdSet = useMemo(

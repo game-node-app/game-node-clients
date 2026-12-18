@@ -24,15 +24,15 @@ export function useHomeV5SuggestionDismissal(
 
   useEffect(() => {
     if (!storageKey || typeof window === "undefined") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets when the focus game changes
+      // oxlint-disable-next-line react/set-state-in-effect -- resets when the focus game changes
       setDismissed(false);
       return;
     }
     try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads a device-only preference
+      // oxlint-disable-next-line react/set-state-in-effect -- reads a device-only preference
       setDismissed(window.localStorage.getItem(storageKey) === "1");
     } catch {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- storage unavailable
+      // oxlint-disable-next-line react/set-state-in-effect -- storage unavailable
       setDismissed(false);
     }
   }, [storageKey]);

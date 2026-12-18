@@ -42,7 +42,7 @@ function useCardNow() {
   const [now, setNow] = useState<number>();
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- first render must match SSR, then ticks with the countdown
+    // oxlint-disable-next-line react/set-state-in-effect -- first render must match SSR, then ticks with the countdown
     setNow(Date.now());
     const interval = setInterval(() => setNow(Date.now()), NOW_TICK_MS);
     return () => clearInterval(interval);

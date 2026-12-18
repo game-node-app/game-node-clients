@@ -3,7 +3,7 @@
 /**
  * CSS counterpart of `rules/no-hard-coded-colors.js`.
  *
- * The repo lints JavaScript/TypeScript with ESLint, and the authored styles
+ * The repo lints JavaScript/TypeScript with Oxlint, and the authored styles
  * (`.css`, CSS Modules) have no linter of their own. PostCSS is already a
  * dependency of every app (Tailwind), so this module parses each stylesheet and
  * reports color literals in declaration values and `@apply`/`@value` params.
@@ -26,7 +26,7 @@
  * comment stands on its own line it also exempts the following rule/at-rule or
  * declaration and everything inside it. The reason is mandatory, and
  * exemptions are only for content artwork (game art, recap/awards artwork,
- * platform brand marks), same policy as the ESLint rule.
+ * platform brand marks), same policy as the Oxlint rule.
  *
  * Also covered: the CSS names `white`/`black` in color-bearing declarations
  * (`color: white`, `background: black`), and Tailwind default-palette/named

@@ -23,7 +23,7 @@ A components library that is used by all projects. These components are usually 
 - `packages/wrapper`
 The OpenAPI -> Typescript schema generation project, which exports automatically generated clients to be used by all client apps (and the ui library).
 
-Everything else under `packages` is to streamline commont tools configuration (e.g. ESLint, Prettier).
+Everything else under `packages` is to streamline commont tools configuration (e.g. Oxlint, Prettier).
 
 This architecture helps us streamline most of our development process by developing shared components and functionality in `packages/ui`.
 To maintain compatibility, some components and functions are injected at startup per project (e.g. Modal, Link, and router related hooks).

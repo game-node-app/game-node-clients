@@ -20,7 +20,7 @@
  * Never edit `color-baseline.json` by hand. `apps/admin` is pinned to the
  * `gamenode` theme and stays a warning (no baseline).
  *
- * The consuming ESLint configs call `legacyColorOverrides("<package root>")`
+ * The consuming Oxlint configs call `legacyColorOverrides("<package root>")`
  * and only pick up entries under their own root, because `files`
  * patterns are relative to the config file. The CSS checker reads the whole
  * baseline and matches against the repo root.
@@ -57,7 +57,7 @@ const COLOR_RULE_OFF_PATTERNS = Object.freeze([
   "**/theme/generated/**",
 ]);
 
-const ESLINT_SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/;
+const LINT_SOURCE_FILE = /\.(?:[cm]?[jt]sx?)$/;
 
 function loadColorBaseline(file = BASELINE_FILE) {
   try {
@@ -131,12 +131,12 @@ function getCssColorSeverity(file, options = {}) {
 /**
  * Returns flat config entries that keep the legacy baseline files
  * under `packageRoot` (repo-relative, e.g. "apps/web") at `warn`. Patterns are
- * made relative to the consuming config, as ESLint requires.
+ * made relative to the consuming config, as Oxlint requires.
  */
 function legacyColorOverrides(packageRoot, baseline = LEGACY_COLOR_BASELINE) {
   const prefix = `${normalizeRoot(packageRoot)}/`;
   const files = Object.keys(baseline)
-    .filter((file) => file.startsWith(prefix) && ESLINT_SOURCE_FILE.test(file))
+    .filter((file) => file.startsWith(prefix) && LINT_SOURCE_FILE.test(file))
     .sort()
     .map((file) => file.slice(prefix.length).replace(/\[/g, "[[]"));
 

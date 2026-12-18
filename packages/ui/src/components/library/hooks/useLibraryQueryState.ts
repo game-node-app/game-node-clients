@@ -65,7 +65,7 @@ export function useLibraryQueryState(
     );
     // The URL is the external store; local state mirrors it so a patch renders
     // immediately while the router transition is still in flight.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror the router URL into local state
+    // oxlint-disable-next-line react/set-state-in-effect -- mirror the router URL into local state
     setLocalQuery((previous) =>
       serializeLibraryQuery(previous, defaults) ===
       serializeLibraryQuery(parsed, defaults)

@@ -13,7 +13,7 @@ export function useDailyRemaining(endsAt: string | null | undefined) {
   const [now, setNow] = useState<number>();
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- set on mount so the server render matches the first client render
+    // oxlint-disable-next-line react/set-state-in-effect -- set on mount so the server render matches the first client render
     setNow(Date.now());
     const interval = setInterval(() => setNow(Date.now()), TICK_MS);
     return () => clearInterval(interval);
