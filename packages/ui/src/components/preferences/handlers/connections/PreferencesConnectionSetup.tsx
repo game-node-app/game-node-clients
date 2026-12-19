@@ -19,6 +19,7 @@ import { Button, Select, Stack, Switch, Text, TextInput } from "@mantine/core";
 import { useAvailableConnections } from "#@/components/connections/hooks/useAvailableConnections";
 import { useUserLibrary } from "#@/components/library/hooks/useUserLibrary";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { useHooks } from "#@/context";
 import { createErrorNotification, Link } from "#@/util";
 import { useTranslation } from "@repo/locales";
 import { CenteredLoading } from "#@/components/general/CenteredLoading";
@@ -50,6 +51,7 @@ export interface Props extends BaseModalChildrenProps {
 
 const PreferencesConnectionSetup = ({ type, onClose, onRedirect }: Props) => {
   const { t } = useTranslation();
+  const { openExternalUrl } = useHooks();
   const userConnection = useOwnUserConnectionByType(type);
   const availableConnections = useAvailableConnections();
   const provider = availableConnections.data?.find(
@@ -146,9 +148,13 @@ const PreferencesConnectionSetup = ({ type, onClose, onRedirect }: Props) => {
         setPendingAuth({ state, authorizationUrl });
         return;
       }
-      await (onRedirect ?? ((url) => window.location.assign(url)))(
-        authorizationUrl,
-      );
+      // Native apps inject openExternalUrl; web falls back to current-tab
+      // redirects here and new tabs for the clipboard/delegated flow below.
+      await (
+        onRedirect ??
+        openExternalUrl ??
+        ((url: string) => window.location.assign(url))
+      )(authorizationUrl);
       onClose?.();
     },
     onError: createErrorNotification,
@@ -242,7 +248,9 @@ const PreferencesConnectionSetup = ({ type, onClose, onRedirect }: Props) => {
         authorizationUrl={pendingAuth.authorizationUrl}
         onOpen={
           onRedirect ??
-          ((url) => void window.open(url, "_blank", "noopener,noreferrer"))
+          openExternalUrl ??
+          ((url: string) =>
+            void window.open(url, "_blank", "noopener,noreferrer"))
         }
         onStartOver={() => setPendingAuth(undefined)}
         onClose={() => {

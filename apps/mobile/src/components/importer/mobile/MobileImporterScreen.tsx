@@ -16,14 +16,15 @@ import {
   cn,
   formatRelativeTime,
   getServerStoredIcon,
-  isConnectionSyncFailed,
+  PreferencesConnectionModal,
   useImporterController,
-  useRetryConnectionSync,
+  useOpenExternalUrl,
   useRouter,
   type ImporterOrderBy,
   type ImporterScreenProps,
   type ImporterStartMode,
 } from "@repo/ui";
+import type { UserConnectionDto } from "@repo/wrapper/server";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowsSort,
@@ -42,6 +43,8 @@ import { MobileImporterOptionsSheet } from "./MobileImporterOptionsSheet";
 import { MobileImporterVirtualizedList } from "./MobileImporterVirtualizedList";
 import {
   MobileImporterAllImported,
+  MobileImporterErrorState,
+  MobileImporterInlineError,
   MobileImporterPrivateLibrary,
   MobileImporterSkeletonList,
 } from "./MobileImporterStates";
@@ -95,8 +98,10 @@ export function MobileImporterScreen({ source, refresher }: Props) {
     mode: ImporterStartMode;
     count: number;
   } | null>(null);
+  const [connectionModalOpened, setConnectionModalOpened] = useState(false);
 
   const {
+    normalizedSource,
     sourceName,
     privacyUrl,
     userId,
@@ -109,6 +114,9 @@ export function MobileImporterScreen({ source, refresher }: Props) {
     searchInput,
     setSearchInput,
     screenState,
+    queueErrorKind,
+    retryQueue,
+    isRetryingQueue,
     phase,
     progress,
     initialStatus,
@@ -138,17 +146,7 @@ export function MobileImporterScreen({ source, refresher }: Props) {
   const result = phase === "result";
   const showBottomBar = selectionMode || importing || result;
 
-  const retrySync = useRetryConnectionSync();
-
-  // Retrying from inside a source also clears a failed sync on the server, so
-  // the connection stops reporting a failure once the entries read succeeds.
-  async function retryFromConnection() {
-    if (isConnectionSyncFailed(connection)) {
-      await retrySync.mutateAsync(connection!.type).catch(() => {});
-    }
-
-    await entriesQuery.refetch();
-  }
+  const openExternalUrl = useOpenExternalUrl();
 
   useIonViewDidEnter(() => setIsViewActive(true));
   useIonViewWillLeave(() => setIsViewActive(false));
@@ -186,7 +184,10 @@ export function MobileImporterScreen({ source, refresher }: Props) {
     };
   }, [screenState, showBottomBar]);
 
-  const showControls = screenState === "loading" || screenState === "ready";
+  const showControls =
+    screenState === "loading" ||
+    screenState === "ready" ||
+    screenState === "error";
   const showListHeader = screenState === "ready";
   const showImportAllAction =
     screenState === "ready" && phase === "browsing" && !selectionMode;
@@ -396,8 +397,9 @@ export function MobileImporterScreen({ source, refresher }: Props) {
                 source={source}
                 sourceName={sourceName}
                 privacyUrl={privacyUrl}
+                isRetrying={isRetryingQueue}
                 onRetry={() => {
-                  void retryFromConnection();
+                  void retryQueue();
                 }}
               />
             ) : screenState === "allImported" ? (
@@ -412,25 +414,48 @@ export function MobileImporterScreen({ source, refresher }: Props) {
                 }}
               />
             ) : screenState === "ready" ? (
-              items.length > 0 ? (
-                <MobileImporterVirtualizedList
-                  items={items}
-                  scrollTop={scrollTop}
-                  viewportHeight={viewportHeight}
-                  hasNextPage={entriesQuery.hasNextPage}
-                  isFetchingNextPage={entriesQuery.isFetchingNextPage}
-                  onLoadMore={() => {
-                    void entriesQuery.fetchNextPage();
-                  }}
-                  onToggleGame={toggleGame}
-                  isSelected={isSelected}
-                  getRowState={getRowState}
-                />
-              ) : (
-                <p className="px-4 py-8 text-center text-[14px] leading-[20px] text-subtle">
-                  {t("importer.emptyStates.searchEmpty")}
-                </p>
-              )
+              <>
+                {entriesQuery.isError ? (
+                  <MobileImporterInlineError
+                    sourceName={sourceName}
+                    errorKind={queueErrorKind}
+                    isRetrying={isRetryingQueue}
+                    onRetry={() => {
+                      void retryQueue();
+                    }}
+                    onReconnect={() => setConnectionModalOpened(true)}
+                  />
+                ) : null}
+                {items.length > 0 ? (
+                  <MobileImporterVirtualizedList
+                    items={items}
+                    scrollTop={scrollTop}
+                    viewportHeight={viewportHeight}
+                    hasNextPage={entriesQuery.hasNextPage}
+                    isFetchingNextPage={entriesQuery.isFetchingNextPage}
+                    onLoadMore={() => {
+                      void entriesQuery.fetchNextPage();
+                    }}
+                    onToggleGame={toggleGame}
+                    isSelected={isSelected}
+                    getRowState={getRowState}
+                  />
+                ) : (
+                  <p className="px-4 py-8 text-center text-[14px] leading-[20px] text-subtle">
+                    {t("importer.emptyStates.searchEmpty")}
+                  </p>
+                )}
+              </>
+            ) : screenState === "error" ? (
+              <MobileImporterErrorState
+                sourceName={sourceName}
+                errorKind={queueErrorKind}
+                isRetrying={isRetryingQueue}
+                onRetry={() => {
+                  void retryQueue();
+                }}
+                onReconnect={() => setConnectionModalOpened(true)}
+              />
             ) : (
               <p className="px-4 py-8 text-center text-[14px] leading-[20px] text-subtle">
                 {t("importer.emptyStates.error")}
@@ -481,6 +506,18 @@ export function MobileImporterScreen({ source, refresher }: Props) {
           onConfirm={(status, collectionIds) => {
             handleSheetConfirm(status, collectionIds);
           }}
+        />
+      ) : null}
+
+      {connectionModalOpened ? (
+        <PreferencesConnectionModal
+          type={
+            connection?.type ??
+            (normalizedSource as unknown as UserConnectionDto.type)
+          }
+          opened={connectionModalOpened}
+          onClose={() => setConnectionModalOpened(false)}
+          onRedirect={openExternalUrl}
         />
       ) : null}
     </IonPage>

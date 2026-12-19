@@ -6,7 +6,6 @@ import {
 import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
 import { PreferencesConnectionModal } from "#@/components/preferences/handlers/connections/PreferencesConnectionModal";
-import { useOpenExternalUrl } from "#@/context";
 import { Link } from "#@/util";
 import { getServerStoredIcon } from "#@/util/getServerStoredImages";
 import {
@@ -42,7 +41,6 @@ interface Props {
  */
 const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
   const { t, i18n } = useTranslation();
-  const openExternalUrl = useOpenExternalUrl();
   const [setupOpened, setupHandlers] = useDisclosure(false);
   const connectionName = useMemo(() => {
     // The server can list types newer than this client's wrapper
@@ -109,7 +107,6 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
           type={type}
           opened={setupOpened}
           onClose={setupHandlers.close}
-          onRedirect={openExternalUrl}
         />
       )}
       <Group

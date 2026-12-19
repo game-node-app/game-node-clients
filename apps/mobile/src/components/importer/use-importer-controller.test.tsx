@@ -5,10 +5,12 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   ApiError,
+  ConnectionsService,
   ImporterBatchImportResponseDto,
   ImporterBatchStatusRequestDto,
   ImporterPaginatedResponseDto,
   ImporterService,
+  OwnUserConnectionDto,
 } from "@repo/wrapper/server";
 import type {
   Game,
@@ -26,16 +28,30 @@ import {
 import {
   formatImporterPlaytime,
   formatRelativeTime,
+  getImporterQueueErrorCopyKey,
+  getImporterQueueErrorKind,
   isPrivateLibraryError,
 } from "../../../../../packages/ui/src/components/importer/util/importerFormat";
 import { setAnalyticsSink } from "../../../../../packages/ui/src/util/analytics";
 import dayjs from "dayjs";
 import type { TFunction } from "i18next";
 
-const mocks = vi.hoisted(() => ({
-  showNotification: vi.fn(),
-  updateNotification: vi.fn(),
-}));
+const mocks = vi.hoisted(() => {
+  const defaultConnection = {
+    id: 1,
+    type: "steam",
+    sourceUserId: "76561198000000000",
+    sourceUsername: "tester",
+    authStatus: "connected",
+    lastSyncOutcome: undefined as string | undefined,
+  };
+  return {
+    showNotification: vi.fn(),
+    updateNotification: vi.fn(),
+    defaultConnection,
+    connection: defaultConnection,
+  };
+});
 
 vi.mock("@mantine/notifications", () => ({
   notifications: {
@@ -53,12 +69,7 @@ vi.mock(
   "../../../../../packages/ui/src/components/connections/hooks/useOwnUserConnectionByType",
   () => ({
     useOwnUserConnectionByType: () => ({
-      data: {
-        id: 1,
-        type: "steam",
-        sourceUserId: "76561198000000000",
-        sourceUsername: "tester",
-      },
+      data: mocks.connection,
       error: null,
       isLoading: false,
       isError: false,
@@ -133,7 +144,21 @@ function makeSummary(
 function createWrapper() {
   const client = new QueryClient({
     defaultOptions: {
-      queries: { retry: false },
+      queries: { retry: false, retryDelay: 0 },
+      mutations: { retry: false },
+    },
+  });
+  return function QueryWrapper({ children }: { children: React.ReactNode }) {
+    return (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+  };
+}
+
+function createRetryWrapper() {
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: { retry: 2, retryDelay: 0 },
       mutations: { retry: false },
     },
   });
@@ -158,8 +183,23 @@ function createLibraryPrivateError(): ApiError {
   );
 }
 
+function createApiError(status: number, errorCode?: string): ApiError {
+  return new ApiError(
+    {} as never,
+    {
+      status,
+      statusText: "Error",
+      url: "/v1/importer/steam",
+      body: errorCode ? { errorCode, message: errorCode } : null,
+      ok: false,
+    },
+    errorCode ?? `HTTP ${status}`,
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.connection = mocks.defaultConnection;
   setAnalyticsSink(() => {});
 });
 
@@ -254,6 +294,48 @@ describe("useInfiniteImporterEntries", () => {
 
     expect(result.current.error).toBe(apiError);
     expect(findSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["reauth", createApiError(409, "REAUTH_REQUIRED")],
+    ["throttled", createApiError(429, "PROVIDER_THROTTLED")],
+    ["unavailable", createApiError(503, "PROVIDER_UNAVAILABLE")],
+  ])(
+    "does not auto-retry a typed %s provider error",
+    async (_label, apiError) => {
+      const findSpy = vi
+        .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+        .mockRejectedValue(apiError);
+
+      const { result } = renderHook(
+        () => useInfiniteImporterEntries({ source: "steam" }),
+        { wrapper: createRetryWrapper() },
+      );
+
+      await waitFor(() => expect(result.current.isError).toBe(true));
+
+      expect(result.current.error).toBe(apiError);
+      expect(findSpy).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each([
+    ["sync failed", createApiError(502, "PROVIDER_SYNC_FAILED")],
+    ["network", new Error("network down")],
+  ])("retries a generic %s error once", async (_label, apiError) => {
+    const findSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockRejectedValue(apiError);
+
+    const { result } = renderHook(
+      () => useInfiniteImporterEntries({ source: "steam" }),
+      { wrapper: createRetryWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.error).toBe(apiError);
+    expect(findSpy).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -1029,6 +1111,196 @@ describe("useImporterController - screenState", () => {
     expect(result.current.screenState).toBe("invalid");
     expect(findSpy).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["reauth_required", createApiError(409, "REAUTH_REQUIRED")],
+    ["throttled", createApiError(429, "PROVIDER_THROTTLED")],
+    ["unavailable", createApiError(503, "PROVIDER_UNAVAILABLE")],
+    ["generic", createApiError(502, "PROVIDER_SYNC_FAILED")],
+  ] as const)("classifies an error state as %s", async (kind, apiError) => {
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockRejectedValue(apiError);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("error"));
+    expect(result.current.queueErrorKind).toBe(kind);
+  });
+
+  it("lets a REAUTH_REQUIRED connection override a generic queue error", async () => {
+    mocks.connection = {
+      ...mocks.defaultConnection,
+      authStatus: OwnUserConnectionDto.authStatus.REAUTH_REQUIRED,
+    };
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockRejectedValue(createApiError(502, "PROVIDER_SYNC_FAILED"));
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("error"));
+    expect(result.current.queueErrorKind).toBe("reauth_required");
+  });
+
+  it("shows the error state when a refetch fails over cached queue data and clears it on success", async () => {
+    const findSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockResolvedValueOnce(
+        makePage([makeEntry(1)], { summary: makeSummary(1) }),
+      );
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("ready"));
+
+    findSpy.mockRejectedValueOnce(createApiError(429, "PROVIDER_THROTTLED"));
+    await act(async () => {
+      await result.current.entriesQuery.refetch();
+    });
+
+    await waitFor(() => expect(result.current.screenState).toBe("error"));
+    expect(result.current.queueErrorKind).toBe("throttled");
+
+    findSpy.mockResolvedValueOnce(
+      makePage([makeEntry(1)], { summary: makeSummary(1) }),
+    );
+    await act(async () => {
+      await result.current.retryQueue();
+    });
+
+    await waitFor(() => expect(result.current.screenState).toBe("ready"));
+    expect(result.current.entriesQuery.error).toBeNull();
+  });
+
+  it("keeps rows and selection when a next page fails, then retries that page", async () => {
+    const findSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockResolvedValueOnce(
+        makePage([makeEntry(1)], {
+          hasNextPage: true,
+          totalItems: 2,
+          summary: makeSummary(2),
+        }),
+      );
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("ready"));
+    act(() => result.current.toggleGame(1));
+    expect(result.current.selectedCount).toBe(1);
+
+    findSpy.mockRejectedValueOnce(createApiError(429, "PROVIDER_THROTTLED"));
+    await act(async () => {
+      await result.current.entriesQuery.fetchNextPage();
+    });
+
+    await waitFor(() =>
+      expect(result.current.entriesQuery.isFetchNextPageError).toBe(true),
+    );
+    expect(result.current.screenState).toBe("ready");
+    expect(result.current.queueErrorKind).toBe("throttled");
+    expect(result.current.items).toHaveLength(1);
+    expect(result.current.selectedCount).toBe(1);
+
+    findSpy.mockResolvedValueOnce(
+      makePage([makeEntry(2)], {
+        hasNextPage: false,
+        totalItems: 2,
+        summary: makeSummary(2),
+      }),
+    );
+    await act(async () => {
+      await result.current.retryQueue();
+    });
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+    expect(result.current.screenState).toBe("ready");
+    expect(result.current.entriesQuery.isError).toBe(false);
+    expect(result.current.selectedCount).toBe(1);
+  });
+
+  it("keeps the result view when a post-import queue refetch fails", async () => {
+    vi.spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockResolvedValueOnce(
+        makePage([makeEntry(1)], { summary: makeSummary(1) }),
+      )
+      .mockRejectedValue(createApiError(429, "PROVIDER_THROTTLED"));
+    vi.spyOn(
+      ImporterService,
+      "importerControllerImportBatchV1",
+    ).mockResolvedValue({ importedCount: 1, skippedCount: 0 } as never);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("ready"));
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+
+    await waitFor(() => expect(result.current.phase).toBe("result"));
+    await waitFor(() => expect(result.current.entriesQuery.isError).toBe(true));
+    expect(result.current.screenState).toBe("ready");
+    expect(result.current.items).toHaveLength(1);
+  });
+
+  it("ignores overlapping queue retries while a connection sync retry is pending", async () => {
+    mocks.connection = {
+      ...mocks.defaultConnection,
+      lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.FAILED,
+    };
+    let resolveSync!: () => void;
+    const syncSpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerRetrySyncV1")
+      .mockReturnValue(
+        new Promise<void>((resolve) => {
+          resolveSync = resolve;
+        }) as never,
+      );
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockRejectedValue(createApiError(429, "PROVIDER_THROTTLED"));
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("error"));
+
+    let firstRetry!: Promise<void>;
+    let secondRetry!: Promise<void>;
+    act(() => {
+      firstRetry = result.current.retryQueue();
+      secondRetry = result.current.retryQueue();
+    });
+    await waitFor(() => expect(result.current.isRetryingQueue).toBe(true));
+    expect(syncSpy).toHaveBeenCalledTimes(1);
+
+    resolveSync();
+    await act(async () => {
+      await Promise.all([firstRetry, secondRetry]);
+    });
+    expect(result.current.isRetryingQueue).toBe(false);
+  });
 });
 
 describe("importerFormat", () => {
@@ -1069,6 +1341,59 @@ describe("importerFormat", () => {
     );
     expect(isPrivateLibraryError({ status: 500, message: "private" })).toBe(
       false,
+    );
+  });
+
+  it("classifies importer queue errors by error code, status and connection state", () => {
+    expect(
+      getImporterQueueErrorKind(createApiError(409, "REAUTH_REQUIRED")),
+    ).toBe("reauth_required");
+    expect(
+      getImporterQueueErrorKind(createApiError(429, "PROVIDER_THROTTLED")),
+    ).toBe("throttled");
+    expect(getImporterQueueErrorKind({ status: 429 })).toBe("throttled");
+    expect(
+      getImporterQueueErrorKind(createApiError(503, "PROVIDER_UNAVAILABLE")),
+    ).toBe("unavailable");
+    expect(getImporterQueueErrorKind({ status: 503 })).toBe("unavailable");
+    expect(
+      getImporterQueueErrorKind(createApiError(502, "PROVIDER_SYNC_FAILED")),
+    ).toBe("generic");
+    expect(getImporterQueueErrorKind({ status: 500 })).toBe("generic");
+    expect(getImporterQueueErrorKind(new Error("boom"))).toBe("generic");
+    expect(getImporterQueueErrorKind(null)).toBe("generic");
+
+    expect(
+      getImporterQueueErrorKind(createApiError(500), {
+        authStatus: OwnUserConnectionDto.authStatus.REAUTH_REQUIRED,
+      } as OwnUserConnectionDto),
+    ).toBe("reauth_required");
+    expect(
+      getImporterQueueErrorKind(createApiError(500), {
+        authStatus: OwnUserConnectionDto.authStatus.CONNECTED,
+        lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.REAUTH_REQUIRED,
+      } as OwnUserConnectionDto),
+    ).toBe("reauth_required");
+    expect(
+      getImporterQueueErrorKind(createApiError(500), {
+        authStatus: OwnUserConnectionDto.authStatus.CONNECTED,
+        lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.FAILED,
+      } as OwnUserConnectionDto),
+    ).toBe("generic");
+  });
+
+  it("maps queue error categories to shared copy keys", () => {
+    expect(getImporterQueueErrorCopyKey("reauth_required")).toBe(
+      "importer.redesign.errorState.reauthRequired",
+    );
+    expect(getImporterQueueErrorCopyKey("throttled")).toBe(
+      "importer.redesign.errorState.throttled",
+    );
+    expect(getImporterQueueErrorCopyKey("unavailable")).toBe(
+      "importer.redesign.errorState.unavailable",
+    );
+    expect(getImporterQueueErrorCopyKey("generic")).toBe(
+      "importer.redesign.errorState.generic",
     );
   });
 });

@@ -3799,6 +3799,12 @@
         "openPrivacy": "Open {{source}} privacy",
         "tryAgain": "Try again"
       },
+      "errorState": {
+        "reauthRequired": "Your {{source}} session expired. Reconnect your account to continue importing.",
+        "throttled": "{{source}} is limiting requests right now. Wait a moment, then try again.",
+        "unavailable": "{{source}} is unavailable right now. Try again in a few minutes.",
+        "generic": "We couldn't load your {{source}} import queue. Try again."
+      },
       "mobileSelection": {
         "selectedCount_one": "{{count}} selected",
         "selectedCount_other": "{{count}} selected"

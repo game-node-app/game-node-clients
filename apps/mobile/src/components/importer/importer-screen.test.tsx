@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -127,17 +128,17 @@ function createTestQueryClient() {
 
 const openExternalUrl = vi.fn();
 
-function renderUI(ui: React.ReactElement, client = createTestQueryClient()) {
+function renderUI(
+  ui: React.ReactElement,
+  client = createTestQueryClient(),
+  hooks: Partial<import("@repo/ui").UIHookRegistry> = { openExternalUrl },
+) {
   return render(
     <QueryClientProvider client={client}>
       <MantineProvider>
         <UIProvider
           presenters={{ Link: MockLink }}
-          hooks={
-            {
-              openExternalUrl,
-            } as unknown as import("@repo/ui").UIHookRegistry
-          }
+          hooks={hooks as unknown as import("@repo/ui").UIHookRegistry}
         >
           {ui}
         </UIProvider>
@@ -236,6 +237,14 @@ function createLibraryPrivateError(): ApiError {
     },
     "Library is private",
   );
+}
+
+function createProviderError(status: number, errorCode?: string) {
+  return {
+    status,
+    body: errorCode ? { errorCode } : null,
+    message: errorCode ?? `HTTP ${status}`,
+  };
 }
 
 beforeEach(() => {
@@ -557,6 +566,339 @@ describe("ImporterScreen Web redesign", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     await waitFor(() => expect(findSpy).toHaveBeenCalledTimes(2));
+  });
+
+  it.each([
+    [
+      "generic",
+      createProviderError(502, "PROVIDER_SYNC_FAILED"),
+      "We couldn't load your Steam import queue. Try again.",
+    ],
+    [
+      "throttled",
+      createProviderError(429, "PROVIDER_THROTTLED"),
+      "Steam is limiting requests right now. Wait a moment, then try again.",
+    ],
+    [
+      "unavailable",
+      createProviderError(503, "PROVIDER_UNAVAILABLE"),
+      "Steam is unavailable right now. Try again in a few minutes.",
+    ],
+  ])(
+    "W-error · %s error shows recovery copy and Try again clears it on success",
+    async (_kind, error, copy) => {
+      const entriesSpy = vi
+        .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+        .mockRejectedValue(error);
+
+      renderUI(<ImporterScreen source={"steam"} />);
+
+      expect(await screen.findByText(copy)).toBeTruthy();
+      expect(screen.getByText("Failed to load import queue.")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Reconnect" })).toBeNull();
+
+      const callsBeforeRetry = entriesSpy.mock.calls.length;
+      entriesSpy.mockResolvedValue(
+        makePage([makeEntry(101, { gameId: 1, name: "Hades" })], {
+          summary: makeSummary(1, { totalFound: 1 }),
+        }),
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+      expect(await screen.findByText("Hades")).toBeTruthy();
+      await waitFor(() => {
+        expect(entriesSpy.mock.calls.length).toBe(callsBeforeRetry + 1);
+      });
+      expect(screen.queryByText(copy)).toBeNull();
+      expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    },
+  );
+
+  it("W-error · retries a failed connection sync before refetching the queue", async () => {
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindOwnByTypeV1",
+    ).mockResolvedValue({
+      ...makeConnection(),
+      authStatus: OwnUserConnectionDto.authStatus.CONNECTED,
+      lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.FAILED,
+    });
+    const retrySyncSpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerRetrySyncV1")
+      .mockResolvedValue(undefined as never);
+    const entriesSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockRejectedValueOnce(createProviderError(503, "PROVIDER_UNAVAILABLE"))
+      .mockResolvedValueOnce(
+        makePage([makeEntry(101, { gameId: 1, name: "Hades" })], {
+          summary: makeSummary(1, { totalFound: 1 }),
+        }),
+      );
+
+    renderUI(<ImporterScreen source={"steam"} />);
+
+    expect(
+      await screen.findByText(
+        "Steam is unavailable right now. Try again in a few minutes.",
+      ),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => {
+      expect(retrySyncSpy).toHaveBeenCalledWith("steam");
+      expect(entriesSpy).toHaveBeenCalledTimes(2);
+    });
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    expect(
+      screen.queryByText(
+        "Steam is unavailable right now. Try again in a few minutes.",
+      ),
+    ).toBeNull();
+  });
+
+  it("W-error · reauth offers reconnect/retry, then a successful queue load clears the error", async () => {
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindOwnByTypeV1",
+    ).mockResolvedValue({
+      ...makeConnection(),
+      authStatus: OwnUserConnectionDto.authStatus.REAUTH_REQUIRED,
+    });
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindAvailableConnectionsV1",
+    ).mockResolvedValue([
+      {
+        name: "Steam",
+        type: "steam",
+        authMode: "redirect",
+        isImporterViable: true,
+        isImporterWatchViable: false,
+        isPlaytimeImportViable: true,
+        isAchievementImportViable: false,
+        iconName: "steam",
+      },
+    ] as never);
+    const entriesSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockRejectedValue(createProviderError(409, "REAUTH_REQUIRED"));
+
+    renderUI(<ImporterScreen source={"steam"} />);
+
+    expect(
+      await screen.findByText(
+        "Your Steam session expired. Reconnect your account to continue importing.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
+
+    expect(await screen.findByText("Set up connection")).toBeTruthy();
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      await within(dialog).findByRole("button", { name: "Reconnect" }),
+    ).toBeTruthy();
+    const closeButton = dialog.querySelector<HTMLButtonElement>(
+      ".mantine-Modal-close",
+    );
+    expect(closeButton).not.toBeNull();
+    fireEvent.click(closeButton!);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    entriesSpy.mockResolvedValue(
+      makePage([makeEntry(101, { gameId: 1, name: "Hades" })], {
+        summary: makeSummary(1, { totalFound: 1 }),
+      }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    expect(
+      screen.queryByText(
+        "Your Steam session expired. Reconnect your account to continue importing.",
+      ),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reconnect" })).toBeNull();
+  });
+
+  it("W-error · delegated reconnect opens the provider in a new tab and keeps the paste step", async () => {
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindOwnByTypeV1",
+    ).mockResolvedValue({
+      ...makeConnection("epicgames"),
+      authStatus: OwnUserConnectionDto.authStatus.REAUTH_REQUIRED,
+    });
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindAvailableConnectionsV1",
+    ).mockResolvedValue([
+      {
+        name: "Epic Games",
+        type: "epicgames",
+        authMode: "delegated_code",
+        isImporterViable: true,
+        isImporterWatchViable: false,
+        isPlaytimeImportViable: true,
+        isAchievementImportViable: false,
+        iconName: "epicgames",
+      },
+    ] as never);
+    const initAuthSpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerInitRedirectAuthV1")
+      .mockResolvedValue({
+        authorizationUrl: "https://epic.example/authorize",
+        state: "state-1",
+      });
+    vi.spyOn(
+      ImporterService,
+      "importerControllerFindUnprocessedEntriesV1",
+    ).mockRejectedValue(createProviderError(409, "REAUTH_REQUIRED"));
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+
+    renderUI(<ImporterScreen source={"epicgames"} />, undefined, {});
+
+    expect(
+      await screen.findByText(
+        "Your Epic Games session expired. Reconnect your account to continue importing.",
+      ),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reconnect" }));
+    expect(await screen.findByText("Set up connection")).toBeTruthy();
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      await within(dialog).findByRole("button", { name: "Reconnect" }),
+    );
+
+    await waitFor(() => {
+      expect(initAuthSpy).toHaveBeenCalledWith(
+        "epicgames",
+        expect.objectContaining({ isAutoImportEnabled: false }),
+      );
+    });
+
+    fireEvent.click(
+      await within(dialog).findByRole("button", {
+        name: "Open Epic Games sign-in",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://epic.example/authorize",
+        "_blank",
+        "noopener,noreferrer",
+      );
+    });
+    expect(openExternalUrl).not.toHaveBeenCalled();
+    expect(await screen.findByLabelText("Authorization code")).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("W-error · keeps the search field available and reloads after clearing a failed search", async () => {
+    const readyPage = makePage([makeEntry(101, { gameId: 1, name: "Hades" })], {
+      summary: makeSummary(1, { totalFound: 1 }),
+    });
+    const entriesSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockResolvedValue(readyPage);
+
+    renderUI(<ImporterScreen source={"steam"} />);
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    entriesSpy.mockRejectedValue(
+      createProviderError(429, "PROVIDER_THROTTLED"),
+    );
+
+    const search = screen.getByLabelText("Search your Steam library");
+    fireEvent.change(search, { target: { value: "zelda" } });
+
+    expect(
+      await screen.findByText(
+        "Steam is limiting requests right now. Wait a moment, then try again.",
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeTruthy();
+    const searchInError = screen.getByLabelText(
+      "Search your Steam library",
+    ) as HTMLInputElement;
+    expect(searchInError.value).toBe("zelda");
+
+    entriesSpy.mockResolvedValue(readyPage);
+    fireEvent.change(searchInError, { target: { value: "" } });
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    expect(
+      screen.queryByText(
+        "Steam is limiting requests right now. Wait a moment, then try again.",
+      ),
+    ).toBeNull();
+  });
+
+  it("W-error · a failed next page keeps rows, shows an inline retry and does not auto-refetch", async () => {
+    const pageOne = makePage([makeEntry(101, { gameId: 1, name: "Hades" })], {
+      hasNextPage: true,
+      totalItems: 2,
+      summary: makeSummary(2, { totalFound: 2 }),
+    });
+    const pageTwo = makePage([makeEntry(102, { gameId: 2, name: "Celeste" })], {
+      hasNextPage: false,
+      totalItems: 2,
+      summary: makeSummary(2, { totalFound: 2 }),
+    });
+    let failNextPage = true;
+    const entriesSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockImplementation((async (
+        _source: string,
+        _excludeInLibrary: boolean,
+        _orderBy: string | undefined,
+        _limit: number,
+        offset?: number,
+      ) => {
+        if ((offset ?? 0) > 0) {
+          if (failNextPage) {
+            return Promise.reject(
+              Object.assign(new Error("PROVIDER_THROTTLED"), {
+                status: 429,
+                body: { errorCode: "PROVIDER_THROTTLED" },
+              }),
+            );
+          }
+          return pageTwo;
+        }
+        return pageOne;
+      }) as unknown as typeof ImporterService.importerControllerFindUnprocessedEntriesV1);
+
+    renderUI(<ImporterScreen source={"steam"} />);
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "Steam is limiting requests right now. Wait a moment, then try again.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText("Failed to load import queue.")).toBeNull();
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.getByText("Hades")).toBeTruthy();
+    await waitFor(() => expect(entriesSpy).toHaveBeenCalledTimes(2));
+
+    failNextPage = false;
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Celeste")).toBeTruthy();
+    expect(screen.getByText("Hades")).toBeTruthy();
+    expect(
+      screen.queryByText(
+        "Steam is limiting requests right now. Wait a moment, then try again.",
+      ),
+    ).toBeNull();
   });
 
   it("W5/W6 · shows batched progress, stops after the current batch and reports the partial result", async () => {

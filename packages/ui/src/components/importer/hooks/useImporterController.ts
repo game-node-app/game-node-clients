@@ -14,10 +14,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useOwnUserConnectionByType } from "#@/components/connections/hooks/useOwnUserConnectionByType";
+import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
+import { isConnectionSyncFailed } from "#@/components/connections/util/connectionSyncState";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { useInfiniteImporterEntries } from "#@/components/importer/hooks/useImporterEntries";
 import {
+  getImporterQueueErrorKind,
   getProviderPrivacyUrl,
   IMPORTER_VALID_SOURCES,
   isPrivateLibraryError,
@@ -103,6 +106,8 @@ export function useImporterController({
   const connectionQuery = useOwnUserConnectionByType(
     normalizedSource as ConnectionCreateDto.type,
   );
+  const connection = connectionQuery.data;
+  const retrySync = useRetryConnectionSync();
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearchInput] = useDebouncedValue(searchInput, 250);
@@ -132,6 +137,8 @@ export function useImporterController({
   );
   const [progress, setProgress] = useState<ImporterProgressState | null>(null);
   const [isIgnoring, setIsIgnoring] = useState(false);
+  const [isRetryingQueue, setIsRetryingQueue] = useState(false);
+  const retryQueueRef = useRef(false);
   const stopRequestedRef = useRef(false);
 
   const entriesQuery = useInfiniteImporterEntries({
@@ -705,22 +712,50 @@ export function useImporterController({
     }
   }
 
+  async function retryQueue() {
+    if (retryQueueRef.current) return;
+    retryQueueRef.current = true;
+    setIsRetryingQueue(true);
+    try {
+      // Retrying from inside a source also clears a failed sync on the server,
+      // so the connection stops reporting a failure once the entries read succeeds.
+      if (isConnectionSyncFailed(connection)) {
+        await retrySync.mutateAsync(connection!.type).catch(() => {});
+      }
+      if (entriesQuery.isFetchNextPageError) {
+        await entriesQuery.fetchNextPage();
+      } else {
+        await entriesQuery.refetch();
+      }
+    } finally {
+      retryQueueRef.current = false;
+      setIsRetryingQueue(false);
+    }
+  }
+
+  // A failed next page keeps the loaded rows and uses an inline retry banner.
+  const isPaginationError =
+    entriesQuery.isFetchNextPageError || entriesQuery.isFetchPreviousPageError;
+  const isQueueError = entriesQuery.isError && !isPaginationError;
+  const isBrowsing = phase === "browsing";
+
   let screenState: ImporterScreenState;
   if (!isValidSource) {
     screenState = "invalid";
   } else if (entriesQuery.isLoading && items.length === 0) {
     screenState = "loading";
   } else if (
-    entriesQuery.isError &&
+    isBrowsing &&
+    isQueueError &&
     isPrivateLibraryError(entriesQuery.error)
   ) {
     screenState = "private";
-  } else if (entriesQuery.isError && items.length === 0) {
+  } else if (isBrowsing && isQueueError) {
     screenState = "error";
   } else if (
     !debouncedSearch &&
     !entriesQuery.isLoading &&
-    !entriesQuery.isError &&
+    !isQueueError &&
     summary.availableCount === 0 &&
     phase === "browsing"
   ) {
@@ -729,7 +764,10 @@ export function useImporterController({
     screenState = "ready";
   }
 
-  const connection = connectionQuery.data;
+  const queueErrorKind = getImporterQueueErrorKind(
+    entriesQuery.error,
+    connection,
+  );
   const sourceName = isValidSource
     ? getConnectionName(normalizedSource as UserConnectionDto.type)
     : source.charAt(0).toUpperCase() + source.slice(1);
@@ -756,6 +794,9 @@ export function useImporterController({
     phase,
     progress,
     screenState,
+    queueErrorKind,
+    retryQueue,
+    isRetryingQueue,
     rowStates,
     getRowState,
     initialStatus,

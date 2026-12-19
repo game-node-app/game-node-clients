@@ -35,6 +35,12 @@ const mocks = vi.hoisted(() => ({
     error: null as Error | null,
     isLoading: false,
   },
+  available: {
+    data: [] as Array<Record<string, unknown>>,
+    isLoading: false,
+    isError: false,
+    error: null as Error | null,
+  },
   push: vi.fn(),
   addListener: vi.fn(),
   removeListener: vi.fn(),
@@ -51,12 +57,7 @@ vi.mock(
 vi.mock(
   "../../../../../../packages/ui/src/components/connections/hooks/useAvailableConnections",
   () => ({
-    useAvailableConnections: () => ({
-      data: [],
-      isLoading: false,
-      isError: false,
-      error: null,
-    }),
+    useAvailableConnections: () => mocks.available,
   }),
 );
 
@@ -121,14 +122,17 @@ function createTestQueryClient() {
   });
 }
 
-function renderWithProviders(ui: React.ReactElement) {
+function renderWithProviders(
+  ui: React.ReactElement,
+  hooks: Partial<import("@repo/ui").UIHookRegistry> = {},
+) {
   return render(
     <MemoryRouter>
       <QueryClientProvider client={createTestQueryClient()}>
         <MantineProvider>
           <UIProvider
             presenters={{ Link: MockLink }}
-            hooks={{} as unknown as import("@repo/ui").UIHookRegistry}
+            hooks={hooks as unknown as import("@repo/ui").UIHookRegistry}
           >
             {ui}
           </UIProvider>
@@ -143,6 +147,10 @@ beforeEach(() => {
   mocks.ownConnection.data = undefined;
   mocks.ownConnection.error = null;
   mocks.ownConnection.isLoading = false;
+  mocks.available.data = [];
+  mocks.available.isLoading = false;
+  mocks.available.isError = false;
+  mocks.available.error = null;
   mocks.push.mockResolvedValue(undefined);
   mocks.addListener.mockResolvedValue({ remove: mocks.removeListener });
   mocks.closeBrowser.mockResolvedValue(undefined);
@@ -296,6 +304,95 @@ describe("Task 4.1: ImporterPlatform", () => {
     fireEvent.click(screen.getByRole("button", { name: "Connect" }));
 
     expect(await screen.findByText("Set up connection")).toBeTruthy();
+  });
+
+  it("mobile ImporterPlatform uses the injected openExternalUrl for redirect connect", async () => {
+    const openExternalUrl = vi.fn(async () => {});
+    mocks.available.data = [
+      {
+        name: "Steam",
+        type: "steam",
+        authMode: "redirect",
+        isImporterViable: true,
+        isImporterWatchViable: false,
+        isPlaytimeImportViable: true,
+        isAchievementImportViable: true,
+        iconName: "steam",
+      },
+    ];
+    const initAuthSpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerInitRedirectAuthV1")
+      .mockResolvedValue({
+        authorizationUrl: "https://steam.example/authorize",
+        state: "state-1",
+      });
+
+    renderWithProviders(
+      <ImporterPlatform type={UserConnectionDto.type.STEAM} />,
+      { openExternalUrl },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+    expect(await screen.findByText("Set up connection")).toBeTruthy();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Connect with Steam" }),
+    );
+
+    await waitFor(() => {
+      expect(initAuthSpy).toHaveBeenCalledWith(
+        "steam",
+        expect.objectContaining({ isAutoImportEnabled: false }),
+      );
+      expect(openExternalUrl).toHaveBeenCalledWith(
+        "https://steam.example/authorize",
+      );
+    });
+  });
+
+  it("mobile ImporterPlatform uses the injected openExternalUrl for delegated sign-in", async () => {
+    const openExternalUrl = vi.fn(async () => {});
+    mocks.available.data = [
+      {
+        name: "Epic Games",
+        type: "epicgames",
+        authMode: "delegated_code",
+        isImporterViable: true,
+        isImporterWatchViable: false,
+        isPlaytimeImportViable: true,
+        isAchievementImportViable: false,
+        iconName: "epicgames",
+      },
+    ];
+    const initAuthSpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerInitRedirectAuthV1")
+      .mockResolvedValue({
+        authorizationUrl: "https://epic.example/authorize",
+        state: "state-1",
+      });
+
+    renderWithProviders(
+      <ImporterPlatform type={UserConnectionDto.type.EPICGAMES} />,
+      { openExternalUrl },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Connect" }));
+    expect(await screen.findByText("Set up connection")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Open Epic Games sign-in",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(initAuthSpy).toHaveBeenCalledWith(
+        "epicgames",
+        expect.objectContaining({ isAutoImportEnabled: false }),
+      );
+      expect(openExternalUrl).toHaveBeenCalledWith(
+        "https://epic.example/authorize",
+      );
+    });
   });
 });
 
