@@ -3,6 +3,7 @@ import { getActiveSupporterPerks } from "#@/components/supporter/perks/supporter
 import { SupporterBadge } from "#@/components/supporter/perks/SupporterBadge";
 import { Link } from "#@/util";
 import { AvatarProps, Group, GroupProps, Text, TextProps } from "@mantine/core";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { Break } from "../Break";
 import { UserAvatar } from "./UserAvatar";
 
@@ -27,29 +28,81 @@ export const UserAvatarGroup = ({
   const profileQuery = useUserProfile(userId);
   const perks = getActiveSupporterPerks(profileQuery.data);
   const onMobile = useOnMobile();
-  return (
-    <Link
-      href={`/profile/${profileQuery.data?.userId}`}
-      className={"inline-flex"}
-      tabIndex={linkTabIndex}
+  const wrap = groupProps?.wrap ?? (onMobile ? "nowrap" : "wrap");
+  const gap = groupProps?.gap ?? (onMobile ? undefined : 5);
+  const href = `/profile/${profileQuery.data?.userId}`;
+  const avatar = <UserAvatar {...avatarProps} userId={userId} />;
+  const username = (
+    <Text
+      c="var(--gn-text)"
+      lineClamp={2}
+      className={"break-words"}
+      {...textProps}
     >
-      <Group
-        wrap={onMobile ? "nowrap" : "wrap"}
-        gap={onMobile ? undefined : 5}
-        {...groupProps}
-      >
-        <UserAvatar {...avatarProps} userId={userId} />
-        {withHorizontalBreak && <Break />}
-        <Text
-          c="var(--gn-text)"
-          lineClamp={2}
-          className={"break-words"}
-          {...textProps}
+      {profileQuery.data?.username}
+    </Text>
+  );
+  const roleBadge = (
+    <UserRoleBadge
+      roles={profileQuery.data?.roles}
+      className={"relative z-[1]"}
+      tabIndex={linkTabIndex}
+    />
+  );
+  const supporterBadge = perks?.badge ? (
+    <SupporterBadge variant={"compact"} perks={perks} />
+  ) : null;
+
+  if (withHorizontalBreak) {
+    return (
+      <Group wrap={wrap} gap={gap} {...groupProps}>
+        <Link
+          href={href}
+          className={"inline-flex min-w-0 max-w-full"}
+          tabIndex={linkTabIndex}
         >
-          {profileQuery.data?.username}
-        </Text>
-        {perks?.badge && <SupporterBadge variant={"compact"} perks={perks} />}
+          {avatar}
+        </Link>
+        <Break />
+        <Group
+          wrap={"nowrap"}
+          gap={gap}
+          justify={groupProps?.justify}
+          className={"min-w-0 max-w-full"}
+        >
+          <Link
+            href={href}
+            className={"inline-flex min-w-0 max-w-full"}
+            tabIndex={linkTabIndex}
+          >
+            {username}
+          </Link>
+          {roleBadge}
+          {supporterBadge}
+        </Group>
       </Group>
-    </Link>
+    );
+  }
+
+  return (
+    <Group wrap={wrap} gap={gap} {...groupProps}>
+      <Link
+        href={href}
+        className={"inline-flex min-w-0 max-w-full"}
+        tabIndex={linkTabIndex}
+      >
+        <Group
+          wrap={wrap}
+          gap={gap}
+          justify={groupProps?.justify}
+          className={"min-w-0"}
+        >
+          {avatar}
+          {username}
+        </Group>
+      </Link>
+      {roleBadge}
+      {supporterBadge}
+    </Group>
   );
 };

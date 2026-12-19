@@ -1,5 +1,7 @@
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { IconMessages } from "@tabler/icons-react";
 import { ReviewCaptureContent } from "#@/components/review/captures/ReviewCaptureContent";
@@ -36,6 +38,7 @@ export function GameReviewCard({
 }: GameReviewCardProps) {
   const { t } = useTranslation();
   const onMobile = useOnMobile();
+  const profileQuery = useUserProfile(review.profileUserId);
   const layout = onMobile ? "mobile" : "web";
   const translation = useContentTranslation({
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
@@ -57,20 +60,23 @@ export function GameReviewCard({
     >
       {/* Figma: p4 header with a 24 px avatar, 8 gap and the actions menu. */}
       <header className="flex items-center justify-between gap-2 p-1">
-        <Link
-          href={`/profile/${review.profileUserId}`}
-          className="flex min-w-0 items-center gap-2"
-        >
-          <UserAvatar
-            userId={review.profileUserId}
-            profile={review.profile}
-            size={24}
-            radius="xl"
-          />
-          <span className="truncate text-[14px] leading-4 font-medium text-foreground">
-            {username}
-          </span>
-        </Link>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <Link
+            href={`/profile/${review.profileUserId}`}
+            className="flex min-w-0 items-center gap-2"
+          >
+            <UserAvatar
+              userId={review.profileUserId}
+              profile={review.profile}
+              size={24}
+              radius="xl"
+            />
+            <span className="truncate text-[14px] leading-4 font-medium text-foreground">
+              {username}
+            </span>
+          </Link>
+          <UserRoleBadge roles={profileQuery.data?.roles} />
+        </div>
         <ReviewListItemDropdownButton
           review={review}
           onEditStart={onEditStart}

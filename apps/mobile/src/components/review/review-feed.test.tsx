@@ -6,6 +6,7 @@ import {
   fireEvent,
   render,
   renderHook,
+  screen,
   waitFor,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -46,7 +47,10 @@ import {
 } from "../../../../../packages/ui/src/components/review/feed/useProfileReviewsFeed";
 import { ReviewFeedCursorFooter } from "../../../../../packages/ui/src/components/review/feed/ReviewFeedCursorFooter";
 import { ContextualReviewItem } from "../../../../../packages/ui/src/components/review/feed/ContextualReviewItem";
-import { ReviewCommentsThread } from "../../../../../packages/ui/src/components/review/feed/ReviewFeedComments";
+import {
+  FeedCommentRow,
+  ReviewCommentsThread,
+} from "../../../../../packages/ui/src/components/review/feed/ReviewFeedComments";
 import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
 
 vi.mock("@repo/locales", () => ({
@@ -1467,5 +1471,147 @@ describe("review feed hooks", () => {
       "c1",
       "c2",
     ]);
+  });
+});
+
+
+describe("review role badge placements", () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    );
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    vi.spyOn(
+      TranslationsService,
+      "translationControllerFindTranslationsV1",
+    ).mockResolvedValue([]);
+  });
+
+  it("shows a staff role badge outside the author link on game contextual reviews and hides it for plain users", async () => {
+    const staffClient = createClient();
+    staffClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["admin"],
+    });
+    const staffItem = makeContextualItem({
+      id: "role-game",
+      content: "<p>Bom demais</p>",
+    });
+    seedReviewStats(staffClient, staffItem);
+    const staffView = render(
+      <ContextualReviewItem item={staffItem} context={"game"} layout={"web"} />,
+      { wrapper: createComponentWrapper(staffClient) },
+    );
+    await waitFor(() =>
+      expect(
+        staffView.getByTestId("user-role-badge").getAttribute("data-role"),
+      ).toBe("admin"),
+    );
+    const badge = staffView.getByTestId("user-role-badge");
+    const authorLink = staffView.container.querySelector(
+      'a[href="/profile/user-1"]',
+    );
+    expect(authorLink?.contains(badge)).toBe(false);
+    cleanup();
+
+    const plainClient = createClient();
+    plainClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["user"],
+    });
+    const plainItem = makeContextualItem({
+      id: "role-game-user",
+      content: "<p>Bom demais</p>",
+    });
+    seedReviewStats(plainClient, plainItem);
+    const plainView = render(
+      <ContextualReviewItem item={plainItem} context={"game"} layout={"web"} />,
+      { wrapper: createComponentWrapper(plainClient) },
+    );
+    expect(plainView.container.textContent).toContain("Luna");
+    expect(plainView.queryByTestId("user-role-badge")).toBeNull();
+  });
+
+  it("shows no role badge on profile-context reviews because the game title is not a user", () => {
+    const client = createClient();
+    client.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["admin"],
+    });
+    const item = makeContextualItem({
+      id: "role-profile",
+      content: "<p>Bom demais</p>",
+    });
+    seedReviewStats(client, item);
+    const view = render(
+      <ContextualReviewItem item={item} context={"profile"} layout={"web"} />,
+      { wrapper: createComponentWrapper(client) },
+    );
+    expect(view.queryByTestId("user-role-badge")).toBeNull();
+  });
+
+  it("shows the staff role badge next to comment authors outside the profile link and hides it for plain users", async () => {
+    const comment = {
+      id: "comment-1",
+      profileUserId: "user-1",
+      content: "<p>Comentário</p>",
+      createdAt: "2026-12-15T12:00:00.000Z",
+    } as never;
+
+    const staffClient = createClient();
+    staffClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["mod"],
+    });
+    const staffView = render(<FeedCommentRow comment={comment} />, {
+      wrapper: createComponentWrapper(staffClient),
+    });
+    await waitFor(() =>
+      expect(
+        staffView.getByTestId("user-role-badge").getAttribute("data-role"),
+      ).toBe("mod"),
+    );
+    expect(staffView.container.textContent).toContain("Luna");
+    const badge = staffView.getByTestId("user-role-badge");
+    expect(
+      Array.from(staffView.container.querySelectorAll("a")).some((anchor) =>
+        anchor.contains(badge),
+      ),
+    ).toBe(false);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    cleanup();
+
+    const plainClient = createClient();
+    plainClient.setQueryData(["userProfile", "user-1", null], {
+      userId: "user-1",
+      username: "Luna",
+      roles: ["user"],
+    });
+    const plainView = render(<FeedCommentRow comment={comment} />, {
+      wrapper: createComponentWrapper(plainClient),
+    });
+    expect(plainView.container.textContent).toContain("Luna");
+    expect(plainView.queryByTestId("user-role-badge")).toBeNull();
   });
 });

@@ -41,5 +41,6 @@ export * from "./statistics/index";
 export * from "./supporter/index";
 export * from "./translation/index";
 export * from "./user-level/index";
+export * from "./user-role/index";
 export * from "./what-to-play/index";
 export * from "./wrapped/index";

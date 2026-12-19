@@ -184,10 +184,12 @@ function makeGroup(
   };
 }
 
-function renderWithProviders(ui: ReactNode) {
-  const queryClient = new QueryClient({
+function renderWithProviders(
+  ui: ReactNode,
+  queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
-  });
+  }),
+) {
 
   return {
     ...render(
@@ -594,6 +596,45 @@ describe("CaptureFeedCard", () => {
     expect(screen.queryByText("Spoiler de Outer Wilds")).toBeNull();
     expect(screen.getByAltText("Cena secreta")).toBeTruthy();
     expect(onOpenViewer).not.toHaveBeenCalled();
+  });
+
+  it("shows a staff role badge outside the author link and hides it for plain users", async () => {
+    function seededClient(roles: string[]) {
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+      });
+      client.setQueryData(["userProfile", "u1", null], {
+        userId: "u1",
+        username: "alice",
+        roles,
+      });
+      return client;
+    }
+
+    const staffView = renderWithProviders(
+      <CaptureFeedCard group={makeGroup([makeCapture()])} onOpenViewer={vi.fn()} />,
+      seededClient(["mod"]),
+    );
+    await waitFor(() =>
+      expect(
+        staffView.getByTestId("user-role-badge").getAttribute("data-role"),
+      ).toBe("mod"),
+    );
+    const badge = staffView.getByTestId("user-role-badge");
+    const authorLink = staffView.container.querySelector(
+      'a[href="/profile/u1"]',
+    );
+    expect(authorLink?.contains(badge)).toBe(false);
+    cleanup();
+
+    const plainView = renderWithProviders(
+      <CaptureFeedCard group={makeGroup([makeCapture()])} onOpenViewer={vi.fn()} />,
+      seededClient(["user"]),
+    );
+    await waitFor(() =>
+      expect(plainView.container.textContent).toContain("alice"),
+    );
+    expect(plainView.queryByTestId("user-role-badge")).toBeNull();
   });
 });
 

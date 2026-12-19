@@ -6480,6 +6480,23 @@
       "xp": "{{exp}} / {{cost}} XP"
     }
   },
+  "userRoles": {
+    "badge": {
+      "ariaLabel": "{{role}}. Ver detalhes do cargo."
+    },
+    "admin": {
+      "label": "Administrador",
+      "description": "Administra o GameNode e sua comunidade."
+    },
+    "mod": {
+      "label": "Moderador",
+      "description": "Analisa denúncias e ajuda a manter a comunidade segura."
+    },
+    "editor": {
+      "label": "Editor",
+      "description": "Curadoria de conteúdo do blog e conquistas."
+    }
+  },
   "view": {
     "compact": "Visualização Compacta",
     "detailed": "Visualização Detalhada",

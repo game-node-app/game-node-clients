@@ -18,6 +18,7 @@ import { invalidateCommentSourceQueries } from "#@/components/comment/util/inval
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { createErrorNotification, Link } from "#@/util";
 import styles from "./ReviewFeed.module.css";
 import { getFeedLocale, getRelativeReviewTime } from "./feedModel";
@@ -56,6 +57,7 @@ export function FeedCommentRow({ comment }: { comment: UserComment }) {
           >
             {username}
           </Link>
+          <UserRoleBadge roles={profileQuery.data?.roles} />
           <span className={styles.commentTime}>{time}</span>
         </div>
         <RichTextContent

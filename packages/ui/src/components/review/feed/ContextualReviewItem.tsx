@@ -11,6 +11,8 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { useUserLike } from "#@/components/statistics/hooks/useUserLike";
@@ -233,6 +235,9 @@ export function ContextualReviewItem({
 }: ContextualReviewItemProps) {
   const { t, i18n } = useTranslation();
   const userId = useUserId();
+  const profileQuery = useUserProfile(item.profileUserId, {
+    enabled: context === "game",
+  });
   const translation = useContentTranslation({
     sourceType: FindTranslationsRequestDto.sourceType.REVIEW,
     sourceId: item.id,
@@ -323,6 +328,11 @@ export function ContextualReviewItem({
         {item.game.name}
       </Link>
     );
+
+  const roleBadge =
+    context === "game" ? (
+      <UserRoleBadge roles={profileQuery.data?.roles} />
+    ) : null;
 
   const time = timeLabel ? (
     <span
@@ -431,7 +441,14 @@ export function ContextualReviewItem({
             data-slot={"contextual-review-identity"}
           >
             {visual}
-            {name}
+            {context === "game" ? (
+              <div className={styles.identityNameRow}>
+                {name}
+                {roleBadge}
+              </div>
+            ) : (
+              name
+            )}
             {time}
           </aside>
           <div className={styles.content}>
@@ -464,6 +481,7 @@ export function ContextualReviewItem({
         <div className={styles.compactText}>
           <div className={styles.compactNameRow}>
             {name}
+            {roleBadge}
             {time}
           </div>
           {starsContext}

@@ -23,13 +23,20 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({
-    t: (key: string) =>
+    t: (key: string, values?: Record<string, unknown>) =>
       (
-        ({
-          "supporter.badge.label": "Supporter",
-          "supporter.titles.night_owl": "Night Owl",
-        }) as Record<string, string>
-      )[key] ?? key,
+        (
+          ({
+            "supporter.badge.label": "Supporter",
+            "supporter.titles.night_owl": "Night Owl",
+            "userRoles.badge.ariaLabel": "{{role}}. View role details.",
+            "userRoles.admin.label": "Administrator",
+            "userRoles.editor.label": "Editor",
+          }) as Record<string, string>
+        )[key] ?? key
+      ).replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
+        String(values?.[name] ?? ""),
+      ),
   }),
   useI18nContext: () => ({ language: "en" }),
 }));
@@ -73,6 +80,7 @@ vi.mock(
 
 const baseProfile = {
   customCoverMode: "any",
+  roles: ["user"],
   userId: "u1",
   username: "alice",
   bio: "",
@@ -98,9 +106,11 @@ const COVER_CAPTURE = {
 function setProfile(
   preferences: SupporterPreferencesResponseDto | null,
   isSupporter = preferences != null,
+  roles: Array<"admin" | "user" | "mod" | "editor"> = ["user"],
 ) {
   mocks.profile = {
     ...baseProfile,
+    roles,
     isSupporter,
     supporterPreferences: preferences,
   };
@@ -371,6 +381,27 @@ describe("ProfileUserInfoWithBanner supporter perks", () => {
     ]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
+  });
+
+  it.each(["admin", "editor"] as const)(
+    "shows the %s role badge in the header",
+    (role) => {
+      setProfile(DEFAULT_SUPPORTER_PREFERENCES, true, [role]);
+
+      renderHeader();
+
+      expect(screen.getByTestId("user-role-badge").getAttribute("data-role")).toBe(
+        role,
+      );
+    },
+  );
+
+  it("hides the role badge for a user-only profile", () => {
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES, true, ["user"]);
+
+    renderHeader();
+
+    expect(screen.queryByTestId("user-role-badge")).toBeNull();
   });
 
   it("puts the accent CSS variables on the root only for active perks", () => {

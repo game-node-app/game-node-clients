@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import React from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -127,10 +127,12 @@ function makeReview(
   } as unknown as Review;
 }
 
-function renderWithProviders(ui: React.ReactElement) {
-  const client = new QueryClient({
+function renderWithProviders(
+  ui: React.ReactElement,
+  client = new QueryClient({
     defaultOptions: { queries: { retry: false, retryDelay: 0 } },
-  });
+  }),
+) {
   return render(
     <I18nProvider language="pt-BR">
       <MantineProvider>
@@ -206,6 +208,44 @@ describe("review reader capture surfaces", () => {
       view.container.querySelector('[data-slot="review-capture-more"]')
         ?.textContent,
     ).toContain("+1");
+  });
+
+  it("shows a staff role badge outside the author link in GameReviewCard and hides it for plain users", async () => {
+    function seededClient(roles: string[]) {
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+      });
+      client.setQueryData(["userProfile", "user-1", "user-1"], {
+        userId: "user-1",
+        username: "Luna",
+        roles,
+      });
+      return client;
+    }
+
+    const review = makeReview("review-role", "<p>Bom demais</p>");
+    const staffView = renderWithProviders(
+      <GameReviewCard review={review} />,
+      seededClient(["admin"]),
+    );
+    await waitFor(() =>
+      expect(
+        staffView.getByTestId("user-role-badge").getAttribute("data-role"),
+      ).toBe("admin"),
+    );
+    const badge = staffView.getByTestId("user-role-badge");
+    const authorLink = staffView.container.querySelector(
+      'a[href="/profile/user-1"]',
+    );
+    expect(authorLink?.contains(badge)).toBe(false);
+    cleanup();
+
+    const plainView = renderWithProviders(
+      <GameReviewCard review={makeReview("review-role-user", "<p>Bom demais</p>")} />,
+      seededClient(["user"]),
+    );
+    expect(plainView.container.textContent).toContain("Luna");
+    expect(plainView.queryByTestId("user-role-badge")).toBeNull();
   });
 
   it("renders review captures in the collection review list item", () => {

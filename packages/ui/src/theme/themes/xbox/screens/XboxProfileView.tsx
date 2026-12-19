@@ -21,6 +21,7 @@ import { SupporterPresenceChip } from "#@/components/supporter/perks/SupporterPr
 import { SupporterTitle } from "#@/components/supporter/perks/SupporterTitle";
 import { getActiveSupporterPerks } from "#@/components/supporter/perks/supporterPerks";
 import { useUserLevel } from "#@/components/user-level/hooks/useUserLevel";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { useRouter } from "#@/util/link";
 import { getS3StoredUpload } from "#@/util/getServerStoredImages";
 import { Button, Text, Title } from "@mantine/core";
@@ -165,6 +166,7 @@ const XboxProfileView = ({
             <Title order={1} className={classes.gamertag}>
               {profile.username}
             </Title>
+            <UserRoleBadge roles={profile.roles} />
             {perks?.badge && <SupporterBadge variant={"full"} perks={perks} />}
             {perks?.liveProfile && (
               <SupporterPresenceChip userId={userId} perks={perks} />

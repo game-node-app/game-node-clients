@@ -16,12 +16,18 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({
-    t: (key: string) =>
+    t: (key: string, values?: Record<string, unknown>) =>
       (
-        ({
-          "supporter.badge.label": "Supporter",
-        }) as Record<string, string>
-      )[key] ?? key,
+        (
+          ({
+            "supporter.badge.label": "Supporter",
+            "userRoles.badge.ariaLabel": "{{role}}. View role details.",
+            "userRoles.admin.label": "Administrator",
+          }) as Record<string, string>
+        )[key] ?? key
+      ).replace(/\{\{(\w+)\}\}/g, (_, name: string) =>
+        String(values?.[name] ?? ""),
+      ),
   }),
   useI18nContext: () => ({ language: "en" }),
 }));
@@ -48,9 +54,13 @@ vi.mock(
   }),
 );
 
-function setProfile(preferences: SupporterPreferencesResponseDto | null) {
+function setProfile(
+  preferences: SupporterPreferencesResponseDto | null,
+  roles: Array<"admin" | "user" | "mod" | "editor"> = ["user"],
+) {
   mocks.profile = {
     customCoverMode: "any",
+    roles,
     isSupporter: preferences != null,
     supporterPreferences: preferences,
     userId: "u1",
@@ -163,5 +173,90 @@ describe("UserAvatarGroup supporter badge", () => {
     render(<UserAvatarGroup userId={"u1"} />, { wrapper: Wrapper });
 
     expect(mocks.presenceCalls).toBe(0);
+  });
+
+  it("shows the role badge for a staff role outside the profile link", () => {
+    setProfile({ ...DEFAULT_SUPPORTER_PREFERENCES, showBadge: true }, [
+      "admin",
+    ]);
+
+    render(<UserAvatarGroup userId={"u1"} />, { wrapper: Wrapper });
+
+    const badge = screen.getByTestId("user-role-badge");
+    expect(badge.getAttribute("data-role")).toBe("admin");
+    expect(badge.getAttribute("aria-label")).toBe(
+      "Administrator. View role details.",
+    );
+
+    const profileLink = screen.getByRole("link");
+    expect(profileLink.contains(badge)).toBe(false);
+    expect(profileLink.className).not.toContain("contents");
+    expect(badge.className).toContain("relative");
+    expect(badge.className).toContain("z-[1]");
+  });
+
+  it("keeps badges in the username row when the avatar breaks above it", () => {
+    setProfile({ ...DEFAULT_SUPPORTER_PREFERENCES, showBadge: true }, [
+      "admin",
+    ]);
+
+    render(
+      <UserAvatarGroup
+        userId={"u1"}
+        withHorizontalBreak
+        groupProps={{ justify: "center" }}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    const badge = screen.getByTestId("user-role-badge");
+    const links = screen.getAllByRole("link");
+    expect(links.length).toBe(2);
+    expect(links.every((link) => !link.contains(badge))).toBe(true);
+
+    const usernameLink = screen.getByText("alice").closest("a");
+    expect(usernameLink?.parentElement?.contains(badge)).toBe(true);
+    expect(
+      usernameLink?.parentElement?.contains(
+        screen.getByTestId("supporter-badge-compact"),
+      ),
+    ).toBe(true);
+  });
+
+  it("forwards the requested alignment to the inner group", () => {
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES, ["user"]);
+
+    render(
+      <UserAvatarGroup
+        userId={"u1"}
+        withHorizontalBreak={false}
+        groupProps={{ justify: "center" }}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    const profileLink = screen.getByRole("link");
+    const innerGroup = profileLink.firstElementChild as HTMLElement;
+    expect(innerGroup.style.getPropertyValue("--group-justify")).toBe("center");
+  });
+
+  it("keeps decorative duplicate badges out of the tab order", () => {
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES, ["mod"]);
+
+    render(<UserAvatarGroup userId={"u1"} linkTabIndex={-1} />, {
+      wrapper: Wrapper,
+    });
+
+    expect(
+      screen.getByTestId("user-role-badge").getAttribute("tabindex"),
+    ).toBe("-1");
+  });
+
+  it("shows no role badge for a user-only profile", () => {
+    setProfile(DEFAULT_SUPPORTER_PREFERENCES, ["user"]);
+
+    render(<UserAvatarGroup userId={"u1"} />, { wrapper: Wrapper });
+
+    expect(screen.queryByTestId("user-role-badge")).toBeNull();
   });
 });

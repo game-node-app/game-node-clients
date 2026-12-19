@@ -14,6 +14,8 @@ import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { ReviewCaptureContent } from "#@/components/review/captures/ReviewCaptureContent";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { useUserLike } from "#@/components/statistics/hooks/useUserLike";
@@ -111,6 +113,7 @@ function ReviewHeader({
   timeLabel: string;
 }) {
   const { t } = useTranslation();
+  const profileQuery = useUserProfile(item.profileUserId);
   const username = item.profile?.username ?? item.profile?.slug ?? "";
 
   return (
@@ -129,6 +132,7 @@ function ReviewHeader({
           />
           <span className={styles.reviewAuthorName}>{username}</span>
         </Link>
+        <UserRoleBadge roles={profileQuery.data?.roles} />
         {timeLabel && <span className={styles.reviewTime}>{timeLabel}</span>}
       </div>
       <div className={styles.reviewMenu}>
@@ -292,6 +296,7 @@ function ScoreOnlyCardContent({
   onOpenFocus?: (item: ReviewFeedItemDto) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const profileQuery = useUserProfile(item.profileUserId);
   const locale = getFeedLocale(i18n.resolvedLanguage || i18n.language || "en");
   const username = item.profile?.username ?? "";
   const time = getRelativeReviewTime(item.createdAt, locale, t);
@@ -334,10 +339,13 @@ function ScoreOnlyCardContent({
           size={14}
           className={cn(styles.scoreCardStars, "gap-[1.75px]")}
         />
-        <p className={styles.scoreCardMeta}>
-          <Link href={`/profile/${item.profileUserId}`}>{username}</Link>
-          {time ? ` · ${time}` : ""}
-        </p>
+        <div className={styles.scoreCardMetaRow}>
+          <p className={styles.scoreCardMeta}>
+            <Link href={`/profile/${item.profileUserId}`}>{username}</Link>
+            {time ? ` · ${time}` : ""}
+          </p>
+          <UserRoleBadge roles={profileQuery.data?.roles} />
+        </div>
       </div>
     </>
   );

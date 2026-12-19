@@ -12,6 +12,7 @@ import {
   ContentTranslationToggle,
 } from "#@/components/translation/view/ContentTranslationToggle";
 import { useUserLevel } from "#@/components/user-level/hooks/useUserLevel";
+import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { Box, Group, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
@@ -87,6 +88,7 @@ const ProfileUserInfo = ({ profile, perks }: Props) => {
             >
               {username}
             </Title>
+            <UserRoleBadge roles={profile.roles} />
             {perks?.badge && <SupporterBadge variant="full" perks={perks} />}
             {perks?.liveProfile && (
               <SupporterPresenceChip userId={userId} perks={perks} />
