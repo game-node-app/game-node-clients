@@ -3803,6 +3803,12 @@ export type TranslationSchema = {
         openPrivacy: string;
         tryAgain: string;
       };
+      errorState: {
+        reauthRequired: string;
+        throttled: string;
+        unavailable: string;
+        generic: string;
+      };
       mobileSelection: {
         selectedCount_one: string;
         selectedCount_other: string;

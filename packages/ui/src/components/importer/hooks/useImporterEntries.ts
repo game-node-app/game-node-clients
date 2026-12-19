@@ -14,6 +14,7 @@ import type {
   ExtendedUseQueryResult,
 } from "#@/util/types/ExtendedUseQueryResult";
 import {
+  getImporterQueueErrorKind,
   isPrivateLibraryError,
   type ImporterOrderBy,
 } from "#@/components/importer/util/importerFormat";
@@ -169,7 +170,9 @@ export function useInfiniteImporterEntries({
         lastPage.pagination?.hasNextPage ? allPages.length * limit : undefined,
       placeholderData: keepPreviousData,
       retry: (failureCount, error) =>
-        !isPrivateLibraryError(error) && failureCount < 1,
+        !isPrivateLibraryError(error) &&
+        getImporterQueueErrorKind(error) === "generic" &&
+        failureCount < 1,
       enabled,
     }),
     queryKey,

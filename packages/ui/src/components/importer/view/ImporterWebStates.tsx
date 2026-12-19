@@ -1,8 +1,16 @@
 import { Link } from "#@/util";
 import { useOpenExternalUrl } from "#@/context";
+import {
+  getImporterQueueErrorCopyKey,
+  type ImporterQueueErrorKind,
+} from "#@/components/importer/util/importerFormat";
 import { Button, Skeleton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { IconCircleCheck, IconLock } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconCircleCheck,
+  IconLock,
+} from "@tabler/icons-react";
 
 const SKELETON_ROW_COUNT = 8;
 
@@ -88,6 +96,75 @@ const ImporterWebAllImported = ({
       <p className={"m-0 max-w-[420px] text-[12px] text-dimmed-1"}>
         {t("importer.redesign.allImported.webTip", { source: sourceName })}
       </p>
+    </div>
+  );
+};
+
+export interface ImporterWebErrorStateProps {
+  sourceName: string;
+  errorKind: ImporterQueueErrorKind;
+  isRetrying: boolean;
+  onRetry: () => void;
+  onReconnect: () => void;
+}
+
+/** W-error · the provider sync failed or the queue could not be read. */
+const ImporterWebErrorState = ({
+  sourceName,
+  errorKind,
+  isRetrying,
+  onRetry,
+  onReconnect,
+}: ImporterWebErrorStateProps) => {
+  const { t } = useTranslation();
+  const requiresReauth = errorKind === "reauth_required";
+
+  return (
+    <div
+      className={"flex flex-col items-center gap-4 py-8 text-center"}
+      data-slot="importer-web-error"
+      data-error-kind={errorKind}
+    >
+      <div
+        className={"flex size-14 items-center justify-center rounded-full"}
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--gn-status-danger-text) 12%, transparent)",
+        }}
+      >
+        <IconAlertTriangle size={26} className={"text-status-danger-text"} />
+      </div>
+
+      <h2 className={"m-0 text-[20px] font-semibold text-foreground"}>
+        {t("importer.emptyStates.error")}
+      </h2>
+
+      <p className={"m-0 max-w-[460px] text-[14px] text-subtle"}>
+        {t(getImporterQueueErrorCopyKey(errorKind), { source: sourceName })}
+      </p>
+
+      <div className={"flex flex-wrap items-center justify-center gap-3"}>
+        {requiresReauth && (
+          <Button
+            size={"sm"}
+            radius={"xs"}
+            disabled={isRetrying}
+            onClick={onReconnect}
+          >
+            {t("importer.connection.reconnect")}
+          </Button>
+        )}
+        <Button
+          size={"sm"}
+          radius={"xs"}
+          variant={requiresReauth ? "default" : undefined}
+          loading={isRetrying}
+          disabled={isRetrying}
+          onClick={onRetry}
+        >
+          {t("importer.redesign.privateLibrary.tryAgain")}
+        </Button>
+      </div>
     </div>
   );
 };
@@ -206,6 +283,7 @@ const ImporterWebPrivateLibrary = ({
 
 export {
   ImporterWebAllImported,
+  ImporterWebErrorState,
   ImporterWebLoadingSkeleton,
   ImporterWebPrivateLibrary,
 };

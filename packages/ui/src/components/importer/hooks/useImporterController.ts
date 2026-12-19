@@ -14,10 +14,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useOwnUserConnectionByType } from "#@/components/connections/hooks/useOwnUserConnectionByType";
+import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
+import { isConnectionSyncFailed } from "#@/components/connections/util/connectionSyncState";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { useInfiniteImporterEntries } from "#@/components/importer/hooks/useImporterEntries";
 import {
+  getImporterQueueErrorKind,
   getProviderPrivacyUrl,
   IMPORTER_VALID_SOURCES,
   isPrivateLibraryError,
@@ -103,6 +106,8 @@ export function useImporterController({
   const connectionQuery = useOwnUserConnectionByType(
     normalizedSource as ConnectionCreateDto.type,
   );
+  const connection = connectionQuery.data;
+  const retrySync = useRetryConnectionSync();
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearchInput] = useDebouncedValue(searchInput, 250);
@@ -132,6 +137,7 @@ export function useImporterController({
   );
   const [progress, setProgress] = useState<ImporterProgressState | null>(null);
   const [isIgnoring, setIsIgnoring] = useState(false);
+  const [isRetryingQueue, setIsRetryingQueue] = useState(false);
   const stopRequestedRef = useRef(false);
 
   const entriesQuery = useInfiniteImporterEntries({
@@ -705,6 +711,21 @@ export function useImporterController({
     }
   }
 
+  async function retryQueue() {
+    if (isRetryingQueue) return;
+    setIsRetryingQueue(true);
+    try {
+      // Retrying from inside a source also clears a failed sync on the server,
+      // so the connection stops reporting a failure once the entries read succeeds.
+      if (isConnectionSyncFailed(connection)) {
+        await retrySync.mutateAsync(connection!.type).catch(() => {});
+      }
+      await entriesQuery.refetch();
+    } finally {
+      setIsRetryingQueue(false);
+    }
+  }
+
   let screenState: ImporterScreenState;
   if (!isValidSource) {
     screenState = "invalid";
@@ -715,7 +736,7 @@ export function useImporterController({
     isPrivateLibraryError(entriesQuery.error)
   ) {
     screenState = "private";
-  } else if (entriesQuery.isError && items.length === 0) {
+  } else if (entriesQuery.isError) {
     screenState = "error";
   } else if (
     !debouncedSearch &&
@@ -729,7 +750,10 @@ export function useImporterController({
     screenState = "ready";
   }
 
-  const connection = connectionQuery.data;
+  const queueErrorKind = getImporterQueueErrorKind(
+    entriesQuery.error,
+    connection,
+  );
   const sourceName = isValidSource
     ? getConnectionName(normalizedSource as UserConnectionDto.type)
     : source.charAt(0).toUpperCase() + source.slice(1);
@@ -756,6 +780,9 @@ export function useImporterController({
     phase,
     progress,
     screenState,
+    queueErrorKind,
+    retryQueue,
+    isRetryingQueue,
     rowStates,
     getRowState,
     initialStatus,

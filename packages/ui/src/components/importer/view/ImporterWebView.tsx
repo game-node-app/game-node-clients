@@ -1,16 +1,17 @@
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
-import { isConnectionSyncFailed } from "#@/components/connections/util/connectionSyncState";
-import { useRetryConnectionSync } from "#@/components/connections/hooks/useRetryConnectionSync";
 import { useImporterController } from "#@/components/importer/hooks/useImporterController";
 import {
   getImporterStatusOptions,
   type ImporterOrderBy,
 } from "#@/components/importer/util/importerFormat";
+import { PreferencesConnectionModal } from "#@/components/preferences/handlers/connections/PreferencesConnectionModal";
+import { useOpenExternalUrl } from "#@/context";
 import { cn } from "#@/util";
-import { Button, Select, TextInput } from "@mantine/core";
+import type { UserConnectionDto } from "@repo/wrapper/server";
+import { Select, TextInput } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { IconChevronDown, IconLoader2, IconSearch } from "@tabler/icons-react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ImporterCheckbox } from "./ImporterCheckbox";
 import { ImporterSourceIcon } from "./ImporterSourceIcon";
 import { ImporterWebFooter } from "./ImporterWebFooter";
@@ -19,6 +20,7 @@ import {
   type ImporterWebRowStatus,
 } from "./ImporterWebGameRow";
 import {
+  ImporterWebErrorState,
   ImporterWebAllImported,
   ImporterWebLoadingSkeleton,
   ImporterWebPrivateLibrary,
@@ -45,6 +47,9 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
     entriesQuery,
     items,
     summary,
+    queueErrorKind,
+    retryQueue,
+    isRetryingQueue,
     activeOrderBy,
     setOrderBy,
     searchInput,
@@ -70,17 +75,8 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
   } = controller;
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const retrySync = useRetryConnectionSync();
-
-  // Retrying from inside a source also clears a failed sync on the server, so
-  // the connection stops reporting a failure once the entries read succeeds.
-  const retryFromConnection = async () => {
-    if (isConnectionSyncFailed(connection)) {
-      await retrySync.mutateAsync(connection!.type).catch(() => {});
-    }
-
-    await entriesQuery.refetch();
-  };
+  const openExternalUrl = useOpenExternalUrl();
+  const [connectionModalOpened, setConnectionModalOpened] = useState(false);
 
   const sortOptions = useMemo(() => {
     const options: Array<{ value: ImporterOrderBy; label: string }> = [];
@@ -238,28 +234,33 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
           username={connectionUsername}
           privacyUrl={privacyUrl}
           onRetry={() => {
-            void retryFromConnection();
+            void retryQueue();
           }}
         />
       )}
 
       {screenState === "error" && (
-        <div className={"flex flex-col items-center gap-3 py-8"}>
-          <CenteredErrorMessage
-            error={entriesQuery.error ?? undefined}
-            message={t("importer.emptyStates.error")}
-          />
-          <Button
-            size={"sm"}
-            radius={"xs"}
-            variant={"default"}
-            onClick={() => {
-              void retryFromConnection();
-            }}
-          >
-            {t("importer.redesign.privateLibrary.tryAgain")}
-          </Button>
-        </div>
+        <ImporterWebErrorState
+          sourceName={sourceName}
+          errorKind={queueErrorKind}
+          isRetrying={isRetryingQueue}
+          onRetry={() => {
+            void retryQueue();
+          }}
+          onReconnect={() => setConnectionModalOpened(true)}
+        />
+      )}
+
+      {connectionModalOpened && (
+        <PreferencesConnectionModal
+          type={
+            connection?.type ??
+            (normalizedSource as unknown as UserConnectionDto.type)
+          }
+          opened={connectionModalOpened}
+          onClose={() => setConnectionModalOpened(false)}
+          onRedirect={openExternalUrl}
+        />
       )}
 
       {screenState === "invalid" && (

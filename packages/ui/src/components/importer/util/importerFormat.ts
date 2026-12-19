@@ -2,6 +2,8 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import type { TFunction } from "i18next";
 import { ImporterBatchImportRequestDto } from "@repo/wrapper/server";
+import type { OwnUserConnectionDto } from "@repo/wrapper/server";
+import { isConnectionReauthRequired } from "#@/components/connections/util/connectionSyncState";
 import "dayjs/locale/pt-br";
 
 dayjs.extend(relativeTime);
@@ -54,6 +56,58 @@ export function isPrivateLibraryError(err: unknown): boolean {
     typeof candidate.message === "string" &&
     /private/i.test(candidate.message)
   );
+}
+
+export type ImporterQueueErrorKind =
+  | "reauth_required"
+  | "throttled"
+  | "unavailable"
+  | "generic";
+
+/**
+ * Maps the server's typed provider-sync errors to the recovery the importer
+ * screen can offer. A connection that needs reauthentication always wins over
+ * the queue error because retrying the queue cannot succeed until it reconnects.
+ */
+export function getImporterQueueErrorKind(
+  err: unknown,
+  connection?: OwnUserConnectionDto | null,
+): ImporterQueueErrorKind {
+  if (isConnectionReauthRequired(connection)) {
+    return "reauth_required";
+  }
+
+  if (typeof err === "object" && err !== null) {
+    const candidate = err as ImporterErrorLike;
+    const errorCode = candidate.body?.errorCode;
+
+    if (errorCode === "REAUTH_REQUIRED") {
+      return "reauth_required";
+    }
+    if (errorCode === "PROVIDER_THROTTLED" || candidate.status === 429) {
+      return "throttled";
+    }
+    if (errorCode === "PROVIDER_UNAVAILABLE" || candidate.status === 503) {
+      return "unavailable";
+    }
+  }
+
+  return "generic";
+}
+
+export function getImporterQueueErrorCopyKey(
+  errorKind: ImporterQueueErrorKind,
+) {
+  switch (errorKind) {
+    case "reauth_required":
+      return "importer.redesign.errorState.reauthRequired" as const;
+    case "throttled":
+      return "importer.redesign.errorState.throttled" as const;
+    case "unavailable":
+      return "importer.redesign.errorState.unavailable" as const;
+    default:
+      return "importer.redesign.errorState.generic" as const;
+  }
 }
 
 /**

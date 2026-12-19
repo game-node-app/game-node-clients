@@ -1,7 +1,12 @@
 import { Button } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { useOpenExternalUrl } from "@repo/ui";
 import {
+  getImporterQueueErrorCopyKey,
+  useOpenExternalUrl,
+  type ImporterQueueErrorKind,
+} from "@repo/ui";
+import {
+  IconAlertTriangle,
   IconCircleCheck,
   IconExternalLink,
   IconLock,
@@ -111,6 +116,74 @@ export function MobileImporterAllImported({
       <p className="max-w-[280px] text-[12px] leading-[17px] text-dimmed-1">
         {t("importer.redesign.allImported.mobileTip", { source: sourceName })}
       </p>
+    </div>
+  );
+}
+
+interface ErrorStateProps {
+  sourceName: string;
+  errorKind: ImporterQueueErrorKind;
+  isRetrying: boolean;
+  onRetry: () => void;
+  onReconnect: () => void;
+}
+
+/** M-error: provider sync failed or the queue could not be read. */
+export function MobileImporterErrorState({
+  sourceName,
+  errorKind,
+  isRetrying,
+  onRetry,
+  onReconnect,
+}: ErrorStateProps) {
+  const { t } = useTranslation();
+  const requiresReauth = errorKind === "reauth_required";
+
+  return (
+    <div
+      className="flex flex-col items-center gap-4 px-4 pt-[32px] text-center"
+      data-error-kind={errorKind}
+    >
+      <span
+        className="flex size-14 items-center justify-center rounded-full"
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--gn-status-danger-text) 12%, transparent)",
+        }}
+      >
+        <IconAlertTriangle size={28} className="text-status-danger-text" />
+      </span>
+      <h2 className="text-[18px] font-semibold leading-[26px] text-chalk">
+        {t("importer.emptyStates.error")}
+      </h2>
+      <p className="max-w-[310px] text-[14px] leading-[20px] text-subtle">
+        {t(getImporterQueueErrorCopyKey(errorKind), { source: sourceName })}
+      </p>
+      <div className="flex w-full flex-col gap-2">
+        {requiresReauth ? (
+          <Button
+            fullWidth
+            h={44}
+            radius="xs"
+            disabled={isRetrying}
+            onClick={onReconnect}
+          >
+            {t("importer.connection.reconnect")}
+          </Button>
+        ) : null}
+        <Button
+          fullWidth
+          h={44}
+          radius="xs"
+          variant={requiresReauth ? "default" : undefined}
+          leftSection={<IconRefresh size={16} />}
+          loading={isRetrying}
+          disabled={isRetrying}
+          onClick={onRetry}
+        >
+          {t("importer.redesign.privateLibrary.tryAgain")}
+        </Button>
+      </div>
     </div>
   );
 }

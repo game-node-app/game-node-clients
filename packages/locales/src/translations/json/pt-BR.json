@@ -3799,6 +3799,12 @@
         "openPrivacy": "Abrir privacidade da {{source}}",
         "tryAgain": "Tentar novamente"
       },
+      "errorState": {
+        "reauthRequired": "Sua sessão da {{source}} expirou. Reconecte sua conta para continuar importando.",
+        "throttled": "A {{source}} está limitando solicitações no momento. Aguarde um pouco e tente novamente.",
+        "unavailable": "A {{source}} está indisponível no momento. Tente novamente em alguns minutos.",
+        "generic": "Não foi possível carregar sua fila de importação da {{source}}. Tente novamente."
+      },
       "mobileSelection": {
         "selectedCount_one": "{{count}} selecionado",
         "selectedCount_other": "{{count}} selecionados"
