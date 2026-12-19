@@ -174,8 +174,62 @@ export interface ImporterWebPrivateLibraryProps {
   sourceName: string;
   username?: string | null;
   privacyUrl: string | null;
+  isRetrying: boolean;
   onRetry: () => void;
 }
+
+/** Inline banner for a failed next page or a refetch while an active flow stays mounted. */
+const ImporterWebInlineError = ({
+  sourceName,
+  errorKind,
+  isRetrying,
+  onRetry,
+  onReconnect,
+}: ImporterWebErrorStateProps) => {
+  const { t } = useTranslation();
+  const requiresReauth = errorKind === "reauth_required";
+
+  return (
+    <div
+      role={"alert"}
+      className={
+        "flex w-full flex-wrap items-center gap-3 rounded-[8px] border border-solid bg-paper-7 px-4 py-3"
+      }
+      data-slot="importer-web-inline-error"
+      data-error-kind={errorKind}
+    >
+      <IconAlertTriangle
+        size={18}
+        className={"shrink-0 text-status-danger-text"}
+      />
+      <p className={"m-0 min-w-[200px] flex-1 text-[13px] text-chalk"}>
+        {t(getImporterQueueErrorCopyKey(errorKind), { source: sourceName })}
+      </p>
+      <div className={"flex flex-wrap items-center gap-2"}>
+        {requiresReauth && (
+          <Button
+            size={"xs"}
+            radius={"xs"}
+            disabled={isRetrying}
+            onClick={onReconnect}
+          >
+            {t("importer.connection.reconnect")}
+          </Button>
+        )}
+        <Button
+          size={"xs"}
+          radius={"xs"}
+          variant={requiresReauth ? "default" : undefined}
+          loading={isRetrying}
+          disabled={isRetrying}
+          onClick={onRetry}
+        >
+          {t("importer.redesign.privateLibrary.tryAgain")}
+        </Button>
+      </div>
+    </div>
+  );
+};
 
 /** W4 · the source refused to expose the library. */
 const ImporterWebPrivateLibrary = ({
@@ -183,6 +237,7 @@ const ImporterWebPrivateLibrary = ({
   sourceName,
   username,
   privacyUrl,
+  isRetrying,
   onRetry,
 }: ImporterWebPrivateLibraryProps) => {
   const { t } = useTranslation();
@@ -259,7 +314,13 @@ const ImporterWebPrivateLibrary = ({
       </div>
 
       <div className={"flex flex-wrap items-center justify-center gap-3"}>
-        <Button size={"sm"} radius={"xs"} onClick={onRetry}>
+        <Button
+          size={"sm"}
+          radius={"xs"}
+          loading={isRetrying}
+          disabled={isRetrying}
+          onClick={onRetry}
+        >
           {t("importer.redesign.privateLibrary.tryAgain")}
         </Button>
         {privacyUrl != null && (
@@ -284,6 +345,7 @@ const ImporterWebPrivateLibrary = ({
 export {
   ImporterWebAllImported,
   ImporterWebErrorState,
+  ImporterWebInlineError,
   ImporterWebLoadingSkeleton,
   ImporterWebPrivateLibrary,
 };

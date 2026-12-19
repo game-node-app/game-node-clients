@@ -138,6 +138,7 @@ export function useImporterController({
   const [progress, setProgress] = useState<ImporterProgressState | null>(null);
   const [isIgnoring, setIsIgnoring] = useState(false);
   const [isRetryingQueue, setIsRetryingQueue] = useState(false);
+  const retryQueueRef = useRef(false);
   const stopRequestedRef = useRef(false);
 
   const entriesQuery = useInfiniteImporterEntries({
@@ -712,7 +713,8 @@ export function useImporterController({
   }
 
   async function retryQueue() {
-    if (isRetryingQueue) return;
+    if (retryQueueRef.current) return;
+    retryQueueRef.current = true;
     setIsRetryingQueue(true);
     try {
       // Retrying from inside a source also clears a failed sync on the server,
@@ -720,11 +722,22 @@ export function useImporterController({
       if (isConnectionSyncFailed(connection)) {
         await retrySync.mutateAsync(connection!.type).catch(() => {});
       }
-      await entriesQuery.refetch();
+      if (entriesQuery.isFetchNextPageError) {
+        await entriesQuery.fetchNextPage();
+      } else {
+        await entriesQuery.refetch();
+      }
     } finally {
+      retryQueueRef.current = false;
       setIsRetryingQueue(false);
     }
   }
+
+  // A failed next page keeps the loaded rows and uses an inline retry banner.
+  const isPaginationError =
+    entriesQuery.isFetchNextPageError || entriesQuery.isFetchPreviousPageError;
+  const isQueueError = entriesQuery.isError && !isPaginationError;
+  const isBrowsing = phase === "browsing";
 
   let screenState: ImporterScreenState;
   if (!isValidSource) {
@@ -732,16 +745,17 @@ export function useImporterController({
   } else if (entriesQuery.isLoading && items.length === 0) {
     screenState = "loading";
   } else if (
-    entriesQuery.isError &&
+    isBrowsing &&
+    isQueueError &&
     isPrivateLibraryError(entriesQuery.error)
   ) {
     screenState = "private";
-  } else if (entriesQuery.isError) {
+  } else if (isBrowsing && isQueueError) {
     screenState = "error";
   } else if (
     !debouncedSearch &&
     !entriesQuery.isLoading &&
-    !entriesQuery.isError &&
+    !isQueueError &&
     summary.availableCount === 0 &&
     phase === "browsing"
   ) {

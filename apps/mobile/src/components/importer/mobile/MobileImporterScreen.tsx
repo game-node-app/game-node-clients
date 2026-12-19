@@ -44,6 +44,7 @@ import { MobileImporterVirtualizedList } from "./MobileImporterVirtualizedList";
 import {
   MobileImporterAllImported,
   MobileImporterErrorState,
+  MobileImporterInlineError,
   MobileImporterPrivateLibrary,
   MobileImporterSkeletonList,
 } from "./MobileImporterStates";
@@ -183,7 +184,10 @@ export function MobileImporterScreen({ source, refresher }: Props) {
     };
   }, [screenState, showBottomBar]);
 
-  const showControls = screenState === "loading" || screenState === "ready";
+  const showControls =
+    screenState === "loading" ||
+    screenState === "ready" ||
+    screenState === "error";
   const showListHeader = screenState === "ready";
   const showImportAllAction =
     screenState === "ready" && phase === "browsing" && !selectionMode;
@@ -393,6 +397,7 @@ export function MobileImporterScreen({ source, refresher }: Props) {
                 source={source}
                 sourceName={sourceName}
                 privacyUrl={privacyUrl}
+                isRetrying={isRetryingQueue}
                 onRetry={() => {
                   void retryQueue();
                 }}
@@ -409,25 +414,38 @@ export function MobileImporterScreen({ source, refresher }: Props) {
                 }}
               />
             ) : screenState === "ready" ? (
-              items.length > 0 ? (
-                <MobileImporterVirtualizedList
-                  items={items}
-                  scrollTop={scrollTop}
-                  viewportHeight={viewportHeight}
-                  hasNextPage={entriesQuery.hasNextPage}
-                  isFetchingNextPage={entriesQuery.isFetchingNextPage}
-                  onLoadMore={() => {
-                    void entriesQuery.fetchNextPage();
-                  }}
-                  onToggleGame={toggleGame}
-                  isSelected={isSelected}
-                  getRowState={getRowState}
-                />
-              ) : (
-                <p className="px-4 py-8 text-center text-[14px] leading-[20px] text-subtle">
-                  {t("importer.emptyStates.searchEmpty")}
-                </p>
-              )
+              <>
+                {entriesQuery.isError ? (
+                  <MobileImporterInlineError
+                    sourceName={sourceName}
+                    errorKind={queueErrorKind}
+                    isRetrying={isRetryingQueue}
+                    onRetry={() => {
+                      void retryQueue();
+                    }}
+                    onReconnect={() => setConnectionModalOpened(true)}
+                  />
+                ) : null}
+                {items.length > 0 ? (
+                  <MobileImporterVirtualizedList
+                    items={items}
+                    scrollTop={scrollTop}
+                    viewportHeight={viewportHeight}
+                    hasNextPage={entriesQuery.hasNextPage}
+                    isFetchingNextPage={entriesQuery.isFetchingNextPage}
+                    onLoadMore={() => {
+                      void entriesQuery.fetchNextPage();
+                    }}
+                    onToggleGame={toggleGame}
+                    isSelected={isSelected}
+                    getRowState={getRowState}
+                  />
+                ) : (
+                  <p className="px-4 py-8 text-center text-[14px] leading-[20px] text-subtle">
+                    {t("importer.emptyStates.searchEmpty")}
+                  </p>
+                )}
+              </>
             ) : screenState === "error" ? (
               <MobileImporterErrorState
                 sourceName={sourceName}

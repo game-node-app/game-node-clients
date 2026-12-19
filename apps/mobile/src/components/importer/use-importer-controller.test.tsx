@@ -1184,6 +1184,83 @@ describe("useImporterController - screenState", () => {
     expect(result.current.entriesQuery.error).toBeNull();
   });
 
+  it("keeps rows and selection when a next page fails, then retries that page", async () => {
+    const findSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockResolvedValueOnce(
+        makePage([makeEntry(1)], {
+          hasNextPage: true,
+          totalItems: 2,
+          summary: makeSummary(2),
+        }),
+      );
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("ready"));
+    act(() => result.current.toggleGame(1));
+    expect(result.current.selectedCount).toBe(1);
+
+    findSpy.mockRejectedValueOnce(createApiError(429, "PROVIDER_THROTTLED"));
+    await act(async () => {
+      await result.current.entriesQuery.fetchNextPage();
+    });
+
+    await waitFor(() =>
+      expect(result.current.entriesQuery.isFetchNextPageError).toBe(true),
+    );
+    expect(result.current.screenState).toBe("ready");
+    expect(result.current.queueErrorKind).toBe("throttled");
+    expect(result.current.items).toHaveLength(1);
+    expect(result.current.selectedCount).toBe(1);
+
+    findSpy.mockResolvedValueOnce(
+      makePage([makeEntry(2)], {
+        hasNextPage: false,
+        totalItems: 2,
+        summary: makeSummary(2),
+      }),
+    );
+    await act(async () => {
+      await result.current.retryQueue();
+    });
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+    expect(result.current.screenState).toBe("ready");
+    expect(result.current.entriesQuery.isError).toBe(false);
+    expect(result.current.selectedCount).toBe(1);
+  });
+
+  it("keeps the result view when a post-import queue refetch fails", async () => {
+    vi.spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockResolvedValueOnce(
+        makePage([makeEntry(1)], { summary: makeSummary(1) }),
+      )
+      .mockRejectedValue(createApiError(429, "PROVIDER_THROTTLED"));
+    vi.spyOn(
+      ImporterService,
+      "importerControllerImportBatchV1",
+    ).mockResolvedValue({ importedCount: 1, skippedCount: 0 } as never);
+
+    const { result } = renderHook(
+      () => useImporterController({ source: "steam" }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.screenState).toBe("ready"));
+    await act(async () => {
+      await result.current.startImport({ mode: "all" });
+    });
+
+    await waitFor(() => expect(result.current.phase).toBe("result"));
+    await waitFor(() => expect(result.current.entriesQuery.isError).toBe(true));
+    expect(result.current.screenState).toBe("ready");
+    expect(result.current.items).toHaveLength(1);
+  });
+
   it("ignores overlapping queue retries while a connection sync retry is pending", async () => {
     mocks.connection = {
       ...mocks.defaultConnection,
@@ -1210,19 +1287,17 @@ describe("useImporterController - screenState", () => {
     await waitFor(() => expect(result.current.screenState).toBe("error"));
 
     let firstRetry!: Promise<void>;
+    let secondRetry!: Promise<void>;
     act(() => {
       firstRetry = result.current.retryQueue();
+      secondRetry = result.current.retryQueue();
     });
     await waitFor(() => expect(result.current.isRetryingQueue).toBe(true));
-
-    act(() => {
-      void result.current.retryQueue();
-    });
     expect(syncSpy).toHaveBeenCalledTimes(1);
 
     resolveSync();
     await act(async () => {
-      await firstRetry;
+      await Promise.all([firstRetry, secondRetry]);
     });
     expect(result.current.isRetryingQueue).toBe(false);
   });

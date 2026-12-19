@@ -590,6 +590,88 @@ describe("Mobile game importer", () => {
     });
   });
 
+  it("M7: disables the private-library retry while a connection sync retry is pending", async () => {
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindOwnByTypeV1",
+    ).mockResolvedValue({
+      ...connectionFixture,
+      lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome.FAILED,
+    } as unknown as OwnUserConnectionDto);
+    let resolveSync!: () => void;
+    const syncSpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerRetrySyncV1")
+      .mockReturnValue(
+        new Promise<void>((resolve) => {
+          resolveSync = resolve;
+        }) as never,
+      );
+    vi.spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockRejectedValueOnce({
+        status: 400,
+        body: { errorCode: "LIBRARY_PRIVATE" },
+        message: "Your library is private",
+      })
+      .mockResolvedValueOnce(readyPage);
+
+    renderScreen();
+
+    expect(
+      await screen.findByText("We couldn't read your library"),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => expect(syncSpy).toHaveBeenCalledWith("steam"));
+    const pendingRetry = screen.getByRole("button", {
+      name: "Try again",
+    }) as HTMLButtonElement;
+    expect(pendingRetry.disabled).toBe(true);
+
+    fireEvent.click(pendingRetry);
+    expect(syncSpy).toHaveBeenCalledTimes(1);
+
+    resolveSync();
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    expect(screen.queryByText("We couldn't read your library")).toBeNull();
+  });
+
+  it("M-error: keeps search available so a search-scoped failure can be cleared", async () => {
+    const entriesSpy = vi
+      .spyOn(ImporterService, "importerControllerFindUnprocessedEntriesV1")
+      .mockResolvedValue(readyPage);
+
+    renderScreen();
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    entriesSpy.mockRejectedValue(
+      createProviderError(429, "PROVIDER_THROTTLED"),
+    );
+
+    const search = screen.getByPlaceholderText("Search Steam");
+    fireEvent.change(search, { target: { value: "zelda" } });
+
+    expect(
+      await screen.findByText(
+        "Steam is limiting requests right now. Wait a moment, then try again.",
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeTruthy();
+    const searchInError = screen.getByPlaceholderText("Search Steam");
+    expect((searchInError as HTMLInputElement).value).toBe("zelda");
+
+    entriesSpy.mockResolvedValue(readyPage);
+    fireEvent.change(searchInError, { target: { value: "" } });
+
+    expect(await screen.findByText("Hades")).toBeTruthy();
+    expect(
+      screen.queryByText(
+        "Steam is limiting requests right now. Wait a moment, then try again.",
+      ),
+    ).toBeNull();
+  });
+
   it.each([
     [
       "generic",

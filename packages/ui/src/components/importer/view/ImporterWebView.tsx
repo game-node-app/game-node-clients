@@ -5,7 +5,6 @@ import {
   type ImporterOrderBy,
 } from "#@/components/importer/util/importerFormat";
 import { PreferencesConnectionModal } from "#@/components/preferences/handlers/connections/PreferencesConnectionModal";
-import { useOpenExternalUrl } from "#@/context";
 import { cn } from "#@/util";
 import type { UserConnectionDto } from "@repo/wrapper/server";
 import { Select, TextInput } from "@mantine/core";
@@ -21,6 +20,7 @@ import {
 } from "./ImporterWebGameRow";
 import {
   ImporterWebErrorState,
+  ImporterWebInlineError,
   ImporterWebAllImported,
   ImporterWebLoadingSkeleton,
   ImporterWebPrivateLibrary,
@@ -75,7 +75,6 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
   } = controller;
 
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const openExternalUrl = useOpenExternalUrl();
   const [connectionModalOpened, setConnectionModalOpened] = useState(false);
 
   const sortOptions = useMemo(() => {
@@ -122,10 +121,15 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
   })}`;
 
   const connectionUsername = connection?.sourceUsername;
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = entriesQuery;
+  const {
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  } = entriesQuery;
 
   useEffect(() => {
-    if (screenState !== "ready") return;
+    if (screenState !== "ready" || isFetchNextPageError) return;
 
     const node = sentinelRef.current;
     if (node == null) return;
@@ -143,7 +147,13 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [screenState, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [
+    screenState,
+    hasNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+  ]);
 
   function getRowStatus(gameId: number, isInLibrary: boolean) {
     // Explicit session states stay visible after the post-import refetch flips
@@ -233,10 +243,75 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
           sourceName={sourceName}
           username={connectionUsername}
           privacyUrl={privacyUrl}
+          isRetrying={isRetryingQueue}
           onRetry={() => {
             void retryQueue();
           }}
         />
+      )}
+
+      {(screenState === "ready" || screenState === "error") && (
+        <div className={"flex w-full flex-wrap items-center gap-3"}>
+          <div className={"flex items-center gap-2"}>
+            <ImporterCheckbox
+              state={selectAllState}
+              disabled={isToolbarDisabled || screenState !== "ready"}
+              aria-label={t("importer.redesign.toolbar.selectAll")}
+              onClick={toggleSelectAll}
+            />
+            <button
+              type={"button"}
+              className={
+                "text-[13px] font-medium text-chalk disabled:cursor-not-allowed disabled:opacity-50"
+              }
+              disabled={isToolbarDisabled || screenState !== "ready"}
+              onClick={toggleSelectAll}
+            >
+              {t("importer.redesign.toolbar.selectAll")}
+            </button>
+            <span className={"text-[13px] text-dimmed-1"}>
+              {t("importer.redesign.toolbar.selectedOfTotal", {
+                selected: selectedCount,
+                total: summary.availableCount,
+              })}
+            </span>
+          </div>
+
+          <div className={"flex-1"} />
+
+          <TextInput
+            w={260}
+            size={"sm"}
+            leftSection={<IconSearch size={14} />}
+            placeholder={t("importer.redesign.toolbar.searchWebPlaceholder", {
+              source: sourceName,
+            })}
+            aria-label={t("importer.redesign.toolbar.searchWebPlaceholder", {
+              source: sourceName,
+            })}
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.currentTarget.value)}
+          />
+
+          {sortOptions.length > 1 && (
+            <Select
+              w={160}
+              size={"sm"}
+              data={sortOptions}
+              value={activeOrderBy}
+              allowDeselect={false}
+              rightSection={
+                <IconChevronDown size={14} className={"text-subtle"} />
+              }
+              aria-label={t("importer.redesign.toolbar.sortLabel")}
+              onChange={(value) => {
+                if (value != null) {
+                  setOrderBy(value as ImporterOrderBy);
+                }
+              }}
+            />
+          )}
+        </div>
       )}
 
       {screenState === "error" && (
@@ -259,7 +334,6 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
           }
           opened={connectionModalOpened}
           onClose={() => setConnectionModalOpened(false)}
-          onRedirect={openExternalUrl}
         />
       )}
 
@@ -272,67 +346,17 @@ const ImporterWebView = ({ source }: ImporterWebViewProps) => {
 
       {screenState === "ready" && (
         <>
-          <div className={"flex w-full flex-wrap items-center gap-3"}>
-            <div className={"flex items-center gap-2"}>
-              <ImporterCheckbox
-                state={selectAllState}
-                disabled={isToolbarDisabled}
-                aria-label={t("importer.redesign.toolbar.selectAll")}
-                onClick={toggleSelectAll}
-              />
-              <button
-                type={"button"}
-                className={
-                  "text-[13px] font-medium text-chalk disabled:cursor-not-allowed disabled:opacity-50"
-                }
-                disabled={isToolbarDisabled}
-                onClick={toggleSelectAll}
-              >
-                {t("importer.redesign.toolbar.selectAll")}
-              </button>
-              <span className={"text-[13px] text-dimmed-1"}>
-                {t("importer.redesign.toolbar.selectedOfTotal", {
-                  selected: selectedCount,
-                  total: summary.availableCount,
-                })}
-              </span>
-            </div>
-
-            <div className={"flex-1"} />
-
-            <TextInput
-              w={260}
-              size={"sm"}
-              leftSection={<IconSearch size={14} />}
-              placeholder={t("importer.redesign.toolbar.searchWebPlaceholder", {
-                source: sourceName,
-              })}
-              aria-label={t("importer.redesign.toolbar.searchWebPlaceholder", {
-                source: sourceName,
-              })}
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.currentTarget.value)}
+          {entriesQuery.isError && (
+            <ImporterWebInlineError
+              sourceName={sourceName}
+              errorKind={queueErrorKind}
+              isRetrying={isRetryingQueue}
+              onRetry={() => {
+                void retryQueue();
+              }}
+              onReconnect={() => setConnectionModalOpened(true)}
             />
-
-            {sortOptions.length > 1 && (
-              <Select
-                w={160}
-                size={"sm"}
-                data={sortOptions}
-                value={activeOrderBy}
-                allowDeselect={false}
-                rightSection={
-                  <IconChevronDown size={14} className={"text-subtle"} />
-                }
-                aria-label={t("importer.redesign.toolbar.sortLabel")}
-                onChange={(value) => {
-                  if (value != null) {
-                    setOrderBy(value as ImporterOrderBy);
-                  }
-                }}
-              />
-            )}
-          </div>
+          )}
 
           <div className={"flex flex-col gap-1"}>
             <div
