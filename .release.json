@@ -1,0 +1,28 @@
+{
+  "source": "e2b5aba2c83136de847e759471f5d564e924ec6b",
+  "changesets": [
+    ".changeset/importer-queue-error-recovery.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[76eb9fcaaf75b500853c7ed98c51f4f8db6754dd...e2b5aba2c83136de847e759471f5d564e924ec6b]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/e2b5aba2c83136de847e759471f5d564e924ec6b",
+  "versions": {
+    "web": "1.53.2",
+    "mobile": "1.52.2"
+  }
+}
