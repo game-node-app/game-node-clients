@@ -128,17 +128,17 @@ function createTestQueryClient() {
 
 const openExternalUrl = vi.fn();
 
-function renderUI(ui: React.ReactElement, client = createTestQueryClient()) {
+function renderUI(
+  ui: React.ReactElement,
+  client = createTestQueryClient(),
+  hooks: Partial<import("@repo/ui").UIHookRegistry> = { openExternalUrl },
+) {
   return render(
     <QueryClientProvider client={client}>
       <MantineProvider>
         <UIProvider
           presenters={{ Link: MockLink }}
-          hooks={
-            {
-              openExternalUrl,
-            } as unknown as import("@repo/ui").UIHookRegistry
-          }
+          hooks={hooks as unknown as import("@repo/ui").UIHookRegistry}
         >
           {ui}
         </UIProvider>
@@ -760,7 +760,7 @@ describe("ImporterScreen Web redesign", () => {
     ).mockRejectedValue(createProviderError(409, "REAUTH_REQUIRED"));
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
 
-    renderUI(<ImporterScreen source={"epicgames"} />);
+    renderUI(<ImporterScreen source={"epicgames"} />, undefined, {});
 
     expect(
       await screen.findByText(
