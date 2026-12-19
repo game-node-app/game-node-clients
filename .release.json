@@ -1,0 +1,28 @@
+{
+  "source": "76eb9fcaaf75b500853c7ed98c51f4f8db6754dd",
+  "changesets": [
+    ".changeset/user-role-badges.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[8bed6b484a0d55d89fac4f1d32dbedfdeb7d8068...76eb9fcaaf75b500853c7ed98c51f4f8db6754dd]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/76eb9fcaaf75b500853c7ed98c51f4f8db6754dd",
+  "versions": {
+    "web": "1.53.1",
+    "mobile": "1.52.1"
+  }
+}
