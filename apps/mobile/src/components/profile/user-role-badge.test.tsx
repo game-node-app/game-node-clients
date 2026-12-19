@@ -176,7 +176,7 @@ describe("UserRoleBadge", () => {
 
     fireEvent.mouseEnter(badge);
     await waitFor(() => expect(screen.getByText("Administrator")).toBeTruthy());
-    fireEvent.keyDown(badge, { key: "Escape" });
+    fireEvent.keyDown(document.body, { key: "Escape" });
     await waitFor(() => expect(badge.getAttribute("aria-expanded")).toBe("false"));
   });
 

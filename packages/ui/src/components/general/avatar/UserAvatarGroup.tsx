@@ -30,10 +30,64 @@ export const UserAvatarGroup = ({
   const onMobile = useOnMobile();
   const wrap = groupProps?.wrap ?? (onMobile ? "nowrap" : "wrap");
   const gap = groupProps?.gap ?? (onMobile ? undefined : 5);
+  const href = `/profile/${profileQuery.data?.userId}`;
+  const avatar = <UserAvatar {...avatarProps} userId={userId} />;
+  const username = (
+    <Text
+      c="var(--gn-text)"
+      lineClamp={2}
+      className={"break-words"}
+      {...textProps}
+    >
+      {profileQuery.data?.username}
+    </Text>
+  );
+  const roleBadge = (
+    <UserRoleBadge
+      roles={profileQuery.data?.roles}
+      className={"relative z-[1]"}
+      tabIndex={linkTabIndex}
+    />
+  );
+  const supporterBadge = perks?.badge ? (
+    <SupporterBadge variant={"compact"} perks={perks} />
+  ) : null;
+
+  if (withHorizontalBreak) {
+    return (
+      <Group wrap={wrap} gap={gap} {...groupProps}>
+        <Link
+          href={href}
+          className={"inline-flex min-w-0 max-w-full"}
+          tabIndex={linkTabIndex}
+        >
+          {avatar}
+        </Link>
+        <Break />
+        <Group
+          wrap={"nowrap"}
+          gap={gap}
+          justify={groupProps?.justify}
+          className={"min-w-0 max-w-full"}
+        >
+          <Link
+            href={href}
+            className={"inline-flex min-w-0 max-w-full"}
+            tabIndex={linkTabIndex}
+          >
+            {username}
+          </Link>
+          {roleBadge}
+          {supporterBadge}
+        </Group>
+      </Group>
+    );
+  }
+
   return (
     <Group wrap={wrap} gap={gap} {...groupProps}>
       <Link
-        href={`/profile/${profileQuery.data?.userId}`}
+        href={href}
         className={"inline-flex min-w-0 max-w-full"}
         tabIndex={linkTabIndex}
       >
@@ -43,24 +97,12 @@ export const UserAvatarGroup = ({
           justify={groupProps?.justify}
           className={"min-w-0"}
         >
-          <UserAvatar {...avatarProps} userId={userId} />
-          {withHorizontalBreak && <Break />}
-          <Text
-            c="var(--gn-text)"
-            lineClamp={2}
-            className={"break-words"}
-            {...textProps}
-          >
-            {profileQuery.data?.username}
-          </Text>
+          {avatar}
+          {username}
         </Group>
       </Link>
-      <UserRoleBadge
-        roles={profileQuery.data?.roles}
-        className={"relative z-[1]"}
-        tabIndex={linkTabIndex}
-      />
-      {perks?.badge && <SupporterBadge variant={"compact"} perks={perks} />}
+      {roleBadge}
+      {supporterBadge}
     </Group>
   );
 };

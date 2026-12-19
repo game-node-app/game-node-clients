@@ -195,6 +195,34 @@ describe("UserAvatarGroup supporter badge", () => {
     expect(badge.className).toContain("z-[1]");
   });
 
+  it("keeps badges in the username row when the avatar breaks above it", () => {
+    setProfile({ ...DEFAULT_SUPPORTER_PREFERENCES, showBadge: true }, [
+      "admin",
+    ]);
+
+    render(
+      <UserAvatarGroup
+        userId={"u1"}
+        withHorizontalBreak
+        groupProps={{ justify: "center" }}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    const badge = screen.getByTestId("user-role-badge");
+    const links = screen.getAllByRole("link");
+    expect(links.length).toBe(2);
+    expect(links.every((link) => !link.contains(badge))).toBe(true);
+
+    const usernameLink = screen.getByText("alice").closest("a");
+    expect(usernameLink?.parentElement?.contains(badge)).toBe(true);
+    expect(
+      usernameLink?.parentElement?.contains(
+        screen.getByTestId("supporter-badge-compact"),
+      ),
+    ).toBe(true);
+  });
+
   it("forwards the requested alignment to the inner group", () => {
     setProfile(DEFAULT_SUPPORTER_PREFERENCES, ["user"]);
 
