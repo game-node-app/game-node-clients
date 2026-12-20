@@ -4,22 +4,50 @@
  * put dark ink on a pale wash, so the wash must stay opaque behind the whole
  * caption block, or dark artwork drops the ink below AA contrast.
  */
+/*
+ * Progressive fade: an eased tint (dense under the text, thinning out fast) on
+ * top of a blur that is masked with the same ramp, so the photo dissolves into
+ * the caption instead of ending in a visible band. The mask only reads alpha,
+ * so `currentColor` is enough.
+ */
+:global([data-mantine-color-scheme="light"]) .heroScrim,
+:global([data-mantine-color-scheme="light"]) .smallScrim {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(
+    to top,
+    currentColor 0%,
+    currentColor 55%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to top,
+    currentColor 0%,
+    currentColor 55%,
+    transparent 100%
+  );
+}
+
 :global([data-mantine-color-scheme="light"]) .heroScrim {
-  height: 100px;
+  height: 140px;
   background-image: linear-gradient(
     to top,
-    var(--gn-media-content-scrim) 0%,
-    var(--gn-media-content-scrim) 70%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 96%, transparent) 0%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 88%, transparent) 52%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 50%, transparent) 76%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 16%, transparent) 92%,
     transparent 100%
   );
 }
 
 :global([data-mantine-color-scheme="light"]) .smallScrim {
-  height: 48px;
+  height: 76px;
   background-image: linear-gradient(
     to top,
-    var(--gn-media-content-scrim) 0%,
-    var(--gn-media-content-scrim) 65%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 96%, transparent) 0%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 86%, transparent) 46%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 48%, transparent) 74%,
+    color-mix(in srgb, var(--gn-media-content-scrim) 16%, transparent) 92%,
     transparent 100%
   );
 }
