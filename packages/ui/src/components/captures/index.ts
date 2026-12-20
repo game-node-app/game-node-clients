@@ -5,6 +5,7 @@
 export * from "./CapturesViews";
 export * from "./albums/index";
 export * from "./crop/index";
+export * from "./edit/index";
 export * from "./feed/index";
 export * from "./gallery/index";
 export * from "./hooks/index";

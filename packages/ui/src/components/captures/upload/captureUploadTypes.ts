@@ -2,6 +2,7 @@ import type {
   CaptureCropDto,
   CaptureUploadAcceptedDto,
 } from "@repo/wrapper/server";
+import type { CaptureEditParams } from "../util/captureEdit";
 import {
   CAPTURE_MAX_CAPTION_LENGTH,
   CAPTURE_MAX_FILE_SIZE_BYTES,
@@ -42,6 +43,10 @@ export type CaptureDetectionMethod =
 export interface QueuedCaptureItem {
   localId: string;
   file: File;
+  /** Untouched file kept while `file` is an edited export; `null` when unedited. */
+  originalFile: File | null;
+  /** Adjustments baked into `file`, so the editor can reopen with them. */
+  edit: CaptureEditParams | null;
   previewUrl: string;
   selected: boolean;
   status: CaptureUploadStatus;
@@ -163,6 +168,8 @@ export function createQueuedCaptureItem(
   return {
     localId: createLocalId(),
     file,
+    originalFile: null,
+    edit: null,
     previewUrl: createCapturePreviewUrl(file),
     selected: !isTooLarge,
     status: isTooLarge ? "too_large" : "detecting",

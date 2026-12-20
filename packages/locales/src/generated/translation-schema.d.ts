@@ -1114,6 +1114,58 @@ export type TranslationSchema = {
       dailyRotationHint: string;
       saveSuccess: string;
     };
+    edit: {
+      editButton: string;
+      title: string;
+      subtitle: string;
+      apply: string;
+      cancel: string;
+      reset: string;
+      resetSlider: string;
+      undo: string;
+      redo: string;
+      compare: string;
+      comparing: string;
+      edited: string;
+      presetsLabel: string;
+      adjustmentsLabel: string;
+      edited_badge: string;
+      presets: {
+        original: string;
+        vivid: string;
+        cinematic: string;
+        warm: string;
+        cool: string;
+        faded: string;
+        noir: string;
+        crisp: string;
+      };
+      groups: {
+        light: string;
+        color: string;
+        detail: string;
+      };
+      sliders: {
+        exposure: string;
+        contrast: string;
+        highlights: string;
+        shadows: string;
+        whites: string;
+        blacks: string;
+        temperature: string;
+        tint: string;
+        vibrance: string;
+        saturation: string;
+        sharpen: string;
+        vignette: string;
+      };
+      loading: string;
+      loadFailed: string;
+      exportFailed: string;
+      unsupported: string;
+      applying: string;
+      revertOriginal: string;
+    };
     crop: {
       title: string;
       titleMobile: string;
@@ -1232,6 +1284,12 @@ export type TranslationSchema = {
       accentApplied: string;
       supporterAccentPrompt: string;
       commentsTitle: string;
+      noCommentsTitle: string;
+      noCommentsHint: string;
+      commentsHeading: string;
+      postComment: string;
+      detailsSection: string;
+      likesCount: string;
       commentPlaceholder: string;
       noComments: string;
       spoilerRevealedManual: string;
@@ -1251,6 +1309,19 @@ export type TranslationSchema = {
       subtitle: string;
       dropzoneTitle: string;
       dropzoneHint: string;
+      sourceComputer: string;
+      addTileHint: string;
+      draftBadge: string;
+      draftNow: string;
+      draftNoGame: string;
+      composerTitle: string;
+      composerSubtitle: string;
+      dropzoneHeading: string;
+      dropzoneBrowse: string;
+      dropzonePasteHint: string;
+      importFromLabel: string;
+      steamDescription: string;
+      consoleDescription: string;
       dropAnywhere: string;
       steamTitle: string;
       steamBadge: string;
@@ -1376,6 +1447,15 @@ export type TranslationSchema = {
       spoilerSubtitle: string;
       spoilerSubtitleNoHours: string;
       emptyFollowing: string;
+      sidebarStorage: string;
+      panelCaptures: string;
+      panelLatest: string;
+      panelViewAll: string;
+      panelEmpty: string;
+      sidebarPostsOne: string;
+      sidebarPostsMany: string;
+      sidebarGames: string;
+      sidebarAuthors: string;
       seeAll: string;
     };
     saved: {
@@ -6880,7 +6960,10 @@ export type TranslationSchema = {
         system: string;
         systemDescription: string;
         supporterOnly: string;
+        steam: string;
         xbox: string;
+        playstation: string;
+        nintendo: string;
         ruins: string;
         ruinsDescription: string;
         ruinsDisclaimer: string;

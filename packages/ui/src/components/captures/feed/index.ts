@@ -3,6 +3,9 @@
  */
 
 export * from "./CaptureFeedCard";
+export * from "./CaptureFeedProfilePanel";
+export * from "./CaptureFeedSidebar";
+export * from "./CaptureFeedStories";
 export * from "./CaptureFeedView";
 export * from "./HomeCapturesSectionFrame";
 export * from "./HomeCapturesShowcase";

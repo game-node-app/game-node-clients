@@ -13,6 +13,7 @@ import { ApiError, CapturesService } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { getErrorMessage } from "#@/util/getErrorMessage";
 import { optimizeCaptureFile } from "../util/captureClientOptimize";
+import type { CaptureEditParams } from "../util/captureEdit";
 import {
   CAPTURE_MAX_FILE_SIZE_BYTES,
   type CaptureSourceValue,
@@ -529,6 +530,48 @@ export function useCaptureUploadQueue(
       );
     },
     [updateItems],
+  );
+
+  /**
+   * Swaps the file for an edited export (or back to the original when the edit
+   * is identity). The original is kept so the editor always restarts from it.
+   */
+  const applyEdit = useCallback(
+    (
+      localId: string,
+      result: { file: File; params: CaptureEditParams; isIdentity: boolean },
+    ) => {
+      const item = itemsRef.current.find((entry) => entry.localId === localId);
+
+      if (!item || !isCaptureItemEditable(item)) return;
+
+      const original = item.originalFile ?? item.file;
+      const nextFile = result.isIdentity ? original : result.file;
+      const previewUrl = createCapturePreviewUrl(nextFile);
+      trackPreviewUrl(previewUrl);
+      revokePreviewUrl(item.previewUrl);
+
+      const isTooLarge = isFileStillTooLarge(nextFile);
+
+      updateItem(localId, {
+        file: nextFile,
+        originalFile: result.isIdentity ? null : original,
+        edit: result.isIdentity ? null : result.params,
+        previewUrl,
+        status: isTooLarge
+          ? "too_large"
+          : item.status === "detecting"
+            ? "detecting"
+            : item.gameId != null
+              ? "ready"
+              : "needs_game",
+        selected: !isTooLarge,
+        progress: 0,
+        uploadedBytes: 0,
+        errorMessage: undefined,
+      });
+    },
+    [revokePreviewUrl, trackPreviewUrl, updateItem],
   );
 
   const optimizeItem = useCallback(
@@ -1096,6 +1139,7 @@ export function useCaptureUploadQueue(
     applyToSelected,
     assignGame,
     optimizeItem,
+    applyEdit,
     publishSelected,
     retryFailed,
     reset,

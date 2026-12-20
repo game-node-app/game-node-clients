@@ -5,10 +5,12 @@ import {
   type DragEvent as ReactDragEvent,
 } from "react";
 import {
+  ActionIcon,
   Button,
   Checkbox,
   CloseButton,
   Loader,
+  Menu,
   NumberInput,
   Progress,
   SegmentedControl,
@@ -29,10 +31,26 @@ import {
   IconCloudUpload,
   IconDeviceGamepad2,
   IconFolder,
+  IconAdjustmentsHorizontal,
+  IconAlertTriangle,
+  IconChevronDown,
+  IconChevronLeft,
+  IconChevronRight,
+  IconEyeOff,
+  IconLock,
   IconPhoto,
+  IconPin,
+  IconUsers,
+  IconWand,
+  IconWorld,
+  IconX,
 } from "@tabler/icons-react";
 import { getErrorMessage } from "#@/util/getErrorMessage";
-import { Modal } from "#@/util";
+import { cn, Modal } from "#@/util";
+import { authClient } from "#@/components/auth/authClient";
+import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
+import { CapturePhotoEditorModal } from "../edit/CapturePhotoEditorModal";
+import { isCaptureEditSupported } from "../util/captureEditRenderer";
 import { formatViewerDate } from "../viewer/captureViewerUtils";
 import { CaptureMomentChip } from "../primitives/CaptureMomentChip";
 import {
@@ -61,6 +79,8 @@ import {
 } from "../util/captureConstants";
 import { CaptureGamePickerPopover } from "./CaptureGamePickerPopover";
 import { CaptureUploadRow } from "./CaptureUploadRow";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { useCaptureUploadQueue } from "./useCaptureUploadQueue";
 import { CaptureMobileUploadModal } from "./CaptureMobileUploadModal";
 
@@ -173,16 +193,32 @@ function CaptureUploadDesktopModal(props: CaptureUploadModalProps) {
   );
 }
 
+/**
+ * Inline version of the upload flow: the same queue, settings and publish
+ * logic as the desktop modal, rendered as a draft post at the top of the feed.
+ * Nothing leaves the device until "Publish".
+ */
+export function CaptureDraftComposer(
+  props: Omit<CaptureUploadModalProps, "opened">,
+) {
+  return <CaptureUploadDesktopContent {...props} opened inline />;
+}
+
 function CaptureUploadDesktopContent({
+  inline = false,
   onClose,
   defaultPinToShowcase = false,
   defaultGame,
   onPublished,
   onNavigateManageCaptures,
   onNavigateSupporter,
-}: CaptureUploadModalProps) {
+}: CaptureUploadModalProps & { inline?: boolean }) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
+  const viewerId = useUserId();
+  const viewerProfile = useUserProfile(viewerId);
+  const session = authClient.useSession();
+  const viewerUsername = viewerProfile.data?.username ?? session.data?.user.name;
   const queue = useCaptureUploadQueue({ defaultGame });
   const { addFiles } = queue;
 
@@ -197,6 +233,7 @@ function CaptureUploadDesktopContent({
   const [isSteamImporting, setIsSteamImporting] = useState(false);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [activeLocalId, setActiveLocalId] = useState<string | null>(null);
+  const [editingLocalId, setEditingLocalId] = useState<string | null>(null);
   const dragDepthRef = useRef(0);
 
   const browseInputRef = useRef<HTMLInputElement>(null);
@@ -788,16 +825,394 @@ function CaptureUploadDesktopContent({
       </div>
     ) : null;
 
+  const VISIBILITY_ICONS = {
+    public: IconWorld,
+    followers: IconUsers,
+    private: IconLock,
+  } as const;
+  const VisibilityIcon = VISIBILITY_ICONS[visibility];
+  const goToPhoto = (offset: number) => {
+    if (editableItems.length === 0) return;
+
+    const target =
+      editableItems[
+        (activeIndex - 1 + offset + editableItems.length) %
+          editableItems.length
+      ];
+
+    if (target) setActiveLocalId(target.localId);
+  };
+  const pillClass = (active: boolean) =>
+    cn(
+      "focus-visible:ring-focus inline-flex h-7 shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-sm leading-none transition-colors focus-visible:outline-none focus-visible:ring-2",
+      active
+        ? "border-brand bg-brand/15 text-brand-4 font-semibold"
+        : "border-line bg-paper-2 text-muted hover:border-line-strong hover:text-foreground",
+    );
+
+  const draftPost =
+    activeItem != null ? (
+      <article className={"flex flex-col gap-3"} data-slot={"capture-draft-post"}>
+        <header className={"flex items-center gap-3"}>
+          <span
+            className={"border-brand block shrink-0 rounded-full border-2 p-0.5"}
+          >
+            <UserAvatar
+              userId={viewerId ?? undefined}
+              size={34}
+              radius={"xl"}
+              name={viewerUsername}
+            />
+          </span>
+          <div className={"min-w-0 flex-1"}>
+            <p className={"text-foreground m-0 truncate text-sm font-semibold"}>
+              {viewerUsername}
+              <span className={"text-dimmed font-normal"}>
+                {" · "}
+                {t("captures.upload.draftNow")}
+              </span>
+            </p>
+            <CaptureGamePickerPopover
+              size={"xs"}
+              value={activeGame}
+              onSelect={(game) =>
+                queue.assignGame(activeItem.localId, game)
+              }
+              quickSuggestions={queue.quickSuggestions}
+              className={"mt-0.5"}
+            />
+          </div>
+          <span
+            className={
+              "border-line bg-paper-2 text-muted shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium"
+            }
+          >
+            {t("captures.upload.draftBadge")}
+          </span>
+        </header>
+
+        <div
+          className={
+            "bg-paper-3 relative aspect-video w-full overflow-hidden rounded-lg"
+          }
+        >
+          {activeItem.previewUrl && (
+            <img
+              src={activeItem.previewUrl}
+              alt={activeItem.caption || activeItem.file.name}
+              className={cn(
+                "h-full w-full object-cover",
+                isSpoiler && "blur-xl",
+              )}
+            />
+          )}
+          <ActionIcon
+            variant={"default"}
+            radius={"xl"}
+            size={"md"}
+            className={"absolute left-3 top-3"}
+            aria-label={t("actions.remove")}
+            disabled={queue.isPublishing}
+            onClick={() => queue.removeItem(activeItem.localId)}
+          >
+            <IconX size={16} aria-hidden />
+          </ActionIcon>
+          {editableItems.length > 1 && (
+            <>
+              <span
+                className={
+                  "bg-paper-1/85 text-foreground absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+                }
+              >
+                {activeIndex}/{editableItems.length}
+              </span>
+              <ActionIcon
+                variant={"default"}
+                radius={"xl"}
+                size={"lg"}
+                className={"absolute left-3 top-1/2 -translate-y-1/2"}
+                aria-label={t("captures.viewer.position", {
+                  current:
+                    ((activeIndex - 2 + editableItems.length) %
+                      editableItems.length) +
+                    1,
+                  total: editableItems.length,
+                })}
+                onClick={() => goToPhoto(-1)}
+              >
+                <IconChevronLeft size={18} aria-hidden />
+              </ActionIcon>
+              <ActionIcon
+                variant={"default"}
+                radius={"xl"}
+                size={"lg"}
+                className={"absolute right-3 top-1/2 -translate-y-1/2"}
+                aria-label={t("captures.viewer.position", {
+                  current: (activeIndex % editableItems.length) + 1,
+                  total: editableItems.length,
+                })}
+                onClick={() => goToPhoto(1)}
+              >
+                <IconChevronRight size={18} aria-hidden />
+              </ActionIcon>
+            </>
+          )}
+          {isCaptureEditSupported() && (
+            <Button
+              type={"button"}
+              variant={"default"}
+              size={"compact-xs"}
+              className={"absolute bottom-3 right-3"}
+              leftSection={<IconAdjustmentsHorizontal size={13} aria-hidden />}
+              disabled={queue.isPublishing}
+              onClick={() => setEditingLocalId(activeItem.localId)}
+            >
+              {t("captures.edit.editButton")}
+            </Button>
+          )}
+        </div>
+
+        {activeItem.status === "too_large" && (
+          <div className={"flex flex-wrap items-center gap-2"}>
+            <IconAlertTriangle
+              size={15}
+              className={"text-status-danger-text"}
+              aria-hidden
+            />
+            <span className={"text-status-danger-text text-xs"}>
+              {t("captures.upload.statusTooLarge", {
+                size: formatCaptureBytes(activeItem.file.size, language),
+              })}
+            </span>
+            <Button
+              type={"button"}
+              variant={"default"}
+              size={"compact-xs"}
+              leftSection={<IconWand size={13} aria-hidden />}
+              onClick={() => void queue.optimizeItem(activeItem.localId)}
+            >
+              {t("captures.upload.optimize")}
+            </Button>
+          </div>
+        )}
+        {activeItem.status === "failed" && (
+          <p className={"text-status-danger-text m-0 text-xs"}>
+            {activeItem.errorMessage ?? t("captures.edge.failedDescription")}
+          </p>
+        )}
+
+        {editableItems.length > 1 && (
+          <div className={"flex items-center justify-center gap-1.5"} aria-hidden>
+            {editableItems.map((item) => (
+              <span
+                key={item.localId}
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  item.localId === activeItem.localId
+                    ? "bg-brand"
+                    : "bg-line-strong",
+                )}
+              />
+            ))}
+          </div>
+        )}
+
+        <div className={"flex items-center gap-2 overflow-x-auto pb-1"}>
+          {editableItems.map((item) => (
+            <button
+              key={item.localId}
+              type={"button"}
+              onClick={() => setActiveLocalId(item.localId)}
+              aria-label={item.file.name}
+              aria-current={item.localId === activeItem.localId}
+              className={cn(
+                "focus-visible:ring-focus relative h-12 w-16 shrink-0 overflow-hidden rounded-md border-2 transition-colors focus-visible:outline-none focus-visible:ring-2",
+                item.localId === activeItem.localId
+                  ? "border-brand"
+                  : "border-line opacity-80 hover:opacity-100",
+              )}
+            >
+              {item.previewUrl && (
+                <img
+                  src={item.previewUrl}
+                  alt={""}
+                  className={"h-full w-full object-cover"}
+                />
+              )}
+              {item.status === "needs_game" && (
+                <span
+                  className={
+                    "bg-status-warning-text/90 text-paper-0 absolute bottom-0.5 right-0.5 grid h-4 w-4 place-items-center rounded-full text-[10px] font-bold"
+                  }
+                >
+                  ?
+                </span>
+              )}
+            </button>
+          ))}
+          <Menu position={"bottom-start"} withinPortal>
+            <Menu.Target>
+              <button
+                type={"button"}
+                aria-label={t("captures.upload.addMore")}
+                className={
+                  "border-line-strong text-muted hover:bg-paper-2 hover:text-foreground focus-visible:ring-focus grid h-12 w-16 shrink-0 place-items-center rounded-md border-2 border-dashed transition-colors focus-visible:outline-none focus-visible:ring-2"
+                }
+              >
+                <IconCloudUpload size={18} aria-hidden />
+              </button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item
+                leftSection={<IconPhoto size={14} aria-hidden />}
+                onClick={() => browseInputRef.current?.click()}
+              >
+                {t("captures.upload.sourceComputer")}
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconBrandSteam size={14} aria-hidden />}
+                onClick={() => void loadSteamPreview()}
+              >
+                {t("captures.upload.steamTitle")}
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconDeviceGamepad2 size={14} aria-hidden />}
+                onClick={() => consoleInputRef.current?.click()}
+              >
+                {t("captures.upload.consoleTitle")}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
+        </div>
+
+        <div>
+          <Textarea
+            value={captionValue}
+            onChange={(event) => handleCaptionChange(event.currentTarget.value)}
+            maxLength={CAPTURE_UPLOAD_CAPTION_MAX}
+            autosize
+            minRows={2}
+            maxRows={6}
+            placeholder={t("captures.upload.captionPlaceholder")}
+            aria-label={captionLabel}
+          />
+          <p className={"text-dimmed m-0 mt-1 text-right text-xs tabular-nums"}>
+            {captionValue.length} / {CAPTURE_UPLOAD_CAPTION_MAX}
+          </p>
+        </div>
+
+        <div className={"flex flex-wrap gap-1.5"}>
+          {CAPTURE_MOMENTS.map((moment) => (
+            <CaptureMomentChip
+              key={moment}
+              moment={moment}
+              size={"sm"}
+              active={activeItem.moments.includes(moment)}
+              onClick={toggleActiveMoment}
+            />
+          ))}
+        </div>
+
+        <div className={"border-line flex flex-wrap items-center gap-2 border-t pt-3"}>
+          <Menu position={"top-start"} withinPortal>
+            <Menu.Target>
+              <button
+                type={"button"}
+                className={pillClass(false)}
+                aria-label={t("captures.visibility.label")}
+              >
+                <VisibilityIcon size={14} aria-hidden />
+                {t(getVisibilityLabelKey(visibility))}
+                <IconChevronDown size={12} aria-hidden />
+              </button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {VISIBILITY_OPTIONS.map((option) => {
+                const OptionIcon = VISIBILITY_ICONS[option];
+
+                return (
+                  <Menu.Item
+                    key={option}
+                    leftSection={<OptionIcon size={14} aria-hidden />}
+                    onClick={() =>
+                      queue.updateItem(activeItem.localId, {
+                        visibility: option,
+                      })
+                    }
+                  >
+                    {t(getVisibilityLabelKey(option))}
+                  </Menu.Item>
+                );
+              })}
+            </Menu.Dropdown>
+          </Menu>
+          <button
+            type={"button"}
+            aria-pressed={isSpoiler}
+            className={pillClass(isSpoiler)}
+            title={t("captures.upload.spoilerDescription", {
+              hours: spoilerHours,
+            })}
+            onClick={() =>
+              queue.updateItem(activeItem.localId, { isSpoiler: !isSpoiler })
+            }
+          >
+            <IconEyeOff size={14} aria-hidden />
+            {t("captures.upload.containsSpoiler")}
+          </button>
+          {isSpoiler && (
+            <NumberInput
+              size={"xs"}
+              w={96}
+              value={spoilerHours}
+              min={1}
+              max={999}
+              suffix={"h"}
+              aria-label={t("captures.upload.spoilerThresholdHours")}
+              onChange={handleSpoilerHoursChange}
+            />
+          )}
+          <button
+            type={"button"}
+            aria-pressed={pinToShowcase}
+            className={pillClass(pinToShowcase)}
+            onClick={() => setPinToShowcase((current) => !current)}
+          >
+            <IconPin size={14} aria-hidden />
+            {t("captures.upload.pinOnPublish")}
+          </button>
+          {selectedEditableItems.length > 1 && (
+            <button
+              type={"button"}
+              className={pillClass(false)}
+              onClick={handleApplyDetailsToSelected}
+            >
+              {t("captures.upload.applyToSelected", {
+                count: selectedEditableItems.length,
+              })}
+            </button>
+          )}
+        </div>
+      </article>
+    ) : (
+      <p className={"text-muted m-0 py-6 text-center text-sm"}>
+        {t("captures.upload.footerPublishing")}
+      </p>
+    );
+
   return (
     <div
       className={
-        "bg-paper-1 relative flex max-h-[min(92vh,900px)] flex-col overflow-hidden"
+        inline
+          ? "relative flex flex-col"
+          : "bg-paper-1 relative flex max-h-[min(92vh,900px)] flex-col overflow-hidden"
       }
       onDragEnter={handleFileDragEnter}
       onDragOver={handleFileDragOver}
       onDragLeave={handleFileDragLeave}
       onDrop={handleFileDrop}
     >
+      {(!inline || isEmptyInitial) && (
       <header
         className={
           "border-line flex items-start justify-between gap-4 border-b px-6 py-4"
@@ -805,10 +1220,14 @@ function CaptureUploadDesktopContent({
       >
         <div className={"min-w-0"}>
           <p className={"text-foreground m-0 text-lg font-semibold"}>
-            {t("captures.upload.title")}
+            {inline
+              ? t("captures.upload.composerTitle")
+              : t("captures.upload.title")}
           </p>
           <p className={"text-muted m-0 mt-0.5 text-xs"}>
-            {t("captures.upload.subtitle")}
+            {inline
+              ? t("captures.upload.composerSubtitle")
+              : t("captures.upload.subtitle")}
           </p>
         </div>
         <CloseButton
@@ -818,10 +1237,13 @@ function CaptureUploadDesktopContent({
           className={"text-muted hover:text-foreground"}
         />
       </header>
+      )}
 
       <div
         className={
-          "flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-4 lg:overflow-hidden"
+          inline
+            ? "flex flex-col pb-3"
+            : "flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-4 lg:overflow-hidden"
         }
       >
         {showQuotaCard ? (
@@ -835,49 +1257,105 @@ function CaptureUploadDesktopContent({
         ) : (
           <div className={"flex min-h-0 flex-1 flex-col"}>
             {isEmptyInitial ? (
-              <div className={"flex flex-col items-center py-8 text-center"}>
-                <button
-                  type={"button"}
-                  onClick={() => browseInputRef.current?.click()}
-                  className={
-                    "border-line-strong bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus flex flex-col items-center gap-2 rounded-md border-2 border-dashed px-8 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2"
-                  }
-                >
-                  <IconCloudUpload
-                    size={28}
-                    className={"text-brand-4"}
-                    aria-hidden
-                  />
-                  <span className={"text-foreground text-sm font-semibold"}>
-                    {t("captures.upload.dropzoneTitle")}
-                  </span>
-                </button>
-                <p className={"text-muted m-0 mt-2 text-xs"}>
-                  {t("captures.upload.dropzoneHint")}
-                </p>
+              <div className={"flex flex-col gap-5 py-2"}>
                 <div
+                  role={"button"}
+                  tabIndex={0}
+                  onClick={() => browseInputRef.current?.click()}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      browseInputRef.current?.click();
+                    }
+                  }}
                   className={
-                    "mt-4 flex flex-wrap items-center justify-center gap-2"
+                    "border-line-strong bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-8 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2"
                   }
                 >
+                  <span
+                    className={
+                      "bg-paper-3 text-brand-4 grid h-14 w-14 place-items-center rounded-full"
+                    }
+                  >
+                    <IconCloudUpload size={28} aria-hidden />
+                  </span>
+                  <div>
+                    <p className={"text-foreground m-0 text-base font-semibold"}>
+                      {t("captures.upload.dropzoneHeading")}
+                    </p>
+                    <p className={"text-muted m-0 mt-1 text-sm"}>
+                      {t("captures.upload.dropzonePasteHint")}
+                    </p>
+                  </div>
                   <Button
                     type={"button"}
-                    variant={"default"}
+                    color={"brand"}
                     size={"sm"}
-                    leftSection={<IconBrandSteam size={16} aria-hidden />}
-                    onClick={() => void loadSteamPreview()}
+                    tabIndex={-1}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      browseInputRef.current?.click();
+                    }}
                   >
-                    {t("captures.upload.steamTitle")}
+                    {t("captures.upload.dropzoneBrowse")}
                   </Button>
-                  <Button
-                    type={"button"}
-                    variant={"default"}
-                    size={"sm"}
-                    leftSection={<IconDeviceGamepad2 size={16} aria-hidden />}
-                    onClick={() => consoleInputRef.current?.click()}
-                  >
-                    {t("captures.upload.consoleTitle")}
-                  </Button>
+                  <p className={"text-muted m-0 text-xs"}>
+                    {t("captures.upload.dropzoneHint")}
+                  </p>
+                </div>
+
+                <div className={"flex items-center gap-3"} aria-hidden>
+                  <span className={"bg-line h-px flex-1"} />
+                  <span className={"text-muted text-xs font-semibold uppercase tracking-wide"}>
+                    {t("captures.upload.importFromLabel")}
+                  </span>
+                  <span className={"bg-line h-px flex-1"} />
+                </div>
+
+                <div className={"grid gap-3 sm:grid-cols-2"}>
+                  {[
+                    {
+                      key: "steam",
+                      icon: <IconBrandSteam size={20} aria-hidden />,
+                      title: t("captures.upload.steamTitle"),
+                      description: t("captures.upload.steamDescription"),
+                      onClick: () => void loadSteamPreview(),
+                    },
+                    {
+                      key: "console",
+                      icon: <IconDeviceGamepad2 size={20} aria-hidden />,
+                      title: t("captures.upload.consoleTitle"),
+                      description: t("captures.upload.consoleDescription"),
+                      onClick: () => consoleInputRef.current?.click(),
+                    },
+                  ].map((source) => (
+                    <button
+                      key={source.key}
+                      type={"button"}
+                      onClick={source.onClick}
+                      className={
+                        "border-line bg-paper-2 hover:bg-paper-3 hover:border-line-strong focus-visible:ring-focus flex items-start gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2"
+                      }
+                    >
+                      <span
+                        className={
+                          "bg-paper-3 text-brand-4 grid h-9 w-9 shrink-0 place-items-center rounded-md"
+                        }
+                      >
+                        {source.icon}
+                      </span>
+                      <span className={"min-w-0"}>
+                        <span
+                          className={"text-foreground block text-sm font-semibold"}
+                        >
+                          {source.title}
+                        </span>
+                        <span className={"text-muted mt-0.5 block text-xs"}>
+                          {source.description}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
             ) : showSuccessPanel ? (
@@ -905,36 +1383,6 @@ function CaptureUploadDesktopContent({
               </div>
             ) : (
               <>
-                <div className={"flex flex-wrap items-center gap-2"}>
-                  <Button
-                    type={"button"}
-                    variant={"default"}
-                    size={"xs"}
-                    leftSection={<IconCloudUpload size={14} aria-hidden />}
-                    onClick={() => browseInputRef.current?.click()}
-                  >
-                    {t("captures.upload.addMore")}
-                  </Button>
-                  <Button
-                    type={"button"}
-                    variant={"default"}
-                    size={"xs"}
-                    leftSection={<IconBrandSteam size={14} aria-hidden />}
-                    onClick={() => void loadSteamPreview()}
-                  >
-                    {t("captures.upload.steamTitle")}
-                  </Button>
-                  <Button
-                    type={"button"}
-                    variant={"default"}
-                    size={"xs"}
-                    leftSection={<IconDeviceGamepad2 size={14} aria-hidden />}
-                    onClick={() => consoleInputRef.current?.click()}
-                  >
-                    {t("captures.upload.consoleTitle")}
-                  </Button>
-                </div>
-
                 {steamPreviewPanel}
 
                 {hasPartialFailure && (
@@ -952,6 +1400,7 @@ function CaptureUploadDesktopContent({
                   />
                 )}
 
+                {inline ? draftPost : (
                 <div
                   className={
                     "mt-3 flex min-h-0 flex-1 flex-col gap-4 lg:flex-row"
@@ -978,19 +1427,60 @@ function CaptureUploadDesktopContent({
                           })}
                         </p>
                       </div>
-                      <Button
-                        type={"button"}
-                        variant={"subtle"}
-                        size={"xs"}
-                        onClick={() => queue.selectAll(!allSelected)}
-                      >
-                        {t("captures.upload.selectAll")}
-                      </Button>
+                      <div className={"flex shrink-0 items-center gap-1"}>
+                        <Button
+                          type={"button"}
+                          variant={"subtle"}
+                          color={"gray"}
+                          size={"xs"}
+                          onClick={() => queue.selectAll(!allSelected)}
+                        >
+                          {t("captures.upload.selectAll")}
+                        </Button>
+                        <Menu position={"bottom-end"} withinPortal>
+                          <Menu.Target>
+                            <Button
+                              type={"button"}
+                              variant={"default"}
+                              size={"xs"}
+                              leftSection={
+                                <IconCloudUpload size={14} aria-hidden />
+                              }
+                            >
+                              {t("captures.upload.addMore")}
+                            </Button>
+                          </Menu.Target>
+                          <Menu.Dropdown>
+                            <Menu.Item
+                              leftSection={<IconPhoto size={14} aria-hidden />}
+                              onClick={() => browseInputRef.current?.click()}
+                            >
+                              {t("captures.upload.sourceComputer")}
+                            </Menu.Item>
+                            <Menu.Item
+                              leftSection={
+                                <IconBrandSteam size={14} aria-hidden />
+                              }
+                              onClick={() => void loadSteamPreview()}
+                            >
+                              {t("captures.upload.steamTitle")}
+                            </Menu.Item>
+                            <Menu.Item
+                              leftSection={
+                                <IconDeviceGamepad2 size={14} aria-hidden />
+                              }
+                              onClick={() => consoleInputRef.current?.click()}
+                            >
+                              {t("captures.upload.consoleTitle")}
+                            </Menu.Item>
+                          </Menu.Dropdown>
+                        </Menu>
+                      </div>
                     </div>
 
                     <div
                       className={
-                        "mt-2 flex max-h-[420px] min-h-0 flex-col gap-2 overflow-y-auto pr-1 lg:max-h-none lg:flex-1"
+                        inline ? "mt-2 flex flex-col gap-2" : "mt-2 flex max-h-[420px] min-h-0 flex-col gap-2 overflow-y-auto pr-1 lg:max-h-none lg:flex-1"
                       }
                     >
                       {queue.items.map((item) => (
@@ -1009,221 +1499,223 @@ function CaptureUploadDesktopContent({
                           onChooseGame={queue.assignGame}
                         />
                       ))}
+                      <button
+                        type={"button"}
+                        onClick={() => browseInputRef.current?.click()}
+                        className={
+                          "border-line-strong text-muted hover:bg-paper-2 hover:text-foreground focus-visible:ring-focus flex shrink-0 items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2"
+                        }
+                      >
+                        <IconCloudUpload size={18} aria-hidden />
+                        {t("captures.upload.addTileHint")}
+                      </button>
                     </div>
                   </div>
 
                   <aside
                     className={
-                      "border-line bg-paper-2 w-full shrink-0 rounded-md border p-3 lg:max-h-full lg:w-[340px] lg:overflow-y-auto"
+                      cn("border-line bg-paper-2 w-full shrink-0 rounded-lg border lg:w-[360px]", !inline && "lg:max-h-full lg:overflow-y-auto")
                     }
                   >
-                    <p
-                      className={
-                        "text-foreground m-0 text-sm font-semibold"
-                      }
-                    >
-                      {t("captures.upload.photoDetailsTitle")}
-                    </p>
-                    <p className={"text-muted m-0 mt-0.5 text-xs"}>
-                      {t("captures.upload.photoDetailsHint")}
-                    </p>
-
-                    {selectedEditableItems.length > 1 && (
-                      <Button
-                        type={"button"}
-                        variant={"default"}
-                        size={"xs"}
-                        fullWidth
-                        className={"mt-2"}
-                        disabled={!activeItem}
-                        onClick={handleApplyDetailsToSelected}
+                    {activeItem && (
+                      <div
+                        className={
+                          "bg-paper-3 relative overflow-hidden rounded-t-lg"
+                        }
                       >
-                        {t("captures.upload.applyToSelected", {
-                          count: selectedEditableItems.length,
-                        })}
-                      </Button>
+                        {activeItem.previewUrl && (
+                          <img
+                            src={activeItem.previewUrl}
+                            alt={""}
+                            className={"aspect-video w-full object-cover"}
+                          />
+                        )}
+                        {isCaptureEditSupported() && (
+                          <Button
+                            type={"button"}
+                            variant={"default"}
+                            size={"compact-xs"}
+                            className={"absolute bottom-2 right-2"}
+                            leftSection={
+                              <IconAdjustmentsHorizontal size={13} aria-hidden />
+                            }
+                            disabled={queue.isPublishing}
+                            onClick={() => setEditingLocalId(activeItem.localId)}
+                          >
+                            {t("captures.edit.editButton")}
+                          </Button>
+                        )}
+                      </div>
                     )}
 
-                    <div className={"mt-2"}>
-                      <p
-                        className={
-                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                        }
-                      >
-                        {t("captures.upload.gameLabel")}
-                      </p>
-                      <CaptureGamePickerPopover
-                        fullWidth
-                        value={activeGame}
-                        onSelect={(game) => {
-                          if (activeItem) {
-                            queue.assignGame(activeItem.localId, game);
-                          }
-                        }}
-                        quickSuggestions={queue.quickSuggestions}
-                        disabled={!activeItem}
-                      />
-                    </div>
-
-                    <div className={"mt-2"}>
-                      <p
-                        className={
-                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                        }
-                      >
-                        {captionLabel}
-                      </p>
-                      <Textarea
-                        value={captionValue}
-                        onChange={(event) =>
-                          handleCaptionChange(event.currentTarget.value)
-                        }
-                        maxLength={CAPTURE_UPLOAD_CAPTION_MAX}
-                        autosize
-                        minRows={2}
-                        maxRows={4}
-                        size={"xs"}
-                        disabled={!activeItem}
-                        placeholder={t(
-                          "captures.upload.captionPlaceholder",
+                    <div className={"space-y-5 p-4"}>
+                      <div>
+                        <p className={"text-foreground m-0 text-sm font-semibold"}>
+                          {t("captures.upload.photoDetailsTitle")}
+                        </p>
+                        <p className={"text-muted m-0 mt-0.5 text-xs"}>
+                          {t("captures.upload.photoDetailsHint")}
+                        </p>
+                        {selectedEditableItems.length > 1 && (
+                          <Button
+                            type={"button"}
+                            variant={"light"}
+                            color={"brand"}
+                            size={"compact-xs"}
+                            mt={"xs"}
+                            disabled={!activeItem}
+                            onClick={handleApplyDetailsToSelected}
+                          >
+                            {t("captures.upload.applyToSelected", {
+                              count: selectedEditableItems.length,
+                            })}
+                          </Button>
                         )}
-                        aria-label={captionLabel}
-                      />
-                    </div>
+                      </div>
 
-                    <div className={"mt-2"}>
-                      <p
-                        className={
-                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                        }
-                      >
-                        {t("captures.visibility.label")}
-                      </p>
-                      <SegmentedControl
-                        fullWidth
-                        size={"xs"}
-                        value={visibility}
-                        disabled={!activeItem}
-                        onChange={(value) => {
-                          if (!activeItem) return;
+                      <div>
+                        <span className={"text-foreground mb-1.5 block text-sm font-medium"}>
+                          {t("captures.upload.gameLabel")}
+                        </span>
+                        <CaptureGamePickerPopover
+                          fullWidth
+                          value={activeGame}
+                          onSelect={(game) => {
+                            if (activeItem) {
+                              queue.assignGame(activeItem.localId, game);
+                            }
+                          }}
+                          quickSuggestions={queue.quickSuggestions}
+                          disabled={!activeItem}
+                        />
+                      </div>
 
-                          queue.updateItem(activeItem.localId, {
-                            visibility: value as CaptureVisibilityValue,
-                          });
-                        }}
-                        data={VISIBILITY_OPTIONS.map((option) => ({
-                          value: option,
-                          label: t(getVisibilityLabelKey(option)),
-                        }))}
-                      />
-                    </div>
+                      <div>
+                        <span className={"text-foreground mb-1.5 block text-sm font-medium"}>{captionLabel}</span>
+                        <Textarea
+                          value={captionValue}
+                          onChange={(event) =>
+                            handleCaptionChange(event.currentTarget.value)
+                          }
+                          maxLength={CAPTURE_UPLOAD_CAPTION_MAX}
+                          autosize
+                          minRows={2}
+                          maxRows={4}
+                          size={"sm"}
+                          disabled={!activeItem}
+                          placeholder={t("captures.upload.captionPlaceholder")}
+                          aria-label={captionLabel}
+                        />
+                      </div>
 
-                    <div
-                      className={
-                        "border-line bg-paper-3 mt-2 flex items-center justify-between gap-3 rounded-md border p-2"
-                      }
-                    >
-                      <span className={"text-foreground text-sm"}>
-                        {t("captures.upload.pinOnPublish")}
-                      </span>
-                      <Switch
-                        checked={pinToShowcase}
-                        aria-label={t("captures.upload.pinOnPublish")}
-                        onChange={(event) =>
-                          setPinToShowcase(event.currentTarget.checked)
-                        }
-                      />
-                    </div>
+                      <div>
+                        <span className={"text-foreground mb-1.5 block text-sm font-medium"}>
+                          {t("captures.viewer.momentsSection")}
+                        </span>
+                        <div className={"flex flex-wrap gap-1.5"}>
+                          {CAPTURE_MOMENTS.map((moment) => (
+                            <CaptureMomentChip
+                              key={moment}
+                              moment={moment}
+                              size={"xs"}
+                              active={(activeItem?.moments ?? []).includes(
+                                moment,
+                              )}
+                              onClick={
+                                activeItem ? toggleActiveMoment : undefined
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
 
-                    <div className={"mt-2"}>
-                      <p
-                        className={
-                          "text-muted m-0 mb-1 text-xs font-semibold uppercase tracking-wide"
-                        }
-                      >
-                        {t("captures.viewer.momentsSection")}
-                      </p>
-                      <div className={"flex flex-wrap gap-1.5"}>
-                        {CAPTURE_MOMENTS.map((moment) => (
-                          <CaptureMomentChip
-                            key={moment}
-                            moment={moment}
-                            size={"xs"}
-                            active={(activeItem?.moments ?? []).includes(
-                              moment,
-                            )}
-                            onClick={
-                              activeItem ? toggleActiveMoment : undefined
+                      <div className={"border-line space-y-4 border-t pt-4"}>
+                        <div>
+                          <span className={"text-foreground mb-1.5 block text-sm font-medium"}>
+                            {t("captures.visibility.label")}
+                          </span>
+                          <SegmentedControl
+                            fullWidth
+                            size={"sm"}
+                            value={visibility}
+                            disabled={!activeItem}
+                            onChange={(value) => {
+                              if (!activeItem) return;
+
+                              queue.updateItem(activeItem.localId, {
+                                visibility: value as CaptureVisibilityValue,
+                              });
+                            }}
+                            data={VISIBILITY_OPTIONS.map((option) => ({
+                              value: option,
+                              label: t(getVisibilityLabelKey(option)),
+                            }))}
+                          />
+                        </div>
+
+                        <div className={"flex items-center justify-between gap-3"}>
+                          <span className={"text-foreground text-sm"}>
+                            {t("captures.upload.pinOnPublish")}
+                          </span>
+                          <Switch
+                            checked={pinToShowcase}
+                            aria-label={t("captures.upload.pinOnPublish")}
+                            onChange={(event) =>
+                              setPinToShowcase(event.currentTarget.checked)
                             }
                           />
-                        ))}
-                      </div>
-                    </div>
-
-                    <div
-                      className={
-                        "border-line bg-paper-3 mt-2 rounded-md border p-2"
-                      }
-                    >
-                      <div
-                        className={
-                          "flex items-start justify-between gap-3"
-                        }
-                      >
-                        <div className={"min-w-0"}>
-                          <p
-                            className={
-                              "text-foreground m-0 text-sm font-semibold"
-                            }
-                          >
-                            {t("captures.upload.containsSpoiler")}
-                          </p>
-                          <p
-                            className={"text-muted m-0 mt-0.5 text-xs"}
-                          >
-                            {t("captures.upload.spoilerDescription", {
-                              hours: spoilerHours,
-                            })}
-                          </p>
                         </div>
-                        <Switch
-                          checked={isSpoiler}
-                          disabled={!activeItem}
-                          aria-label={t(
-                            "captures.upload.containsSpoiler",
-                          )}
-                          onChange={(event) => {
-                            if (!activeItem) return;
 
-                            queue.updateItem(activeItem.localId, {
-                              isSpoiler: event.currentTarget.checked,
-                            });
-                          }}
-                        />
-                      </div>
+                        <div>
+                          <div
+                            className={"flex items-start justify-between gap-3"}
+                          >
+                            <div className={"min-w-0"}>
+                              <p
+                                className={
+                                  "text-foreground m-0 text-sm"
+                                }
+                              >
+                                {t("captures.upload.containsSpoiler")}
+                              </p>
+                              <p className={"text-muted m-0 mt-0.5 text-xs"}>
+                                {t("captures.upload.spoilerDescription", {
+                                  hours: spoilerHours,
+                                })}
+                              </p>
+                            </div>
+                            <Switch
+                              checked={isSpoiler}
+                              disabled={!activeItem}
+                              aria-label={t("captures.upload.containsSpoiler")}
+                              onChange={(event) => {
+                                if (!activeItem) return;
 
-                      <div
-                        className={
-                          "mt-2 flex flex-wrap items-end gap-2"
-                        }
-                      >
-                        <NumberInput
-                          className={"min-w-[140px] flex-1"}
-                          size={"xs"}
-                          label={t(
-                            "captures.upload.spoilerThresholdHours",
+                                queue.updateItem(activeItem.localId, {
+                                  isSpoiler: event.currentTarget.checked,
+                                });
+                              }}
+                            />
+                          </div>
+                          {isSpoiler && (
+                            <NumberInput
+                              className={"mt-3"}
+                              size={"sm"}
+                              label={t("captures.upload.spoilerThresholdHours")}
+                              value={spoilerHours}
+                              min={1}
+                              max={999}
+                              suffix={"h"}
+                              disabled={!activeItem}
+                              onChange={handleSpoilerHoursChange}
+                            />
                           )}
-                          value={spoilerHours}
-                          min={1}
-                          max={999}
-                          suffix={" h"}
-                          disabled={!activeItem}
-                          onChange={handleSpoilerHoursChange}
-                        />
+                        </div>
                       </div>
                     </div>
                   </aside>
                 </div>
+                )}
               </>
             )}
 
@@ -1234,7 +1726,9 @@ function CaptureUploadDesktopContent({
 
       <footer
         className={
-          "border-line bg-paper-1 flex flex-wrap items-center justify-between gap-3 border-t px-6 py-3"
+          inline
+            ? "border-line flex flex-wrap items-center justify-between gap-3 border-t py-3"
+            : "border-line bg-paper-1 flex flex-wrap items-center justify-between gap-3 border-t px-6 py-3"
         }
       >
         <div className={"min-w-0 flex-1"}>
@@ -1460,6 +1954,18 @@ function CaptureUploadDesktopContent({
           event.currentTarget.value = "";
         }}
       />
+      {activeItem && (
+        <CapturePhotoEditorModal
+          opened={editingLocalId === activeItem.localId}
+          onClose={() => setEditingLocalId(null)}
+          file={activeItem.originalFile ?? activeItem.file}
+          initialParams={activeItem.edit}
+          onApply={(result) => {
+            queue.applyEdit(activeItem.localId, result);
+            setEditingLocalId(null);
+          }}
+        />
+      )}
     </div>
   );
 }

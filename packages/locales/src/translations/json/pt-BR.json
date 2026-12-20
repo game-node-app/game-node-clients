@@ -1007,9 +1007,9 @@
       "back": "Voltar",
       "share": "Compartilhar",
       "linkCopied": "Link copiado para a área de transferência",
-      "hoursPlayed": "{{hours}} h de jogo",
-      "atHours": "aos {{hours}} h",
-      "atHoursFull": "Aos {{hours}} h de jogo",
+      "hoursPlayed": "{{hours}}h de jogo",
+      "atHours": "aos {{hours}}h",
+      "atHoursFull": "Aos {{hours}}h de jogo",
       "supporter": "Supporter",
       "loading": "Carregando capturas...",
       "unknownGame": "Sem jogo vinculado"
@@ -1109,6 +1109,58 @@
       "dailyRotation": "Rodízio diário",
       "dailyRotationHint": "Alterna o destaque entre suas salvas · Supporter",
       "saveSuccess": "Vitrine salva"
+    },
+    "edit": {
+      "editButton": "Editar foto",
+      "title": "Editar foto",
+      "subtitle": "Ajuste luz e cor antes de publicar. O arquivo original é mantido até você aplicar.",
+      "apply": "Aplicar edições",
+      "cancel": "Cancelar",
+      "reset": "Redefinir tudo",
+      "resetSlider": "Redefinir",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "compare": "Segure para comparar",
+      "comparing": "Original",
+      "edited": "Editada",
+      "presetsLabel": "Predefinições",
+      "adjustmentsLabel": "Ajustes",
+      "edited_badge": "Editada",
+      "presets": {
+        "original": "Original",
+        "vivid": "Vívido",
+        "cinematic": "Cinematográfico",
+        "warm": "Quente",
+        "cool": "Frio",
+        "faded": "Desbotado",
+        "noir": "Noir",
+        "crisp": "Nítido"
+      },
+      "groups": {
+        "light": "Luz",
+        "color": "Cor",
+        "detail": "Detalhe e efeitos"
+      },
+      "sliders": {
+        "exposure": "Exposição",
+        "contrast": "Contraste",
+        "highlights": "Realces",
+        "shadows": "Sombras",
+        "whites": "Brancos",
+        "blacks": "Pretos",
+        "temperature": "Temperatura",
+        "tint": "Matiz",
+        "vibrance": "Vibração",
+        "saturation": "Saturação",
+        "sharpen": "Nitidez",
+        "vignette": "Vinheta"
+      },
+      "loading": "Carregando foto…",
+      "loadFailed": "Não foi possível abrir esta foto para edição.",
+      "exportFailed": "Não foi possível aplicar as edições. Tente novamente.",
+      "unsupported": "A edição de fotos não está disponível neste dispositivo.",
+      "applying": "Aplicando…",
+      "revertOriginal": "Voltar ao original"
     },
     "crop": {
       "title": "Ajustar recorte da vitrine",
@@ -1228,6 +1280,12 @@
       "accentApplied": "Cor de destaque do perfil atualizada",
       "supporterAccentPrompt": "Aplicar cores extraídas como destaque do perfil é um benefício Supporter.",
       "commentsTitle": "Comentários · {{count}}",
+      "noCommentsTitle": "Nenhum comentário ainda",
+      "noCommentsHint": "Seja o primeiro a comentar.",
+      "commentsHeading": "Comentários",
+      "postComment": "Publicar",
+      "detailsSection": "Detalhes da captura",
+      "likesCount": "{{count}} curtidas",
       "commentPlaceholder": "Escreva um comentário...",
       "noComments": "Nenhum comentário ainda. Comece a conversa!",
       "spoilerRevealedManual": "Spoiler revelado manualmente",
@@ -1248,6 +1306,19 @@
       "dropzoneTitle": "Solte as imagens aqui ou procure no computador",
       "dropzoneHint": "PNG, JPG, WebP ou AVIF · até 25 MB cada · 4K e ultrawide aceitos",
       "dropAnywhere": "Solte as imagens em qualquer lugar desta janela",
+      "sourceComputer": "Do computador",
+      "addTileHint": "Solte mais imagens ou clique para escolher",
+      "draftBadge": "Rascunho · só você vê",
+      "draftNow": "agora",
+      "draftNoGame": "Escolha o jogo ao lado",
+      "composerTitle": "Nova postagem",
+      "composerSubtitle": "Monte a postagem: ela só aparece para os outros quando você publicar.",
+      "dropzoneHeading": "Arraste suas capturas até aqui",
+      "dropzoneBrowse": "Escolher arquivos",
+      "dropzonePasteHint": "ou cole com Ctrl+V",
+      "importFromLabel": "ou importe de",
+      "steamDescription": "Capturas públicas do seu perfil ou uma pasta local",
+      "consoleDescription": "Arquivos salvos do seu console, direto do celular ou pen drive",
       "steamTitle": "Importar da Steam",
       "steamBadge": "Públicas",
       "steamHint": "Capturas públicas ou pasta local",
@@ -1372,6 +1443,15 @@
       "spoilerSubtitle": "Depois das {{threshold}} h · você está com {{viewerHours}} h · Toque para revelar",
       "spoilerSubtitleNoHours": "Marcado como spoiler · Toque para revelar",
       "emptyFollowing": "Nenhuma captura de quem você segue ainda.",
+      "sidebarStorage": "{{used}} de {{limit}} usados",
+      "panelCaptures": "Capturas",
+      "panelLatest": "Suas últimas capturas",
+      "panelViewAll": "Ver todas",
+      "panelEmpty": "Você ainda não publicou capturas.",
+      "sidebarPostsOne": "1 publicação",
+      "sidebarPostsMany": "{{count}} publicações",
+      "sidebarGames": "Jogos em destaque",
+      "sidebarAuthors": "Publicaram recentemente",
       "seeAll": "Ver feed de capturas"
     },
     "saved": {
@@ -3461,7 +3541,7 @@
         "captures": {
           "title": "Capturas da comunidade",
           "upload": "Enviar captura",
-          "viewGallery": "Ver galeria →",
+          "viewGallery": "Ver galeria",
           "quote": "“{{caption}}”"
         },
         "reviews": {
@@ -3469,7 +3549,7 @@
           "bylineComments_one": "por {{username}} · {{count}} comentário",
           "bylineComments_other": "por {{username}} · {{count}} comentários",
           "bylineNoComments": "por {{username}} · seja a primeira pessoa a comentar",
-          "seeAll": "Ver todas →"
+          "seeAll": "Ver todas"
         },
         "bringGames": {
           "title": "Traga os jogos que você já tem",
@@ -3481,7 +3561,7 @@
         "activity": {
           "titleSignedIn": "Atividade",
           "titleCommunity": "Comunidade agora",
-          "seeAll": "Ver tudo →",
+          "seeAll": "Ver tudo",
           "time": {
             "now": "agora",
             "minutes": "{{count}} min",
@@ -3529,7 +3609,7 @@
         },
         "blog": {
           "title": "Blog",
-          "readMore": "Ler mais →",
+          "readMore": "Ler mais",
           "readingMinutes": "{{count}} min"
         }
       },
@@ -6876,7 +6956,10 @@
         "system": "Automático",
         "systemDescription": "Segue o sistema",
         "supporterOnly": "Só para apoiadores",
+        "steam": "Steam",
         "xbox": "Xbox",
+        "playstation": "PlayStation",
+        "nintendo": "Nintendo",
         "ruins": "Ruins",
         "ruinsDescription": "Inspirado em NieR:Automata",
         "ruinsDisclaimer": "O GameNode não tem vínculo com os detentores dos direitos de NieR:Automata."

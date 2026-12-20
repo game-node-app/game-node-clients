@@ -2,10 +2,12 @@ import { useState } from "react";
 import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
-import { useRouter } from "#@/util";
+import { cn, useRouter } from "#@/util";
 import { CaptureAddToAlbumModal } from "./albums/CaptureAddToAlbumModal";
 import { CaptureAlbumView } from "./albums/CaptureAlbumView";
 import { CaptureCropEditorModal } from "./crop/CaptureCropEditorModal";
+import { CaptureFeedProfilePanel } from "./feed/CaptureFeedProfilePanel";
+import { CaptureFeedSidebar } from "./feed/CaptureFeedSidebar";
 import { CaptureFeedView } from "./feed/CaptureFeedView";
 import { HomeCapturesShowcase } from "./feed/HomeCapturesShowcase";
 import { ProfileCapturesGalleryView } from "./gallery/ProfileCapturesGalleryView";
@@ -13,7 +15,7 @@ import { useUpdateCaptureMutation } from "./hooks/useCaptureMutations";
 import { CaptureSavedView } from "./saved/CaptureSavedView";
 import { CaptureShowcaseEditorModal } from "./showcase/CaptureShowcaseEditorModal";
 import { ProfileCapturesShowcase } from "./showcase/ProfileCapturesShowcase";
-import { CaptureUploadModal } from "./upload/CaptureUploadModal";
+import { CaptureDraftComposer, CaptureUploadModal } from "./upload/CaptureUploadModal";
 import { getCaptureImageUrl } from "./util/captureConstants";
 import { CaptureViewerModal } from "./viewer/CaptureViewerModal";
 
@@ -271,20 +273,74 @@ export function ProfileCaptureAlbumPageView({
 export interface CapturesFeedPageViewProps {
   /** Home section mode: no tabs (Community only), three groups and a "see all" link. */
   compact?: boolean;
+  /**
+   * Web layout: feed column plus a left rail with the viewer's profile and
+   * latest captures (from `xl`) and a right rail with games and authors (also from `xl`).
+   */
+  withSidebar?: boolean;
 }
 
 /** M5 + web `/captures`: the community capture feed, with Following as an opt-in tab. */
-export function CapturesFeedPageView({ compact }: CapturesFeedPageViewProps) {
+export function CapturesFeedPageView({
+  compact,
+  withSidebar,
+}: CapturesFeedPageViewProps) {
   const viewerId = useUserId();
+  const router = useRouter();
   const modals = useCaptureModalStack(viewerId ?? "");
+  // The full feed builds the post inline (a draft at the top of the feed); the
+  // compact Home section keeps the modal.
+  const [composerOpen, setComposerOpen] = useState(false);
+  const openUpload = viewerId
+    ? compact
+      ? modals.openUpload
+      : () => setComposerOpen(true)
+    : undefined;
 
   return (
-    <div className={"flex w-full min-w-0 flex-col"}>
-      <CaptureFeedView
-        compact={compact}
-        onOpenViewer={modals.openViewer}
-        onOpenUpload={viewerId ? modals.openUpload : undefined}
-      />
+    <div
+      className={cn(
+        "flex w-full min-w-0",
+        withSidebar ? "justify-center gap-10" : "flex-col",
+      )}
+    >
+      {withSidebar && !compact && viewerId && (
+        <aside className={"hidden w-72 shrink-0 xl:block"}>
+          <div className={"sticky top-6"}>
+            <CaptureFeedProfilePanel
+              onOpenViewer={modals.openViewer}
+              onOpenUpload={openUpload}
+            />
+          </div>
+        </aside>
+      )}
+      <div className={cn("min-w-0", withSidebar && "max-w-[630px] flex-1")}>
+        {composerOpen && viewerId && !compact && (
+          <div className={"mb-4"}>
+            <CaptureDraftComposer
+              onClose={() => setComposerOpen(false)}
+              onNavigateManageCaptures={() => {
+                void router.push(`/profile/${viewerId}/captures`);
+              }}
+              onNavigateSupporter={() => {
+                void router.push("/preferences/supporter");
+              }}
+            />
+          </div>
+        )}
+        <CaptureFeedView
+          compact={compact}
+          onOpenViewer={modals.openViewer}
+          onOpenUpload={openUpload}
+        />
+      </div>
+      {withSidebar && !compact && (
+        <aside className={"hidden w-72 shrink-0 xl:block"}>
+          <div className={"sticky top-6"}>
+            <CaptureFeedSidebar />
+          </div>
+        </aside>
+      )}
       {modals.modals}
     </div>
   );

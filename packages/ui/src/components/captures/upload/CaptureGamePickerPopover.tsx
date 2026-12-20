@@ -135,12 +135,13 @@ export function CaptureGamePickerPopover({
           type={"button"}
           variant={"default"}
           size={size}
+          justify={"space-between"}
           disabled={disabled}
           aria-haspopup={"dialog"}
           aria-expanded={opened}
           onClick={() => setOpened((current) => !current)}
           className={cn(
-            "border-line bg-paper-2 hover:bg-paper-3 justify-start gap-1.5",
+            "border-line bg-paper-2 hover:bg-paper-3 gap-1.5",
             fullWidth && "w-full",
             className,
           )}

@@ -15,13 +15,16 @@ import {
   IconCheck,
   IconChevronDown,
   IconChevronLeft,
+  IconAdjustmentsHorizontal,
   IconChevronRight,
   IconPhoto,
   IconPlus,
 } from "@tabler/icons-react";
 import { cn } from "#@/util";
 import { Modal } from "#@/util";
+import { CapturePhotoEditorModal } from "../edit/CapturePhotoEditorModal";
 import { CaptureMomentChip } from "../primitives/CaptureMomentChip";
+import { isCaptureEditSupported } from "../util/captureEditRenderer";
 import {
   CapturePartialFailureCard,
   CaptureQuotaFullCard,
@@ -220,6 +223,7 @@ function CaptureMobileUploadContent({
 
   const [step, setStep] = useState<MobileStep>("picker");
   const [activeLocalId, setActiveLocalId] = useState<string | null>(null);
+  const [editingLocalId, setEditingLocalId] = useState<string | null>(null);
   const [spoilerExpanded, setSpoilerExpanded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -757,6 +761,22 @@ function CaptureMobileUploadContent({
                   </div>
 
                   <div className={"mt-4"}>
+                    {isCaptureEditSupported() && (
+                      <Button
+                        type={"button"}
+                        variant={"default"}
+                        size={"xs"}
+                        fullWidth
+                        className={"mb-3"}
+                        leftSection={
+                          <IconAdjustmentsHorizontal size={14} aria-hidden />
+                        }
+                        disabled={controlsDisabled}
+                        onClick={() => setEditingLocalId(activeItem.localId)}
+                      >
+                        {t("captures.edit.editButton")}
+                      </Button>
+                    )}
                     <div className={"flex items-start justify-between gap-2"}>
                       <p className={"text-muted m-0 text-xs font-semibold"}>
                         {captionLabel}
@@ -1134,6 +1154,18 @@ function CaptureMobileUploadContent({
           event.currentTarget.value = "";
         }}
       />
+      {activeItem && (
+        <CapturePhotoEditorModal
+          opened={editingLocalId === activeItem.localId}
+          onClose={() => setEditingLocalId(null)}
+          file={activeItem.originalFile ?? activeItem.file}
+          initialParams={activeItem.edit}
+          onApply={(result) => {
+            queue.applyEdit(activeItem.localId, result);
+            setEditingLocalId(null);
+          }}
+        />
+      )}
     </div>
   );
 }

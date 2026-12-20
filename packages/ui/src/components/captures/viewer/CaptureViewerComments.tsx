@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode, type Ref } from "react";
 import { ActionIcon, Button, Text, TextInput } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import {
@@ -6,6 +6,7 @@ import {
   type CaptureCommentResponseDto,
 } from "@repo/wrapper/server";
 import {
+  IconArrowUp,
   IconFlag,
   IconMessageCircle,
   IconSend,
@@ -136,6 +137,8 @@ interface CaptureCommentRowProps {
   deleting: boolean;
   onDelete: () => void;
   onReport?: () => void;
+  /** `thread` is the Instagram-style desktop row: "user text" + a meta line. */
+  variant?: "card" | "thread";
 }
 
 /**
@@ -149,6 +152,7 @@ function CaptureCommentRow({
   deleting,
   onDelete,
   onReport,
+  variant = "card",
 }: CaptureCommentRowProps) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
@@ -160,6 +164,70 @@ function CaptureCommentRow({
     content: comment.content,
     authorId: comment.profileUserId,
   });
+
+  if (variant === "thread") {
+    return (
+      <div className={"flex items-start gap-2.5"}>
+        <UserAvatar
+          userId={commentAuthor?.userId ?? comment.profileUserId}
+          src={getCaptureImageUrl(commentAuthor?.avatarUrl)}
+          size={32}
+          radius={"xl"}
+          className={"shrink-0"}
+        >
+          {commentAuthor?.username?.charAt(0).toUpperCase()}
+        </UserAvatar>
+        <div className={"min-w-0 flex-1"}>
+          <div className={"rounded-lg rounded-tl-sm bg-paper-2 px-3 py-2"}>
+            <div className={"flex items-baseline gap-2"}>
+              <span className={"truncate text-sm font-semibold text-foreground"}>
+                {commentAuthor?.username}
+              </span>
+              <span className={"shrink-0 text-xs text-dimmed"}>
+                {formatViewerRelativeTime(comment.createdAt, language)}
+              </span>
+            </div>
+            <ContentTranslationSwap translation={translation}>
+              <Text
+                size="sm"
+                className={"mt-0.5 whitespace-pre-wrap break-words leading-snug"}
+              >
+                {translation.content}
+              </Text>
+            </ContentTranslationSwap>
+          </div>
+          <div className={"mt-1 flex items-center gap-3 px-1 text-xs text-dimmed"}>
+            {viewerId && !isOwnComment && onReport && (
+              <button
+                type={"button"}
+                onClick={onReport}
+                className={
+                  "focus-visible:ring-focus inline-flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2"
+                }
+              >
+                <IconFlag size={12} aria-hidden />
+                {t("captures.viewer.report")}
+              </button>
+            )}
+            {isOwnComment && (
+              <button
+                type={"button"}
+                onClick={onDelete}
+                disabled={deleting}
+                className={
+                  "focus-visible:ring-focus inline-flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50"
+                }
+              >
+                <IconTrash size={12} aria-hidden />
+                {t("captures.common.delete")}
+              </button>
+            )}
+            <ContentTranslationToggle translation={translation} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={"flex items-start gap-2"}>
@@ -339,6 +407,214 @@ export function CaptureCommentsSection({
           }
         }}
       />
+    </div>
+  );
+}
+
+export interface CaptureCommentThreadProps {
+  captureId: string;
+  commentsCount: number;
+  viewerId?: string | null;
+  onReportComment?: (commentId: string) => void;
+  /** Rendered above the first comment (the caption, Instagram style). */
+  header?: ReactNode;
+  /** Replaces the plain "no comments" line when the thread is empty. */
+  emptyState?: ReactNode;
+  className?: string;
+}
+
+/**
+ * Instagram-style comment thread for the desktop panel: no title and no inner
+ * scroll, so the caller's scroll area owns scrolling and the composer can stay
+ * pinned elsewhere (`CaptureCommentComposer`).
+ */
+export function CaptureCommentThread({
+  captureId,
+  commentsCount,
+  viewerId,
+  onReportComment,
+  header,
+  emptyState,
+  className,
+}: CaptureCommentThreadProps) {
+  const { t } = useTranslation();
+  const commentsQuery = useCaptureComments(captureId);
+  const deleteCommentMutation = useDeleteCaptureCommentMutation();
+  const comments = useMemo(
+    () => commentsQuery.data?.pages.flatMap((page) => page.data) ?? [],
+    [commentsQuery.data],
+  );
+  const total = commentsQuery.data?.pages[0]?.total ?? commentsCount;
+
+  return (
+    <div className={cn("flex flex-col gap-4", className)}>
+      {header}
+      <div
+        className={
+          "flex items-center gap-2 border-b border-line pb-2 text-sm font-semibold text-foreground"
+        }
+      >
+        <IconMessageCircle size={16} aria-hidden />
+        {t("captures.viewer.commentsTitle", { count: total })}
+      </div>
+      {comments.length === 0 && !commentsQuery.isLoading ? (
+        (emptyState ?? (
+          <div className={"flex flex-col items-center gap-2 py-8 text-center"}>
+            <span
+              className={
+                "grid h-11 w-11 place-items-center rounded-full bg-paper-2 text-dimmed"
+              }
+            >
+              <IconMessageCircle size={22} aria-hidden />
+            </span>
+            <Text size="sm" c="dimmed" className={"max-w-[240px]"}>
+              {t("captures.viewer.noComments")}
+            </Text>
+          </div>
+        ))
+      ) : (
+        comments.map((comment) => (
+          <CaptureCommentRow
+            key={comment.id}
+            comment={comment}
+            viewerId={viewerId}
+            dense={false}
+            variant={"thread"}
+            deleting={deleteCommentMutation.isPending}
+            onDelete={() =>
+              deleteCommentMutation.mutate({
+                captureId,
+                commentId: comment.id,
+              })
+            }
+            onReport={
+              onReportComment ? () => onReportComment(comment.id) : undefined
+            }
+          />
+        ))
+      )}
+      {commentsQuery.hasNextPage && (
+        <Button
+          variant={"subtle"}
+          color={"gray"}
+          size={"compact-sm"}
+          loading={commentsQuery.isFetchingNextPage}
+          onClick={() => void commentsQuery.fetchNextPage()}
+        >
+          {t("actions.showMore")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Pinned "Add a comment…" row with a text Post action. */
+export function CaptureCommentComposer({
+  captureId,
+  viewerId,
+  inputRef,
+  variant = "bar",
+}: {
+  captureId: string;
+  viewerId?: string | null;
+  inputRef?: Ref<HTMLInputElement>;
+  /** `pill` is the mobile sheet row: avatar, rounded field, round send. */
+  variant?: "bar" | "pill";
+}) {
+  const { t } = useTranslation();
+  const addCommentMutation = useAddCaptureCommentMutation();
+  const [content, setContent] = useState("");
+  const canComment = Boolean(viewerId);
+
+  const submit = () => {
+    const trimmed = content.trim();
+
+    if (!trimmed || !canComment || addCommentMutation.isPending) return;
+
+    addCommentMutation.mutate(
+      { captureId, content: trimmed },
+      { onSuccess: () => setContent("") },
+    );
+  };
+
+  if (variant === "pill") {
+    return (
+      <div className={"flex items-center gap-2.5 px-4 py-3"}>
+        <UserAvatar
+          userId={viewerId ?? undefined}
+          size={34}
+          radius={"xl"}
+          className={"shrink-0"}
+        />
+        <div
+          className={
+            "focus-within:ring-focus flex min-w-0 flex-1 items-center rounded-full bg-paper-3 pl-4 pr-1 focus-within:ring-2"
+          }
+        >
+          <input
+            ref={inputRef}
+            value={content}
+            onChange={(event) => setContent(event.currentTarget.value)}
+            placeholder={t("captures.viewer.commentPlaceholder")}
+            aria-label={t("captures.viewer.commentPlaceholder")}
+            disabled={!canComment || addCommentMutation.isPending}
+            enterKeyHint={"send"}
+            className={
+              "min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-dimmed disabled:opacity-60"
+            }
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                submit();
+              }
+            }}
+          />
+          <ActionIcon
+            variant={"filled"}
+            color={"brand"}
+            radius={"xl"}
+            size={30}
+            aria-label={t("captures.viewer.postComment")}
+            disabled={!content.trim() || !canComment}
+            loading={addCommentMutation.isPending}
+            onClick={submit}
+          >
+            <IconArrowUp size={16} aria-hidden />
+          </ActionIcon>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={"flex items-center gap-2 px-4 py-2.5"}>
+      <input
+        ref={inputRef}
+        value={content}
+        onChange={(event) => setContent(event.currentTarget.value)}
+        placeholder={t("captures.viewer.commentPlaceholder")}
+        aria-label={t("captures.viewer.commentPlaceholder")}
+        disabled={!canComment || addCommentMutation.isPending}
+        className={
+          "min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-dimmed disabled:opacity-60"
+        }
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            submit();
+          }
+        }}
+      />
+      <Button
+        variant={"subtle"}
+        color={"brand"}
+        size={"compact-sm"}
+        disabled={!content.trim() || !canComment}
+        loading={addCommentMutation.isPending}
+        onClick={submit}
+      >
+        {t("captures.viewer.postComment")}
+      </Button>
     </div>
   );
 }
