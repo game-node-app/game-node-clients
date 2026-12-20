@@ -1,6 +1,10 @@
 import type { ThemeDefinition } from "./defineTheme";
 import { gamenodeTheme } from "./themes/gamenode";
+import { lightTheme } from "./themes/light";
+import { nintendoTheme } from "./themes/nintendo";
+import { playstationTheme } from "./themes/playstation";
 import { ruinsTheme } from "./themes/ruins";
+import { steamTheme } from "./themes/steam";
 import { xboxTheme } from "./themes/xbox";
 
 /**
@@ -14,6 +18,10 @@ export const DEFAULT_REGISTERED_THEME_ID = "gamenode";
 
 export const themeDefinitions: readonly ThemeDefinition[] = [
   gamenodeTheme,
+  lightTheme,
+  steamTheme,
   xboxTheme,
+  playstationTheme,
+  nintendoTheme,
   ruinsTheme,
 ];

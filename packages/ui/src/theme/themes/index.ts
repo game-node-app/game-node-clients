@@ -3,6 +3,10 @@
  */
 
 export * from "./gamenode";
+export * from "./light";
+export * from "./nintendo";
+export * from "./playstation";
 export * from "./ruins";
 export * from "./screens-registry";
+export * from "./steam";
 export * from "./xbox";

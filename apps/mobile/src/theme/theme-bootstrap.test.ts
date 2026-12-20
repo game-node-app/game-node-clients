@@ -28,45 +28,45 @@ describe("restoreThemeForBoot", () => {
     const preload = vi.fn(async () => {});
 
     await expect(
-      restoreThemeForBoot({ restore: async () => "xbox", preload }),
-    ).resolves.toBe("xbox");
-    expect(preload).toHaveBeenCalledWith("xbox");
+      restoreThemeForBoot({ restore: async () => "ruins", preload }),
+    ).resolves.toBe("ruins");
+    expect(preload).toHaveBeenCalledWith("ruins");
   });
 
   it("preloads the mirrored theme when Preferences stalls", async () => {
     vi.useFakeTimers();
     vi.mocked(Preferences.get).mockReturnValue(new Promise(() => {}));
-    localStorage.setItem(THEME_STORAGE_KEY, "xbox");
+    localStorage.setItem(THEME_STORAGE_KEY, "ruins");
     const preload = vi.fn(async () => {});
 
     const boot = restoreThemeForBoot({ restoreTimeoutMs: 20, preload });
     await vi.advanceTimersByTimeAsync(20);
 
-    await expect(boot).resolves.toBe("xbox");
-    expect(preload).toHaveBeenCalledWith("xbox");
+    await expect(boot).resolves.toBe("ruins");
+    expect(preload).toHaveBeenCalledWith("ruins");
   });
 
   it("keeps the restored theme when pack preload stalls", async () => {
     vi.useFakeTimers();
     const boot = restoreThemeForBoot({
-      restore: async () => "xbox",
+      restore: async () => "ruins",
       preload: () => new Promise<void>(() => {}),
       preloadTimeoutMs: 20,
     });
 
     await vi.advanceTimersByTimeAsync(20);
-    await expect(boot).resolves.toBe("xbox");
+    await expect(boot).resolves.toBe("ruins");
   });
 
   it("keeps the restored theme when the import rejects", async () => {
     await expect(
       restoreThemeForBoot({
-        restore: async () => "xbox",
+        restore: async () => "ruins",
         preload: async () => {
           throw new Error("offline");
         },
       }),
-    ).resolves.toBe("xbox");
+    ).resolves.toBe("ruins");
   });
 
   it("falls back to gamenode for invalid or failing restores", async () => {

@@ -19,14 +19,14 @@ export const ruinsTheme = defineTheme({
     background: "#CDC8B0",
     surface: "#DAD4BB",
     text: "#3F3C34",
-    textMuted: "#57534A",
-    border: "#A9A48E",
+    textMuted: "#4F4B42",
+    border: "#8F8A76",
     accent: "#4E4B42",
     accentContrast: "#DAD4BB",
     focus: "#2F2D27",
-    success: "#4F6440",
-    warning: "#7A5A1D",
-    danger: "#9E3F2B",
+    success: "#3B502F",
+    warning: "#6B4E17",
+    danger: "#8A3322",
   },
   radius: "0px",
   font: 'var(--gn-font-zen, "Zen Kaku Gothic New"), var(--gn-font-roboto, Roboto), sans-serif',
@@ -35,9 +35,9 @@ export const ruinsTheme = defineTheme({
     fontMono:
       'var(--gn-font-share-tech-mono, "Share Tech Mono"), ui-monospace, monospace',
     headingTransform: "uppercase",
-    headingTracking: "0.14em",
+    headingTracking: "0.08em",
     selectionShadow: "4px 4px 0 var(--gn-line-strong)",
-    coverFilter: "sepia(0.22) saturate(0.85)",
+    coverFilter: "sepia(0.08) saturate(0.95)",
   },
   overrides: {
     // Lighter steps are text tones on dark themes; on paper they get darker.
@@ -47,10 +47,10 @@ export const ruinsTheme = defineTheme({
       2: "#3F3C35",
       3: "#45423A",
       4: "#49473E",
-      6: "#5D5A4F",
-      7: "#6C695C",
-      8: "#7C786A",
-      9: "#8B8777",
+      6: "#52503F",
+      7: "#57534A",
+      8: "#57534A",
+      9: "#57534A",
     },
     // paper-0 is cards/inputs (surface-raised), paper-7 the app background.
     paper: {
@@ -69,8 +69,8 @@ export const ruinsTheme = defineTheme({
       0: "#3F3C34",
       1: "#4B4840",
       2: "#57534A",
-      3: "#7F7A67",
-      4: "#A9A48E",
+      3: "#57534A",
+      4: "#8F8A76",
       5: "#B8B29C",
       6: "#C4BEA7",
       7: "#CEC8B0",
@@ -78,23 +78,24 @@ export const ruinsTheme = defineTheme({
       9: "#DAD4BB",
     },
     secondary: "#E4DFCA",
-    tertiary: "#B0452F",
+    tertiary: "#8A3322",
     // Selected/"your vote" paper tint. Pinned because the derived 12% accent
     // mix is too close to paper-0 here: at #CFCAB4 both text (6.7:1) and
     // text-muted (4.65:1) clear AA, while the tint stays distinct from
     // paper-0 (#E4DFCA).
     brandTint: "#CFCAB4",
-    line: { default: "#A9A48E", strong: "#7F7A67" },
-    // Text greys must stay at 4.5:1 on the background; #57534A is the lightest
+    line: { default: "#8F8A76", strong: "#6F6B5A" },
+    // Text greys must stay at 4.5:1 on the background; #4F4B42 keeps a margin above that (the paper texture multiplies
+    // the page a few percent darker); #57534A is the lightest
     // tone that does, so the lesser tones collapse onto it.
     textTones: {
       pale: "#2F2D27",
       chalk: "#3F3C34",
       bright: "#3F3C34",
-      subtle: "#57534A",
+      subtle: "#4F4B42",
       soft: "#4E4B42",
-      quiet: "#57534A",
-      faint: "#57534A",
+      quiet: "#4F4B42",
+      faint: "#4F4B42",
       gray300: "#4B4840",
       neutral300: "#4B4840",
       neutral200: "#3F3C34",
@@ -115,8 +116,8 @@ export const ruinsTheme = defineTheme({
       deep: "#E4DFCA",
       inset: "#DAD4BB",
       raised: "#D8D2B9",
-      line: "#A9A48E",
-      edge: "#A9A48E",
+      line: "#8F8A76",
+      edge: "#8F8A76",
       tint: "#DAD4BB",
       floor: "#E4DFCA",
       veil: "#E4DFCA",
@@ -137,7 +138,7 @@ export const ruinsTheme = defineTheme({
       placeholder: "#DAD4BB",
     },
     // All four are at least 4.5:1 on the background when used as text.
-    dimmed: { default: "#57534A", 1: "#4E4B42", 2: "#4A463D", 3: "#57534A" },
+    dimmed: { default: "#4F4B42", 1: "#4E4B42", 2: "#4A463D", 3: "#4F4B42" },
     premium: {
       base: "#4E4B42",
       text: "#3F3C34",
@@ -145,20 +146,20 @@ export const ruinsTheme = defineTheme({
       bright: "#2F2D27",
     },
     chart: { primary: "#4E4B42" },
-    level: { text: "#57534A", border: "#7F7A67" },
+    level: { text: "#4F4B42", border: "#6F6B5A" },
     status: {
       successText: "#3B502F",
       warningText: "#6B4E17",
-      dangerStrong: "#9E3F2B",
+      dangerStrong: "#8A3322",
       dangerText: "#8A3322",
     },
     nav: {
       canvas: "#CDC8B0",
       surface: "#CDC8B0",
       raised: "#E4DFCA",
-      border: "#A9A48E",
+      border: "#8F8A76",
       text: "#3F3C34",
-      muted: "#57534A",
+      muted: "#4F4B42",
       danger: "#8A3322",
       accentSubtle: "rgba(78, 75, 66, 0.12)",
     },
@@ -168,25 +169,25 @@ export const ruinsTheme = defineTheme({
     // Scrims sit over artwork, so they stay dark.
     scrim: "#2F2D27",
     mobile: {
-      buttonBorder: "#A9A48E",
+      buttonBorder: "#8F8A76",
       tabText: "#3F3C34",
       menuCanvas: "#CDC8B0",
       menuDanger: "#8A3322",
       splashBackground: "#CDC8B0",
       systemBarBackground: "#CDC8B0",
     },
-    state: { played: "#4F6440", playedTint: "#C0BEA5" },
+    state: { played: "#3B502F", playedTint: "#C0BEA5" },
     mantine: {
       body: "#CDC8B0",
       text: "#3F3C34",
-      dimmed: "#57534A",
+      dimmed: "#4F4B42",
       radius: "0px",
     },
     ionic: {
       colors: {
         primary: { base: "#4E4B42", contrast: "#DAD4BB" },
         light: { base: "#E4DFCA", contrast: "#3F3C34" },
-        medium: { base: "#7F7A67", contrast: "#F3F0E2" },
+        medium: { base: "#6F6B5A", contrast: "#F3F0E2" },
         dark: { base: "#3F3C34", contrast: "#E4DFCA" },
       },
       surfaces: {

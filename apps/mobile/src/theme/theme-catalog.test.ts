@@ -201,9 +201,9 @@ describe("xbox theme", () => {
     expect(xbox?.id).not.toBe(DEFAULT_REGISTERED_THEME_ID);
   });
 
-  it("declares the console experience, xbox screens, 4px radius and the Segoe stack", () => {
-    expect(xbox?.experience).toBe("console");
-    expect(xbox?.screens).toBe("xbox");
+  it("follows the default layout (no experience/screens), 4px radius and the Segoe stack", () => {
+    expect(xbox?.experience ?? "default").toBe("default");
+    expect(xbox?.screens ?? null).toBeNull();
     expect(xbox?.radius).toBe("4px");
 
     const font = xbox?.font ?? "";
@@ -234,17 +234,17 @@ describe("ruins theme", () => {
       background: "#CDC8B0",
       surface: "#DAD4BB",
       text: "#3F3C34",
-      textMuted: "#57534A",
-      border: "#A9A48E",
+      textMuted: "#4F4B42",
+      border: "#8F8A76",
       accent: "#4E4B42",
       accentContrast: "#DAD4BB",
       focus: "#2F2D27",
     });
     expect(ruins?.style).toMatchObject({
       headingTransform: "uppercase",
-      headingTracking: "0.14em",
+      headingTracking: "0.08em",
     });
-    expect(overrides?.tertiary).toBe("#B0452F");
+    expect(overrides?.tertiary).toBe("#8A3322");
   });
 
   it("uses a dark status bar over the light paper", () => {

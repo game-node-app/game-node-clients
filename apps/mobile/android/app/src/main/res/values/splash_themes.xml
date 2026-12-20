@@ -8,19 +8,59 @@
     <color name="splash_background">#1A1A1A</color>
     <color name="splash_brand">#F15025</color>
     <color name="splash_logo_inner">#FFFFFF</color>
+    <!-- light -->
+    <color name="splash_light_background">#E4E4E7</color>
+    <color name="splash_light_brand">#C8401C</color>
+    <color name="splash_light_logo_inner">#F1F1F3</color>
+    <!-- nintendo -->
+    <color name="splash_nintendo_background">#F2F2F2</color>
+    <color name="splash_nintendo_brand">#E60012</color>
+    <color name="splash_nintendo_logo_inner">#FFFFFF</color>
+    <!-- playstation -->
+    <color name="splash_playstation_background">#04132F</color>
+    <color name="splash_playstation_brand">#0070D1</color>
+    <color name="splash_playstation_logo_inner">#FFFFFF</color>
     <!-- ruins -->
     <color name="splash_ruins_background">#CDC8B0</color>
     <color name="splash_ruins_brand">#4E4B42</color>
     <color name="splash_ruins_logo_inner">#DAD4BB</color>
+    <!-- steam -->
+    <color name="splash_steam_background">#171D25</color>
+    <color name="splash_steam_brand">#66C0F4</color>
+    <color name="splash_steam_logo_inner">#E6EEF5</color>
     <!-- xbox -->
     <color name="splash_xbox_background">#0F0F0F</color>
     <color name="splash_xbox_brand">#107C10</color>
     <color name="splash_xbox_logo_inner">#FFFFFF</color>
 
+    <!-- System splash for "light" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->
+    <style name="AppTheme.NoActionBarLaunch.Light">
+        <item name="windowSplashScreenBackground">@color/splash_light_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_light</item>
+    </style>
+
+    <!-- System splash for "nintendo" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->
+    <style name="AppTheme.NoActionBarLaunch.Nintendo">
+        <item name="windowSplashScreenBackground">@color/splash_nintendo_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_nintendo</item>
+    </style>
+
+    <!-- System splash for "playstation" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->
+    <style name="AppTheme.NoActionBarLaunch.Playstation">
+        <item name="windowSplashScreenBackground">@color/splash_playstation_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_playstation</item>
+    </style>
+
     <!-- System splash for "ruins" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->
     <style name="AppTheme.NoActionBarLaunch.Ruins">
         <item name="windowSplashScreenBackground">@color/splash_ruins_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_ruins</item>
+    </style>
+
+    <!-- System splash for "steam" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->
+    <style name="AppTheme.NoActionBarLaunch.Steam">
+        <item name="windowSplashScreenBackground">@color/splash_steam_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_steam</item>
     </style>
 
     <!-- System splash for "xbox" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->

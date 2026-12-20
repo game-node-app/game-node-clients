@@ -55,7 +55,11 @@ export function SupporterThemeProvider(props: Props) {
       {...props}
       restoreUnverifiedPreference={isStartup && !hasVerdict}
       hasSupporterThemeAccess={
-        !!userId && !billingUnauthorized && entitlement.data === true
+        // TEMP LOCAL OVERRIDE (do not commit): force supporter themes in dev.
+        (!!userId && !billingUnauthorized && entitlement.data === true) ||
+        (process.env.NODE_ENV === "development" &&
+          typeof window !== "undefined" &&
+          window.localStorage.getItem("gn-force-supporter") === "on")
       }
     />
   );

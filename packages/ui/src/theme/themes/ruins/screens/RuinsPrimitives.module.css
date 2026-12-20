@@ -94,6 +94,15 @@
   letter-spacing: var(--gn-heading-tracking);
 }
 
+/* Small titles (game, review and user names) keep their own casing. */
+:global(
+  :root[data-theme="ruins"]
+    .mantine-Title-root:where([data-order="4"], [data-order="5"], [data-order="6"])
+) {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
 :global(:root[data-theme="ruins"] [data-slot="meta"]) {
   font-family: var(--gn-font-mono);
   letter-spacing: 0.04em;
@@ -420,6 +429,10 @@
     .mantine-Button-root:where([data-disabled], :disabled)
 ) {
   box-shadow: none;
+  border: 1px dashed var(--gn-line-strong);
+  background: transparent;
+  color: var(--gn-text-muted);
+  cursor: not-allowed;
 }
 
 :global(:root[data-theme="ruins"] .mantine-ActionIcon-root),
@@ -833,7 +846,7 @@
 :global(
   :root[data-theme="ruins"] .mantine-Card-root:where([data-with-border])
 ) {
-  border: 1px solid var(--gn-border);
+  border: 1px solid var(--gn-line-strong);
 }
 
 :global(:root[data-theme="ruins"] .mantine-Image-root) {
@@ -1115,6 +1128,11 @@
 }
 
 /* ---------------------------------------------------- mobile tab bar */
+
+/* The bar needs a rule that reads (3:1) against the page, not just a tone. */
+:global(:root[data-theme="ruins"] ion-tab-bar) {
+  border-top: 1px solid var(--gn-line-strong);
+}
 
 /* The active tab is a square ink tile with the hard selection shadow. */
 :global(:root[data-theme="ruins"] ion-tab-button::part(native)) {
