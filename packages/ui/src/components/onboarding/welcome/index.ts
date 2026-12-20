@@ -4,6 +4,6 @@
 
 export * from "./LocalePill";
 export * from "./useWelcomeCovers";
+export * from "./welcomeCovers";
 export * from "./WelcomeMural";
 export * from "./WelcomePlatforms";
-export * from "./welcomeCovers";

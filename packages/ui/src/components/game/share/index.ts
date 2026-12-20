@@ -6,6 +6,6 @@ export * from "./GameShareCard";
 export * from "./GameShareControls";
 export * from "./GameShareFonts";
 export * from "./GameShareModal";
-export * from "./GameShareView";
 export * from "./gameShareModel";
+export * from "./GameShareView";
 export * from "./useGameShareData";

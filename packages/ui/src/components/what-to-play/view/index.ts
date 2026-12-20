@@ -7,7 +7,7 @@ export * from "./PickerCover";
 export * from "./PickerDuelCard";
 export * from "./PickerDuelProgress";
 export * from "./PickerFilterGroup";
+export * from "./pickerFormat";
 export * from "./PickerPanel";
 export * from "./PickerReason";
 export * from "./PickerSuggestionCard";
-export * from "./pickerFormat";
