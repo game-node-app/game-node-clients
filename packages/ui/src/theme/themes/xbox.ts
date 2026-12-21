@@ -11,10 +11,8 @@ import { defineTheme } from "../defineTheme";
  *
  * Segoe is a local system font on Windows and is never bundled; elsewhere the
  * stack falls back to Inter through `--gn-font-inter` (task 7.2) and then to
- * Roboto. Xbox is bound to the default theme's layout: it declares no
- * `experience` and no `screens`, so the shell and every view are GameNode's and
- * only the palette, font, radius and pinned overrides differ. The `console`
- * experience and `xbox` screen pack stay in the repo, unused.
+ * Roboto. The `console` experience and the `xbox` screen pack are lazy, so
+ * registering this definition does not enable or ship the Xbox UI by itself.
  */
 export const xboxTheme = defineTheme({
   id: "xbox",
@@ -35,6 +33,8 @@ export const xboxTheme = defineTheme({
   },
   radius: "4px",
   font: '"Segoe UI Variable", "Segoe UI", var(--gn-font-inter, Inter), Roboto, sans-serif',
+  experience: "console",
+  screens: "xbox",
   overrides: {
     // Same fixed greys and card fills the components hard-coded before the
     // tone/panel tokens, so Xbox renders exactly as it did.

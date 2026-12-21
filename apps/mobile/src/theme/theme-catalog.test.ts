@@ -201,9 +201,9 @@ describe("xbox theme", () => {
     expect(xbox?.id).not.toBe(DEFAULT_REGISTERED_THEME_ID);
   });
 
-  it("follows the default layout (no experience/screens), 4px radius and the Segoe stack", () => {
-    expect(xbox?.experience ?? "default").toBe("default");
-    expect(xbox?.screens ?? null).toBeNull();
+  it("declares the console experience, xbox screens, 4px radius and the Segoe stack", () => {
+    expect(xbox?.experience).toBe("console");
+    expect(xbox?.screens).toBe("xbox");
     expect(xbox?.radius).toBe("4px");
 
     const font = xbox?.font ?? "";

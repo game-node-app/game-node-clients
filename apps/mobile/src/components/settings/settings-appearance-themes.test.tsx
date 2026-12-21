@@ -187,10 +187,36 @@ describe("SettingsAppearanceTab themes", () => {
     expect(document.documentElement.dataset.theme).toBe("ruins");
   });
 
-  it("keeps Light, System and the other store themes disabled", () => {
+  it("lets a non-Supporter select Light", () => {
+    const storage = renderTab(fakeStorage(), false);
+    const option = radio(LABELS.light);
+
+    expect(option.hasAttribute("disabled")).toBe(false);
+    expect(
+      within(option).queryByText("settings.appearance.theme.supporterOnly"),
+    ).toBeNull();
+
+    fireEvent.click(option);
+    expect(storage.set).toHaveBeenCalledWith("light");
+    expect(isChecked(LABELS.light)).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe("light");
+
+    fireEvent.click(radio(LABELS.dark));
+    expect(storage.set).toHaveBeenLastCalledWith("gamenode");
+    expect(document.documentElement.dataset.theme).toBe("gamenode");
+  });
+
+  it("restores a saved Light preference without Supporter access", () => {
+    const storage = renderTab(fakeStorage("light"), false);
+
+    expect(isChecked(LABELS.light)).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(storage.set).not.toHaveBeenCalled();
+  });
+
+  it("keeps System and the other store themes disabled", () => {
     const storage = renderTab();
     const unavailable = [
-      LABELS.light,
       LABELS.system,
       LABELS.steam,
       LABELS.playstation,

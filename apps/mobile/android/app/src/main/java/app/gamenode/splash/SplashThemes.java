@@ -53,33 +53,12 @@ final class SplashThemes {
                     R.color.splash_light_logo_inner,
                     R.style.AppTheme_NoActionBarLaunch_Light
                 );
-            case "nintendo":
-                return new SplashThemes(
-                    R.color.splash_nintendo_background,
-                    R.color.splash_nintendo_brand,
-                    R.color.splash_nintendo_logo_inner,
-                    R.style.AppTheme_NoActionBarLaunch_Nintendo
-                );
-            case "playstation":
-                return new SplashThemes(
-                    R.color.splash_playstation_background,
-                    R.color.splash_playstation_brand,
-                    R.color.splash_playstation_logo_inner,
-                    R.style.AppTheme_NoActionBarLaunch_Playstation
-                );
             case "ruins":
                 return new SplashThemes(
                     R.color.splash_ruins_background,
                     R.color.splash_ruins_brand,
                     R.color.splash_ruins_logo_inner,
                     R.style.AppTheme_NoActionBarLaunch_Ruins
-                );
-            case "steam":
-                return new SplashThemes(
-                    R.color.splash_steam_background,
-                    R.color.splash_steam_brand,
-                    R.color.splash_steam_logo_inner,
-                    R.style.AppTheme_NoActionBarLaunch_Steam
                 );
             case "xbox":
                 return new SplashThemes(

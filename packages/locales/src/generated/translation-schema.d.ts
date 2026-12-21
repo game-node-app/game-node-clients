@@ -6960,10 +6960,7 @@ export type TranslationSchema = {
         system: string;
         systemDescription: string;
         supporterOnly: string;
-        steam: string;
         xbox: string;
-        playstation: string;
-        nintendo: string;
         ruins: string;
         ruinsDescription: string;
         ruinsDisclaimer: string;

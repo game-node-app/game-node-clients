@@ -130,7 +130,7 @@ export const lightTheme = defineTheme({
     chart: { primary: "#C8401C" },
     level: { text: "#52525B", border: "#8E8E98" },
     status: {
-      successText: "#0B7A4B",
+      successText: "#0A7246",
       warningText: "#8A5200",
       dangerStrong: "#C4262A",
       dangerText: "#B42024",

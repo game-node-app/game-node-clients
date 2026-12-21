@@ -13,6 +13,7 @@ import {
   SettingsThemePalette,
 } from "#@/components/settings/tabs/appearance/SettingsThemeOptionCard";
 import {
+  FREE_THEME_IDS,
   useAppTheme,
   useHasSupporterThemeAccess,
 } from "#@/theme/AppThemeProvider";
@@ -24,33 +25,24 @@ import {
   type ThemeId,
 } from "#@/theme/generated/catalog";
 
-type UnavailableThemeValue = "system";
+type UnavailableThemeValue = "system" | "steam" | "playstation" | "nintendo";
 type ThemeValue = ThemeId | UnavailableThemeValue;
 
 /** Themes shown in the main "Theme" selector next to the unavailable ones. */
 const BASE_THEME_ORDER = [DEFAULT_THEME_ID, "light", "system"] as const;
-/** Themes still shown as "Coming soon" (no selectable option yet). */
-const COMING_SOON_THEME_IDS: readonly ThemeId[] = [
-  "steam",
-  "xbox",
-  "playstation",
-  "nintendo",
-];
 const RUINS_THEME_ID = "ruins" satisfies ThemeId;
-/** Steam leads and PlayStation/Nintendo close the list; the rest keep catalog order (Xbox, Ruins). */
-const SPECIAL_THEME_LEADING: readonly ThemeId[] = ["steam"];
-const SPECIAL_THEME_TRAILING: readonly ThemeId[] = ["playstation", "nintendo"];
-const SPECIAL_THEME_ORDER: ThemeId[] = [
-  ...SPECIAL_THEME_LEADING,
-  ...THEME_CATALOG.filter(
-    (entry) =>
-      !entry.isDefault &&
-      !(BASE_THEME_ORDER as readonly ThemeValue[]).includes(entry.id) &&
-      !SPECIAL_THEME_LEADING.includes(entry.id) &&
-      !SPECIAL_THEME_TRAILING.includes(entry.id),
-  ).map((entry) => entry.id),
-  ...SPECIAL_THEME_TRAILING,
-];
+const SPECIAL_THEME_ORDER = Array.from(
+  new Set<ThemeValue>([
+    "steam",
+    ...THEME_CATALOG.filter(
+      (entry) =>
+        !entry.isDefault &&
+        !(BASE_THEME_ORDER as readonly ThemeValue[]).includes(entry.id),
+    ).map((entry) => entry.id),
+    "playstation",
+    "nintendo",
+  ]),
+);
 
 type AppearanceThemeOption = {
   value: ThemeValue;
@@ -64,6 +56,13 @@ type AppearanceThemeOption = {
 
 const UNAVAILABLE_THEME_LABELS = {
   system: "settings.appearance.theme.system",
+} as const;
+
+/** Store names are proper nouns and are not translated. */
+const STORE_THEME_NAMES = {
+  steam: "Steam",
+  playstation: "PlayStation",
+  nintendo: "Nintendo",
 } as const;
 
 const THEME_DESCRIPTION_KEYS = {
@@ -87,6 +86,28 @@ const UNAVAILABLE_THEME_PREVIEWS: Record<
     text: "#7a7a7a",
     accent: THEMES_BY_ID[DEFAULT_THEME_ID].preview.accent,
   },
+  steam: {
+    background: "#1b2838",
+    sidebar: "#171a21",
+    title: "#ffffff",
+    text: "#8f98a0",
+    accent: "#66c0f4",
+  },
+  playstation: {
+    background: "#001d4a",
+    sidebar: "#00439c",
+    title: "#ffffff",
+    text: "#a9c4eb",
+    accent: "#0070d1",
+  },
+  nintendo: {
+    background: "#ffffff",
+    sidebar: "#e6e6e6",
+    title: "#1a1a1a",
+    text: "#8a8a8a",
+    accent: "#e60012",
+    bordered: true,
+  },
 };
 
 export function SettingsAppearanceTab() {
@@ -98,25 +119,19 @@ export function SettingsAppearanceTab() {
   const optionFor = (value: ThemeValue): AppearanceThemeOption => {
     if (isThemeId(value)) {
       const entry = THEMES_BY_ID[value];
-      const comingSoon = COMING_SOON_THEME_IDS.includes(value);
-      const locked =
-        !comingSoon && !entry.isDefault && !hasSupporterThemeAccess;
+      const locked = !FREE_THEME_IDS.has(value) && !hasSupporterThemeAccess;
       return {
         value,
         label: t(entry.labelKey),
         description:
-          value in THEME_DESCRIPTION_KEYS
-            ? t(
-                THEME_DESCRIPTION_KEYS[
-                  value as keyof typeof THEME_DESCRIPTION_KEYS
-                ],
-              )
+          value === "xbox" || value === "ruins"
+            ? t(THEME_DESCRIPTION_KEYS[value])
             : undefined,
         palette:
           entry.colorScheme === "light"
             ? { ...entry.preview, bordered: true }
             : entry.preview,
-        disabled: locked || comingSoon,
+        disabled: locked,
         locked,
         isNew: value === "ruins",
       };
@@ -134,7 +149,8 @@ export function SettingsAppearanceTab() {
 
     return {
       value,
-      label: t(UNAVAILABLE_THEME_LABELS[value]),
+      label: STORE_THEME_NAMES[value],
+      description: t(THEME_DESCRIPTION_KEYS[value]),
       palette: UNAVAILABLE_THEME_PREVIEWS[value],
       disabled: true,
     };
