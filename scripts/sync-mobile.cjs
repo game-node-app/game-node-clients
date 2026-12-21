@@ -1,5 +1,5 @@
 const { execFileSync } = require("node:child_process");
-const { readFileSync, writeFileSync } = require("node:fs");
+const { existsSync, readFileSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 
 // Capacitor resolves symlinks when writing Gradle settings. Keep these paths
@@ -11,17 +11,30 @@ function normalizeCapacitorSettings(source) {
   );
 }
 
+// The iOS `Package.swift` gets the same treatment: its plugin paths would
+// otherwise name the store directory of the machine that ran the sync.
+function normalizeCapacitorPackage(source) {
+  return source.replace(
+    /path: "(?:[^"]*\/)?node_modules\//g,
+    'path: "../../../node_modules/',
+  );
+}
+
 if (require.main === module) {
   const mobile = join(__dirname, "../apps/mobile");
   execFileSync("bunx", ["--bun", "cap", "sync", ...process.argv.slice(2)], {
     cwd: mobile,
     stdio: "inherit",
   });
-  const settings = join(mobile, "android/capacitor.settings.gradle");
-  writeFileSync(
-    settings,
-    normalizeCapacitorSettings(readFileSync(settings, "utf8")),
-  );
+  // `cap sync` without a platform rewrites both.
+  for (const [file, normalize] of [
+    ["android/capacitor.settings.gradle", normalizeCapacitorSettings],
+    ["ios/App/CapApp-SPM/Package.swift", normalizeCapacitorPackage],
+  ]) {
+    const path = join(mobile, file);
+    if (existsSync(path))
+      writeFileSync(path, normalize(readFileSync(path, "utf8")));
+  }
 }
 
-module.exports = { normalizeCapacitorSettings };
+module.exports = { normalizeCapacitorPackage, normalizeCapacitorSettings };
