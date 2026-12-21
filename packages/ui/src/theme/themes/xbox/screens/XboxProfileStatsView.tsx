@@ -1,5 +1,4 @@
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { LibraryHiddenState } from "#@/components/library/view/LibraryHiddenState";
 import { useIsLibraryHidden } from "#@/components/library/hooks/useIsLibraryHidden";
@@ -19,6 +18,7 @@ import { XboxStatsRanking } from "./XboxStatsRanking";
 import { XboxStatsStrip } from "./XboxStatsStrip";
 import pillClasses from "./XboxProfileViewNavbarItem.module.css";
 import classes from "./XboxProfileStatsView.module.css";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 const YEAR_TABS: ProfileMetricsDistributionYearBy[] = [
   "finish_year",
@@ -52,7 +52,7 @@ const XboxProfileStatsView = ({
 
   if (!profile) {
     return profileQuery.isLoading ? (
-      <CenteredLoading />
+      <PageSkeleton />
     ) : (
       <CenteredErrorMessage message={t("profile.messages.fetchFailed")} />
     );

@@ -1,6 +1,5 @@
 import {
   CenteredErrorMessage,
-  CenteredLoading,
   GameAchievementExtendedGroup,
   GameAchievementsListItem,
   GameInfoAchievementPlatformPanel,
@@ -22,6 +21,7 @@ import { cn, getServerStoredIcon } from "#@/util";
 import { Button } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useState } from "react";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 export interface GameInfoAchievementsScreenProps {
   gameId: number;
@@ -166,7 +166,7 @@ export function GameInfoAchievementsScreen({
   ] satisfies { value: AchievementFilter; label: string }[];
 
   if (achievementsQuery.isLoading) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   if (achievementsQuery.isError && achievementsQuery.data == undefined) {

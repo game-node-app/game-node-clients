@@ -1,12 +1,12 @@
 import { ActivityList } from "#@/components/activity/ActivityList";
 import { useActivity } from "#@/components/activity/hooks/useActivity";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { DetailsBox } from "#@/components/general/DetailsBox";
 import { TextLink } from "#@/components/general/TextLink";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { Center, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 interface Props {
   activityId: string;
@@ -18,7 +18,7 @@ const ActivityDetailView = ({ activityId }: Props) => {
   const profileQuery = useUserProfile(activityQuery.data?.profileUserId);
 
   if (activityQuery.isLoading || profileQuery.isLoading) {
-    return <CenteredLoading message={t("common.loading")} />;
+    return <PageSkeleton />;
   } else if (activityQuery.isError || profileQuery.isError) {
     return (
       <CenteredErrorMessage

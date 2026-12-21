@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/router";
-import CenteredLoading from "@/components/general/CenteredLoading";
+import { PageSkeleton } from "@repo/ui";
 
 /** Preferences moved to the settings modal (`?settings=<tab>`). */
 const Index = () => {
@@ -12,7 +12,7 @@ const Index = () => {
     }
   }, [router]);
 
-  return <CenteredLoading />;
+  return <PageSkeleton />;
 };
 
 export default Index;

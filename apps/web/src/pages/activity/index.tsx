@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { Container } from "@mantine/core";
 import { useRouter } from "next/router";
-import { CenteredLoading } from "@repo/ui";
+import { PageSkeleton } from "@repo/ui";
 
 const Index = () => {
   const router = useRouter();
@@ -10,7 +10,7 @@ const Index = () => {
   }, [router]);
   return (
     <Container fluid p={0}>
-      <CenteredLoading />
+      <PageSkeleton />
     </Container>
   );
 };

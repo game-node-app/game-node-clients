@@ -5,7 +5,6 @@ import { IconStarFilled } from "@tabler/icons-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useState } from "react";
 import { useTranslation } from "@repo/locales";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { DetailsBox } from "#@/components/general/DetailsBox";
 import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
 import { useGame } from "#@/components/game/hooks/useGame";
@@ -30,6 +29,7 @@ import { useReviewsScore } from "#@/components/review/hooks/useReviewsScore";
 import { getGameArtUrl } from "#@/theme/experiences/console/gameArt";
 import { XboxGameScore } from "./XboxGameScore";
 import classes from "./XboxGameInfoView.module.css";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 // store/platform logos sized for the narrow fact sheet
 const FACT_ICON_PROPS = { w: 28 };
@@ -57,7 +57,7 @@ const XboxGameInfoView = ({ id }: GameInfoViewProps) => {
   );
 
   if (!game) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   const backdrop =

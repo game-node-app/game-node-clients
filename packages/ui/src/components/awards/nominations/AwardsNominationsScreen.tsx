@@ -29,6 +29,7 @@ import { useTranslation } from "@repo/locales";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import type { Game, VotableAwardsCategoryDto } from "@repo/wrapper/server";
 import type { ReactNode } from "react";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 /** Maximum number of games a user may nominate in one category. */
 export const AWARDS_NOMINATIONS_LIMIT = 3;
@@ -141,7 +142,7 @@ const AwardsNominationsScreen = ({
   }
 
   if (eventQuery.isPending) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   if (!event) {
@@ -149,7 +150,7 @@ const AwardsNominationsScreen = ({
   }
 
   if (categoriesQuery.isPending) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   const nominationsLoaded = !userId || nominationsQuery.isSuccess;

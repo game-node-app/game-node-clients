@@ -1,13 +1,10 @@
 import React from "react";
 import { useRouter } from "next/router";
-import {
-  CenteredLoading,
-  ProfileReviewListView,
-  useUserProfile,
-} from "@repo/ui";
+import { ProfileReviewListView, useUserProfile } from "@repo/ui";
 import { useTranslation } from "@repo/locales";
 import { ProfileOpenGraph } from "@/components/general/ProfileOpenGraph";
 import { getSeoProfileProps, SeoProfileProps } from "@/util/seo";
+import { PageSkeleton } from "@repo/ui";
 
 export const getServerSideProps = getSeoProfileProps();
 
@@ -30,7 +27,7 @@ const Index = ({ seoProfile }: SeoProfileProps) => {
     return (
       <>
         {openGraph}
-        <CenteredLoading className={"mt-4"} />
+        <PageSkeleton className={"mt-4"} />
       </>
     );
   }

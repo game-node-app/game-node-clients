@@ -20,13 +20,13 @@ import {
   useFormatLocale,
 } from "#@/components/events/util/format";
 import { SeasonEventHeader } from "#@/components/events/view/SeasonEventHeader";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { cn, useRouter } from "#@/util";
 import { Paper, Stack, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useRef } from "react";
 import type { Game } from "@repo/wrapper/server";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 export interface AwardsResultsScreenProps {
   eventYear: number;
@@ -103,7 +103,7 @@ export function AwardsResultsScreen({
   }
 
   if (eventQuery.isPending) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   if (!event) {
@@ -111,7 +111,7 @@ export function AwardsResultsScreen({
   }
 
   if (resultsQuery.isPending) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   if (!hasResults) {

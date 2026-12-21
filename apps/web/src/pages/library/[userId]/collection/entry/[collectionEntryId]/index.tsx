@@ -1,7 +1,6 @@
 import { Box } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
-  CenteredLoading,
   CollectionEntryDetailView,
   useCollectionEntry,
   useGame,
@@ -21,6 +20,7 @@ import {
   gameCoverUrl,
   SeoProfile,
 } from "@/util/seo";
+import { PageSkeleton } from "@repo/ui";
 
 type SeoGame = { name: string; coverUrl: string | null };
 
@@ -83,7 +83,7 @@ const JournalDetailPage = ({ seoProfile, seoGame }: Props) => {
   };
 
   if (typeof userId !== "string" || typeof collectionEntryId !== "string") {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   const values = { game: seoGame?.name, username: seoProfile?.username };

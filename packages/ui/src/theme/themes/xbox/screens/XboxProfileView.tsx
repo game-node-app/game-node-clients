@@ -4,7 +4,6 @@ import {
   getCaptureImageUrl,
 } from "#@/components/captures/util/captureConstants";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useIsLibraryHidden } from "#@/components/library/hooks/useIsLibraryHidden";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
@@ -30,6 +29,7 @@ import { FollowInfoRequestDto } from "@repo/wrapper/server";
 import { IconPhoto } from "@tabler/icons-react";
 import { XboxProfileStats } from "./XboxProfileStats";
 import classes from "./XboxProfileView.module.css";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 /**
  * Xbox gamercard: the banner behind a hero with the gamerpic, gamertag,
@@ -57,7 +57,7 @@ const XboxProfileView = ({
   const { isHidden } = useIsLibraryHidden(userId, profile);
 
   if (profileQuery.isLoading && !profile) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   if (!profile) {

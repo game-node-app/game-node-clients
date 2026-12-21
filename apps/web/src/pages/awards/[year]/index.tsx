@@ -1,6 +1,7 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { CenteredLoading, useAwardEventRedirect } from "@repo/ui";
+import { useAwardEventRedirect } from "@repo/ui";
+import { PageSkeleton } from "@repo/ui";
 
 const AwardsEventPage = () => {
   const router = useRouter();
@@ -8,7 +9,7 @@ const AwardsEventPage = () => {
   const eventYear = Array.isArray(year) ? undefined : Number(year);
   useAwardEventRedirect(eventYear);
 
-  return <CenteredLoading />;
+  return <PageSkeleton />;
 };
 
 export default AwardsEventPage;

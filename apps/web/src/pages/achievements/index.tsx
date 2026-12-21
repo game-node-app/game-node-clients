@@ -1,7 +1,8 @@
 import { Stack } from "@mantine/core";
-import { CenteredLoading, SessionAuth, useUserId } from "@repo/ui";
+import { SessionAuth, useUserId } from "@repo/ui";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
+import { PageSkeleton } from "@repo/ui";
 
 const RedirectToOwnAchievements = () => {
   const router = useRouter();
@@ -15,7 +16,7 @@ const RedirectToOwnAchievements = () => {
 
   return (
     <Stack className={"w-full mb-4 h-screen"}>
-      <CenteredLoading />
+      <PageSkeleton />
     </Stack>
   );
 };

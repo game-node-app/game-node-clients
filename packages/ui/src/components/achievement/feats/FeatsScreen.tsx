@@ -4,7 +4,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useUserId } from "../../auth";
-import { CenteredErrorMessage, CenteredLoading } from "../../general";
+import { CenteredErrorMessage } from "../../general";
 import {
   FeaturedFeatOptimisticProvider,
   useAchievementProgress,
@@ -24,6 +24,7 @@ import { FeatsProfileCard } from "./FeatsProfileCard";
 import { FeatsSection } from "./FeatsSection";
 import { FeatsSummaryCard } from "./FeatsSummaryCard";
 import { RedeemFeatCodeModal } from "./RedeemFeatCodeModal";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 export interface FeatsScreenProps {
   targetUserId: string;
@@ -131,7 +132,7 @@ const FeatsScreenContent = ({
       <FeatsHeader userId={targetUserId} />
 
       {error && <CenteredErrorMessage error={error} />}
-      {isLoading && <CenteredLoading />}
+      {isLoading && <PageSkeleton withHeader={false} />}
 
       {!isLoading && !error && (
         <>

@@ -1,6 +1,5 @@
 import {
   CenteredErrorMessage,
-  CenteredLoading,
   PostsList,
   SimpleInfiniteLoader,
 } from "#@/components";
@@ -9,6 +8,7 @@ import {
   useInfinitePosts,
 } from "#@/components/posts/hooks/useInfinitePosts.ts";
 import { Stack } from "@mantine/core";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 interface Props extends GetPostsRequestDto {
   withUserProfile?: boolean;
@@ -31,7 +31,7 @@ const PostsListView = ({
   } = useInfinitePosts(request);
 
   if (isLoading) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
   if (
     data == undefined ||

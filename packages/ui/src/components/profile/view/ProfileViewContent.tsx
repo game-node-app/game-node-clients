@@ -13,13 +13,13 @@ import { ProfileUserInfoWithBanner } from "#@/components/profile/view/ProfileUse
 import { ProfileViewNavbarItem } from "#@/components/profile/view/navbar/ProfileViewNavbarItem";
 import { ProfileViewMainPage } from "#@/components/profile/view/pages/ProfileViewMainPage";
 import { useUserCapturesSummary } from "#@/components/captures/hooks/useUserCapturesSummary";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useRouter } from "#@/util";
 import { buildPresenterComponent } from "#@/context";
 import { Box, Button, Divider, Stack } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { lazy, Suspense, useEffect, useRef } from "react";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 /**
  * The non-main tabs each pull in their own heavy dependencies (charts, d3,
@@ -277,7 +277,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
             {isLibraryPanel && isHidden ? (
               <LibraryHiddenState profile={profile} />
             ) : (
-              <Suspense fallback={<CenteredLoading />}>{panels[tab]}</Suspense>
+              <Suspense fallback={<PageSkeleton />}>{panels[tab]}</Suspense>
             )}
           </Stack>
         )}
