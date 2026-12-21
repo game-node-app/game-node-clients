@@ -10,7 +10,14 @@ const CapturesFeedPage = () => {
   const queryClient = useQueryClient();
 
   return (
-    <AppPage title={t("captures.feed.title")} withBackButton withSearch={false}>
+    <AppPage
+      title={t("captures.feed.title")}
+      withBackButton
+      withSearch={false}
+      // Sticky tabs stop below the content's top padding, which would leave a
+      // strip under the header where the feed shows through.
+      contentProps={{ style: { "--padding-top": "0px" } }}
+    >
       <IonRefresher
         slot="fixed"
         onIonRefresh={async (event) => {
