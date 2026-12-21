@@ -3,9 +3,9 @@
  */
 
 export * from "./invalidateOnboardingResults";
-export * from "./useOnboardingState";
 export * from "./onboardingApiMappings";
 export * from "./useCompleteOnboarding";
+export * from "./useOnboardingState";
+export * from "./useSaveOnboardingGames";
 export * from "./useSlugAvailability";
 export * from "./useUpdateOnboarding";
-export * from "./useSaveOnboardingGames";

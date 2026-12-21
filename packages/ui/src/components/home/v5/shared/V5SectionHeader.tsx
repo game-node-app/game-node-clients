@@ -1,10 +1,11 @@
+import { IconArrowRight } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { cn, Link } from "#@/util";
 
 export type V5Layout = "web" | "mobile";
 
 export interface V5SectionAction {
-  /** Localized label; links keep their trailing " →" in the copy. */
+  /** Localized label; the arrow is an icon, a trailing " →" in old copy is dropped. */
   label: string;
   href?: string;
   onClick?: () => void;
@@ -33,9 +34,11 @@ export const V5_SECTION_STACK_GAP: Record<V5Layout, string> = {
   mobile: "gap-4",
 };
 
+const TRAILING_ARROW = /\s*→\s*$/;
+
 const actionClassName = (layout: V5Layout, rail: boolean) =>
   cn(
-    "cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 font-medium no-underline text-subtle hover:text-foreground",
+    "inline-flex cursor-pointer items-center gap-1 whitespace-nowrap border-0 bg-transparent p-0 font-medium no-underline text-subtle hover:text-foreground",
     rail || layout === "mobile"
       ? "text-[12px] leading-[1.42]"
       : "text-[13px] leading-[1.42]",
@@ -93,7 +96,12 @@ export function V5SectionHeader({
           )}
         >
           {visibleActions.map((action) => {
-            const label: ReactNode = action.label;
+            const label: ReactNode = (
+              <>
+                {action.label.replace(TRAILING_ARROW, "")}
+                <IconArrowRight size={14} stroke={2} aria-hidden />
+              </>
+            );
             if (action.href != null) {
               return (
                 <Link

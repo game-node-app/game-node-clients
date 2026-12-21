@@ -1,4 +1,15 @@
 import { useTranslation } from "@repo/locales";
+import {
+  IconCamera,
+  IconFlag,
+  IconLayoutGrid,
+  IconMoodSmile,
+  IconMountain,
+  IconSkull,
+  IconTool,
+  IconTrophy,
+  type Icon,
+} from "@tabler/icons-react";
 import { cn } from "#@/util";
 import type { CaptureMomentFilter } from "../util/captureConstants";
 import { formatCompactCount } from "../util/captureConstants";
@@ -13,6 +24,17 @@ const MOMENT_LABEL_KEYS = {
   funny: "captures.moments.funny",
   endgame: "captures.moments.endgame",
 } as const;
+
+const MOMENT_ICONS: Record<CaptureMomentFilter, Icon> = {
+  all: IconLayoutGrid,
+  landscape: IconMountain,
+  boss: IconSkull,
+  photo_mode: IconCamera,
+  build: IconTool,
+  achievement: IconTrophy,
+  funny: IconMoodSmile,
+  endgame: IconFlag,
+};
 
 /** Translation key of a canonical moment (`captures.moments.*`). */
 export function getCaptureMomentLabelKey(
@@ -47,16 +69,11 @@ export function CaptureMomentChip({
   className,
 }: CaptureMomentChipProps) {
   const { t } = useTranslation();
+  const MomentIcon = MOMENT_ICONS[moment];
 
   const content = (
     <>
-      <span
-        aria-hidden
-        className={cn(
-          "h-1.5 w-1.5 shrink-0 rounded-full",
-          active ? "bg-brand-4" : "bg-current",
-        )}
-      />
+      <MomentIcon size={size === "xs" ? 13 : 15} aria-hidden className={"shrink-0"} />
       <span className={"truncate"}>{t(MOMENT_LABEL_KEYS[moment])}</span>
       {count != undefined && (
         <span className={"shrink-0 tabular-nums opacity-70"}>

@@ -2,16 +2,16 @@ import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useFollowStatus } from "#@/components/follow/hooks/useFollowStatus";
 import { invalidateFollowedUserQueries } from "#@/components/follow/hooks/useUserFollow";
 import { createErrorNotification } from "#@/util";
-import { Button, Group } from "@mantine/core";
+import { Button, type ButtonProps, Group } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FollowService } from "../../../../../wrapper/src/server";
 
-interface Props {
+interface Props extends Pick<ButtonProps, "size" | "radius"> {
   targetUserId: string;
 }
 
-const UserFollowActions = ({ targetUserId }: Props) => {
+const UserFollowActions = ({ targetUserId, size, radius }: Props) => {
   const { t } = useTranslation();
   const ownUserId = useUserId();
   const queryClient = useQueryClient();
@@ -54,6 +54,8 @@ const UserFollowActions = ({ targetUserId }: Props) => {
     <Group className={"flex-nowrap w-fit"}>
       <Button
         variant={"default"}
+        size={size}
+        radius={radius}
         loading={followMutation.isPending}
         onClick={() => {
           followMutation.mutate(isFollowing ? "remove" : "register");

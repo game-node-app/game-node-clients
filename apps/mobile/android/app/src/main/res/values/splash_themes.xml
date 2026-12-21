@@ -8,6 +8,10 @@
     <color name="splash_background">#1A1A1A</color>
     <color name="splash_brand">#F15025</color>
     <color name="splash_logo_inner">#FFFFFF</color>
+    <!-- light -->
+    <color name="splash_light_background">#E4E4E7</color>
+    <color name="splash_light_brand">#C8401C</color>
+    <color name="splash_light_logo_inner">#F1F1F3</color>
     <!-- ruins -->
     <color name="splash_ruins_background">#CDC8B0</color>
     <color name="splash_ruins_brand">#4E4B42</color>
@@ -16,6 +20,12 @@
     <color name="splash_xbox_background">#0F0F0F</color>
     <color name="splash_xbox_brand">#107C10</color>
     <color name="splash_xbox_logo_inner">#FFFFFF</color>
+
+    <!-- System splash for "light" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->
+    <style name="AppTheme.NoActionBarLaunch.Light">
+        <item name="windowSplashScreenBackground">@color/splash_light_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_light</item>
+    </style>
 
     <!-- System splash for "ruins" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->
     <style name="AppTheme.NoActionBarLaunch.Ruins">

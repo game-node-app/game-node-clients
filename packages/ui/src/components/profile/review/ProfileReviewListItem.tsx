@@ -13,7 +13,7 @@ import { ReviewCaptureContent } from "#@/components/review/captures/ReviewCaptur
 import {
   countReviewCaptureIds,
   stripReviewCaptureMarkers,
-} from "#@/components/review/captures/reviewCaptureContent";
+} from "#@/components/review/captures/reviewCaptureContentModel";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { ReviewListItemComments } from "#@/components/review/view/ReviewListItemComments";
 import { ReviewListItemDropdownButton } from "#@/components/review/view/ReviewListItemDropdownButton";

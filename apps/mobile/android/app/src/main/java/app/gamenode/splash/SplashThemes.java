@@ -46,6 +46,13 @@ final class SplashThemes {
     static SplashThemes forId(@Nullable String themeId) {
         if (themeId == null) return defaultTheme();
         switch (themeId) {
+            case "light":
+                return new SplashThemes(
+                    R.color.splash_light_background,
+                    R.color.splash_light_brand,
+                    R.color.splash_light_logo_inner,
+                    R.style.AppTheme_NoActionBarLaunch_Light
+                );
             case "ruins":
                 return new SplashThemes(
                     R.color.splash_ruins_background,

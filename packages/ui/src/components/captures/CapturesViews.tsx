@@ -1,11 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ActionIcon } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
+import { IconCloudUpload } from "@tabler/icons-react";
+import { useTranslation } from "@repo/locales";
 import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
+import { useAppExperience } from "#@/theme/AppThemeProvider";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
-import { useRouter } from "#@/util";
+import { cn, useRouter } from "#@/util";
 import { CaptureAddToAlbumModal } from "./albums/CaptureAddToAlbumModal";
 import { CaptureAlbumView } from "./albums/CaptureAlbumView";
 import { CaptureCropEditorModal } from "./crop/CaptureCropEditorModal";
+import { CaptureFeedProfilePanel } from "./feed/CaptureFeedProfilePanel";
+import { CaptureFeedSidebar } from "./feed/CaptureFeedSidebar";
 import { CaptureFeedView } from "./feed/CaptureFeedView";
 import { HomeCapturesShowcase } from "./feed/HomeCapturesShowcase";
 import { ProfileCapturesGalleryView } from "./gallery/ProfileCapturesGalleryView";
@@ -13,8 +20,16 @@ import { useUpdateCaptureMutation } from "./hooks/useCaptureMutations";
 import { CaptureSavedView } from "./saved/CaptureSavedView";
 import { CaptureShowcaseEditorModal } from "./showcase/CaptureShowcaseEditorModal";
 import { ProfileCapturesShowcase } from "./showcase/ProfileCapturesShowcase";
-import { CaptureUploadModal } from "./upload/CaptureUploadModal";
-import { getCaptureImageUrl } from "./util/captureConstants";
+import {
+  CaptureDraftComposer,
+  CaptureUploadModal,
+  MOBILE_VIEWPORT_QUERY,
+} from "./upload/CaptureUploadModal";
+import {
+  type CaptureFeedCriteria,
+  DEFAULT_CAPTURE_FEED_CRITERIA,
+  getCaptureImageUrl,
+} from "./util/captureConstants";
 import { CaptureViewerModal } from "./viewer/CaptureViewerModal";
 
 interface ViewerRequest {
@@ -271,20 +286,129 @@ export function ProfileCaptureAlbumPageView({
 export interface CapturesFeedPageViewProps {
   /** Home section mode: no tabs (Community only), three groups and a "see all" link. */
   compact?: boolean;
+  /**
+   * Web layout: feed column plus a left rail with the viewer's profile and
+   * latest captures (from `xl`) and a right rail with games and authors (also from `xl`).
+   */
+  withSidebar?: boolean;
+  /**
+   * Builds the post as a draft at the top of the feed instead of opening the
+   * upload modal. Web only; mobile keeps the modal.
+   */
+  inlineComposer?: boolean;
 }
 
 /** M5 + web `/captures`: the community capture feed, with Following as an opt-in tab. */
-export function CapturesFeedPageView({ compact }: CapturesFeedPageViewProps) {
+export function CapturesFeedPageView({
+  compact,
+  withSidebar,
+  inlineComposer,
+}: CapturesFeedPageViewProps) {
+  const { t } = useTranslation();
   const viewerId = useUserId();
+  const router = useRouter();
+  const isConsole = useAppExperience() === "console";
   const modals = useCaptureModalStack(viewerId ?? "");
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [selectedCriteria, setSelectedCriteria] = useState<CaptureFeedCriteria>(
+    DEFAULT_CAPTURE_FEED_CRITERIA,
+  );
+  const isMobileViewport = useMediaQuery(MOBILE_VIEWPORT_QUERY, false);
+  const supportsInlineComposer = !!inlineComposer && !compact;
+  const useInlineComposer = supportsInlineComposer && !isMobileViewport;
+
+  useEffect(() => {
+    if (!useInlineComposer) {
+      // oxlint-disable-next-line react/set-state-in-effect -- close the draft when the upload surface switches to the modal
+      setComposerOpen(false);
+    }
+  }, [useInlineComposer]);
+
+  const openUpload = viewerId
+    ? useInlineComposer
+      ? () => {
+          setComposerOpen(true);
+          // The draft sits at the top of the feed.
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      : modals.openUpload
+    : undefined;
 
   return (
-    <div className={"flex w-full min-w-0 flex-col"}>
-      <CaptureFeedView
-        compact={compact}
-        onOpenViewer={modals.openViewer}
-        onOpenUpload={viewerId ? modals.openUpload : undefined}
-      />
+    <div
+      className={cn(
+        "flex w-full min-w-0",
+        withSidebar ? "justify-center gap-10" : "flex-col",
+      )}
+    >
+      {withSidebar && !compact && viewerId && (
+        <aside className={"hidden w-72 shrink-0 xl:block"}>
+          <div className={"sticky top-6"}>
+            <CaptureFeedProfilePanel
+              onOpenViewer={modals.openViewer}
+              onOpenUpload={openUpload}
+            />
+          </div>
+        </aside>
+      )}
+      <div
+        className={cn(
+          "min-w-0",
+          // Lifts the feed header into the empty shell topbar on wide screens
+          // (the page adds 24px above this view).
+          withSidebar &&
+            "max-w-[630px] flex-1 max-xl:mt-[calc(-1*var(--app-shell-padding,0px))]",
+          // The console topbar is painted and would hide the tabs.
+          withSidebar &&
+            !isConsole &&
+            "xl:mt-[calc(-1*var(--app-shell-header-offset,0px)-24px)]",
+        )}
+      >
+        <CaptureFeedView
+          compact={compact}
+          onOpenViewer={modals.openViewer}
+          onOpenUpload={openUpload}
+          composer={
+            composerOpen && viewerId && useInlineComposer ? (
+              <CaptureDraftComposer
+                onClose={() => setComposerOpen(false)}
+                onNavigateManageCaptures={() => {
+                  void router.push(`/profile/${viewerId}/captures`);
+                }}
+                onNavigateSupporter={() => {
+                  void router.push("/preferences/supporter");
+                }}
+              />
+            ) : null
+          }
+          hideUploadOnXl={withSidebar}
+          hideUploadOnSmall={supportsInlineComposer}
+          criteria={selectedCriteria}
+          onCriteriaChange={setSelectedCriteria}
+        />
+      </div>
+      {withSidebar && !compact && (
+        <aside className={"hidden w-72 shrink-0 xl:block"}>
+          <div className={"sticky top-6"}>
+            <CaptureFeedSidebar
+              criteria={viewerId ? selectedCriteria : undefined}
+            />
+          </div>
+        </aside>
+      )}
+      {/* Small web screens: a floating button where thumbs reach. */}
+      {supportsInlineComposer && openUpload && !composerOpen && (
+        <ActionIcon
+          size={48}
+          radius={"xl"}
+          aria-label={t("captures.common.upload")}
+          title={t("captures.common.upload")}
+          className={"fixed bottom-5 right-5 z-[95] shadow-lg md:hidden"}
+          onClick={openUpload}
+        >
+          <IconCloudUpload size={22} aria-hidden />
+        </ActionIcon>
+      )}
       {modals.modals}
     </div>
   );

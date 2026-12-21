@@ -1007,9 +1007,9 @@
       "back": "Back",
       "share": "Share",
       "linkCopied": "Link copied to clipboard",
-      "hoursPlayed": "{{hours}} h played",
-      "atHours": "at {{hours}} h",
-      "atHoursFull": "At {{hours}} h played",
+      "hoursPlayed": "{{hours}}h played",
+      "atHours": "at {{hours}}h",
+      "atHoursFull": "At {{hours}}h played",
       "supporter": "Supporter",
       "loading": "Loading captures...",
       "unknownGame": "No game linked"
@@ -1109,6 +1109,58 @@
       "dailyRotation": "Daily rotation",
       "dailyRotationHint": "Rotates featured among your saved captures · Supporter",
       "saveSuccess": "Showcase saved"
+    },
+    "edit": {
+      "editButton": "Edit photo",
+      "title": "Edit photo",
+      "subtitle": "Adjust light and color before publishing. Your original file is kept until you apply.",
+      "apply": "Apply edits",
+      "cancel": "Cancel",
+      "reset": "Reset all",
+      "resetSlider": "Reset",
+      "undo": "Undo",
+      "redo": "Redo",
+      "compare": "Hold to compare",
+      "comparing": "Original",
+      "edited": "Edited",
+      "presetsLabel": "Presets",
+      "adjustmentsLabel": "Adjustments",
+      "edited_badge": "Edited",
+      "presets": {
+        "original": "Original",
+        "vivid": "Vivid",
+        "cinematic": "Cinematic",
+        "warm": "Warm",
+        "cool": "Cool",
+        "faded": "Faded",
+        "noir": "Noir",
+        "crisp": "Crisp"
+      },
+      "groups": {
+        "light": "Light",
+        "color": "Color",
+        "detail": "Detail & effects"
+      },
+      "sliders": {
+        "exposure": "Exposure",
+        "contrast": "Contrast",
+        "highlights": "Highlights",
+        "shadows": "Shadows",
+        "whites": "Whites",
+        "blacks": "Blacks",
+        "temperature": "Temperature",
+        "tint": "Tint",
+        "vibrance": "Vibrance",
+        "saturation": "Saturation",
+        "sharpen": "Sharpen",
+        "vignette": "Vignette"
+      },
+      "loading": "Loading photo…",
+      "loadFailed": "We couldn't open this photo for editing.",
+      "exportFailed": "We couldn't apply your edits. Try again.",
+      "unsupported": "Photo editing isn't available on this device.",
+      "applying": "Applying…",
+      "revertOriginal": "Revert to original"
     },
     "crop": {
       "title": "Adjust showcase crop",
@@ -1228,6 +1280,12 @@
       "accentApplied": "Profile accent color updated",
       "supporterAccentPrompt": "Applying extracted colors as profile accent is a Supporter perk.",
       "commentsTitle": "Comments · {{count}}",
+      "noCommentsTitle": "No comments yet",
+      "noCommentsHint": "Be the first to comment.",
+      "commentsHeading": "Comments",
+      "postComment": "Post",
+      "detailsSection": "Capture details",
+      "likesCount": "{{count}} likes",
       "commentPlaceholder": "Write a comment...",
       "noComments": "No comments yet. Start the conversation!",
       "spoilerRevealedManual": "Spoiler revealed manually",
@@ -1247,6 +1305,19 @@
       "subtitle": "Drag files, paste with Ctrl+V, or import directly from your platforms.",
       "dropzoneTitle": "Drop images here or browse computer",
       "dropzoneHint": "PNG, JPG, WebP or AVIF · up to 25 MB each · 4K and ultrawide accepted",
+      "sourceComputer": "From computer",
+      "addTileHint": "Drop more images or click to choose",
+      "draftBadge": "Draft · only you can see it",
+      "draftNow": "now",
+      "draftNoGame": "Pick the game on the side",
+      "composerTitle": "New post",
+      "composerSubtitle": "Build your post: others only see it once you publish.",
+      "dropzoneHeading": "Drag your captures here",
+      "dropzoneBrowse": "Choose files",
+      "dropzonePasteHint": "or paste with Ctrl+V",
+      "importFromLabel": "or import from",
+      "steamDescription": "Public captures from your profile or a local folder",
+      "consoleDescription": "Files saved from your console, via phone or USB drive",
       "dropAnywhere": "Drop the images anywhere in this window",
       "steamTitle": "Import from Steam",
       "steamBadge": "Public",
@@ -1279,6 +1350,8 @@
       "quickSuggestions": "Quick suggestions:",
       "gameLabel": "Game",
       "captionPlaceholder": "Write a memory about this capture...",
+      "signature": "Stamp my @",
+      "signatureDescription": "Burns your avatar and @ into the photo. It cannot be removed later.",
       "containsSpoiler": "Contains spoiler",
       "spoilerDescription": "Blurred for anyone who hasn't reached this point. Players with over {{hours}} h played see it normally.",
       "spoilerThresholdHours": "Hours threshold",
@@ -1365,13 +1438,22 @@
     "feed": {
       "title": "Captures Feed",
       "followingTab": "Following",
-      "allTab": "Community",
+      "allTab": "For you",
       "publishedMultiple": "published {{count}} captures",
       "publishedOne": "published a capture",
       "spoilerTitle": "{{game}} spoiler",
       "spoilerSubtitle": "After {{threshold}} h · you're at {{viewerHours}} h · Tap to reveal",
       "spoilerSubtitleNoHours": "Marked as spoiler · Tap to reveal",
       "emptyFollowing": "No captures from people you follow yet.",
+      "sidebarStorage": "{{used}} of {{limit}} used",
+      "panelCaptures": "Captures",
+      "panelLatest": "Your latest captures",
+      "panelViewAll": "View all",
+      "panelEmpty": "You haven't posted any captures yet.",
+      "sidebarPostsOne": "1 post",
+      "sidebarPostsMany": "{{count}} posts",
+      "sidebarGames": "Featured games",
+      "sidebarAuthors": "Recently posted",
       "seeAll": "View captures feed"
     },
     "saved": {
@@ -3461,7 +3543,7 @@
         "captures": {
           "title": "Community captures",
           "upload": "Send a capture",
-          "viewGallery": "View gallery →",
+          "viewGallery": "View gallery",
           "quote": "“{{caption}}”"
         },
         "reviews": {
@@ -3469,7 +3551,7 @@
           "bylineComments_one": "by {{username}} · {{count}} comment",
           "bylineComments_other": "by {{username}} · {{count}} comments",
           "bylineNoComments": "by {{username}} · be the first to comment",
-          "seeAll": "See all →"
+          "seeAll": "See all"
         },
         "bringGames": {
           "title": "Bring the games you already own",
@@ -3481,7 +3563,7 @@
         "activity": {
           "titleSignedIn": "Activity",
           "titleCommunity": "Community now",
-          "seeAll": "See all →",
+          "seeAll": "See all",
           "time": {
             "now": "now",
             "minutes": "{{count}} min",
@@ -3529,7 +3611,7 @@
         },
         "blog": {
           "title": "Blog",
-          "readMore": "Read more →",
+          "readMore": "Read more",
           "readingMinutes": "{{count}} min"
         }
       },

@@ -18,7 +18,7 @@ import {
   MAX_REVIEW_CAPTURES_PER_BLOCK,
   parseReviewCaptureSegments,
   type ReviewCaptureSegment,
-} from "./reviewCaptureContent";
+} from "./reviewCaptureContentModel";
 import styles from "./ReviewCaptureContent.module.css";
 
 export interface ReviewCaptureContentProps {

@@ -18,7 +18,7 @@ import { formatLibraryDate } from "#@/components/library/util/formatLibraryEntry
 import {
   countReviewCaptureIds,
   stripReviewCaptureMarkers,
-} from "#@/components/review/captures/reviewCaptureContent";
+} from "#@/components/review/captures/reviewCaptureContentModel";
 import { useReviewForUserIdAndGameId } from "#@/components/review/hooks/useReviewForUserIdAndGameId";
 import { ReviewListItem } from "#@/components/review/view/ReviewListItem";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";

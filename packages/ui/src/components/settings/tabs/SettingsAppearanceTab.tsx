@@ -13,6 +13,7 @@ import {
   SettingsThemePalette,
 } from "#@/components/settings/tabs/appearance/SettingsThemeOptionCard";
 import {
+  FREE_THEME_IDS,
   useAppTheme,
   useHasSupporterThemeAccess,
 } from "#@/theme/AppThemeProvider";
@@ -24,12 +25,7 @@ import {
   type ThemeId,
 } from "#@/theme/generated/catalog";
 
-type UnavailableThemeValue =
-  | "light"
-  | "system"
-  | "steam"
-  | "playstation"
-  | "nintendo";
+type UnavailableThemeValue = "system" | "steam" | "playstation" | "nintendo";
 type ThemeValue = ThemeId | UnavailableThemeValue;
 
 /** Themes shown in the main "Theme" selector next to the unavailable ones. */
@@ -59,7 +55,6 @@ type AppearanceThemeOption = {
 };
 
 const UNAVAILABLE_THEME_LABELS = {
-  light: "settings.appearance.theme.light",
   system: "settings.appearance.theme.system",
 } as const;
 
@@ -84,13 +79,6 @@ const UNAVAILABLE_THEME_PREVIEWS: Record<
   UnavailableThemeValue,
   SettingsThemePalette
 > = {
-  light: {
-    background: "#f4f4f5",
-    sidebar: "#e4e4e7",
-    title: "#18181b",
-    text: "#7a7a7a",
-    accent: THEMES_BY_ID[DEFAULT_THEME_ID].preview.accent,
-  },
   system: {
     background: "#2a2a2a",
     sidebar: "#1a1a1a",
@@ -131,7 +119,7 @@ export function SettingsAppearanceTab() {
   const optionFor = (value: ThemeValue): AppearanceThemeOption => {
     if (isThemeId(value)) {
       const entry = THEMES_BY_ID[value];
-      const locked = !entry.isDefault && !hasSupporterThemeAccess;
+      const locked = !FREE_THEME_IDS.has(value) && !hasSupporterThemeAccess;
       return {
         value,
         label: t(entry.labelKey),
@@ -146,15 +134,6 @@ export function SettingsAppearanceTab() {
         disabled: locked,
         locked,
         isNew: value === "ruins",
-      };
-    }
-
-    if (value === "light") {
-      return {
-        value,
-        label: t(UNAVAILABLE_THEME_LABELS.light),
-        palette: UNAVAILABLE_THEME_PREVIEWS.light,
-        disabled: true,
       };
     }
 

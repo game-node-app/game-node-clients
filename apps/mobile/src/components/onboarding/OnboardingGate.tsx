@@ -5,7 +5,7 @@ import {
   markOnboardingGateRedirected,
   ONBOARDING_PATH,
   shouldOpenOnboarding,
-} from "@/components/onboarding/onboardingGate";
+} from "@/components/onboarding/onboardingGateRules";
 
 /**
  * Takes a signed-in user whose onboarding is still `not_started` to the flow,

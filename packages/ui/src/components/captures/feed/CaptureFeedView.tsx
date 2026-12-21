@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ActionIcon, Button, SegmentedControl, Skeleton } from "@mantine/core";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ActionIcon, Button, Skeleton, Tabs } from "@mantine/core";
 import {
   IconBookmark,
   IconCloudUpload,
@@ -9,7 +9,7 @@ import { useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { SimpleInfiniteLoader } from "#@/components/feed/SimpleInfiniteLoader";
-import { useRouter } from "#@/util";
+import { cn, useRouter } from "#@/util";
 import { ListEmptyState } from "#@/components/general/ListEmptyState";
 import { useCaptureFeed } from "../hooks/useCaptureFeed";
 import type { CaptureFeedCriteria } from "../util/captureConstants";
@@ -26,27 +26,35 @@ export interface CaptureFeedViewProps {
     contextTitle?: string,
   ) => void;
   onOpenUpload?: () => void;
+  /** Inline draft, shown right below the header. */
+  composer?: ReactNode;
+  /** The page already offers upload in a side rail from `xl`. */
+  hideUploadOnXl?: boolean;
+  /** The page already offers a floating upload button on small screens. */
+  hideUploadOnSmall?: boolean;
+  /** Controls the active tab from outside, so side content can follow it. */
+  criteria?: CaptureFeedCriteria;
+  onCriteriaChange?: (criteria: CaptureFeedCriteria) => void;
   /** Home section mode: no tabs (Community only), three groups and a "see all" link. */
   compact?: boolean;
 }
 
 function FeedSkeleton() {
   return (
-    <div className={"bg-paper-2 border-line rounded-md border p-3 sm:p-4"}>
+    <div className={"py-4"}>
       <div className={"flex items-center gap-3"}>
-        <Skeleton circle height={38} width={38} />
+        <Skeleton circle height={40} width={40} />
         <div className={"flex-1"}>
-          <Skeleton height={12} width={"45%"} radius={"xl"} />
+          <Skeleton height={12} width={"40%"} radius={"xl"} />
           <Skeleton
             height={10}
-            width={"65%"}
+            width={"60%"}
             radius={"xl"}
             className={"mt-1.5"}
           />
         </div>
-        <Skeleton height={48} width={36} radius={"md"} />
       </div>
-      <Skeleton className={"mt-3 aspect-video w-full"} radius={"md"} />
+      <Skeleton className={"mt-3 aspect-video w-full"} radius={"lg"} />
       <div className={"mt-3 flex items-center gap-2"}>
         <Skeleton height={24} width={56} radius={"xl"} />
         <Skeleton height={24} width={56} radius={"xl"} />
@@ -66,14 +74,21 @@ function FeedSkeleton() {
 export function CaptureFeedView({
   onOpenViewer,
   onOpenUpload,
+  composer,
+  hideUploadOnXl = false,
+  hideUploadOnSmall = false,
+  criteria: controlledCriteria,
+  onCriteriaChange,
   compact = false,
 }: CaptureFeedViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const viewerId = useUserId();
-  const [selectedCriteria, setSelectedCriteria] = useState<CaptureFeedCriteria>(
+  const [localCriteria, setLocalCriteria] = useState<CaptureFeedCriteria>(
     DEFAULT_CAPTURE_FEED_CRITERIA,
   );
+  const selectedCriteria = controlledCriteria ?? localCriteria;
+  const setSelectedCriteria = onCriteriaChange ?? setLocalCriteria;
   const criteria: CaptureFeedCriteria =
     compact || !viewerId ? DEFAULT_CAPTURE_FEED_CRITERIA : selectedCriteria;
   const feed = useCaptureFeed(criteria);
@@ -104,7 +119,7 @@ export function CaptureFeedView({
 
   return (
     <section
-      className={"flex w-full min-w-0 flex-col gap-3"}
+      className={"flex w-full min-w-0 flex-col gap-4"}
       data-slot="capture-feed-view"
     >
       {compact ? (
@@ -126,9 +141,13 @@ export function CaptureFeedView({
         </div>
       ) : (
         (viewerId || onOpenUpload) && (
-          <div className={"flex flex-wrap items-center justify-between gap-2"}>
+          <header
+            className={
+              "border-line bg-body sticky top-[var(--app-shell-header-offset,0px)] z-[90] flex min-h-14 items-stretch gap-1 border-b max-sm:mx-[calc(50%-50vw)] max-sm:px-3 xl:top-0 xl:z-[101]"
+            }
+          >
             {viewerId ? (
-              <SegmentedControl
+              <Tabs
                 value={criteria}
                 onChange={(value) =>
                   setSelectedCriteria(
@@ -137,61 +156,62 @@ export function CaptureFeedView({
                       : DEFAULT_CAPTURE_FEED_CRITERIA,
                   )
                 }
-                size={"sm"}
-                data={[
-                  {
-                    value: DEFAULT_CAPTURE_FEED_CRITERIA,
-                    label: t("captures.feed.allTab"),
-                  },
-                  {
-                    value: "following",
-                    label: t("captures.feed.followingTab"),
-                  },
-                ]}
-              />
+                className={"min-w-0 flex-1"}
+                classNames={{
+                  list: "h-full before:hidden",
+                  tab: "h-full text-base font-semibold",
+                }}
+              >
+                <Tabs.List grow>
+                  <Tabs.Tab value={DEFAULT_CAPTURE_FEED_CRITERIA}>
+                    {t("captures.feed.allTab")}
+                  </Tabs.Tab>
+                  <Tabs.Tab value={"following"}>
+                    {t("captures.feed.followingTab")}
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs>
             ) : (
-              <span />
+              <span className={"flex-1"} />
             )}
-            <div className={"flex items-center gap-2"}>
+            <div className={"flex items-center gap-1"}>
               {viewerId && (
-                <>
-                  <Button
-                    variant={"default"}
-                    size={"sm"}
-                    leftSection={<IconBookmark size={16} aria-hidden />}
-                    className={"hidden sm:inline-flex"}
-                    onClick={() => void router.push("/captures/saved")}
-                  >
-                    {t("captures.saved.entry")}
-                  </Button>
-                  <ActionIcon
-                    variant={"default"}
-                    size={36}
-                    aria-label={t("captures.saved.entry")}
-                    className={"sm:hidden"}
-                    onClick={() => void router.push("/captures/saved")}
-                  >
-                    <IconBookmark size={16} aria-hidden />
-                  </ActionIcon>
-                </>
+                <ActionIcon
+                  variant={"subtle"}
+                  color={"gray"}
+                  size={36}
+                  radius={"xl"}
+                  aria-label={t("captures.saved.entry")}
+                  title={t("captures.saved.entry")}
+                  onClick={() => void router.push("/captures/saved")}
+                >
+                  <IconBookmark size={18} aria-hidden />
+                </ActionIcon>
               )}
               {onOpenUpload && (
-                <Button
-                  color={"brand"}
-                  size={"sm"}
-                  leftSection={<IconCloudUpload size={16} />}
+                <ActionIcon
+                  size={36}
+                  radius={"xl"}
+                  aria-label={t("captures.common.upload")}
+                  title={t("captures.common.upload")}
+                  className={cn(
+                    hideUploadOnXl && "xl:hidden",
+                    hideUploadOnSmall && "max-md:hidden",
+                  )}
                   onClick={onOpenUpload}
                 >
-                  {t("captures.common.upload")}
-                </Button>
+                  <IconCloudUpload size={18} aria-hidden />
+                </ActionIcon>
               )}
             </div>
-          </div>
+          </header>
         )
       )}
 
+      {composer}
+
       {feed.isLoading ? (
-        <div className={"flex flex-col gap-4"}>
+        <div className={"flex flex-col"}>
           {Array.from({ length: compact ? 2 : 3 }, (_, index) => (
             <FeedSkeleton key={index} />
           ))}
@@ -225,7 +245,7 @@ export function CaptureFeedView({
           }
         />
       ) : (
-        <div className={"flex flex-col gap-4"}>
+        <div className={"flex flex-col"}>
           {visibleGroups.map((group) => (
             <CaptureFeedCard
               key={group.id}

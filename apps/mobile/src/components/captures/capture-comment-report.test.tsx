@@ -227,13 +227,13 @@ function renderViewer(onClose = vi.fn()) {
 }
 
 /**
- * The viewer already offers a text report button for the capture itself, so
- * the per-comment action is the icon button: same label, no text content.
+ * The viewer also offers a report button for the capture itself with the same
+ * label, so the per-comment action is picked by its slot.
  */
 function findCommentReportButtons() {
   return screen
     .queryAllByRole("button", { name: "Denunciar" })
-    .filter((button) => !button.textContent?.trim());
+    .filter((button) => button.dataset.slot === "capture-comment-report");
 }
 
 beforeEach(() => {

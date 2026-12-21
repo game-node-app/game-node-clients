@@ -5,7 +5,7 @@ import {
   isOnboardingGateBlockedPath,
   shouldOpenOnboarding,
   type OnboardingGateConditions,
-} from "@/components/onboarding/onboardingGate";
+} from "@/components/onboarding/onboardingGateRules";
 
 const base: OnboardingGateConditions = {
   sessionPending: false,

@@ -2,6 +2,7 @@ import type {
   CaptureCropDto,
   CaptureUploadAcceptedDto,
 } from "@repo/wrapper/server";
+import type { CaptureEditParams } from "../util/captureEdit";
 import {
   CAPTURE_MAX_CAPTION_LENGTH,
   CAPTURE_MAX_FILE_SIZE_BYTES,
@@ -42,6 +43,10 @@ export type CaptureDetectionMethod =
 export interface QueuedCaptureItem {
   localId: string;
   file: File;
+  /** Untouched file kept while `file` is an edited export; `null` when unedited. */
+  originalFile: File | null;
+  /** Adjustments baked into `file`, so the editor can reopen with them. */
+  edit: CaptureEditParams | null;
   previewUrl: string;
   selected: boolean;
   status: CaptureUploadStatus;
@@ -64,6 +69,8 @@ export interface QueuedCaptureItem {
   caption: string;
   moments: CaptureMomentValue[];
   isSpoiler: boolean;
+  /** Opt-in: burn the author's avatar and @ into the photo on upload. */
+  signature: boolean;
   spoilerThresholdHours: number;
   visibility: CaptureVisibilityValue;
   source: CaptureSourceValue;
@@ -163,6 +170,8 @@ export function createQueuedCaptureItem(
   return {
     localId: createLocalId(),
     file,
+    originalFile: null,
+    edit: null,
     previewUrl: createCapturePreviewUrl(file),
     selected: !isTooLarge,
     status: isTooLarge ? "too_large" : "detecting",
@@ -182,6 +191,7 @@ export function createQueuedCaptureItem(
     caption: "",
     moments: [],
     isSpoiler: false,
+    signature: false,
     spoilerThresholdHours: CAPTURE_DEFAULT_SPOILER_THRESHOLD_HOURS,
     visibility: "public",
     source,

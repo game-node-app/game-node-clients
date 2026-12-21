@@ -97,7 +97,16 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           : undefined
       }
       classNames={{
-        header: "bg-transparent md:transition-[margin-inline-start]",
+        // The default topbar is transparent: let clicks on its empty area
+        // reach page content lifted under it (the captures feed tabs). Below
+        // `xl` the captures feed scrolls under it, so it is filled there.
+        header: cn(
+          "bg-transparent md:transition-[margin-inline-start]",
+          !isConsole && "pointer-events-none",
+          !isConsole &&
+            pathname === "/captures" &&
+            "max-xl:pointer-events-auto max-xl:bg-body",
+        ),
         navbar:
           "bg-transparent [@media(max-width:61.99375em)]:!w-[280px] md:overflow-visible md:transition-[width] md:ease-in-out",
         main: isConsole

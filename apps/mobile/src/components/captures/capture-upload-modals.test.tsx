@@ -25,7 +25,10 @@ import {
   DetectedCaptureFileDto as DetectedFileClass,
 } from "@repo/wrapper/server";
 import type { CaptureUploadModalProps } from "../../../../../packages/ui/src/components/captures/upload/captureUploadTypes";
-import { CaptureUploadModal } from "../../../../../packages/ui/src/components/captures/upload/CaptureUploadModal";
+import {
+  CaptureDraftComposer,
+  CaptureUploadModal,
+} from "../../../../../packages/ui/src/components/captures/upload/CaptureUploadModal";
 import { useMobileCaptureUpload } from "./useMobileCaptureUpload";
 import { capturesKeys } from "../../../../../packages/ui/src/components/captures/hooks/captureQueryKeys";
 import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
@@ -59,6 +62,7 @@ vi.mock("@repo/locales", () => {
       "{{count}} photos need a game to be published",
     "captures.upload.publishedSuccess_one": "{{count}} capture published!",
     "captures.upload.publishedSuccess_other": "{{count}} captures published!",
+    "captures.upload.summaryPublished": "{{count}} published",
     "captures.upload.mobilePublishedTitle": "Captures published",
     "captures.upload.needsGameBadge": "Needs a game",
     "captures.upload.mobileNext": "Next ({{count}})",
@@ -242,6 +246,40 @@ function renderModal(
           <CaptureUploadModal
             variant={variant}
             opened
+            onClose={onClose}
+            onPublished={onPublished}
+            {...props}
+          />
+        </UIProvider>
+      </MantineProvider>
+    </QueryClientProvider>,
+  );
+
+  return { ...utils, client, onClose, onPublished };
+}
+
+function renderComposer(props: Partial<CaptureUploadModalProps> = {}) {
+  const client = createClient();
+  const onClose = vi.fn();
+  const onPublished = vi.fn();
+
+  const utils = render(
+    <QueryClientProvider client={client}>
+      <MantineProvider>
+        <UIProvider
+          presenters={{ Modal: MockModal }}
+          hooks={
+            {
+              useRouter: () => ({
+                pathname: "/captures",
+                back: () => {},
+                push: async () => {},
+                query: new URLSearchParams(),
+              }),
+            } as never
+          }
+        >
+          <CaptureDraftComposer
             onClose={onClose}
             onPublished={onPublished}
             {...props}
@@ -508,21 +546,21 @@ describe("CaptureUploadModal desktop onboarding", () => {
     await waitFor(() =>
       expect(
         screen.queryByRole("button", {
-          name: "captures.upload.dropzoneTitle",
+          name: "captures.upload.dropzoneBrowse",
         }),
       ).not.toBeNull(),
     );
 
     expect(
       screen.getAllByRole("button", {
-        name: "captures.upload.dropzoneTitle",
+        name: "captures.upload.dropzoneBrowse",
       }),
     ).toHaveLength(1);
     expect(
-      screen.getByRole("button", { name: "captures.upload.steamTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.steamTitle/ }),
     ).not.toBeNull();
     expect(
-      screen.getByRole("button", { name: "captures.upload.consoleTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.consoleTitle/ }),
     ).not.toBeNull();
 
     expect(screen.queryByText("captures.upload.queueTitle")).toBeNull();
@@ -542,7 +580,7 @@ describe("CaptureUploadModal desktop onboarding", () => {
       "capturesControllerGetSteamImportPreviewV1",
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "captures.upload.steamTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.steamTitle/ }),
     );
     await waitFor(() => expect(previewSpy).toHaveBeenCalledWith(1));
 
@@ -550,7 +588,7 @@ describe("CaptureUploadModal desktop onboarding", () => {
       .spyOn(HTMLInputElement.prototype, "click")
       .mockImplementation(() => {});
     fireEvent.click(
-      screen.getByRole("button", { name: "captures.upload.consoleTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.consoleTitle/ }),
     );
     expect(inputClickSpy).toHaveBeenCalledTimes(1);
 
@@ -773,9 +811,98 @@ describe("CaptureUploadModal desktop publishing", () => {
       { timeout: 3000 },
     );
 
-    expect(screen.getByText("2 captures published!")).not.toBeNull();
+    expect(screen.getAllByText("2 captures published!")).toHaveLength(1);
+    expect(screen.queryByText("2 published")).toBeNull();
     expect(screen.queryByText("captures.upload.dropzoneTitle")).toBeNull();
     expect(screen.getByRole("button", { name: "Done" })).not.toBeNull();
+  });
+
+  it("keeps the published footer summary on a partial publish", async () => {
+    detectionByFilename = {
+      "portal.png": { gameId: 1, gameName: "Portal 2" },
+      "unknown.png": { gameId: null, gameName: null },
+    };
+
+    const { container, client } = renderModal("desktop");
+    await addAndWaitForReady(container, ["portal.png", "unknown.png"], {
+      "portal.png": "ready",
+      "unknown.png": "needs_game",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Publish 1 ready" }));
+
+    await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(1));
+    expect(FakeXMLHttpRequest.instances[0]?.filename).toBe("portal.png");
+
+    await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+    processingResponseValue = processingResponse();
+    await settleProcessing(client, () => {
+      expect(screen.getByText("1 published")).not.toBeNull();
+    });
+
+    expect(screen.queryByText("1 capture published!")).toBeNull();
+    expect(screen.getByText("1 published")).not.toBeNull();
+  });
+
+  it("shows the published footer count when the quota card replaces the success panel", async () => {
+    detectionByFilename = {
+      "portal.png": { gameId: 1, gameName: "Portal 2" },
+    };
+
+    const { container, client } = renderModal("desktop");
+    await addAndWaitForReady(container, ["portal.png"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Publish 1 ready" }));
+    await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(1));
+    await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+
+    processingResponseValue = processingResponse();
+    await settleProcessing(client, () => {
+      expect(screen.queryByText("portal.png")).toBeNull();
+    });
+
+    await act(async () => {
+      client.setQueryData(capturesKeys.quota(USER_ID), {
+        usedBytes: 100,
+        limitBytes: 100,
+        totalCaptures: 1,
+        isSupporter: false,
+      });
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText("captures.edge.quotaFullTitle")).not.toBeNull(),
+    );
+    expect(screen.queryByText("1 capture published!")).toBeNull();
+    expect(screen.getByText("1 published")).not.toBeNull();
+  });
+});
+
+describe("CaptureDraftComposer inline publishing", () => {
+  it("shows a single success count without the footer summary", async () => {
+    detectionByFilename = {
+      "portal.png": { gameId: 1, gameName: "Portal 2" },
+    };
+
+    const { container, client } = renderComposer();
+    addFiles(container, createInputFiles(["portal.png"]));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Publish 1 ready" }),
+      ).not.toBeNull(),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Publish 1 ready" }));
+
+    await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(1));
+    await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+
+    processingResponseValue = processingResponse();
+    await settleProcessing(client, () => {
+      expect(screen.getAllByText("1 capture published!")).toHaveLength(1);
+    });
+
+    expect(screen.queryByText("1 published")).toBeNull();
   });
 });
 
@@ -960,6 +1087,9 @@ describe("CaptureUploadModal mobile", () => {
 
     expect(screen.getByRole("button", { name: /unknown\.png/ })).not.toBeNull();
     expect(screen.queryByText("1 capture published!")).toBeNull();
+    // Partial success still shows the footer summary; only the success panel
+    // hides it because it already announces the published count.
+    expect(screen.getByText("1 published")).not.toBeNull();
   });
 
   it("shows a success panel and Done after published rows retire", async () => {
@@ -985,11 +1115,12 @@ describe("CaptureUploadModal mobile", () => {
 
     await waitFor(
       () => {
-        expect(screen.getByText("1 capture published!")).not.toBeNull();
+        expect(screen.getAllByText("1 capture published!")).toHaveLength(1);
       },
       { timeout: 3000 },
     );
 
+    expect(screen.queryByText("1 published")).toBeNull();
     expect(screen.getByText("Captures published")).not.toBeNull();
     expect(notificationsShow).not.toHaveBeenCalled();
 

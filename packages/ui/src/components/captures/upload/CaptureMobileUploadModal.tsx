@@ -1,3 +1,4 @@
+import { CaptureSignatureSwitch } from "./CaptureSignatureSwitch";
 import { useRef, useState } from "react";
 import {
   Button,
@@ -15,13 +16,16 @@ import {
   IconCheck,
   IconChevronDown,
   IconChevronLeft,
+  IconAdjustmentsHorizontal,
   IconChevronRight,
   IconPhoto,
   IconPlus,
 } from "@tabler/icons-react";
 import { cn } from "#@/util";
 import { Modal } from "#@/util";
+import { CapturePhotoEditorModal } from "../edit/CapturePhotoEditorModal";
 import { CaptureMomentChip } from "../primitives/CaptureMomentChip";
+import { isCaptureEditSupported } from "../util/captureEditRenderer";
 import {
   CapturePartialFailureCard,
   CaptureQuotaFullCard,
@@ -220,6 +224,7 @@ function CaptureMobileUploadContent({
 
   const [step, setStep] = useState<MobileStep>("picker");
   const [activeLocalId, setActiveLocalId] = useState<string | null>(null);
+  const [editingLocalId, setEditingLocalId] = useState<string | null>(null);
   const [spoilerExpanded, setSpoilerExpanded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -757,6 +762,22 @@ function CaptureMobileUploadContent({
                   </div>
 
                   <div className={"mt-4"}>
+                    {isCaptureEditSupported() && (
+                      <Button
+                        type={"button"}
+                        variant={"default"}
+                        size={"xs"}
+                        fullWidth
+                        className={"mb-3"}
+                        leftSection={
+                          <IconAdjustmentsHorizontal size={14} aria-hidden />
+                        }
+                        disabled={controlsDisabled}
+                        onClick={() => setEditingLocalId(activeItem.localId)}
+                      >
+                        {t("captures.edit.editButton")}
+                      </Button>
+                    )}
                     <div className={"flex items-start justify-between gap-2"}>
                       <p className={"text-muted m-0 text-xs font-semibold"}>
                         {captionLabel}
@@ -907,6 +928,14 @@ function CaptureMobileUploadContent({
                     )}
                   </div>
 
+                  <CaptureSignatureSwitch
+                    checked={activeItem.signature}
+                    disabled={controlsDisabled}
+                    onChange={(signature) =>
+                      queue.updateItem(activeItem.localId, { signature })
+                    }
+                  />
+
                   <div
                     className={
                       "border-line bg-paper-2 mt-3 flex items-center justify-between gap-3 rounded-md border p-3"
@@ -1011,7 +1040,7 @@ function CaptureMobileUploadContent({
                     {t("captures.upload.summaryReady", { count: readyCount })}
                   </span>
                 )}
-                {footerSummaryPublished > 0 && (
+                {footerSummaryPublished > 0 && !showSuccessPanel && (
                   <span>
                     {t("captures.upload.summaryPublished", {
                       count: footerSummaryPublished,
@@ -1134,6 +1163,18 @@ function CaptureMobileUploadContent({
           event.currentTarget.value = "";
         }}
       />
+      {activeItem && (
+        <CapturePhotoEditorModal
+          opened={editingLocalId === activeItem.localId}
+          onClose={() => setEditingLocalId(null)}
+          file={activeItem.originalFile ?? activeItem.file}
+          initialParams={activeItem.edit}
+          onApply={(result) => {
+            queue.applyEdit(activeItem.localId, result);
+            setEditingLocalId(null);
+          }}
+        />
+      )}
     </div>
   );
 }

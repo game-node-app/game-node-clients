@@ -89,7 +89,7 @@ vi.mock("@repo/locales", () => {
     "captures.edge.supporterUpsellCta": "Conhecer o GameNode Supporter →",
     "captures.feed.title": "Feed de capturas",
     "captures.feed.followingTab": "Seguindo",
-    "captures.feed.allTab": "Comunidade",
+    "captures.feed.allTab": "Para você",
     "captures.feed.publishedMultiple": "publicou {{count}} capturas",
     "captures.feed.publishedOne": "publicou uma captura",
     "captures.feed.spoilerTitle": "Spoiler de {{game}}",
@@ -663,22 +663,18 @@ describe("CaptureFeedView", () => {
       expect(spy).toHaveBeenCalledWith("all", undefined, undefined, 10),
     );
     expect(
-      screen.getByRole("radio", { name: "Comunidade", checked: true }),
+      screen.getByRole("tab", { name: "Para você", selected: true }),
     ).toBeTruthy();
-    // Community is the default, so it leads the tab order.
-    expect(
-      screen
-        .getAllByRole("radio")
-        .map(
-          (radio) =>
-            document.querySelector(`label[for="${radio.id}"]`)?.textContent,
-        ),
-    ).toEqual(["Comunidade", "Seguindo"]);
+    // For you is the default, so it leads the tab order.
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Para você",
+      "Seguindo",
+    ]);
 
-    fireEvent.click(screen.getByRole("radio", { name: "Seguindo" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Seguindo" }));
 
     expect(
-      screen.getByRole("radio", { name: "Seguindo", checked: true }),
+      screen.getByRole("tab", { name: "Seguindo", selected: true }),
     ).toBeTruthy();
 
     await waitFor(() =>

@@ -3,7 +3,13 @@ import { TopbarIconButton } from "@/components/general/shell/header/TopbarIconBu
 import { Button } from "@mantine/core";
 import { toggleSpotlight } from "@mantine/spotlight";
 import { useTranslation } from "@repo/locales";
-import { authClient, GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
+import {
+  authClient,
+  cn,
+  GameNodeLogo,
+  NavSearchIcon,
+  useUserId,
+} from "@repo/ui";
 import { IconMenu2 } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -66,7 +72,13 @@ export default function GlobalShellHeader({
   }, []);
 
   return (
-    <div className="mx-4 flex h-14 items-center gap-2 rounded-md bg-transparent px-4">
+    <div
+      className={cn(
+        "mx-4 flex h-14 items-center gap-2 rounded-md bg-transparent px-4 [&>*:not([data-spacer])]:pointer-events-auto",
+        // Line up with the full-bleed captures feed on phones.
+        router.pathname === "/captures" && "max-sm:mx-0 max-sm:px-1",
+      )}
+    >
       <CommandCenterContextProvider>
         <CommandCenterModalOutlet />
         {/* V5 Home exposes the search palette to visitors too; other public
@@ -90,7 +102,7 @@ export default function GlobalShellHeader({
       >
         <GameNodeLogo className="h-7 w-[72.8px]" />
       </Link>
-      <div className="flex-1" />
+      <div data-spacer className="flex-1" />
       {!userId && isHome ? (
         homeSessionPending ? null : (
           <div className="flex items-center gap-2 sm:gap-3">

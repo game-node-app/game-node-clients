@@ -2,7 +2,7 @@ import {
   chunkReviewCaptureIds,
   MAX_REVIEW_CAPTURES_PER_BLOCK,
   stripReviewCaptureMarkersMatching,
-} from "#@/components/review/captures/reviewCaptureContent";
+} from "#@/components/review/captures/reviewCaptureContentModel";
 
 export const REVIEW_CAPTURE_NODE_NAME = "reviewCaptureBlock";
 export const REVIEW_CAPTURE_HTML_ATTR = "data-review-captures";

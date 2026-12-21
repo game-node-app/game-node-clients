@@ -11,6 +11,7 @@ import {
 import {
   ActionIcon,
   Button,
+  Collapse,
   Divider,
   Group,
   Loader,
@@ -100,7 +101,9 @@ import {
   type CaptureVisibilityValue,
 } from "../util/captureConstants";
 import {
+  CaptureCommentComposer,
   CaptureCommentsSection,
+  CaptureCommentThread,
   CaptureCommentsPreview,
 } from "./CaptureViewerComments";
 import { toClearedCoverUpdate, toShowcaseUpdate } from "../util/showcaseUpdate";
@@ -260,6 +263,8 @@ function CaptureViewerContent({
     y: number;
   } | null>(null);
   const commentsAnchorRef = useRef<HTMLDivElement | null>(null);
+  const commentInputRef = useRef<HTMLInputElement | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const desktopCanvasRef = useRef<HTMLDivElement | null>(null);
   const desktopBoundsRef = useRef<CaptureImageZoomBounds | undefined>(
     undefined,
@@ -904,13 +909,6 @@ function CaptureViewerContent({
     },
   ];
 
-  const scrollToComments = () => {
-    commentsAnchorRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
-
   const getCanvasFocus = (
     container: HTMLDivElement | null,
     clientX: number,
@@ -1378,7 +1376,7 @@ function CaptureViewerContent({
                     transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
                   }}
                   className={cn(
-                    "max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
+                    "pointer-events-none max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
                     spoilerHidden && "blur-2xl",
                   )}
                   draggable={false}
@@ -1456,24 +1454,6 @@ function CaptureViewerContent({
           </div>
 
           <div className={"shrink-0 border-t border-line bg-paper-0 px-4 py-3"}>
-            {capture.caption && (
-              <div>
-                <ContentTranslationSwap translation={captionTranslation}>
-                  <p
-                    className={
-                      "m-0 border-l-2 border-brand pl-3 text-sm leading-relaxed text-foreground"
-                    }
-                  >
-                    “{captionTranslation.content}”
-                  </p>
-                </ContentTranslationSwap>
-                <ContentTranslationToggle
-                  translation={captionTranslation}
-                  className={"mt-1 pl-3"}
-                />
-              </div>
-            )}
-
             {contextNotes.length > 0 && (
               <p className={"m-0 mt-1.5 text-xs text-dimmed"}>
                 {contextNotes.join(" · ")}
@@ -1559,10 +1539,10 @@ function CaptureViewerContent({
         {!cinemaMode && (
           <aside
             className={
-              "flex w-[380px] shrink-0 flex-col overflow-y-auto border-l border-line bg-paper-0"
+              "flex w-[420px] shrink-0 flex-col overflow-hidden border-l border-line bg-paper-0"
             }
           >
-            <div className={"flex items-start gap-3 border-b border-line p-4"}>
+            <div className={"flex shrink-0 items-center gap-3 border-b border-line py-3 pl-4 pr-16"}>
               <UserAvatar
                 userId={capture.author?.userId ?? capture.profileUserId}
                 src={getCaptureImageUrl(capture.author?.avatarUrl)}
@@ -1599,6 +1579,26 @@ function CaptureViewerContent({
               )}
             </div>
 
+            <div className={"min-h-0 flex-1 overflow-y-auto"}>
+              <button
+                type={"button"}
+                onClick={() => setDetailsOpen((open) => !open)}
+                aria-expanded={detailsOpen}
+                className={
+                  "focus-visible:ring-focus flex w-full items-center justify-between gap-2 border-b border-line px-4 py-2.5 text-left text-xs font-semibold text-dimmed transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                }
+              >
+                {t("captures.viewer.detailsSection")}
+                <IconChevronDown
+                  size={14}
+                  aria-hidden
+                  className={cn(
+                    "transition-transform",
+                    detailsOpen && "rotate-180",
+                  )}
+                />
+              </button>
+              <Collapse expanded={detailsOpen}>
             {capture.game && (
               <Link
                 href={`/game/${capture.game.id}`}
@@ -1874,89 +1874,150 @@ function CaptureViewerContent({
               </div>
             )}
 
-            <div
-              className={
-                "flex items-center gap-1 border-b border-line px-4 py-2"
-              }
-            >
-              <ActionIcon
-                variant={"subtle"}
-                color={capture.isLikedByViewer ? "brand" : "gray"}
-                aria-pressed={capture.isLikedByViewer}
-                aria-label={t("actions.like")}
-                onClick={toggleLike}
-              >
-                {capture.isLikedByViewer ? (
-                  <IconHeartFilled size={18} />
-                ) : (
-                  <IconHeart size={18} />
-                )}
-              </ActionIcon>
-              <Text size="sm" className={"tabular-nums"}>
-                {formatCompactCount(capture.likesCount, language)}
-              </Text>
+              </Collapse>
 
-              <ActionIcon
-                variant={"subtle"}
-                color={"gray"}
-                aria-label={t("actions.viewComments")}
-                onClick={scrollToComments}
-                className={"ml-2"}
-              >
-                <IconMessageCircle size={18} />
-              </ActionIcon>
-              <Text size="sm" className={"tabular-nums"}>
-                {formatCompactCount(capture.commentsCount, language)}
-              </Text>
-
-              <div className={"flex-1"} />
-
-              {isOwner ? (
-                <span
-                  role={"img"}
-                  aria-label={t("captures.saved.ownerSavesCount", {
-                    count: capture.savesCount ?? 0,
-                  })}
-                  className={"inline-flex items-center gap-2"}
-                >
-                  <IconBookmark
-                    size={18}
-                    className={"text-dimmed"}
-                    aria-hidden
-                  />
-                  <Text size="sm" className={"tabular-nums"}>
-                    {formatCompactCount(capture.savesCount ?? 0, language)}
-                  </Text>
-                </span>
-              ) : (
-                <Button
-                  variant={"subtle"}
-                  color={capture.isSavedByViewer ? "brand" : "gray"}
-                  size={"compact-sm"}
-                  leftSection={
-                    capture.isSavedByViewer ? (
-                      <IconBookmarkFilled size={15} />
-                    ) : (
-                      <IconBookmark size={15} />
-                    )
+              <div ref={commentsAnchorRef} className={"p-4"}>
+                <CaptureCommentThread
+                  key={capture.id}
+                  captureId={capture.id}
+                  commentsCount={capture.commentsCount}
+                  viewerId={viewerId}
+                  onReportComment={setReportedCommentId}
+                  header={
+                    capture.caption ? (
+                      <div className={"flex items-start gap-3"}>
+                        <UserAvatar
+                          userId={
+                            capture.author?.userId ?? capture.profileUserId
+                          }
+                          src={getCaptureImageUrl(capture.author?.avatarUrl)}
+                          radius={"xl"}
+                          size={32}
+                          className={"shrink-0"}
+                        >
+                          {capture.author?.username?.charAt(0).toUpperCase()}
+                        </UserAvatar>
+                        <div className={"min-w-0 flex-1"}>
+                          <ContentTranslationSwap
+                            translation={captionTranslation}
+                          >
+                            <Text
+                              size="sm"
+                              className={
+                                "whitespace-pre-wrap break-words leading-snug"
+                              }
+                            >
+                              <span className={"mr-1.5 font-semibold"}>
+                                {capture.author?.username}
+                              </span>
+                              {captionTranslation.content}
+                            </Text>
+                          </ContentTranslationSwap>
+                          <Text size="xs" c="dimmed" mt={4}>
+                            {publishedAgo}
+                          </Text>
+                          <ContentTranslationToggle
+                            translation={captionTranslation}
+                            className={"mt-0.5"}
+                          />
+                        </div>
+                      </div>
+                    ) : undefined
                   }
-                  aria-pressed={capture.isSavedByViewer}
-                  onClick={toggleSave}
-                >
-                  {t("captures.common.save")}
-                </Button>
-              )}
+                />
+              </div>
             </div>
 
-            <div ref={commentsAnchorRef} className={"p-4"}>
-              <CaptureCommentsSection
-                key={capture.id}
-                captureId={capture.id}
-                commentsCount={capture.commentsCount}
-                viewerId={viewerId}
-                onReportComment={setReportedCommentId}
-                listClassName={"max-h-64"}
-              />
+            <div className={"shrink-0 border-t border-line"}>
+              <div className={"flex items-center gap-1 px-3 py-2"}>
+                <Button
+                  variant={"subtle"}
+                  color={capture.isLikedByViewer ? "brand" : "gray"}
+                  size={"compact-md"}
+                  radius={"xl"}
+                  aria-pressed={capture.isLikedByViewer}
+                  aria-label={`${t("actions.like")} · ${t(
+                    "captures.viewer.likesCount",
+                    { count: capture.likesCount },
+                  )}`}
+                  leftSection={
+                    capture.isLikedByViewer ? (
+                      <IconHeartFilled size={20} />
+                    ) : (
+                      <IconHeart size={20} />
+                    )
+                  }
+                  className={"tabular-nums"}
+                  onClick={toggleLike}
+                >
+                  {formatCompactCount(capture.likesCount, language)}
+                </Button>
+                <Button
+                  variant={"subtle"}
+                  color={"gray"}
+                  size={"compact-md"}
+                  radius={"xl"}
+                  aria-label={t("actions.viewComments")}
+                  leftSection={<IconMessageCircle size={20} />}
+                  className={"tabular-nums"}
+                  onClick={() => commentInputRef.current?.focus()}
+                >
+                  {formatCompactCount(capture.commentsCount, language)}
+                </Button>
+                <ActionIcon
+                  variant={"subtle"}
+                  color={"gray"}
+                  size={"lg"}
+                  radius={"xl"}
+                  aria-label={t("actions.share")}
+                  onClick={() => void share()}
+                >
+                  <IconShare size={20} />
+                </ActionIcon>
+                <div className={"flex-1"} />
+                {isOwner ? (
+                  <span
+                    role={"img"}
+                    aria-label={t("captures.saved.ownerSavesCount", {
+                      count: capture.savesCount ?? 0,
+                    })}
+                    className={"inline-flex items-center gap-1.5 pr-2"}
+                  >
+                    <IconBookmark
+                      size={20}
+                      className={"text-dimmed"}
+                      aria-hidden
+                    />
+                    <Text size="sm" className={"tabular-nums"}>
+                      {formatCompactCount(capture.savesCount ?? 0, language)}
+                    </Text>
+                  </span>
+                ) : (
+                  <ActionIcon
+                    variant={"subtle"}
+                    color={capture.isSavedByViewer ? "brand" : "gray"}
+                    size={"lg"}
+                    aria-pressed={capture.isSavedByViewer}
+                    aria-label={t("captures.common.save")}
+                    onClick={toggleSave}
+                  >
+                    {capture.isSavedByViewer ? (
+                      <IconBookmarkFilled size={22} />
+                    ) : (
+                      <IconBookmark size={22} />
+                    )}
+                  </ActionIcon>
+                )}
+              </div>
+              <div className={"border-t border-line"}>
+                <CaptureCommentComposer
+                  key={capture.id}
+                  captureId={capture.id}
+                  viewerId={viewerId}
+                  inputRef={commentInputRef}
+                  variant={"pill"}
+                />
+              </div>
             </div>
           </aside>
         )}
@@ -2031,7 +2092,7 @@ function CaptureViewerContent({
                   transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
                 }}
                 className={cn(
-                  "max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
+                  "pointer-events-none max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
                   spoilerHidden && "blur-2xl",
                 )}
                 draggable={false}

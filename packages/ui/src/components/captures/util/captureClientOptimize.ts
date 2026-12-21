@@ -13,14 +13,14 @@ const WEBP_QUALITY_STEPS = [0.9, 0.8, 0.7] as const;
 
 type CaptureImageSource = HTMLImageElement | ImageBitmap;
 
-interface LoadedCaptureImage {
+export interface LoadedCaptureImage {
   source: CaptureImageSource;
   width: number;
   height: number;
   dispose: () => void;
 }
 
-function canvasToBlob(
+export function canvasToBlob(
   canvas: HTMLCanvasElement,
   type: string,
   quality: number,
@@ -30,7 +30,7 @@ function canvasToBlob(
   });
 }
 
-async function loadCaptureImage(file: File): Promise<LoadedCaptureImage> {
+export async function loadCaptureImage(file: File): Promise<LoadedCaptureImage> {
   if (typeof createImageBitmap === "function") {
     try {
       const bitmap = await createImageBitmap(file);
@@ -72,7 +72,7 @@ async function loadCaptureImage(file: File): Promise<LoadedCaptureImage> {
   }
 }
 
-function getWebpFilename(originalName: string) {
+export function getWebpFilename(originalName: string) {
   const baseName = originalName.replace(/\.[^./\\]+$/, "").trim();
 
   return `${baseName || "capture"}.webp`;

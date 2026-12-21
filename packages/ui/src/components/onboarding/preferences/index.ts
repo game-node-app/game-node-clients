@@ -3,7 +3,7 @@
  */
 
 export * from "./PreferencesHomePreview";
+export * from "./preferencesModel";
 export * from "./PreferencesPlatformPicker";
 export * from "./PreferencesVisibilityPicker";
-export * from "./preferencesModel";
 export * from "./usePreferredPlatformToggle";

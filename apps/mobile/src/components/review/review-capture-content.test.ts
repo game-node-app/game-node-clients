@@ -12,7 +12,7 @@ import {
   parseReviewCaptureSegments,
   stripFailedReviewCaptureMarkers,
   stripReviewCaptureMarkers,
-} from "../../../../../packages/ui/src/components/review/captures/reviewCaptureContent";
+} from "../../../../../packages/ui/src/components/review/captures/reviewCaptureContentModel";
 import {
   getProcessingReviewCaptureSignature,
   getReviewCaptureRefetchInterval,

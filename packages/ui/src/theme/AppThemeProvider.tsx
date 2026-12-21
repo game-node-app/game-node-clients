@@ -132,6 +132,12 @@ function createInitialPackGates(
   };
 }
 
+/** Themes every account can use; the others need Supporter access. */
+export const FREE_THEME_IDS: ReadonlySet<ThemeId> = new Set<ThemeId>([
+  "gamenode",
+  "light",
+]);
+
 export type AppThemeContextValue = {
   themeId: ThemeId;
   setTheme: (theme: ThemeId) => void;
@@ -232,7 +238,10 @@ export function AppThemeProvider({
   const canUseSupporterTheme = !pinned && hasSupporterThemeAccess;
   const canApplyPreferredTheme =
     !pinned && (hasSupporterThemeAccess || restoreUnverifiedPreference);
-  const themeId = canApplyPreferredTheme ? preferredThemeId : catalog.defaultId;
+  const themeId =
+    canApplyPreferredTheme || (!pinned && FREE_THEME_IDS.has(preferredThemeId))
+      ? preferredThemeId
+      : catalog.defaultId;
   const entry = catalog.get(themeId);
 
   // Re-render when a pack settles (success or cached failure).
@@ -307,7 +316,7 @@ export function AppThemeProvider({
       if (pinned) return;
 
       const resolved = catalog.get(next).id;
-      if (resolved !== catalog.defaultId && !canUseSupporterTheme) return;
+      if (!FREE_THEME_IDS.has(resolved) && !canUseSupporterTheme) return;
       if (resolved === preferredThemeId) return;
 
       restoredRef.current = true;
@@ -322,15 +331,19 @@ export function AppThemeProvider({
   // Static pages match their HTML on the first render, then apply the palette.
   // The pack gate loads the saved layout while the app remains visible.
   useIsomorphicLayoutEffect(() => {
-    if (restoredRef.current || !canApplyPreferredTheme || !storage) return;
-    restoredRef.current = true;
+    if (restoredRef.current || pinned || !storage) return;
     try {
       const stored = storage.get();
-      if (stored !== null) setPreferredThemeId(catalog.get(stored).id);
+      const restored = stored === null ? null : catalog.get(stored).id;
+      // Free themes apply without a verdict; the others wait for access.
+      const isFree = restored !== null && FREE_THEME_IDS.has(restored);
+      if (!canApplyPreferredTheme && !isFree) return;
+      restoredRef.current = true;
+      if (restored !== null) setPreferredThemeId(restored);
     } catch {
       // Storage may be unavailable.
     }
-  }, [catalog, canApplyPreferredTheme, storage]);
+  }, [catalog, canApplyPreferredTheme, pinned, storage]);
 
   useIsomorphicLayoutEffect(() => {
     if (mounted || !targetLoaded) return;
