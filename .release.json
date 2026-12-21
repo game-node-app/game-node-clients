@@ -1,0 +1,22 @@
+{
+  "source": "91b903661ce3bbf600ffa6b51007283bce2ca40d",
+  "changesets": [
+    ".changeset/capture-game-picker-keyboard.md"
+  ],
+  "apps": [
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[a6e9fecbbd3b39a99b6c3dd48e04271e3360930b...91b903661ce3bbf600ffa6b51007283bce2ca40d]",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "mobile": "patch"
+  },
+  "docker": [],
+  "mobile": true,
+  "ref": "releases/91b903661ce3bbf600ffa6b51007283bce2ca40d",
+  "versions": {
+    "mobile": "1.53.1"
+  }
+}
