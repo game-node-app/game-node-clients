@@ -281,6 +281,29 @@ upload and both public URLs. After installing that store build, release a JS-onl
 changeset and confirm OTA delivery; a plugin-version release must use a different
 fingerprint and must not reach the old shell.
 
+## iOS
+
+`apps/mobile/ios` is the Capacitor iOS project (Swift Package Manager, no
+CocoaPods). Nothing publishes it. The `iOS` workflow builds it unsigned for the
+simulator, boots it, and uploads an `ios-simulator` artifact with
+`GameNode.app.zip`, a screenshot and the app log. GitHub keeps it for 14 days.
+
+`bun run --filter mobile sync:ios` also runs on Linux. Commit the changes it
+makes to `ios/App/CapApp-SPM/Package.swift`. Release snapshots write
+`ios/version.xcconfig` with the same version and build number as Android.
+
+Before the first iOS release:
+
+- Join the Apple Developer Program and add signing and a TestFlight/App Store
+  job.
+- Check App Store guideline 4.8: an app with third-party sign-in must also offer
+  an equivalent private option, such as Sign in with Apple.
+- Give iOS its own live update channel, or keep updates off there. The channel
+  name is the Android native fingerprint, and the workflow sets no
+  `VITE_PUBLIC_LIVE_UPDATE_URL`.
+- The entry splash and the home screen widgets are Android only. The query cache
+  uses a JavaScript file store on iOS (`src/plugins/queryCacheStorage.ts`).
+
 ## Local verification
 
 ```sh
