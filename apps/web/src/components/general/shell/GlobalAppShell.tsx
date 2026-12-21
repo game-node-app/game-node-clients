@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AppShell, Container, useMantineTheme } from "@mantine/core";
 import GlobalShellHeader from "@/components/general/shell/header/GlobalShellHeader";
-import {
-  useDisclosure,
-  useMediaQuery,
-  useWindowEvent,
-} from "@mantine/hooks";
+import { useDisclosure, useMediaQuery, useWindowEvent } from "@mantine/hooks";
 import GlobalShellFooter from "@/components/general/shell/GlobalShellFooter";
 import { Dock } from "@/components/general/shell/navbar/Dock";
 import { useRouter } from "next/router";
@@ -184,7 +180,11 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       <AppShell.Footer
         pos={"static"}
         // The Wrapped editor fills the window on wide screens.
-        className={pathname === "/wrapped" ? "min-[80em]:hidden" : undefined}
+        className={
+          pathname === "/wrapped"
+            ? "[@media(min-width:80em)]:hidden"
+            : undefined
+        }
         data-xbox-focus-scope={isConsole ? "true" : undefined}
       >
         <GlobalShellFooter />

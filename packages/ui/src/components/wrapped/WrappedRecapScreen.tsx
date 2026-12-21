@@ -12,6 +12,20 @@ import { RecapBentoCard } from "#@/components/wrapped/card/RecapBentoCard";
 import { RecapDashCard } from "#@/components/wrapped/card/RecapDashCard";
 import { RecapPosterCard } from "#@/components/wrapped/card/RecapPosterCard";
 import {
+  RecapMagazineWideCard,
+  RecapMosaicWideCard,
+  RecapPodiumWideCard,
+  RecapTradingWideCard,
+} from "#@/components/wrapped/card/RecapFeedCards";
+import {
+  RecapLeaderboardCard,
+  RecapLeaderboardWideCard,
+} from "#@/components/wrapped/card/RecapLeaderboardCard";
+import { RecapMagazineCard } from "#@/components/wrapped/card/RecapMagazineCard";
+import { RecapTradingCard } from "#@/components/wrapped/card/RecapTradingCard";
+import { RecapReceiptCard } from "#@/components/wrapped/card/RecapReceiptCard";
+import { RecapMosaicCard } from "#@/components/wrapped/card/RecapMosaicCard";
+import {
   loadRecapFonts,
   RecapCardFonts,
 } from "#@/components/wrapped/card/RecapCardFonts";
@@ -73,11 +87,7 @@ import {
   Transition,
 } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import {
-  useElementSize,
-  useMediaQuery,
-  useViewportSize,
-} from "@mantine/hooks";
+import { useElementSize, useMediaQuery, useViewportSize } from "@mantine/hooks";
 import {
   IconAdjustmentsHorizontal,
   IconDeviceMobile,
@@ -90,10 +100,27 @@ import { useMutation } from "@tanstack/react-query";
 import { toPng } from "html-to-image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-/** Story has the editorial templates; Feed keeps the wide summary. */
+/** Portrait templates for Story, landscape ones for Feed. */
 const TEMPLATES_BY_FORMAT: Record<RecapCardFormat, RecapTemplate[]> = {
-  story: ["poster", "dash", "bento", "aura"],
-  feed: ["summary"],
+  story: [
+    "poster",
+    "dash",
+    "magazine",
+    "trading",
+    "bento",
+    "aura",
+    "receipt",
+    "leaderboard",
+    "mosaic",
+  ],
+  feed: [
+    "summary",
+    "podiumWide",
+    "magazineWide",
+    "tradingWide",
+    "leaderboardWide",
+    "mosaicWide",
+  ],
 };
 
 interface Props {
@@ -157,6 +184,9 @@ const WrappedRecapScreen = ({
   const { height: viewportHeight } = useViewportSize();
   const isExtraWide = useMediaQuery("(min-width: 80em)", false);
   const fits = fitViewport && isExtraWide;
+  // Wide enough to give the template gallery a column of its own.
+  const threeColumns = isExtraWide;
+  const isHuge = useMediaQuery("(min-width: 100em)", false);
   // The console topbar is painted and would cover the title.
   const isConsole = useAppExperience() === "console";
   const { ref: previewAreaRef, height: previewAreaHeight } = useElementSize();
@@ -278,8 +308,7 @@ const WrappedRecapScreen = ({
   });
 
   // The template the card is drawn with and the area its media fills.
-  const activeTemplate: RecapMediaTemplate =
-    format === "feed" ? "summary" : template;
+  const activeTemplate: RecapMediaTemplate = template;
   const mediaRect = RECAP_MEDIA_RECTS[activeTemplate];
 
   const videoMutation = useMutation({
@@ -345,12 +374,23 @@ const WrappedRecapScreen = ({
       custom,
     };
 
-    if (format === "feed" || target === "summary") {
+    if (target === "summary") {
       return <RecapSummaryCard {...props} />;
     }
     if (target === "dash") return <RecapDashCard {...props} />;
     if (target === "bento") return <RecapBentoCard {...props} />;
     if (target === "aura") return <RecapAuraCard {...props} />;
+    if (target === "magazine") return <RecapMagazineCard {...props} />;
+    if (target === "trading") return <RecapTradingCard {...props} />;
+    if (target === "podiumWide") return <RecapPodiumWideCard {...props} />;
+    if (target === "magazineWide") return <RecapMagazineWideCard {...props} />;
+    if (target === "tradingWide") return <RecapTradingWideCard {...props} />;
+    if (target === "leaderboardWide")
+      return <RecapLeaderboardWideCard {...props} />;
+    if (target === "mosaicWide") return <RecapMosaicWideCard {...props} />;
+    if (target === "receipt") return <RecapReceiptCard {...props} />;
+    if (target === "leaderboard") return <RecapLeaderboardCard {...props} />;
+    if (target === "mosaic") return <RecapMosaicCard {...props} />;
     return <RecapPosterCard {...props} />;
   };
 
@@ -491,19 +531,25 @@ const WrappedRecapScreen = ({
     </>
   );
 
-  const templatePicker = templateOptions.length > 1 && (
+  const templateGallery = (columns: number) => (
+    <Stack gap={12}>
+      <Text {...captionProps}>{t("mobile.wrapped.labels.template")}</Text>
+      <RecapTemplatePicker
+        value={template}
+        options={templateOptions}
+        format={format}
+        columns={columns}
+        getLabel={(value) => t(`mobile.wrapped.templates.${value}`)}
+        onChange={setTemplate}
+        renderPreview={(option) => renderTemplate(option)}
+      />
+    </Stack>
+  );
+
+  // The gallery inside the options column or sheet. Feed thumbnails are wide.
+  const templatePicker = (
     <>
-      <Stack gap={12}>
-        <Text {...captionProps}>{t("mobile.wrapped.labels.template")}</Text>
-        <RecapTemplatePicker
-          value={template}
-          options={templateOptions}
-          format={format}
-          getLabel={(value) => t(`mobile.wrapped.templates.${value}`)}
-          onChange={setTemplate}
-          renderPreview={(option) => renderTemplate(option)}
-        />
-      </Stack>
+      {templateGallery(format === "feed" ? 2 : 3)}
       <div className={"h-px bg-line/40"} />
     </>
   );
@@ -650,7 +696,7 @@ const WrappedRecapScreen = ({
           {previewContent}
         </div>
 
-        {templateOptions.length > 1 && !sheetOpen && (
+        {!sheetOpen && (
           <Group justify={"center"} gap={"xs"}>
             <Text size={"xs"} fw={500} c={"dimmed"}>
               {t(`mobile.wrapped.templates.${template}`)}
@@ -792,7 +838,7 @@ const WrappedRecapScreen = ({
   return (
     <div
       className={cn(
-        "flex flex-col w-full max-w-6xl mx-auto p-4 gap-6",
+        "flex flex-col w-full max-w-[120rem] mx-auto p-4 gap-6",
         !fits && "mb-20",
         // The heights cancel the shell's main paddings, so the page is exactly
         // one window tall.
@@ -807,7 +853,7 @@ const WrappedRecapScreen = ({
         className={cn(
           "flex flex-wrap items-center justify-between gap-4",
           // Clears the topbar's search and notification buttons.
-          fits && !isConsole && "max-[1599px]:pr-28",
+          fits && !isConsole && "[@media(max-width:1599px)]:pr-28",
         )}
       >
         <Title order={2}>{t("mobile.wrapped.title")}</Title>
@@ -820,11 +866,30 @@ const WrappedRecapScreen = ({
       <div
         className={cn(
           "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_384px]",
+          // Media queries in JS: the breakpoints here are not Tailwind's.
+          threeColumns &&
+            (isHuge
+              ? "lg:grid-cols-[400px_minmax(0,1fr)_384px]"
+              : "lg:grid-cols-[264px_minmax(0,1fr)_340px]"),
           fits
             ? "min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch"
             : "items-start",
         )}
       >
+        {threeColumns && (
+          <fieldset
+            disabled={exportPending}
+            inert={exportPending || undefined}
+            className={cn(
+              "m-0 min-w-0 rounded-2xl border border-line bg-paper-0 p-4 transition-opacity",
+              fits && "min-h-0 overflow-y-auto overscroll-contain",
+              exportPending && "opacity-50",
+            )}
+          >
+            {templateGallery((isHuge ? 3 : 2) - (format === "feed" ? 1 : 0))}
+          </fieldset>
+        )}
+
         <div
           className={cn(
             "rounded-2xl p-6 min-h-48 flex flex-col gap-4 border border-line",
@@ -897,7 +962,7 @@ const WrappedRecapScreen = ({
             )}
           >
             <Stack gap={"xl"}>
-              {templatePicker}
+              {!threeColumns && templatePicker}
               {backgroundControl}
 
               <div className={"h-px bg-line/40"} />

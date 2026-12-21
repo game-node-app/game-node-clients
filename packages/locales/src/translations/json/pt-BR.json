@@ -4992,7 +4992,9 @@
         "images": "Imagens oficiais",
         "photo": "Foto",
         "title": "Fundo",
-        "video": "Vídeo"
+        "video": "Vídeo",
+        "showAll": "Ver todas ({{total}})",
+        "showLess": "Ver menos"
       },
       "buttons": {
         "downloadImage": "Baixar imagem",
@@ -5027,12 +5029,15 @@
         "secondGame": "Segundo jogo",
         "topGame": "Jogo mais jogado",
         "topGameShare": "{{percent}}% do seu tempo",
-        "topGames": "Mais jogados",
         "topGenre": "Gênero",
         "topPlatform": "Plataforma",
         "vsPrevious": "{{percent}}% em relação ao período anterior",
         "wrapped": "Wrapped",
-        "youPlayed": "Você jogou"
+        "youPlayed": "Você jogou",
+        "total": "Total",
+        "topGames": "Mais jogados",
+        "gamesUnit_one": "jogo jogado",
+        "gamesUnit_other": "jogos jogados"
       },
       "custom": {
         "accent": "Cor de destaque",
@@ -5049,19 +5054,14 @@
         "backdropGame": "Arte da capa",
         "blur": "Intensidade do blur",
         "data": "Dados",
-        "extra": {
-          "finished": "Finalizados",
-          "reviewed": "Avaliações",
-          "started": "Iniciados"
-        },
-        "extraStat": "Número extra",
         "opacity": "Opacidade da arte",
         "overlay": "Intensidade do overlay",
         "overlayHint": "Escurece a foto ou o clipe para o texto continuar legível.",
         "reset": "Restaurar",
         "resetOpacity": "Usar a opacidade padrão",
         "showComparison": "Comparar com o período anterior",
-        "title": "Personalizar"
+        "title": "Personalizar",
+        "hideHours": "Ocultar horas"
       },
       "formats": {
         "feed": "Feed",
@@ -5099,7 +5099,17 @@
         "bento": "Bento",
         "dash": "Dash",
         "poster": "Cartaz",
-        "summary": "Resumo"
+        "summary": "Resumo",
+        "mosaic": "Mural",
+        "receipt": "Recibo",
+        "magazine": "Revista",
+        "trading": "Colecionável",
+        "magazineWide": "Revista",
+        "tradingWide": "Colecionável",
+        "podiumWide": "Pódio",
+        "mosaicWide": "Mural",
+        "leaderboard": "Placar",
+        "leaderboardWide": "Placar"
       },
       "title": "Wrapped",
       "video": {

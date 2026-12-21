@@ -28,7 +28,7 @@
     "packages/ui/src/components/wrapped/card/RecapAuraCard.tsx": 1,
     "packages/ui/src/components/wrapped/card/RecapBentoCard.tsx": 2,
     "packages/ui/src/components/wrapped/card/RecapCover.tsx": 1,
-    "packages/ui/src/components/wrapped/card/RecapDashCard.tsx": 9,
+    "packages/ui/src/components/wrapped/card/RecapDashCard.tsx": 7,
     "packages/ui/src/components/wrapped/card/RecapPosterCard.tsx": 4,
     "packages/ui/src/components/wrapped/card/RecapSummaryCard.tsx": 10,
     "packages/ui/src/components/wrapped/card/recapCustomization.ts": 5,

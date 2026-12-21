@@ -14,7 +14,6 @@ import {
   displayStyle,
   fitFontSize,
   formatHours,
-  formatPlaytime,
   monoStyle,
   RECAP_COLORS,
 } from "#@/components/wrapped/card/recapCardTheme";
@@ -32,6 +31,10 @@ import {
   pickBackdropGame,
 } from "#@/components/wrapped/card/recapCustomization";
 import { pickBackdropImage } from "#@/components/wrapped/card/recapBackdropImages";
+import {
+  formatRecapPlaytime,
+  getRecapHero,
+} from "#@/components/wrapped/card/recapHours";
 import { useTranslation } from "@repo/locales";
 
 const COVER_WIDTH = 304;
@@ -41,55 +44,54 @@ const COVER_RADIUS = 28;
 const COVERS_TOP = 900;
 const CONTENT_LEFT = 60;
 const CONTENT_WIDTH = 960;
-const STATS_TOP = 1690;
-const STATS_HEIGHT = 170;
-const STATS_GAP = 30;
-const STAT_PADDING_X = 28;
+const STATS_TOP = 1660;
+const STATS_HEIGHT = 216;
 
-function StatTile({
-  x,
-  width,
-  value,
-  label,
-}: {
-  x: number;
-  width: number;
-  value: string;
-  label: string;
-}) {
-  const innerWidth = width - STAT_PADDING_X * 2;
-  // Mono advance is ~0.612em plus the 0.06em tracking.
-  const labelSize = Math.min(
-    20,
-    Math.floor(innerWidth / (0.68 * Math.max(label.length, 1))),
-  );
-
+/** The period's facts as one two-column table. */
+function Facts({ items }: { items: { label: string; value: string }[] }) {
   return (
     <div
+      className={"grid grid-cols-2 overflow-hidden"}
       style={{
-        ...at(x, STATS_TOP, width, STATS_HEIGHT),
+        ...at(CONTENT_LEFT, STATS_TOP, CONTENT_WIDTH, STATS_HEIGHT),
+        boxSizing: "border-box",
         borderRadius: 28,
-        background: "rgba(28, 26, 24, 0.92)",
-        border: "2px solid rgba(244, 239, 232, 0.08)",
-        padding: `22px ${STAT_PADDING_X - 2}px`,
+        background: `${RECAP_COLORS.panel}EB`,
+        border: `2px solid ${RECAP_COLORS.cream}14`,
       }}
-      className={"flex flex-col justify-between overflow-hidden"}
     >
-      <div
-        className={"truncate"}
-        style={displayStyle(
-          Math.max(28, fitFontSize(value, innerWidth, 60)),
-          RECAP_COLORS.cream,
-        )}
-      >
-        {value}
-      </div>
-      <div
-        className={"truncate"}
-        style={{ ...monoStyle(labelSize), whiteSpace: "nowrap" }}
-      >
-        {label}
-      </div>
+      {items.map((item, index) => (
+        <div
+          key={item.label}
+          className={"flex min-w-0 flex-col justify-center"}
+          style={{
+            padding: "0 36px",
+            // An odd last fact takes the whole row.
+            gridColumn:
+              index === items.length - 1 && index % 2 === 0
+                ? "span 2"
+                : undefined,
+            borderTop:
+              index > 1 ? `2px solid ${RECAP_COLORS.cream}14` : undefined,
+            borderLeft:
+              index % 2 === 1 ? `2px solid ${RECAP_COLORS.cream}14` : undefined,
+          }}
+        >
+          <div className={"truncate"} style={monoStyle(20)}>
+            {item.label}
+          </div>
+          <div
+            className={"truncate"}
+            style={{
+              ...displayStyle(40, RECAP_COLORS.cream),
+              lineHeight: 1.2,
+              marginTop: 4,
+            }}
+          >
+            {item.value}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -97,7 +99,7 @@ function StatTile({
 /**
  * Dash (Story, 1080x1920): the hours figure over the blurred art of a top
  * game, the three most played games as covers, ranks 4 and 5 as rows and a
- * group of stat tiles.
+ * table of the period's facts.
  */
 export function RecapDashCard({
   periodText,
@@ -118,35 +120,35 @@ export function RecapDashCard({
   const extra = getRecapExtraStat(summary, custom);
   const change = custom?.showComparison ? figures.changePercent : null;
 
-  const hoursText = formatHours(figures.hours);
+  const hoursText = getRecapHero(
+    formatHours(figures.hours),
+    figures.games,
+    custom,
+  );
   const hoursSize = Math.max(160, fitFontSize(hoursText, 960, 400));
 
   const tiles = [
     {
-      key: "games",
       value: `${figures.games}`,
       label: t("mobile.wrapped.card.gamesPlayed"),
     },
     {
-      key: "genre",
       value: summary.topGenre?.name ?? "-",
       label: t("mobile.wrapped.card.topGenre"),
     },
     {
-      key: "platform",
       value: getPlatformShortName(summary.topPlatform?.name) ?? "-",
       label: t("mobile.wrapped.card.topPlatform"),
     },
   ];
+  // The hero already is the games count.
+  if (custom?.hideHours) tiles.shift();
   if (Number(extra.value) > 0) {
     tiles.push({
-      key: "extra",
       value: extra.value,
       label: t(extra.labelKey),
     });
   }
-  const tileWidth =
-    (CONTENT_WIDTH - STATS_GAP * (tiles.length - 1)) / tiles.length;
 
   return (
     <div
@@ -236,7 +238,9 @@ export function RecapDashCard({
           whiteSpace: "nowrap",
         }}
       >
-        {t("mobile.wrapped.card.hoursUnit")}
+        {custom?.hideHours
+          ? t("mobile.wrapped.card.gamesUnit", { count: figures.games })
+          : t("mobile.wrapped.card.hoursUnit")}
       </div>
       {change != null && (
         <div
@@ -297,7 +301,7 @@ export function RecapDashCard({
               {game?.name ?? "-"}
             </div>
             <div style={{ ...at(x, 1386), ...monoStyle(24) }}>
-              {formatPlaytime(seconds)}
+              {formatRecapPlaytime(seconds, custom)}
             </div>
           </div>
         );
@@ -336,20 +340,12 @@ export function RecapDashCard({
             className={"shrink-0"}
             style={{ ...monoStyle(26), whiteSpace: "nowrap" }}
           >
-            {formatPlaytime(seconds)}
+            {formatRecapPlaytime(seconds, custom)}
           </div>
         </div>
       ))}
 
-      {tiles.map((tile, index) => (
-        <StatTile
-          key={tile.key}
-          x={CONTENT_LEFT + index * (tileWidth + STATS_GAP)}
-          width={tileWidth}
-          value={tile.value}
-          label={tile.label}
-        />
-      ))}
+      <Facts items={tiles} />
     </div>
   );
 }

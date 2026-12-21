@@ -4997,6 +4997,8 @@ export type TranslationSchema = {
         photo: string;
         title: string;
         video: string;
+        showAll: string;
+        showLess: string;
       };
       buttons: {
         downloadImage: string;
@@ -5031,12 +5033,15 @@ export type TranslationSchema = {
         secondGame: string;
         topGame: string;
         topGameShare: string;
-        topGames: string;
         topGenre: string;
         topPlatform: string;
         vsPrevious: string;
         wrapped: string;
         youPlayed: string;
+        total: string;
+        topGames: string;
+        gamesUnit_one: string;
+        gamesUnit_other: string;
       };
       custom: {
         accent: string;
@@ -5053,12 +5058,6 @@ export type TranslationSchema = {
         backdropGame: string;
         blur: string;
         data: string;
-        extra: {
-          finished: string;
-          reviewed: string;
-          started: string;
-        };
-        extraStat: string;
         opacity: string;
         overlay: string;
         overlayHint: string;
@@ -5066,6 +5065,7 @@ export type TranslationSchema = {
         resetOpacity: string;
         showComparison: string;
         title: string;
+        hideHours: string;
       };
       formats: {
         feed: string;
@@ -5104,6 +5104,16 @@ export type TranslationSchema = {
         dash: string;
         poster: string;
         summary: string;
+        mosaic: string;
+        receipt: string;
+        magazine: string;
+        trading: string;
+        magazineWide: string;
+        tradingWide: string;
+        podiumWide: string;
+        mosaicWide: string;
+        leaderboard: string;
+        leaderboardWide: string;
       };
       title: string;
       video: {

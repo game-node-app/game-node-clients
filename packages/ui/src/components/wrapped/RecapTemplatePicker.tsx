@@ -2,12 +2,13 @@ import {
   RECAP_CARD_FORMATS,
   type RecapCardFormat,
 } from "#@/components/wrapped/card/recapCardFormats";
+import type { RecapMediaTemplate } from "#@/components/wrapped/card/recapMedia";
 import { cn } from "#@/util";
 import { Text, UnstyledButton } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import type { ReactNode } from "react";
 
-export type RecapTemplate = "poster" | "dash" | "bento" | "aura" | "summary";
+export type RecapTemplate = RecapMediaTemplate;
 
 const BRAND = "bg-brand";
 const INK = "bg-media-scrim/70";
@@ -88,6 +89,72 @@ const WIREFRAMES: Record<RecapTemplate, ReactNode> = {
       </div>
     </div>
   ),
+  magazine: (
+    <div className={"flex flex-col gap-1 w-full h-full p-1.5"}>
+      <div className={cn("h-3 rounded-[2px]", BRAND)} />
+      <div className={cn("flex-1 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  trading: (
+    <div className={"flex flex-col gap-1 w-full h-full p-1.5"}>
+      <div className={cn("h-3 rounded-[2px]", BRAND)} />
+      <div className={cn("flex-1 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  podiumWide: (
+    <div className={"flex gap-1 w-full h-full p-1.5"}>
+      <div className={cn("w-2/5 rounded-[2px]", BRAND)} />
+      <div className={cn("flex-1 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  magazineWide: (
+    <div className={"flex gap-1 w-full h-full p-1.5"}>
+      <div className={cn("w-2/5 rounded-[2px]", BRAND)} />
+      <div className={cn("flex-1 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  tradingWide: (
+    <div className={"flex gap-1 w-full h-full p-1.5"}>
+      <div className={cn("w-2/5 rounded-[2px]", BRAND)} />
+      <div className={cn("flex-1 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  leaderboardWide: (
+    <div className={"flex gap-1 w-full h-full p-1.5"}>
+      <div className={cn("w-2/5 rounded-[2px]", BRAND)} />
+      <div className={cn("flex-1 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  mosaicWide: (
+    <div className={"flex gap-1 w-full h-full p-1.5"}>
+      <div className={cn("w-2/5 rounded-[2px]", BRAND)} />
+      <div className={cn("flex-1 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  receipt: (
+    <div className={"flex flex-col justify-center gap-1 w-full h-full p-3"}>
+      <div className={cn("h-1.5 rounded-[1px]", BRAND)} />
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className={cn("h-1", FILL)} />
+      ))}
+    </div>
+  ),
+  leaderboard: (
+    <div className={"flex flex-col gap-1 w-full h-full p-2"}>
+      <div className={cn("h-4 w-3/4", BRAND)} />
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className={cn("h-1", FILL)} />
+      ))}
+    </div>
+  ),
+  mosaic: (
+    <div className={"grid grid-cols-3 gap-0.5 w-full h-full p-1.5"}>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className={cn("rounded-[2px]", FILL)} />
+      ))}
+      <div className={cn("col-span-3 rounded-[2px]", BRAND)} />
+    </div>
+  ),
   summary: (
     <div className={"flex gap-1 w-full h-full p-1.5"}>
       <div className={"flex flex-col gap-1 w-2/5"}>
@@ -115,6 +182,8 @@ interface PickerProps {
    * something, so the picker still works before the data has loaded.
    */
   renderPreview?: (template: RecapTemplate) => ReactNode;
+  /** Thumbnails per row. */
+  columns?: number;
 }
 
 /** The native-size card, scaled to the width of its thumbnail. */
@@ -164,7 +233,7 @@ function Thumb({
   );
 }
 
-/** Template choice as a row of thumbnails of the real card. */
+/** Template choice as a gallery of thumbnails of the real card. */
 export function RecapTemplatePicker({
   value,
   options,
@@ -172,16 +241,14 @@ export function RecapTemplatePicker({
   getLabel,
   onChange,
   renderPreview,
+  columns = 3,
 }: PickerProps) {
   return (
     <div
       role={"radiogroup"}
       className={"grid gap-3"}
       style={{
-        gridTemplateColumns: `repeat(${Math.max(
-          options.length,
-          3,
-        )}, minmax(0, 1fr))`,
+        gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
       }}
     >
       {options.map((option) => {
