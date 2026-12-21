@@ -162,31 +162,22 @@ async function expectTrendingCovers(tier: V5WideTier, expectedCovers: number) {
   );
 }
 
-async function expectCaptureTiles(tier: V5WideTier, expectedCaptures: number) {
+async function expectCaptureTiles(tier: V5WideTier) {
   stubWideMatchMedia(tier);
   renderDaily(<HomeV5Captures layout={"web"} />);
 
   await waitFor(() =>
     expect(
       document.querySelectorAll('[data-slot="home-v5-capture-tile"]').length,
-    ).toBe(expectedCaptures),
+    ).toBe(6),
   );
-  expect(document.querySelectorAll('[data-variant="hero"]').length).toBe(1);
-  expect(document.querySelectorAll('[data-variant="small"]').length).toBe(
-    expectedCaptures - 1,
-  );
-  // Hero plus one column (328px) per pair of secondary captures.
-  const layoutRow = document.querySelector(
-    '[data-slot="home-v5-captures"] > div:last-child',
-  );
-  expect(layoutRow?.children.length).toBe(
-    1 + Math.ceil((expectedCaptures - 1) / 2),
-  );
+  expect(document.querySelectorAll('[data-variant="hero"]').length).toBe(2);
+  expect(document.querySelectorAll('[data-variant="small"]').length).toBe(4);
   expect(CapturesService.capturesControllerGetFeedV1).toHaveBeenCalledWith(
     "all",
     undefined,
     undefined,
-    expectedCaptures,
+    24,
   );
 }
 
@@ -207,21 +198,12 @@ describe("Home V5 wide main sections", () => {
     await expectTrendingCovers("ultrawide", 7);
   });
 
-  it("shows three captures in one column at the base tier", async () => {
-    await expectCaptureTiles("base", 3);
-  });
-
-  it("shows three captures in one column at the large tier", async () => {
-    await expectCaptureTiles("large", 3);
-  });
-
-  it("shows five captures in two columns at the wide tier", async () => {
-    await expectCaptureTiles("wide", 5);
-  });
-
-  it("shows seven captures in three columns at the ultrawide tier", async () => {
-    await expectCaptureTiles("ultrawide", 7);
-  });
+  it.each(["base", "large", "wide", "ultrawide"] as const)(
+    "shows two halves of one large and two small captures at the %s tier",
+    async (tier) => {
+      await expectCaptureTiles(tier);
+    },
+  );
 
   it("keeps the mobile trending row at six covers on a wide viewport", async () => {
     stubWideMatchMedia("wide");
@@ -238,21 +220,20 @@ describe("Home V5 wide main sections", () => {
     ).toHaveBeenCalledWith(expect.objectContaining({ limit: 6 }));
   });
 
-  it("keeps the mobile captures card at one capture on a wide viewport", async () => {
+  it("keeps the mobile mosaic at one half on a wide viewport", async () => {
     stubWideMatchMedia("wide");
     renderDaily(<HomeV5Captures layout={"mobile"} />);
 
     await waitFor(() =>
       expect(
         document.querySelectorAll('[data-slot="home-v5-capture-tile"]').length,
-      ).toBe(1),
+      ).toBe(3),
     );
-    expect(document.querySelectorAll('[data-variant="mobile"]').length).toBe(1);
     expect(CapturesService.capturesControllerGetFeedV1).toHaveBeenCalledWith(
       "all",
       undefined,
       undefined,
-      3,
+      24,
     );
   });
 });

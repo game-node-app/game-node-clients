@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  chunkHomeV5CaptureColumns,
   extractHomeV5ReviewExcerpt,
   formatHomeV5CaptureMeta,
   formatHomeV5Score,
+  packHomeV5CaptureBlocks,
+  rotateHomeV5CaptureBlocks,
   getHomeV5StarStates,
   pickHomeV5Trending,
 } from "../../../../../packages/ui/src/components/home/v5/main/mainModel";
@@ -82,19 +83,51 @@ describe("Home V5 main-column model", () => {
     });
   });
 
-  it("groups secondary captures into columns of up to two", () => {
-    expect(chunkHomeV5CaptureColumns([])).toEqual([]);
-    expect(chunkHomeV5CaptureColumns([1])).toEqual([[1]]);
-    expect(chunkHomeV5CaptureColumns([1, 2])).toEqual([[1, 2]]);
-    expect(chunkHomeV5CaptureColumns([1, 2, 3])).toEqual([[1, 2], [3]]);
-    expect(chunkHomeV5CaptureColumns([1, 2, 3, 4])).toEqual([
-      [1, 2],
-      [3, 4],
+  it("never puts two portraits side by side", () => {
+    const pack = (items: string[], compact = false) =>
+      packHomeV5CaptureBlocks(
+        items,
+        (item) => item.startsWith("p"),
+        compact,
+      ).map((block) => {
+        if (block.kind === "portrait") return block.item;
+        if (block.kind === "stack") return block.items.join("+");
+        return [block.large, ...block.small].join("+");
+      });
+
+    expect(pack([])).toEqual([]);
+    expect(pack(["l1", "l2", "l3", "l4"])).toEqual(["l1+l2+l3", "l4"]);
+    expect(pack(["l1", "p1", "p2", "l2", "l3"])).toEqual([
+      "p1",
+      "l1+l2+l3",
+      "p2",
     ]);
-    expect(chunkHomeV5CaptureColumns([1, 2, 3, 4, 5, 6])).toEqual([
-      [1, 2],
-      [3, 4],
-      [5, 6],
-    ]);
+    expect(pack(["p1", "l1", "l2", "l3", "l4"])).toEqual(["p1", "l4", "l1+l2+l3"]);
+    expect(pack(["p1", "p2", "l1", "l2"], true)).toEqual(["p1", "l1+l2"]);
+    expect(pack(["p1", "p2"])).toEqual(["p1", "p2"]);
+  });
+
+  it("takes turns showing the captures that did not fit", () => {
+    const items = ["p1", "l1", "l2", "l3", "p2", "l4", "l5", "l6"];
+    const isPortrait = (item: string) => item.startsWith("p");
+    const initial = packHomeV5CaptureBlocks(items, isPortrait);
+    const at = (steps: number) =>
+      rotateHomeV5CaptureBlocks(initial, items, isPortrait, steps);
+
+    expect(at(0)).toEqual(initial);
+    // The left portrait column splits into two landscapes never shown before.
+    expect(at(1)[0]).toEqual({
+      kind: "stack",
+      items: ["l4", "l5"],
+      split: true,
+    });
+    for (let steps = 0; steps < 40; steps += 1) {
+      const shown = at(steps).flatMap((block) => {
+        if (block.kind === "portrait") return [block.item];
+        if (block.kind === "stack") return block.items;
+        return [block.large, ...block.small];
+      });
+      expect(new Set(shown).size).toBe(shown.length);
+    }
   });
 });

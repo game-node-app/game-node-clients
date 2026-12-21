@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useTranslation } from "@repo/locales";
 import type {
   CaptureFeedGroupDto,
   CaptureResponseDto,
 } from "@repo/wrapper/server";
-import { IconEyeOff, IconPhoto } from "@tabler/icons-react";
+import { IconCloudUpload, IconEyeOff, IconPhoto } from "@tabler/icons-react";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { CaptureUploadModal } from "#@/components/captures/upload/CaptureUploadModal";
 import { useCaptureFeed } from "#@/components/captures/hooks/useCaptureFeed";
 import { useSpoilerBlurPreference } from "#@/components/captures/hooks/useSpoilerBlurPreference";
@@ -17,18 +18,31 @@ import { CaptureViewerModal } from "#@/components/captures/viewer/CaptureViewerM
 import { cn } from "#@/util";
 import {
   V5_SECTION_CONTENT_GAP,
-  V5_WIDE_LIMITS,
   V5SectionHeader,
-  useV5WideTier,
   type V5Layout,
 } from "../shared";
 import classes from "./captures.module.css";
 import {
-  chunkHomeV5CaptureColumns,
+  HomeV5CaptureFrame,
+  pickHomeV5CaptureSide,
+} from "./HomeV5CaptureFrame";
+import {
   formatHomeV5CaptureMeta,
+  packHomeV5CaptureBlocks,
+  rotateHomeV5CaptureBlocks,
+  type HomeV5CaptureBlock,
 } from "./mainModel";
+import { useHomeV5CaptureRotation } from "./useHomeV5CaptureRotation";
 
-const MOBILE_CAPTURES_LIMIT = 3;
+/** More than the mosaic draws, so the rest can take turns in it. */
+const CAPTURES_LIMIT = 24;
+/** Gap between one frame starting to move and the next, left to right. */
+const SWAP_STAGGER_MS = 160;
+
+function isPortraitCapture(group: CaptureFeedGroupDto) {
+  const cover = group.captures[0];
+  return !!cover && cover.height > cover.width;
+}
 
 export interface HomeV5CapturesProps {
   layout: V5Layout;
@@ -44,11 +58,39 @@ export interface HomeV5CapturesProps {
 
 interface CaptureTileProps {
   group: CaptureFeedGroupDto;
-  variant: "hero" | "small" | "mobile";
+  variant: "hero" | "small";
   hidden: boolean;
   onReveal: () => void;
   onOpen: () => void;
   className?: string;
+}
+
+/** Author thumbnail followed by the `@user · Game` line. */
+function CaptureByline({
+  group,
+  className,
+}: {
+  group: CaptureFeedGroupDto;
+  className?: string;
+}) {
+  const meta = formatHomeV5CaptureMeta(
+    group.author.username,
+    group.captures[0]?.game?.name ?? group.game?.name,
+  );
+
+  return (
+    <div className={cn("flex w-full min-w-0 items-center gap-2", className)}>
+      <UserAvatar
+        userId={group.author.userId}
+        size={20}
+        radius={"xl"}
+        src={getCaptureImageUrl(group.author.avatarUrl)}
+        name={group.author.username}
+        className={"shrink-0"}
+      />
+      <p className={"m-0 min-w-0 truncate"}>{meta}</p>
+    </div>
+  );
 }
 
 function CaptureTile({
@@ -67,10 +109,6 @@ function CaptureTile({
     cover.game?.name ?? group.game?.name ?? t("captures.common.unknownGame");
   const imageSource = getCaptureImageUrl(cover.imageUrl || cover.storageKey);
   const caption = cover.caption?.trim() || null;
-  const meta = formatHomeV5CaptureMeta(
-    group.author.username,
-    cover.game?.name ?? group.game?.name,
-  );
 
   return (
     <article
@@ -158,9 +196,10 @@ function CaptureTile({
                     {t("home.v5.main.captures.quote", { caption })}
                   </p>
                 )}
-                <p className={"m-0 truncate text-[12px] text-media-muted"}>
-                  {meta}
-                </p>
+                <CaptureByline
+                  group={group}
+                  className={"text-[12px] text-media-muted"}
+                />
               </div>
             </>
           )}
@@ -174,13 +213,13 @@ function CaptureTile({
                   classes.smallScrim,
                 )}
               />
-              <p
+              <div
                 className={
-                  "pointer-events-none absolute inset-x-[14px] bottom-[14px] m-0 truncate text-[12px] font-medium leading-[1.42] text-media"
+                  "pointer-events-none absolute inset-x-[14px] bottom-[14px] text-[12px] font-medium leading-[1.42] text-media"
                 }
               >
-                {meta}
-              </p>
+                <CaptureByline group={group} />
+              </div>
             </>
           )}
         </>
@@ -191,10 +230,10 @@ function CaptureTile({
 
 /**
  * "Capturas da comunidade" (main column of every V5 screen, M1 section 8,
- * M2/M2b section 8, M3 section 7). Web draws one large capture plus columns of
- * two stacked small ones sized by the width tier; mobile draws a single card
- * with the byline below. Hidden when there is no public capture or the feed
- * fails.
+ * M2/M2b section 8, M3 section 7). Draws a mosaic arranged by
+ * orientation, half as wide on mobile, whose frames all change every few
+ * seconds to show the other captures. Hidden when there is no
+ * public capture or the feed fails.
  */
 export function HomeV5Captures({
   layout,
@@ -203,15 +242,10 @@ export function HomeV5Captures({
 }: HomeV5CapturesProps) {
   const { t } = useTranslation();
   const userId = useUserId();
-  const wideTier = useV5WideTier();
   const signedIn = !!userId;
   const mobile = layout === "mobile";
-  const captureLimit = mobile
-    ? MOBILE_CAPTURES_LIMIT
-    : V5_WIDE_LIMITS[wideTier].captures;
-
   const feed = useCaptureFeed(DEFAULT_CAPTURE_FEED_CRITERIA, {
-    limit: captureLimit,
+    limit: CAPTURES_LIMIT,
   });
   const [noSpoilers] = useSpoilerBlurPreference(userId);
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(
@@ -223,6 +257,12 @@ export function HomeV5Captures({
     initialIndex: number;
     contextTitle?: string;
   } | null>(null);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  // The photos hold still while someone is looking at or acting on one.
+  const step = useHomeV5CaptureRotation(
+    hovered || focused || uploadOpened || viewer != null,
+  );
 
   const reveal = (captureId: string) => {
     setRevealedIds((previous) => {
@@ -234,8 +274,37 @@ export function HomeV5Captures({
 
   const groups = (feed.data?.pages.flatMap((page) => page.data) ?? []).slice(
     0,
-    mobile ? 1 : captureLimit,
+    CAPTURES_LIMIT,
   );
+  const groupById = new Map(groups.map((group) => [group.id, group]));
+  const ids = [...groupById.keys()];
+  const isPortraitId = (id: string) => isPortraitCapture(groupById.get(id)!);
+  const packed = packHomeV5CaptureBlocks(ids, isPortraitId, mobile);
+  const blocksAt = (turn: number) =>
+    rotateHomeV5CaptureBlocks(packed, ids, isPortraitId, turn);
+  const blocks = blocksAt(step);
+  const previousBlocks = step > 0 ? blocksAt(step - 1) : blocks;
+
+  // Loads the next photos ahead, so a swap never fades into an empty frame.
+  const upcoming = blocksAt(step + 1)
+    .flatMap((block) => {
+      if (block.kind === "portrait") return [block.item];
+      if (block.kind === "stack") return block.items;
+      return [block.large, ...block.small];
+    })
+    .map((id) => {
+      const cover = groupById.get(id)?.captures[0];
+      return cover
+        ? getCaptureImageUrl(cover.imageUrl || cover.storageKey)
+        : undefined;
+    })
+    .join("\n");
+
+  useEffect(() => {
+    for (const source of upcoming.split("\n")) {
+      if (source) new Image().src = source;
+    }
+  }, [upcoming]);
 
   if (feed.isLoading || feed.isError || groups.length === 0) {
     return null;
@@ -268,11 +337,19 @@ export function HomeV5Captures({
 
   const actions = [
     ...(signedIn && !mobile
-      ? [{ label: t("home.v5.main.captures.upload"), onClick: handleUpload }]
+      ? [
+          {
+            label: t("home.v5.main.captures.upload"),
+            onClick: handleUpload,
+            button: "primary" as const,
+            icon: <IconCloudUpload size={16} aria-hidden />,
+          },
+        ]
       : []),
     {
       label: t("home.v5.main.captures.viewGallery"),
       href: "/captures",
+      button: "secondary" as const,
     },
   ];
 
@@ -300,8 +377,39 @@ export function HomeV5Captures({
     );
   };
 
-  const hero = groups[0]!;
-  const columns = chunkHomeV5CaptureColumns(groups.slice(1));
+  const frameTiles = (
+    tiles: string[],
+    variant: CaptureTileProps["variant"],
+  ) =>
+    tiles.map((id) => ({
+      id,
+      node: renderTile(
+        groupById.get(id)!,
+        variant,
+        "min-h-0 min-w-0 flex-1 basis-0",
+      ),
+    }));
+
+  let frameCount = 0;
+  const renderFrame = (
+    tiles: string[],
+    previousTiles: string[],
+    variant: CaptureTileProps["variant"],
+    className: string,
+  ) => (
+    <HomeV5CaptureFrame
+      tiles={frameTiles(tiles, variant)}
+      previous={frameTiles(previousTiles, variant)}
+      side={pickHomeV5CaptureSide(step, frameCount)}
+      delayMs={frameCount++ * SWAP_STAGGER_MS}
+      className={className}
+    />
+  );
+
+  const columnTiles = (block: HomeV5CaptureBlock<string>) => {
+    if (block.kind === "portrait") return [block.item];
+    return block.kind === "stack" ? block.items : [];
+  };
 
   return (
     <>
@@ -319,35 +427,88 @@ export function HomeV5Captures({
           actions={actions}
         />
 
-        {mobile ? (
-          <div className={"flex w-full flex-col gap-2.5"}>
-            {renderTile(hero, "mobile", "h-[196px] w-full")}
-            <p
-              className={"m-0 truncate text-[12px] leading-[1.42] text-subtle"}
-            >
-              {formatHomeV5CaptureMeta(
-                hero.author.username,
-                hero.captures[0]?.game?.name ?? hero.game?.name,
-              )}
-            </p>
-          </div>
-        ) : (
-          <div className={"flex h-[272px] w-full gap-3"}>
-            {renderTile(hero, "hero", "h-full min-w-0 flex-1")}
-            {columns.map((column) => (
+        <div
+          className={cn(
+            "flex w-full gap-3",
+            mobile ? "aspect-[7/6]" : "aspect-[7/3]",
+          )}
+          onPointerEnter={(event) =>
+            setHovered(event.pointerType === "mouse")
+          }
+          onPointerLeave={() => setHovered(false)}
+          onFocus={(event) =>
+            setFocused(event.target.matches(":focus-visible"))
+          }
+          onBlur={() => setFocused(false)}
+        >
+          {blocks.map((block, index) => {
+            const previous = previousBlocks[index]!;
+            const column = "min-w-0 flex-1 basis-0";
+
+            // Frames are positional: the key stays as the photos change.
+            const key = `block-${index}`;
+
+            if (block.kind === "stack" && !block.split) {
+              const before = columnTiles(previous);
+              return (
+                <div key={key} className={cn("flex flex-col gap-3", column)}>
+                  {block.items.map((id, at) => (
+                    <Fragment key={`tile-${at}`}>
+                      {renderFrame(
+                        [id],
+                        [before[at]!],
+                        "small",
+                        "min-h-0 flex-1 basis-0",
+                      )}
+                    </Fragment>
+                  ))}
+                </div>
+              );
+            }
+
+            if (block.kind !== "wide") {
+              return (
+                <Fragment key={key}>
+                  {renderFrame(
+                    columnTiles(block),
+                    columnTiles(previous),
+                    "small",
+                    column,
+                  )}
+                </Fragment>
+              );
+            }
+
+            const before = previous.kind === "wide" ? previous : block;
+            return (
               <div
-                key={column[0]!.id}
-                className={
-                  "flex h-full min-h-0 w-[328px] shrink-0 flex-col gap-3"
-                }
+                key={key}
+                className={"flex min-w-0 flex-[2_2_0%] flex-col gap-3"}
               >
-                {column.map((group) =>
-                  renderTile(group, "small", "min-h-0 flex-1"),
+                {renderFrame(
+                  [block.large],
+                  [before.large],
+                  "hero",
+                  "min-h-0 flex-[2_2_0%]",
+                )}
+                {block.small.length > 0 && (
+                  <div className={"flex min-h-0 flex-1 basis-0 gap-3"}>
+                    {block.small.map((id, at) => (
+                      <Fragment key={`tile-${at}`}>
+                        {renderFrame(
+                          [id],
+                          [before.small[at]!],
+                          "small",
+                          column,
+                        )}
+                      </Fragment>
+                    ))}
+                  </div>
                 )}
               </div>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </section>
 
       <CaptureUploadModal
