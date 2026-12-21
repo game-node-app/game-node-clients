@@ -1,0 +1,28 @@
+{
+  "source": "a6e9fecbbd3b39a99b6c3dd48e04271e3360930b",
+  "changesets": [
+    ".changeset/captures-draft-composer.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[e2b5aba2c83136de847e759471f5d564e924ec6b...a6e9fecbbd3b39a99b6c3dd48e04271e3360930b]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/a6e9fecbbd3b39a99b6c3dd48e04271e3360930b",
+  "versions": {
+    "web": "1.54.0",
+    "mobile": "1.53.0"
+  }
+}
