@@ -508,21 +508,21 @@ describe("CaptureUploadModal desktop onboarding", () => {
     await waitFor(() =>
       expect(
         screen.queryByRole("button", {
-          name: "captures.upload.dropzoneTitle",
+          name: "captures.upload.dropzoneBrowse",
         }),
       ).not.toBeNull(),
     );
 
     expect(
       screen.getAllByRole("button", {
-        name: "captures.upload.dropzoneTitle",
+        name: "captures.upload.dropzoneBrowse",
       }),
     ).toHaveLength(1);
     expect(
-      screen.getByRole("button", { name: "captures.upload.steamTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.steamTitle/ }),
     ).not.toBeNull();
     expect(
-      screen.getByRole("button", { name: "captures.upload.consoleTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.consoleTitle/ }),
     ).not.toBeNull();
 
     expect(screen.queryByText("captures.upload.queueTitle")).toBeNull();
@@ -542,7 +542,7 @@ describe("CaptureUploadModal desktop onboarding", () => {
       "capturesControllerGetSteamImportPreviewV1",
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "captures.upload.steamTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.steamTitle/ }),
     );
     await waitFor(() => expect(previewSpy).toHaveBeenCalledWith(1));
 
@@ -550,7 +550,7 @@ describe("CaptureUploadModal desktop onboarding", () => {
       .spyOn(HTMLInputElement.prototype, "click")
       .mockImplementation(() => {});
     fireEvent.click(
-      screen.getByRole("button", { name: "captures.upload.consoleTitle" }),
+      screen.getByRole("button", { name: /captures\.upload\.consoleTitle/ }),
     );
     expect(inputClickSpy).toHaveBeenCalledTimes(1);
 

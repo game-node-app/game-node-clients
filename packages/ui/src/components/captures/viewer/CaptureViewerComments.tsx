@@ -201,6 +201,7 @@ function CaptureCommentRow({
               <button
                 type={"button"}
                 onClick={onReport}
+                data-slot={"capture-comment-report"}
                 className={
                   "focus-visible:ring-focus inline-flex items-center gap-1 rounded-sm font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2"
                 }

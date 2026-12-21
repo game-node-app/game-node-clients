@@ -1167,7 +1167,7 @@ function CaptureUploadDesktopContent({
               value={spoilerHours}
               min={1}
               max={999}
-              suffix={"h"}
+              suffix={" h"}
               aria-label={t("captures.upload.spoilerThresholdHours")}
               onChange={handleSpoilerHoursChange}
             />
@@ -1258,18 +1258,11 @@ function CaptureUploadDesktopContent({
           <div className={"flex min-h-0 flex-1 flex-col"}>
             {isEmptyInitial ? (
               <div className={"flex flex-col gap-5 py-2"}>
+                {/* Mouse shortcut only: keyboard users get the button inside. */}
                 <div
-                  role={"button"}
-                  tabIndex={0}
                   onClick={() => browseInputRef.current?.click()}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      browseInputRef.current?.click();
-                    }
-                  }}
                   className={
-                    "border-line-strong bg-paper-2 hover:bg-paper-3 focus-visible:ring-focus flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-8 py-10 text-center transition-colors focus-visible:outline-none focus-visible:ring-2"
+                    "border-line-strong bg-paper-2 hover:bg-paper-3 flex min-h-[240px] cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-8 py-10 text-center transition-colors"
                   }
                 >
                   <span
@@ -1291,7 +1284,6 @@ function CaptureUploadDesktopContent({
                     type={"button"}
                     color={"brand"}
                     size={"sm"}
-                    tabIndex={-1}
                     onClick={(event) => {
                       event.stopPropagation();
                       browseInputRef.current?.click();
@@ -1705,7 +1697,7 @@ function CaptureUploadDesktopContent({
                               value={spoilerHours}
                               min={1}
                               max={999}
-                              suffix={"h"}
+                              suffix={" h"}
                               disabled={!activeItem}
                               onChange={handleSpoilerHoursChange}
                             />

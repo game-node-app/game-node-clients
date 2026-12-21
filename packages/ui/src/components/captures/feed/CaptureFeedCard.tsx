@@ -18,10 +18,12 @@ import {
   FindTranslationsRequestDto,
   type CaptureFeedGroupDto,
   type CaptureResponseDto,
+  CreateReportRequestDto,
 } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { ReportCreateFormModal } from "#@/components/report/modal/ReportCreateFormModal";
 import { getProfilePublicUrl } from "#@/components/profile/util/profileUrl";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
@@ -115,6 +117,9 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
   );
   const [activeIndexState, setActiveIndexState] = useState(0);
   const [commentsOpened, setCommentsOpened] = useState(false);
+  const [reportedCommentId, setReportedCommentId] = useState<string | null>(
+    null,
+  );
   const isDesktop = useMediaQuery("(min-width: 48em)");
   const touchStartX = useRef<number | null>(null);
   const lastTapAt = useRef(0);
@@ -589,6 +594,13 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
         onClose={() => setCommentsOpened(false)}
         capture={active}
         viewerId={viewerId}
+        onReportComment={setReportedCommentId}
+      />
+      <ReportCreateFormModal
+        opened={reportedCommentId !== null}
+        onClose={() => setReportedCommentId(null)}
+        sourceId={reportedCommentId ?? ""}
+        sourceType={CreateReportRequestDto.sourceType.CAPTURE_COMMENT}
       />
     </article>
   );

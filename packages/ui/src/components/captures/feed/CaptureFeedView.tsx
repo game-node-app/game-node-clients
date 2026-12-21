@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { ActionIcon, Button, SegmentedControl, Skeleton } from "@mantine/core";
-import { IconBookmark, IconPhotoScan } from "@tabler/icons-react";
+import {
+  IconBookmark,
+  IconCloudUpload,
+  IconPhotoScan,
+} from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { SimpleInfiniteLoader } from "#@/components/feed/SimpleInfiniteLoader";
 import { useRouter } from "#@/util";
 import { ListEmptyState } from "#@/components/general/ListEmptyState";
-import { FollowInfoRequestDto } from "@repo/wrapper/server";
-import { useInfiniteFollowInfo } from "#@/components/follow/hooks/useInfiniteFollowInfo";
-import { useOwnEntriesForGames } from "#@/components/library/hooks/useOwnEntriesForGames";
 import { useCaptureFeed } from "../hooks/useCaptureFeed";
 import type { CaptureFeedCriteria } from "../util/captureConstants";
 import { DEFAULT_CAPTURE_FEED_CRITERIA } from "../util/captureConstants";
 import { CaptureFeedCard } from "./CaptureFeedCard";
-import { CaptureFeedStories } from "./CaptureFeedStories";
 
 /** Start fetching the next page roughly one viewport before the end of the feed. */
 const FEED_PREFETCH_MARGIN = "0px 0px 100% 0px";
@@ -26,6 +26,11 @@ export interface CaptureFeedViewProps {
     contextTitle?: string,
   ) => void;
   onOpenUpload?: () => void;
+  /** The page already offers upload in a side rail from `xl`. */
+  hideUploadOnXl?: boolean;
+  /** Controls the active tab from outside, so side content can follow it. */
+  criteria?: CaptureFeedCriteria;
+  onCriteriaChange?: (criteria: CaptureFeedCriteria) => void;
   /** Home section mode: no tabs (Community only), three groups and a "see all" link. */
   compact?: boolean;
 }
@@ -65,66 +70,27 @@ function FeedSkeleton() {
 export function CaptureFeedView({
   onOpenViewer,
   onOpenUpload,
+  hideUploadOnXl = false,
+  criteria: controlledCriteria,
+  onCriteriaChange,
   compact = false,
 }: CaptureFeedViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const viewerId = useUserId();
-  const [selectedCriteria, setSelectedCriteria] = useState<CaptureFeedCriteria>(
+  const [localCriteria, setLocalCriteria] = useState<CaptureFeedCriteria>(
     DEFAULT_CAPTURE_FEED_CRITERIA,
   );
+  const selectedCriteria = controlledCriteria ?? localCriteria;
+  const setSelectedCriteria = onCriteriaChange ?? setLocalCriteria;
   const criteria: CaptureFeedCriteria =
     compact || !viewerId ? DEFAULT_CAPTURE_FEED_CRITERIA : selectedCriteria;
   const feed = useCaptureFeed(criteria);
-  // Stories on the Following tab must only be people the viewer follows: the
-  // follow list is the source of truth, whatever the feed returns.
-  const followingQuery = useInfiniteFollowInfo({
-    criteria: FollowInfoRequestDto.criteria.FOLLOWING,
-    targetUserId: viewerId ?? "",
-    limit: 100,
-  });
-  const followedUserIds = useMemo(
-    () =>
-      criteria === "following" && viewerId
-        ? new Set(followingQuery.data?.pages.flatMap((page) => page.data) ?? [])
-        : null,
-    [criteria, viewerId, followingQuery.data],
-  );
 
-  const rawGroups = useMemo(
+  const groups = useMemo(
     () => feed.data?.pages.flatMap((page) => page.data) ?? [],
     [feed.data],
   );
-
-  // Community leans toward the viewer's taste: captures of games they own come
-  // first. The API only filters by `following`/`all`, so this reorders what a
-  // page already returned (per page, so appended pages never jump above what
-  // is on screen). Following keeps the server order.
-  const feedGameIds = useMemo(
-    () =>
-      criteria === "all" && viewerId
-        ? Array.from(
-            new Set(
-              rawGroups
-                .map((group) => group.game?.id)
-                .filter((id): id is number => id != null),
-            ),
-          )
-        : [],
-    [criteria, viewerId, rawGroups],
-  );
-  const ownEntries = useOwnEntriesForGames(feedGameIds, {
-    enabled: feedGameIds.length > 0,
-  });
-  const groups = useMemo(() => {
-    const owned = ownEntries.entriesByGameId;
-    if (criteria !== "all" || owned.size === 0 || !feed.data) return rawGroups;
-
-    return feed.data.pages.flatMap((page) => [
-      ...page.data.filter((g) => g.game != null && owned.has(g.game.id)),
-      ...page.data.filter((g) => g.game == null || !owned.has(g.game.id)),
-    ]);
-  }, [criteria, feed.data, ownEntries.entriesByGameId, rawGroups]);
 
   const visibleGroups = compact ? groups.slice(0, 3) : groups;
   const groupsKey = useMemo(
@@ -168,13 +134,13 @@ export function CaptureFeedView({
           </Button>
         </div>
       ) : (
-        <>
-          {viewerId && (
-            <div
-              className={
-                "border-line flex items-center justify-between gap-2 border-b pb-3"
-              }
-            >
+        (viewerId || onOpenUpload) && (
+          <div
+            className={
+              "border-line flex items-center justify-between gap-2 border-b pb-3"
+            }
+          >
+            {viewerId ? (
               <SegmentedControl
                 value={criteria}
                 onChange={(value) =>
@@ -197,38 +163,50 @@ export function CaptureFeedView({
                   },
                 ]}
               />
-              <Button
-                variant={"subtle"}
-                color={"gray"}
-                size={"sm"}
-                radius={"xl"}
-                leftSection={<IconBookmark size={16} aria-hidden />}
-                className={"hidden sm:inline-flex"}
-                onClick={() => void router.push("/captures/saved")}
-              >
-                {t("captures.saved.entry")}
-              </Button>
-              <ActionIcon
-                variant={"subtle"}
-                color={"gray"}
-                size={36}
-                radius={"xl"}
-                aria-label={t("captures.saved.entry")}
-                className={"sm:hidden"}
-                onClick={() => void router.push("/captures/saved")}
-              >
-                <IconBookmark size={18} aria-hidden />
-              </ActionIcon>
+            ) : (
+              <span />
+            )}
+            <div className={"flex items-center gap-2"}>
+              {viewerId && (
+                <>
+                  <Button
+                    variant={"subtle"}
+                    color={"gray"}
+                    size={"sm"}
+                    radius={"xl"}
+                    leftSection={<IconBookmark size={16} aria-hidden />}
+                    className={"hidden sm:inline-flex"}
+                    onClick={() => void router.push("/captures/saved")}
+                  >
+                    {t("captures.saved.entry")}
+                  </Button>
+                  <ActionIcon
+                    variant={"subtle"}
+                    color={"gray"}
+                    size={36}
+                    radius={"xl"}
+                    aria-label={t("captures.saved.entry")}
+                    className={"sm:hidden"}
+                    onClick={() => void router.push("/captures/saved")}
+                  >
+                    <IconBookmark size={18} aria-hidden />
+                  </ActionIcon>
+                </>
+              )}
+              {onOpenUpload && (
+                <Button
+                  size={"sm"}
+                  radius={"xl"}
+                  leftSection={<IconCloudUpload size={16} aria-hidden />}
+                  className={hideUploadOnXl ? "xl:hidden" : undefined}
+                  onClick={onOpenUpload}
+                >
+                  {t("captures.common.upload")}
+                </Button>
+              )}
             </div>
-          )}
-          <CaptureFeedStories
-            key={criteria}
-            groups={feed.isLoading ? [] : groups}
-            allowedUserIds={followedUserIds}
-            viewerId={viewerId}
-            onOpenUpload={onOpenUpload}
-          />
-        </>
+          </div>
+        )
       )}
 
       {feed.isLoading ? (

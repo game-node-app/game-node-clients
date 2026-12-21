@@ -166,7 +166,6 @@ export function useCaptureUploadQueue(
     }
   }, [items]);
 
-
   useEffect(() => {
     disposedRef.current = false;
     const gate = gateRef.current;
@@ -832,7 +831,9 @@ export function useCaptureUploadQueue(
       const dismissCaptureIds = new Map<string, string>();
 
       targets.forEach((item) => {
-        if (item.status === "failed" && item.captureId) {
+        // Editing a failed item moves it back to ready, so the status alone
+        // does not tell whether a stale capture exists on the server.
+        if (item.captureId) {
           dismissCaptureIds.set(item.localId, item.captureId);
         }
       });

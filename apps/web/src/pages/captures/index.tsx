@@ -16,7 +16,7 @@ const CapturesPage = () => {
       <Title order={1} className={"sr-only"}>
         {t("captures.feed.title")}
       </Title>
-      <CapturesFeedPageView withSidebar />
+      <CapturesFeedPageView withSidebar inlineComposer />
     </Stack>
   );
 };

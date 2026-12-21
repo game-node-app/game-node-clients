@@ -15,8 +15,15 @@ import { useUpdateCaptureMutation } from "./hooks/useCaptureMutations";
 import { CaptureSavedView } from "./saved/CaptureSavedView";
 import { CaptureShowcaseEditorModal } from "./showcase/CaptureShowcaseEditorModal";
 import { ProfileCapturesShowcase } from "./showcase/ProfileCapturesShowcase";
-import { CaptureDraftComposer, CaptureUploadModal } from "./upload/CaptureUploadModal";
-import { getCaptureImageUrl } from "./util/captureConstants";
+import {
+  CaptureDraftComposer,
+  CaptureUploadModal,
+} from "./upload/CaptureUploadModal";
+import {
+  type CaptureFeedCriteria,
+  DEFAULT_CAPTURE_FEED_CRITERIA,
+  getCaptureImageUrl,
+} from "./util/captureConstants";
 import { CaptureViewerModal } from "./viewer/CaptureViewerModal";
 
 interface ViewerRequest {
@@ -278,23 +285,31 @@ export interface CapturesFeedPageViewProps {
    * latest captures (from `xl`) and a right rail with games and authors (also from `xl`).
    */
   withSidebar?: boolean;
+  /**
+   * Builds the post as a draft at the top of the feed instead of opening the
+   * upload modal. Web only; mobile keeps the modal.
+   */
+  inlineComposer?: boolean;
 }
 
 /** M5 + web `/captures`: the community capture feed, with Following as an opt-in tab. */
 export function CapturesFeedPageView({
   compact,
   withSidebar,
+  inlineComposer,
 }: CapturesFeedPageViewProps) {
   const viewerId = useUserId();
   const router = useRouter();
   const modals = useCaptureModalStack(viewerId ?? "");
-  // The full feed builds the post inline (a draft at the top of the feed); the
-  // compact Home section keeps the modal.
   const [composerOpen, setComposerOpen] = useState(false);
+  const [selectedCriteria, setSelectedCriteria] = useState<CaptureFeedCriteria>(
+    DEFAULT_CAPTURE_FEED_CRITERIA,
+  );
+  const useInlineComposer = !!inlineComposer && !compact;
   const openUpload = viewerId
-    ? compact
-      ? modals.openUpload
-      : () => setComposerOpen(true)
+    ? useInlineComposer
+      ? () => setComposerOpen(true)
+      : modals.openUpload
     : undefined;
 
   return (
@@ -315,7 +330,7 @@ export function CapturesFeedPageView({
         </aside>
       )}
       <div className={cn("min-w-0", withSidebar && "max-w-[630px] flex-1")}>
-        {composerOpen && viewerId && !compact && (
+        {composerOpen && viewerId && useInlineComposer && (
           <div className={"mb-4"}>
             <CaptureDraftComposer
               onClose={() => setComposerOpen(false)}
@@ -332,12 +347,17 @@ export function CapturesFeedPageView({
           compact={compact}
           onOpenViewer={modals.openViewer}
           onOpenUpload={openUpload}
+          hideUploadOnXl={withSidebar}
+          criteria={selectedCriteria}
+          onCriteriaChange={setSelectedCriteria}
         />
       </div>
       {withSidebar && !compact && (
         <aside className={"hidden w-72 shrink-0 xl:block"}>
           <div className={"sticky top-6"}>
-            <CaptureFeedSidebar />
+            <CaptureFeedSidebar
+              criteria={viewerId ? selectedCriteria : undefined}
+            />
           </div>
         </aside>
       )}

@@ -3,10 +3,7 @@ import {
   getWebpFilename,
   loadCaptureImage,
 } from "./captureClientOptimize";
-import {
-  isCaptureEditIdentity,
-  type CaptureEditParams,
-} from "./captureEdit";
+import { isCaptureEditIdentity, type CaptureEditParams } from "./captureEdit";
 
 /** Longest side of the live preview texture; keeps sliders at 60 fps on phones. */
 export const CAPTURE_EDIT_PREVIEW_MAX = 1600;
@@ -288,16 +285,23 @@ export class CaptureEditRenderer {
   }
 }
 
-/** True when this device can run the editor. */
+let captureEditSupport: boolean | undefined;
+
+/** True when this device can run the editor. Probed once per session. */
 export function isCaptureEditSupported(): boolean {
   if (typeof document === "undefined") return false;
+  if (captureEditSupport !== undefined) return captureEditSupport;
 
   try {
-    const probe = document.createElement("canvas");
-    return probe.getContext("webgl") != null;
+    const gl = document.createElement("canvas").getContext("webgl");
+    captureEditSupport = gl != null;
+    // Browsers cap live WebGL contexts, so release the probe right away.
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
-    return false;
+    captureEditSupport = false;
   }
+
+  return captureEditSupport;
 }
 
 /**

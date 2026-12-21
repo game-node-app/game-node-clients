@@ -6,7 +6,10 @@ import { UserFollowActions } from "#@/components/follow/input/UserFollowActions"
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { Link } from "#@/util";
 import { useCaptureFeed } from "../hooks/useCaptureFeed";
-import { getCaptureImageUrl } from "../util/captureConstants";
+import {
+  type CaptureFeedCriteria,
+  getCaptureImageUrl,
+} from "../util/captureConstants";
 
 const MAX_ITEMS = 5;
 
@@ -29,14 +32,19 @@ function SidebarCard({
 
 /**
  * Right rail of the web feed, built as two cards (Mobbin: Cosmos, Whop, X):
- * the games most present in the loaded feed, and the latest authors with a
+ * the games in the loaded feed (in feed order), and the latest authors with a
  * follow action. Both are derived from the feed query the view already shares
  * (same key, so no extra request).
  */
-export function CaptureFeedSidebar() {
+export function CaptureFeedSidebar({
+  criteria,
+}: {
+  /** Active feed tab, so the rail describes the same posts. */
+  criteria?: CaptureFeedCriteria;
+}) {
   const { t } = useTranslation();
   const viewerId = useUserId();
-  const feed = useCaptureFeed();
+  const feed = useCaptureFeed(criteria);
 
   const { games, authors } = useMemo(() => {
     const groups = feed.data?.pages.flatMap((page) => page.data) ?? [];
@@ -71,9 +79,7 @@ export function CaptureFeedSidebar() {
     }
 
     return {
-      games: [...gameCount.values()]
-        .sort((a, b) => b.count - a.count)
-        .slice(0, MAX_ITEMS),
+      games: [...gameCount.values()].slice(0, MAX_ITEMS),
       authors: [...authorMap.values()].slice(0, MAX_ITEMS),
     };
   }, [feed.data]);
