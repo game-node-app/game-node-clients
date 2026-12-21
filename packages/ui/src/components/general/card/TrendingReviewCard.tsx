@@ -17,7 +17,7 @@ import { RichTextContent } from "../editor/RichTextContent";
 import {
   countReviewCaptureIds,
   stripReviewCaptureMarkers,
-} from "../../review/captures/reviewCaptureContent";
+} from "../../review/captures/reviewCaptureContentModel";
 import { hasReviewContent } from "../../review/util/hasReviewContent";
 import { useTranslation } from "@repo/locales";
 import { GameRating } from "../input";

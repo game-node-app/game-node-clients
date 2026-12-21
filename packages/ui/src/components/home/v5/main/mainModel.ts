@@ -1,4 +1,4 @@
-import { stripReviewCaptureMarkers } from "#@/components/review/captures/reviewCaptureContent";
+import { stripReviewCaptureMarkers } from "#@/components/review/captures/reviewCaptureContentModel";
 /**
  * Pure formatting helpers of the Home V5 main-column sections. They return data
  * only; localized copy comes from the translation keys at the call site.

@@ -87,7 +87,7 @@ import { CaptureWatermark } from "../primitives/CaptureWatermark";
 import { useCaptureUploadQueue } from "./useCaptureUploadQueue";
 import { CaptureMobileUploadModal } from "./CaptureMobileUploadModal";
 
-const MOBILE_VIEWPORT_QUERY = "(max-width: 48em)";
+export const MOBILE_VIEWPORT_QUERY = "(max-width: 48em)";
 
 const VISIBILITY_OPTIONS: CaptureVisibilityValue[] = [
   "public",
@@ -356,7 +356,8 @@ function CaptureUploadDesktopContent({
     queue.publishableItems.length === 0 &&
     hasBackgroundWork;
   const isEmptyInitial = queue.items.length === 0 && publishedTotal === 0;
-  const showSuccessPanel = queue.items.length === 0 && publishedTotal > 0;
+  const showSuccessPanel =
+    !showQuotaCard && queue.items.length === 0 && publishedTotal > 0;
 
   const pendingFooterCount = queue.items.filter(
     (item) => item.status !== "published" && item.status !== "processing",
@@ -1845,7 +1846,7 @@ function CaptureUploadDesktopContent({
                     })}
                   </span>
                 )}
-                {footerSummaryPublished > 0 && (
+                {footerSummaryPublished > 0 && !showSuccessPanel && (
                   <span>
                     {t("captures.upload.summaryPublished", {
                       count: footerSummaryPublished,

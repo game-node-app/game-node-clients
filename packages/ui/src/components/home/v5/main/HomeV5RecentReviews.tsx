@@ -11,7 +11,7 @@ import {
   useGameCoverImage,
 } from "#@/components/game/hooks/useGameCoverImage";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
-import { countReviewCaptureIds } from "#@/components/review/captures/reviewCaptureContent";
+import { countReviewCaptureIds } from "#@/components/review/captures/reviewCaptureContentModel";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { useItemStatistics } from "#@/components/statistics/hooks/useItemStatistics";
 import { cn, Link } from "#@/util";

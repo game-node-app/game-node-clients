@@ -1,4 +1,4 @@
-import { hasReviewCaptureMarker } from "../captures/reviewCaptureContent";
+import { hasReviewCaptureMarker } from "../captures/reviewCaptureContentModel";
 
 /**
  * Review content is stored as editor HTML, so a review with only stars is

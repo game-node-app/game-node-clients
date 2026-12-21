@@ -66,6 +66,7 @@ export function CapturePhotoEditorModal({
       opened={opened}
       onClose={onClose}
       fullScreen
+      zIndex={300}
       withCloseButton={false}
       padding={0}
       radius={0}
@@ -338,67 +339,84 @@ function CapturePhotoEditorContent({
 
   return (
     <div className="bg-paper-1 text-foreground flex h-full min-h-0 flex-col">
-      <header className="border-line flex shrink-0 items-center gap-2 border-b px-3 py-2 sm:px-4">
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size="lg"
-          onClick={onClose}
-          aria-label={t("captures.edit.cancel")}
-          disabled={applying}
+      <header className="border-line flex shrink-0 flex-col gap-2 border-b px-3 py-2 sm:flex-row sm:items-center sm:px-4">
+        <div
+          data-slot="capture-edit-header-main"
+          className="flex min-w-0 items-center gap-2 sm:flex-1"
         >
-          <IconX size={20} aria-hidden />
-        </ActionIcon>
-        <div className="min-w-0 flex-1">
-          <h2 className="m-0 flex items-center gap-2 truncate text-base font-semibold">
-            {t("captures.edit.title")}
-            {!isIdentity && (
-              <Badge variant="light" size="sm" className="shrink-0">
-                {t("captures.edit.edited_badge")}
-              </Badge>
-            )}
-          </h2>
-          <p className="text-muted m-0 hidden truncate text-xs sm:block">
-            {t("captures.edit.subtitle")}
-          </p>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            onClick={onClose}
+            aria-label={t("captures.edit.cancel")}
+            disabled={applying}
+          >
+            <IconX size={20} aria-hidden />
+          </ActionIcon>
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 flex min-w-0 flex-wrap items-center gap-2 text-base font-semibold">
+              <span className="truncate">{t("captures.edit.title")}</span>
+              {!isIdentity && (
+                <Badge variant="light" size="sm" className="shrink-0">
+                  {t("captures.edit.edited_badge")}
+                </Badge>
+              )}
+            </h2>
+            <p className="text-muted m-0 hidden truncate text-xs sm:block">
+              {t("captures.edit.subtitle")}
+            </p>
+          </div>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            onClick={handleUndo}
+            disabled={past.length === 0 || applying}
+            aria-label={t("captures.edit.undo")}
+          >
+            <IconArrowBackUp size={20} aria-hidden />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            onClick={handleRedo}
+            disabled={future.length === 0 || applying}
+            aria-label={t("captures.edit.redo")}
+          >
+            <IconArrowForwardUp size={20} aria-hidden />
+          </ActionIcon>
         </div>
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size="lg"
-          onClick={handleUndo}
-          disabled={past.length === 0 || applying}
-          aria-label={t("captures.edit.undo")}
+        <div
+          data-slot="capture-edit-actions"
+          className="flex min-w-0 items-center gap-2 sm:shrink-0"
         >
-          <IconArrowBackUp size={20} aria-hidden />
-        </ActionIcon>
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size="lg"
-          onClick={handleRedo}
-          disabled={future.length === 0 || applying}
-          aria-label={t("captures.edit.redo")}
-        >
-          <IconArrowForwardUp size={20} aria-hidden />
-        </ActionIcon>
-        <Button
-          variant="default"
-          size="compact-md"
-          leftSection={<IconEye size={16} aria-hidden />}
-          disabled={status !== "ready" || isIdentity || applying}
-          className="touch-none select-none"
-          {...compareProps}
-        >
-          {t("captures.edit.compare")}
-        </Button>
-        <Button
-          onClick={() => void handleApply()}
-          loading={applying}
-          disabled={status !== "ready"}
-        >
-          {t("captures.edit.apply")}
-        </Button>
+          <Button
+            variant="default"
+            size="compact-md"
+            leftSection={<IconEye size={16} aria-hidden />}
+            disabled={status !== "ready" || isIdentity || applying}
+            className="h-auto min-h-8 min-w-0 flex-1 touch-none select-none px-2 py-1 text-center leading-tight sm:flex-none sm:px-3"
+            classNames={{
+              label: "whitespace-normal text-center leading-tight",
+            }}
+            {...compareProps}
+          >
+            {t("captures.edit.compare")}
+          </Button>
+          <Button
+            onClick={() => void handleApply()}
+            loading={applying}
+            disabled={status !== "ready"}
+            className="h-auto min-h-8 min-w-0 flex-1 px-2 py-1 text-center leading-tight sm:flex-none sm:px-3"
+            classNames={{
+              label: "whitespace-normal text-center leading-tight",
+            }}
+          >
+            {t("captures.edit.apply")}
+          </Button>
+        </div>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

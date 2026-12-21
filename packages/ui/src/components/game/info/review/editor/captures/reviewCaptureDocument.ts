@@ -1,7 +1,7 @@
 import type { Editor, JSONContent } from "@tiptap/core";
 import { Fragment } from "@tiptap/pm/model";
 import { isNodeSelection } from "@tiptap/core";
-import { MAX_REVIEW_CAPTURES_PER_BLOCK } from "#@/components/review/captures/reviewCaptureContent";
+import { MAX_REVIEW_CAPTURES_PER_BLOCK } from "#@/components/review/captures/reviewCaptureContentModel";
 import {
   normalizeCaptureIds,
   normalizeUploadIds,

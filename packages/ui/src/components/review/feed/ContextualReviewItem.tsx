@@ -19,7 +19,7 @@ import { useUserLike } from "#@/components/statistics/hooks/useUserLike";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import { ContentTranslationToggle } from "#@/components/translation/view/ContentTranslationToggle";
 import { cn, Link } from "#@/util";
-import { hasReviewCaptureMarker } from "#@/components/review/captures/reviewCaptureContent";
+import { hasReviewCaptureMarker } from "#@/components/review/captures/reviewCaptureContentModel";
 import styles from "./ContextualReviews.module.css";
 import { getFeedCoverSrc } from "./feedImage";
 import {

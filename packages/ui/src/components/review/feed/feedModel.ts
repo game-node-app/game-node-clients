@@ -3,7 +3,7 @@ import type { ReviewFeedItemDto } from "@repo/wrapper/server";
 import {
   hasReviewCaptureMarker,
   stripReviewCaptureMarkers,
-} from "../captures/reviewCaptureContent";
+} from "../captures/reviewCaptureContentModel";
 
 export const REVIEW_FEED_RATINGS = [
   0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5,

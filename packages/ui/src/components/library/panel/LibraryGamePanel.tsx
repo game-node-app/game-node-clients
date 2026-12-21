@@ -36,7 +36,7 @@ import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import {
   countReviewCaptureIds,
   stripReviewCaptureMarkers,
-} from "#@/components/review/captures/reviewCaptureContent";
+} from "#@/components/review/captures/reviewCaptureContentModel";
 import { useReviewForUserIdAndGameId } from "#@/components/review/hooks/useReviewForUserIdAndGameId";
 import { useCollectionEntryVisibilityMutation } from "#@/components/collection/collection-entry/visibility/useCollectionEntryVisibilityMutation";
 import type { LibraryVisibilityLevel } from "#@/components/collection/collection-entry/visibility/LibraryVisibilityLevel";

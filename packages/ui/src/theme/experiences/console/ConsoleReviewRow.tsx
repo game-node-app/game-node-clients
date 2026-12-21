@@ -9,7 +9,7 @@ import { RichTextContent } from "#@/components/general/editor/RichTextContent";
 import {
   countReviewCaptureIds,
   stripReviewCaptureMarkers,
-} from "#@/components/review/captures/reviewCaptureContent";
+} from "#@/components/review/captures/reviewCaptureContentModel";
 import { hasReviewContent } from "#@/components/review/util/hasReviewContent";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { useReview } from "#@/components/review/hooks/useReview";

@@ -1040,7 +1040,7 @@ function CaptureMobileUploadContent({
                     {t("captures.upload.summaryReady", { count: readyCount })}
                   </span>
                 )}
-                {footerSummaryPublished > 0 && (
+                {footerSummaryPublished > 0 && !showSuccessPanel && (
                   <span>
                     {t("captures.upload.summaryPublished", {
                       count: footerSummaryPublished,

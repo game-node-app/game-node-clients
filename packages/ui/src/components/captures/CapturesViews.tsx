@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActionIcon } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { IconCloudUpload } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
@@ -22,6 +23,7 @@ import { ProfileCapturesShowcase } from "./showcase/ProfileCapturesShowcase";
 import {
   CaptureDraftComposer,
   CaptureUploadModal,
+  MOBILE_VIEWPORT_QUERY,
 } from "./upload/CaptureUploadModal";
 import {
   type CaptureFeedCriteria,
@@ -311,7 +313,17 @@ export function CapturesFeedPageView({
   const [selectedCriteria, setSelectedCriteria] = useState<CaptureFeedCriteria>(
     DEFAULT_CAPTURE_FEED_CRITERIA,
   );
-  const useInlineComposer = !!inlineComposer && !compact;
+  const isMobileViewport = useMediaQuery(MOBILE_VIEWPORT_QUERY, false);
+  const supportsInlineComposer = !!inlineComposer && !compact;
+  const useInlineComposer = supportsInlineComposer && !isMobileViewport;
+
+  useEffect(() => {
+    if (!useInlineComposer) {
+      // oxlint-disable-next-line react/set-state-in-effect -- close the draft when the upload surface switches to the modal
+      setComposerOpen(false);
+    }
+  }, [useInlineComposer]);
+
   const openUpload = viewerId
     ? useInlineComposer
       ? () => {
@@ -370,7 +382,7 @@ export function CapturesFeedPageView({
             ) : null
           }
           hideUploadOnXl={withSidebar}
-          hideUploadOnSmall={useInlineComposer}
+          hideUploadOnSmall={supportsInlineComposer}
           criteria={selectedCriteria}
           onCriteriaChange={setSelectedCriteria}
         />
@@ -385,7 +397,7 @@ export function CapturesFeedPageView({
         </aside>
       )}
       {/* Small web screens: a floating button where thumbs reach. */}
-      {useInlineComposer && openUpload && !composerOpen && (
+      {supportsInlineComposer && openUpload && !composerOpen && (
         <ActionIcon
           size={48}
           radius={"xl"}
