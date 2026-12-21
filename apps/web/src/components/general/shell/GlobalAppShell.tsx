@@ -183,6 +183,8 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       {isConsole && <GlobalShellConsoleBottomNav />}
       <AppShell.Footer
         pos={"static"}
+        // The Wrapped editor fills the window on wide screens.
+        className={pathname === "/wrapped" ? "min-[80em]:hidden" : undefined}
         data-xbox-focus-scope={isConsole ? "true" : undefined}
       >
         <GlobalShellFooter />

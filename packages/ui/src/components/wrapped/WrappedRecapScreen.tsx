@@ -57,6 +57,7 @@ import {
   RECAP_VIDEO_MAX_SECONDS,
 } from "#@/components/wrapped/util/exportRecapVideo";
 import { loadRecapPhoto } from "#@/components/wrapped/util/recapPhoto";
+import { useAppExperience } from "#@/theme/AppThemeProvider";
 import { cn, createErrorNotification } from "#@/util";
 import {
   ActionIcon,
@@ -72,7 +73,11 @@ import {
   Transition,
 } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { useMediaQuery, useViewportSize } from "@mantine/hooks";
+import {
+  useElementSize,
+  useMediaQuery,
+  useViewportSize,
+} from "@mantine/hooks";
 import {
   IconAdjustmentsHorizontal,
   IconDeviceMobile,
@@ -104,6 +109,13 @@ interface Props {
    * @default "week"
    */
   initialPeriod?: RecapPeriod;
+  /**
+   * On wide screens, fits the whole editor in the window: it takes over the
+   * web shell's empty topbar, the preview shrinks to the space left and only
+   * the options panel scrolls. Needs the Mantine `AppShell` around it.
+   * @default false
+   */
+  fitViewport?: boolean;
 }
 
 function downloadFile(file: File) {
@@ -127,7 +139,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
+const WrappedRecapScreen = ({
+  onShare,
+  initialPeriod = "week",
+  fitViewport = false,
+}: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
@@ -139,6 +155,11 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
   const isWide = useMediaQuery("(min-width: 64em)", false);
   const compact = !isWide;
   const { height: viewportHeight } = useViewportSize();
+  const isExtraWide = useMediaQuery("(min-width: 80em)", false);
+  const fits = fitViewport && isExtraWide;
+  // The console topbar is painted and would cover the title.
+  const isConsole = useAppExperience() === "console";
+  const { ref: previewAreaRef, height: previewAreaHeight } = useElementSize();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetTab, setSheetTab] = useState<"format" | "backdrop" | "style">(
     "backdrop",
@@ -411,7 +432,9 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
                 ? sheetOpen
                   ? Math.max(140, viewportHeight * 0.26)
                   : Math.max(240, viewportHeight - 440)
-                : undefined
+                : fits && previewAreaHeight > 0
+                  ? previewAreaHeight
+                  : undefined
             }
           >
             {hasVideo ? (
@@ -767,9 +790,26 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
   }
 
   return (
-    <div className={"flex flex-col w-full max-w-6xl mx-auto p-4 mb-20 gap-6"}>
+    <div
+      className={cn(
+        "flex flex-col w-full max-w-6xl mx-auto p-4 gap-6",
+        !fits && "mb-20",
+        // The heights cancel the shell's main paddings, so the page is exactly
+        // one window tall.
+        fits &&
+          (isConsole
+            ? "h-[calc(100dvh-var(--app-shell-header-offset,0px)-2*var(--app-shell-padding,0px))] min-h-[600px]"
+            : "h-[calc(100dvh-var(--app-shell-padding,0px))] min-h-[600px] mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)))]"),
+      )}
+    >
       <RecapCardFonts />
-      <div className={"flex flex-wrap items-center justify-between gap-4"}>
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-4",
+          // Clears the topbar's search and notification buttons.
+          fits && !isConsole && "max-[1599px]:pr-28",
+        )}
+      >
         <Title order={2}>{t("mobile.wrapped.title")}</Title>
         {periodControl("w-full sm:w-72")}
       </div>
@@ -778,14 +818,18 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
       {userId && <RecapStoreSync />}
 
       <div
-        className={
-          "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_384px] items-start"
-        }
+        className={cn(
+          "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_384px]",
+          fits
+            ? "min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch"
+            : "items-start",
+        )}
       >
         <div
-          className={
-            "rounded-2xl p-6 min-h-48 flex flex-col gap-4 border border-line lg:sticky lg:top-sticky-safe"
-          }
+          className={cn(
+            "rounded-2xl p-6 min-h-48 flex flex-col gap-4 border border-line",
+            fits ? "min-h-0" : "lg:sticky lg:top-sticky-safe",
+          )}
           style={{
             background:
               "radial-gradient(700px 500px at 50% 0%, color-mix(in srgb, var(--gn-brand) 15%, transparent), transparent), var(--gn-paper-0)",
@@ -798,8 +842,19 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
             </Text>
           </div>
 
-          <div className={"flex flex-1 flex-col justify-center"}>
-            {previewContent}
+          <div
+            ref={previewAreaRef}
+            className={cn("flex-1", fits && "relative min-h-0 overflow-hidden")}
+          >
+            <div
+              className={cn(
+                "flex h-full flex-col justify-center",
+                // Out of flow, so the card never stretches the measured area.
+                fits && "absolute inset-0",
+              )}
+            >
+              {previewContent}
+            </div>
           </div>
 
           <div className={"flex justify-center"}>
@@ -826,9 +881,10 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
         </div>
 
         <div
-          className={
-            "flex min-w-0 flex-col gap-6 rounded-2xl border border-line bg-paper-0 p-6"
-          }
+          className={cn(
+            "flex min-w-0 flex-col gap-6 rounded-2xl border border-line bg-paper-0 p-6",
+            fits && "min-h-0 overflow-y-auto overscroll-contain",
+          )}
         >
           {/* An export reads the preview as it is now, so every control that
               changes the preview or the output is locked while it runs. */}
@@ -836,7 +892,7 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
             disabled={exportPending}
             inert={exportPending || undefined}
             className={cn(
-              "border-0 p-0 m-0 min-w-0 transition-opacity",
+              "border-0 p-0 m-0 min-w-0 shrink-0 transition-opacity",
               exportPending && "opacity-50",
             )}
           >
@@ -852,9 +908,11 @@ const WrappedRecapScreen = ({ onShare, initialPeriod = "week" }: Props) => {
 
           <Stack
             gap={"xs"}
-            className={
-              "z-10 -mx-6 -mb-6 mt-auto rounded-b-2xl border-t border-line bg-paper-0 px-6 pb-6 pt-5 lg:sticky lg:bottom-0"
-            }
+            className={cn(
+              "z-10 -mx-6 -mb-6 mt-auto shrink-0 rounded-b-2xl border-t border-line bg-paper-0 px-6 pb-6 pt-5 lg:sticky",
+              // A sticky offset starts inside the scroller's padding.
+              fits ? "-bottom-6" : "lg:bottom-0",
+            )}
           >
             {exportProgress}
             <Group className="w-full gap-xs" wrap={"nowrap"}>

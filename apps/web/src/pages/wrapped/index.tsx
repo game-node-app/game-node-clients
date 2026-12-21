@@ -10,6 +10,7 @@ const WrappedPage = () => {
       <OpenGraph title={`${t("mobile.wrapped.title")} | GameNode`} noIndex />
       <SessionAuth>
         <WrappedRecapScreen
+          fitViewport
           onShare={async (file) => {
             const toShare: ShareData = {
               title: t("game.share.title"),
