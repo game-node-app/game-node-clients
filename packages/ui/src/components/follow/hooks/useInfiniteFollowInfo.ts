@@ -14,7 +14,7 @@ import {
 export function useInfiniteFollowInfo(
   dto: Omit<FollowInfoRequestDto, "offset">,
 ): ExtendedUseInfiniteQueryResult<FollowInfoResponseDto> {
-  const limit = dto.limit || 10;
+  const limit = dto.limit || 20;
   const queryClient = useQueryClient();
   const queryKey = ["user", "follow", "info", dto];
   const invalidate = () => {
@@ -31,12 +31,15 @@ export function useInfiniteFollowInfo(
       queryFn: async ({ pageParam }) => {
         return FollowService.followControllerGetFollowInfoV1({
           ...dto,
+          limit,
           offset: pageParam,
         }) as CancelablePromise<FollowInfoResponseDto>;
       },
       initialPageParam: 0,
       getNextPageParam: (lastPage, allPages, lastPageParam, _allPageParams) => {
-        return limit + lastPageParam;
+        return lastPage.pagination.hasNextPage
+          ? limit + lastPageParam
+          : undefined;
       },
       placeholderData: keepPreviousData,
       staleTime: Infinity,

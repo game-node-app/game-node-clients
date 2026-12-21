@@ -11,9 +11,10 @@ interface Props {
 }
 
 const FollowInfoList = ({ criteria, targetUserId }: Props) => {
+  // No custom root: the list grows with its content, so it would always
+  // intersect its own sentinel and load every page at once.
   const { entry, ref } = useIntersection({
     threshold: 1,
-    root: document.getElementById(`${criteria}-intersection-root`),
   });
 
   const { data, fetchNextPage, isLoading, isFetching, isError } =
@@ -48,17 +49,12 @@ const FollowInfoList = ({ criteria, targetUserId }: Props) => {
   }, []);
 
   useEffect(() => {
-    const minimumIntersectionTime = 3000;
     const lastElement = data?.pages[data?.pages.length - 1];
     const hasNextPage = lastElement?.pagination.hasNextPage ?? false;
     const canFetchNextPage =
       lastElement && hasNextPage && !isLoading && !isFetching && !isError;
 
-    if (
-      canFetchNextPage &&
-      entry?.isIntersecting &&
-      entry.time > minimumIntersectionTime
-    ) {
+    if (canFetchNextPage && entry?.isIntersecting) {
       fetchNextPage().then();
     }
   }, [
@@ -72,7 +68,7 @@ const FollowInfoList = ({ criteria, targetUserId }: Props) => {
   ]);
 
   return (
-    <Stack w={"100%"} id={`${criteria}-intersection-root`}>
+    <Stack w={"100%"}>
       {isEmpty && (
         <Text className={"text-center"} c={"red"}>
           {criteria === "following"
