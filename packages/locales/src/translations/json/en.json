@@ -949,6 +949,7 @@
     "votedByPublic": "Voted by the public"
   },
   "blog": {
+    "about": "About the blog",
     "buttons": {
       "browseBlog": "Browse blog",
       "seeMore": "See more"

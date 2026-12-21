@@ -1,7 +1,6 @@
 import {
   BlogPostCard,
   CenteredErrorMessage,
-  CenteredLoading,
   DetailsBox,
   DetailsBoxProps,
   GameViewPagination,
@@ -19,6 +18,7 @@ import { Badge, Box, Button, Center, Text } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import { IconX } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 interface Props extends Omit<DetailsBoxProps, "title"> {
   tag: string | undefined;
@@ -55,7 +55,7 @@ const BlogPostsListView = ({ tag, onTagDeselect, ...others }: Props) => {
         <BlogPostCard
           key={`list-${post.id}`}
           post={post}
-          categoryId={tag}
+          showCategory={!tag}
           blogRoutePrefix="/blog"
         />
       )),
@@ -83,7 +83,7 @@ const BlogPostsListView = ({ tag, onTagDeselect, ...others }: Props) => {
           {tagTitle}
         </Badge>
       )}
-      {isLoading && <CenteredLoading />}
+      {isLoading && <PageSkeleton />}
       {isError && (
         <>
           <CenteredErrorMessage message={getErrorMessage(error)} />
