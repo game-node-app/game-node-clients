@@ -33,6 +33,18 @@ export interface CaptureGamePickerPopoverProps {
   className?: string;
 }
 
+/**
+ * Inside an ion-modal sheet, a swipe on the dropdown would drag the sheet
+ * instead of scrolling the results. Ionic listens natively on the sheet, so a
+ * React handler would run too late.
+ */
+function keepTouchesFromSheet(node: HTMLDivElement | null) {
+  if (!node) return;
+  const stop = (event: Event) => event.stopPropagation();
+  node.addEventListener("touchstart", stop, { passive: true });
+  return () => node.removeEventListener("touchstart", stop);
+}
+
 const POPOVER_WIDTH = 320;
 const MIN_QUERY_LENGTH = 2;
 
@@ -77,6 +89,11 @@ export function CaptureGamePickerPopover({
   const [opened, setOpened] = useState(false);
   const [query, setQuery] = useState("");
   const [debouncedQuery] = useDebouncedValue(query, 350);
+  // Ionic's ion-modal traps focus inside itself, so a dropdown portaled to the
+  // body loses it and the keyboard never opens.
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | undefined>(
+    undefined,
+  );
 
   const trimmedQuery = debouncedQuery.trim();
   const isSearchEnabled = trimmedQuery.length >= MIN_QUERY_LENGTH;
@@ -126,6 +143,10 @@ export function CaptureGamePickerPopover({
       position={"bottom-start"}
       shadow={"md"}
       withinPortal
+      portalProps={portalTarget ? { target: portalTarget } : undefined}
+      // A sheet is translated from inside its shadow root, which only the
+      // "fixed" strategy measures correctly.
+      floatingStrategy={portalTarget ? "fixed" : "absolute"}
       trapFocus={false}
       opened={opened}
       onChange={setOpened}
@@ -139,7 +160,13 @@ export function CaptureGamePickerPopover({
           disabled={disabled}
           aria-haspopup={"dialog"}
           aria-expanded={opened}
-          onClick={() => setOpened((current) => !current)}
+          onClick={(event) => {
+            setPortalTarget(
+              event.currentTarget.closest<HTMLElement>("ion-modal") ??
+                undefined,
+            );
+            setOpened((current) => !current);
+          }}
           className={cn(
             "border-line bg-paper-2 hover:bg-paper-3 gap-1.5",
             fullWidth && "w-full",
@@ -161,7 +188,10 @@ export function CaptureGamePickerPopover({
         </Button>
       </Popover.Target>
 
-      <Popover.Dropdown className={"border-line bg-paper-1 p-2"}>
+      <Popover.Dropdown
+        ref={keepTouchesFromSheet}
+        className={"border-line bg-paper-1 p-2"}
+      >
         <TextInput
           size={"xs"}
           value={query}
