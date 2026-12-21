@@ -235,7 +235,7 @@ it("presents an unpublished exact-locale preview with its real draft state", () 
 it("distinguishes loading, missing and failed detail reads with retry", () => {
   reading.query = { isLoading: true };
   const view = render(<BlogPostDetailView postId="article" />);
-  expect(screen.getByText("Loading")).toBeTruthy();
+  expect(screen.getByTestId("page-skeleton")).toBeTruthy();
   reading.query = { isError: true, error: { status: 404 } };
   view.rerender(<BlogPostDetailView postId="article" />);
   expect(screen.getByRole("alert").textContent).toBe("blog.read.missing");

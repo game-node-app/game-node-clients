@@ -953,6 +953,7 @@ export type TranslationSchema = {
     votedByPublic: string;
   };
   blog: {
+    about: string;
     buttons: {
       browseBlog: string;
       seeMore: string;

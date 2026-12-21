@@ -67,7 +67,7 @@ const BlogPostsCategorySection = ({ tag, title }: Props) => {
             ) : (
               <BlogPostCard
                 post={post}
-                categoryId={tag}
+                showCategory={false}
                 blogRoutePrefix="/blog"
               />
             )}
