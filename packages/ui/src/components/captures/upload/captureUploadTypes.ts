@@ -69,6 +69,8 @@ export interface QueuedCaptureItem {
   caption: string;
   moments: CaptureMomentValue[];
   isSpoiler: boolean;
+  /** Opt-in: burn the author's avatar and @ into the photo on upload. */
+  signature: boolean;
   spoilerThresholdHours: number;
   visibility: CaptureVisibilityValue;
   source: CaptureSourceValue;
@@ -189,6 +191,7 @@ export function createQueuedCaptureItem(
     caption: "",
     moments: [],
     isSpoiler: false,
+    signature: false,
     spoilerThresholdHours: CAPTURE_DEFAULT_SPOILER_THRESHOLD_HOURS,
     visibility: "public",
     source,

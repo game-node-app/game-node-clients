@@ -9,4 +9,5 @@ export * from "./captureDraftStorage";
 export * from "./captureEdit";
 export * from "./captureEditRenderer";
 export * from "./captureProcessingTracker";
+export * from "./captureSignature";
 export * from "./showcaseUpdate";

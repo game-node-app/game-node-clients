@@ -44,6 +44,7 @@ import {
   IconWand,
   IconWorld,
   IconX,
+  IconAt,
 } from "@tabler/icons-react";
 import { getErrorMessage } from "#@/util/getErrorMessage";
 import { cn, Modal } from "#@/util";
@@ -81,6 +82,8 @@ import { CaptureGamePickerPopover } from "./CaptureGamePickerPopover";
 import { CaptureUploadRow } from "./CaptureUploadRow";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { CaptureSignatureSwitch } from "./CaptureSignatureSwitch";
+import { CaptureWatermark } from "../primitives/CaptureWatermark";
 import { useCaptureUploadQueue } from "./useCaptureUploadQueue";
 import { CaptureMobileUploadModal } from "./CaptureMobileUploadModal";
 
@@ -218,7 +221,7 @@ function CaptureUploadDesktopContent({
   const viewerId = useUserId();
   const viewerProfile = useUserProfile(viewerId);
   const session = authClient.useSession();
-  const viewerUsername = viewerProfile.data?.username ?? session.data?.user.name;
+  const viewerUsername = viewerProfile.data?.username || session.data?.user.name;
   const queue = useCaptureUploadQueue({ defaultGame });
   const { addFiles } = queue;
 
@@ -316,6 +319,7 @@ function CaptureUploadDesktopContent({
   const spoilerHours =
     activeItem?.spoilerThresholdHours ?? CAPTURE_DEFAULT_SPOILER_THRESHOLD_HOURS;
   const isSpoiler = activeItem?.isSpoiler ?? false;
+  const hasSignature = activeItem?.signature ?? false;
   const visibility: CaptureVisibilityValue =
     activeItem?.visibility ?? "public";
   const captionLabel = t("captures.upload.captionLabel", {
@@ -591,6 +595,7 @@ function CaptureUploadDesktopContent({
     const patch: Partial<QueuedCaptureItem> = {
       moments: activeItem.moments,
       isSpoiler: activeItem.isSpoiler,
+      signature: activeItem.signature,
       spoilerThresholdHours: activeItem.spoilerThresholdHours,
       visibility: activeItem.visibility,
     };
@@ -906,11 +911,14 @@ function CaptureUploadDesktopContent({
               )}
             />
           )}
+          {hasSignature && (
+            <CaptureWatermark userId={viewerId} username={viewerUsername} />
+          )}
           <ActionIcon
             variant={"default"}
             radius={"xl"}
             size={"md"}
-            className={"absolute left-3 top-3"}
+            className={"absolute left-3 top-3 z-20"}
             aria-label={t("actions.remove")}
             disabled={queue.isPublishing}
             onClick={() => queue.removeItem(activeItem.localId)}
@@ -921,7 +929,7 @@ function CaptureUploadDesktopContent({
             <>
               <span
                 className={
-                  "bg-paper-1/85 text-foreground absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+                  "bg-paper-1/85 text-foreground absolute left-14 top-3 z-20 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums"
                 }
               >
                 {activeIndex}/{editableItems.length}
@@ -1172,6 +1180,21 @@ function CaptureUploadDesktopContent({
               onChange={handleSpoilerHoursChange}
             />
           )}
+          <button
+            type={"button"}
+            aria-pressed={hasSignature}
+            className={pillClass(hasSignature)}
+            title={t("captures.upload.signatureDescription")}
+            disabled={!viewerUsername}
+            onClick={() =>
+              queue.updateItem(activeItem.localId, {
+                signature: !hasSignature,
+              })
+            }
+          >
+            <IconAt size={14} aria-hidden />
+            {t("captures.upload.signature")}
+          </button>
           <button
             type={"button"}
             aria-pressed={pinToShowcase}
@@ -1702,6 +1725,16 @@ function CaptureUploadDesktopContent({
                               onChange={handleSpoilerHoursChange}
                             />
                           )}
+                          <CaptureSignatureSwitch
+                            checked={hasSignature}
+                            disabled={!activeItem}
+                            onChange={(signature) => {
+                              if (!activeItem) return;
+                              queue.updateItem(activeItem.localId, {
+                                signature,
+                              });
+                            }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1843,7 +1876,9 @@ function CaptureUploadDesktopContent({
           )}
         </div>
 
-        <div className={"flex items-center gap-2"}>
+        <div
+          className={"flex items-center gap-2 max-sm:w-full max-sm:[&>*]:flex-1"}
+        >
           <Button
             type={"button"}
             variant={"default"}

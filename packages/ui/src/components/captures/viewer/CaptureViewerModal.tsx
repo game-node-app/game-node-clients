@@ -1376,7 +1376,7 @@ function CaptureViewerContent({
                     transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
                   }}
                   className={cn(
-                    "max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
+                    "pointer-events-none max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
                     spoilerHidden && "blur-2xl",
                   )}
                   draggable={false}
@@ -2092,7 +2092,7 @@ function CaptureViewerContent({
                   transform: `translate3d(${imageZoom.x}px, ${imageZoom.y}px, 0) scale(${imageZoom.scale})`,
                 }}
                 className={cn(
-                  "max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
+                  "pointer-events-none max-h-full max-w-full select-none object-contain transition-[filter] duration-300",
                   spoilerHidden && "blur-2xl",
                 )}
                 draggable={false}

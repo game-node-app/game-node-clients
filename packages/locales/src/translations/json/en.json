@@ -1350,6 +1350,8 @@
       "quickSuggestions": "Quick suggestions:",
       "gameLabel": "Game",
       "captionPlaceholder": "Write a memory about this capture...",
+      "signature": "Stamp my @",
+      "signatureDescription": "Burns your avatar and @ into the photo. It cannot be removed later.",
       "containsSpoiler": "Contains spoiler",
       "spoilerDescription": "Blurred for anyone who hasn't reached this point. Players with over {{hours}} h played see it normally.",
       "spoilerThresholdHours": "Hours threshold",
@@ -1436,7 +1438,7 @@
     "feed": {
       "title": "Captures Feed",
       "followingTab": "Following",
-      "allTab": "Community",
+      "allTab": "For you",
       "publishedMultiple": "published {{count}} captures",
       "publishedOne": "published a capture",
       "spoilerTitle": "{{game}} spoiler",

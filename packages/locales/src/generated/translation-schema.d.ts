@@ -1354,6 +1354,8 @@ export type TranslationSchema = {
       quickSuggestions: string;
       gameLabel: string;
       captionPlaceholder: string;
+      signature: string;
+      signatureDescription: string;
       containsSpoiler: string;
       spoilerDescription: string;
       spoilerThresholdHours: string;

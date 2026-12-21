@@ -150,7 +150,7 @@ function CoverThumb({ url, name, className, icon = "photo" }: CoverThumbProps) {
           src={imageUrl}
           alt={name}
           loading={"lazy"}
-          className={"h-full w-full object-cover"}
+          className={"pointer-events-none h-full w-full select-none object-cover"}
         />
       ) : (
         <span className={"text-muted grid h-full w-full place-items-center"}>

@@ -1,11 +1,9 @@
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useRef, useState } from "react";
 import { useMediaQuery } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import {
   IconBookmark,
   IconBookmarkFilled,
-  IconChevronLeft,
-  IconChevronRight,
   IconEyeOff,
   IconHeart,
   IconHeartFilled,
@@ -32,6 +30,7 @@ import {
   ContentTranslationToggle,
 } from "#@/components/translation/view/ContentTranslationToggle";
 import { cn, Link } from "#@/util";
+import { useSwipeCarousel } from "./useSwipeCarousel";
 import { CaptureMomentChip } from "../primitives/CaptureMomentChip";
 import { CaptureCommentsSheet } from "../viewer/CaptureCommentsSheet";
 import {
@@ -55,9 +54,7 @@ export interface CaptureFeedCardProps {
 
 const ACTION_CLASS =
   "inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium transition-colors hover:bg-paper-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
-const DOUBLE_TAP_MS = 300;
-const NAV_BUTTON_CLASS =
-  "bg-media-scrim/70 text-media media-ink hover:bg-media-scrim focus-visible:ring-focus absolute top-1/2 z-20 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 sm:grid";
+const DOUBLE_TAP_MS = 400;
 
 /** Instagram feed bounds: portrait down to 4:5, landscape up to 1.91:1. */
 const MIN_MEDIA_RATIO = 4 / 5;
@@ -121,17 +118,8 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
     null,
   );
   const isDesktop = useMediaQuery("(min-width: 48em)");
-  const touchStartX = useRef<number | null>(null);
   const lastTapAt = useRef(0);
-  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heartRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(
-    () => () => {
-      if (openTimer.current) clearTimeout(openTimer.current);
-    },
-    [],
-  );
 
   const captures = group.captures;
   const activeIndex = Math.min(
@@ -139,6 +127,12 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
     Math.max(captures.length - 1, 0),
   );
   const active = captures[activeIndex];
+
+  const swipe = useSwipeCarousel(
+    activeIndex,
+    captures.length,
+    setActiveIndexState,
+  );
 
   const captionTranslation = useContentTranslation({
     sourceType: FindTranslationsRequestDto.sourceType.CAPTURE_CAPTION,
@@ -154,7 +148,6 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
   const mediaRatio = getMediaRatio(captures[0]);
   const gameName =
     active.game?.name ?? group.game?.name ?? t("captures.common.unknownGame");
-  const imageSource = getCaptureImageUrl(active.imageUrl || active.storageKey);
   const playtimeHours = formatCapturePlaytimeHours(
     group.playtimeMinutesAtCapture ?? active.playtimeMinutesAtCapture,
   );
@@ -182,6 +175,9 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
     if (mediaCount === 0) return;
     setActiveIndexState(((index % mediaCount) + mediaCount) % mediaCount);
   };
+
+  const openViewer = () =>
+    onOpenViewer(captures, activeIndex, contextTitle);
 
   const revealSpoiler = () => {
     setRevealedIds((previous) => {
@@ -212,55 +208,28 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
   };
 
   /**
-   * Mobile: a double tap likes the photo (it never un-likes) and bursts a
-   * heart; a single tap opens the viewer once the double-tap window passes.
-   * Desktop keeps the instant single click.
+   * Phones follow Instagram: a double tap likes the photo (it never un-likes)
+   * and bursts a heart, and a single tap does nothing: the feed has no full-screen
+   * viewer there. Desktop opens the viewer on click.
    */
   const handleMediaClick = () => {
-    const openViewer = () => onOpenViewer(captures, activeIndex, contextTitle);
-
     if (isDesktop) {
       openViewer();
       return;
     }
 
     const now = Date.now();
-    if (now - lastTapAt.current < DOUBLE_TAP_MS) {
-      lastTapAt.current = 0;
-      if (openTimer.current) clearTimeout(openTimer.current);
-      openTimer.current = null;
-
-      if (!viewerId) return;
-      playHeartBurst();
-      if (!active.isLikedByViewer && !likeMutation.isPending) {
-        likeMutation.mutate({ captureId: active.id, liked: true });
-      }
+    if (now - lastTapAt.current >= DOUBLE_TAP_MS) {
+      lastTapAt.current = now;
       return;
     }
 
-    lastTapAt.current = now;
-    if (openTimer.current) clearTimeout(openTimer.current);
-    openTimer.current = setTimeout(() => {
-      openTimer.current = null;
-      lastTapAt.current = 0;
-      openViewer();
-    }, DOUBLE_TAP_MS);
-  };
-
-  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = event.touches[0]?.clientX ?? null;
-  };
-
-  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    const start = touchStartX.current;
-    const end = event.changedTouches[0]?.clientX;
-    touchStartX.current = null;
-
-    if (start == null || end == null || mediaCount < 2) return;
-    const delta = end - start;
-    if (Math.abs(delta) < 40) return;
-
-    goTo(activeIndex + (delta < 0 ? 1 : -1));
+    lastTapAt.current = 0;
+    if (!viewerId) return;
+    playHeartBurst();
+    if (!active.isLikedByViewer && !likeMutation.isPending) {
+      likeMutation.mutate({ captureId: active.id, liked: true });
+    }
   };
 
   const handleShare = async () => {
@@ -277,18 +246,18 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
 
   return (
     <article
-      className={"min-w-0 py-4 first:pt-0"}
+      className={"min-w-0 py-4 first:pt-0 max-sm:mx-[calc(50%-50vw)]"}
       data-slot="capture-feed-card"
     >
-      <header className={"flex items-center gap-3 pb-3"}>
+      <header className={"flex items-center gap-3 pb-3 max-sm:px-3"}>
         <Link
           href={`/profile/${group.author.userId}`}
-          className={"border-brand shrink-0 rounded-full border-2 p-0.5"}
+          className={"shrink-0 rounded-full"}
           aria-label={group.author.username}
         >
           <UserAvatar
             userId={group.author.userId}
-            size={34}
+            size={40}
             radius={"xl"}
             src={getCaptureImageUrl(group.author.avatarUrl)}
             name={group.author.username}
@@ -346,13 +315,13 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
       </header>
 
       {spoilerHidden ? (
-        <div>
+        <div className={"touch-pan-y"} {...swipe.handlers}>
           <button
             type={"button"}
             onClick={revealSpoiler}
             style={{ aspectRatio: mediaRatio }}
             className={
-              "bg-paper-2 border-line focus-visible:ring-focus grid w-full cursor-pointer place-content-center rounded-md border p-6 text-center focus-visible:outline-none focus-visible:ring-2"
+              "bg-paper-2 border-line focus-visible:ring-focus grid w-full cursor-pointer place-content-center rounded-md border p-6 text-center focus-visible:outline-none focus-visible:ring-2 max-sm:rounded-none max-sm:border-x-0"
             }
           >
             <IconEyeOff
@@ -374,11 +343,10 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
         <>
           <div
             className={
-              "bg-paper-3 border-line relative overflow-hidden rounded-md border"
+              "bg-paper-3 border-line relative touch-pan-y select-none overflow-hidden rounded-md border max-sm:rounded-none max-sm:border-x-0"
             }
             style={{ aspectRatio: mediaRatio }}
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
+            {...swipe.handlers}
           >
             <button
               type={"button"}
@@ -388,21 +356,51 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
                 "focus-visible:ring-focus absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2"
               }
             >
-              {imageSource ? (
-                <img
-                  src={imageSource}
-                  alt={active.caption ?? gameName}
-                  loading={"lazy"}
-                  decoding={"async"}
-                  className={"h-full w-full object-cover"}
-                />
-              ) : (
-                <span
-                  className={"text-muted grid h-full w-full place-items-center"}
-                >
-                  <IconPhoto size={28} stroke={1.5} aria-hidden />
-                </span>
-              )}
+              <span
+                className={cn(
+                  "flex h-full w-full",
+                  !swipe.dragging &&
+                    "transition-transform duration-300 ease-out motion-reduce:transition-none",
+                )}
+                style={swipe.trackStyle}
+              >
+                {captures.map((capture, index) => {
+                  // Only the neighbours load; a veiled photo never does.
+                  const near = Math.abs(index - activeIndex) <= 1;
+                  const veiled =
+                    capture.viewerShouldBlur && !revealedIds.has(capture.id);
+                  const source = getCaptureImageUrl(
+                    capture.imageUrl || capture.storageKey,
+                  );
+
+                  return (
+                    <span
+                      key={capture.id}
+                      aria-hidden={index !== activeIndex}
+                      className={
+                        "text-muted grid h-full w-full shrink-0 place-items-center overflow-hidden"
+                      }
+                    >
+                      {veiled ? (
+                        <IconEyeOff size={28} stroke={1.5} aria-hidden />
+                      ) : near && source ? (
+                        <img
+                          src={source}
+                          alt={capture.caption ?? gameName}
+                          loading={"lazy"}
+                          decoding={"async"}
+                          draggable={false}
+                          className={
+                            "pointer-events-none h-full w-full select-none object-cover"
+                          }
+                        />
+                      ) : (
+                        <IconPhoto size={28} stroke={1.5} aria-hidden />
+                      )}
+                    </span>
+                  );
+                })}
+              </span>
             </button>
             <span
               ref={heartRef}
@@ -414,46 +412,23 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
               <IconHeartFilled size={96} />
             </span>
 
+
             {mediaCount > 1 && (
               <>
                 <span
                   className={
-                    "bg-media-scrim/75 text-media media-ink absolute right-2 top-2 z-20 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums backdrop-blur-sm"
+                    "bg-media-scrim/75 text-media media-ink absolute left-2 top-2 z-20 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums backdrop-blur-sm"
                   }
                 >
                   {activeIndex + 1}/{mediaCount}
                 </span>
-                <button
-                  type={"button"}
-                  onClick={() => goTo(activeIndex - 1)}
-                  aria-label={t("captures.viewer.position", {
-                    current: ((activeIndex - 1 + mediaCount) % mediaCount) + 1,
-                    total: mediaCount,
-                  })}
-                  title={t("captures.viewer.shortcutNavigate")}
-                  className={cn(NAV_BUTTON_CLASS, "left-2")}
-                >
-                  <IconChevronLeft size={18} aria-hidden />
-                </button>
-                <button
-                  type={"button"}
-                  onClick={() => goTo(activeIndex + 1)}
-                  aria-label={t("captures.viewer.position", {
-                    current: ((activeIndex + 1) % mediaCount) + 1,
-                    total: mediaCount,
-                  })}
-                  title={t("captures.viewer.shortcutNavigate")}
-                  className={cn(NAV_BUTTON_CLASS, "right-2")}
-                >
-                  <IconChevronRight size={18} aria-hidden />
-                </button>
               </>
             )}
           </div>
         </>
       )}
 
-      <footer className={"pt-2"}>
+      <footer className={"pt-2 max-sm:px-3"}>
         <div className={"-mx-2 grid grid-cols-[1fr_auto_1fr] items-center"}>
           <div className={"flex items-center gap-1"}>
             <button
@@ -507,7 +482,7 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
               <IconShare size={20} aria-hidden />
             </button>
           </div>
-          <div className={"flex items-center justify-center gap-1.5"}>
+          <div className={"flex items-center justify-center gap-1"}>
             {!spoilerHidden &&
               mediaCount > 1 &&
               captures.map((capture, index) => (
@@ -521,10 +496,10 @@ export function CaptureFeedCard({ group, onOpenViewer }: CaptureFeedCardProps) {
                   })}
                   aria-current={index === activeIndex}
                   className={cn(
-                    "focus-visible:ring-focus h-1.5 w-1.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2",
+                    "focus-visible:ring-focus shrink-0 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2",
                     index === activeIndex
-                      ? "bg-brand"
-                      : "bg-paper-4 hover:bg-line-strong",
+                      ? "bg-brand h-[7px] w-[7px]"
+                      : "bg-muted/70 hover:bg-muted h-[5px] w-[5px]",
                   )}
                 />
               ))}

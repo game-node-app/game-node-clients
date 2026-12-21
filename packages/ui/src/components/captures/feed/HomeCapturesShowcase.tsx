@@ -109,7 +109,7 @@ function HomeCaptureMosaicTile({
             alt={originalCaption ?? gameName}
             loading={"lazy"}
             decoding={"async"}
-            className={"h-full w-full object-cover"}
+            className={"pointer-events-none h-full w-full select-none object-cover"}
           />
         </div>
       ) : (

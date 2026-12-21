@@ -46,7 +46,7 @@ vi.mock("@repo/locales", () => {
     "captures.common.unknownGame": "Sem jogo vinculado",
     "captures.feed.title": "Feed de capturas",
     "captures.feed.followingTab": "Seguindo",
-    "captures.feed.allTab": "Comunidade",
+    "captures.feed.allTab": "Para você",
     "captures.edge.emptyTitle": "Nenhuma captura ainda",
     "captures.edge.emptyDescription":
       "Suas capturas de PC, console ou celular viram um showcase.",
@@ -287,11 +287,7 @@ describe("CaptureFeedView saved entry", () => {
 
     renderWithProviders(<CaptureFeedView onOpenViewer={vi.fn()} />);
 
-    const entries = screen.getAllByRole("button", { name: "Salvas" });
-
-    expect(entries).toHaveLength(2);
-
-    fireEvent.click(entries[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Salvas" }));
 
     expect(push).toHaveBeenCalledWith("/captures/saved");
   });

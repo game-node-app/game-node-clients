@@ -1,5 +1,9 @@
 import { useState } from "react";
+import { ActionIcon } from "@mantine/core";
+import { IconCloudUpload } from "@tabler/icons-react";
+import { useTranslation } from "@repo/locales";
 import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
+import { useAppExperience } from "#@/theme/AppThemeProvider";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { cn, useRouter } from "#@/util";
@@ -298,8 +302,10 @@ export function CapturesFeedPageView({
   withSidebar,
   inlineComposer,
 }: CapturesFeedPageViewProps) {
+  const { t } = useTranslation();
   const viewerId = useUserId();
   const router = useRouter();
+  const isConsole = useAppExperience() === "console";
   const modals = useCaptureModalStack(viewerId ?? "");
   const [composerOpen, setComposerOpen] = useState(false);
   const [selectedCriteria, setSelectedCriteria] = useState<CaptureFeedCriteria>(
@@ -308,7 +314,11 @@ export function CapturesFeedPageView({
   const useInlineComposer = !!inlineComposer && !compact;
   const openUpload = viewerId
     ? useInlineComposer
-      ? () => setComposerOpen(true)
+      ? () => {
+          setComposerOpen(true);
+          // The draft sits at the top of the feed.
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       : modals.openUpload
     : undefined;
 
@@ -329,25 +339,38 @@ export function CapturesFeedPageView({
           </div>
         </aside>
       )}
-      <div className={cn("min-w-0", withSidebar && "max-w-[630px] flex-1")}>
-        {composerOpen && viewerId && useInlineComposer && (
-          <div className={"mb-4"}>
-            <CaptureDraftComposer
-              onClose={() => setComposerOpen(false)}
-              onNavigateManageCaptures={() => {
-                void router.push(`/profile/${viewerId}/captures`);
-              }}
-              onNavigateSupporter={() => {
-                void router.push("/preferences/supporter");
-              }}
-            />
-          </div>
+      <div
+        className={cn(
+          "min-w-0",
+          // Lifts the feed header into the empty shell topbar on wide screens
+          // (the page adds 24px above this view).
+          withSidebar &&
+            "max-w-[630px] flex-1 max-xl:mt-[calc(-1*var(--app-shell-padding,0px))]",
+          // The console topbar is painted and would hide the tabs.
+          withSidebar &&
+            !isConsole &&
+            "xl:mt-[calc(-1*var(--app-shell-header-offset,0px)-24px)]",
         )}
+      >
         <CaptureFeedView
           compact={compact}
           onOpenViewer={modals.openViewer}
           onOpenUpload={openUpload}
+          composer={
+            composerOpen && viewerId && useInlineComposer ? (
+              <CaptureDraftComposer
+                onClose={() => setComposerOpen(false)}
+                onNavigateManageCaptures={() => {
+                  void router.push(`/profile/${viewerId}/captures`);
+                }}
+                onNavigateSupporter={() => {
+                  void router.push("/preferences/supporter");
+                }}
+              />
+            ) : null
+          }
           hideUploadOnXl={withSidebar}
+          hideUploadOnSmall={useInlineComposer}
           criteria={selectedCriteria}
           onCriteriaChange={setSelectedCriteria}
         />
@@ -360,6 +383,19 @@ export function CapturesFeedPageView({
             />
           </div>
         </aside>
+      )}
+      {/* Small web screens: a floating button where thumbs reach. */}
+      {useInlineComposer && openUpload && !composerOpen && (
+        <ActionIcon
+          size={48}
+          radius={"xl"}
+          aria-label={t("captures.common.upload")}
+          title={t("captures.common.upload")}
+          className={"fixed bottom-5 right-5 z-[95] shadow-lg md:hidden"}
+          onClick={openUpload}
+        >
+          <IconCloudUpload size={22} aria-hidden />
+        </ActionIcon>
       )}
       {modals.modals}
     </div>

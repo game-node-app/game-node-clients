@@ -1350,6 +1350,8 @@
       "quickSuggestions": "Sugestões rápidas:",
       "gameLabel": "Jogo",
       "captionPlaceholder": "Escreva uma memória sobre esta captura...",
+      "signature": "Selo com meu @",
+      "signatureDescription": "Grava seu avatar e @ na foto. Não dá para remover depois.",
       "containsSpoiler": "Contém spoiler",
       "spoilerDescription": "Desfocada para quem ainda não chegou neste ponto. Quem tem mais de {{hours}} h de jogo vê normalmente.",
       "spoilerThresholdHours": "Horas de jogo",
@@ -1436,7 +1438,7 @@
     "feed": {
       "title": "Capturas",
       "followingTab": "Seguindo",
-      "allTab": "Comunidade",
+      "allTab": "Para você",
       "publishedMultiple": "publicou {{count}} capturas",
       "publishedOne": "publicou uma captura",
       "spoilerTitle": "Spoiler de {{game}}",

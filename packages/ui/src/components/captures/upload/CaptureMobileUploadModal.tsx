@@ -1,3 +1,4 @@
+import { CaptureSignatureSwitch } from "./CaptureSignatureSwitch";
 import { useRef, useState } from "react";
 import {
   Button,
@@ -926,6 +927,14 @@ function CaptureMobileUploadContent({
                       </div>
                     )}
                   </div>
+
+                  <CaptureSignatureSwitch
+                    checked={activeItem.signature}
+                    disabled={controlsDisabled}
+                    onChange={(signature) =>
+                      queue.updateItem(activeItem.localId, { signature })
+                    }
+                  />
 
                   <div
                     className={

@@ -4,6 +4,7 @@
 
 export * from "./CaptureGamePickerPopover";
 export * from "./CaptureMobileUploadModal";
+export * from "./CaptureSignatureSwitch";
 export * from "./CaptureUploadModal";
 export * from "./CaptureUploadRow";
 export * from "./captureUploadTypes";

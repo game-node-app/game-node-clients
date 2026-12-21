@@ -158,7 +158,7 @@ function ShowcaseHeroVisual({
           alt={captionText ?? gameName}
           loading={"lazy"}
           decoding={"async"}
-          className={"absolute inset-0 h-full w-full object-cover"}
+          className={"pointer-events-none absolute inset-0 h-full w-full select-none object-cover"}
           style={getCaptureCropStyle(crop)}
         />
       ) : (

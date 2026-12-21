@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { ActionIcon, Button, SegmentedControl, Skeleton } from "@mantine/core";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ActionIcon, Button, Skeleton, Tabs } from "@mantine/core";
 import {
   IconBookmark,
   IconCloudUpload,
@@ -9,7 +9,7 @@ import { useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { SimpleInfiniteLoader } from "#@/components/feed/SimpleInfiniteLoader";
-import { useRouter } from "#@/util";
+import { cn, useRouter } from "#@/util";
 import { ListEmptyState } from "#@/components/general/ListEmptyState";
 import { useCaptureFeed } from "../hooks/useCaptureFeed";
 import type { CaptureFeedCriteria } from "../util/captureConstants";
@@ -26,8 +26,12 @@ export interface CaptureFeedViewProps {
     contextTitle?: string,
   ) => void;
   onOpenUpload?: () => void;
+  /** Inline draft, shown right below the header. */
+  composer?: ReactNode;
   /** The page already offers upload in a side rail from `xl`. */
   hideUploadOnXl?: boolean;
+  /** The page already offers a floating upload button on small screens. */
+  hideUploadOnSmall?: boolean;
   /** Controls the active tab from outside, so side content can follow it. */
   criteria?: CaptureFeedCriteria;
   onCriteriaChange?: (criteria: CaptureFeedCriteria) => void;
@@ -70,7 +74,9 @@ function FeedSkeleton() {
 export function CaptureFeedView({
   onOpenViewer,
   onOpenUpload,
+  composer,
   hideUploadOnXl = false,
+  hideUploadOnSmall = false,
   criteria: controlledCriteria,
   onCriteriaChange,
   compact = false,
@@ -135,13 +141,13 @@ export function CaptureFeedView({
         </div>
       ) : (
         (viewerId || onOpenUpload) && (
-          <div
+          <header
             className={
-              "border-line flex items-center justify-between gap-2 border-b pb-3"
+              "border-line bg-body sticky top-[var(--app-shell-header-offset,0px)] z-[90] flex min-h-14 items-stretch gap-1 border-b max-sm:mx-[calc(50%-50vw)] max-sm:px-3 xl:top-0 xl:z-[101]"
             }
           >
             {viewerId ? (
-              <SegmentedControl
+              <Tabs
                 value={criteria}
                 onChange={(value) =>
                   setSelectedCriteria(
@@ -150,64 +156,59 @@ export function CaptureFeedView({
                       : DEFAULT_CAPTURE_FEED_CRITERIA,
                   )
                 }
-                size={"sm"}
-                radius={"xl"}
-                data={[
-                  {
-                    value: DEFAULT_CAPTURE_FEED_CRITERIA,
-                    label: t("captures.feed.allTab"),
-                  },
-                  {
-                    value: "following",
-                    label: t("captures.feed.followingTab"),
-                  },
-                ]}
-              />
+                className={"min-w-0 flex-1"}
+                classNames={{
+                  list: "h-full before:hidden",
+                  tab: "h-full text-base font-semibold",
+                }}
+              >
+                <Tabs.List grow>
+                  <Tabs.Tab value={DEFAULT_CAPTURE_FEED_CRITERIA}>
+                    {t("captures.feed.allTab")}
+                  </Tabs.Tab>
+                  <Tabs.Tab value={"following"}>
+                    {t("captures.feed.followingTab")}
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs>
             ) : (
-              <span />
+              <span className={"flex-1"} />
             )}
-            <div className={"flex items-center gap-2"}>
+            <div className={"flex items-center gap-1"}>
               {viewerId && (
-                <>
-                  <Button
-                    variant={"subtle"}
-                    color={"gray"}
-                    size={"sm"}
-                    radius={"xl"}
-                    leftSection={<IconBookmark size={16} aria-hidden />}
-                    className={"hidden sm:inline-flex"}
-                    onClick={() => void router.push("/captures/saved")}
-                  >
-                    {t("captures.saved.entry")}
-                  </Button>
-                  <ActionIcon
-                    variant={"subtle"}
-                    color={"gray"}
-                    size={36}
-                    radius={"xl"}
-                    aria-label={t("captures.saved.entry")}
-                    className={"sm:hidden"}
-                    onClick={() => void router.push("/captures/saved")}
-                  >
-                    <IconBookmark size={18} aria-hidden />
-                  </ActionIcon>
-                </>
+                <ActionIcon
+                  variant={"subtle"}
+                  color={"gray"}
+                  size={36}
+                  radius={"xl"}
+                  aria-label={t("captures.saved.entry")}
+                  title={t("captures.saved.entry")}
+                  onClick={() => void router.push("/captures/saved")}
+                >
+                  <IconBookmark size={18} aria-hidden />
+                </ActionIcon>
               )}
               {onOpenUpload && (
-                <Button
-                  size={"sm"}
+                <ActionIcon
+                  size={36}
                   radius={"xl"}
-                  leftSection={<IconCloudUpload size={16} aria-hidden />}
-                  className={hideUploadOnXl ? "xl:hidden" : undefined}
+                  aria-label={t("captures.common.upload")}
+                  title={t("captures.common.upload")}
+                  className={cn(
+                    hideUploadOnXl && "xl:hidden",
+                    hideUploadOnSmall && "max-md:hidden",
+                  )}
                   onClick={onOpenUpload}
                 >
-                  {t("captures.common.upload")}
-                </Button>
+                  <IconCloudUpload size={18} aria-hidden />
+                </ActionIcon>
               )}
             </div>
-          </div>
+          </header>
         )
       )}
+
+      {composer}
 
       {feed.isLoading ? (
         <div className={"flex flex-col"}>

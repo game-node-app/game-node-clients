@@ -7,3 +7,4 @@ export * from "./CaptureEdgeStates";
 export * from "./CaptureMomentChip";
 export * from "./CapturePaletteStrip";
 export * from "./CaptureTile";
+export * from "./CaptureWatermark";

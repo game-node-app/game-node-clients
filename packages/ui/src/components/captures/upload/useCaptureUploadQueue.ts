@@ -13,6 +13,10 @@ import { ApiError, CapturesService } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { getErrorMessage } from "#@/util/getErrorMessage";
 import { optimizeCaptureFile } from "../util/captureClientOptimize";
+import { stampCaptureSignature } from "../util/captureSignature";
+import { authClient } from "#@/components/auth/authClient";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { getS3StoredUpload } from "#@/util/getServerStoredImages";
 import type { CaptureEditParams } from "../util/captureEdit";
 import {
   CAPTURE_MAX_FILE_SIZE_BYTES,
@@ -99,6 +103,14 @@ export function useCaptureUploadQueue(
 ) {
   const { t } = useTranslation();
   const userId = useUserId();
+  const viewerProfile = useUserProfile(userId);
+  const session = authClient.useSession();
+  const signatureUsername =
+    viewerProfile.data?.username || session.data?.user.name;
+  const avatar = viewerProfile.data?.avatar;
+  const signatureAvatarUrl = avatar
+    ? getS3StoredUpload(`${avatar.filename}.${avatar.extension}`)
+    : undefined;
   const queryClient = useQueryClient();
   const defaultGame = options.defaultGame ?? null;
   const [items, setItems] = useState<QueuedCaptureItem[]>([]);
@@ -876,8 +888,20 @@ export function useCaptureUploadQueue(
         });
 
         try {
+          // Stamped here, not on the queue item, so a retry never stamps twice.
+          const file =
+            item.signature && signatureUsername
+              ? await stampCaptureSignature(
+                  item.file,
+                  {
+                    username: signatureUsername,
+                    avatarUrl: signatureAvatarUrl,
+                  },
+                  item.crop,
+                )
+              : item.file;
           const capture = await uploadAsync({
-            file: item.file,
+            file,
             gameId: item.gameId ?? undefined,
             platformLabel: item.platformLabel ?? undefined,
             caption: item.caption.trim() || undefined,
@@ -1037,6 +1061,8 @@ export function useCaptureUploadQueue(
       uploadAsync,
       userId,
       waitForUploadGate,
+      signatureUsername,
+      signatureAvatarUrl,
     ],
   );
 
