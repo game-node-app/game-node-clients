@@ -1,0 +1,39 @@
+{
+  "source": "1950702e1e70f62f98e9651c60b24ddb1d323a0a",
+  "changesets": [
+    ".changeset/blog-redesign.md",
+    ".changeset/home-captures-mosaic.md",
+    ".changeset/light-theme-logo.md",
+    ".changeset/mobile-web-topbar-fill.md",
+    ".changeset/quiet-pages-skeleton.md",
+    ".changeset/wide-wrapped-styles.md",
+    ".changeset/wrapped-fit-viewport.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[f40143dd8586720685c1b0fab7495e81822cb43a...1950702e1e70f62f98e9651c60b24ddb1d323a0a]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor",
+    "admin": "patch"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/1950702e1e70f62f98e9651c60b24ddb1d323a0a",
+  "versions": {
+    "web": "1.56.0",
+    "admin": "1.13.3",
+    "mobile": "1.55.0"
+  }
+}
