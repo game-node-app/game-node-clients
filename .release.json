@@ -1,0 +1,28 @@
+{
+  "source": "f40143dd8586720685c1b0fab7495e81822cb43a",
+  "changesets": [
+    ".changeset/combined-posts-captures-feed.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[91b903661ce3bbf600ffa6b51007283bce2ca40d...f40143dd8586720685c1b0fab7495e81822cb43a]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/f40143dd8586720685c1b0fab7495e81822cb43a",
+  "versions": {
+    "web": "1.55.0",
+    "mobile": "1.54.0"
+  }
+}
