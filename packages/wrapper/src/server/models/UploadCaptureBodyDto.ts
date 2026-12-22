@@ -14,6 +14,10 @@ export type UploadCaptureBodyDto = {
     isSpoiler?: boolean;
     spoilerThresholdMinutes?: number;
     visibility?: UploadCaptureBodyDto.visibility;
+    /**
+     * Uploaded for a post: stays private, whatever `visibility` says, until the post is published
+     */
+    forPost?: boolean;
     source?: UploadCaptureBodyDto.source;
     /**
      * Provider item id (e.g. a Steam publishedfileid); requires `source=steam_public` and dedupes imports

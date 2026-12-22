@@ -59,6 +59,8 @@ export interface UseCaptureUploadQueueOptions {
    * contributes playtime/date/achievement, but the preset game wins.
    */
   defaultGame?: CaptureGameOption | null;
+  /** Uploads for a post: private until the post is published. */
+  forPost?: boolean;
 }
 
 function normalizeDetectionMethod(value: unknown): CaptureDetectionMethod {
@@ -113,6 +115,7 @@ export function useCaptureUploadQueue(
     : undefined;
   const queryClient = useQueryClient();
   const defaultGame = options.defaultGame ?? null;
+  const forPost = options.forPost ?? false;
   const [items, setItems] = useState<QueuedCaptureItem[]>([]);
   const [quickSuggestions, setQuickSuggestions] = useState<
     CaptureGameSummaryDto[]
@@ -121,6 +124,7 @@ export function useCaptureUploadQueue(
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const [publishedTotal, setPublishedTotal] = useState(0);
   const objectUrls = useRef<Set<string>>(new Set());
+  const previewCleanupTokenRef = useRef<symbol | null>(null);
   const publishingRef = useRef(false);
   const itemsRef = useRef<QueuedCaptureItem[]>([]);
   const publishedIdsRef = useRef<Set<string>>(new Set());
@@ -250,7 +254,22 @@ export function useCaptureUploadQueue(
     objectUrls.current.clear();
   }, []);
 
-  useEffect(() => revokeAllPreviewUrls, [revokeAllPreviewUrls]);
+  useEffect(() => {
+    previewCleanupTokenRef.current = null;
+
+    return () => {
+      const token = Symbol("capture-preview-cleanup");
+      previewCleanupTokenRef.current = token;
+
+      // StrictMode runs setup right after cleanup without a real unmount.
+      // Defer revocation one microtask so a remount keeps live previews.
+      queueMicrotask(() => {
+        if (previewCleanupTokenRef.current !== token) return;
+        previewCleanupTokenRef.current = null;
+        revokeAllPreviewUrls();
+      });
+    };
+  }, [revokeAllPreviewUrls]);
 
   useEffect(() => {
     const timers = publishedRemovalTimersRef.current;
@@ -910,7 +929,8 @@ export function useCaptureUploadQueue(
             spoilerThresholdMinutes: item.isSpoiler
               ? Math.round(item.spoilerThresholdHours * 60)
               : undefined,
-            visibility: item.visibility,
+            visibility: forPost ? "private" : item.visibility,
+            forPost: forPost || undefined,
             source: item.source,
             pinToShowcase,
             crop: item.crop,
@@ -1053,6 +1073,7 @@ export function useCaptureUploadQueue(
       };
     },
     [
+      forPost,
       pauseUploadGate,
       queryClient,
       releaseUploadGate,

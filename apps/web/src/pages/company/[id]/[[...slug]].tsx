@@ -125,7 +125,7 @@ const CompanyPage = ({ companyMissing = false }: { companyMissing?: boolean }) =
         <div className="mx-auto w-full max-w-[1144px]">
           <CompanyNotFound
             onBack={() => router.back()}
-            onExplore={() => void router.push("/explore")}
+            onExplore={() => void router.push("/home")}
           />
         </div>
       </>

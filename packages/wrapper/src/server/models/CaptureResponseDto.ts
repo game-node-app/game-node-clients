@@ -5,6 +5,7 @@
 import type { CaptureAuthorSummaryDto } from './CaptureAuthorSummaryDto';
 import type { CaptureCropDto } from './CaptureCropDto';
 import type { CaptureGameSummaryDto } from './CaptureGameSummaryDto';
+import type { PostCaptureUsageDto } from './PostCaptureUsageDto';
 import type { ReviewCaptureUsageDto } from './ReviewCaptureUsageDto';
 export type CaptureResponseDto = {
     id: string;
@@ -77,6 +78,14 @@ export type CaptureResponseDto = {
      * Owner-only reviews that reference this capture, latest review first
      */
     reviewUsages?: Array<ReviewCaptureUsageDto>;
+    /**
+     * Owner-only live posts that reference this capture, newest post first
+     */
+    postUsages?: Array<PostCaptureUsageDto>;
+    /**
+     * Owner-only: uploaded for a post that is not published yet; the post publishes it without `makeCapturesPublic`
+     */
+    isAwaitingPost?: boolean;
 };
 export namespace CaptureResponseDto {
     export enum visibility {

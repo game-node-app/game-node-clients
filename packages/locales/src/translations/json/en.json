@@ -1310,8 +1310,6 @@
       "draftBadge": "Draft · only you can see it",
       "draftNow": "now",
       "draftNoGame": "Pick the game on the side",
-      "composerTitle": "New post",
-      "composerSubtitle": "Build your post: others only see it once you publish.",
       "dropzoneHeading": "Drag your captures here",
       "dropzoneBrowse": "Choose files",
       "dropzonePasteHint": "or paste with Ctrl+V",
@@ -1357,7 +1355,8 @@
       "spoilerThresholdHours": "Hours threshold",
       "pinOnPublish": "Pin to showcase on publish",
       "quotaBar": "{{used}} of {{limit}} used",
-      "publishReady": "Publish {{count}} ready",
+      "publishReady_one": "Publish {{count}} ready",
+      "publishReady_other": "Publish {{count}} ready",
       "publishOne": "Publish capture",
       "mobilePickerTitle": "Add captures",
       "mobilePrivacyNote": "GameNode only accesses the photos you pick.",
@@ -1365,7 +1364,8 @@
       "mobileTakePhoto": "Take photo",
       "mobileNext": "Next ({{count}})",
       "mobileReadySummary": "{{ready}} of {{total}} ready",
-      "mobilePublishTitle": "Publish {{count}} captures",
+      "mobilePublishTitle_one": "Publish {{count}} capture",
+      "mobilePublishTitle_other": "Publish {{count}} captures",
       "mobileSuggestedLibrary": "Suggested from library · you've played {{hours}} h",
       "mobileChange": "Change",
       "mobileSpoilerHint": "Blurs under {{hours}} h · Tap to edit",
@@ -1378,8 +1378,10 @@
       "summaryUploading": "{{count}} uploading",
       "summaryWaiting": "{{count}} waiting",
       "summaryProcessing": "{{count}} processing",
-      "summaryReady": "{{count}} ready",
-      "summaryPublished": "{{count}} published",
+      "summaryReady_one": "{{count}} ready",
+      "summaryReady_other": "{{count}} ready",
+      "summaryPublished_one": "{{count}} published",
+      "summaryPublished_other": "{{count}} published",
       "summaryFailed": "{{count}} failed",
       "waitingHint": "Waiting for processing to catch up…",
       "backgroundHint": "You can close this window. Processing continues in the background and captures appear in your gallery as they finish.",
@@ -1400,7 +1402,12 @@
       "supporterUpsellShort": "Supporter offers 50 GB and 4K",
       "statusFailed": "Failed",
       "editPhoto": "Edit {{name}}",
-      "selectCapture": "Select {{name}}"
+      "selectCapture": "Select {{name}}",
+      "send_one": "Upload {{count}} photo",
+      "send_other": "Upload {{count}} photos",
+      "sent_one": "{{count}} photo uploaded",
+      "sent_other": "{{count}} photos uploaded",
+      "forPostPrivacy": "Only you can see it until the post is published."
     },
     "processing": {
       "title_one": "Processing {{count}} capture — it'll appear here as it finishes",
@@ -1490,7 +1497,18 @@
       "privateConfirm": "Make private",
       "privateBulkConfirm": "Make private",
       "followersConfirm": "Make followers-only",
-      "followersBulkConfirm": "Make followers-only"
+      "followersBulkConfirm": "Make followers-only",
+      "deletePostSingleTitle": "Delete capture used in a post?",
+      "deletePostSingleBody": "It also leaves your post about {{game}}.",
+      "deletePostBulkTitle": "Delete captures used in posts?",
+      "deletePostBulkBody": "They also leave your posts.",
+      "privatePostSingleBody": "It leaves your post about {{game}} until it's public again.",
+      "privatePostBulkBody": "They leave your posts until they're public again.",
+      "deleteMixedTitle": "Delete captures in use?",
+      "deleteMixedBody": "Deleted captures also leave your reviews and posts.",
+      "followersPostSingleBody": "Only followers will still see it in your post about {{game}}.",
+      "followersPostBulkBody": "Only followers will still see them in your posts.",
+      "restrictMixedBody": "The same applies in your reviews and posts."
     }
   },
   "collection": {
@@ -1675,7 +1693,6 @@
     "remove": "Remove comment",
     "titles": {
       "commentsInActivity": "Comments in this activity",
-      "commentsInPost": "Comments in this post",
       "commentsInReview": "Comments in this review",
       "removeModal": "Remove comment"
     }
@@ -2405,12 +2422,6 @@
       },
       "discussion": {
         "editorPlaceholder": "Share something about {{game}}…",
-        "mobileEditorPlaceholder": "Share something about the game…",
-        "communityPosts": "Community posts",
-        "postsCount_one": "{{label}} post",
-        "postsCount_other": "{{label}} posts",
-        "image": "Image",
-        "loadingMore": "Loading more posts…",
         "toolbar": {
           "bold": "B",
           "boldLabel": "Bold",
@@ -5421,23 +5432,14 @@
     }
   },
   "posts": {
-    "labels": {
-      "postedAbout": "posted about",
-      "sharedImage": "shared an image of"
-    },
     "empty": {
-      "title": "No posts yet",
-      "description": "Posts from the community will show up here.",
-      "create": "Create post"
+      "title": "No posts yet"
     },
     "messages": {
-      "linkCopied": "Link copied!",
-      "published": "Successfully published post!",
       "removeWarning": "This post will be deleted permanently. You cannot undo this action."
     },
     "titles": {
-      "confirmRemove": "Confirm post removal",
-      "create": "New post"
+      "confirmRemove": "Confirm post removal"
     }
   },
   "preferences": {
@@ -8365,6 +8367,122 @@
       "starsLabel_other": "{{rating}} stars",
       "loadMore": "Load more comments",
       "loadMoreError": "Couldn't load more comments."
+    }
+  },
+  "feed": {
+    "title": "Explore",
+    "description": "Posts and captures from the GameNode community.",
+    "tabs": {
+      "all": "For you",
+      "following": "Following",
+      "saved": "Saved captures"
+    },
+    "card": {
+      "playtime": "at {{hours}}h",
+      "readMore": "Read more",
+      "captureCount": "{{count}} captures",
+      "previousCapture": "Previous capture",
+      "nextCapture": "Next capture",
+      "openCapture": "Open capture {{current}} of {{total}}",
+      "openMore": "Open {{count}} more captures",
+      "spoilerReveal": "Reveal",
+      "spoilerHours": "After {{threshold}}h · you're at {{viewerHours}}h",
+      "postBy": "Post by {{username}}"
+    },
+    "rail": {
+      "captureOne": "1 capture",
+      "captureMany": "{{count}} captures",
+      "post": "Post"
+    },
+    "states": {
+      "emptyTitle": "Be the first to post",
+      "create": "Create",
+      "followingTitle": "Nothing from people you follow yet",
+      "followingAction": "See For you",
+      "errorTitle": "Couldn't load the feed",
+      "retry": "Try again",
+      "endTitle": "You're all caught up",
+      "loadMore": "Load more",
+      "loading": "Loading the feed",
+      "capturesLoading": "Loading your captures",
+      "capturesErrorTitle": "Couldn't load your captures"
+    },
+    "composer": {
+      "placeholder": "Share a moment…",
+      "capture": "Capture",
+      "post": "Post",
+      "mode": "Type of post",
+      "captures": "Captures",
+      "count": "{{count}} of {{max}}",
+      "cancel": "Cancel",
+      "publish": "Publish",
+      "close": "Close",
+      "newPost": "New post",
+      "addCapture": "Add capture",
+      "removeCapture": "Remove capture {{position}}",
+      "moveCaptureBack": "Move capture {{position}} back",
+      "moveCaptureForward": "Move capture {{position}} forward",
+      "privateOne": "1 capture will become public",
+      "privateMany": "{{count}} captures will become public",
+      "review": "Review",
+      "deletedTitle": "Capture deleted",
+      "replace": "Replace",
+      "remove": "Remove"
+    },
+    "discard": {
+      "postTitle": "Discard this post?",
+      "postBody": "Your captures stay on your profile.",
+      "captureOneTitle": "Discard 1 capture?",
+      "captureManyTitle": "Discard {{count}} captures?",
+      "keep": "Keep editing",
+      "confirm": "Discard",
+      "postBodyUploads": "Photos uploaded here stay private in your gallery."
+    },
+    "picker": {
+      "title": "Add captures",
+      "gameFilter": "{{game}} · {{count}}",
+      "allGames": "All games",
+      "search": "Search captions",
+      "uploadTitle": "Upload new",
+      "uploadHint": "or drag it here",
+      "processing": "Processing…",
+      "selected": "{{count}} of {{max}} selected",
+      "add": "Add",
+      "cancel": "Cancel",
+      "emptyTitle": "No captures from {{game}}",
+      "emptyAnyTitle": "No captures found",
+      "upload": "Upload capture",
+      "seeAll": "See all games"
+    },
+    "privacy": {
+      "subtitle": "Visible to anyone, in the post and on your profile.",
+      "makePublic": "Make public",
+      "private": "Private",
+      "followers": "Followers only",
+      "usedOne": "in 1 post",
+      "usedMany": "in {{count}} posts",
+      "offHint": "Leaves the post",
+      "back": "Back",
+      "titleOne": "Make this capture public?",
+      "titleMany": "Make these captures public?",
+      "confirmOne": "Make public and publish",
+      "confirmMany": "Make {{count}} public and publish",
+      "public": "Public"
+    },
+    "notice": {
+      "postPublished": "Post published",
+      "captureOne": "1 capture published",
+      "captureMany": "{{count}} captures published",
+      "view": "View",
+      "error": "Couldn't publish. Your draft is still here.",
+      "retry": "Try again"
+    },
+    "create": {
+      "button": "Create",
+      "title": "Create",
+      "post": "Write a post",
+      "capture": "Upload captures",
+      "camera": "Take a photo"
     }
   }
 }

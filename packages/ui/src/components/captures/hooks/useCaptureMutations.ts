@@ -35,6 +35,7 @@ import type {
   UpdateShowcaseDto,
 } from "@repo/wrapper/server";
 import { ApiError, CapturesService, OpenAPI } from "@repo/wrapper/server";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { createErrorNotification, useRouter } from "#@/util";
 import type {
   CaptureMomentValue,
@@ -47,6 +48,10 @@ import {
   invalidateCaptureContentQueries,
 } from "./captureQueryKeys";
 import { SavedCaptureToast } from "./SavedCaptureToast";
+import {
+  patchFeedCaptureComments,
+  removeCaptureFromFeedQueries,
+} from "#@/components/feed/hooks/feedCache";
 
 /* -------------------------------------------------------------------------- */
 /*                                Upload (W4)                                 */
@@ -100,6 +105,8 @@ export interface UploadCaptureVariables {
   isSpoiler?: boolean;
   spoilerThresholdMinutes?: number;
   visibility?: CaptureVisibilityValue;
+  /** Keeps the capture private until the post that uses it is published. */
+  forPost?: boolean;
   source?: CaptureSourceValue;
   pinToShowcase?: boolean;
   crop?: CaptureCropDto | null;
@@ -573,9 +580,19 @@ function updateCaptureCaches(
   queryClient: QueryClient,
   captureId: string,
   updater: <T>(value: T) => T,
+  viewerId: string | null,
 ) {
   queryClient.setQueriesData({ queryKey: capturesKeys.all }, (data) =>
     updater(data),
+  );
+  // Only patch the feed cache of the viewer who performed the action.
+  queryClient.setQueriesData(
+    {
+      predicate: (query) =>
+        query.queryKey[0] === "feed" &&
+        (query.queryKey[2] ?? null) === viewerId,
+    },
+    (data) => (data ? updater(data) : data),
   );
 }
 
@@ -637,6 +654,7 @@ export function useUpdateCaptureMutation() {
       CapturesService.capturesControllerUpdateV1(captureId, update),
     onSuccess: () => {
       invalidateCaptureContentQueries(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ["feed"] });
     },
     onError: createErrorNotification,
   });
@@ -644,6 +662,7 @@ export function useUpdateCaptureMutation() {
 
 export function useDeleteCaptureMutation() {
   const queryClient = useQueryClient();
+  const userId = useUserId();
 
   return useMutation<void, ApiError, { captureId: string }>({
     mutationKey: ["captures", "delete"],
@@ -653,6 +672,7 @@ export function useDeleteCaptureMutation() {
       queryClient.removeQueries({
         queryKey: ["captures", "detail", captureId],
       });
+      removeCaptureFromFeedQueries(queryClient, captureId, userId ?? null);
       invalidateCaptureContentQueries(queryClient);
     },
     onError: createErrorNotification,
@@ -661,6 +681,7 @@ export function useDeleteCaptureMutation() {
 
 export function useBulkCaptureActionMutation() {
   const queryClient = useQueryClient();
+  const userId = useUserId();
 
   return useMutation<
     BulkCaptureActionResponseDto,
@@ -676,6 +697,7 @@ export function useBulkCaptureActionMutation() {
           queryClient.removeQueries({
             queryKey: ["captures", "detail", captureId],
           });
+          removeCaptureFromFeedQueries(queryClient, captureId, userId ?? null);
         });
       }
 
@@ -689,6 +711,9 @@ export function useBulkCaptureActionMutation() {
       }
 
       invalidateCaptureContentQueries(queryClient);
+      if (action.action !== "delete") {
+        void queryClient.invalidateQueries({ queryKey: ["feed"] });
+      }
     },
     onError: createErrorNotification,
   });
@@ -706,6 +731,7 @@ export interface ToggleCaptureLikeVariables {
 
 export function useToggleCaptureLikeMutation() {
   const queryClient = useQueryClient();
+  const userId = useUserId();
 
   return useMutation<
     CaptureLikeResponseDto,
@@ -720,13 +746,18 @@ export function useToggleCaptureLikeMutation() {
         : CapturesService.capturesControllerUnlikeV1(captureId),
     onMutate: async ({ captureId, liked }) => {
       await queryClient.cancelQueries({ queryKey: capturesKeys.all });
+      await queryClient.cancelQueries({ queryKey: ["feed"] });
 
-      const snapshots = queryClient.getQueriesData({
-        queryKey: capturesKeys.all,
-      });
+      const snapshots = [
+        ...queryClient.getQueriesData({ queryKey: capturesKeys.all }),
+        ...queryClient.getQueriesData({ queryKey: ["feed"] }),
+      ];
 
-      updateCaptureCaches(queryClient, captureId, (value) =>
-        patchCaptureLike(value, captureId, liked),
+      updateCaptureCaches(
+        queryClient,
+        captureId,
+        (value) => patchCaptureLike(value, captureId, liked),
+        userId ?? null,
       );
 
       return { snapshots };
@@ -760,6 +791,7 @@ export function useToggleCaptureSaveMutation(
 ) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const userId = useUserId();
   const { t } = useTranslation();
 
   return useMutation<
@@ -775,13 +807,18 @@ export function useToggleCaptureSaveMutation(
         : CapturesService.capturesControllerUnsaveV1(captureId),
     onMutate: async ({ captureId, saved }) => {
       await queryClient.cancelQueries({ queryKey: capturesKeys.all });
+      await queryClient.cancelQueries({ queryKey: ["feed"] });
 
-      const snapshots = queryClient.getQueriesData({
-        queryKey: capturesKeys.all,
-      });
+      const snapshots = [
+        ...queryClient.getQueriesData({ queryKey: capturesKeys.all }),
+        ...queryClient.getQueriesData({ queryKey: ["feed"] }),
+      ];
 
-      updateCaptureCaches(queryClient, captureId, (value) =>
-        patchCaptureSave(value, captureId, saved),
+      updateCaptureCaches(
+        queryClient,
+        captureId,
+        (value) => patchCaptureSave(value, captureId, saved),
+        userId ?? null,
       );
 
       if (!saved) {
@@ -828,6 +865,7 @@ export interface AddCaptureCommentVariables {
 
 export function useAddCaptureCommentMutation() {
   const queryClient = useQueryClient();
+  const userId = useUserId();
 
   return useMutation<
     CaptureCommentResponseDto,
@@ -838,6 +876,7 @@ export function useAddCaptureCommentMutation() {
     mutationFn: ({ captureId, content }) =>
       CapturesService.capturesControllerAddCommentV1(captureId, { content }),
     onSuccess: (_data, { captureId }) => {
+      patchFeedCaptureComments(queryClient, captureId, 1, userId ?? null);
       void queryClient.invalidateQueries({
         queryKey: capturesKeys.comments(captureId),
       });
@@ -854,6 +893,7 @@ export interface DeleteCaptureCommentVariables {
 
 export function useDeleteCaptureCommentMutation() {
   const queryClient = useQueryClient();
+  const userId = useUserId();
 
   return useMutation<
     CaptureCommentRemovedResponseDto,
@@ -864,6 +904,7 @@ export function useDeleteCaptureCommentMutation() {
     mutationFn: ({ captureId, commentId }) =>
       CapturesService.capturesControllerDeleteCommentV1(captureId, commentId),
     onSuccess: (_data, { captureId }) => {
+      patchFeedCaptureComments(queryClient, captureId, -1, userId ?? null);
       void queryClient.invalidateQueries({
         queryKey: capturesKeys.comments(captureId),
       });
@@ -886,6 +927,7 @@ export function useFlagCaptureSpoilerMutation() {
       CapturesService.capturesControllerFlagSpoilerV1(captureId),
     onSuccess: () => {
       invalidateCaptureContentQueries(queryClient);
+      void queryClient.invalidateQueries({ queryKey: ["feed"] });
     },
     onError: createErrorNotification,
   });

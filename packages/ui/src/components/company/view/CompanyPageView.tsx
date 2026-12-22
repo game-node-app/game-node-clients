@@ -80,7 +80,7 @@ export function CompanyPageView({
   const company = detailsQuery.data;
 
   const goToExplore = useCallback(() => {
-    void router.push("/explore");
+    void router.push("/home", { absolute: true });
   }, [router]);
 
   const goBack = useCallback(() => {
@@ -88,7 +88,7 @@ export function CompanyPageView({
       router.back();
       return;
     }
-    void router.push("/explore");
+    void router.push("/home", { absolute: true });
   }, [router]);
 
   if (detailsQuery.isError) {

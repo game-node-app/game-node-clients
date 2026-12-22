@@ -26,7 +26,7 @@ import { SnapshotImage } from "@/components/report/SnapshotImage";
 import { getReportSourceUrl } from "@/components/report/util/getReportSourceUrl";
 import { getSnapshotImageUrls } from "@/components/report/util/getSnapshotImageUrls";
 import {
-  POST_EDITOR_EXTENSIONS,
+
   UserAvatarGroup,
   useReport,
   reportCategoryToDescription,
@@ -97,11 +97,9 @@ const SnapshotContent = ({ detail }: { detail: ReportDetailDto }) => {
           <RichTextContent
             content={text}
             className={"text-sm"}
-            // Posts keep their images in the HTML, which StarterKit alone drops.
-            extensions={
+            // Older posts keep their images in the HTML.
+            allowImages={
               detail.sourceType === ReportDetailDto.sourceType.POST
-                ? POST_EDITOR_EXTENSIONS
-                : undefined
             }
           />
         ) : (

@@ -1,5 +1,5 @@
 import { CaptureSignatureSwitch } from "./CaptureSignatureSwitch";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   CloseButton,
@@ -218,9 +218,34 @@ function CaptureMobileUploadContent({
   onRequestCrop,
   onNavigateManageCaptures,
   onNavigateSupporter,
+  initialFiles,
+  forPost = false,
+  onDraftContentChange,
+  onDraftCountChange,
 }: CaptureUploadModalProps) {
   const { t } = useTranslation();
-  const queue = useCaptureUploadQueue({ defaultGame });
+  const queue = useCaptureUploadQueue({ defaultGame, forPost });
+  const sendLabel = (count: number) =>
+    forPost
+      ? t("captures.upload.send", { count })
+      : queue.publishableItems.length === queue.items.length
+        ? t("feed.composer.publish")
+        : t("captures.upload.publishReady", { count });
+  const initialFilesAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (initialFilesAppliedRef.current) return;
+    initialFilesAppliedRef.current = true;
+    if (initialFiles && initialFiles.length > 0) {
+      queue.addFiles([...initialFiles], "mobile");
+    }
+    // oxlint-disable-next-line react/exhaustive-deps -- seed only once per mounted upload surface
+  }, [initialFiles]);
+
+  useEffect(() => {
+    onDraftContentChange?.(queue.items.length > 0);
+    onDraftCountChange?.(queue.items.length);
+  }, [onDraftContentChange, onDraftCountChange, queue.items.length]);
 
   const [step, setStep] = useState<MobileStep>("picker");
   const [activeLocalId, setActiveLocalId] = useState<string | null>(null);
@@ -318,6 +343,15 @@ function CaptureMobileUploadContent({
     if (outcome.published.length === 0) return;
 
     onPublished?.(outcome.published);
+    // The next step is in the picker below, so nothing is left to do here.
+    if (
+      forPost &&
+      outcome.failed.length === 0 &&
+      !outcome.quotaBlocked &&
+      outcome.remainingCount === 0
+    ) {
+      onClose();
+    }
   };
 
   const handlePublish = async () => {
@@ -364,10 +398,12 @@ function CaptureMobileUploadContent({
   };
 
   const publishSheetTitle = showSuccessPanel
-    ? t("captures.upload.mobilePublishedTitle")
-    : t("captures.upload.mobilePublishTitle", {
-        count: selectedCount,
-      });
+    ? forPost
+      ? t("captures.upload.sent", { count: publishedTotal })
+      : t("captures.upload.mobilePublishedTitle")
+    : forPost
+      ? sendLabel(selectedCount)
+      : t("captures.upload.mobilePublishTitle", { count: selectedCount });
 
   const selectionNumber = (item: QueuedCaptureItem) => {
     const index = selectedItems.findIndex(
@@ -695,9 +731,12 @@ function CaptureMobileUploadContent({
                       "text-foreground m-0 mt-3 text-base font-semibold"
                     }
                   >
-                    {t("captures.upload.publishedSuccess", {
-                      count: publishedTotal,
-                    })}
+                    {t(
+                      forPost
+                        ? "captures.upload.sent"
+                        : "captures.upload.publishedSuccess",
+                      { count: publishedTotal },
+                    )}
                   </p>
                 </div>
               )}
@@ -755,7 +794,12 @@ function CaptureMobileUploadContent({
                         queue.assignGame(activeItem.localId, game);
                       }}
                       quickSuggestions={queue.quickSuggestions}
-                      label={t("captures.upload.mobileChange")}
+                      label={
+                        activeGame
+                          ? t("captures.upload.mobileChange")
+                          : undefined
+                      }
+                      hideValue
                       size={"xs"}
                       disabled={controlsDisabled}
                     />
@@ -936,26 +980,32 @@ function CaptureMobileUploadContent({
                     }
                   />
 
-                  <div
-                    className={
-                      "border-line bg-paper-2 mt-3 flex items-center justify-between gap-3 rounded-md border p-3"
-                    }
-                  >
-                    <span className={"text-muted text-sm"}>
-                      {t("captures.visibility.label")}
-                    </span>
-                    <button
-                      type={"button"}
-                      onClick={cycleVisibility}
-                      disabled={controlsDisabled}
+                  {forPost ? (
+                    <p className={"text-muted m-0 mt-3 text-sm"}>
+                      {t("captures.upload.forPostPrivacy")}
+                    </p>
+                  ) : (
+                    <div
                       className={
-                        "text-foreground focus-visible:ring-focus inline-flex items-center gap-1 rounded text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        "border-line bg-paper-2 mt-3 flex items-center justify-between gap-3 rounded-md border p-3"
                       }
                     >
-                      {t(getVisibilityLabelKey(visibility))}
-                      <IconChevronRight size={14} aria-hidden />
-                    </button>
-                  </div>
+                      <span className={"text-muted text-sm"}>
+                        {t("captures.visibility.label")}
+                      </span>
+                      <button
+                        type={"button"}
+                        onClick={cycleVisibility}
+                        disabled={controlsDisabled}
+                        className={
+                          "text-foreground focus-visible:ring-focus inline-flex items-center gap-1 rounded text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        }
+                      >
+                        {t(getVisibilityLabelKey(visibility))}
+                        <IconChevronRight size={14} aria-hidden />
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -992,9 +1042,7 @@ function CaptureMobileUploadContent({
                     color={"brand"}
                     size={"sm"}
                     radius={"xl"}
-                    aria-label={t("captures.upload.publishReady", {
-                      count: readyCount,
-                    })}
+                    aria-label={sendLabel(readyCount)}
                   />
                   <p
                     className={
@@ -1042,9 +1090,12 @@ function CaptureMobileUploadContent({
                 )}
                 {footerSummaryPublished > 0 && !showSuccessPanel && (
                   <span>
-                    {t("captures.upload.summaryPublished", {
-                      count: footerSummaryPublished,
-                    })}
+                    {t(
+                      forPost
+                        ? "captures.upload.sent"
+                        : "captures.upload.summaryPublished",
+                      { count: footerSummaryPublished },
+                    )}
                   </span>
                 )}
                 {queue.failedItems.length > 0 && (
@@ -1061,12 +1112,6 @@ function CaptureMobileUploadContent({
                   {t("captures.upload.backgroundHint")}
                 </p>
               )}
-
-              {showUnreadyHint && (
-                <p className={"text-muted m-0 mt-2 text-center text-xs"}>
-                  {unreadyHint}
-                </p>
-              )}
             </div>
 
             <div
@@ -1074,6 +1119,18 @@ function CaptureMobileUploadContent({
                 "border-line bg-paper-1/95 sticky bottom-0 z-20 border-t px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] backdrop-blur"
               }
             >
+              {showUnreadyHint && (
+                <p
+                  className={cn(
+                    "m-0 text-center text-xs",
+                    selectedNeedsGameCount > 0
+                      ? "text-status-warning-text"
+                      : "text-muted",
+                  )}
+                >
+                  {unreadyHint}
+                </p>
+              )}
               {isSettling ? (
                 <Button
                   type={"button"}
@@ -1099,7 +1156,7 @@ function CaptureMobileUploadContent({
                   className={"mt-3"}
                   onClick={() => void handlePublish()}
                 >
-                  {t("captures.upload.publishReady", { count: readyCount })}
+                  {sendLabel(readyCount)}
                 </Button>
               ) : showDoneButton ? (
                 <Button
@@ -1123,9 +1180,9 @@ function CaptureMobileUploadContent({
                   className={"mt-3"}
                   disabled
                 >
-                  {t("captures.upload.mobilePublishTitle", {
-                    count: selectedCount,
-                  })}
+                  {forPost
+                    ? sendLabel(selectedCount)
+                    : t("feed.composer.publish")}
                 </Button>
               )}
             </div>

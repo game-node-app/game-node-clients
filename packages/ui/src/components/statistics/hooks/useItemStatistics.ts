@@ -16,6 +16,8 @@ export type StatisticsWithStatus = StatisticsSummaryDto & StatisticsStatusDto;
 export interface InitialItemStatistics {
   likesCount: number;
   isLiked: boolean;
+  /** Optional comment count seed used by feed cards. */
+  commentsCount?: number;
 }
 
 export type ItemStatisticsData = StatisticsWithStatus | InitialItemStatistics;
@@ -71,16 +73,28 @@ const loadStatistics = createBatchLoader<
   getId: (item) => item.sourceId,
 });
 
+/**
+ * How long the statistics seed of a post card is trusted before the query can
+ * read the authoritative counters again.
+ */
+export const STATISTICS_SEED_STALE_TIME = 60_000;
+
 const initialSeedClaims = new WeakMap<QueryClient, WeakMap<object, string>>();
 
 function isValidInitialStatistics(
   value: InitialItemStatistics | null | undefined,
+  sourceType: StatisticsSourceRequestDto.sourceType,
 ): value is InitialItemStatistics {
   return (
     value != null &&
     typeof value.likesCount === "number" &&
     Number.isFinite(value.likesCount) &&
-    typeof value.isLiked === "boolean"
+    typeof value.isLiked === "boolean" &&
+    // POST cards render likes and comments together; a partial seed would
+    // block the full statistics read until it went stale.
+    (sourceType !== StatisticsSourceRequestDto.sourceType.POST ||
+      (typeof value.commentsCount === "number" &&
+        Number.isFinite(value.commentsCount)))
   );
 }
 
@@ -116,9 +130,10 @@ export function useItemStatistics<
   };
 
   const hasValidInitial =
-    sourceType === StatisticsSourceRequestDto.sourceType.ACTIVITY &&
+    (sourceType === StatisticsSourceRequestDto.sourceType.ACTIVITY ||
+      sourceType === StatisticsSourceRequestDto.sourceType.POST) &&
     canonicalId !== undefined &&
-    isValidInitialStatistics(initialStatistics);
+    isValidInitialStatistics(initialStatistics, sourceType);
 
   const [boundSeed, setBoundSeed] = useState<{
     sourceType: StatisticsSourceRequestDto.sourceType;
@@ -188,9 +203,15 @@ export function useItemStatistics<
               return {
                 likesCount: initialStatistics.likesCount,
                 isLiked: initialStatistics.isLiked,
+                ...(initialStatistics.commentsCount != null
+                  ? { commentsCount: initialStatistics.commentsCount }
+                  : {}),
               } as ResultData;
             },
-            staleTime: Infinity,
+            staleTime:
+              sourceType === StatisticsSourceRequestDto.sourceType.POST
+                ? STATISTICS_SEED_STALE_TIME
+                : Infinity,
           }
         : {}),
       queryFn: async (): Promise<ResultData> => {

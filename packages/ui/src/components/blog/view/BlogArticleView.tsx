@@ -1,8 +1,8 @@
 import {
   BlogPostReviewInfo,
   BlogPostTags,
-  PostImageLightboxContext,
-  usePostImageLightboxContext,
+  ImageLightboxContext,
+  useImageLightboxContext,
   UserAvatarGroup,
 } from "#@/components";
 import { LANGUAGE_OPTIONS } from "#@/components/general/LanguagePickerMenu/LanguageSwitcherMenu";
@@ -141,7 +141,7 @@ function BlogArticleLanguages({
 function ArticleBody({ content, locale }: { content: string; locale: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { registerImage, unregisterImage, openLightbox } =
-    usePostImageLightboxContext();
+    useImageLightboxContext();
   useEffect(() => {
     const images = Array.from(ref.current?.querySelectorAll("img") ?? []);
     images.forEach((image) => {
@@ -212,9 +212,9 @@ export function BlogArticleView({
       <BlogArticleLanguages post={post} />
       {post.review && <BlogPostReviewInfo reviewInfo={post.review} />}
       <Box className="lg:px-3 lg:mt-5 p-2 max-w-full">
-        <PostImageLightboxContext>
+        <ImageLightboxContext>
           <ArticleBody content={post.content} locale={post.resolvedLocale} />
-        </PostImageLightboxContext>
+        </ImageLightboxContext>
       </Box>
     </Stack>
   );

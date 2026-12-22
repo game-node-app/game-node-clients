@@ -272,7 +272,7 @@ export function HomeV5Captures({
       : []),
     {
       label: t("home.v5.main.captures.viewGallery"),
-      href: "/captures",
+      href: "/explore",
     },
   ];
 

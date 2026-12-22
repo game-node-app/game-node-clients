@@ -31,6 +31,7 @@ const STATIC_PATHS = [
   "/premium",
   "/mcp",
   "/explore",
+  "/explore/games",
   "/blog",
   "/blog/archive",
   "/activity/all",

@@ -27,13 +27,19 @@ import {
 } from "@ionic/react";
 import { useTranslation } from "@repo/locales";
 import {
+  IconCompass,
   IconHome,
   IconLayout2,
   IconLibrary,
-  IconTrendingUp,
 } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
-import { matchPath, Redirect, Route, useLocation } from "react-router-dom";
+import {
+  matchPath,
+  Redirect,
+  Route,
+  useHistory,
+  useLocation,
+} from "react-router-dom";
 import AuthPage from "./pages/auth";
 import OnboardingPage from "./pages/onboarding";
 import { FreezeWhenInactive } from "@/pages/routes/FreezeWhenInactive";
@@ -52,15 +58,85 @@ const BLOG_TAB_PATHS = Object.values(BLOG_ROUTES).map(
   (route) => `/:tab(${MOBILE_TABS.join("|")})${route}`,
 );
 
+/** Scrolls the visible page of the tab outlet back to the top on a tab re-tap. */
+function scrollActiveOutletToTop(outlet: unknown) {
+  if (!(outlet instanceof HTMLElement)) return;
+  const pages = Array.from(outlet.children).filter(
+    (element): element is HTMLElement =>
+      element instanceof HTMLElement &&
+      !element.classList.contains("ion-page-hidden") &&
+      !element.classList.contains("ion-page-invisible"),
+  );
+  const page = pages[pages.length - 1];
+  const content = page?.querySelector("ion-content") as
+    | (HTMLElement & {
+        scrollToTop?: (duration?: number) => Promise<void> | void;
+        scrollToPoint?: (x: number, y: number, duration: number) => Promise<void> | void;
+      })
+    | null
+    | undefined;
+  if (!content) return;
+  if (typeof content.scrollToTop === "function") {
+    void content.scrollToTop(300);
+  } else if (typeof content.scrollToPoint === "function") {
+    void content.scrollToPoint(0, 0, 300);
+  }
+}
+
 const TabsContent = () => {
   const { t } = useTranslation();
   const [dimmed, setDimmed] = useState(false);
   const [closing, setClosing] = useState(false);
   const hideTimer = useRef<number>(undefined);
   const location = useLocation();
-  const { outletRef, onIonTabsWillChange } = useTabSlideAnimation(
-    location.pathname,
-  );
+  const history = useHistory();
+  const {
+    outletRef,
+    onIonTabsWillChange: onTabSlideWillChange,
+  } = useTabSlideAnimation(location.pathname);
+  const clearExploreSearchRef = useRef(false);
+
+  const onIonTabsWillChange = (event: CustomEvent<{ tab: string }>) => {
+    if (event.detail.tab === "explore") {
+      clearExploreSearchRef.current = true;
+    }
+    onTabSlideWillChange(event);
+  };
+
+  // Ionic can restore the last URL of a tab, including `?postId=`. Entering
+  // Explore from another tab must show the feed again, not stay pinned to the
+  // shared post forever.
+  useEffect(() => {
+    if (!clearExploreSearchRef.current) return;
+    if (location.pathname !== "/explore") {
+      if (!location.pathname.startsWith("/explore/")) {
+        clearExploreSearchRef.current = false;
+      }
+      return;
+    }
+    clearExploreSearchRef.current = false;
+    if (location.search) {
+      history.replace({
+        pathname: "/explore",
+        hash: location.hash,
+      });
+    }
+  }, [history, location.hash, location.pathname, location.search]);
+
+  const handleTabClick = (event: CustomEvent<{ tab: string }>) => {
+    const { tab } = event.detail;
+    if (tab === "explore") {
+      clearExploreSearchRef.current = true;
+    }
+    const isActiveTab =
+      location.pathname === `/${tab}` ||
+      location.pathname.startsWith(`/${tab}/`);
+    if (!isActiveTab) return;
+    if (tab === "explore" && location.search) {
+      history.replace({ pathname: "/explore", hash: location.hash });
+    }
+    scrollActiveOutletToTop(outletRef.current);
+  };
   const isTabBarHiddenByPage = useTabBarHidden();
   const isBlogRoute = Boolean(
     matchPath(location.pathname, { path: BLOG_TAB_PATHS, exact: true }),
@@ -255,6 +331,7 @@ const TabsContent = () => {
               tab="library"
               href="/library"
               aria-label={t("navigation.library")}
+              onClick={handleTabClick}
             >
               <IconLibrary />
             </IonTabButton>
@@ -262,23 +339,30 @@ const TabsContent = () => {
               tab="explore"
               href="/explore"
               aria-label={t("navigation.explore")}
+              onClick={handleTabClick}
             >
-              <IconTrendingUp />
+              <IconCompass />
             </IonTabButton>
             <IonTabButton
               tab="home"
               href="/home"
               aria-label={t("navigation.home")}
+              onClick={handleTabClick}
             >
               <IconHome />
             </IonTabButton>
-            <IonTabButton tab="notifications" href="/notifications">
+            <IonTabButton
+              tab="notifications"
+              href="/notifications"
+              onClick={handleTabClick}
+            >
               <NotificationsIcon />
             </IonTabButton>
             <IonTabButton
               tab="wrapped"
               href={WRAPPED_TAB_PATH}
               aria-label={t("mobile.wrapped.title")}
+              onClick={handleTabClick}
             >
               <IconLayout2 />
             </IonTabButton>

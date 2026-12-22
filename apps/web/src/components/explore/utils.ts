@@ -4,7 +4,10 @@ import {
   GameRankingCriteriaDto,
   StatisticsRankingsRequestDto,
 } from "@repo/wrapper/server";
-import type { ExploreViewValue } from "@repo/ui";
+import {
+  hasExploreFilterQuery,
+  type ExploreViewValue,
+} from "@repo/ui";
 import period = StatisticsRankingsRequestDto.period;
 
 export const DEFAULT_EXPLORE_SCREEN_PERIOD = period.MONTH;
@@ -65,4 +68,36 @@ export const exploreValueToUrlQuery = ({
   if (criteria && !Object.values(criteria).some((value) => value?.length))
     query.view = RANKING_VIEW;
   return query;
+};
+
+/**
+ * Destination of a legacy `/explore?<filter>` URL, keeping its query, or
+ * `null` when the URL has no Explore games query and must stay on `/explore`.
+ */
+export const getExploreLegacyRedirectDestination = (
+  query: ParsedUrlQuery,
+  options: { resolvedUrl?: string; locale?: string } = {},
+): string | null => {
+  if (!hasExploreFilterQuery(query)) return null;
+
+  const resolvedSearch = options.resolvedUrl?.includes("?")
+    ? options.resolvedUrl.slice(options.resolvedUrl.indexOf("?"))
+    : "";
+  let search = resolvedSearch;
+  if (!search) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value === undefined) continue;
+      for (const item of Array.isArray(value) ? value : [value]) {
+        params.append(key, item);
+      }
+    }
+    const serialized = params.toString().replace(/%2C/gi, ",");
+    search = serialized ? `?${serialized}` : "";
+  }
+
+  // The locale of a GSSP redirect destination is not added by Next.
+  const prefix =
+    options.locale && options.locale !== "en" ? `/${options.locale}` : "";
+  return `${prefix}/explore/games${search}`;
 };

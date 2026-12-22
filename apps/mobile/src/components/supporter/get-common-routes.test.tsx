@@ -54,7 +54,6 @@ async function loadCommonRoutes() {
     "importer/source",
     "activity",
     "activity/detail",
-    "posts.tsx",
     "blog",
     "blog/detail",
     "blog/archive.tsx",
@@ -86,7 +85,6 @@ async function loadCommonRoutes() {
     "mcp",
     "captures/user_captures",
     "captures/album",
-    "captures/feed",
     "captures/saved",
     "captures/capture",
   ]) {

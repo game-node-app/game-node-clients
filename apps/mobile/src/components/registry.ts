@@ -13,8 +13,6 @@ import { MobileJournalAchievementsGameGroup } from "@/components/journal/MobileJ
 import { MobileProfileStatsView } from "@/components/profile/MobileProfileStatsView";
 import { MobileBlogArticleLanguageLink } from "@/components/blog/MobileBlogArticleLanguageLink";
 import { MobileMcpGuideScreen } from "@/components/mcp/MobileMcpGuideScreen";
-import { MobilePostsFeedLayout } from "@/components/posts/MobilePostsFeedLayout";
-import { MobilePostsListItem } from "@/components/posts/MobilePostsListItem";
 import {
   MobileJournalMonthHeader,
   MobileJournalYearHeader,
@@ -41,7 +39,6 @@ export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   CollectionThumbnailCard: MobileCollectionThumbnailCard,
   BlogArticleLanguageLink: MobileBlogArticleLanguageLink,
   McpGuideScreen: MobileMcpGuideScreen,
-  PostsFeedLayout: MobilePostsFeedLayout,
   UserLevelHeader: MobileUserLevelHeader,
   JournalAchievementsGameGroup: MobileJournalAchievementsGameGroup,
   JournalOverviewItem: MobileJournalOverviewItem,
@@ -59,7 +56,6 @@ export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
 // These are complete mobile screens that a theme can replace. The platform
 // presenters above supply primitives and adaptations used inside theme screens.
 export const THEME_FALLBACK_PRESENTERS: Partial<UIPresenterRegistry> = {
-  PostsListItem: MobilePostsListItem,
   ProfileStatsView: MobileProfileStatsView,
 };
 
