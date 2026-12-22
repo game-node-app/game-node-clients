@@ -29,7 +29,6 @@ import {
   useFormatLocale,
 } from "#@/components/events/util/format";
 import { SeasonEventHeader } from "#@/components/events/view/SeasonEventHeader";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import type { Game } from "@repo/wrapper/server";
@@ -40,6 +39,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconShare } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 /** Relations hydrating every nominee: cover, developer and platforms. */
 const BALLOT_GAME_RELATIONS = {
@@ -246,7 +246,7 @@ const AwardsBallotScreen = ({
   }
 
   if (eventQuery.isPending) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   if (!event) {
@@ -303,7 +303,7 @@ const AwardsBallotScreen = ({
   }
 
   if (ballotQuery.isPending || categoriesQuery.isPending || !ballot) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   const progressTotal = ballot.categoriesTotal;

@@ -37,7 +37,6 @@ export interface V5WideLimits {
   visitorCovers: number;
   firstVisitCovers: number;
   trendingCovers: number;
-  captures: number;
   reviews: number;
   blogPosts: number;
   activityRows: number;
@@ -51,7 +50,6 @@ export const V5_WIDE_LIMITS: Record<V5WideTier, V5WideLimits> = {
     visitorCovers: 6,
     firstVisitCovers: 7,
     trendingCovers: 3,
-    captures: 3,
     reviews: 4,
     blogPosts: 2,
     activityRows: 12,
@@ -62,7 +60,6 @@ export const V5_WIDE_LIMITS: Record<V5WideTier, V5WideLimits> = {
     visitorCovers: 8,
     firstVisitCovers: 10,
     trendingCovers: 4,
-    captures: 3,
     reviews: 4,
     blogPosts: 2,
     activityRows: 16,
@@ -73,7 +70,6 @@ export const V5_WIDE_LIMITS: Record<V5WideTier, V5WideLimits> = {
     visitorCovers: 10,
     firstVisitCovers: 12,
     trendingCovers: 5,
-    captures: 5,
     reviews: 6,
     blogPosts: 3,
     activityRows: 24,
@@ -84,7 +80,6 @@ export const V5_WIDE_LIMITS: Record<V5WideTier, V5WideLimits> = {
     visitorCovers: 10,
     firstVisitCovers: 14,
     trendingCovers: 7,
-    captures: 7,
     reviews: 8,
     blogPosts: 4,
     activityRows: 24,

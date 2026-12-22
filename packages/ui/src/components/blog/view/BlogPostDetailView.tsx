@@ -1,11 +1,12 @@
-import { CenteredLoading, useBlogPost } from "#@/components";
+import { useBlogPost } from "#@/components";
 import { Button, Stack, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { BlogArticleView } from "./BlogArticleView";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 export function BlogPostDetailView({ postId }: { postId: string }) {
   const query = useBlogPost(postId);
   const { t } = useTranslation();
-  if (query.isLoading) return <CenteredLoading />;
+  if (query.isLoading) return <PageSkeleton />;
   if (query.isError)
     return (
       <Stack>

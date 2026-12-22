@@ -27,7 +27,6 @@ import {
 } from "#@/components/captures/util/captureConstants";
 import { CaptureViewerModal } from "#@/components/captures/viewer/CaptureViewerModal";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { useOnMobilePlatform } from "#@/components/general/hooks/useOnMobilePlatform";
 import { ListEmptyState } from "#@/components/general/ListEmptyState";
 import { DEFAULT_GAME_INFO_VIEW_DTO } from "#@/components/game/info/GameInfoView";
@@ -39,6 +38,7 @@ import {
   CAPTURE_SPOILER_SWITCH_STYLES,
   GameCapturesSidebar,
 } from "./GameCapturesSidebar";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 export interface GameInfoCapturesScreenProps {
   gameId: number;
@@ -370,7 +370,7 @@ export function GameInfoCapturesScreen({
   ) : undefined;
 
   if (capturesQuery.isPending && !capturesQuery.data) {
-    return <CenteredLoading message={t("captures.common.loading")} />;
+    return <PageSkeleton />;
   }
 
   if (capturesQuery.isError && !capturesQuery.data) {

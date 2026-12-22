@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
 import { useUserId } from "@repo/ui";
 import { useRouter } from "next/router";
-import CenteredLoading from "@/components/general/CenteredLoading";
 import { SessionAuth } from "@repo/ui";
+import { PageSkeleton } from "@repo/ui";
 
 const FeatsIndexPage = () => {
   const userId = useUserId();
@@ -14,7 +14,7 @@ const FeatsIndexPage = () => {
   }, [router, userId]);
   return (
     <SessionAuth>
-      <CenteredLoading />
+      <PageSkeleton />
     </SessionAuth>
   );
 };

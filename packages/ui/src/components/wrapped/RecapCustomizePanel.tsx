@@ -2,17 +2,9 @@ import {
   RECAP_ACCENTS,
   type RecapAccent,
   type RecapCustomization,
-  type RecapExtraStat,
 } from "#@/components/wrapped/card/recapCustomization";
 import { RECAP_CAPTION_PROPS } from "#@/components/wrapped/recapControlStyles";
-import {
-  ColorSwatch,
-  Group,
-  SegmentedControl,
-  Stack,
-  Switch,
-  Text,
-} from "@mantine/core";
+import { ColorSwatch, Group, Stack, Switch, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 
 interface Props {
@@ -20,10 +12,8 @@ interface Props {
   onChange: (next: RecapCustomization) => void;
 }
 
-const EXTRA_STATS: RecapExtraStat[] = ["finished", "reviewed", "started"];
-
 /**
- * Appearance (accent color) and data (the optional figures) of the summary
+ * Appearance (accent color) and data (whether the hours show) of the summary
  * cards. The background has its own control, `RecapBackgroundControl`.
  */
 export function RecapCustomizePanel({ value, onChange }: Props) {
@@ -67,25 +57,11 @@ export function RecapCustomizePanel({ value, onChange }: Props) {
 
       <Stack gap={"sm"}>
         <Text {...RECAP_CAPTION_PROPS}>{t("mobile.wrapped.custom.data")}</Text>
-        <Text size={"sm"} fw={500}>
-          {t("mobile.wrapped.custom.extraStat")}
-        </Text>
-        <SegmentedControl
-          fullWidth
-          size={"xs"}
-          data={EXTRA_STATS.map((kind) => ({
-            value: kind,
-            label: t(`mobile.wrapped.custom.extra.${kind}`),
-          }))}
-          value={value.extraStat}
-          onChange={(next) => update({ extraStat: next as RecapExtraStat })}
-        />
         <Switch
-          mt={"xs"}
-          label={t("mobile.wrapped.custom.showComparison")}
-          checked={value.showComparison}
+          label={t("mobile.wrapped.custom.hideHours")}
+          checked={value.hideHours}
           onChange={(event) =>
-            update({ showComparison: event.currentTarget.checked })
+            update({ hideHours: event.currentTarget.checked })
           }
         />
       </Stack>

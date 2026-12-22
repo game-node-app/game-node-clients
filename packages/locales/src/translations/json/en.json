@@ -949,6 +949,7 @@
     "votedByPublic": "Voted by the public"
   },
   "blog": {
+    "about": "About the blog",
     "buttons": {
       "browseBlog": "Browse blog",
       "seeMore": "See more"
@@ -5002,7 +5003,9 @@
         "images": "Official images",
         "photo": "Photo",
         "title": "Background",
-        "video": "Video"
+        "video": "Video",
+        "showAll": "Show all ({{total}})",
+        "showLess": "Show less"
       },
       "buttons": {
         "downloadImage": "Download image",
@@ -5037,12 +5040,15 @@
         "secondGame": "Second game",
         "topGame": "Top game",
         "topGameShare": "{{percent}}% of your time",
-        "topGames": "Top games",
         "topGenre": "Top genre",
         "topPlatform": "Top platform",
         "vsPrevious": "{{percent}}% vs. the previous period",
         "wrapped": "Wrapped",
-        "youPlayed": "You played"
+        "youPlayed": "You played",
+        "total": "Total",
+        "topGames": "Top games",
+        "gamesUnit_one": "game played",
+        "gamesUnit_other": "games played"
       },
       "custom": {
         "accent": "Accent color",
@@ -5059,19 +5065,14 @@
         "backdropGame": "Cover art",
         "blur": "Blur intensity",
         "data": "Data",
-        "extra": {
-          "finished": "Finished",
-          "reviewed": "Reviews",
-          "started": "Started"
-        },
-        "extraStat": "Extra figure",
         "opacity": "Art opacity",
         "overlay": "Overlay intensity",
         "overlayHint": "Darkens the photo or clip so the text stays readable.",
         "reset": "Reset",
         "resetOpacity": "Use the default opacity",
         "showComparison": "Compare with the previous period",
-        "title": "Customize"
+        "title": "Customize",
+        "hideHours": "Hide hours"
       },
       "formats": {
         "feed": "Feed",
@@ -5109,7 +5110,17 @@
         "bento": "Bento",
         "dash": "Dash",
         "poster": "Poster",
-        "summary": "Summary"
+        "summary": "Summary",
+        "mosaic": "Mosaic",
+        "receipt": "Receipt",
+        "magazine": "Magazine",
+        "trading": "Collectible",
+        "magazineWide": "Magazine",
+        "tradingWide": "Collectible",
+        "podiumWide": "Podium",
+        "mosaicWide": "Mosaic",
+        "leaderboard": "Leaderboard",
+        "leaderboardWide": "Leaderboard"
       },
       "title": "Wrapped",
       "video": {

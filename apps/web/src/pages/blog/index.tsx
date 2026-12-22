@@ -54,7 +54,7 @@ const BlogLandingPage = () => {
         title={t("seo.blog.title")}
         description={t("seo.blog.description")}
       />
-      <BlogPostsLayout>
+      <BlogPostsLayout title={t("navigation.blog")}>
         <BlogPostsFeed />
       </BlogPostsLayout>
     </Stack>

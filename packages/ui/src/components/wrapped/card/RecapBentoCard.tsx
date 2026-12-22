@@ -14,7 +14,6 @@ import {
   displayStyle,
   fitFontSize,
   formatHours,
-  formatPlaytime,
   monoStyle,
   RECAP_COLORS,
 } from "#@/components/wrapped/card/recapCardTheme";
@@ -32,12 +31,15 @@ import {
   pickBackdropGame,
 } from "#@/components/wrapped/card/recapCustomization";
 import { pickBackdropImage } from "#@/components/wrapped/card/recapBackdropImages";
+import {
+  formatRecapPlaytime,
+  getRecapHero,
+} from "#@/components/wrapped/card/recapHours";
 import { useTranslation } from "@repo/locales";
 import type { CSSProperties, PropsWithChildren } from "react";
 
 /** Default art opacity of the top game tile (the Figma blurred layer). */
 /** Gap between the tiles of the bento grid. */
-const GAP = 24;
 const GRID_X = 48;
 const GRID_WIDTH = 984;
 
@@ -70,38 +72,43 @@ function Tile({
   );
 }
 
-/** Big single-line value of the small bottom tiles, shrunk to fit its width. */
-function SmallStat({
+/** One half of the headline tile: label on top, big figure under it. */
+function Headline({
   x,
-  width,
   label,
   value,
+  color,
+  caption,
 }: {
   x: number;
-  width: number;
   label: string;
   value: string;
+  color: string;
+  caption?: string;
 }) {
-  const textWidth = width - 72;
-
   return (
-    <Tile x={x} y={1577} w={width} h={170}>
-      <div style={{ ...at(36, 32), ...monoStyle(22), whiteSpace: "nowrap" }}>
-        {label}
-      </div>
+    <>
+      <div style={{ ...at(x, 34), ...monoStyle(24) }}>{label}</div>
       <div
-        className={"truncate"}
         style={{
-          ...at(34, 72, textWidth),
-          ...displayStyle(
-            fitFontSize(value, textWidth, 76),
-            RECAP_COLORS.cream,
-          ),
+          ...at(x - 4, 82, 420),
+          ...displayStyle(fitFontSize(value, 420, 140), color),
+          letterSpacing: "-0.04em",
+          lineHeight: 1,
+          whiteSpace: "nowrap",
         }}
       >
         {value}
       </div>
-    </Tile>
+      {caption && (
+        <div
+          className={"truncate"}
+          style={{ ...at(x, 218, 420), ...monoStyle(18) }}
+        >
+          {caption}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -129,10 +136,14 @@ export function RecapBentoCard({
   const extra = getRecapExtraStat(summary, custom);
   const showChange = !!custom?.showComparison && figures.changePercent != null;
   const topName = top?.game?.name ?? "-";
-  const hoursText = `${formatHours(figures.hours)}h`;
+  const hoursText = getRecapHero(
+    `${formatHours(figures.hours)}h`,
+    figures.games,
+    custom,
+  );
   const gamesText = `${figures.games}`;
 
-  const smallStats = [
+  const facts = [
     {
       key: "genre",
       label: t("mobile.wrapped.card.topGenre"),
@@ -147,8 +158,8 @@ export function RecapBentoCard({
       ? [{ key: "extra", label: t(extra.labelKey), value: extra.value }]
       : []),
   ];
-  const smallWidth =
-    (GRID_WIDTH - GAP * (smallStats.length - 1)) / smallStats.length;
+  // The facts share what is left above the signature.
+  const factHeight = 225 / facts.length;
 
   return (
     <div
@@ -247,7 +258,7 @@ export function RecapBentoCard({
             letterSpacing: "-0.02em",
           }}
         >
-          {top ? formatPlaytime(top.seconds) : "-"}
+          {top ? formatRecapPlaytime(top.seconds, custom) : "-"}
         </div>
         <div style={at(580, 56, 340, 454)}>
           <RecapCover
@@ -267,58 +278,36 @@ export function RecapBentoCard({
         />
       </Tile>
 
-      <Tile x={48} y={799} w={480} h={250} style={{ background: accent }}>
-        <div style={{ ...at(36, 34), ...monoStyle(24, RECAP_COLORS.ink) }}>
-          {t("mobile.wrapped.card.hoursPlayed")}
-        </div>
-        <div
-          style={{
-            ...at(32, 70, 420),
-            ...displayStyle(fitFontSize(hoursText, 420, 150), RECAP_COLORS.ink),
-            letterSpacing: "-0.04em",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {hoursText}
-        </div>
-        {showChange && (
-          <div style={{ position: "absolute", right: 32, top: 26 }}>
-            <RecapChange
-              percent={figures.changePercent}
-              size={22}
+      {/* Same surface and label position as the other tiles of the grid. */}
+      <Tile x={GRID_X} y={799} w={GRID_WIDTH} h={250}>
+        {!custom?.hideHours && (
+          <>
+            <Headline
+              x={36}
+              label={t("mobile.wrapped.card.hoursPlayed")}
+              value={hoursText}
+              color={accent}
+            />
+            {showChange && (
+              <div style={{ position: "absolute", right: 520, top: 26 }}>
+                <RecapChange percent={figures.changePercent} size={22} />
+              </div>
+            )}
+            <div
               style={{
-                color: RECAP_COLORS.ink,
-                background: `${RECAP_COLORS.ink}24`,
+                ...at(GRID_WIDTH / 2, 36, 2, 178),
+                background: `${RECAP_COLORS.cream}1F`,
               }}
             />
-          </div>
+          </>
         )}
-      </Tile>
-      <Tile x={552} y={799} w={480} h={250}>
-        <div style={{ ...at(36, 34), ...monoStyle(24) }}>
-          {t("mobile.wrapped.card.gamesPlayed")}
-        </div>
-        <div
-          style={{
-            ...at(32, 70, 420),
-            ...displayStyle(
-              fitFontSize(gamesText, 420, 150),
-              RECAP_COLORS.cream,
-            ),
-            letterSpacing: "-0.04em",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {gamesText}
-        </div>
-        {username && (
-          <div
-            className={"truncate"}
-            style={{ ...at(36, 206, 408), ...monoStyle(20) }}
-          >
-            {username}
-          </div>
-        )}
+        <Headline
+          x={custom?.hideHours ? 36 : GRID_WIDTH / 2 + 40}
+          label={t("mobile.wrapped.card.gamesPlayed")}
+          value={gamesText}
+          color={RECAP_COLORS.cream}
+          caption={username}
+        />
       </Tile>
 
       {nextUp.length > 0 && (
@@ -362,7 +351,7 @@ export function RecapBentoCard({
                   {game?.name ?? "-"}
                 </div>
                 <div style={{ ...at(x + 32, 424, 181), ...monoStyle(20) }}>
-                  {formatPlaytime(seconds)}
+                  {formatRecapPlaytime(seconds, custom)}
                 </div>
               </div>
             );
@@ -370,15 +359,35 @@ export function RecapBentoCard({
         </Tile>
       )}
 
-      {smallStats.map(({ key, label, value }, index) => (
-        <SmallStat
-          key={key}
-          x={GRID_X + index * (smallWidth + GAP)}
-          width={smallWidth}
-          label={label}
-          value={value}
-        />
-      ))}
+      {/* One list, so no value is squeezed into a narrow tile. */}
+      <Tile x={GRID_X} y={1577} w={GRID_WIDTH} h={225}>
+        {facts.map(({ key, label, value }, index) => (
+          <div
+            key={key}
+            className={"flex items-center justify-between"}
+            style={{
+              height: factHeight,
+              margin: "0 36px",
+              gap: 32,
+              borderTop:
+                index > 0 ? `2px solid ${RECAP_COLORS.cream}1A` : undefined,
+            }}
+          >
+            <span className={"shrink-0"} style={monoStyle(24)}>
+              {label}
+            </span>
+            <span
+              className={"truncate min-w-0"}
+              style={{
+                ...displayStyle(42, RECAP_COLORS.cream),
+                lineHeight: 1.2,
+              }}
+            >
+              {value}
+            </span>
+          </div>
+        ))}
+      </Tile>
 
       <div style={{ ...at(48, 1830), ...monoStyle(22, RECAP_COLORS.dim) }}>
         {t("mobile.wrapped.card.madeOn")}

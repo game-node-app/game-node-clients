@@ -7,7 +7,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Game } from "@repo/wrapper/server";
 import { RecapBackgroundControl } from "../../../../../packages/ui/src/components/wrapped/RecapBackgroundControl";
 import { RecapCustomizePanel } from "../../../../../packages/ui/src/components/wrapped/RecapCustomizePanel";
+import {
+  RecapPodiumWideCard,
+  RecapMagazineWideCard,
+  RecapTradingWideCard,
+  RecapMosaicWideCard,
+} from "../../../../../packages/ui/src/components/wrapped/card/RecapFeedCards";
+import {
+  RecapLeaderboardCard,
+  RecapLeaderboardWideCard,
+} from "../../../../../packages/ui/src/components/wrapped/card/RecapLeaderboardCard";
+import { RecapMagazineCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapMagazineCard";
+import { RecapTradingCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapTradingCard";
 import { RecapAuraCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapAuraCard";
+import { RecapReceiptCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapReceiptCard";
+import { RecapMosaicCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapMosaicCard";
 import { RecapBentoCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapBentoCard";
 import { RecapDashCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapDashCard";
 import { RecapPosterCard } from "../../../../../packages/ui/src/components/wrapped/card/RecapPosterCard";
@@ -162,6 +176,7 @@ describe("customization helpers", () => {
       accent: "brand",
       extraStat: "finished",
       showComparison: false,
+      hideHours: false,
     });
     expect(getRecapAccent()).toBe(RECAP_ACCENTS.brand);
     expect(getRecapAccent(custom({ accent: "violet" }))).toBe("#8B7CF6");
@@ -236,6 +251,16 @@ describe("customization in the cards", () => {
     ["Dash", RecapDashCard],
     ["Bento", RecapBentoCard],
     ["Aura", RecapAuraCard],
+    ["Magazine", RecapMagazineCard],
+    ["Trading", RecapTradingCard],
+    ["PodiumWide", RecapPodiumWideCard],
+    ["MagazineWide", RecapMagazineWideCard],
+    ["TradingWide", RecapTradingWideCard],
+    ["LeaderboardWide", RecapLeaderboardWideCard],
+    ["MosaicWide", RecapMosaicWideCard],
+    ["Receipt", RecapReceiptCard],
+    ["Leaderboard", RecapLeaderboardCard],
+    ["Mosaic", RecapMosaicCard],
     ["Feed summary", RecapSummaryCard],
   ])("%s draws the chosen official image", (_, Card) => {
     renderCard(
@@ -267,18 +292,21 @@ describe("customization in the cards", () => {
     ["Poster", RecapPosterCard, 5],
     ["Dash", RecapDashCard, 5],
     ["Bento", RecapBentoCard, 5],
-  ])("%s blurs the art by its default or by the user's choice", (_, Card, px) => {
-    const standard = renderCard(<Card {...props()} />);
-    expect(screen.getByTestId("backdrop").getAttribute("data-blur")).toBe(
-      `blur(${px}px)`,
-    );
-    standard.unmount();
+  ])(
+    "%s blurs the art by its default or by the user's choice",
+    (_, Card, px) => {
+      const standard = renderCard(<Card {...props()} />);
+      expect(screen.getByTestId("backdrop").getAttribute("data-blur")).toBe(
+        `blur(${px}px)`,
+      );
+      standard.unmount();
 
-    renderCard(<Card {...props(custom({ backdropBlur: 70 }))} />);
-    expect(screen.getByTestId("backdrop").getAttribute("data-blur")).toBe(
-      "blur(70px)",
-    );
-  });
+      renderCard(<Card {...props(custom({ backdropBlur: 70 }))} />);
+      expect(screen.getByTestId("backdrop").getAttribute("data-blur")).toBe(
+        "blur(70px)",
+      );
+    },
+  );
 
   it("Poster paints the accent and leaves the comparison out by default", () => {
     const { container } = renderCard(
@@ -295,6 +323,16 @@ describe("customization in the cards", () => {
     ["Dash", RecapDashCard],
     ["Bento", RecapBentoCard],
     ["Aura", RecapAuraCard],
+    ["Magazine", RecapMagazineCard],
+    ["Trading", RecapTradingCard],
+    ["PodiumWide", RecapPodiumWideCard],
+    ["MagazineWide", RecapMagazineWideCard],
+    ["TradingWide", RecapTradingWideCard],
+    ["LeaderboardWide", RecapLeaderboardWideCard],
+    ["MosaicWide", RecapMosaicWideCard],
+    ["Receipt", RecapReceiptCard],
+    ["Leaderboard", RecapLeaderboardCard],
+    ["Mosaic", RecapMosaicCard],
     ["Feed summary", RecapSummaryCard],
   ])(
     "%s draws a photo instead of the cover art, under the overlay",
@@ -302,22 +340,40 @@ describe("customization in the cards", () => {
       const { container } = renderCard(
         <Card
           {...props()}
-          media={{ photoSrc: "data:image/jpeg;base64,AAAA", overlayOpacity: 0.4 }}
+          media={{
+            photoSrc: "data:image/jpeg;base64,AAAA",
+            overlayOpacity: 0.4,
+          }}
         />,
       );
 
       expect(screen.queryByTestId("backdrop")).toBeNull();
-      expect(container.querySelector('img[src^="data:image/jpeg"]')).not.toBeNull();
+      expect(
+        container.querySelector('img[src^="data:image/jpeg"]'),
+      ).not.toBeNull();
     },
   );
 
   it.each([
     ["Bento", RecapBentoCard],
     ["Aura", RecapAuraCard],
+    ["Magazine", RecapMagazineCard],
+    ["Trading", RecapTradingCard],
+    ["PodiumWide", RecapPodiumWideCard],
+    ["MagazineWide", RecapMagazineWideCard],
+    ["TradingWide", RecapTradingWideCard],
+    ["LeaderboardWide", RecapLeaderboardWideCard],
+    ["MosaicWide", RecapMosaicWideCard],
+    ["Receipt", RecapReceiptCard],
+    ["Leaderboard", RecapLeaderboardCard],
+    ["Mosaic", RecapMosaicCard],
     ["Feed summary", RecapSummaryCard],
   ])("%s darkens the photo evenly by the chosen overlay", (_, Card) => {
     const { container } = renderCard(
-      <Card {...props()} media={{ photoSrc: "data:image/jpeg;base64,AAAA", overlayOpacity: 0.4 }} />,
+      <Card
+        {...props()}
+        media={{ photoSrc: "data:image/jpeg;base64,AAAA", overlayOpacity: 0.4 }}
+      />,
     );
 
     expect(container.innerHTML).toContain("rgba(15, 14, 13, 0.4)");
@@ -328,14 +384,28 @@ describe("customization in the cards", () => {
     ["Dash", RecapDashCard],
     ["Bento", RecapBentoCard],
     ["Aura", RecapAuraCard],
+    ["Magazine", RecapMagazineCard],
+    ["Trading", RecapTradingCard],
+    ["PodiumWide", RecapPodiumWideCard],
+    ["MagazineWide", RecapMagazineWideCard],
+    ["TradingWide", RecapTradingWideCard],
+    ["LeaderboardWide", RecapLeaderboardWideCard],
+    ["MosaicWide", RecapMosaicWideCard],
+    ["Receipt", RecapReceiptCard],
+    ["Leaderboard", RecapLeaderboardCard],
+    ["Mosaic", RecapMosaicCard],
     ["Feed summary", RecapSummaryCard],
   ])("%s leaves the media area to the clip in a video export", (_, Card) => {
-    const { container } = renderCard(<Card {...props()} media={{ video: true }} />);
+    const { container } = renderCard(
+      <Card {...props()} media={{ video: true }} />,
+    );
 
     expect(screen.queryByTestId("backdrop")).toBeNull();
     expect(container.querySelector("img[src]")).toBeNull();
     // The card itself is transparent; the encoder draws the ground and clip.
-    expect(container.querySelector("div")!.style.background).toBe("transparent");
+    expect(container.querySelector("div")!.style.background).toBe(
+      "transparent",
+    );
   });
 
   it("Poster shows the chosen extra figure", () => {
@@ -360,6 +430,16 @@ describe("customization in the cards", () => {
     ["Dash", RecapDashCard],
     ["Bento", RecapBentoCard],
     ["Aura", RecapAuraCard],
+    ["Magazine", RecapMagazineCard],
+    ["Trading", RecapTradingCard],
+    ["PodiumWide", RecapPodiumWideCard],
+    ["MagazineWide", RecapMagazineWideCard],
+    ["TradingWide", RecapTradingWideCard],
+    ["LeaderboardWide", RecapLeaderboardWideCard],
+    ["MosaicWide", RecapMosaicWideCard],
+    ["Receipt", RecapReceiptCard],
+    ["Leaderboard", RecapLeaderboardCard],
+    ["Mosaic", RecapMosaicCard],
     ["Feed summary", RecapSummaryCard],
   ])(
     "%s hides the comparison by default and shows it when asked",
@@ -380,6 +460,16 @@ describe("customization in the cards", () => {
     ["Dash", RecapDashCard],
     ["Bento", RecapBentoCard],
     ["Aura", RecapAuraCard],
+    ["Magazine", RecapMagazineCard],
+    ["Trading", RecapTradingCard],
+    ["PodiumWide", RecapPodiumWideCard],
+    ["MagazineWide", RecapMagazineWideCard],
+    ["TradingWide", RecapTradingWideCard],
+    ["LeaderboardWide", RecapLeaderboardWideCard],
+    ["MosaicWide", RecapMosaicWideCard],
+    ["Receipt", RecapReceiptCard],
+    ["Leaderboard", RecapLeaderboardCard],
+    ["Mosaic", RecapMosaicCard],
     ["Feed summary", RecapSummaryCard],
   ])("%s shows the chosen extra figure", (_, Card) => {
     const { container } = renderCard(
@@ -388,6 +478,40 @@ describe("customization in the cards", () => {
 
     expect(container.textContent).toContain("mobile.wrapped.card.started");
     expect(container.textContent).not.toContain("mobile.wrapped.card.finished");
+  });
+
+  it.each([
+    ["Poster", RecapPosterCard],
+    ["Dash", RecapDashCard],
+    ["Bento", RecapBentoCard],
+    ["Aura", RecapAuraCard],
+    ["Magazine", RecapMagazineCard],
+    ["Trading", RecapTradingCard],
+    ["PodiumWide", RecapPodiumWideCard],
+    ["MagazineWide", RecapMagazineWideCard],
+    ["TradingWide", RecapTradingWideCard],
+    ["LeaderboardWide", RecapLeaderboardWideCard],
+    ["MosaicWide", RecapMosaicWideCard],
+    ["Receipt", RecapReceiptCard],
+    ["Leaderboard", RecapLeaderboardCard],
+    ["Mosaic", RecapMosaicCard],
+    ["Feed summary", RecapSummaryCard],
+  ])("%s writes no playtime when the hours are hidden", (_, Card) => {
+    // "12h", "45m" or "19.5h", outside the providers' stylesheets.
+    const playtime = /\d(h|m(?![a-z]))/;
+    const text = (node: HTMLElement) => {
+      const copy = node.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll("style").forEach((style) => style.remove());
+      return copy.textContent;
+    };
+    const shown = renderCard(<Card {...props()} />);
+    expect(text(shown.container)).toMatch(playtime);
+    shown.unmount();
+
+    const { container } = renderCard(
+      <Card {...props(custom({ hideHours: true }))} />,
+    );
+    expect(text(container)).not.toMatch(playtime);
   });
 
   it("Bento draws the art at the chosen opacity", () => {
@@ -432,29 +556,14 @@ describe("RecapCustomizePanel", () => {
     ).toBe("false");
   });
 
-  it("toggles the comparison", () => {
+  it("hides the hours", () => {
     const onChange = renderPanel(DEFAULT_RECAP_CUSTOMIZATION);
 
-    fireEvent.click(
-      screen.getByLabelText("mobile.wrapped.custom.showComparison"),
-    );
+    fireEvent.click(screen.getByLabelText("mobile.wrapped.custom.hideHours"));
 
     expect(onChange).toHaveBeenCalledWith({
       ...DEFAULT_RECAP_CUSTOMIZATION,
-      showComparison: true,
-    });
-  });
-
-  it("changes the extra figure", () => {
-    const onChange = renderPanel(DEFAULT_RECAP_CUSTOMIZATION);
-
-    fireEvent.click(
-      screen.getByLabelText("mobile.wrapped.custom.extra.reviewed"),
-    );
-
-    expect(onChange).toHaveBeenCalledWith({
-      ...DEFAULT_RECAP_CUSTOMIZATION,
-      extraStat: "reviewed",
+      hideHours: true,
     });
   });
 });
@@ -463,7 +572,9 @@ describe("RecapBackgroundControl", () => {
   const ranked = [game(1), game(2)];
 
   const renderControl = (
-    overrides: Partial<React.ComponentProps<typeof RecapBackgroundControl>> = {},
+    overrides: Partial<
+      React.ComponentProps<typeof RecapBackgroundControl>
+    > = {},
   ) => {
     const handlers = {
       onChange: vi.fn(),

@@ -64,6 +64,7 @@ import {
   type CaptureMomentValue,
   type CaptureSortValue,
 } from "../util/captureConstants";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 const VISIBILITY_LABEL_KEYS = {
   public: "captures.visibility.public",
@@ -150,7 +151,9 @@ function CoverThumb({ url, name, className, icon = "photo" }: CoverThumbProps) {
           src={imageUrl}
           alt={name}
           loading={"lazy"}
-          className={"pointer-events-none h-full w-full select-none object-cover"}
+          className={
+            "pointer-events-none h-full w-full select-none object-cover"
+          }
         />
       ) : (
         <span className={"text-muted grid h-full w-full place-items-center"}>
@@ -429,7 +432,7 @@ export function ProfileCapturesGalleryView({
     gameId !== null || moment !== "all" || debouncedSearch.trim().length > 0;
 
   if (profileQuery.isPending || summaryQuery.isPending) {
-    return <CenteredLoading message={t("captures.common.loading")} />;
+    return <PageSkeleton />;
   }
 
   if (profileQuery.isError || !profileQuery.data) {

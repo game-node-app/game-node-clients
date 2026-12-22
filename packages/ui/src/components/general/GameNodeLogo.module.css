@@ -1,0 +1,10 @@
+/* Dark ink wordmark: only on the Light theme's own surfaces. */
+:global(:root:not([data-theme="light"])) .light,
+:global([data-gn-scope]:not([data-gn-scope="light"])) .light {
+  display: none !important;
+}
+
+:global(:root[data-theme="light"])
+  .default:not(:global([data-gn-scope]:not([data-gn-scope="light"]) *)) {
+  display: none !important;
+}

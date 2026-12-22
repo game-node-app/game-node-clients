@@ -3,8 +3,10 @@
  */
 
 export * from "./HomeV5BringGames";
+export * from "./HomeV5CaptureFrame";
 export * from "./HomeV5Captures";
 export * from "./HomeV5RecentReviews";
 export * from "./HomeV5Trending";
 export * from "./HomeV5WhatToPlay";
 export * from "./mainModel";
+export * from "./useHomeV5CaptureRotation";

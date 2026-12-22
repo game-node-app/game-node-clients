@@ -1,9 +1,10 @@
 import { Box } from "@mantine/core";
-import { CenteredLoading, LibraryScreen, useUserProfile } from "@repo/ui";
+import { LibraryScreen, useUserProfile } from "@repo/ui";
 import { useRouter } from "next/router";
 import { useTranslation } from "@repo/locales";
 import { ProfileOpenGraph } from "@/components/general/ProfileOpenGraph";
 import { getSeoProfileProps, SeoProfileProps } from "@/util/seo";
+import { PageSkeleton } from "@repo/ui";
 
 export const getServerSideProps = getSeoProfileProps();
 
@@ -13,7 +14,7 @@ const Index = ({ seoProfile }: SeoProfileProps) => {
   const { userId } = router.query;
   useUserProfile(userId as string);
 
-  if (!userId) return <CenteredLoading />;
+  if (!userId) return <PageSkeleton />;
 
   return (
     <Box className="w-full min-w-0">

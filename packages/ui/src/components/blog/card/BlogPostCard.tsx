@@ -22,7 +22,8 @@ interface Props {
   post: BlogArticleDto;
   imageProps?: ImageProps;
   blogRoutePrefix: string;
-  categoryId?: string;
+  /** Off where a heading or filter already names the category. */
+  showCategory?: boolean;
   details?: ReactNode;
 }
 
@@ -33,7 +34,7 @@ interface Props {
 const BlogPostCard = ({
   post,
   blogRoutePrefix,
-  categoryId,
+  showCategory = true,
   details,
 }: Props) => {
   const imageUrl = post.cover.url;
@@ -57,7 +58,7 @@ const BlogPostCard = ({
           <Image src={imageUrl} alt={post.cover.alt} radius="md" />
         </AspectRatio>
         <Stack className={"gap-1.5 px-1"}>
-          <BlogPostCategoryLabel tags={post.tags} categoryId={categoryId} />
+          {showCategory && <BlogPostCategoryLabel tags={post.tags} />}
           <Title
             lineClamp={2}
             order={3}

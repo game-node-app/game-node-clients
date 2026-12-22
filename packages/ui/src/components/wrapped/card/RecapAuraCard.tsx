@@ -31,6 +31,11 @@ import {
 } from "#@/components/wrapped/card/recapCustomization";
 import { pickBackdropImage } from "#@/components/wrapped/card/recapBackdropImages";
 import { getPlatformShortName } from "#@/components/wrapped/util/recapPlatform";
+import {
+  formatRecapPlaytime,
+  getRecapHero,
+  getRecapPlayedKey,
+} from "#@/components/wrapped/card/recapHours";
 import { useTranslation } from "@repo/locales";
 
 const COVER_WIDTH = 230;
@@ -77,9 +82,6 @@ export function getAuraCoverLayout(
   }));
 }
 
-const GLASS_WIDTH = 468;
-const GLASS_HEIGHT = 236;
-
 /** `#RRGGBB` plus an alpha, as a CSS color. Falls back to the input. */
 function withAlpha(hex: string, alpha: number): string {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex);
@@ -88,49 +90,50 @@ function withAlpha(hex: string, alpha: number): string {
   return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
 }
 
-function GlassCard({
-  x,
-  y,
+/** A ranked game of the panel: its position, name and playtime. */
+function GameRow({
+  rank,
   label,
-  value,
+  name,
+  time,
   accent,
 }: {
-  accent: string;
-  x: number;
-  y: number;
+  rank: number;
   label: string;
-  value: string;
+  name: string;
+  time: string | undefined;
+  accent: string;
 }) {
   return (
     <div
+      className={"flex items-center"}
       style={{
-        ...at(x, y, GLASS_WIDTH, GLASS_HEIGHT),
-        boxSizing: "border-box",
-        borderRadius: 44,
-        background: `${RECAP_COLORS.panel}E6`,
-        border: `2px solid ${RECAP_COLORS.cream}1A`,
+        height: 164,
+        gap: 32,
+        borderBottom: `2px solid ${RECAP_COLORS.cream}1F`,
       }}
     >
-      <div
-        className={"truncate"}
-        style={{
-          ...at(40, 36, GLASS_WIDTH - 80),
-          ...monoStyle(22, accent),
-        }}
-      >
-        {label}
+      <div style={{ ...displayStyle(96, accent), width: 70 }}>{rank}</div>
+      <div className={"min-w-0 flex-1"}>
+        <div className={"truncate"} style={monoStyle(22)}>
+          {label}
+        </div>
+        <div
+          className={"truncate"}
+          style={{
+            ...displayStyle(48, RECAP_COLORS.cream),
+            lineHeight: 1.2,
+            marginTop: 8,
+          }}
+        >
+          {name}
+        </div>
       </div>
-      <div
-        className={"line-clamp-2"}
-        style={{
-          ...at(40, 86, GLASS_WIDTH - 80),
-          ...displayStyle(52, RECAP_COLORS.cream, 800),
-          lineHeight: 1.08,
-          overflowWrap: "anywhere",
-        }}
-      >
-        {value}
-      </div>
+      {time && (
+        <div className={"shrink-0"} style={monoStyle(30, RECAP_COLORS.cream)}>
+          {time}
+        </div>
+      )}
     </div>
   );
 }
@@ -138,7 +141,8 @@ function GlassCard({
 /**
  * Aura (Story, 1080x1920): a warm brand-colored glow on the dark ground behind
  * a tilted row of the top four covers, the hours as a huge accent figure and
- * four panel tiles.
+ * a panel with the two top games,
+ * the genre and one more fact.
  */
 export function RecapAuraCard({
   username,
@@ -159,29 +163,21 @@ export function RecapAuraCard({
   const backdropBlur = getBackdropBlur(RECAP_BACKDROP_BLUR.aura, custom);
   const extra = getRecapExtraStat(summary, custom);
   const showChange = !!custom?.showComparison && figures.changePercent != null;
-  const hoursText = `${formatHours(figures.hours)}h`;
+  const hoursText = getRecapHero(
+    `${formatHours(figures.hours)}h`,
+    figures.games,
+    custom,
+  );
   const hoursSize = fitFontSize(hoursText, 960, 380);
 
-  const tiles = [
+  const facts = [
     {
-      key: "top",
-      label: t("mobile.wrapped.card.topGame"),
-      value: ranked[0]?.game?.name ?? "-",
-    },
-    {
-      key: "second",
-      label: t("mobile.wrapped.card.secondGame"),
-      value: ranked[1]?.game?.name ?? "-",
-    },
-    {
-      key: "genre",
       label: t("mobile.wrapped.card.topGenre"),
       value: summary.topGenre?.name || "-",
     },
     Number(extra.value) > 0
-      ? { key: "extra", label: t(extra.labelKey), value: extra.value }
+      ? { label: t(extra.labelKey), value: extra.value }
       : {
-          key: "platform",
           label: t("mobile.wrapped.card.topPlatform"),
           value: getPlatformShortName(summary.topPlatform?.name) ?? "-",
         },
@@ -280,7 +276,7 @@ export function RecapAuraCard({
           textWrap: "balance",
         }}
       >
-        {t("mobile.wrapped.card.playedAcross", { count: figures.games })}
+        {t(getRecapPlayedKey(custom), { count: figures.games })}
       </div>
       {showChange && (
         <RecapChange
@@ -290,16 +286,70 @@ export function RecapAuraCard({
         />
       )}
 
-      {tiles.map(({ key, label, value }, index) => (
-        <GlassCard
-          key={key}
-          x={60 + (index % 2) * (GLASS_WIDTH + 24)}
-          y={1290 + Math.floor(index / 2) * (GLASS_HEIGHT + 24)}
-          label={label}
-          value={value}
+      {/* One panel, so the two games and the two facts read as a table. */}
+      <div
+        style={{
+          ...at(60, 1290, 960),
+          boxSizing: "border-box",
+          padding: "0 44px",
+          borderRadius: 44,
+          background: `${RECAP_COLORS.panel}E6`,
+          border: `2px solid ${RECAP_COLORS.cream}1A`,
+        }}
+      >
+        <GameRow
+          rank={1}
+          label={t("mobile.wrapped.card.topGame")}
+          name={ranked[0]?.game?.name ?? "-"}
+          time={
+            ranked[0]
+              ? formatRecapPlaytime(ranked[0].seconds, custom)
+              : undefined
+          }
           accent={accent}
         />
-      ))}
+        <GameRow
+          rank={2}
+          label={t("mobile.wrapped.card.secondGame")}
+          name={ranked[1]?.game?.name ?? "-"}
+          time={
+            ranked[1]
+              ? formatRecapPlaytime(ranked[1].seconds, custom)
+              : undefined
+          }
+          accent={accent}
+        />
+        <div className={"flex"} style={{ height: 160 }}>
+          {facts.map((fact, index) => (
+            <div
+              key={fact.label}
+              className={"flex min-w-0 flex-1 flex-col justify-center"}
+              style={
+                index > 0
+                  ? {
+                      paddingLeft: 40,
+                      borderLeft: `2px solid ${RECAP_COLORS.cream}1F`,
+                    }
+                  : { paddingRight: 40 }
+              }
+            >
+              <div className={"truncate"} style={monoStyle(22, accent)}>
+                {fact.label}
+              </div>
+              <div
+                className={"truncate"}
+                style={{
+                  ...displayStyle(46, RECAP_COLORS.cream),
+                  lineHeight: 1.2,
+                  marginTop: 8,
+                }}
+              >
+                {fact.value}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div
         className={"truncate"}

@@ -11,7 +11,7 @@ import { Box, Button, Text } from "@mantine/core";
 
 import { useTranslation } from "@repo/locales";
 
-/** Latest post as a hero, the next two as compact rows (side by side on `lg`). */
+/** Latest post as a full-width hero banner, the next two as compact rows under it. */
 const BlogPostsFeatured = () => {
   const { t } = useTranslation();
   const { data, isLoading, error, refetch } = useBlogPosts({
@@ -34,8 +34,8 @@ const BlogPostsFeatured = () => {
   if (!hero) return <Text>{t("blog.list.empty")}</Text>;
 
   return (
-    <Box className={"grid grid-cols-1 lg:grid-cols-3 gap-3"}>
-      <Box className={"lg:col-span-2 lg:row-span-2"}>
+    <Box className={"grid grid-cols-1 md:grid-cols-2 gap-3"}>
+      <Box className={"md:col-span-2"}>
         <BlogPostFeaturedCard post={hero} />
       </Box>
       {rest.map((post) => (

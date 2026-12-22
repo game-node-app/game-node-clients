@@ -38,6 +38,8 @@ export interface RecapCustomization {
   extraStat: RecapExtraStat;
   /** Whether the change against the previous period is drawn. Off by default. */
   showComparison: boolean;
+  /** Leaves every playtime out of the card. */
+  hideHours: boolean;
 }
 
 /** Art opacity each template uses until the user moves the slider. */
@@ -46,6 +48,16 @@ export const RECAP_BACKDROP_OPACITY = {
   dash: 0.95,
   bento: 0.95,
   aura: 0.95,
+  magazine: 0.95,
+  trading: 0.95,
+  podiumWide: 0.95,
+  magazineWide: 0.95,
+  tradingWide: 0.95,
+  leaderboardWide: 0.95,
+  mosaicWide: 0.95,
+  receipt: 0.95,
+  leaderboard: 0.95,
+  mosaic: 0.95,
   summary: 0.95,
 } as const;
 
@@ -55,6 +67,16 @@ export const RECAP_BACKDROP_BLUR = {
   dash: 5,
   bento: 5,
   aura: 5,
+  magazine: 0,
+  trading: 5,
+  podiumWide: 5,
+  magazineWide: 0,
+  tradingWide: 5,
+  leaderboardWide: 5,
+  mosaicWide: 5,
+  receipt: 5,
+  leaderboard: 5,
+  mosaic: 5,
   summary: 5,
 } as const;
 
@@ -85,6 +107,7 @@ export const DEFAULT_RECAP_CUSTOMIZATION: RecapCustomization = {
   accent: "brand",
   extraStat: "finished",
   showComparison: false,
+  hideHours: false,
 };
 
 export function getRecapAccent(custom?: RecapCustomization): string {

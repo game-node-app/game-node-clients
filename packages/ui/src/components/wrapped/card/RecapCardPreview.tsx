@@ -57,10 +57,7 @@ export function RecapCardPreview({
   return (
     <div ref={ref} className={"w-full flex justify-center"}>
       <div
-        className={cn(
-          "shrink-0 overflow-hidden rounded-md",
-          frameClassName,
-        )}
+        className={cn("shrink-0 overflow-hidden rounded-md", frameClassName)}
         style={{
           width: size.width * scale,
           height: size.height * scale,

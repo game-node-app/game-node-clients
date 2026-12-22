@@ -31,6 +31,9 @@ const mocks = vi.hoisted(() => ({
   useSupporterEntryHref: vi.fn(),
 }));
 
+vi.mock("../../../../../packages/ui/src/theme/AppThemeProvider", () => ({
+  useAppExperience: () => "default",
+}));
 vi.mock("@repo/locales", () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) =>
@@ -171,6 +174,67 @@ vi.mock(
       mocks.cards.push({ template: "bento", format, summary });
       return <div data-testid={"recap-bento-card"}>{format}</div>;
     },
+  }),
+);
+
+vi.mock(
+  "../../../../../packages/ui/src/components/wrapped/card/RecapReceiptCard",
+  () => ({
+    RecapReceiptCard: ({ format }: CardMockProps) => (
+      <div data-testid={"recap-receipt-card"}>{format}</div>
+    ),
+  }),
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/wrapped/card/RecapMosaicCard",
+  () => ({
+    RecapMosaicCard: ({ format }: CardMockProps) => (
+      <div data-testid={"recap-mosaic-card"}>{format}</div>
+    ),
+  }),
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/wrapped/card/RecapMagazineCard",
+  () => ({
+    RecapMagazineCard: ({ format }: CardMockProps) => (
+      <div data-testid={"recap-magazine-card"}>{format}</div>
+    ),
+  }),
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/wrapped/card/RecapTradingCard",
+  () => ({
+    RecapTradingCard: ({ format }: CardMockProps) => (
+      <div data-testid={"recap-trading-card"}>{format}</div>
+    ),
+  }),
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/wrapped/card/RecapFeedCards",
+  () => {
+    const card = (name: string) => {
+      const Card = ({ format }: CardMockProps) => (
+        <div data-testid={`recap-${name}-card`}>{format}</div>
+      );
+      return Card;
+    };
+    return {
+      RecapPodiumWideCard: card("podiumWide"),
+      RecapMagazineWideCard: card("magazineWide"),
+      RecapTradingWideCard: card("tradingWide"),
+      RecapMosaicWideCard: card("mosaicWide"),
+    };
+  },
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/wrapped/card/RecapLeaderboardCard",
+  () => ({
+    RecapLeaderboardCard: ({ format }: CardMockProps) => (
+      <div data-testid={"recap-leaderboard-card"}>{format}</div>
+    ),
+    RecapLeaderboardWideCard: ({ format }: CardMockProps) => (
+      <div data-testid={"recap-leaderboardWide-card"}>{format}</div>
+    ),
   }),
 );
 

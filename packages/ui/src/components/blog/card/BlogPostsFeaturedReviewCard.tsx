@@ -26,7 +26,7 @@ const BlogPostsFeaturedReviewCard = ({ post }: Props) => {
     <BlogPostCard
       post={post}
       blogRoutePrefix="/blog"
-      categoryId="review"
+      showCategory={false}
       details={
         <Stack gap={4} className="border-t border-line pt-2">
           {gameQuery.data?.name && (
