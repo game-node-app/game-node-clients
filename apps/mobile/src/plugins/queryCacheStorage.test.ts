@@ -11,16 +11,16 @@ vi.mock("@capacitor/core", () => ({
 vi.mock("@capacitor/filesystem", () => {
   const read = (path: string) => {
     const data = files.get(path);
-    if (data === undefined) throw new Error("File does not exist");
+    if (data === undefined)
+      throw Object.assign(new Error("File does not exist"), {
+        code: "OS-PLUG-FILE-0008",
+      });
     return data;
   };
   return {
     Directory: { Data: "DATA" },
     Encoding: { UTF8: "utf8" },
     Filesystem: {
-      stat: vi.fn(async ({ path }: { path: string }) => ({
-        size: read(path).length,
-      })),
       readFile: vi.fn(async ({ path }: { path: string }) => ({
         data: read(path),
       })),
@@ -37,6 +37,7 @@ vi.mock("@capacitor/filesystem", () => {
   };
 });
 
+const { Filesystem } = await import("@capacitor/filesystem");
 const { QueryCacheStorage } = await import("./queryCacheStorage");
 
 describe("iOS query cache storage", () => {
@@ -63,5 +64,20 @@ describe("iOS query cache storage", () => {
     await expect(
       QueryCacheStorage.remove({ name: "a.json" }),
     ).resolves.toBeUndefined();
+  });
+
+  it("reports a failure that is not a missing file", async () => {
+    const failure = Object.assign(new Error("I/O error"), {
+      code: "OS-PLUG-FILE-0013",
+    });
+    vi.mocked(Filesystem.readFile).mockRejectedValueOnce(failure);
+    vi.mocked(Filesystem.deleteFile).mockRejectedValueOnce(failure);
+
+    await expect(QueryCacheStorage.get({ name: "a.json" })).rejects.toBe(
+      failure,
+    );
+    await expect(QueryCacheStorage.remove({ name: "a.json" })).rejects.toBe(
+      failure,
+    );
   });
 });

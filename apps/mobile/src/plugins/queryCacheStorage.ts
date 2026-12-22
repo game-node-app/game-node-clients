@@ -16,21 +16,27 @@ const file = (name: string) => ({
   path: `query-cache/${name}`,
 });
 
-const exists = (name: string) =>
-  Filesystem.stat(file(name)).then(
-    () => true,
-    () => false,
-  );
+/** `@capacitor/filesystem`'s iOS code for a path that does not exist. */
+const NOT_FOUND = "OS-PLUG-FILE-0008";
+
+/** A missing file is an expected case; any other failure must reach the caller. */
+const rethrowUnlessMissing = (error: unknown) => {
+  if ((error as { code?: string }).code !== NOT_FOUND) throw error;
+};
 
 /** iOS has no native plugin yet: the same files, through `@capacitor/filesystem`. */
 const iosStorage: QueryCacheStoragePlugin = {
   async get({ name }) {
-    if (!(await exists(name))) return { value: null };
-    const { data } = await Filesystem.readFile({
-      ...file(name),
-      encoding: Encoding.UTF8,
-    });
-    return { value: data as string };
+    try {
+      const { data } = await Filesystem.readFile({
+        ...file(name),
+        encoding: Encoding.UTF8,
+      });
+      return { value: data as string };
+    } catch (error) {
+      rethrowUnlessMissing(error);
+      return { value: null };
+    }
   },
   async set({ name, value }) {
     await Filesystem.writeFile({
@@ -41,7 +47,7 @@ const iosStorage: QueryCacheStoragePlugin = {
     });
   },
   async remove({ name }) {
-    if (await exists(name)) await Filesystem.deleteFile(file(name));
+    await Filesystem.deleteFile(file(name)).catch(rethrowUnlessMissing);
   },
 };
 

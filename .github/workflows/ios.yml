@@ -66,8 +66,10 @@ jobs:
           # backgrounding it would hide the exit status and let the screenshot
           # pass against the home screen. The app's console output comes from
           # the `log show` collection below.
-          xcrun simctl launch --terminate-running-process "$udid" app.gamenode
+          # A simulator app is a process of the runner, so its pid can be probed.
+          pid=$(xcrun simctl launch --terminate-running-process "$udid" app.gamenode | awk '{print $NF}')
           sleep 25
+          kill -0 "$pid" || { echo "app.gamenode stopped within 25 s of launch"; exit 1; }
           xcrun simctl io "$udid" screenshot ios-simulator.png
       - name: Collect logs and the app bundle
         if: always()
