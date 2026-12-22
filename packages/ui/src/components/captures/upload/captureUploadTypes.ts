@@ -229,6 +229,17 @@ export interface CaptureUploadModalProps {
   ) => void;
   onNavigateManageCaptures?: () => void;
   onNavigateSupporter?: () => void;
+  /**
+   * Files to seed the queue with when the surface opens, e.g. when the upload
+   * was started from the post capture picker ("Enviar nova" or a drop).
+   */
+  initialFiles?: readonly File[];
+  /** The captures go into a post: they stay private until it is published. */
+  forPost?: boolean;
+  /** Reports whether the inline draft currently has queued content. */
+  onDraftContentChange?: (hasContent: boolean) => void;
+  /** Reports how many queued captures the inline draft currently holds. */
+  onDraftCountChange?: (count: number) => void;
 }
 
 export type CaptureUploadModalVariant = "auto" | "desktop" | "mobile";

@@ -134,6 +134,7 @@ vi.mock("@repo/ui", async () => {
         "captures-feed",
       ),
     CaptureUploadModal: () => null,
+    useRefreshFeedWhenCapturesReady: () => () => {},
     cn: (...classes: Array<string | false>) =>
       classes.filter(Boolean).join(" "),
     CenteredErrorMessage: ({ message }: { message: string }) =>

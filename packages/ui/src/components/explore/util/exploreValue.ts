@@ -15,6 +15,42 @@ export interface ExploreViewValue {
 }
 
 /**
+ * Query keys that belong to the games Explore screen (website filters, the
+ * selected period and the ranking view). Legacy `/explore?<key>=…` URLs and
+ * mobile deep links with one of these keys open `/explore/games`.
+ * `playerPerspectives` is kept for old tag links even though the screen does
+ * not parse it.
+ */
+export const EXPLORE_FILTER_QUERY_KEYS = [
+  "ids",
+  "status",
+  "category",
+  "themes",
+  "gameModes",
+  "platforms",
+  "genres",
+  "playerPerspectives",
+  "period",
+  "view",
+] as const;
+
+const EXPLORE_FILTER_QUERY_KEY_SET = new Set<string>(EXPLORE_FILTER_QUERY_KEYS);
+
+/** Whether a parsed query or `URLSearchParams` carries any Explore filter key. */
+export const hasExploreFilterQuery = (
+  query: URLSearchParams | Record<string, unknown>,
+): boolean => {
+  if (query instanceof URLSearchParams) {
+    return [...query.keys()].some((key) =>
+      EXPLORE_FILTER_QUERY_KEY_SET.has(key),
+    );
+  }
+  return Object.keys(query).some((key) =>
+    EXPLORE_FILTER_QUERY_KEY_SET.has(key),
+  );
+};
+
+/**
  * Games per ranking page. The API accepts at most 100, and 96 fills whole rows
  * in every ranking grid (4, 6 and 8 columns) so fewer "load more" rounds are
  * needed to keep scrolling.

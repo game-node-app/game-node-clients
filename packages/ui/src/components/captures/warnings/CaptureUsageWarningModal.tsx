@@ -13,7 +13,7 @@ export type CaptureUsageWarningAction = "delete" | "private" | "followers";
 
 export type CaptureUsageWarningThumbnail = Pick<
   CaptureResponseDto,
-  "id" | "imageUrl" | "storageKey" | "crop"
+  "id" | "imageUrl" | "storageKey" | "crop" | "reviewUsages" | "postUsages"
 >;
 
 export interface CaptureUsageWarningModalProps extends BaseModalProps {
@@ -34,6 +34,39 @@ const MAX_BULK_THUMBNAILS = 3;
  * restricting a used capture must be confirmed explicitly; the parent owns
  * the mutation and only performs it from `onConfirm`.
  */
+type UsageKind = "review" | "post" | "mixed";
+
+function deriveUsageKind(
+  captures: CaptureUsageWarningThumbnail[],
+): UsageKind {
+  let hasReview = false;
+  let hasPost = false;
+  for (const capture of captures) {
+    if ((capture.reviewUsages?.length ?? 0) > 0) hasReview = true;
+    if ((capture.postUsages?.length ?? 0) > 0) hasPost = true;
+  }
+  if (hasReview && hasPost) return "mixed";
+  if (hasPost) return "post";
+  return "review";
+}
+
+function deriveGameName(
+  captures: CaptureUsageWarningThumbnail[],
+  usage: UsageKind,
+  explicitGameName?: string,
+): string | undefined {
+  if (explicitGameName) return explicitGameName;
+  for (const capture of captures) {
+    const name =
+      usage === "post"
+        ? capture.postUsages?.[0]?.gameName
+        : capture.reviewUsages?.[0]?.gameName ??
+          capture.postUsages?.[0]?.gameName;
+    if (name) return name;
+  }
+  return undefined;
+}
+
 export function CaptureUsageWarningModal({
   opened,
   onClose,
@@ -47,49 +80,81 @@ export function CaptureUsageWarningModal({
   const { t } = useTranslation();
   const titleId = useId();
   const bodyId = useId();
+  const usage = deriveUsageKind(captures);
+  const resolvedGameName =
+    deriveGameName(captures, usage, gameName) ??
+    t("captures.common.unknownGame");
 
-  const title = t(
-    action === "delete"
-      ? bulk
-        ? "captures.warnings.deleteBulkTitle"
-        : "captures.warnings.deleteSingleTitle"
-      : action === "private"
-        ? bulk
-          ? "captures.warnings.privateBulkTitle"
-          : "captures.warnings.privateSingleTitle"
-        : bulk
-          ? "captures.warnings.followersBulkTitle"
-          : "captures.warnings.followersSingleTitle",
-  );
+  let title: string;
+  let body: string;
+  let confirmLabel: string;
 
-  const bodyKey =
-    action === "delete"
-      ? bulk
+  if (action === "delete") {
+    confirmLabel = t("captures.warnings.deleteConfirm");
+    if (usage === "post") {
+      title = bulk
+        ? t("captures.warnings.deletePostBulkTitle")
+        : t("captures.warnings.deletePostSingleTitle");
+      body = bulk
+        ? t("captures.warnings.deletePostBulkBody")
+        : t("captures.warnings.deletePostSingleBody", {
+            game: resolvedGameName,
+          });
+    } else if (usage === "mixed") {
+      title = t("captures.warnings.deleteMixedTitle");
+      body = t("captures.warnings.deleteMixedBody");
+    } else {
+      title = bulk
+        ? t("captures.warnings.deleteBulkTitle")
+        : t("captures.warnings.deleteSingleTitle");
+      const bodyKey = bulk
         ? "captures.warnings.deleteBulkBody"
-        : "captures.warnings.deleteSingleBody"
-      : action === "private"
-        ? bulk
-          ? "captures.warnings.privateBulkBody"
-          : "captures.warnings.privateSingleBody"
-        : bulk
-          ? "captures.warnings.followersBulkBody"
-          : "captures.warnings.followersSingleBody";
-
-  const body = bulk
-    ? t(bodyKey)
-    : t(bodyKey, { game: gameName ?? t("captures.common.unknownGame") });
-
-  const confirmLabel = t(
-    action === "delete"
-      ? "captures.warnings.deleteConfirm"
-      : action === "private"
-        ? bulk
-          ? "captures.warnings.privateBulkConfirm"
-          : "captures.warnings.privateConfirm"
-        : bulk
-          ? "captures.warnings.followersBulkConfirm"
-          : "captures.warnings.followersConfirm",
-  );
+        : "captures.warnings.deleteSingleBody";
+      body = bulk ? t(bodyKey) : t(bodyKey, { game: resolvedGameName });
+    }
+  } else if (action === "private") {
+    confirmLabel = bulk
+      ? t("captures.warnings.privateBulkConfirm")
+      : t("captures.warnings.privateConfirm");
+    title = bulk
+      ? t("captures.warnings.privateBulkTitle")
+      : t("captures.warnings.privateSingleTitle");
+    if (usage === "post") {
+      body = bulk
+        ? t("captures.warnings.privatePostBulkBody")
+        : t("captures.warnings.privatePostSingleBody", {
+            game: resolvedGameName,
+          });
+    } else if (usage === "mixed") {
+      body = t("captures.warnings.restrictMixedBody");
+    } else {
+      const bodyKey = bulk
+        ? "captures.warnings.privateBulkBody"
+        : "captures.warnings.privateSingleBody";
+      body = bulk ? t(bodyKey) : t(bodyKey, { game: resolvedGameName });
+    }
+  } else {
+    confirmLabel = bulk
+      ? t("captures.warnings.followersBulkConfirm")
+      : t("captures.warnings.followersConfirm");
+    title = bulk
+      ? t("captures.warnings.followersBulkTitle")
+      : t("captures.warnings.followersSingleTitle");
+    if (usage === "post") {
+      body = bulk
+        ? t("captures.warnings.followersPostBulkBody")
+        : t("captures.warnings.followersPostSingleBody", {
+            game: resolvedGameName,
+          });
+    } else if (usage === "mixed") {
+      body = t("captures.warnings.restrictMixedBody");
+    } else {
+      const bodyKey = bulk
+        ? "captures.warnings.followersBulkBody"
+        : "captures.warnings.followersSingleBody";
+      body = bulk ? t(bodyKey) : t(bodyKey, { game: resolvedGameName });
+    }
+  }
 
   const thumbnails = bulk
     ? captures.slice(0, MAX_BULK_THUMBNAILS)

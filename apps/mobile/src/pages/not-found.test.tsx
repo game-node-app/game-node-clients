@@ -7,6 +7,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import { createMemoryHistory } from "history";
 import { IonReactMemoryRouter } from "@ionic/react-router";
@@ -62,6 +63,7 @@ vi.mock("@/components/sidebar/MobileSidebarMenu.tsx", () => ({
 
 const PAGE_MODULES = [
   "explore",
+  "explore_games",
   "home",
   "library/library",
   "notifications",
@@ -78,7 +80,6 @@ const PAGE_MODULES = [
   "importer/source",
   "activity",
   "activity/detail",
-  "posts.tsx",
   "blog",
   "blog/detail",
   "blog/archive.tsx",
@@ -140,7 +141,6 @@ beforeAll(() => {
       // A few common routes import named page exports instead of defaults.
       return {
         default: Page,
-        PostsPage: Page,
         BlogPostsPage: Page,
         BlogPostDetailPage: Page,
         BlogPostsArchivePage: Page,
@@ -266,5 +266,116 @@ describe("mobile not-found route", () => {
 
     expect(screen.getByText("page:auth")).toBeTruthy();
     expect(screen.queryByText(NOT_FOUND_TEXT)).toBeNull();
+  });
+
+  it("renders the games screen inside the current tab", async () => {
+    await renderAt("/home/explore/games");
+
+    expect(await screen.findByText("page:explore_games")).toBeTruthy();
+    expect(screen.queryByText(NOT_FOUND_TEXT)).toBeNull();
+    expect(findBySlug).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["/home/posts?postId=post-1", "/home/explore"],
+    ["/home/captures?postId=post-1", "/home/explore"],
+    ["/library/posts?postId=post-1", "/library/explore"],
+  ])(
+    "redirects %s to the feed inside the same tab keeping postId",
+    async (path, expectedPathname) => {
+      const { history } = await renderAt(path);
+
+      expect(await screen.findByText("page:explore")).toBeTruthy();
+      expect(history.location).toMatchObject({
+        pathname: expectedPathname,
+        search: "?postId=post-1",
+      });
+      expect(screen.queryByText(NOT_FOUND_TEXT)).toBeNull();
+    },
+  );
+
+  it("renders the feed at the tab-prefixed explore route without leaving the tab", async () => {
+    const { history } = await renderAt("/home/explore?postId=post-1");
+
+    expect(await screen.findByText("page:explore")).toBeTruthy();
+    expect(history.location).toMatchObject({
+      pathname: "/home/explore",
+      search: "?postId=post-1",
+    });
+  });
+
+  it("returns to the home feed after switching tabs", async () => {
+    const { container, history } = await renderAt("/home/explore");
+    expect(await screen.findByText("page:explore")).toBeTruthy();
+
+    const explore = container.querySelector('ion-tab-button[tab="explore"]')!;
+    const home = container.querySelector('ion-tab-button[tab="home"]')!;
+    const clickTab = (tab: Element) =>
+      fireEvent(tab, new CustomEvent("ionTabButtonClick"));
+
+    clickTab(explore);
+    await waitFor(() =>
+      expect(history.location.pathname).toBe("/explore"),
+    );
+    clickTab(home);
+    await waitFor(() =>
+      expect(history.location.pathname).toBe("/home/explore"),
+    );
+    expect(screen.getByText("page:explore")).toBeTruthy();
+  });
+
+  it("opens /explore directly as the feed tab", async () => {
+    const { history } = await renderAt("/explore?postId=post-1");
+
+    expect(await screen.findByText("page:explore")).toBeTruthy();
+    expect(history.location).toMatchObject({
+      pathname: "/explore",
+      search: "?postId=post-1",
+    });
+  });
+
+  it("clears the pinned post when leaving Explore and tapping its tab again", async () => {
+    const { container, history } = await renderAt("/explore?postId=post-1");
+    const home = container.querySelector('ion-tab-button[tab="home"]')!;
+    const explore = container.querySelector('ion-tab-button[tab="explore"]')!;
+
+    fireEvent(home, new CustomEvent("ionTabButtonClick"));
+    expect(await screen.findByText("page:home")).toBeTruthy();
+
+    fireEvent(explore, new CustomEvent("ionTabButtonClick"));
+    expect(await screen.findByText("page:explore")).toBeTruthy();
+    await waitFor(() => {
+      expect(history.location.pathname).toBe("/explore");
+      expect(history.location.search).toBe("");
+    });
+  });
+
+  it("clears the pinned post when re-tapping the active Explore tab", async () => {
+    const { container, history } = await renderAt("/explore?postId=post-1");
+    const explore = container.querySelector('ion-tab-button[tab="explore"]')!;
+
+    fireEvent(explore, new CustomEvent("ionTabButtonClick"));
+
+    await waitFor(() => {
+      expect(history.location.pathname).toBe("/explore");
+      expect(history.location.search).toBe("");
+    });
+    expect(screen.getByText("page:explore")).toBeTruthy();
+  });
+
+  it("keeps /explore/search on the search screen", async () => {
+    await renderAt("/explore/search");
+
+    expect(await screen.findByText("page:search.tsx")).toBeTruthy();
+  });
+
+  it("returns to home when going back from the games screen", async () => {
+    const { history } = await renderAt("/home");
+
+    expect(await screen.findByText("page:home")).toBeTruthy();
+    act(() => history.push("/home/explore/games"));
+    expect(await screen.findByText("page:explore_games")).toBeTruthy();
+    act(() => history.goBack());
+    expect(await screen.findByText("page:home")).toBeTruthy();
   });
 });

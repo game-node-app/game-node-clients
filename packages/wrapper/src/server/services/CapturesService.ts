@@ -296,7 +296,7 @@ export class CapturesService {
     /**
      * @param criteria `following` limits the feed to followed profiles
      * @param cursor Opaque keyset cursor returned by the previous page's `nextCursor`
-     * @param offset
+     * @param offset To page by offset, send 0 on the first page. Without it, a page can hold fewer than `limit` groups: continue with `cursor`
      * @param limit
      * @returns PaginatedCaptureFeedResponseDto
      * @throws ApiError

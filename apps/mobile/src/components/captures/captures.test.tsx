@@ -14,7 +14,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   ApiError,
   CapturesService,
-  ProfileService,
   type CaptureFeedGroupDto,
   type CaptureResponseDto,
   type ShowcaseSlotResponseDto,
@@ -33,6 +32,7 @@ import {
   isCaptureDailyLimitError,
   isCaptureQuotaExceededError,
 } from "../../../../../packages/ui/src/components/captures/hooks/useCaptureMutations";
+import { getCaptureShareUrl } from "../../../../../packages/ui/src/components/captures/util/captureConstants";
 import { CaptureShowcaseGrid } from "../../../../../packages/ui/src/components/captures/showcase/CaptureShowcaseGrid";
 import { UIProvider } from "../../../../../packages/ui/src/context/UIProvider";
 import type { LinkComponentProps } from "../../../../../packages/ui/src/util/link";
@@ -97,6 +97,9 @@ vi.mock("@repo/locales", () => {
       "Depois das {{threshold}} h · você está com {{viewerHours}} h · Toque para revelar",
     "captures.feed.spoilerSubtitleNoHours":
       "Marcado como spoiler · Toque para revelar",
+    "feed.card.spoilerHours":
+      "Após {{threshold}}h · você tem {{viewerHours}}h",
+    "feed.card.spoilerReveal": "Revelar",
     "captures.feed.seeAll": "Ver feed de capturas",
   };
 
@@ -511,39 +514,26 @@ describe("CaptureFeedCard", () => {
     vi.restoreAllMocks();
   });
 
-  it("shares the author's public address instead of the id page", async () => {
-    vi.spyOn(
-      ProfileService,
-      "profileControllerFindOneByIdV1",
-    ).mockResolvedValue({
-      userId: "u1",
-      username: "alice",
-      slug: "alice",
-      avatar: null,
-      banner: null,
-    } as never);
+  it("shares the capture on screen", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: { writeText },
     });
 
-    const { queryClient } = renderWithProviders(
+    renderWithProviders(
       <CaptureFeedCard
         group={makeGroup([makeCapture()])}
         onOpenViewer={vi.fn()}
       />,
     );
-    await waitFor(() =>
-      expect(
-        queryClient.getQueryData(["userProfile", "u1", null]),
-      ).toBeTruthy(),
-    );
 
     fireEvent.click(screen.getByRole("button", { name: "actions.share" }));
 
     await waitFor(() =>
-      expect(writeText).toHaveBeenCalledWith("https://gamenode.app/alice"),
+      expect(writeText).toHaveBeenCalledWith(
+        getCaptureShareUrl("capture-1"),
+      ),
     );
   });
 
@@ -588,7 +578,7 @@ describe("CaptureFeedCard", () => {
     );
 
     expect(screen.getByText("Spoiler de Outer Wilds")).toBeTruthy();
-    expect(screen.getByText(/Depois das 5 h/)).toBeTruthy();
+    expect(screen.getByText(/Após 5h/)).toBeTruthy();
     expect(container.querySelector('img[alt="Cena secreta"]')).toBeNull();
 
     fireEvent.click(screen.getByText("Spoiler de Outer Wilds"));
@@ -688,7 +678,7 @@ describe("HomeCapturesShowcase", () => {
     vi.restoreAllMocks();
   });
 
-  it("links to /captures, renders the editorial mosaic, and opens the viewer on click", async () => {
+  it("links to the feed at /explore, renders the editorial mosaic, and opens the viewer on click", async () => {
     const first = makeCapture({ id: "home-1", caption: "Luz no horizonte" });
     const second = makeCapture({ id: "home-2", caption: "Outro ângulo" });
     const group = makeGroup([first, second], { id: "grp-1" });
@@ -709,7 +699,7 @@ describe("HomeCapturesShowcase", () => {
     );
 
     const feedLink = screen.getByRole("link", { name: "Ver feed de capturas" });
-    expect(feedLink.getAttribute("href")).toBe("/captures");
+    expect(feedLink.getAttribute("href")).toBe("/explore");
 
     const tileButton = await screen.findByRole("button", {
       name: "Outer Wilds — alice",

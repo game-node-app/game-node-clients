@@ -16,7 +16,7 @@ import {
   StatisticsService,
 } from "@repo/wrapper/server";
 import { useInfiniteTrendingGames } from "../../../../../packages/ui/src/components/statistics/hooks/useInfiniteTrendingGames";
-import ExplorePage from "../../pages/explore";
+import ExplorePage from "../../pages/explore_games";
 const completed = vi.hoisted(() => vi.fn());
 vi.mock("@repo/ui", async () => ({
   ...(await vi.importActual<typeof import("@repo/ui")>("@repo/ui")),

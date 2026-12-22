@@ -273,7 +273,8 @@ const MobileSidebarMenu = () => {
               title={t("navigation.posts")}
               Icon={IconMessage}
               onClick={closeMenu}
-              href={`/posts`}
+              href={"/explore"}
+              absolute
             />
             <MobileSidebarButton
               title={t("navigation.activity")}

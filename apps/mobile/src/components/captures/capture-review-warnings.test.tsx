@@ -978,3 +978,125 @@ describe("ProfileCapturesGalleryView bulk usage warnings", () => {
     });
   });
 });
+
+describe("Post usage warnings", () => {
+  const postUsage = [{ postId: "post-1", gameId: 1, gameName: "Outer Wilds" }];
+
+  it("warns before deleting a capture used in a post", async () => {
+    signIn("u1");
+    const capture = makeCapture({
+      profileUserId: "u1",
+      postUsages: postUsage,
+    });
+    mockViewerServices(capture);
+    const deleteSpy = vi
+      .spyOn(CapturesService, "capturesControllerRemoveV1")
+      .mockResolvedValue(undefined);
+
+    renderWithProviders(
+      <CaptureViewerModal opened onClose={vi.fn()} captures={[capture]} />,
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: "Mostrar mais" }).length,
+      ).toBeGreaterThan(0),
+    );
+    await openViewerDeleteModal();
+
+    await expectWarningCopy(
+      "Apagar captura usada em um post?",
+      "Ela também sai do seu post sobre Outer Wilds.",
+    );
+    expect(deleteSpy).not.toHaveBeenCalled();
+    fireEvent.click(warningAction("confirm")!);
+    await waitFor(() => expect(deleteSpy).toHaveBeenCalledTimes(1));
+  });
+
+  it("warns before making a post-used capture private or followers-only", async () => {
+    const capture = makeCapture({
+      id: "capture-1",
+      profileUserId: "u1",
+      caption: "Minha legenda",
+      postUsages: postUsage,
+    });
+    const updateSpy = vi
+      .spyOn(CapturesService, "capturesControllerUpdateV1")
+      .mockResolvedValue({ ...capture, visibility: "private" as never });
+
+    renderWithProviders(
+      <CaptureEditModal opened onClose={vi.fn()} capture={capture} />,
+    );
+
+    fireEvent.click(screen.getByRole("radio", { name: "Só eu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await expectWarningCopy(
+      "Deixar esta captura privada?",
+      "Ela sai do seu post sobre Outer Wilds até voltar a ser pública.",
+    );
+    expect(updateSpy).not.toHaveBeenCalled();
+    fireEvent.click(warningAction("cancel")!);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Seguidores" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await expectWarningCopy(
+      "Deixar esta captura visível só para seguidores?",
+      "Só seus seguidores ainda vão vê-la no seu post sobre Outer Wilds.",
+    );
+    expect(updateSpy).not.toHaveBeenCalled();
+    fireEvent.click(warningAction("confirm")!);
+    await waitFor(() => expect(updateSpy).toHaveBeenCalledTimes(1));
+    expect(updateSpy).toHaveBeenCalledWith("capture-1", {
+      caption: "Minha legenda",
+      moments: [],
+      isSpoiler: false,
+      spoilerThresholdMinutes: null,
+      visibility: "followers",
+    });
+  });
+
+  it("warns on bulk delete when captures are used in posts", async () => {
+    signIn("u1");
+    const usedInPost = makeCapture({
+      id: "post-used",
+      caption: "Post shot",
+      postUsages: postUsage,
+    });
+    const plain = makeCapture({
+      id: "plain-1",
+      caption: "Plain shot",
+      imageUrl: "https://cdn.test/captures/plain.png",
+    });
+    const bulkSpy = mockGalleryServices([usedInPost, plain]);
+
+    renderWithProviders(
+      <ProfileCapturesGalleryView userId="u1" onOpenViewer={vi.fn()} />,
+    );
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: "selecionadas" }).length,
+      ).toBeGreaterThan(0),
+    );
+
+    selectGalleryCapture("Post shot");
+    selectGalleryCapture("Plain shot");
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+
+    await expectWarningCopy(
+      "Apagar capturas usadas em posts?",
+      "Elas também saem dos seus posts.",
+    );
+    expect(
+      document.querySelectorAll(
+        '[data-slot="capture-usage-warning-thumbnail"]',
+      ),
+    ).toHaveLength(1);
+    expect(bulkSpy).not.toHaveBeenCalled();
+    fireEvent.click(warningAction("confirm")!);
+    await waitFor(() => expect(bulkSpy).toHaveBeenCalledTimes(1));
+    expect(bulkSpy).toHaveBeenCalledWith({
+      captureIds: ["post-used", "plain-1"],
+      action: "delete",
+    });
+  });
+});

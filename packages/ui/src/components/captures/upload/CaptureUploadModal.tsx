@@ -49,7 +49,6 @@ import {
 import { getErrorMessage } from "#@/util/getErrorMessage";
 import { cn, Modal } from "#@/util";
 import { authClient } from "#@/components/auth/authClient";
-import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { CapturePhotoEditorModal } from "../edit/CapturePhotoEditorModal";
 import { isCaptureEditSupported } from "../util/captureEditRenderer";
 import { formatViewerDate } from "../viewer/captureViewerUtils";
@@ -78,6 +77,7 @@ import {
   type CaptureMomentValue,
   type CaptureVisibilityValue,
 } from "../util/captureConstants";
+import { ComposerAuthorRow } from "./ComposerAuthorRow";
 import { CaptureGamePickerPopover } from "./CaptureGamePickerPopover";
 import { CaptureUploadRow } from "./CaptureUploadRow";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
@@ -215,6 +215,10 @@ function CaptureUploadDesktopContent({
   onPublished,
   onNavigateManageCaptures,
   onNavigateSupporter,
+  initialFiles,
+  forPost = false,
+  onDraftContentChange,
+  onDraftCountChange,
 }: CaptureUploadModalProps & { inline?: boolean }) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
@@ -222,8 +226,28 @@ function CaptureUploadDesktopContent({
   const viewerProfile = useUserProfile(viewerId);
   const session = authClient.useSession();
   const viewerUsername = viewerProfile.data?.username || session.data?.user.name;
-  const queue = useCaptureUploadQueue({ defaultGame });
+  const queue = useCaptureUploadQueue({ defaultGame, forPost });
+  const sendLabel = (count: number) =>
+    forPost
+      ? t("captures.upload.send", { count })
+      : inline && queue.publishableItems.length === queue.items.length
+        ? t("feed.composer.publish")
+        : t("captures.upload.publishReady", { count });
   const { addFiles } = queue;
+  const initialFilesAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (initialFilesAppliedRef.current) return;
+    initialFilesAppliedRef.current = true;
+    if (initialFiles && initialFiles.length > 0) {
+      addFiles([...initialFiles], "upload");
+    }
+  }, [addFiles, initialFiles]);
+
+  useEffect(() => {
+    onDraftContentChange?.(queue.items.length > 0);
+    onDraftCountChange?.(queue.items.length);
+  }, [onDraftContentChange, onDraftCountChange, queue.items.length]);
 
   const [pinToShowcase, setPinToShowcase] = useState(defaultPinToShowcase);
   const [steamPanel, setSteamPanel] = useState<SteamPanelState>({
@@ -349,7 +373,10 @@ function CaptureUploadDesktopContent({
     queue.failedItems.length > 0 ||
     publishedTotal > 0;
   const showPublishButton =
-    !showQuotaCard && !isSettling && queue.publishableItems.length > 0;
+    !showQuotaCard &&
+    !isSettling &&
+    (queue.publishableItems.length > 0 ||
+      (inline && queue.items.length > 0 && !hasBackgroundWork));
   const showDoneButton =
     !showQuotaCard &&
     !isSettling &&
@@ -362,8 +389,11 @@ function CaptureUploadDesktopContent({
   const pendingFooterCount = queue.items.filter(
     (item) => item.status !== "published" && item.status !== "processing",
   ).length;
+  // The inline draft shows its photos, so it says what is missing instead.
+  const showFooterNeedsGame =
+    inline && queue.items.some((item) => item.status === "needs_game");
   const showFooterPending =
-    queue.items.length > 0 && pendingFooterCount > 0;
+    !inline && queue.items.length > 0 && pendingFooterCount > 0;
   const showFooterUpsell =
     queue.items.length > 0 && queue.quota != null && queue.quota.isSupporter === false;
   const footerSummaryPublished = Math.max(
@@ -546,6 +576,15 @@ function CaptureUploadDesktopContent({
     if (outcome.published.length === 0) return;
 
     onPublished?.(outcome.published);
+    // The next step is in the picker below, so nothing is left to do here.
+    if (
+      forPost &&
+      outcome.failed.length === 0 &&
+      !outcome.quotaBlocked &&
+      outcome.remainingCount === 0
+    ) {
+      onClose();
+    }
   };
 
   const handlePublish = async () => {
@@ -859,43 +898,20 @@ function CaptureUploadDesktopContent({
   const draftPost =
     activeItem != null ? (
       <article className={"flex flex-col gap-3"} data-slot={"capture-draft-post"}>
-        <header className={"flex items-center gap-3"}>
-          <span
-            className={"border-brand block shrink-0 rounded-full border-2 p-0.5"}
-          >
-            <UserAvatar
-              userId={viewerId ?? undefined}
-              size={34}
-              radius={"xl"}
-              name={viewerUsername}
-            />
-          </span>
-          <div className={"min-w-0 flex-1"}>
-            <p className={"text-foreground m-0 truncate text-sm font-semibold"}>
-              {viewerUsername}
-              <span className={"text-dimmed font-normal"}>
-                {" · "}
-                {t("captures.upload.draftNow")}
-              </span>
-            </p>
-            <CaptureGamePickerPopover
-              size={"xs"}
-              value={activeGame}
-              onSelect={(game) =>
-                queue.assignGame(activeItem.localId, game)
-              }
-              quickSuggestions={queue.quickSuggestions}
-              className={"mt-0.5"}
-            />
-          </div>
-          <span
-            className={
-              "border-line bg-paper-2 text-muted shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium"
-            }
-          >
-            {t("captures.upload.draftBadge")}
-          </span>
-        </header>
+        <ComposerAuthorRow
+          userId={viewerId}
+          username={viewerUsername}
+          showDraftBadge
+        >
+          <CaptureGamePickerPopover
+            size={"xs"}
+            appearance={"composer"}
+            value={activeGame}
+            onSelect={(game) => queue.assignGame(activeItem.localId, game)}
+            quickSuggestions={queue.quickSuggestions}
+            className={"mt-1"}
+          />
+        </ComposerAuthorRow>
 
         <div
           className={
@@ -1236,7 +1252,7 @@ function CaptureUploadDesktopContent({
       onDragLeave={handleFileDragLeave}
       onDrop={handleFileDrop}
     >
-      {(!inline || isEmptyInitial) && (
+      {!inline && (
       <header
         className={
           "border-line flex items-start justify-between gap-4 border-b px-6 py-4"
@@ -1244,14 +1260,10 @@ function CaptureUploadDesktopContent({
       >
         <div className={"min-w-0"}>
           <p className={"text-foreground m-0 text-lg font-semibold"}>
-            {inline
-              ? t("captures.upload.composerTitle")
-              : t("captures.upload.title")}
+            {t("captures.upload.title")}
           </p>
           <p className={"text-muted m-0 mt-0.5 text-xs"}>
-            {inline
-              ? t("captures.upload.composerSubtitle")
-              : t("captures.upload.subtitle")}
+            {t("captures.upload.subtitle")}
           </p>
         </div>
         <CloseButton
@@ -1392,9 +1404,12 @@ function CaptureUploadDesktopContent({
                     "text-foreground m-0 mt-3 text-base font-semibold"
                   }
                 >
-                  {t("captures.upload.publishedSuccess", {
-                    count: publishedTotal,
-                  })}
+                  {t(
+                    forPost
+                      ? "captures.upload.sent"
+                      : "captures.upload.publishedSuccess",
+                    { count: publishedTotal },
+                  )}
                 </p>
               </div>
             ) : (
@@ -1646,41 +1661,49 @@ function CaptureUploadDesktopContent({
                       </div>
 
                       <div className={"border-line space-y-4 border-t pt-4"}>
-                        <div>
-                          <span className={"text-foreground mb-1.5 block text-sm font-medium"}>
-                            {t("captures.visibility.label")}
-                          </span>
-                          <SegmentedControl
-                            fullWidth
-                            size={"sm"}
-                            value={visibility}
-                            disabled={!activeItem}
-                            onChange={(value) => {
-                              if (!activeItem) return;
+                        {forPost ? (
+                          <p className={"text-muted m-0 text-sm"}>
+                            {t("captures.upload.forPostPrivacy")}
+                          </p>
+                        ) : (
+                          <>
+                            <div>
+                              <span className={"text-foreground mb-1.5 block text-sm font-medium"}>
+                                {t("captures.visibility.label")}
+                              </span>
+                              <SegmentedControl
+                                fullWidth
+                                size={"sm"}
+                                value={visibility}
+                                disabled={!activeItem}
+                                onChange={(value) => {
+                                  if (!activeItem) return;
 
-                              queue.updateItem(activeItem.localId, {
-                                visibility: value as CaptureVisibilityValue,
-                              });
-                            }}
-                            data={VISIBILITY_OPTIONS.map((option) => ({
-                              value: option,
-                              label: t(getVisibilityLabelKey(option)),
-                            }))}
-                          />
-                        </div>
+                                  queue.updateItem(activeItem.localId, {
+                                    visibility: value as CaptureVisibilityValue,
+                                  });
+                                }}
+                                data={VISIBILITY_OPTIONS.map((option) => ({
+                                  value: option,
+                                  label: t(getVisibilityLabelKey(option)),
+                                }))}
+                              />
+                            </div>
 
-                        <div className={"flex items-center justify-between gap-3"}>
-                          <span className={"text-foreground text-sm"}>
-                            {t("captures.upload.pinOnPublish")}
-                          </span>
-                          <Switch
-                            checked={pinToShowcase}
-                            aria-label={t("captures.upload.pinOnPublish")}
-                            onChange={(event) =>
-                              setPinToShowcase(event.currentTarget.checked)
-                            }
-                          />
-                        </div>
+                            <div className={"flex items-center justify-between gap-3"}>
+                              <span className={"text-foreground text-sm"}>
+                                {t("captures.upload.pinOnPublish")}
+                              </span>
+                              <Switch
+                                checked={pinToShowcase}
+                                aria-label={t("captures.upload.pinOnPublish")}
+                                onChange={(event) =>
+                                  setPinToShowcase(event.currentTarget.checked)
+                                }
+                              />
+                            </div>
+                          </>
+                        )}
 
                         <div>
                           <div
@@ -1786,7 +1809,7 @@ function CaptureUploadDesktopContent({
               />
             </>
           )}
-          {(showFooterPending || showFooterUpsell) && (
+          {(showFooterPending || showFooterUpsell || showFooterNeedsGame) && (
             <div
               className={
                 "text-muted mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs"
@@ -1799,7 +1822,12 @@ function CaptureUploadDesktopContent({
                   })}
                 </span>
               )}
-              {showFooterPending && showFooterUpsell && (
+              {showFooterNeedsGame && (
+                <span className={"text-status-warning-text"}>
+                  {t("captures.upload.needsGameBadge")}
+                </span>
+              )}
+              {(showFooterPending || showFooterNeedsGame) && showFooterUpsell && (
                 <span aria-hidden>·</span>
               )}
               {showFooterUpsell && (
@@ -1848,9 +1876,12 @@ function CaptureUploadDesktopContent({
                 )}
                 {footerSummaryPublished > 0 && !showSuccessPanel && (
                   <span>
-                    {t("captures.upload.summaryPublished", {
-                      count: footerSummaryPublished,
-                    })}
+                    {t(
+                      forPost
+                        ? "captures.upload.sent"
+                        : "captures.upload.summaryPublished",
+                      { count: footerSummaryPublished },
+                    )}
                   </span>
                 )}
                 {queue.failedItems.length > 0 && (
@@ -1895,9 +1926,9 @@ function CaptureUploadDesktopContent({
               onClick={() => void handlePublish()}
               disabled={queue.publishableItems.length === 0}
             >
-              {t("captures.upload.publishReady", {
-                count: queue.publishableItems.length,
-              })}
+              {queue.publishableItems.length > 0
+                ? sendLabel(queue.publishableItems.length)
+                : t("feed.composer.publish")}
             </Button>
           )}
           {!showQuotaCard && isSettling && (

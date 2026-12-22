@@ -182,7 +182,7 @@ export function LibraryHeader({ className }: LibraryHeaderProps) {
               {t("library.header.addGame")}
             </button>
           ) : (
-            <Link href="/explore" className={PRIMARY_BUTTON_CLASS}>
+            <Link href="/search" className={PRIMARY_BUTTON_CLASS}>
               <IconPlus size={16} aria-hidden />
               {t("library.header.addGame")}
             </Link>

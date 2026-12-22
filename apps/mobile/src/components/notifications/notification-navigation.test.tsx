@@ -30,7 +30,7 @@ describe("navigateToNotificationTarget", () => {
   });
 
   it.each([
-    ["post", "/posts?postId=post-456", { type: "post", id: "post-456" }],
+    ["post", "/explore?postId=post-456", { type: "post", id: "post-456" }],
     [
       "capture",
       "/captures/capture-123",

@@ -5,15 +5,18 @@ import {
 import { useRenderedComments } from "#@/components/comment/hooks/useRenderedComments";
 import { GameViewPagination } from "#@/components/game/view/GameViewPagination";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
-import { LoadingOverlay, Stack } from "@mantine/core";
+import { LoadingOverlay, Stack, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useState } from "react";
 
-type Props = Omit<UseCommentsProps, "limit" | "offset">;
+type Props = Omit<UseCommentsProps, "limit" | "offset"> & {
+  /** Shown when there are no comments. */
+  emptyMessage?: string;
+};
 
 const COMMENTS_LIST_VIEW_DEFAULT_LIMIT = 10;
 
-const CommentsListView = ({ ...hookProps }: Props) => {
+const CommentsListView = ({ emptyMessage, ...hookProps }: Props) => {
   const { t } = useTranslation();
   const [offset, setOffset] = useState(0);
   const offsetAsPage =
@@ -45,6 +48,11 @@ const CommentsListView = ({ ...hookProps }: Props) => {
       )}
       <LoadingOverlay visible={commentsQuery.isLoading} />
       {items}
+      {emptyMessage && commentsQuery.data?.data.length === 0 && offset === 0 && (
+        <Text className={"text-muted py-6 text-center text-sm"}>
+          {emptyMessage}
+        </Text>
+      )}
       {shouldShowPagination && (
         <GameViewPagination
           page={offsetAsPage}

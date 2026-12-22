@@ -312,7 +312,7 @@ describe("CaptureSavedView", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Explorar capturas" }));
 
-    expect(push).toHaveBeenCalledWith("/captures");
+    expect(push).toHaveBeenCalledWith("/explore");
   });
 
   it("shows the error state and retries the saved list", async () => {

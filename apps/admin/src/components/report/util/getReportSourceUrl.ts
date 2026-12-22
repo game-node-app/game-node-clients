@@ -31,7 +31,7 @@ export function getReportSourceUrl(
         ? `/game/${snapshot.gameId}?tab=reviews`
         : undefined;
     case ReportDetailDto.sourceType.POST:
-      return `/posts?postId=${detail.targetId}`;
+      return `/explore?postId=${detail.targetId}`;
     case ReportDetailDto.sourceType.REVIEW_COMMENT:
       return snapshot.gameId != null && snapshot.rootId
         ? `/game/${snapshot.gameId}?tab=reviews`
@@ -41,7 +41,7 @@ export function getReportSourceUrl(
         ? `/activity/detail/${snapshot.rootId}`
         : undefined;
     case ReportDetailDto.sourceType.POST_COMMENT:
-      return snapshot.rootId ? `/posts?postId=${snapshot.rootId}` : undefined;
+      return snapshot.rootId ? `/explore?postId=${snapshot.rootId}` : undefined;
     case ReportDetailDto.sourceType.CAPTURE:
       return `/captures/${detail.targetId}`;
     case ReportDetailDto.sourceType.CAPTURE_COMMENT:

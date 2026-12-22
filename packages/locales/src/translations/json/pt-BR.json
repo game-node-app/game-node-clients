@@ -1008,7 +1008,7 @@
       "share": "Compartilhar",
       "linkCopied": "Link copiado para a área de transferência",
       "hoursPlayed": "{{hours}}h de jogo",
-      "atHours": "aos {{hours}}h",
+      "atHours": "com {{hours}}h de jogo",
       "atHoursFull": "Aos {{hours}}h de jogo",
       "supporter": "Supporter",
       "loading": "Carregando capturas...",
@@ -1311,8 +1311,6 @@
       "draftBadge": "Rascunho · só você vê",
       "draftNow": "agora",
       "draftNoGame": "Escolha o jogo ao lado",
-      "composerTitle": "Nova postagem",
-      "composerSubtitle": "Monte a postagem: ela só aparece para os outros quando você publicar.",
       "dropzoneHeading": "Arraste suas capturas até aqui",
       "dropzoneBrowse": "Escolher arquivos",
       "dropzonePasteHint": "ou cole com Ctrl+V",
@@ -1357,7 +1355,8 @@
       "spoilerThresholdHours": "Horas de jogo",
       "pinOnPublish": "Fixar na vitrine ao publicar",
       "quotaBar": "{{used}} de {{limit}} usados",
-      "publishReady": "Publicar {{count}} prontas",
+      "publishReady_one": "Publicar {{count}} pronta",
+      "publishReady_other": "Publicar {{count}} prontas",
       "publishOne": "Publicar captura",
       "mobilePickerTitle": "Adicionar capturas",
       "mobilePrivacyNote": "O GameNode acessa só as fotos que você escolher.",
@@ -1365,7 +1364,8 @@
       "mobileTakePhoto": "Tirar foto",
       "mobileNext": "Próximo ({{count}})",
       "mobileReadySummary": "{{ready}} de {{total}} prontas",
-      "mobilePublishTitle": "Publicar {{count}} capturas",
+      "mobilePublishTitle_one": "Publicar {{count}} captura",
+      "mobilePublishTitle_other": "Publicar {{count}} capturas",
       "mobileSuggestedLibrary": "Sugerido pela biblioteca · você joga há {{hours}} h",
       "mobileChange": "Trocar",
       "mobileSpoilerHint": "Desfoca abaixo de {{hours}} h · Toque para editar",
@@ -1378,8 +1378,10 @@
       "summaryUploading": "{{count}} enviando",
       "summaryWaiting": "{{count}} aguardando",
       "summaryProcessing": "{{count}} processando",
-      "summaryReady": "{{count}} prontas",
-      "summaryPublished": "{{count}} publicadas",
+      "summaryReady_one": "{{count}} pronta",
+      "summaryReady_other": "{{count}} prontas",
+      "summaryPublished_one": "{{count}} publicada",
+      "summaryPublished_other": "{{count}} publicadas",
       "summaryFailed": "{{count}} com falha",
       "waitingHint": "Aguardando o processamento acompanhar…",
       "backgroundHint": "Você pode fechar esta janela. O processamento continua em segundo plano e as capturas aparecem na sua galeria conforme ficam prontas.",
@@ -1400,7 +1402,12 @@
       "supporterUpsellShort": "Supporter oferece 50 GB e 4K",
       "statusFailed": "Falhou",
       "editPhoto": "Editar {{name}}",
-      "selectCapture": "Selecionar {{name}}"
+      "selectCapture": "Selecionar {{name}}",
+      "send_one": "Enviar {{count}} foto",
+      "send_other": "Enviar {{count}} fotos",
+      "sent_one": "{{count}} foto enviada",
+      "sent_other": "{{count}} fotos enviadas",
+      "forPostPrivacy": "Só você vê até o post ser publicado."
     },
     "processing": {
       "title_one": "Processando {{count}} captura — ela aparece aqui quando ficar pronta",
@@ -1450,8 +1457,8 @@
       "panelLatest": "Suas últimas capturas",
       "panelViewAll": "Ver todas",
       "panelEmpty": "Você ainda não publicou capturas.",
-      "sidebarPostsOne": "1 publicação",
-      "sidebarPostsMany": "{{count}} publicações",
+      "sidebarPostsOne": "1 post",
+      "sidebarPostsMany": "{{count}} posts",
       "sidebarGames": "Jogos em destaque",
       "sidebarAuthors": "Publicaram recentemente",
       "seeAll": "Ver feed de capturas"
@@ -1490,7 +1497,18 @@
       "privateConfirm": "Deixar privada",
       "privateBulkConfirm": "Deixar privadas",
       "followersConfirm": "Deixar para seguidores",
-      "followersBulkConfirm": "Deixar para seguidores"
+      "followersBulkConfirm": "Deixar para seguidores",
+      "deletePostSingleTitle": "Apagar captura usada em um post?",
+      "deletePostSingleBody": "Ela também sai do seu post sobre {{game}}.",
+      "deletePostBulkTitle": "Apagar capturas usadas em posts?",
+      "deletePostBulkBody": "Elas também saem dos seus posts.",
+      "privatePostSingleBody": "Ela sai do seu post sobre {{game}} até voltar a ser pública.",
+      "privatePostBulkBody": "Elas saem dos seus posts até voltarem a ser públicas.",
+      "deleteMixedTitle": "Apagar capturas em uso?",
+      "deleteMixedBody": "Capturas apagadas também saem das suas avaliações e posts.",
+      "followersPostSingleBody": "Só seus seguidores ainda vão vê-la no seu post sobre {{game}}.",
+      "followersPostBulkBody": "Só seus seguidores ainda vão vê-las nos seus posts.",
+      "restrictMixedBody": "O mesmo vale nas suas avaliações e posts."
     }
   },
   "collection": {
@@ -1675,7 +1693,6 @@
     "remove": "Remover comentário",
     "titles": {
       "commentsInActivity": "Comentários nesta atividade",
-      "commentsInPost": "Comentários nesta postagem",
       "commentsInReview": "Comentários nesta avaliação",
       "removeModal": "Remover comentário"
     }
@@ -2405,12 +2422,6 @@
       },
       "discussion": {
         "editorPlaceholder": "Compartilhe algo sobre {{game}}…",
-        "mobileEditorPlaceholder": "Compartilhe algo sobre o jogo…",
-        "communityPosts": "Postagens da comunidade",
-        "postsCount_one": "{{label}} postagem",
-        "postsCount_other": "{{label}} postagens",
-        "image": "Imagem",
-        "loadingMore": "Carregando mais postagens…",
         "toolbar": {
           "bold": "B",
           "boldLabel": "Negrito",
@@ -5421,23 +5432,14 @@
     }
   },
   "posts": {
-    "labels": {
-      "postedAbout": "postou sobre",
-      "sharedImage": "compartilhou uma imagem de"
-    },
     "empty": {
-      "title": "Nenhuma postagem ainda",
-      "description": "As postagens da comunidade vão aparecer aqui.",
-      "create": "Criar postagem"
+      "title": "Nenhuma postagem ainda"
     },
     "messages": {
-      "linkCopied": "Link copiado!",
-      "published": "Postagem publicada com sucesso!",
       "removeWarning": "Esta postagem será excluída permanentemente. Você não pode desfazer esta ação."
     },
     "titles": {
-      "confirmRemove": "Confirmar remoção da postagem",
-      "create": "Nova postagem"
+      "confirmRemove": "Confirmar remoção da postagem"
     }
   },
   "preferences": {
@@ -8365,6 +8367,122 @@
       "starsLabel_other": "{{rating}} estrelas",
       "loadMore": "Carregar mais comentários",
       "loadMoreError": "Não deu para carregar mais comentários."
+    }
+  },
+  "feed": {
+    "title": "Explorar",
+    "description": "Posts e capturas da comunidade do GameNode.",
+    "tabs": {
+      "all": "Para você",
+      "following": "Seguindo",
+      "saved": "Capturas salvas"
+    },
+    "card": {
+      "playtime": "com {{hours}}h de jogo",
+      "readMore": "Ler mais",
+      "captureCount": "{{count}} capturas",
+      "previousCapture": "Captura anterior",
+      "nextCapture": "Próxima captura",
+      "openCapture": "Abrir captura {{current}} de {{total}}",
+      "openMore": "Abrir mais {{count}} capturas",
+      "spoilerReveal": "Revelar",
+      "spoilerHours": "Após {{threshold}}h · você tem {{viewerHours}}h",
+      "postBy": "Post de {{username}}"
+    },
+    "rail": {
+      "captureOne": "1 captura",
+      "captureMany": "{{count}} capturas",
+      "post": "Postar"
+    },
+    "states": {
+      "emptyTitle": "Faça o primeiro post",
+      "create": "Criar",
+      "followingTitle": "Nada de quem você segue ainda",
+      "followingAction": "Ver Para você",
+      "errorTitle": "Não foi possível carregar o feed",
+      "retry": "Tentar de novo",
+      "endTitle": "Você viu tudo",
+      "loadMore": "Carregar mais",
+      "loading": "Carregando o feed",
+      "capturesLoading": "Carregando suas capturas",
+      "capturesErrorTitle": "Não foi possível carregar suas capturas"
+    },
+    "composer": {
+      "placeholder": "Compartilhe um momento…",
+      "capture": "Captura",
+      "post": "Post",
+      "mode": "Tipo de post",
+      "captures": "Capturas",
+      "count": "{{count}} de {{max}}",
+      "cancel": "Cancelar",
+      "publish": "Publicar",
+      "close": "Fechar",
+      "newPost": "Novo post",
+      "addCapture": "Adicionar captura",
+      "removeCapture": "Remover captura {{position}}",
+      "moveCaptureBack": "Mover captura {{position}} para trás",
+      "moveCaptureForward": "Mover captura {{position}} para a frente",
+      "privateOne": "1 captura ficará pública",
+      "privateMany": "{{count}} capturas ficarão públicas",
+      "review": "Revisar",
+      "deletedTitle": "Captura apagada",
+      "replace": "Trocar",
+      "remove": "Remover"
+    },
+    "discard": {
+      "postTitle": "Descartar este post?",
+      "postBody": "Suas capturas continuam no seu perfil.",
+      "captureOneTitle": "Descartar 1 captura?",
+      "captureManyTitle": "Descartar {{count}} capturas?",
+      "keep": "Continuar editando",
+      "confirm": "Descartar",
+      "postBodyUploads": "As fotos enviadas aqui ficam privadas na sua galeria."
+    },
+    "picker": {
+      "title": "Adicionar capturas",
+      "gameFilter": "{{game}} · {{count}}",
+      "allGames": "Todos os jogos",
+      "search": "Buscar na legenda",
+      "uploadTitle": "Enviar nova",
+      "uploadHint": "ou arraste para cá",
+      "processing": "Processando…",
+      "selected": "{{count}} de {{max}} selecionadas",
+      "add": "Adicionar",
+      "cancel": "Cancelar",
+      "emptyTitle": "Nenhuma captura de {{game}}",
+      "emptyAnyTitle": "Nenhuma captura encontrada",
+      "upload": "Enviar captura",
+      "seeAll": "Ver todos os jogos"
+    },
+    "privacy": {
+      "subtitle": "Qualquer pessoa poderá ver no post e no seu perfil.",
+      "makePublic": "Tornar pública",
+      "private": "Privada",
+      "followers": "Só seguidores",
+      "usedOne": "em 1 post",
+      "usedMany": "em {{count}} posts",
+      "offHint": "Sai do post",
+      "back": "Voltar",
+      "titleOne": "Tornar esta captura pública?",
+      "titleMany": "Tornar estas capturas públicas?",
+      "confirmOne": "Tornar pública e publicar",
+      "confirmMany": "Tornar {{count}} públicas e publicar",
+      "public": "Pública"
+    },
+    "notice": {
+      "postPublished": "Post publicado",
+      "captureOne": "1 captura publicada",
+      "captureMany": "{{count}} capturas publicadas",
+      "view": "Ver",
+      "error": "Não foi possível publicar. O rascunho continua aqui.",
+      "retry": "Tentar de novo"
+    },
+    "create": {
+      "button": "Criar",
+      "title": "Criar",
+      "post": "Escrever post",
+      "capture": "Enviar capturas",
+      "camera": "Tirar foto"
     }
   }
 }

@@ -103,7 +103,7 @@ const GamePage = ({ gameId }: Props) => {
               queryKey: ["reviews", "game-feed", gameId],
             }),
             queryClient.invalidateQueries({
-              queryKey: ["posts", "infinite"],
+              queryKey: ["feed", "posts"],
             }),
             queryClient.invalidateQueries({
               queryKey: ["game", "achievements", gameId],

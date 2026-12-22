@@ -40,7 +40,7 @@ const TrendingShelf = ({
 
   // The overall Top shelf is above the fold and hydrates with the page; each
   // genre shelf only asks for its rankings once it is about to be seen, which
-  // stops /explore from firing every ranking and repository read at once.
+  // stops /explore/games from firing every ranking and repository read at once.
   const { ref: sectionRef, isNearViewport } = useNearViewport<HTMLElement>({
     enabled: !ranked,
     rootMargin: "400px",

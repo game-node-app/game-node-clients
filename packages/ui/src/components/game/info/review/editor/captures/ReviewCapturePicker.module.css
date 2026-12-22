@@ -16,6 +16,41 @@
   background: var(--gn-surface);
 }
 
+.layerEmbedded {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.layerEmbedded .overlay {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.layer.layerEmbedded[data-layout],
+.layer.layerEmbedded[data-layout] .overlay {
+  background: transparent;
+}
+
+.overlay[data-variant="post"] .grid {
+  gap: 16px;
+}
+
+.overlay[data-variant="post"] .tile,
+.overlay[data-variant="post"] .uploadTile,
+.overlay[data-variant="post"] .stateTile {
+  aspect-ratio: 245 / 138;
+  border-radius: var(--gn-radius-lg, 0.5rem);
+}
+
+.overlay[data-variant="post"] .orderBadge {
+  width: 24px;
+  height: 24px;
+}
+
 .overlay {
   position: relative;
   z-index: 1;
@@ -62,6 +97,15 @@
 
 :global(ion-modal) .overlay[data-layout="mobile"] .header {
   padding-top: 0;
+}
+
+/* The post picker is a full-screen modal, not a sheet: it clears the notch. */
+.overlay[data-variant="post"][data-layout="mobile"] {
+  padding-top: var(--ion-safe-area-top, env(safe-area-inset-top, 0px));
+}
+
+.overlay[data-variant="post"][data-layout="mobile"] .header {
+  padding-top: 10px;
 }
 
 .title {
@@ -345,10 +389,25 @@
 .footer {
   display: flex;
   flex-shrink: 0;
+  align-items: center;
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 20px 16px;
   border-top: 1px solid var(--gn-line);
+}
+
+.footerSummary {
+  min-width: 0;
+  margin-right: auto;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--gn-text-muted);
+}
+
+.footer .secondaryButton,
+.footer .primaryButton {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .overlay[data-layout="mobile"] .footer {

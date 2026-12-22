@@ -8,7 +8,7 @@ const NotFoundPage = () => {
   return (
     <>
       <OpenGraph title={t("notFoundPage.title")} noIndex />
-      <NotFoundView searchHref={"/explore"} />
+      <NotFoundView searchHref={"/home"} />
     </>
   );
 };

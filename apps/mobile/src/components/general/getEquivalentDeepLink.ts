@@ -5,6 +5,7 @@ import {
   MOBILE_TABS,
   WRAPPED_TAB_PATH,
 } from "@/util/getTabAwareHref";
+import { hasExploreFilterQuery } from "@/util/exploreRoutes";
 import { matchPath } from "react-router";
 
 const TAB_PREFIX = new RegExp(`^/(?:${MOBILE_TABS.join("|")})(?=/)`);
@@ -38,6 +39,15 @@ export function getEquivalentDeepLink(slug: string) {
   }
 
   const pathname = slug.split(/[?#]/, 1)[0];
+  // The games screen opens inside the current tab, so the Explore tab keeps the
+  // feed. Older shared filter links still address `/explore`.
+  if (
+    pathname === "/explore/games" ||
+    (pathname === "/explore" &&
+      hasExploreFilterQuery(slug.slice(pathname.length).split("#", 1)[0]))
+  ) {
+    return getTabAwareHref("/explore/games" + slug.slice(pathname.length));
+  }
   if (matchPath(pathname, { path: LEGACY_WRAPPED_PATH, exact: true })) {
     return WRAPPED_TAB_PATH + slug.slice(pathname.length);
   }

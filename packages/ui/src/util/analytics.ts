@@ -32,6 +32,17 @@ export type AnalyticsEventMap = {
   };
   checkout_started: { interval: "monthly" | "yearly" };
   subscription_started: { interval: "monthly" | "yearly" };
+  feed_post_published: {
+    post_id: string;
+    game_id: number;
+    capture_count: number;
+    has_text: boolean;
+    made_captures_public: boolean;
+  };
+  feed_captures_published: {
+    capture_count: number;
+    surface: "feed_composer";
+  };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;

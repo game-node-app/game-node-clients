@@ -142,7 +142,6 @@ describe("native browser authorization boundary", () => {
       "importer/source",
       "activity",
       "activity/detail",
-      "posts.tsx",
       "blog",
       "blog/detail",
       "blog/archive.tsx",

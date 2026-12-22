@@ -2417,12 +2417,16 @@ function CaptureViewerContent({
         sourceId={reportedCommentId ?? ""}
         sourceType={CreateReportRequestDto.sourceType.CAPTURE_COMMENT}
       />
-      {capture.reviewUsages && capture.reviewUsages.length > 0 ? (
+      {(capture.reviewUsages?.length ?? 0) > 0 ||
+      (capture.postUsages?.length ?? 0) > 0 ? (
         <CaptureUsageWarningModal
           opened={deleteModalOpened}
           onClose={() => setDeleteModalOpened(false)}
           action={"delete"}
-          gameName={capture.reviewUsages[0]?.gameName}
+          gameName={
+            capture.reviewUsages?.[0]?.gameName ??
+            capture.postUsages?.[0]?.gameName
+          }
           captures={[capture]}
           onConfirm={removeCapture}
           loading={deleteCaptureMutation.isPending}

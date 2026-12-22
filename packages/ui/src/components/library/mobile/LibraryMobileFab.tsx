@@ -69,7 +69,7 @@ export function LibraryMobileFab({
   }
 
   return (
-    <Link href="/explore" className={classNameWithOverride}>
+    <Link href="/search" className={classNameWithOverride}>
       <IconPlus size={18} aria-hidden />
       {t("library.mobile.add")}
     </Link>

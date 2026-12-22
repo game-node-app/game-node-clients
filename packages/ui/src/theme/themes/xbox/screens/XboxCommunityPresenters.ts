@@ -1,8 +1,6 @@
 import type { ThemePackPresenters } from "#@/theme/packs/types";
 // Direct file imports, not barrels: this object is built at module load, so its
 // components must already be evaluated. The pack entry imports and spreads it.
-import { XboxPostsFeedView } from "./XboxPostsFeedView";
-import { XboxPostsListItem } from "./XboxPostsListItem";
 import { XboxProfileStats } from "./XboxProfileStats";
 import { XboxProfileStatsView } from "./XboxProfileStatsView";
 import { XboxProfileView } from "./XboxProfileView";
@@ -18,6 +16,4 @@ export const xboxCommunityPresenters: ThemePackPresenters = {
   ProfileViewNavbarItem: XboxProfileViewNavbarItem,
   ProfileStatsSimpleOverview: XboxProfileStats,
   ProfileStatsView: XboxProfileStatsView,
-  PostsListItem: XboxPostsListItem,
-  PostsFeedView: XboxPostsFeedView,
 };

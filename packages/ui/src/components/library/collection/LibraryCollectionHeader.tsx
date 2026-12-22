@@ -221,7 +221,7 @@ export function LibraryCollectionHeader({
               {t("library.collection.addGames")}
             </button>
           ) : (
-            <Link href="/explore" className={PRIMARY_BUTTON_CLASS}>
+            <Link href="/search" className={PRIMARY_BUTTON_CLASS}>
               <IconPlus size={16} aria-hidden />
               {t("library.collection.addGames")}
             </Link>

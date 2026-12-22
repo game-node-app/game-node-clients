@@ -55,7 +55,7 @@ describe("getReportSourceUrl", () => {
         targetId: "post-1",
         targetSnapshot: {},
       },
-      "/posts?postId=post-1",
+      "/explore?postId=post-1",
     ],
     [
       "review_comment",
@@ -82,7 +82,7 @@ describe("getReportSourceUrl", () => {
         targetId: "comment-1",
         targetSnapshot: { rootId: "post-2" },
       },
-      "/posts?postId=post-2",
+      "/explore?postId=post-2",
     ],
     [
       "capture",

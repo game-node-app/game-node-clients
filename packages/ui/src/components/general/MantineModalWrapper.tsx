@@ -9,6 +9,7 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
     initialBreakpoint,
     onBreakpointChange,
     expandToScroll,
+    preventDismiss,
     onDismissed,
     dialogLabel,
     opened,
@@ -23,6 +24,7 @@ const MantineModalWrapper = (props: ModalComponentProps) => {
   void initialBreakpoint;
   void onBreakpointChange;
   void expandToScroll;
+  void preventDismiss;
 
   const wasOpened = useRef(opened);
   useEffect(() => {

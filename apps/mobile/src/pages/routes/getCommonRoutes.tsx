@@ -1,6 +1,6 @@
 import React from "react";
 import McpPage from "@/pages/mcp";
-import { Route } from "react-router";
+import { Redirect, Route } from "react-router";
 import GamePage from "@/pages/game";
 import CompanyPage from "@/pages/company/company";
 import CompanyGamesPage from "@/pages/company/games";
@@ -10,7 +10,8 @@ import ProfileStatsPage from "@/pages/profile/stats";
 import ProfileReviewListPage from "@/pages/profile/review_list";
 import UserCapturesPage from "@/pages/captures/user_captures";
 import CaptureAlbumPage from "@/pages/captures/album";
-import CapturesFeedPage from "@/pages/captures/feed";
+import ExplorePage from "@/pages/explore";
+import ExploreGamesPage from "@/pages/explore_games";
 import CapturesSavedPage from "@/pages/captures/saved";
 import CapturePage from "@/pages/captures/capture";
 import AchievementsPage from "@/pages/feats";
@@ -19,7 +20,6 @@ import ImporterPage from "@/pages/importer/importer";
 import ImporterByTypePage from "@/pages/importer/source";
 import ActivityPage from "@/pages/activity";
 import ActivityDetailPage from "@/pages/activity/detail";
-import { PostsPage } from "@/pages/posts.tsx";
 import { BlogPostsPage } from "@/pages/blog";
 import { BlogPostDetailPage } from "@/pages/blog/detail";
 import { BlogPostsArchivePage } from "@/pages/blog/archive.tsx";
@@ -108,6 +108,18 @@ export const UTILITY_ROUTES = {
   preferences: "/preferences",
   preferencesSupporter: "/preferences/supporter",
 } as const;
+
+/**
+ * Destination of the retired feed aliases inside the current tab, keeping only
+ * a post id. The Explore tab owns `/explore`; every other tab keeps its prefix
+ * so navigating never jumps from one tab to another.
+ */
+function getFeedRedirectTarget(prefix: string, search: string, hash = "") {
+  const postId = new URLSearchParams(search).get("postId")?.trim();
+  const query = postId ? `?postId=${encodeURIComponent(postId)}` : "";
+  const pathname = prefix === "/explore" ? "/explore" : `${prefix}/explore`;
+  return `${pathname}${query}${hash}`;
+}
 
 export function getCommonRoutes(prefix: string): React.ReactNode[] {
   const routes = [
@@ -282,9 +294,37 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
     />,
     <Route
       exact
+      key={`${prefix}-explore-games`}
+      path={`${prefix}/explore/games`}
+      render={() => <ExploreGamesPage />}
+    />,
+    <Route
+      exact
+      key={`${prefix}-explore-feed`}
+      path={`${prefix}/explore`}
+      render={({ location }) =>
+        prefix === "/explore" ? (
+          <Redirect
+            to={{
+              pathname: "/explore",
+              search: location.search,
+              hash: location.hash,
+            }}
+          />
+        ) : (
+          <ExplorePage />
+        )
+      }
+    />,
+    <Route
+      exact
       key={`${prefix}-captures-feed`}
       path={`${prefix}/captures`}
-      render={() => <CapturesFeedPage />}
+      render={({ location }) => (
+        <Redirect
+          to={getFeedRedirectTarget(prefix, location.search, location.hash)}
+        />
+      )}
     />,
     <Route
       key={`${prefix}-journal-achievements`}
@@ -398,7 +438,11 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       exact
       key={`${prefix}-posts`}
       path={`${prefix}/posts`}
-      render={() => <PostsPage />}
+      render={({ location }) => (
+        <Redirect
+          to={getFeedRedirectTarget(prefix, location.search, location.hash)}
+        />
+      )}
     />,
     <Route
       exact

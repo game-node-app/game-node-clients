@@ -8,4 +8,5 @@ export * from "./CaptureSignatureSwitch";
 export * from "./CaptureUploadModal";
 export * from "./CaptureUploadRow";
 export * from "./captureUploadTypes";
+export * from "./ComposerAuthorRow";
 export * from "./useCaptureUploadQueue";
