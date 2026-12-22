@@ -249,6 +249,6 @@ describe("capture permalink", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Browse captures" }));
 
-    expect(push).toHaveBeenCalledWith("/captures");
+    expect(push).toHaveBeenCalledWith("/explore");
   });
 });

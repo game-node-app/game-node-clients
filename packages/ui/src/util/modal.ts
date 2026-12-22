@@ -13,6 +13,11 @@ export interface ModalComponentProps extends PropsWithChildren<ModalProps> {
   /** Called once the modal finishes closing after `opened` becomes `false`. */
   onDismissed?: () => void;
   /**
+   * Only valid for "ion-modal": blocks the backdrop tap and the hardware back
+   * button. On the web use `closeOnEscape` and `closeOnClickOutside`.
+   */
+  preventDismiss?: boolean;
+  /**
    * Only valid for "ion-modal".
    */
   breakpoints?: number[];

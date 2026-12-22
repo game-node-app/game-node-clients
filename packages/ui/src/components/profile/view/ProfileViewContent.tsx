@@ -7,7 +7,7 @@ import {
 import { useCollectionEntriesForUserId } from "#@/components/collection/collection-entry/hooks/useCollectionEntriesForUserId";
 import { useObtainedGameAchievements } from "#@/components/game/achievement/hooks/useObtainedGameAchievements";
 import { filterVisibleCollections } from "#@/components/library/util/filterVisibleCollections";
-import { useInfinitePosts } from "#@/components/posts/hooks/useInfinitePosts";
+import { usePostList } from "#@/components/feed/hooks/usePostList";
 import { useProfileReviewsFeed } from "#@/components/review/feed/useProfileReviewsFeed";
 import { ProfileUserInfoWithBanner } from "#@/components/profile/view/ProfileUserInfoWithBanner";
 import { ProfileViewNavbarItem } from "#@/components/profile/view/navbar/ProfileViewNavbarItem";
@@ -43,9 +43,9 @@ const LazyProfileCapturesPageView = lazy(() =>
     default: m.ProfileCapturesPageView,
   })),
 );
-const LazyPostsListView = lazy(() =>
-  import("#@/components/posts/view/PostsListView").then((m) => ({
-    default: m.PostsListView,
+const LazyProfilePostsView = lazy(() =>
+  import("#@/components/profile/view/ProfilePostsView").then((m) => ({
+    default: m.ProfilePostsView,
   })),
 );
 const LazyProfileCollectionsPage = lazy(() =>
@@ -137,7 +137,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
     limit: 3,
   });
   const capturesSummary = useUserCapturesSummary(userId);
-  const posts = useInfinitePosts({ profileUserId: userId });
+  const posts = usePostList({ profileUserId: userId });
   const postsPage = posts.data?.pages[0];
   const count = (value?: number) => value?.toLocaleString(language);
   const collections = library.data
@@ -187,7 +187,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
       label: t("profile.tabs.posts"),
       count:
         postsPage &&
-        `${count(postsPage.data.length)}${postsPage.pagination.hasNextPage ? "+" : ""}`,
+        `${count(postsPage.data.length)}${postsPage.hasNextPage ? "+" : ""}`,
     },
     {
       tab: "collections",
@@ -214,7 +214,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
     captures: (
       <LazyProfileCapturesPageView userId={userId} withBackLink={false} />
     ),
-    posts: <LazyPostsListView profileUserId={userId} withUserProfile={false} />,
+    posts: <LazyProfilePostsView userId={userId} />,
     collections: <LazyProfileCollectionsPage userId={userId} />,
     achievements: <LazyJournalObtainedAchievementsView userId={userId} />,
     feats: (

@@ -246,6 +246,7 @@ export function HomeV5Captures({
   const mobile = layout === "mobile";
   const feed = useCaptureFeed(DEFAULT_CAPTURE_FEED_CRITERIA, {
     limit: CAPTURES_LIMIT,
+    fillFirstPage: true,
   });
   const [noSpoilers] = useSpoilerBlurPreference(userId);
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(
@@ -348,7 +349,7 @@ export function HomeV5Captures({
       : []),
     {
       label: t("home.v5.main.captures.viewGallery"),
-      href: "/captures",
+      href: "/explore",
       button: "secondary" as const,
     },
   ];

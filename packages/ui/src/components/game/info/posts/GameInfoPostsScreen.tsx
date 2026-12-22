@@ -1,78 +1,60 @@
-import {
-  CenteredErrorMessage,
-  CenteredLoading,
-  GameDiscussionComposer,
-  GameDiscussionPostCard,
-  GameInfoTabLayout,
-  PostsFeedEmpty,
-  SimpleInfiniteLoader,
-  useInfinitePosts,
-} from "#@/components";
-import { Stack } from "@mantine/core";
+import { Button } from "@mantine/core";
+import { IconMessages } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
+import { FeedComposerProvider } from "#@/components/feed/composer/FeedComposerProvider";
+import { useFeedComposer } from "#@/components/feed/composer/FeedComposerContext";
+import { FeedQuickBar } from "#@/components/feed/composer/FeedQuickBar";
+import { PostListView } from "#@/components/feed/view/PostListView";
+import { useGame } from "#@/components/game/hooks/useGame";
+import { DEFAULT_GAME_INFO_VIEW_DTO } from "#@/components/game/info/GameInfoView";
+import { GameInfoTabLayout } from "#@/components/game/info/layout/GameInfoTabLayout";
+import { useOnMobile } from "#@/components/general/hooks/useOnMobile";
+import { ListEmptyState } from "#@/components/general/ListEmptyState";
 
 interface Props {
   gameId: number;
 }
 
-/**
- * Discussion tab: "Nova postagem" composer and the community post list. The
- * comment button of a post opens that post's comments modal on every viewport.
- */
-const GameInfoPostsScreen = ({ gameId }: Props) => {
+function EmptyDiscussion() {
   const { t } = useTranslation();
-
-  const postsQuery = useInfinitePosts({ gameId, limit: 20 });
-  const posts = postsQuery.data?.pages.flatMap((page) => page.data) ?? [];
-
-  const main = (
-    <div className="flex w-full min-w-0 flex-col gap-3">
-      <GameDiscussionComposer gameId={gameId} />
-      <header className="flex flex-col gap-0.5 pt-2">
-        <h2 className="m-0 text-[16px] leading-snug font-semibold text-foreground lg:text-[18px]">
-          {t("game.page.discussion.communityPosts")}
-        </h2>
-        {posts.length > 0 && (
-          <span className="text-[12px] leading-normal text-dimmed-1">
-            {t("game.page.discussion.postsCount", {
-              count: posts.length,
-              label: postsQuery.hasNextPage
-                ? `${posts.length}+`
-                : `${posts.length}`,
-            })}
-          </span>
-        )}
-      </header>
-      {postsQuery.isLoading ? (
-        <CenteredLoading />
-      ) : postsQuery.isError && posts.length === 0 ? (
-        <CenteredErrorMessage error={postsQuery.error} />
-      ) : posts.length === 0 ? (
-        <PostsFeedEmpty />
-      ) : (
-        <>
-          {postsQuery.isError && (
-            <CenteredErrorMessage error={postsQuery.error} />
-          )}
-          <Stack className={"w-full gap-3"}>
-            {posts.map((post) => (
-              <GameDiscussionPostCard key={post.id} item={post} />
-            ))}
-          </Stack>
-          <SimpleInfiniteLoader
-            fetchNextPage={async () => {
-              await postsQuery.fetchNextPage();
-            }}
-            isFetching={postsQuery.isFetchingNextPage}
-            hasNextPage={postsQuery.hasNextPage}
-            message={t("game.page.discussion.loadingMore")}
-          />
-        </>
-      )}
-    </div>
+  const { mode, openPost } = useFeedComposer();
+  return (
+    <ListEmptyState
+      icon={<IconMessages size={28} stroke={1.5} aria-hidden />}
+      title={t("feed.states.emptyTitle")}
+      action={
+        mode === "closed" && (
+          <Button color={"brand"} size={"sm"} onClick={() => openPost()}>
+            {t("feed.states.create")}
+          </Button>
+        )
+      }
+    />
   );
+}
 
-  return <GameInfoTabLayout main={main} />;
-};
+/** Discussion tab: the feed's composer and post cards, for one game. */
+export function GameInfoPostsScreen({ gameId }: Props) {
+  const layout = useOnMobile() ? "mobile" : "web";
+  const game = useGame(gameId, DEFAULT_GAME_INFO_VIEW_DTO).data;
 
-export { GameInfoPostsScreen };
+  return (
+    <GameInfoTabLayout
+      main={
+        <FeedComposerProvider
+          layout={layout}
+          fixedGame={{ id: gameId, name: game?.name ?? "" }}
+        >
+          <div className={"mx-auto flex w-full max-w-[630px] flex-col gap-4"}>
+            <FeedQuickBar layout={layout} />
+            <PostListView
+              gameId={gameId}
+              layout={layout}
+              empty={<EmptyDiscussion />}
+            />
+          </div>
+        </FeedComposerProvider>
+      }
+    />
+  );
+}

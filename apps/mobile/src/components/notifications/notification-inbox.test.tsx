@@ -426,7 +426,7 @@ describe("Notification Inbox - Zero-hydration item rendering", () => {
 
 describe("Notification Inbox - Target navigation", () => {
   it.each([
-    ["post", "/posts?postId=post-456", { type: "post", id: "post-456" }],
+    ["post", "/explore?postId=post-456", { type: "post", id: "post-456" }],
     [
       "activity",
       "/activity/detail/act-789",

@@ -272,7 +272,7 @@ function HomeCaptureMosaicTile({
  * Editorial captures strip for the web Home page: displays up to five recent
  * community capture groups in an asymmetric photographic mosaic (adapting
  * cleanly for 1–5 items), opens the viewer in place on click, and links to
- * `/captures` for the full feed.
+ * `/explore` for the full feed.
  */
 export function HomeCapturesShowcase({
   onOpenViewer,
@@ -464,7 +464,7 @@ export function HomeCapturesShowcase({
               {t("captures.common.upload")}
             </Button>
           ) : (
-            <Link href={"/captures"} className={"shrink-0"}>
+            <Link href={"/explore"} className={"shrink-0"}>
               <Button
                 component={"span"}
                 variant={"default"}

@@ -14,7 +14,6 @@ import {
   ProfileReviewListItemProps,
   ReviewCardProps,
   McpGuideScreenProps,
-  PostsFeedLayoutProps,
   JournalAchievementsGameGroupViewProps,
   UserAvatarWithLevelInfoProps,
   ImporterScreenProps,
@@ -33,8 +32,6 @@ import type { GameInfoViewProps } from "#@/components/game/info/GameInfoView";
 import type { HomeViewProps } from "#@/components/home/HomeView";
 import type { ReleaseStrip } from "#@/components/home/ReleaseStrip";
 import type { NotificationsPanelProps } from "#@/components/notifications/view/NotificationsPanel";
-import type { PostsFeedViewProps } from "#@/components/posts/feed/PostsFeedView";
-import type { PostsListItemProps } from "#@/components/posts/PostsListItem";
 import type { ProfileStatsViewProps } from "#@/components/profile/view/stats/ProfileStatsView";
 import type { ProfileStatsSimpleOverviewProps } from "#@/components/profile/view/ProfileStatsSimpleOverview";
 import type { ProfileUserInfoWithBannerProps } from "#@/components/profile/view/ProfileUserInfoWithBanner";
@@ -71,8 +68,6 @@ export type UIPresenterRegistry = {
   HomeReleases: React.ComponentType<React.ComponentProps<typeof ReleaseStrip>>;
   ExploreTrendingGames: React.ComponentType<ExploreTrendingGamesProps>;
   ExplorePeriodSelect: React.ComponentType<ExplorePeriodSelectProps>;
-  PostsListItem: React.ComponentType<PostsListItemProps>;
-  PostsFeedView: React.ComponentType<PostsFeedViewProps>;
   NotificationsPanel: React.ComponentType<NotificationsPanelProps>;
   JournalOverviewItem: React.ComponentType<JournalOverviewItemProps>;
   JournalMonthHeader: React.ComponentType<JournalMonthHeaderProps>;
@@ -81,7 +76,6 @@ export type UIPresenterRegistry = {
   ProfileReviewListItem: React.ComponentType<ProfileReviewListItemProps>;
   ProfileReviewListEmpty: React.ComponentType<ProfileReviewListEmptyProps>;
   McpGuideScreen: React.ComponentType<McpGuideScreenProps>;
-  PostsFeedLayout: React.ComponentType<PostsFeedLayoutProps>;
   BlogArticleLanguageLink: React.ComponentType<{
     href: string;
     locale: SupportedLanguage;

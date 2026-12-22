@@ -1,42 +1,16 @@
-import React, { useState } from "react";
-import { Stack } from "@mantine/core";
-import {
-  BackToTopButton,
-  buildPresenterComponent,
-  InfiniteLoaderProps,
-  PostsFeedTabValue,
-  PostsFeedView,
-  SimpleInfiniteLoader,
-} from "@repo/ui";
-import { useRouter } from "next/router";
-import { useTranslation } from "@repo/locales";
-import { OpenGraph } from "@/components/general/OpenGraph";
+import type { GetServerSideProps } from "next";
+import { getLegacyFeedRedirectDestination } from "../../util/feedRoutes";
 
-const PostsFeedViewPresenter = buildPresenterComponent(
-  "PostsFeedView",
-  PostsFeedView,
-);
+/** `/posts` was merged into `/explore`; post links still land on `/explore?postId=`. */
+export const getServerSideProps: GetServerSideProps = async (context) => ({
+  redirect: {
+    destination: getLegacyFeedRedirectDestination(context.query, {
+      locale: context.locale,
+    }),
+    permanent: false,
+  },
+});
 
-const PostsPage = () => {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const { postId } = router.query;
-  const [currentTab, setCurrentTab] = useState<PostsFeedTabValue>("all");
+const PostsRedirectPage = () => null;
 
-  return (
-    <Stack className={"w-full h-full"}>
-      <OpenGraph title={t("seo.feed.postsTitle")} />
-      <BackToTopButton />
-
-      <PostsFeedViewPresenter
-        currentTab={currentTab}
-        onTabChange={setCurrentTab}
-        targetedPostId={postId as string | undefined}
-      >
-        {(props: InfiniteLoaderProps) => <SimpleInfiniteLoader {...props} />}
-      </PostsFeedViewPresenter>
-    </Stack>
-  );
-};
-
-export default PostsPage;
+export default PostsRedirectPage;

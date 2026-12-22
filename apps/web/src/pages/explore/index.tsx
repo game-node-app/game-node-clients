@@ -1,83 +1,59 @@
-import { ActionIcon, Affix, Stack, Transition } from "@mantine/core";
-import { useWindowScroll } from "@mantine/hooks";
+import { Stack, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
-  ExploreView,
-  ExploreViewValue,
-  gamesResourceOptions,
-  getExploreRankingDto,
-  getInfiniteTrendingGamesKey,
-  getInfiniteTrendingGamesRequest,
-  prefetchTrendingShelf,
-  useAppExperience,
+  BackToTopButton,
+  FeedPageView,
+  feedOptions,
+  useMediaQueryValue,
+  useUserId,
 } from "@repo/ui";
-import {
-  GameRepositoryFindAllDto,
-  GameRepositoryService,
-  StatisticsRankingResponseDto,
-  StatisticsService,
-} from "@repo/wrapper/server";
-import { IconArrowUp } from "@tabler/icons-react";
-import { dehydrate, InfiniteData, QueryClient } from "@tanstack/react-query";
-import { NextPageContext } from "next";
+import { dehydrate, QueryClient } from "@tanstack/react-query";
+import type { GetServerSideProps } from "next";
 import { useRouter } from "next/router";
-import ExploreScreenFilters from "../../components/explore/ExploreScreenFilters";
-import {
-  exploreUrlQueryToValue,
-  exploreValueToUrlQuery,
-} from "../../components/explore/utils";
+import { getExploreLegacyRedirectDestination } from "../../components/explore/utils";
 import { OpenGraph } from "../../components/general/OpenGraph";
+import {
+  hasSessionCookie,
+  parseFeedPostId,
+  FEED_PATH,
+} from "../../util/feedRoutes";
 
-const prefetchRanking = async (
-  queryClient: QueryClient,
-  value: ExploreViewValue,
-) => {
-  const dto = getExploreRankingDto(value);
-  const queryKey = getInfiniteTrendingGamesKey(dto);
-  await queryClient.prefetchInfiniteQuery({
-    queryKey,
-    queryFn: ({ pageParam }) =>
-      StatisticsService.statisticsControllerFindRankingsV1({
-        ...getInfiniteTrendingGamesRequest(dto),
-        offset: pageParam,
-      }),
-    initialPageParam: 0,
+export const getServerSideProps: GetServerSideProps = async (context) => {
+  const legacyRedirect = getExploreLegacyRedirectDestination(context.query, {
+    resolvedUrl: context.resolvedUrl,
+    locale: context.locale,
   });
+  if (legacyRedirect) {
+    return {
+      redirect: {
+        destination: legacyRedirect,
+        permanent: false,
+      },
+    };
+  }
 
-  const ranking =
-    queryClient.getQueryData<InfiniteData<StatisticsRankingResponseDto>>(
-      queryKey,
-    );
-  const gameIds = [
-    ...new Set(
-      ranking?.pages[0]?.items
-        .map((item) => item.sourceId)
-        .filter((id): id is number => typeof id === "number") ?? [],
-    ),
-  ];
-  if (!gameIds.length) return;
-
-  const gamesDto: GameRepositoryFindAllDto = {
-    gameIds,
-    relations: { cover: true },
-  };
-  await queryClient.prefetchQuery({
-    queryKey: ["game", "all", gamesDto.gameIds, gamesDto.relations],
-    queryFn: () =>
-      GameRepositoryService.gameRepositoryControllerFindAllByIdsV1(gamesDto),
+  const postId = parseFeedPostId(context.query.postId);
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
   });
-};
-
-export const getServerSideProps = async (context: NextPageContext) => {
-  const value = exploreUrlQueryToValue(context.query);
-  const queryClient = new QueryClient();
-  await Promise.all([
-    queryClient.prefetchQuery(gamesResourceOptions("genres")),
-    // only what is above the fold: the genre shelves load on the client
-    value.criteria
-      ? prefetchRanking(queryClient, value)
-      : prefetchTrendingShelf(queryClient, value.period),
-  ]);
+  // The server has no viewer id: an anonymous response (isLiked false) must
+  // never be hydrated as fresh for a signed-in browser, so only prefetch when
+  // the request carries no session cookie.
+  if (!hasSessionCookie(context.req?.headers?.cookie)) {
+    const options = feedOptions({
+      criteria: "all",
+      userId: null,
+      postId: postId ?? null,
+    });
+    try {
+      await queryClient.prefetchInfiniteQuery(options);
+      if (queryClient.getQueryState(options.queryKey)?.status === "error") {
+        queryClient.removeQueries({ queryKey: options.queryKey });
+      }
+    } catch {
+      queryClient.removeQueries({ queryKey: options.queryKey });
+    }
+  }
 
   return {
     props: {
@@ -86,59 +62,29 @@ export const getServerSideProps = async (context: NextPageContext) => {
   };
 };
 
-const Index = () => {
+const ExplorePage = () => {
   const { t } = useTranslation();
   const router = useRouter();
-  const experience = useAppExperience();
-  const [scroll, scrollTo] = useWindowScroll();
-  // the URL is the state, so selections can be shared and "back" undoes them
-  const value = exploreUrlQueryToValue(router.query);
-
-  const onChange = (next: ExploreViewValue) => {
-    // changing only the period doesn't deserve its own history entry
-    const sameSelection =
-      JSON.stringify(next.criteria) === JSON.stringify(value.criteria);
-    void router[sameSelection ? "replace" : "push"](
-      { pathname: router.pathname, query: exploreValueToUrlQuery(next) },
-      undefined,
-      { shallow: true },
-    );
-  };
+  const userId = useUserId();
+  const layout = useMediaQueryValue("(max-width: 47.99em)", false)
+    ? "mobile"
+    : "web";
+  const postId = parseFeedPostId(router.query.postId);
 
   return (
-    <Stack
-      className={"w-full mt-3 mb-8"}
-      data-xbox-focus-color={experience === "console" ? "true" : undefined}
-    >
+    <Stack className={"mx-auto w-full max-w-[1400px] gap-0 pb-10 xl:pt-6"}>
       <OpenGraph
-        title={t("explore.metaTitle")}
-        description={t("seo.explore.description")}
+        title={t("feed.title")}
+        description={t("feed.description")}
+        canonicalPath={FEED_PATH}
       />
-      <ExploreView
-        value={value}
-        onChange={onChange}
-        extraFilters={
-          <ExploreScreenFilters
-            criteria={value.criteria}
-            onApply={(criteria) => onChange({ ...value, criteria })}
-          />
-        }
-      />
-      <Affix position={{ bottom: 20, right: 20 }}>
-        <Transition transition="slide-up" mounted={scroll.y > 0}>
-          {(transitionStyles) => (
-            <ActionIcon
-              style={transitionStyles}
-              onClick={() => scrollTo({ y: 0 })}
-              size={"lg"}
-            >
-              <IconArrowUp />
-            </ActionIcon>
-          )}
-        </Transition>
-      </Affix>
+      {!(layout === "mobile" && userId) && <BackToTopButton />}
+      <Title order={1} className={"sr-only"}>
+        {t("feed.title")}
+      </Title>
+      <FeedPageView layout={layout} postId={postId} />
     </Stack>
   );
 };
 
-export default Index;
+export default ExplorePage;

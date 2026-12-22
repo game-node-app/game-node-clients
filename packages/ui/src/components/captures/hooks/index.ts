@@ -14,6 +14,7 @@ export * from "./useCaptureQuota";
 export * from "./useCaptureShowcase";
 export * from "./useGameCapturesSummary";
 export * from "./useInfiniteGameCaptures";
+export * from "./useRefreshFeedWhenCapturesReady";
 export * from "./useSavedCaptures";
 export * from "./useSpoilerBlurPreference";
 export * from "./useUserCaptureAlbums";

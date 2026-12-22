@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ActionIcon, Button, Skeleton, Tabs } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import {
   IconBookmark,
   IconCloudUpload,
@@ -92,6 +93,7 @@ export function CaptureFeedView({
   const criteria: CaptureFeedCriteria =
     compact || !viewerId ? DEFAULT_CAPTURE_FEED_CRITERIA : selectedCriteria;
   const feed = useCaptureFeed(criteria);
+  const isMobileViewport = useMediaQuery("(max-width: 48em)", false);
 
   const groups = useMemo(
     () => feed.data?.pages.flatMap((page) => page.data) ?? [],
@@ -134,7 +136,7 @@ export function CaptureFeedView({
           <Button
             variant={"subtle"}
             size={"xs"}
-            onClick={() => router.push("/captures")}
+            onClick={() => router.push("/explore")}
           >
             {t("captures.feed.seeAll")}
           </Button>
@@ -250,6 +252,7 @@ export function CaptureFeedView({
             <CaptureFeedCard
               key={group.id}
               group={group}
+              layout={isMobileViewport ? "mobile" : "web"}
               onOpenViewer={onOpenViewer}
             />
           ))}

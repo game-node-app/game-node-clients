@@ -87,7 +87,7 @@ const GameInfoDetailsTags = ({ gameId }: IProps) => {
         return (
           <Link
             key={`tag-${tag.category}-${tag.id}`}
-            href={`/explore?${tag.category}=${tag.id}`}
+            href={`/explore/games?${tag.category}=${tag.id}`}
           >
             <Badge>{tag.name}</Badge>
           </Link>

@@ -176,7 +176,7 @@ async function expectCaptureTiles(tier: V5WideTier) {
   expect(CapturesService.capturesControllerGetFeedV1).toHaveBeenCalledWith(
     "all",
     undefined,
-    undefined,
+    0,
     24,
   );
 }
@@ -232,8 +232,24 @@ describe("Home V5 wide main sections", () => {
     expect(CapturesService.capturesControllerGetFeedV1).toHaveBeenCalledWith(
       "all",
       undefined,
-      undefined,
+      0,
       24,
     );
   });
+
+  it.each([
+    ["web", "home.v5.main.trending.exploreWeb"],
+    ["mobile", "home.v5.main.trending.exploreMobile"],
+  ])(
+    "links the %s trending Explore action to /explore/games",
+    async (layout, label) => {
+      stubWideMatchMedia("base");
+      renderDaily(<HomeV5Trending layout={layout as "web" | "mobile"} />);
+
+      const action = await screen.findByText(label);
+      const link = action.closest("a");
+
+      expect(link?.getAttribute("href")).toBe("/explore/games");
+    },
+  );
 });

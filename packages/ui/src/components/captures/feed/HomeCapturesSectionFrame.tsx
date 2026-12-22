@@ -36,7 +36,7 @@ const HomeCapturesSectionFrame = ({ action, children }: FrameProps) => {
         <div className={"flex items-center gap-3"}>
           {action}
           <Link
-            href={"/captures"}
+            href={"/explore"}
             className={
               "text-dimmed hover:text-foreground focus-visible:ring-focus inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2"
             }

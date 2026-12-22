@@ -63,6 +63,9 @@ vi.mock("@repo/locales", () => {
     "captures.upload.publishedSuccess_one": "{{count}} capture published!",
     "captures.upload.publishedSuccess_other": "{{count}} captures published!",
     "captures.upload.summaryPublished": "{{count}} published",
+    "captures.upload.send": "Upload {{count}}",
+    "captures.upload.sent": "{{count}} uploaded",
+    "captures.upload.forPostPrivacy": "Private until the post is published",
     "captures.upload.mobilePublishedTitle": "Captures published",
     "captures.upload.needsGameBadge": "Needs a game",
     "captures.upload.mobileNext": "Next ({{count}})",
@@ -118,6 +121,7 @@ class FakeXMLHttpRequest {
   responseText = "";
   withCredentials = false;
   filename = "";
+  fields: Record<string, unknown> = {};
   settled = false;
   onload: (() => void) | null = null;
   onerror: (() => void) | null = null;
@@ -131,6 +135,7 @@ class FakeXMLHttpRequest {
     const file = formData.get("file");
 
     this.filename = file instanceof File ? file.name : "";
+    this.fields = Object.fromEntries(formData.entries());
     FakeXMLHttpRequest.instances.push(this);
   });
 
@@ -389,7 +394,7 @@ async function openGamePickerAndChoose(
   const trigger = screen.getByRole("button", { name: currentGame });
 
   fireEvent.click(trigger);
-  const option = await screen.findByRole("button", {
+  const option = await screen.findByRole("option", {
     name: new RegExp(nextGame),
   });
 
@@ -753,6 +758,38 @@ describe("CaptureUploadModal desktop active photo", () => {
   });
 });
 
+describe("CaptureUploadModal for a post", () => {
+  it.each(["desktop", "mobile"] as const)(
+    "uploads private captures without asking who can see them (%s)",
+    async (variant) => {
+      detectionByFilename = {
+        "portal.png": { gameId: 1, gameName: "Portal 2" },
+      };
+      const onClose = vi.fn();
+      const { container } = renderModal(variant, { forPost: true, onClose });
+      await addAndWaitForReady(container, ["portal.png"]);
+      if (variant === "mobile") {
+        fireEvent.click(screen.getByRole("button", { name: "Next (1)" }));
+      }
+
+      expect(
+        screen.getByText("Private until the post is published"),
+      ).not.toBeNull();
+      expect(screen.queryByText("captures.visibility.label")).toBeNull();
+
+      fireEvent.click(screen.getByRole("button", { name: "Upload 1" }));
+      await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(1));
+      expect(FakeXMLHttpRequest.instances[0]?.fields).toMatchObject({
+        forPost: "true",
+        visibility: "private",
+      });
+
+      await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    },
+  );
+});
+
 describe("CaptureUploadModal desktop publishing", () => {
   it("publishes without toast, retires rows and keeps a success panel with Done", async () => {
     detectionByFilename = {
@@ -888,11 +925,11 @@ describe("CaptureDraftComposer inline publishing", () => {
     addFiles(container, createInputFiles(["portal.png"]));
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Publish 1 ready" }),
+        screen.getByRole("button", { name: "feed.composer.publish" }),
       ).not.toBeNull(),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Publish 1 ready" }));
+    fireEvent.click(screen.getByRole("button", { name: "feed.composer.publish" }));
 
     await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(1));
     await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
@@ -903,6 +940,22 @@ describe("CaptureDraftComposer inline publishing", () => {
     });
 
     expect(screen.queryByText("1 published")).toBeNull();
+  });
+
+  it("keeps Publish visible and says a game is missing", async () => {
+    detectionByFilename = { "portal.png": { gameId: null, gameName: null } };
+
+    const { container } = renderComposer();
+    addFiles(container, createInputFiles(["portal.png"]));
+
+    expect(
+      await screen.findByText("Needs a game"),
+    ).not.toBeNull();
+    expect(
+      screen
+        .getByRole("button", { name: "feed.composer.publish" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 });
 
@@ -928,15 +981,18 @@ describe("CaptureUploadModal mobile", () => {
     expect(screen.getByRole("button", { name: "portal.png" })).not.toBeNull();
     expect(screen.getByRole("button", { name: "knight.png" })).not.toBeNull();
 
-    expect(screen.getByRole("button", { name: /Portal 2/ })).not.toBeNull();
+    expect(screen.getByText("Portal 2", { selector: "p" })).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "knight.png" }));
 
     expect(
-      screen.getByRole("button", { name: /Hollow Knight/ }),
+      screen.getByText("Hollow Knight", { selector: "p" }),
     ).not.toBeNull();
 
-    await openGamePickerAndChoose(/Hollow Knight/, "Celeste");
+    await openGamePickerAndChoose(
+      "captures.upload.mobileChange",
+      "Celeste",
+    );
 
     fireEvent.click(
       screen.getByRole("button", { name: "captures.moments.boss" }),
@@ -952,7 +1008,7 @@ describe("CaptureUploadModal mobile", () => {
       { target: { value: "photo two caption" } },
     );
 
-    expect(screen.getByRole("button", { name: /Celeste/ })).not.toBeNull();
+    expect(screen.getByText("Celeste", { selector: "p" })).not.toBeNull();
     expect(
       screen
         .getByRole("button", { name: "captures.moments.boss" })
@@ -978,7 +1034,7 @@ describe("CaptureUploadModal mobile", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "portal.png" }));
 
-    expect(screen.getByRole("button", { name: /Portal 2/ })).not.toBeNull();
+    expect(screen.getByText("Portal 2", { selector: "p" })).not.toBeNull();
     expect(
       screen
         .getByRole("button", { name: "captures.moments.boss" })
@@ -1101,7 +1157,7 @@ describe("CaptureUploadModal mobile", () => {
     await addAndWaitForReady(container, ["portal.png"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Next (1)" }));
-    fireEvent.click(screen.getByRole("button", { name: "Publish 1 ready" }));
+    fireEvent.click(screen.getByRole("button", { name: "feed.composer.publish" }));
 
     await waitFor(() => expect(FakeXMLHttpRequest.instances).toHaveLength(1));
     await acceptUpload(FakeXMLHttpRequest.instances[0], "capture-0");
@@ -1192,7 +1248,7 @@ describe("CaptureUploadModal mobile", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Next (1)" })).not.toBeNull();
       expect(
-        screen.queryByRole("button", { name: "Publish 1 ready" }),
+        screen.queryByRole("button", { name: "feed.composer.publish" }),
       ).toBeNull();
     });
   });

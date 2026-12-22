@@ -11,6 +11,7 @@ export * from "./ProfileFeaturedAchievements";
 export * from "./ProfileFollowActions";
 export * from "./ProfileFollowInfo";
 export * from "./ProfileFooter";
+export * from "./ProfilePostsView";
 export * from "./ProfileStatsSimpleOverview";
 export * from "./ProfileUserInfo";
 export * from "./ProfileUserInfoConnections";

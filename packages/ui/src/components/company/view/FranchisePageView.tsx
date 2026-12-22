@@ -46,13 +46,13 @@ export function FranchisePageView({
   const gamesQuery = useFranchiseGames(franchiseId, PAGE_SIZE);
   const franchise = detailsQuery.data;
 
-  const goToExplore = () => void router.push("/explore");
+  const goToExplore = () => void router.push("/home", { absolute: true });
   const goBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
       return;
     }
-    void router.push("/explore");
+    void router.push("/home", { absolute: true });
   };
 
   if (missing) {

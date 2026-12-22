@@ -137,10 +137,12 @@ function CaptureEditForm({ capture, onClose }: CaptureEditFormProps) {
   const save = () => {
     const update = buildUpdate();
     const targetVisibility = update.visibility;
-    const hasReviewUsage = (capture.reviewUsages?.length ?? 0) > 0;
+    const hasUsage =
+      (capture.reviewUsages?.length ?? 0) > 0 ||
+      (capture.postUsages?.length ?? 0) > 0;
 
     if (
-      hasReviewUsage &&
+      hasUsage &&
       (targetVisibility === "private" || targetVisibility === "followers")
     ) {
       setPendingWarningUpdate(update);
@@ -274,7 +276,10 @@ function CaptureEditForm({ capture, onClose }: CaptureEditFormProps) {
             ? "followers"
             : "private"
         }
-        gameName={capture.reviewUsages?.[0]?.gameName}
+        gameName={
+          capture.reviewUsages?.[0]?.gameName ??
+          capture.postUsages?.[0]?.gameName
+        }
         captures={[capture]}
         onConfirm={confirmWarning}
         loading={updateCaptureMutation.isPending}

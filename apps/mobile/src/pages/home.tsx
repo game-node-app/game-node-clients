@@ -68,7 +68,7 @@ const HOME_REFRESH_QUERY_KEYS: readonly (readonly unknown[])[] = [
   ["activity"],
   ["captures"],
   ["comments"],
-  ["posts", "feed"],
+  ["feed"],
   ["blog"],
   ["recap"],
   ["awards"],

@@ -34,7 +34,7 @@ export function CapturePermalinkView({ captureId }: CapturePermalinkViewProps) {
           <Text c={"dimmed"} className={"text-center"}>
             {t("captures.permalink.unavailableMessage")}
           </Text>
-          <Button mt={"sm"} onClick={() => void router.push("/captures")}>
+          <Button mt={"sm"} onClick={() => void router.push("/explore")}>
             {t("captures.permalink.backToCaptures")}
           </Button>
         </Stack>

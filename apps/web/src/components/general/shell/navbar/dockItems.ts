@@ -252,5 +252,14 @@ export function isDockItemActive(
     return tab === item.profileTab;
   }
 
+  // Explore owns the old captures routes too: saved captures and permalinks
+  // are part of the feed experience.
+  if (
+    item.id === "explore" &&
+    (pathname === "/captures" || pathname.startsWith("/captures/"))
+  ) {
+    return true;
+  }
+
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }

@@ -199,6 +199,89 @@ describe("profile address links", () => {
   });
 });
 
+describe("Explore games deep links", () => {
+  beforeEach(() => window.history.replaceState({}, "", "/home"));
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it.each([
+    ["/explore?genres=4&period=week", "/home/explore/games?genres=4&period=week"],
+    ["/explore?view=ranking", "/home/explore/games?view=ranking"],
+    ["/explore?themes=8#top", "/home/explore/games?themes=8#top"],
+  ])("moves the legacy filter link %s to /explore/games", (slug, expected) => {
+    expect(getEquivalentDeepLink(slug)).toBe(expected);
+  });
+
+  it("keeps /explore without a filter query untouched", () => {
+    expect(getEquivalentDeepLink("/explore")).toBe("/explore");
+  });
+
+  it("keeps /explore/games links with their filters", () => {
+    expect(getEquivalentDeepLink("/explore/games?genres=4")).toBe(
+      "/home/explore/games?genres=4",
+    );
+  });
+
+  it("maps a website legacy filter URL through the app link listener", () => {
+    const target = getAppUrlTarget(
+      "https://gamenode.app/pt-BR/explore?platforms=9&period=week",
+    );
+
+    expect(target).toBe("/explore?platforms=9&period=week");
+    expect(getEquivalentDeepLink(target!)).toBe(
+      "/home/explore/games?platforms=9&period=week",
+    );
+  });
+});
+
+describe("Feed deep links", () => {
+  beforeEach(() => window.history.replaceState({}, "", "/home"));
+  afterEach(() => window.history.replaceState({}, "", "/"));
+
+  it.each([
+    ["/posts?postId=post-1", "/home/posts?postId=post-1"],
+    ["/captures?postId=post-1", "/home/captures?postId=post-1"],
+    ["/home/posts?postId=post-1", "/home/posts?postId=post-1"],
+    ["/home/captures?postId=post-1", "/home/captures?postId=post-1"],
+    ["/library/captures?postId=post-1", "/home/captures?postId=post-1"],
+    ["/explore/captures?postId=post-1", "/home/captures?postId=post-1"],
+    ["/posts", "/home/posts"],
+    ["/captures#top", "/home/captures#top"],
+  ])(
+    "keeps the retired feed link %s in the current tab",
+    (slug, expected) => {
+      expect(getEquivalentDeepLink(slug)).toBe(expected);
+    },
+  );
+
+  it("keeps the retired feed links in the Explore tab when it is active", () => {
+    window.history.replaceState({}, "", "/explore");
+
+    expect(getEquivalentDeepLink("/captures?postId=post-1")).toBe(
+      "/explore/captures?postId=post-1",
+    );
+  });
+
+  it("maps website /posts and /captures URLs through the app link listener", () => {
+    expect(
+      getEquivalentDeepLink(
+        getAppUrlTarget("https://gamenode.app/pt-BR/posts?postId=post-1")!,
+      ),
+    ).toBe("/home/posts?postId=post-1");
+    expect(
+      getEquivalentDeepLink(getAppUrlTarget("https://gamenode.app/captures")!),
+    ).toBe("/home/captures");
+  });
+
+  it("leaves capture permalinks and saved captures unchanged", () => {
+    expect(getEquivalentDeepLink("/captures/capture-1")).toBe(
+      "/home/captures/capture-1",
+    );
+    expect(getEquivalentDeepLink("/captures/saved")).toBe(
+      "/home/captures/saved",
+    );
+  });
+});
+
 describe("OAuth app links", () => {
   it.each([
     "https://gamenode.app/auth?client_id=client&sig=signed&resource=a&resource=b&ba_param=resource&ba_param=state",

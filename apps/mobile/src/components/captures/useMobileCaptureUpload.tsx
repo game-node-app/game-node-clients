@@ -6,6 +6,7 @@ import type {
 import {
   CaptureCropEditorModal,
   CaptureUploadModal,
+  useRefreshFeedWhenCapturesReady,
   useRouter,
 } from "@repo/ui";
 import { useQueryClient } from "@tanstack/react-query";
@@ -33,11 +34,13 @@ interface Options {
 export function useMobileCaptureUpload({ userId, onPublished }: Options) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const refreshFeedWhenReady = useRefreshFeedWhenCapturesReady();
   const [opened, setOpened] = useState(false);
   const [cropRequest, setCropRequest] = useState<CropRequest | null>(null);
 
   const handlePublished = (captures: CaptureUploadAcceptedDto[]) => {
     void queryClient.invalidateQueries({ queryKey: ["captures"] });
+    refreshFeedWhenReady(captures);
 
     if (userId) {
       void queryClient.invalidateQueries({

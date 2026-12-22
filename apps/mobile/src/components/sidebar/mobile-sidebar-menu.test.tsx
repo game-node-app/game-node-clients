@@ -213,6 +213,14 @@ describe("MobileSidebarMenu · seasonal entries", () => {
     expect(screen.getByText("Wrapped")).toBeTruthy();
   });
 
+  it("opens the combined feed from the Posts entry", () => {
+    state.season = season();
+
+    renderMenu();
+
+    expect(menuHref("Postagens")).toBe("/explore");
+  });
+
   it("shows the personal Retrospectiva with the Nova badge next to Wrapped", () => {
     state.season = season({
       recapEntry: { kind: "live", year: 2026 },

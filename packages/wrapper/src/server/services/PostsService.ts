@@ -5,8 +5,6 @@
 import type { CreatePostDto } from '../models/CreatePostDto';
 import type { GetPostsPaginatedResponseDto } from '../models/GetPostsPaginatedResponseDto';
 import type { Post } from '../models/Post';
-import type { UploadPostImageRequestDto } from '../models/UploadPostImageRequestDto';
-import type { UploadPostImageResponseDto } from '../models/UploadPostImageResponseDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -87,21 +85,6 @@ export class PostsService {
             path: {
                 'postId': postId,
             },
-        });
-    }
-    /**
-     * @param formData
-     * @returns UploadPostImageResponseDto
-     * @throws ApiError
-     */
-    public static postsControllerUploadPostImageV1(
-        formData: UploadPostImageRequestDto,
-    ): CancelablePromise<UploadPostImageResponseDto> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/v1/posts/repository/image',
-            formData: formData,
-            mediaType: 'multipart/form-data',
         });
     }
 }

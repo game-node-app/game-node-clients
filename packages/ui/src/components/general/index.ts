@@ -15,6 +15,7 @@ export * from "./GameNodeLogo";
 export * from "./GameNodeMark";
 export * from "./GradientSeparator";
 export * from "./ImageDropzone";
+export * from "./ImageLightboxContext";
 export * from "./ListEmptyState";
 export * from "./LoginPromptCentered";
 export * from "./MantineModalWrapper";

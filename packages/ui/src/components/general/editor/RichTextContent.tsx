@@ -1,5 +1,4 @@
 import { type ComponentPropsWithoutRef, useSyncExternalStore } from "react";
-import type { Extensions } from "@tiptap/core";
 
 // StarterKit tags allowed in review and comment rich text.
 const ALLOWED_TAGS = new Set([
@@ -58,14 +57,6 @@ function sanitizeUrl(
   } catch {
     return null;
   }
-}
-
-function hasImageExtension(extensions?: Extensions): boolean {
-  if (!extensions) return false;
-  return extensions.some((ext) => {
-    const name = (ext as { name?: unknown } | null)?.name;
-    return name === "image";
-  });
 }
 
 function sanitizeNode(
@@ -128,16 +119,15 @@ function sanitizeNode(
  * Review, comment, or post HTML reduced to what the editors allow, without
  * bundling `@tiptap/core` / ProseMirror (~350 KB raw) on read-only views.
  * Unknown tags are unwrapped, dangerous containers are dropped, and links only
- * keep safe `http:`/`https:`/`mailto:` URLs. Pass `extensions` (e.g.
- * `POST_EDITOR_EXTENSIONS`) to allow post `<img>` nodes. Needs a DOM (browser only).
+ * keep safe `http:`/`https:`/`mailto:` URLs. `allowImages` keeps the `<img>` of
+ * posts from before captures. Needs a DOM (browser only).
  */
 export function renderRichTextHtml(
   content: string,
-  extensions?: Extensions,
+  allowImages = false,
 ): string {
   if (!content || typeof DOMParser === "undefined") return "";
   try {
-    const allowImages = hasImageExtension(extensions);
     const parsed = new DOMParser().parseFromString(content, "text/html");
     const outDoc = document.implementation.createHTMLDocument("");
     const container = outDoc.createElement("div");
@@ -160,10 +150,8 @@ interface RichTextContentProps
     "children" | "content" | "dangerouslySetInnerHTML"
   > {
   content: string | null | undefined;
-  /**
-   * Extensions that define the allowed markup. Defaults to StarterKit (reviews and comments).
-   */
-  extensions?: Extensions;
+  /** Keeps embedded images, which only old posts have. */
+  allowImages?: boolean;
 }
 
 /**
@@ -173,7 +161,7 @@ interface RichTextContentProps
  */
 export const RichTextContent = ({
   content,
-  extensions,
+  allowImages,
   ...others
 }: RichTextContentProps) => {
   const isClient = useSyncExternalStore(
@@ -182,7 +170,7 @@ export const RichTextContent = ({
     () => false,
   );
   const html =
-    isClient && content ? renderRichTextHtml(content, extensions) : "";
+    isClient && content ? renderRichTextHtml(content, allowImages) : "";
 
   return (
     <div {...others}>

@@ -1315,8 +1315,6 @@ export type TranslationSchema = {
       draftBadge: string;
       draftNow: string;
       draftNoGame: string;
-      composerTitle: string;
-      composerSubtitle: string;
       dropzoneHeading: string;
       dropzoneBrowse: string;
       dropzonePasteHint: string;
@@ -1362,7 +1360,8 @@ export type TranslationSchema = {
       spoilerThresholdHours: string;
       pinOnPublish: string;
       quotaBar: string;
-      publishReady: string;
+      publishReady_one: string;
+      publishReady_other: string;
       publishOne: string;
       mobilePickerTitle: string;
       mobilePrivacyNote: string;
@@ -1370,7 +1369,8 @@ export type TranslationSchema = {
       mobileTakePhoto: string;
       mobileNext: string;
       mobileReadySummary: string;
-      mobilePublishTitle: string;
+      mobilePublishTitle_one: string;
+      mobilePublishTitle_other: string;
       mobileSuggestedLibrary: string;
       mobileChange: string;
       mobileSpoilerHint: string;
@@ -1383,8 +1383,10 @@ export type TranslationSchema = {
       summaryUploading: string;
       summaryWaiting: string;
       summaryProcessing: string;
-      summaryReady: string;
-      summaryPublished: string;
+      summaryReady_one: string;
+      summaryReady_other: string;
+      summaryPublished_one: string;
+      summaryPublished_other: string;
       summaryFailed: string;
       waitingHint: string;
       backgroundHint: string;
@@ -1406,6 +1408,11 @@ export type TranslationSchema = {
       statusFailed: string;
       editPhoto: string;
       selectCapture: string;
+      send_one: string;
+      send_other: string;
+      sent_one: string;
+      sent_other: string;
+      forPostPrivacy: string;
     };
     processing: {
       title_one: string;
@@ -1496,6 +1503,17 @@ export type TranslationSchema = {
       privateBulkConfirm: string;
       followersConfirm: string;
       followersBulkConfirm: string;
+      deletePostSingleTitle: string;
+      deletePostSingleBody: string;
+      deletePostBulkTitle: string;
+      deletePostBulkBody: string;
+      privatePostSingleBody: string;
+      privatePostBulkBody: string;
+      deleteMixedTitle: string;
+      deleteMixedBody: string;
+      followersPostSingleBody: string;
+      followersPostBulkBody: string;
+      restrictMixedBody: string;
     };
   };
   collection: {
@@ -1680,7 +1698,6 @@ export type TranslationSchema = {
     remove: string;
     titles: {
       commentsInActivity: string;
-      commentsInPost: string;
       commentsInReview: string;
       removeModal: string;
     };
@@ -2410,12 +2427,6 @@ export type TranslationSchema = {
       };
       discussion: {
         editorPlaceholder: string;
-        mobileEditorPlaceholder: string;
-        communityPosts: string;
-        postsCount_one: string;
-        postsCount_other: string;
-        image: string;
-        loadingMore: string;
         toolbar: {
           bold: string;
           boldLabel: string;
@@ -5436,23 +5447,14 @@ export type TranslationSchema = {
     };
   };
   posts: {
-    labels: {
-      postedAbout: string;
-      sharedImage: string;
-    };
     empty: {
       title: string;
-      description: string;
-      create: string;
     };
     messages: {
-      linkCopied: string;
-      published: string;
       removeWarning: string;
     };
     titles: {
       confirmRemove: string;
-      create: string;
     };
   };
   preferences: {
@@ -8380,6 +8382,122 @@ export type TranslationSchema = {
       starsLabel_other: string;
       loadMore: string;
       loadMoreError: string;
+    };
+  };
+  feed: {
+    title: string;
+    description: string;
+    tabs: {
+      all: string;
+      following: string;
+      saved: string;
+    };
+    card: {
+      playtime: string;
+      readMore: string;
+      captureCount: string;
+      previousCapture: string;
+      nextCapture: string;
+      openCapture: string;
+      openMore: string;
+      spoilerReveal: string;
+      spoilerHours: string;
+      postBy: string;
+    };
+    rail: {
+      captureOne: string;
+      captureMany: string;
+      post: string;
+    };
+    states: {
+      emptyTitle: string;
+      create: string;
+      followingTitle: string;
+      followingAction: string;
+      errorTitle: string;
+      retry: string;
+      endTitle: string;
+      loadMore: string;
+      loading: string;
+      capturesLoading: string;
+      capturesErrorTitle: string;
+    };
+    composer: {
+      placeholder: string;
+      capture: string;
+      post: string;
+      mode: string;
+      captures: string;
+      count: string;
+      cancel: string;
+      publish: string;
+      close: string;
+      newPost: string;
+      addCapture: string;
+      removeCapture: string;
+      moveCaptureBack: string;
+      moveCaptureForward: string;
+      privateOne: string;
+      privateMany: string;
+      review: string;
+      deletedTitle: string;
+      replace: string;
+      remove: string;
+    };
+    discard: {
+      postTitle: string;
+      postBody: string;
+      captureOneTitle: string;
+      captureManyTitle: string;
+      keep: string;
+      confirm: string;
+      postBodyUploads: string;
+    };
+    picker: {
+      title: string;
+      gameFilter: string;
+      allGames: string;
+      search: string;
+      uploadTitle: string;
+      uploadHint: string;
+      processing: string;
+      selected: string;
+      add: string;
+      cancel: string;
+      emptyTitle: string;
+      emptyAnyTitle: string;
+      upload: string;
+      seeAll: string;
+    };
+    privacy: {
+      subtitle: string;
+      makePublic: string;
+      private: string;
+      followers: string;
+      usedOne: string;
+      usedMany: string;
+      offHint: string;
+      back: string;
+      titleOne: string;
+      titleMany: string;
+      confirmOne: string;
+      confirmMany: string;
+      public: string;
+    };
+    notice: {
+      postPublished: string;
+      captureOne: string;
+      captureMany: string;
+      view: string;
+      error: string;
+      retry: string;
+    };
+    create: {
+      button: string;
+      title: string;
+      post: string;
+      capture: string;
+      camera: string;
     };
   };
 };

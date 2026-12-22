@@ -68,7 +68,7 @@ export interface CaptureSavedViewProps {
   /** The mobile page shows the title in `AppPage`; web renders it here. */
   showTitle?: boolean;
   /**
-   * Back link to `/captures` above the header. Defaults to true; the mobile
+   * Back link to the feed (`/explore`) above the header. Defaults to true; the mobile
    * page already has an `AppPage` back button.
    */
   showBackLink?: boolean;
@@ -145,7 +145,7 @@ export function CaptureSavedView({
       <div className={"flex flex-col gap-2"}>
         {showBackLink && (
           <Link
-            href={"/captures"}
+            href={"/explore"}
             className={
               "text-muted hover:text-foreground inline-flex w-fit items-center gap-1.5 text-sm transition-colors"
             }
@@ -196,7 +196,7 @@ export function CaptureSavedView({
             <Button
               color={"brand"}
               leftSection={<IconPhotoScan size={16} aria-hidden />}
-              onClick={() => void router.push("/captures")}
+              onClick={() => void router.push("/explore")}
             >
               {t("captures.saved.emptyAction")}
             </Button>

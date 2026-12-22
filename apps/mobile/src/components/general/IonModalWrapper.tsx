@@ -34,6 +34,7 @@ const IonModalWrapper = ({
   initialBreakpoint,
   onBreakpointChange,
   expandToScroll,
+  preventDismiss = false,
   withCloseButton = true,
   padding,
   p,
@@ -56,6 +57,7 @@ const IonModalWrapper = ({
     <HotkeysProvider scope={scopeId} exclusive enabled={Boolean(opened)}>
       <IonModal
         isOpen={opened}
+        backdropDismiss={!preventDismiss}
         aria-label={dialogLabel ?? title}
         onDidDismiss={() => {
           onClose();

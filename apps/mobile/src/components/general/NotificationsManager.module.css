@@ -1,0 +1,12 @@
+.root {
+  margin-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
+:global(:root:has([data-slot="feed-create-button"])) .root {
+  margin-bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+}
+
+/* The full-screen post composer pins its privacy notice and toolbar. */
+:global(:root:has([data-slot="mobile-post-composer"])) .root {
+  margin-bottom: calc(190px + env(safe-area-inset-bottom, 0px));
+}

@@ -55,9 +55,9 @@ vi.mock("../../../../../packages/ui/src/components", async () => ({
   BlogPostReviewInfo: ({ reviewInfo }: { reviewInfo: { rating: number } }) => (
     <span>Rating {reviewInfo.rating}</span>
   ),
-  PostImageLightboxContext: ({ children }: import("react").PropsWithChildren) =>
+  ImageLightboxContext: ({ children }: import("react").PropsWithChildren) =>
     children,
-  usePostImageLightboxContext: () => lightbox,
+  useImageLightboxContext: () => lightbox,
 }));
 
 function render(

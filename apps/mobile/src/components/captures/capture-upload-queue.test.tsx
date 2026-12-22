@@ -1,7 +1,18 @@
 // @vitest-environment jsdom
-import type { PropsWithChildren } from "react";
+import {
+  StrictMode,
+  useEffect,
+  useRef,
+  type PropsWithChildren,
+} from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CaptureProcessingStatusResponseDto } from "@repo/wrapper/server";
 import {
@@ -587,6 +598,74 @@ describe("capture upload queue retries", () => {
 
     expect(retried.published).toHaveLength(1);
     expect(removeSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("capture upload queue preview URLs", () => {
+  it("keeps seeded previews alive through StrictMode remount and revokes them on unmount", async () => {
+    const originalCreate = URL.createObjectURL;
+    const originalRevoke = URL.revokeObjectURL;
+    let nextUrl = 0;
+    const createObjectURL = vi.fn(() => `blob:preview-${++nextUrl}`);
+    const revokeObjectURL = vi.fn();
+
+    Object.defineProperty(URL, "createObjectURL", {
+      value: createObjectURL,
+      configurable: true,
+      writable: true,
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      value: revokeObjectURL,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      let latest: ReturnType<typeof useCaptureUploadQueue> | null = null;
+
+      function SeededQueue() {
+        const queue = useCaptureUploadQueue();
+        latest = queue;
+        const seededRef = useRef(false);
+
+        useEffect(() => {
+          if (seededRef.current) return;
+          seededRef.current = true;
+          queue.addFiles(createFiles(1), "upload");
+        }, [queue]);
+
+        return null;
+      }
+
+      const { unmount } = render(
+        <StrictMode>
+          <QueryClientProvider client={createClient()}>
+            <SeededQueue />
+          </QueryClientProvider>
+        </StrictMode>,
+      );
+
+      await waitFor(() => expect(latest?.items).toHaveLength(1));
+
+      const previewUrl = latest!.items[0]!.previewUrl;
+      expect(previewUrl).toBe("blob:preview-1");
+      expect(revokeObjectURL).not.toHaveBeenCalledWith(previewUrl);
+
+      unmount();
+      await Promise.resolve();
+      expect(revokeObjectURL).toHaveBeenCalledWith(previewUrl);
+    } finally {
+      Object.defineProperty(URL, "createObjectURL", {
+        value: originalCreate,
+        configurable: true,
+        writable: true,
+      });
+      Object.defineProperty(URL, "revokeObjectURL", {
+        value: originalRevoke,
+        configurable: true,
+        writable: true,
+      });
+    }
   });
 });
 

@@ -75,8 +75,9 @@ export default function GlobalShellHeader({
     <div
       className={cn(
         "mx-4 flex h-14 items-center gap-2 rounded-md bg-transparent px-4 [&>*:not([data-spacer])]:pointer-events-auto",
-        // Line up with the full-bleed captures feed on phones.
-        router.pathname === "/captures" && "max-sm:mx-0 max-sm:px-1",
+        // Line up with the full-bleed feed on phones. `/explore/games` keeps
+        // the old Explore chrome.
+        router.pathname === "/explore" && "max-sm:mx-0 max-sm:px-1",
       )}
     >
       <CommandCenterContextProvider>

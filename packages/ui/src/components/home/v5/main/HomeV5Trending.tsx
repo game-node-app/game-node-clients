@@ -334,7 +334,7 @@ export function HomeV5Trending({
             label: mobile
               ? t("home.v5.main.trending.exploreMobile")
               : t("home.v5.main.trending.exploreWeb"),
-            href: "/explore",
+            href: "/explore/games",
           },
         ]}
       />

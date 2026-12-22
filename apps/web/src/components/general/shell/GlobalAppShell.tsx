@@ -107,14 +107,15 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       }
       classNames={{
         // The default topbar is transparent: let clicks on its empty area
-        // reach page content lifted under it (the captures feed tabs). Below
-        // `xl` the captures feed scrolls under it, so it is filled there.
+        // reach page content lifted under it (the feed tabs). Below `xl` the
+        // feed scrolls under it, so it is filled there. `/explore/games` keeps
+        // the old Explore chrome.
         header: cn(
           "bg-transparent md:transition-[margin-inline-start]",
           !isConsole && "pointer-events-none",
           !isConsole && scrolled && "max-md:pointer-events-auto max-md:bg-body",
           !isConsole &&
-            pathname === "/captures" &&
+            pathname === "/explore" &&
             "max-xl:pointer-events-auto max-xl:bg-body",
         ),
         navbar:

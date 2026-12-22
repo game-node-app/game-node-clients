@@ -363,7 +363,8 @@ export function ProfileCapturesGalleryView({
       captures.filter(
         (capture) =>
           selectedIds.has(capture.id) &&
-          (capture.reviewUsages?.length ?? 0) > 0,
+          ((capture.reviewUsages?.length ?? 0) > 0 ||
+            (capture.postUsages?.length ?? 0) > 0),
       ),
     [captures, selectedIds],
   );
