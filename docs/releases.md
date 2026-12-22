@@ -285,8 +285,9 @@ fingerprint and must not reach the old shell.
 
 `apps/mobile/ios` is the Capacitor iOS project (Swift Package Manager, no
 CocoaPods). Nothing publishes it. The `iOS` workflow builds it unsigned for the
-simulator, boots it, and uploads an `ios-simulator` artifact with
-`GameNode.app.zip`, a screenshot and the app log. GitHub keeps it for 14 days.
+simulator and uploads an `ios-app` artifact with `GameNode.app.zip`. GitHub keeps
+it for 14 days. The workflow does not run the app, so a launch crash does not
+fail it.
 
 `bun run --filter mobile sync:ios` also runs on Linux. Commit the changes it
 makes to `ios/App/CapApp-SPM/Package.swift`. Release snapshots write
