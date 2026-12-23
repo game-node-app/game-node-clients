@@ -104,7 +104,7 @@ const FranchisePage = ({
         }
         noIndex={(franchise?.gameCount ?? 0) < 2}
       />
-      <div className="mx-auto w-full max-w-[1144px] py-4 max-lg:-mx-4 max-lg:w-[calc(100%+2rem)]">
+      <div className="mx-auto w-full max-w-[1144px] py-4 md:max-lg:-mx-4 md:max-lg:w-[calc(100%+2rem)]">
         <FranchisePageView
           franchiseId={franchiseId ?? 0}
           missing={franchiseMissing || franchiseId == null}

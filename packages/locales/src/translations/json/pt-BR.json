@@ -3560,9 +3560,9 @@
           "inLibrary": "Na sua estante"
         },
         "captures": {
-          "title": "Capturas da comunidade",
+          "title": "Explorar",
           "upload": "Enviar captura",
-          "viewGallery": "Ver galeria",
+          "viewGallery": "Ver tudo",
           "quote": "“{{caption}}”"
         },
         "reviews": {
