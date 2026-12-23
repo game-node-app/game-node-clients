@@ -7,5 +7,6 @@ export * from "./types";
 export * from "./cards/index";
 export * from "./composer/index";
 export * from "./hooks/index";
+export * from "./nodeDash/index";
 export * from "./rails/index";
 export * from "./view/index";

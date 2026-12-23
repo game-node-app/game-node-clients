@@ -44,6 +44,40 @@ const DROP_WITH_CONTENT_TAGS = new Set([
 const SAFE_LINK_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
 const SAFE_IMAGE_PROTOCOLS = new Set(["http:", "https:"]);
 
+// Box drawing, block elements and braille: the characters of "text art".
+const ART_CHARS = /[\u2500-\u259F\u2800-\u28FF]/gu;
+/** Approximate glyph width of those characters, in `em`. */
+const ART_CHAR_WIDTH_EM = 0.75;
+
+/**
+ * Text art only reads right when its rows do not wrap, so those paragraphs keep
+ * each row on one line and shrink to the width of a narrow screen.
+ */
+function fitTextArt(container: HTMLElement) {
+  const blocks = Array.from(container.querySelectorAll("p")).filter((block) => {
+    const text = block.textContent?.replace(/\s/g, "") ?? "";
+    const artCount = text.match(ART_CHARS)?.length ?? 0;
+    return artCount >= 10 && artCount > text.length * 0.6;
+  });
+  if (blocks.length === 0) return;
+
+  // One size for every row, or rows in separate paragraphs would not line up.
+  const columns = Math.max(
+    ...blocks.flatMap((block) =>
+      block.innerHTML
+        .split("<br>")
+        .map((row) => Array.from(row.replace(/<[^>]*>/g, "")).length),
+    ),
+  );
+  for (const block of blocks) {
+    block.setAttribute("data-text-art", "");
+    block.setAttribute(
+      "style",
+      `white-space:pre;overflow-x:auto;margin:0;line-height:1.2;font-size:min(1em,calc(100cqi / ${columns * ART_CHAR_WIDTH_EM}))`,
+    );
+  }
+}
+
 function sanitizeUrl(
   raw: string | null,
   protocols: Set<string>,
@@ -135,6 +169,7 @@ export function renderRichTextHtml(
       const clean = sanitizeNode(child, outDoc, allowImages);
       if (clean) container.appendChild(clean);
     }
+    fitTextArt(container);
     return container.innerHTML;
   } catch (error) {
     console.error(error);
@@ -179,7 +214,7 @@ export const RichTextContent = ({
         // These utilities come after the `@layer tailwind` block that holds
         // `.tiptap * { all: revert }`, so they still constrain post images.
         className={
-          "tiptap ProseMirror relative whitespace-pre-wrap break-words [&_img]:h-auto [&_img]:max-w-full"
+          "tiptap ProseMirror relative whitespace-pre-wrap break-words [&_img]:h-auto [&_img]:max-w-full [&:has([data-text-art])]:w-full [&:has([data-text-art])]:[container-type:inline-size]"
         }
         translate={"no"}
         // sanitized: rebuilt through the strict StarterKit allowlist above

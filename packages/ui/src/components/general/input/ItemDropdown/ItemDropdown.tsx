@@ -5,13 +5,15 @@ import { ItemDropdownShareButton } from "#@/components/general/input/ItemDropdow
 import { ActionIcon, ActionIconProps, Menu } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { IconDots } from "@tabler/icons-react";
-import { PropsWithChildren } from "react";
+import { PropsWithChildren, ReactNode } from "react";
 
 export interface ItemDropdownProps extends PropsWithChildren {
   /** Size of the dots trigger. Defaults to the large one used by list cards. */
   size?: ActionIconProps["size"];
   /** Icon size of the dots trigger. */
   iconSize?: number;
+  /** Replaces the default dots icon. */
+  icon?: ReactNode;
   /** Contextual accessible name for the trigger (e.g. the review author). */
   ariaLabel?: string;
 }
@@ -27,6 +29,7 @@ const ItemDropdown = ({
   size = "lg",
   iconSize = 30,
   ariaLabel,
+  icon,
 }: ItemDropdownProps) => {
   const { t } = useTranslation();
   return (
@@ -38,7 +41,7 @@ const ItemDropdown = ({
           size={size}
           aria-label={ariaLabel ?? t("common.actions")}
         >
-          <IconDots size={iconSize} strokeWidth={3} />
+          {icon ?? <IconDots size={iconSize} strokeWidth={3} />}
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown>

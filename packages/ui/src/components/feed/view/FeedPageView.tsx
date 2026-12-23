@@ -1,5 +1,6 @@
 import {
   useCallback,
+  Fragment,
   useEffect,
   useMemo,
   useRef,
@@ -24,6 +25,7 @@ import { ListEmptyState } from "#@/components/general/ListEmptyState";
 import { useAppExperience } from "#@/theme/AppThemeProvider";
 import { cn } from "#@/util";
 import { Link } from "#@/util";
+import { FeedPromoCard, getFeedPromoFeature } from "../cards/FeedPromoCard";
 import { PostFeedCard } from "../cards/PostFeedCard";
 import { FeedComposerProvider } from "../composer/FeedComposerProvider";
 import { useFeedComposer } from "../composer/FeedComposerContext";
@@ -257,7 +259,10 @@ function FeedPageContent({
       ref={feedTopRef}
       className={cn(
         "flex w-full min-w-0",
-        layout === "web" ? "justify-center gap-10" : "flex-col",
+        layout === "web"
+          ? "justify-center gap-10"
+          : // Edge to edge inside the web shell; the app has no shell padding.
+            "mx-[calc(-1*var(--app-shell-padding,0px))] w-[calc(100%+2*var(--app-shell-padding,0px))] flex-col",
       )}
       data-slot="feed-page"
       data-layout={layout}
@@ -323,13 +328,11 @@ function FeedPageContent({
           className={cn(
             "flex flex-col gap-4 pt-4",
             layout === "mobile"
-              ? "gap-3 pb-[calc(152px+env(safe-area-inset-bottom,0px))]"
+              ? "gap-3 pb-[calc(88px+env(safe-area-inset-bottom,0px))]"
               : "pb-4",
           )}
         >
-          <div className={sidePadding}>
-            <FeedQuickBar layout={layout} />
-          </div>
+          <FeedQuickBar layout={layout} pinned className={sidePadding} />
 
           {showSkeleton ? (
             <FeedSkeleton />
@@ -390,14 +393,15 @@ function FeedPageContent({
             )
           ) : (
             <div className={cn("flex flex-col", listGap)}>
-              {items.map((item) => {
+              {items.map((item, index) => {
+                const promo = getFeedPromoFeature(index, !!viewerId);
                 const isTargeted =
                   !!postId &&
                   item.type === "post" &&
                   item.post?.id === postId;
                 return (
+                  <Fragment key={item.id}>
                   <div
-                    key={item.id}
                     ref={isTargeted ? targetedRef : undefined}
                     data-feed-type={item.type}
                     data-feed-item-id={item.id}
@@ -426,6 +430,8 @@ function FeedPageContent({
                       />
                     ) : null}
                   </div>
+                  {promo && <FeedPromoCard feature={promo} />}
+                  </Fragment>
                 );
               })}
             </div>

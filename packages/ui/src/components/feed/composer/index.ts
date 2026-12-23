@@ -15,4 +15,6 @@ export * from "./PostComposerEditor";
 export * from "./postEditorExtensions";
 export * from "./PostEditorToolbar";
 export * from "./PostPrivacyReviewModal";
+export * from "./useHideOnScrollDown";
 export * from "./usePostDraft";
+export * from "./useViewTransition";
