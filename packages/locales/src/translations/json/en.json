@@ -950,7 +950,14 @@
   },
   "blog": {
     "about": "About the blog",
+    "sections": {
+      "fromArchive": "From the archive",
+      "highlights": "More highlights",
+      "latest": "Latest stories"
+    },
     "buttons": {
+      "previous": "Previous story",
+      "next": "Next story",
       "browseBlog": "Browse blog",
       "seeMore": "See more"
     },
@@ -1679,8 +1686,14 @@
     }
   },
   "comment": {
+    "actions": {
+      "reply": "Reply",
+      "showReplies_one": "Show {{count}} reply",
+      "showReplies_other": "Show {{count}} replies",
+      "moreReplies": "Show more replies"
+    },
     "labels": {
-      "replyingTo": "Replying to {{username}}'s comment"
+      "replyingTo": "Replying to @{{username}}"
     },
     "messages": {
       "confirmRemove": "Are you sure you want to remove this comment?",
@@ -1689,7 +1702,8 @@
       "submitted": "Successfully submitted your comment!"
     },
     "placeholders": {
-      "writeComment": "Write a comment about this..."
+      "writeComment": "Write a comment about this...",
+      "reply": "Post your reply"
     },
     "remove": "Remove comment",
     "titles": {
@@ -8425,10 +8439,11 @@
       "moveCaptureForward": "Move capture {{position}} forward",
       "privateOne": "1 capture will become public",
       "privateMany": "{{count}} captures will become public",
-      "review": "Review",
       "deletedTitle": "Capture deleted",
       "replace": "Replace",
-      "remove": "Remove"
+      "remove": "Remove",
+      "nodeDash": "Node Dash",
+      "review": "Review"
     },
     "discard": {
       "postTitle": "Discard this post?",
@@ -8483,7 +8498,74 @@
       "title": "Create",
       "post": "Write a post",
       "capture": "Upload captures",
-      "camera": "Take a photo"
+      "camera": "Take a photo",
+      "nodeDash": "Node Dash"
+    },
+    "promo": {
+      "wrapped": {
+        "eyebrow": "Your month",
+        "played": "played in the last 30 days",
+        "title": "Your month in games",
+        "description": "Turn your hours, games and highlights into a card to share.",
+        "action": "See my recap"
+      },
+      "daily": {
+        "eyebrow": "Game of the day",
+        "title": "Can you guess today's games?",
+        "description": "New challenges every day. Keep your streak going.",
+        "playedOne": "{{name}} already played today",
+        "playedTwo": "{{first}} and {{second}} already played today",
+        "playedMany": "{{first}}, {{second}} and {{extra}} more already played today",
+        "action": "Play now",
+        "ranking": "See the ranking"
+      },
+      "importer": {
+        "eyebrow": "Importer",
+        "title": "Bring your library",
+        "description": "Import your games instead of adding them one by one.",
+        "action": "Import games"
+      },
+      "feats": {
+        "eyebrow": "Achievements",
+        "title": "Your achievements are waiting",
+        "progress": "{{unlocked}} of {{total}} unlocked",
+        "action": "See achievements"
+      }
+    },
+    "nodeDash": {
+      "title": "Node Dash",
+      "score": "Your score",
+      "placeholder": "What did you think of it?",
+      "noGame": "Choose a game",
+      "publishError": "Could not publish your Node Dash. Try again.",
+      "criteria": {
+        "direction": "Game direction",
+        "narrative": "Narrative",
+        "art": "Art direction",
+        "music": "Score and music",
+        "audio": "Audio design"
+      },
+      "background": "Background",
+      "backgrounds": {
+        "art": "Game art",
+        "photo": "Photo",
+        "video": "Video"
+      },
+      "upload": {
+        "photo": "Upload photo",
+        "video": "Upload video"
+      },
+      "noArt": "Choose a game to see its images.",
+      "photoError": "Could not read this photo.",
+      "videoHint": "Up to {{seconds}} seconds. Videos cannot be posted to the feed yet: you get an MP4 to share or save.",
+      "exportVideo": "Create video",
+      "videoError": "Could not create the video on this device."
+    },
+    "likedBy": {
+      "prefix": "Liked by",
+      "and": "and",
+      "others_one": "{{count}} other",
+      "others_other": "{{count}} others"
     }
   }
 }

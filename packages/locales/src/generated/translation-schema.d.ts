@@ -954,7 +954,14 @@ export type TranslationSchema = {
   };
   blog: {
     about: string;
+    sections: {
+      fromArchive: string;
+      highlights: string;
+      latest: string;
+    };
     buttons: {
+      previous: string;
+      next: string;
       browseBlog: string;
       seeMore: string;
     };
@@ -1683,6 +1690,12 @@ export type TranslationSchema = {
     };
   };
   comment: {
+    actions: {
+      reply: string;
+      showReplies_one: string;
+      showReplies_other: string;
+      moreReplies: string;
+    };
     labels: {
       replyingTo: string;
     };
@@ -1694,6 +1707,7 @@ export type TranslationSchema = {
     };
     placeholders: {
       writeComment: string;
+      reply: string;
     };
     remove: string;
     titles: {
@@ -8429,10 +8443,11 @@ export type TranslationSchema = {
       moveCaptureForward: string;
       privateOne: string;
       privateMany: string;
-      review: string;
       deletedTitle: string;
       replace: string;
       remove: string;
+      nodeDash: string;
+      review: string;
     };
     discard: {
       postTitle: string;
@@ -8488,6 +8503,73 @@ export type TranslationSchema = {
       post: string;
       capture: string;
       camera: string;
+      nodeDash: string;
+    };
+    promo: {
+      wrapped: {
+        eyebrow: string;
+        played: string;
+        title: string;
+        description: string;
+        action: string;
+      };
+      daily: {
+        eyebrow: string;
+        title: string;
+        description: string;
+        playedOne: string;
+        playedTwo: string;
+        playedMany: string;
+        action: string;
+        ranking: string;
+      };
+      importer: {
+        eyebrow: string;
+        title: string;
+        description: string;
+        action: string;
+      };
+      feats: {
+        eyebrow: string;
+        title: string;
+        progress: string;
+        action: string;
+      };
+    };
+    nodeDash: {
+      title: string;
+      score: string;
+      placeholder: string;
+      noGame: string;
+      publishError: string;
+      criteria: {
+        direction: string;
+        narrative: string;
+        art: string;
+        music: string;
+        audio: string;
+      };
+      background: string;
+      backgrounds: {
+        art: string;
+        photo: string;
+        video: string;
+      };
+      upload: {
+        photo: string;
+        video: string;
+      };
+      noArt: string;
+      photoError: string;
+      videoHint: string;
+      exportVideo: string;
+      videoError: string;
+    };
+    likedBy: {
+      prefix: string;
+      and: string;
+      others_one: string;
+      others_other: string;
     };
   };
 };

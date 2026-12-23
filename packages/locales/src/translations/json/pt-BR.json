@@ -950,7 +950,14 @@
   },
   "blog": {
     "about": "Sobre o blog",
+    "sections": {
+      "fromArchive": "Do arquivo",
+      "highlights": "Mais destaques",
+      "latest": "Últimas publicações"
+    },
     "buttons": {
+      "previous": "Matéria anterior",
+      "next": "Próxima matéria",
       "browseBlog": "Explorar o blog",
       "seeMore": "Ver mais"
     },
@@ -1679,8 +1686,14 @@
     }
   },
   "comment": {
+    "actions": {
+      "reply": "Responder",
+      "showReplies_one": "Mostrar {{count}} resposta",
+      "showReplies_other": "Mostrar {{count}} respostas",
+      "moreReplies": "Mostrar mais respostas"
+    },
     "labels": {
-      "replyingTo": "Respondendo ao comentário de {{username}}"
+      "replyingTo": "Respondendo a @{{username}}"
     },
     "messages": {
       "confirmRemove": "Tem certeza de que deseja remover este comentário?",
@@ -1689,7 +1702,8 @@
       "submitted": "Comentário enviado com sucesso!"
     },
     "placeholders": {
-      "writeComment": "Escreva um comentário sobre isso..."
+      "writeComment": "Escreva um comentário sobre isso...",
+      "reply": "Poste sua resposta"
     },
     "remove": "Remover comentário",
     "titles": {
@@ -8425,10 +8439,11 @@
       "moveCaptureForward": "Mover captura {{position}} para a frente",
       "privateOne": "1 captura ficará pública",
       "privateMany": "{{count}} capturas ficarão públicas",
-      "review": "Revisar",
       "deletedTitle": "Captura apagada",
       "replace": "Trocar",
-      "remove": "Remover"
+      "remove": "Remover",
+      "nodeDash": "Node Dash",
+      "review": "Revisar"
     },
     "discard": {
       "postTitle": "Descartar este post?",
@@ -8483,7 +8498,74 @@
       "title": "Criar",
       "post": "Escrever post",
       "capture": "Enviar capturas",
-      "camera": "Tirar foto"
+      "camera": "Tirar foto",
+      "nodeDash": "Node Dash"
+    },
+    "promo": {
+      "wrapped": {
+        "eyebrow": "Seu mês",
+        "played": "jogadas nos últimos 30 dias",
+        "title": "Seu mês em jogos",
+        "description": "Transforme suas horas, jogos e destaques em um card para compartilhar.",
+        "action": "Ver meu resumo"
+      },
+      "daily": {
+        "eyebrow": "Jogo do dia",
+        "title": "Você adivinha os jogos de hoje?",
+        "description": "Desafios novos todo dia. Mantenha sua sequência.",
+        "playedOne": "{{name}} já jogou hoje",
+        "playedTwo": "{{first}} e {{second}} já jogaram hoje",
+        "playedMany": "{{first}}, {{second}} e mais {{extra}} já jogaram hoje",
+        "action": "Jogar agora",
+        "ranking": "Ver o ranking"
+      },
+      "importer": {
+        "eyebrow": "Importador",
+        "title": "Traga sua biblioteca",
+        "description": "Importe seus jogos em vez de adicionar um por um.",
+        "action": "Importar jogos"
+      },
+      "feats": {
+        "eyebrow": "Conquistas",
+        "title": "Suas conquistas esperam por você",
+        "progress": "{{unlocked}} de {{total}} desbloqueadas",
+        "action": "Ver conquistas"
+      }
+    },
+    "nodeDash": {
+      "title": "Node Dash",
+      "score": "Sua nota",
+      "placeholder": "O que você achou?",
+      "noGame": "Escolha um jogo",
+      "publishError": "Não foi possível publicar o Node Dash. Tente de novo.",
+      "criteria": {
+        "direction": "Direção",
+        "narrative": "Narrativa",
+        "art": "Direção de arte",
+        "music": "Trilha sonora",
+        "audio": "Design de áudio"
+      },
+      "background": "Fundo",
+      "backgrounds": {
+        "art": "Arte do jogo",
+        "photo": "Foto",
+        "video": "Vídeo"
+      },
+      "upload": {
+        "photo": "Enviar foto",
+        "video": "Enviar vídeo"
+      },
+      "noArt": "Escolha um jogo para ver as imagens dele.",
+      "photoError": "Não foi possível ler essa foto.",
+      "videoHint": "Até {{seconds}} segundos. Ainda não dá para publicar vídeo no feed: você recebe um MP4 para compartilhar ou salvar.",
+      "exportVideo": "Gerar vídeo",
+      "videoError": "Não foi possível gerar o vídeo neste aparelho."
+    },
+    "likedBy": {
+      "prefix": "Curtido por",
+      "and": "e",
+      "others_one": "outra pessoa",
+      "others_other": "outras {{count}} pessoas"
     }
   }
 }
