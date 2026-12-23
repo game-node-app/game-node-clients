@@ -954,7 +954,14 @@ export type TranslationSchema = {
   };
   blog: {
     about: string;
+    sections: {
+      fromArchive: string;
+      highlights: string;
+      latest: string;
+    };
     buttons: {
+      previous: string;
+      next: string;
       browseBlog: string;
       seeMore: string;
     };

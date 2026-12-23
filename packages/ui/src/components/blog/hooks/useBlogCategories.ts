@@ -1,6 +1,7 @@
 import { useTranslation } from "@repo/locales";
 import { useBlogPostTags } from "./useBlogPostTags";
 
+// Same order as `BLOG_EDITORIAL_TAGS`.
 const editorialCategories = [
   { id: "news", label: "blog.nav.news" },
   { id: "review", label: "blog.nav.reviews" },

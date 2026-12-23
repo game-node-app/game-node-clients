@@ -950,7 +950,14 @@
   },
   "blog": {
     "about": "Sobre o blog",
+    "sections": {
+      "fromArchive": "Do arquivo",
+      "highlights": "Mais destaques",
+      "latest": "Últimas publicações"
+    },
     "buttons": {
+      "previous": "Matéria anterior",
+      "next": "Próxima matéria",
       "browseBlog": "Explorar o blog",
       "seeMore": "Ver mais"
     },

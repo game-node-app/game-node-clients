@@ -113,6 +113,10 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
         header: cn(
           "bg-transparent md:transition-[margin-inline-start]",
           !isConsole && "pointer-events-none",
+          // The blog bar is lowered to the Dock logo's line; its buttons follow it.
+          !isConsole &&
+            pathname.startsWith("/blog") &&
+            "max-md:pointer-events-auto max-md:bg-body md:translate-y-[25px]",
           !isConsole && scrolled && "max-md:pointer-events-auto max-md:bg-body",
           !isConsole &&
             pathname === "/explore" &&
@@ -157,8 +161,15 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       )}
       <AppShell.Main
         className={cn(
-          (isConsole || pathname === "/home" || pathname === "/reviews") &&
+          (isConsole ||
+            pathname === "/home" ||
+            pathname === "/reviews" ||
+            pathname === "/blog") &&
             "overflow-x-clip",
+          // The blog's category bar takes the topbar's row instead of sitting under it.
+          !isConsole &&
+            pathname.startsWith("/blog") &&
+            "md:!pt-0 md:[--blog-bar-top:0px] md:[--blog-bar-pad:25px]",
           // the home/reviews heroes size their full-bleed art from 100cqw
           (pathname === "/home" || pathname === "/reviews") &&
             "[container-type:inline-size]",
@@ -172,6 +183,8 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           className={cn(
             "max-w-screen-xl 2xl:max-w-[110rem] 3xl:max-w-[130rem]",
             pathname === "/reviews" && "min-[1800px]:max-w-[1760px]",
+            // The blog is a portal with its own width and edge-to-edge hero.
+            pathname.startsWith("/blog") && "!max-w-none !px-0",
           )}
         >
           {children}
