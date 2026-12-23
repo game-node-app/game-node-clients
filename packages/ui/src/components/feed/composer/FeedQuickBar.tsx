@@ -15,7 +15,10 @@ import { useViewTransition } from "./useViewTransition";
 
 export interface FeedQuickBarProps {
   layout: "web" | "mobile";
-  /** Keeps the collapsed bar under the feed tabs, hiding it while scrolling down. */
+  /**
+   * Keeps the collapsed bar under the feed tabs. While scrolling down it turns
+   * minimal on the website and hides in the app.
+   */
   pinned?: boolean;
   className?: string;
 }
@@ -62,14 +65,20 @@ function CaptureDraftPanel() {
   );
 }
 
-function FeedQuickBarContent({ layout }: FeedQuickBarProps) {
+function FeedQuickBarContent({
+  layout,
+  collapsed = false,
+}: Pick<FeedQuickBarProps, "layout"> & {
+  /** The open composer is elsewhere: keep showing the one-line bar. */
+  collapsed?: boolean;
+}) {
   const { t } = useTranslation();
   const { mode, openPost, openCapture, openNodeDash, requestClose } =
    
     useFeedComposer();
   const internal = useFeedComposerController();
 
-  if (layout === "web" && (mode === "post" || mode === "capture")) {
+  if (!collapsed && layout === "web" && (mode === "post" || mode === "capture")) {
     return (
       <div className={"contents"}>
         {mode === "post" ? (
@@ -109,7 +118,7 @@ function FeedQuickBarContent({ layout }: FeedQuickBarProps) {
     );
   }
 
-  if (internal.nodeDash.opened && mode === "closed") {
+  if (!collapsed && internal.nodeDash.opened && mode === "closed") {
     return (
       <NodeDash
         state={internal.nodeDash}
@@ -122,16 +131,22 @@ function FeedQuickBarContent({ layout }: FeedQuickBarProps) {
   return (
     <div
       className={
-        "border-line bg-paper-2 focus-within:border-line-strong flex w-full items-center gap-2 rounded-xl border px-2.5 py-1.5"
+        "border-line bg-paper-2 focus-within:border-line-strong flex w-full items-center gap-2 rounded-xl border px-2.5 py-1.5 transition-[padding,background-color,border-color] duration-300 group-data-[compact]/quickbar:rounded-full group-data-[compact]/quickbar:border-transparent group-data-[compact]/quickbar:py-0.5 motion-reduce:transition-none"
       }
       data-slot={"feed-quickbar"}
       data-layout={layout}
     >
-      <QuickBarAvatar size={32} />
+      <span
+        className={
+          "flex shrink-0 transition-transform duration-300 group-data-[compact]/quickbar:scale-85 motion-reduce:transition-none"
+        }
+      >
+        <QuickBarAvatar size={32} />
+      </span>
       <button
         type={"button"}
         className={
-          "text-muted hover:text-foreground focus-visible:ring-focus h-9 min-w-0 flex-1 cursor-text truncate rounded-lg text-left text-sm focus-visible:outline-none focus-visible:ring-2"
+          "text-muted hover:text-foreground focus-visible:ring-focus h-9 min-w-0 flex-1 cursor-text truncate rounded-lg text-left text-sm transition-[height] duration-300 focus-visible:outline-none focus-visible:ring-2 group-data-[compact]/quickbar:h-8 motion-reduce:transition-none"
         }
         data-slot={"feed-quickbar-field"}
         onClick={() => openPost()}
@@ -146,6 +161,7 @@ function FeedQuickBarContent({ layout }: FeedQuickBarProps) {
               color={"gray"}
               radius={"xl"}
               size={32}
+              className={"group-data-[compact]/quickbar:scale-85"}
               aria-label={t("feed.composer.capture")}
               data-slot={"feed-quickbar-capture"}
               onClick={() => openCapture()}
@@ -160,6 +176,7 @@ function FeedQuickBarContent({ layout }: FeedQuickBarProps) {
             color={"gray"}
             radius={"xl"}
             size={32}
+            className={"group-data-[compact]/quickbar:scale-85"}
             aria-label={t("feed.composer.nodeDash")}
             data-slot={"feed-quickbar-node-dash"}
             onClick={openNodeDash}
@@ -179,7 +196,7 @@ export function FeedQuickBar({
   className,
 }: FeedQuickBarProps) {
   const { mode } = useFeedComposer();
-  const { nodeDash } = useFeedComposerController();
+  const { nodeDash, openedAway } = useFeedComposerController();
 
   let view = "bar";
   if (layout === "web" && (mode === "post" || mode === "capture")) {
@@ -187,25 +204,52 @@ export function FeedQuickBar({
   } else if (nodeDash.opened && mode === "closed") {
     view = "node-dash";
   }
-  const ref = useViewTransition<HTMLDivElement>(view);
+  // Its place in the feed is off screen, so the card opens under the feed tabs.
+  const floating = pinned && openedAway && view !== "bar";
+  const ref = useViewTransition<HTMLDivElement>(floating ? "bar" : view);
   const scrolledDown = useHideOnScrollDown(ref);
   // Only the one-line bar stays put: an open composer is taller than the screen allows.
-  const sticky = pinned && view === "bar";
+  const sticky = pinned && (view === "bar" || floating);
+  const minimal = sticky && scrolledDown && layout === "web";
+  const hidden = sticky && scrolledDown && layout === "mobile";
 
   return (
     <div
       ref={ref}
+      data-compact={minimal || undefined}
       className={cn(
-        "flex w-full flex-col",
+        "group/quickbar flex w-full flex-col",
         sticky &&
-          "bg-body sticky top-[calc(var(--app-shell-header-offset,0px)+56px)] z-[80] -my-2 py-2 transition-[translate,opacity] duration-200 motion-reduce:transition-none xl:top-14",
-        sticky &&
-          scrolledDown &&
+          "bg-body sticky top-[calc(var(--app-shell-header-offset,0px)+56px)] z-[80] -my-2 py-2 transition-[translate,opacity,padding,margin] duration-300 motion-reduce:transition-none xl:top-[var(--feed-tabs-height,3.5rem)]",
+        // The height it loses comes back as margin, so the posts do not jump.
+        // Posts fade out under it instead of meeting a second divider.
+        minimal &&
+          "after:from-body mb-2 py-1.5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:to-transparent",
+        hidden &&
           "pointer-events-none -translate-y-full opacity-0 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100",
         className,
       )}
     >
-      <FeedQuickBarContent layout={layout} />
+      {floating ? (
+        <>
+          {/* Holds the bar's height, so opening the card moves no post. */}
+          <div className={"invisible"} inert>
+            <FeedQuickBarContent layout={layout} collapsed />
+          </div>
+          <div
+            className={cn(
+              "absolute inset-x-0 top-2 max-h-[calc(100dvh-var(--feed-tabs-height,3.5rem)-1.5rem)] overflow-y-auto rounded-xl shadow-2xl",
+              "transition-[opacity,translate] duration-300 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+              className,
+            )}
+            data-slot={"feed-composer-floating"}
+          >
+            <FeedQuickBarContent layout={layout} />
+          </div>
+        </>
+      ) : (
+        <FeedQuickBarContent layout={layout} />
+      )}
     </div>
   );
 }

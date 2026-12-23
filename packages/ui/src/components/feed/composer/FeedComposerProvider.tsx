@@ -42,6 +42,9 @@ import {
   type NodeDashState,
 } from "../nodeDash/useNodeDashState";
 
+/** Past this scroll the composer's place in the feed is out of sight. */
+const OFF_SCREEN_SCROLL = 200;
+
 export interface FeedComposerProviderProps {
   layout: "web" | "mobile";
   /** On a game's page: only posts, always about this game. */
@@ -67,6 +70,8 @@ export interface FeedComposerInternalValue {
     captures: CaptureUploadAcceptedDto[],
   ) => void;
   nodeDash: NodeDashState;
+  /** It was opened on the website with the reader far down the page. */
+  openedAway: boolean;
 }
 
 export const FeedComposerInternalContext =
@@ -120,11 +125,16 @@ export function FeedComposerProvider({
   });
   const [uploadedCaptureIds, setUploadedCaptureIds] = useState<string[]>([]);
   const nodeDash = useNodeDashState();
+  const [openedAway, setOpenedAway] = useState(false);
   const [captureInitialFiles, setCaptureInitialFiles] = useState<File[]>([]);
   const openerRef = useRef<HTMLElement | null>(null);
   const mobilePostRef = useRef<HTMLDivElement | null>(null);
   const previousUserIdRef = useRef(userId);
   const previousLayoutRef = useRef(layout);
+
+  const rememberWhereOpened = () => {
+    setOpenedAway(layout === "web" && window.scrollY > OFF_SCREEN_SCROLL);
+  };
 
   const closePicker = () => {
     setPickerState({ open: false });
@@ -157,6 +167,7 @@ export function FeedComposerProvider({
       return;
     }
     if (mode === "closed") {
+      rememberWhereOpened();
       openerRef.current =
         typeof document !== "undefined"
           ? (document.activeElement as HTMLElement | null)
@@ -184,6 +195,8 @@ export function FeedComposerProvider({
           : null;
     }
     setCaptureInitialFiles(files);
+    // Already true when switching from an open post draft.
+    if (mode === "closed") rememberWhereOpened();
     setCaptureMounted(true);
     setModeState("capture");
   };
@@ -197,6 +210,7 @@ export function FeedComposerProvider({
       void redirectToAuth();
       return;
     }
+    rememberWhereOpened();
     nodeDash.open();
   };
 
@@ -507,6 +521,7 @@ export function FeedComposerProvider({
     openCapturePicker,
     handleCaptureDraftPublished,
     nodeDash,
+    openedAway,
   };
 
   const captureCountForDiscard =
