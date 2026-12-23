@@ -95,70 +95,78 @@ export function RecapMagazineCard(props: RecapCardProps) {
         ))}
       </div>
 
+      {/* Stacked from the bottom, so a one-line game name leaves no hole above the facts. */}
       <div
-        style={{
-          ...at(48, 1050, 984),
-          ...displayStyle(fitFontSize(hours, 900, 300), accent),
-          letterSpacing: "-0.05em",
-          whiteSpace: "nowrap",
-          textShadow: shadow,
-        }}
+        className={"flex flex-col"}
+        style={{ position: "absolute", left: 60, bottom: 128, width: 960 }}
       >
-        {hours}
-      </div>
-      <div
-        style={{
-          ...at(60, 1340, 960),
-          ...monoStyle(32, cream),
-          textShadow: shadow,
-        }}
-      >
-        {t(getRecapPlayedKey(props.custom), { count: figures.games })}
-        {change != null && ` · ${formatRecapTrend(change)}`}
-      </div>
-
-      <div
-        style={{
-          ...at(60, 1420, 960),
-          background: accent,
-          color: ink,
-          padding: "10px 20px",
-          width: "fit-content",
-          ...monoStyle(26, ink),
-        }}
-      >
-        {t("mobile.wrapped.card.topGame")}
-      </div>
-      <div
-        className={"line-clamp-2"}
-        style={{
-          ...at(60, 1496, 960),
-          ...displayStyle(96, cream),
-          lineHeight: 1,
-          textShadow: shadow,
-        }}
-      >
-        {top?.game?.name ?? "-"}
-      </div>
-
-      <div
-        className={"flex"}
-        style={{ ...at(60, 1720, 960), gap: 48, textShadow: shadow }}
-      >
-        <div className={"min-w-0"}>
-          <div style={monoStyle(20, cream, false)}>
-            {t("mobile.wrapped.card.topGenre")}
-          </div>
-          <div className={"truncate"} style={displayStyle(40, cream)}>
-            {genre}
-          </div>
+        <div
+          style={{
+            ...displayStyle(fitFontSize(hours, 900, 300), accent),
+            lineHeight: 1,
+            marginLeft: -12,
+            letterSpacing: "-0.05em",
+            whiteSpace: "nowrap",
+            textShadow: shadow,
+          }}
+        >
+          {hours}
         </div>
-        {extra && (
-          <div className={"shrink-0"}>
-            <div style={monoStyle(20, cream, false)}>{t(extra.labelKey)}</div>
-            <div style={displayStyle(40, cream)}>{extra.value}</div>
+        <div
+          style={{
+            ...monoStyle(32, cream),
+            textShadow: shadow,
+          }}
+        >
+          {t(getRecapPlayedKey(props.custom), { count: figures.games })}
+          {change != null && ` · ${formatRecapTrend(change)}`}
+        </div>
+
+        <div
+          style={{
+            marginTop: 44,
+            background: accent,
+            color: ink,
+            padding: "10px 20px",
+            width: "fit-content",
+            ...monoStyle(26, ink),
+          }}
+        >
+          {t("mobile.wrapped.card.topGame")}
+        </div>
+        <div
+          className={"line-clamp-2"}
+          style={{
+            marginTop: 28,
+            // A block that keeps its own height inside the column.
+            flexShrink: 0,
+            ...displayStyle(96, cream),
+            lineHeight: 1,
+            textShadow: shadow,
+          }}
+        >
+          {top?.game?.name ?? "-"}
+        </div>
+
+        <div
+          className={"flex"}
+          style={{ marginTop: 56, gap: 48, textShadow: shadow }}
+        >
+          <div className={"min-w-0"}>
+            <div style={monoStyle(20, cream, false)}>
+              {t("mobile.wrapped.card.topGenre")}
+            </div>
+            <div className={"truncate"} style={displayStyle(40, cream)}>
+              {genre}
+            </div>
           </div>
-        )}
+          {extra && (
+            <div className={"shrink-0"}>
+              <div style={monoStyle(20, cream, false)}>{t(extra.labelKey)}</div>
+              <div style={displayStyle(40, cream)}>{extra.value}</div>
+            </div>
+          )}
+        </div>
       </div>
 
       <div
