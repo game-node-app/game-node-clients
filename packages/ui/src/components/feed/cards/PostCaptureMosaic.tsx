@@ -103,13 +103,13 @@ export function PostCaptureMosaic({
         single
           ? cn(
               "bg-paper-3 border-line border",
-              layout === "web" ? "rounded-lg" : "rounded-none border-x-0",
+              layout === "web" ? "rounded-lg" : "rounded-none border-0",
             )
           : cn(
               "grid gap-1",
               layout === "web"
                 ? "rounded-lg border border-line"
-                : "rounded-none border-y border-line",
+                : "rounded-none",
               total === 2 ? "grid-cols-2" : "grid-cols-2 grid-rows-2",
             ),
       )}

@@ -203,7 +203,7 @@ export function CaptureFeedCard({
     "relative mx-auto w-full overflow-hidden",
     layout === "web"
       ? "border-line rounded-lg border"
-      : "rounded-none border-y border-line-strong",
+      : "rounded-none",
     "bg-paper-3",
   );
   const sidePadding = layout === "mobile" ? "px-3" : undefined;
