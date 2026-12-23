@@ -3,6 +3,7 @@
  */
 
 export * from "./feedCache";
+export * from "./useDoubleTapLike";
 export * from "./useFeed";
 export * from "./useFeedFetchStartedAt";
 export * from "./usePostList";

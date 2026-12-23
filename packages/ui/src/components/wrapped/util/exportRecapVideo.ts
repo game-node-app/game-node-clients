@@ -37,6 +37,10 @@ export interface ExportRecapVideoOptions {
   overlay: HTMLImageElement;
   /** Format of the card, which sets the size of the video. */
   format: RecapCardFormat;
+  /** Size of a card that is not one of the recap formats. */
+  size?: { width: number; height: number };
+  /** File name prefix of the MP4. */
+  filenamePrefix?: string;
   /** Where the clip is drawn, in card pixels (see `RECAP_MEDIA_RECTS`). */
   hero: RecapMediaRect;
   /** Called with `0..1`. */
@@ -75,6 +79,8 @@ export async function exportRecapVideo({
   overlay,
   format,
   hero,
+  size,
+  filenamePrefix = "gamenode-recap",
   onProgress,
   signal,
 }: ExportRecapVideoOptions): Promise<File> {
@@ -98,7 +104,7 @@ export async function exportRecapVideo({
     canEncodeVideo,
   } = await import("mediabunny");
 
-  const { width: canvasW, height: canvasH } = RECAP_CARD_FORMATS[format];
+  const { width: canvasW, height: canvasH } = size ?? RECAP_CARD_FORMATS[format];
 
   if (
     !(await canEncodeVideo("avc", {
@@ -258,7 +264,7 @@ export async function exportRecapVideo({
     if (!buffer) throw new Error("Failed to generate the MP4 (empty buffer).");
     onProgress?.(1);
 
-    return new File([buffer], `gamenode-recap-${Date.now()}.mp4`, {
+    return new File([buffer], `${filenamePrefix}-${Date.now()}.mp4`, {
       type: "video/mp4",
     });
   } catch (error) {

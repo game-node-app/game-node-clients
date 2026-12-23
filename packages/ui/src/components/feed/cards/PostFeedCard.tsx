@@ -6,6 +6,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type RefObject,
 } from "react";
+import { Collapse } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   IconHeart,
@@ -38,6 +39,8 @@ import { formatCompactCount } from "../../captures/util/captureConstants";
 import { patchFeedPostStatistics } from "../hooks/feedCache";
 import { useShareLink } from "../hooks/useShareLink";
 import { FeedCardHeader } from "./FeedCardHeader";
+import { LikedByLine } from "./LikedByLine";
+import { PostComments } from "./PostComments";
 import { PostCaptureMosaic } from "./PostCaptureMosaic";
 
 export interface PostFeedCardProps {
@@ -55,7 +58,7 @@ export interface PostFeedCardProps {
   feedFetchStartedAtRef?: RefObject<number>;
 }
 
-const CLAMPED_TEXT_HEIGHT_PX = 88; // 4 lines * 22px
+const CLAMPED_TEXT_HEIGHT_PX = 220; // 10 lines * 22px
 const POST_PUBLIC_ORIGIN = "https://gamenode.app";
 
 export function getFeedPostShareUrl(postId: string): string {
@@ -66,10 +69,10 @@ const ACTION_CLASS =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 text-sm font-medium text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 
 /**
- * Unified feed post card: shared author header, four-line clamped post text
- * (with "Read more" only when it really overflows, opening the full post and
- * comments dialog), the capture mosaic, and the post's own like/comment/share
- * actions.
+ * Unified feed post card: shared author header, ten-line clamped post text
+ * (with "Read more" only when it really overflows, expanding it in place), the
+ * capture mosaic, the post's own like/comment/share actions and its comments,
+ * expanded under the card.
  */
 export function PostFeedCard({
   post,
@@ -97,51 +100,12 @@ export function PostFeedCard({
     username: author.username,
   });
 
-  const {
-    translation,
-    isOwnPost,
-    dialogs,
-    openComments,
-    openReport,
-    openRemove,
-  } = usePostActions(post, {
-    renderFullPost: (dialogTranslation, { closeComments }) => (
-      <div className={"flex flex-col gap-3"}>
-        <div className={"-mb-3"}>
-          <FeedCardHeader
-            author={author}
-            createdAt={post.createdAt}
-            game={hideGame ? null : post.game}
-            playtimeMinutes={post.playtimeMinutesAtPost}
-          />
-        </div>
-        {content && (
-          <div
-            data-slot="post-dialog-text"
-            className={
-              "text-foreground text-[15px] leading-[22px] [&_.tiptap]:text-[15px] [&_.tiptap]:leading-[22px] [&_p]:m-0 [&_p+p]:mt-1"
-            }
-          >
-            <ContentTranslationSwap translation={dialogTranslation}>
-              <RichTextContent content={content} allowImages />
-            </ContentTranslationSwap>
-          </div>
-        )}
-        {captures.length > 0 && (
-          <PostCaptureMosaic
-            captures={captures}
-            layout={layout}
-            gameName={post.game?.name}
-            onOpen={(index) => {
-              closeComments();
-              onOpenViewer?.(captures, index, contextTitle);
-            }}
-          />
-        )}
-      </div>
-    ),
-  });
+  const { translation, isOwnPost, dialogs, openReport, openRemove } =
+    usePostActions(post);
 
+  const [textExpanded, setTextExpanded] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const toggleComments = () => setCommentsOpen((previous) => !previous);
   const [overflowing, setOverflowing] = useState(false);
   const textRef = useRef<HTMLDivElement | null>(null);
 
@@ -320,24 +284,26 @@ export function PostFeedCard({
               className={
                 "text-foreground text-[15px] leading-[22px] [&_.tiptap]:text-[15px] [&_.tiptap]:leading-[22px] [&_p]:m-0 [&_p+p]:mt-1"
               }
-              style={{
-                maxHeight: CLAMPED_TEXT_HEIGHT_PX,
-                overflow: "hidden",
-              }}
+              style={
+                textExpanded
+                  ? undefined
+                  : { maxHeight: CLAMPED_TEXT_HEIGHT_PX, overflow: "hidden" }
+              }
             >
               <ContentTranslationSwap translation={translation}>
                 <RichTextContent content={content} allowImages />
               </ContentTranslationSwap>
             </div>
-            {overflowing && (
+            {(overflowing || textExpanded) && (
               <button
                 type={"button"}
-                onClick={openComments}
+                onClick={() => setTextExpanded((previous) => !previous)}
+                aria-expanded={textExpanded}
                 className={
                   "text-muted hover:text-foreground focus-visible:ring-focus mt-0.5 rounded-sm text-sm font-semibold focus-visible:outline-none focus-visible:ring-2"
                 }
               >
-                {t("feed.card.readMore")}
+                {textExpanded ? t("actions.showLess") : t("feed.card.readMore")}
               </button>
             )}
             <ContentTranslationToggle translation={translation} className={"mt-1"} />
@@ -350,6 +316,9 @@ export function PostFeedCard({
           captures={captures}
           layout={layout}
           gameName={post.game?.name}
+          onDoubleTapLike={() => {
+            if (!isLiked) handleLike();
+          }}
           onOpen={(index) =>
             onOpenViewer?.(captures, index, contextTitle)
           }
@@ -366,7 +335,7 @@ export function PostFeedCard({
             className={cn(
               ACTION_CLASS,
               isLiked
-                ? "text-[var(--gn-brand-light-text)]"
+                ? "text-brand hover:text-brand"
                 : "text-muted hover:text-foreground",
             )}
           >
@@ -381,8 +350,9 @@ export function PostFeedCard({
           </button>
           <button
             type={"button"}
-            onClick={openComments}
+            onClick={toggleComments}
             aria-label={t("actions.viewComments")}
+            aria-expanded={commentsOpen}
             className={cn(ACTION_CLASS, "text-muted hover:text-foreground")}
           >
             <IconMessageCircle size={20} aria-hidden />
@@ -399,6 +369,10 @@ export function PostFeedCard({
             <IconShare size={20} aria-hidden />
           </button>
         </div>
+        <LikedByLine item={post} likesCount={likesCount} />
+        <Collapse expanded={commentsOpen} keepMounted={false}>
+          <PostComments postId={post.id} commentsCount={commentsCount} />
+        </Collapse>
       </footer>
     </article>
   );

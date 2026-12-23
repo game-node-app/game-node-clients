@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from "react";
+import { Collapse } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import {
   IconBookmark,
@@ -30,12 +31,15 @@ import {
   ContentTranslationToggle,
 } from "#@/components/translation/view/ContentTranslationToggle";
 import { FeedCardHeader } from "#@/components/feed/cards/FeedCardHeader";
+import { LikedByLine } from "#@/components/feed/cards/LikedByLine";
 import { useShareLink } from "#@/components/feed/hooks/useShareLink";
-import { isPortraitCapture, getCaptureMediaRatio } from "#@/components/feed/cards/mediaRatio";
+import { getCaptureMediaRatio } from "#@/components/feed/cards/mediaRatio";
 import { cn, Link } from "#@/util";
 import { useSwipeCarousel } from "./useSwipeCarousel";
 import { CaptureMomentChip } from "../primitives/CaptureMomentChip";
-import { CaptureCommentsSheet } from "../viewer/CaptureCommentsSheet";
+import { CaptureFeedComments } from "./CaptureFeedComments";
+import { DoubleTapHeart } from "../../feed/cards/DoubleTapHeart";
+import { useDoubleTapLike } from "../../feed/hooks/useDoubleTapLike";
 import {
   formatCompactCount,
   formatCapturePlaytimeHours,
@@ -91,7 +95,6 @@ export function CaptureFeedCard({
   );
   const isDesktopQuery = useMediaQuery("(min-width: 48em)", false);
   const layout = layoutProp ?? (isDesktopQuery ? "web" : "mobile");
-  const isDesktop = layout === "web";
 
   const captures = group.captures;
   const activeIndex = Math.min(
@@ -113,12 +116,13 @@ export function CaptureFeedCard({
     authorId: active?.profileUserId,
   });
 
+  const { handleTap, heartKey } = useDoubleTapLike(layout === "mobile");
+
   if (!active) return null;
 
   const isOwner = active.profileUserId === viewerId;
   const mediaCount = captures.length;
   const activeRatio = getCaptureMediaRatio(active);
-  const activePortrait = isPortraitCapture(active);
   const gameName =
     active.game?.name ?? group.game?.name ?? t("captures.common.unknownGame");
   const spoilerHidden = active.viewerShouldBlur && !revealedIds.has(active.id);
@@ -180,6 +184,10 @@ export function CaptureFeedCard({
     });
   };
 
+  const likeOnDoubleTap = () => {
+    if (!active.isLikedByViewer && !likeMutation.isPending) handleLike();
+  };
+
   const handleSave = () => {
     if (!viewerId) {
       void redirectToAuth();
@@ -195,11 +203,9 @@ export function CaptureFeedCard({
     "relative mx-auto w-full overflow-hidden",
     layout === "web"
       ? "border-line rounded-lg border"
-      : "rounded-none border-y border-line-strong",
-    activePortrait ? "bg-paper-2" : "bg-paper-3",
+      : "rounded-none",
+    "bg-paper-3",
   );
-  const mediaMaxWidth =
-    layout === "web" && activeRatio <= 1 ? Math.round(630 * activeRatio) : undefined;
   const sidePadding = layout === "mobile" ? "px-3" : undefined;
 
   return (
@@ -247,10 +253,7 @@ export function CaptureFeedCard({
         <div
           data-slot="capture-media"
           className={mediaWrapperClass}
-          style={{
-            aspectRatio: activeRatio,
-            maxWidth: mediaMaxWidth,
-          }}
+          style={{ aspectRatio: activeRatio }}
         >
           <button
             type={"button"}
@@ -285,15 +288,17 @@ export function CaptureFeedCard({
           tabIndex={0}
           onKeyDown={handleMediaKeyDown}
           className={cn(mediaWrapperClass, "touch-pan-y select-none")}
-          style={{ aspectRatio: activeRatio, maxWidth: mediaMaxWidth }}
+          style={{ aspectRatio: activeRatio }}
           {...swipe.handlers}
         >
           <button
             type={"button"}
-            onClick={openViewer}
+            onClick={(event) =>
+              handleTap(event, active.id, openViewer, likeOnDoubleTap)
+            }
             aria-label={active.caption ?? gameName}
             className={
-              "focus-visible:ring-focus absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2"
+              "focus-visible:ring-focus absolute inset-0 z-10 touch-manipulation focus-visible:outline-none focus-visible:ring-2"
             }
           >
             <span
@@ -311,8 +316,6 @@ export function CaptureFeedCard({
                 const source = getCaptureImageUrl(
                   capture.imageUrl || capture.storageKey,
                 );
-                const portrait = isPortraitCapture(capture);
-
                 return (
                   <span
                     key={capture.id}
@@ -332,10 +335,9 @@ export function CaptureFeedCard({
                         loading={"lazy"}
                         decoding={"async"}
                         draggable={false}
-                        className={cn(
-                          "pointer-events-none h-full w-full select-none",
-                          portrait ? "object-contain" : "object-cover",
-                        )}
+                        className={
+                          "pointer-events-none h-full w-full select-none object-cover"
+                        }
                       />
                     ) : (
                       <IconPhoto size={28} stroke={1.5} aria-hidden />
@@ -345,6 +347,7 @@ export function CaptureFeedCard({
               })}
             </span>
           </button>
+          <DoubleTapHeart playKey={heartKey} />
           {mediaCount > 1 && (
             <span
               className={
@@ -394,7 +397,7 @@ export function CaptureFeedCard({
               className={cn(
                 ACTION_CLASS,
                 active.isLikedByViewer
-                  ? "text-[var(--gn-brand-light-text)]"
+                  ? "text-brand hover:text-brand"
                   : "text-muted hover:text-foreground",
               )}
             >
@@ -409,12 +412,9 @@ export function CaptureFeedCard({
             </button>
             <button
               type={"button"}
-              onClick={() =>
-                isDesktop
-                  ? openViewer()
-                  : setCommentsOpened(true)
-              }
+              onClick={() => setCommentsOpened((previous) => !previous)}
               aria-label={t("actions.viewComments")}
+              aria-expanded={commentsOpened}
               className={cn(ACTION_CLASS, "text-muted hover:text-foreground")}
             >
               <IconMessageCircle size={20} aria-hidden />
@@ -468,7 +468,7 @@ export function CaptureFeedCard({
                 className={cn(
                   ACTION_CLASS,
                   active.isSavedByViewer
-                    ? "text-[var(--gn-brand-light-text)]"
+                    ? "text-brand hover:text-brand"
                     : "text-muted hover:text-foreground",
                 )}
               >
@@ -481,6 +481,7 @@ export function CaptureFeedCard({
             )}
           </div>
         </div>
+        <LikedByLine item={active} likesCount={active.likesCount} />
         {active.moments.length > 0 && (
           <div className={"mt-1 flex flex-wrap gap-1.5"}>
             {active.moments.slice(0, 3).map((moment) => (
@@ -512,14 +513,15 @@ export function CaptureFeedCard({
             />
           </div>
         )}
+        <Collapse expanded={commentsOpened} keepMounted={false}>
+          <CaptureFeedComments
+            captureId={active.id}
+            commentsCount={active.commentsCount}
+            viewerId={viewerId}
+            onReportComment={setReportedCommentId}
+          />
+        </Collapse>
       </footer>
-      <CaptureCommentsSheet
-        opened={commentsOpened}
-        onClose={() => setCommentsOpened(false)}
-        capture={active}
-        viewerId={viewerId}
-        onReportComment={setReportedCommentId}
-      />
       <ReportCreateFormModal
         opened={reportedCommentId !== null}
         onClose={() => setReportedCommentId(null)}

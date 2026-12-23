@@ -3,6 +3,7 @@
  */
 
 export * from "./CaptureFeedCard";
+export * from "./CaptureFeedComments";
 export * from "./CaptureFeedProfilePanel";
 export * from "./CaptureFeedSidebar";
 export * from "./CaptureFeedView";

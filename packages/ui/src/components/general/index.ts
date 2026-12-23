@@ -13,6 +13,7 @@ export * from "./ErrorBoundaryFallback";
 export * from "./ErrorState";
 export * from "./GameNodeLogo";
 export * from "./GameNodeMark";
+export * from "./GameNodeStar";
 export * from "./GradientSeparator";
 export * from "./ImageDropzone";
 export * from "./ImageLightboxContext";

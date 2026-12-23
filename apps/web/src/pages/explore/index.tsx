@@ -1,7 +1,6 @@
 import { Stack, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
-  BackToTopButton,
   FeedPageView,
   feedOptions,
   useMediaQueryValue,
@@ -78,7 +77,6 @@ const ExplorePage = () => {
         description={t("feed.description")}
         canonicalPath={FEED_PATH}
       />
-      {!(layout === "mobile" && userId) && <BackToTopButton />}
       <Title order={1} className={"sr-only"}>
         {t("feed.title")}
       </Title>

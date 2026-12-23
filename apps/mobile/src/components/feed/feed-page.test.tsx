@@ -939,6 +939,7 @@ describe("FeedLeftRail", () => {
           mode: "closed",
           openPost,
           openCapture: vi.fn(),
+          openNodeDash: vi.fn(),
           requestClose: vi.fn(),
           publishCount: 0,
         }}
