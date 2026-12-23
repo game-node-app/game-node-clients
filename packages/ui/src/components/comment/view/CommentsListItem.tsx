@@ -1,15 +1,14 @@
+import { CommentEditorView } from "#@/components/comment/editor/CommentEditorView";
+import { CommentPost } from "#@/components/comment/view/CommentPost";
 import { CommentsListItemActions } from "#@/components/comment/view/CommentsListItemActions";
-import { CommentsThreadListView } from "#@/components/comment/view/CommentsThreadListView";
-import { UserAvatarGroup } from "#@/components/general/avatar/UserAvatarGroup";
+import { CommentsListItemMenu } from "#@/components/comment/view/CommentsListItemMenu";
 import { RichTextContent } from "#@/components/general/editor/RichTextContent";
-import { RelativeDate } from "#@/components/general/RelativeDate.tsx";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import {
   ContentTranslationSwap,
   ContentTranslationToggle,
 } from "#@/components/translation/view/ContentTranslationToggle";
-import { Collapse, Flex, Group, Spoiler, Stack } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { Spoiler } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
   CreateCommentDto,
@@ -32,17 +31,22 @@ const COMMENT_TRANSLATION_SOURCE: Record<
 
 interface Props extends CommentSource {
   comment: UserComment;
-  onEditStart: (commentId: string) => void;
+  onReply: () => void;
+  connected?: boolean;
+  dataSlot?: string;
 }
 
 const CommentsListItem = ({
   comment,
   sourceId,
   sourceType,
-  onEditStart,
+  onReply,
+  connected,
+  dataSlot,
 }: Props) => {
   const { t } = useTranslation();
   const [isReadMore, setIsReadMore] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const translation = useContentTranslation({
     sourceType: COMMENT_TRANSLATION_SOURCE[sourceType],
     sourceId: comment?.id,
@@ -50,37 +54,30 @@ const CommentsListItem = ({
     authorId: comment?.profileUserId,
   });
 
-  const [commentThreadOpened, commentThreadUtils] = useDisclosure();
-
   return (
-    <Stack className={"w-full h-full"}>
-      <Group w={"100%"} justify={"space-evenly"} wrap={"wrap"}>
-        <Group className={"w-full flex-nowrap justify-between"}>
-          <Flex
-            justify={{
-              base: "space-between",
-              lg: "start",
-            }}
-            align={{
-              base: "center",
-              lg: "start",
-            }}
-          >
-            <UserAvatarGroup
-              avatarProps={{
-                size: "md",
-              }}
-              userId={comment.profileUserId}
-              groupProps={{
-                gap: "md",
-              }}
-            />
-          </Flex>
-
-          <RelativeDate c={"dimmed"} fz={"sm"} date={comment.createdAt} />
-        </Group>
-
-        <Stack className={"w-full gap-1.5"}>
+    <CommentPost
+      userId={comment.profileUserId}
+      createdAt={comment.createdAt}
+      connected={connected}
+      dataSlot={dataSlot}
+      menu={
+        <CommentsListItemMenu
+          comment={comment}
+          sourceId={sourceId}
+          sourceType={sourceType}
+          onEditStart={() => setIsEditing(true)}
+        />
+      }
+    >
+      {isEditing ? (
+        <CommentEditorView
+          sourceId={sourceId}
+          sourceType={sourceType}
+          commentId={comment.id}
+          onEditEnd={() => setIsEditing(false)}
+        />
+      ) : (
+        <>
           <Spoiler
             hideLabel={t("actions.showLess")}
             showLabel={t("actions.showMore")}
@@ -91,36 +88,19 @@ const CommentsListItem = ({
             <ContentTranslationSwap translation={translation}>
               <RichTextContent
                 content={translation.content}
-                className={"w-full"}
+                className={"w-full text-sm"}
               />
             </ContentTranslationSwap>
           </Spoiler>
           <ContentTranslationToggle translation={translation} />
-        </Stack>
-        <Stack className={"w-full"}>
           <CommentsListItemActions
             comment={comment}
-            sourceId={sourceId}
             sourceType={sourceType}
-            onEditStart={onEditStart}
-            onCommentThreadClick={commentThreadUtils.toggle}
+            onReply={onReply}
           />
-        </Stack>
-      </Group>
-      <Collapse
-        expanded={commentThreadOpened}
-        className={"flex w-full justify-end"}
-        transitionDuration={100}
-      >
-        <Stack className={"w-full h-full"}>
-          <CommentsThreadListView
-            comment={comment}
-            sourceId={sourceId}
-            sourceType={sourceType}
-          />
-        </Stack>
-      </Collapse>
-    </Stack>
+        </>
+      )}
+    </CommentPost>
   );
 };
 

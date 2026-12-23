@@ -1,71 +1,32 @@
-import { useRef, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import type { Editor } from "@tiptap/core";
 import { useTranslation } from "@repo/locales";
-import {
-  CommentService,
-  CreateCommentDto,
-  FindAllCommentsDto,
-} from "@repo/wrapper/server";
-import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
-import { useUserId } from "#@/components/auth/hooks/useUserId";
-import { CommentEditor } from "#@/components/comment/editor/CommentEditor";
+import { CreateCommentDto, FindAllCommentsDto } from "@repo/wrapper/server";
+import { CommentEditorView } from "#@/components/comment/editor/CommentEditorView";
 import { useInfiniteComments } from "#@/components/comment/hooks/useInfiniteComments";
 import type { UserComment } from "#@/components/comment/types";
-import { invalidateCommentSourceQueries } from "#@/components/comment/util/invalidateCommentQueries";
-import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
-import { RichTextContent } from "#@/components/general/editor/RichTextContent";
-import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
-import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
-import { createErrorNotification, Link } from "#@/util";
+import { CommentsThreadListView } from "#@/components/comment/view/CommentsThreadListView";
+import { CommentsView } from "#@/components/comment/view/CommentsView";
 import styles from "./ReviewFeed.module.css";
-import { getFeedLocale, getRelativeReviewTime } from "./feedModel";
 
 export interface ReviewFeedCommentsProps {
   reviewId: string;
   layout?: "web" | "mobile";
 }
 
-export function FeedCommentRow({ comment }: { comment: UserComment }) {
-  const { t, i18n } = useTranslation();
-  const profileQuery = useUserProfile(comment.profileUserId);
-  const username = profileQuery.data?.username ?? "";
-  const locale = getFeedLocale(i18n.resolvedLanguage || i18n.language || "en");
-  const time = getRelativeReviewTime(comment.createdAt, locale, t);
-
+export function FeedCommentRow({
+  comment,
+  reviewId = "",
+}: {
+  comment: UserComment;
+  reviewId?: string;
+}) {
   return (
-    <div className={styles.commentRow} data-slot={"review-feed-comment"}>
-      <Link
-        href={`/profile/${comment.profileUserId}`}
-        aria-label={username || t("reviews.feed.comments.profile")}
-        className={"shrink-0 no-underline"}
-      >
-        <UserAvatar
-          userId={comment.profileUserId}
-          profile={profileQuery.data}
-          size={28}
-          radius={"xl"}
-        />
-      </Link>
-      <div className={styles.commentContent}>
-        <div className={styles.commentHeader}>
-          <Link
-            href={`/profile/${comment.profileUserId}`}
-            className={styles.commentAuthor}
-          >
-            {username}
-          </Link>
-          <UserRoleBadge roles={profileQuery.data?.roles} />
-          <span className={styles.commentTime}>{time}</span>
-        </div>
-        <RichTextContent
-          content={comment.content}
-          className={styles.commentText}
-        />
-      </div>
-    </div>
+    <CommentsThreadListView
+      comment={comment}
+      sourceId={reviewId}
+      sourceType={CreateCommentDto.sourceType.REVIEW}
+      dataSlot={"review-feed-comment"}
+    />
   );
 }
 
@@ -83,6 +44,8 @@ export function ReviewCommentsThread({
   const { t } = useTranslation();
   const { comments, isLoading, isError, hasNextPage, isFetchingNextPage } =
     query;
+  // ["comments", "cursor", sourceType, sourceId, limit]
+  const reviewId = String(query.queryKey[3]);
 
   return (
     <div
@@ -121,7 +84,11 @@ export function ReviewCommentsThread({
         <p className={styles.commentTime}>{t("reviews.feed.comments.empty")}</p>
       )}
       {comments.map((comment) => (
-        <FeedCommentRow key={comment.id} comment={comment} />
+        <FeedCommentRow
+          key={comment.id}
+          comment={comment}
+          reviewId={reviewId}
+        />
       ))}
       {query.isFetchNextPageError && (
         <div
@@ -156,96 +123,13 @@ export function ReviewCommentsThread({
   );
 }
 
-export interface ReviewCommentComposerProps {
-  reviewId: string;
-  className?: string;
-}
-
-export function ReviewCommentComposer({
-  reviewId,
-  className,
-}: ReviewCommentComposerProps) {
-  const { t } = useTranslation();
-  const userId = useUserId();
-  const redirectToAuth = useRedirectToAuth();
-  const queryClient = useQueryClient();
-  const editorRef = useRef<Editor | null>(null);
-  const [hasContent, setHasContent] = useState(false);
-
-  const createComment = useMutation({
-    mutationFn: async ({
-      reviewId: submittedReviewId,
-      content,
-    }: {
-      reviewId: string;
-      content: string;
-    }) => {
-      await CommentService.commentControllerCreateV1({
-        sourceId: submittedReviewId,
-        sourceType: CreateCommentDto.sourceType.REVIEW,
-        content,
-      });
-    },
-    onSuccess: (_data, variables) => {
-      invalidateCommentSourceQueries(
-        queryClient,
-        FindAllCommentsDto.sourceType.REVIEW,
-        variables.reviewId,
-      );
-      editorRef.current?.commands.clearContent();
-      setHasContent(false);
-      notifications.show({
-        color: "green",
-        message: t("comment.messages.submitted"),
-      });
-    },
-    onError: createErrorNotification,
-  });
-
-  const submit = () => {
-    const editor = editorRef.current;
-    if (!reviewId || !editor || editor.isDestroyed || editor.isEmpty) return;
-    createComment.mutate({ reviewId, content: editor.getHTML() });
-  };
-
-  if (!userId) {
-    return (
-      <button
-        type={"button"}
-        className={className ?? styles.commentLoginButton}
-        onClick={() => void redirectToAuth()}
-        data-slot={"review-comment-login"}
-      >
-        {t("reviews.feed.comments.loginToComment")}
-      </button>
-    );
-  }
-
+export function ReviewCommentComposer({ reviewId }: { reviewId: string }) {
   return (
-    <div
-      className={className ?? styles.commentEditorBox}
-      data-slot={"review-comment-composer"}
-    >
-      <div className={styles.commentEditorWrapper}>
-        <CommentEditor
-          placeholderText={t("reviews.feed.comments.placeholder")}
-          onCreate={(props) => {
-            editorRef.current = props.editor;
-          }}
-          onUpdate={({ editor }) => {
-            setHasContent(!editor.isEmpty);
-          }}
-        />
-      </div>
-      <button
-        type={"button"}
-        className={styles.commentSubmitButton}
-        onClick={submit}
-        disabled={!hasContent || createComment.isPending}
-      >
-        {t("reviews.feed.comments.submit")}
-      </button>
-    </div>
+    <CommentEditorView
+      sourceId={reviewId}
+      sourceType={CreateCommentDto.sourceType.REVIEW}
+      sticky={false}
+    />
   );
 }
 
@@ -260,6 +144,7 @@ export function ReviewFeedComments({
   });
 
   return (
+    <CommentsView>
     <section
       className={[
         styles.commentsPanel,
@@ -273,5 +158,6 @@ export function ReviewFeedComments({
       <ReviewCommentsThread query={commentsQuery} />
       <ReviewCommentComposer reviewId={reviewId} />
     </section>
+    </CommentsView>
   );
 }

@@ -1683,6 +1683,12 @@ export type TranslationSchema = {
     };
   };
   comment: {
+    actions: {
+      reply: string;
+      showReplies_one: string;
+      showReplies_other: string;
+      moreReplies: string;
+    };
     labels: {
       replyingTo: string;
     };
@@ -1694,6 +1700,7 @@ export type TranslationSchema = {
     };
     placeholders: {
       writeComment: string;
+      reply: string;
     };
     remove: string;
     titles: {

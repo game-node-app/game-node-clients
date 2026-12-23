@@ -42,6 +42,8 @@ vi.mock("@repo/locales", () => {
     "captures.common.delete": "Excluir",
     "captures.common.unknownGame": "Nenhum jogo vinculado",
     "captures.viewer.commentPlaceholder": "Escreva um comentário",
+    "comment.placeholders.reply": "Poste sua resposta",
+    "comment.actions.reply": "Responder",
     "captures.viewer.commentsTitle": "{{count}} comentários",
     "captures.viewer.galleryOf": "Capturas de {{username}}",
     "captures.viewer.noComments": "Nenhum comentário ainda",
