@@ -1,3 +1,4 @@
+import { getAchievementIconUrl } from "#@/components/game/achievement/util/getAchievementIconUrl";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import type { GameAchievementExtendedGroup } from "#@/components/game/achievement/hooks/useGameAchievementsV2";
 import { useGameAchievementsV2 } from "#@/components/game/achievement/hooks/useGameAchievementsV2";
@@ -168,7 +169,7 @@ export function GameInfoOverviewAchievements({
                 data-slot="overview-achievement-card"
               >
                 <img
-                  src={achievement.iconUrl}
+                  src={getAchievementIconUrl(achievement.iconUrl)}
                   alt=""
                   className="h-[47px] w-10 shrink-0 rounded-sm object-cover"
                   loading="lazy"

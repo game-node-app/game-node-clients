@@ -3,4 +3,5 @@
  */
 
 export * from "./achievementStore";
+export * from "./getAchievementIconUrl";
 export * from "./getAchievementsEnabledStores";

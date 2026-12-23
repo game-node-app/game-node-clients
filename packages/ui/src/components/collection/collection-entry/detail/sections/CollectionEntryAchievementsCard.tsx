@@ -1,3 +1,4 @@
+import { getAchievementIconUrl } from "#@/components/game/achievement/util/getAchievementIconUrl";
 import { useTranslation } from "@repo/locales";
 import type { GameAchievementWithObtainedInfo } from "@repo/wrapper/server";
 import { IconChevronRight } from "@tabler/icons-react";
@@ -154,7 +155,7 @@ export function CollectionEntryAchievementsCard({
                 key={`${achievement.source}-${achievement.externalId}`}
                 name={achievement.name}
                 obtainedAt={achievement.obtainedAt}
-                iconUrl={achievement.iconUrl}
+                iconUrl={getAchievementIconUrl(achievement.iconUrl)}
               />
             ))}
           </div>
