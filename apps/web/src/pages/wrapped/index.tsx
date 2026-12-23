@@ -24,6 +24,7 @@ const WrappedPage = () => {
           // The query is only known after hydration on this static page.
           key={initialPeriod}
           initialPeriod={initialPeriod}
+          fitViewport
           onShare={async (file) => {
             const toShare: ShareData = {
               title: t("game.share.title"),

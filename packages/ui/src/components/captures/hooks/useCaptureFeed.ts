@@ -10,6 +10,11 @@ import { CAPTURE_FEED_PAGE_SIZE, capturesKeys } from "./captureQueryKeys";
 export interface UseCaptureFeedOptions {
   limit?: number;
   enabled?: boolean;
+  /**
+   * Asks the server for a full first page. Without it, a page of large upload
+   * bursts can hold fewer groups than `limit`; use it when only one page is read.
+   */
+  fillFirstPage?: boolean;
 }
 
 /**
@@ -37,7 +42,7 @@ export function useCaptureFeed(
         CapturesService.capturesControllerGetFeedV1(
           criteria,
           pageParam ?? undefined,
-          undefined,
+          options.fillFirstPage && !pageParam ? 0 : undefined,
           limit,
         ),
       initialPageParam: null as string | null,

@@ -1,8 +1,4 @@
-import {
-  CenteredLoading,
-  DetailsCard,
-  useGamesByCollectionType,
-} from "#@/components";
+import { DetailsCard, useGamesByCollectionType } from "#@/components";
 import { GameCollectionTypeItem } from "#@/components/game/collection/GameCollectionTypeItem";
 import { Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
@@ -10,6 +6,7 @@ import { FindGamesByCollectionTypeRequestDto } from "@repo/wrapper/server";
 import { useMemo } from "react";
 import { match } from "ts-pattern";
 import GameCollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 type Props = Omit<FindGamesByCollectionTypeRequestDto, "relations">;
 
@@ -40,7 +37,7 @@ const GameCollectionTypeView = ({
   }, [collectionType, t]);
 
   if (isLoading) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   return (

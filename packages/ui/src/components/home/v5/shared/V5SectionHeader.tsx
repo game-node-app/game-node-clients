@@ -1,3 +1,4 @@
+import { Button } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { cn, Link } from "#@/util";
@@ -9,6 +10,10 @@ export interface V5SectionAction {
   label: string;
   href?: string;
   onClick?: () => void;
+  /** Draws a button instead of the quiet text link. */
+  button?: "primary" | "secondary";
+  /** Leading icon of a button; without it the button ends in an arrow. */
+  icon?: ReactNode;
 }
 
 export interface V5SectionHeaderProps {
@@ -96,6 +101,33 @@ export function V5SectionHeader({
           )}
         >
           {visibleActions.map((action) => {
+            if (action.button != null) {
+              const button = (
+                <Button
+                  component={action.href != null ? "span" : "button"}
+                  onClick={action.onClick}
+                  size={layout === "web" ? "xs" : "compact-sm"}
+                  variant={action.button === "primary" ? "filled" : "default"}
+                  leftSection={action.icon}
+                  rightSection={
+                    action.icon == null ? (
+                      <IconArrowRight size={14} stroke={2} aria-hidden />
+                    ) : undefined
+                  }
+                >
+                  {action.label.replace(TRAILING_ARROW, "")}
+                </Button>
+              );
+
+              return action.href != null ? (
+                <Link key={action.label} href={action.href}>
+                  {button}
+                </Link>
+              ) : (
+                <span key={action.label}>{button}</span>
+              );
+            }
+
             const label: ReactNode = (
               <>
                 {action.label.replace(TRAILING_ARROW, "")}

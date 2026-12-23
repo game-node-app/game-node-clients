@@ -25,7 +25,6 @@ import { GetServerSidePropsContext } from "next";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { useEffect, useRef } from "react";
-import CenteredLoading from "../../../components/general/CenteredLoading";
 import { OpenGraph } from "../../../components/general/OpenGraph";
 import {
   fetchForSeo,
@@ -34,6 +33,7 @@ import {
   SITE_URL,
 } from "../../../util/seo";
 import sourceType = StatisticsSourceRequestDto.sourceType;
+import { PageSkeleton } from "@repo/ui";
 
 /**
  * Only the overview tab is part of the game page's initial chunk (it is the
@@ -46,28 +46,28 @@ const GameInfoReviewScreen = dynamic(
     import("@repo/ui/lazy/GameInfoReviewScreen").then(
       (mod) => mod.GameInfoReviewScreen,
     ),
-  { loading: () => <CenteredLoading /> },
+  { loading: () => <PageSkeleton /> },
 );
 const GameInfoCapturesScreen = dynamic(
   () =>
     import("@repo/ui/lazy/GameInfoCapturesScreen").then(
       (mod) => mod.GameInfoCapturesScreen,
     ),
-  { loading: () => <CenteredLoading /> },
+  { loading: () => <PageSkeleton /> },
 );
 const GameInfoPostsScreen = dynamic(
   () =>
     import("@repo/ui/lazy/GameInfoPostsScreen").then(
       (mod) => mod.GameInfoPostsScreen,
     ),
-  { loading: () => <CenteredLoading /> },
+  { loading: () => <PageSkeleton /> },
 );
 const GameInfoAchievementsScreen = dynamic(
   () =>
     import("@repo/ui/lazy/GameInfoAchievementsScreen").then(
       (mod) => mod.GameInfoAchievementsScreen,
     ),
-  { loading: () => <CenteredLoading /> },
+  { loading: () => <PageSkeleton /> },
 );
 
 const GameInfoViewPresenter = buildPresenterComponent(

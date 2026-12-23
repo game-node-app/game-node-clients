@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { useRouter } from "next/router";
-import CenteredLoading from "@/components/general/CenteredLoading";
 import { SettingsTab } from "@repo/ui";
+import { PageSkeleton } from "@repo/ui";
 
 /** Old preferences categories, mapped to tabs of the settings modal. */
 const CATEGORY_TO_SETTINGS_TAB: Record<string, SettingsTab> = {
@@ -26,7 +26,7 @@ const Category = () => {
     void router.replace(`/home?settings=${tab}`);
   }, [category, router]);
 
-  return <CenteredLoading />;
+  return <PageSkeleton />;
 };
 
 export default Category;

@@ -12,7 +12,6 @@ import {
   at,
   displayStyle,
   formatHours,
-  formatPlaytime,
   monoStyle,
   RECAP_COLORS,
 } from "#@/components/wrapped/card/recapCardTheme";
@@ -35,6 +34,11 @@ import {
   getPlatformShortName,
 } from "#@/components/wrapped/util/recapPlatform";
 import { getServerStoredIcon } from "#@/util";
+import {
+  formatRecapPlaytime,
+  getRecapHero,
+  getRecapPlayedKey,
+} from "#@/components/wrapped/card/recapHours";
 import { useTranslation } from "@repo/locales";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -188,7 +192,11 @@ export function RecapSummaryCard({
     Math.round(559 / (0.55 * Math.max(topName.length, 1))),
   );
 
-  const hoursText = `${formatHours(figures.hours)}h`;
+  const hoursText = getRecapHero(
+    `${formatHours(figures.hours)}h`,
+    figures.games,
+    custom,
+  );
   const hoursSize = Math.min(
     270,
     Math.floor(500 / (0.5 * Math.max(hoursText.length, 1))),
@@ -198,7 +206,7 @@ export function RecapSummaryCard({
   const wrapped = t("mobile.wrapped.card.wrapped").toUpperCase();
   const nameLabel = name ? `${name} · ${wrapped}` : wrapped;
 
-  const caption = t("mobile.wrapped.card.playedAcross", {
+  const caption = t(getRecapPlayedKey(custom), {
     count: figures.games,
   });
 
@@ -361,7 +369,7 @@ export function RecapSummaryCard({
             opacity: 0.75,
           }}
         >
-          {top ? formatPlaytime(top.seconds) : "-"}
+          {top ? formatRecapPlaytime(top.seconds, custom) : "-"}
         </div>
       </div>
 

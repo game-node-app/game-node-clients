@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { CenteredLoading, useRouter, useUserId } from "@repo/ui";
+import { useRouter, useUserId } from "@repo/ui";
+import { PageSkeleton } from "@repo/ui";
 
 const Index = () => {
   const router = useRouter();
@@ -15,7 +16,7 @@ const Index = () => {
     }
   }, [router, userId]);
 
-  return <CenteredLoading />;
+  return <PageSkeleton />;
 };
 
 export default Index;

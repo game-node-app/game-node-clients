@@ -98,6 +98,7 @@ vi.mock(
   }),
 );
 vi.mock("../../../../../../packages/ui/src/util/index.ts", () => ({
+  cn: (...classes: unknown[]) => classes.filter(Boolean).join(" "),
   createErrorNotification: vi.fn(),
   Link: ({ children, ...props }: React.ComponentProps<"a">) => (
     <a {...props}>{children}</a>

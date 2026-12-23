@@ -22,7 +22,7 @@ import {
   IconVideo,
   IconX,
 } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 /** What fills the top of the card: the game's art, a photo or a clip. */
 export type RecapBackground = "art" | "photo" | "video";
@@ -34,6 +34,8 @@ const BACKGROUND_ICONS: Record<RecapBackground, ReactNode> = {
   photo: <IconPhoto size={20} aria-hidden />,
   video: <IconVideo size={20} aria-hidden />,
 };
+/** Images shown before the list is expanded. */
+const GALLERY_PREVIEW = 6;
 const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
 const VIDEO_ACCEPT = "video/mp4,video/quicktime,video/webm";
 
@@ -221,6 +223,15 @@ function BackdropGallery({
   getImageLabel,
   onSelect,
 }: GalleryProps) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  // A list taller than the preview grows with the panel, without a scroll of
+  // its own. It stays open while the picked image is one of the hidden ones.
+  const hiddenSelected =
+    images.findIndex((image) => image.url === selected) >= GALLERY_PREVIEW;
+  const showAll = expanded || hiddenSelected;
+  const visible = showAll ? images : images.slice(0, GALLERY_PREVIEW);
+
   return (
     <Stack gap={8}>
       <Text size={"sm"} fw={500}>
@@ -229,11 +240,9 @@ function BackdropGallery({
       <div
         role={"radiogroup"}
         aria-label={label}
-        className={
-          "grid max-h-72 auto-rows-max grid-cols-2 gap-2 overflow-y-auto p-0.5"
-        }
+        className={"grid grid-cols-3 gap-2 p-0.5"}
       >
-        {images.map((image, index) => {
+        {visible.map((image, index) => {
           const active = image.url === selected;
           return (
             <UnstyledButton
@@ -259,6 +268,19 @@ function BackdropGallery({
           );
         })}
       </div>
+      {images.length > GALLERY_PREVIEW && !hiddenSelected && (
+        <Button
+          variant={"subtle"}
+          size={"compact-xs"}
+          className={"self-start"}
+          aria-expanded={showAll}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {showAll
+            ? t("mobile.wrapped.background.showLess")
+            : t("mobile.wrapped.background.showAll", { total: images.length })}
+        </Button>
+      )}
     </Stack>
   );
 }

@@ -9,7 +9,6 @@ import {
   at,
   displayStyle,
   formatHours,
-  formatPlaytime,
   monoStyle,
   RECAP_COLORS,
 } from "#@/components/wrapped/card/recapCardTheme";
@@ -32,6 +31,11 @@ import {
 } from "#@/components/wrapped/card/recapCustomization";
 import { pickBackdropImage } from "#@/components/wrapped/card/recapBackdropImages";
 import { getPlatformShortName } from "#@/components/wrapped/util/recapPlatform";
+import {
+  formatRecapPlaytime,
+  getRecapHero,
+  getRecapPlayedKey,
+} from "#@/components/wrapped/card/recapHours";
 import { useTranslation } from "@repo/locales";
 
 const GROUND = "15, 14, 13";
@@ -48,35 +52,36 @@ function InfoStat({
   label,
   value,
   x,
+  y,
   width,
   platform = false,
-  compact = false,
 }: {
   label: string;
   value: string;
   x: number;
+  y: number;
   width: number;
   /** Draws the value as a platform (icon and short name). */
   platform?: boolean;
-  /** Smaller label, for the three-column row. */
-  compact?: boolean;
 }) {
-  const size = fitText(value, width, 52, 34);
+  // The platform mark also has to fit its icon.
+  const size = fitText(value, platform ? width - 60 : width, 40, 28);
   return (
-    <div style={at(x, 1142, width)}>
-      <div className={"truncate"} style={monoStyle(compact ? 20 : 22)}>
+    <div style={at(x, y, width)}>
+      <div className={"truncate"} style={monoStyle(20)}>
         {label}
       </div>
       {platform ? (
-        <div style={{ marginTop: 8 }}>
-          <RecapPlatformMark name={value} size={size} />
+        <div style={{ marginTop: 6 }}>
+          <RecapPlatformMark name={value} size={size} singleLine />
         </div>
       ) : (
         <div
-          className={"line-clamp-2"}
+          className={"truncate"}
           style={{
             ...displayStyle(size, RECAP_COLORS.cream),
-            marginTop: 8,
+            lineHeight: 1.2,
+            marginTop: 6,
           }}
         >
           {value}
@@ -114,7 +119,11 @@ export function RecapPosterCard({
   const wrapped = t("mobile.wrapped.card.wrapped");
   const label = name ? `${name} · ${wrapped}` : wrapped;
 
-  const hours = `${formatHours(figures.hours)}h`;
+  const hours = getRecapHero(
+    `${formatHours(figures.hours)}h`,
+    figures.games,
+    custom,
+  );
   const hoursSize = Math.min(
     330,
     Math.round(960 / (0.5 * Math.max(hours.length, 1))),
@@ -124,21 +133,35 @@ export function RecapPosterCard({
   const topNameSize = topNameSingleLine ? fitText(topName, 504, 104, 64) : 60;
   const share = figures.games > 1 ? figures.topGameSharePercent : null;
 
-  const columns = showExtra ? 3 : 2;
-  const columnWidth = showExtra ? 156 : 236;
-  const columnGap = showExtra ? 16 : 28;
+  // The platform has a row of its own, so its name stays on one line.
   const stats = [
     {
       label: t("mobile.wrapped.card.topGenre"),
       value: summary.topGenre?.name || "-",
+      x: 520,
+      y: 1128,
+      width: showExtra ? 320 : 500,
     },
+    ...(showExtra
+      ? [
+          {
+            label: t(extra.labelKey),
+            value: extra.value,
+            x: 860,
+            y: 1128,
+            width: 160,
+          },
+        ]
+      : []),
     {
       label: t("mobile.wrapped.card.topPlatform"),
       value: getPlatformShortName(summary.topPlatform?.name) ?? "-",
       platform: true,
+      x: 520,
+      y: 1238,
+      width: 500,
     },
-    ...(showExtra ? [{ label: t(extra.labelKey), value: extra.value }] : []),
-  ].slice(0, columns);
+  ];
 
   return (
     <div
@@ -225,7 +248,7 @@ export function RecapPosterCard({
             whiteSpace: "nowrap",
           }}
         >
-          {t("mobile.wrapped.card.playedAcross", { count: figures.games })}
+          {t(getRecapPlayedKey(custom), { count: figures.games })}
         </div>
         {custom?.showComparison && figures.changePercent != null && (
           <RecapChange percent={figures.changePercent} size={26} />
@@ -252,7 +275,7 @@ export function RecapPosterCard({
         {topName}
       </div>
       <div style={{ ...at(520, 858), ...displayStyle(84, accent) }}>
-        {formatPlaytime(top?.seconds ?? 0)}
+        {formatRecapPlaytime(top?.seconds ?? 0, custom)}
       </div>
       {share != null && (
         // The room under the top game's time: how much of the period it took.
@@ -281,24 +304,16 @@ export function RecapPosterCard({
       )}
       <div
         style={{
-          ...at(520, 1110, 500, 2),
+          ...at(520, 1104, 500, 2),
           background: `${RECAP_COLORS.cream}24`,
         }}
       />
-      {stats.map((stat, index) => (
-        <InfoStat
-          key={stat.label}
-          label={stat.label}
-          value={stat.value}
-          platform={"platform" in stat && stat.platform}
-          compact={showExtra}
-          x={520 + index * (columnWidth + columnGap)}
-          width={columnWidth}
-        />
+      {stats.map((stat) => (
+        <InfoStat key={stat.label} {...stat} />
       ))}
 
       {ranked.length > 1 && (
-        <div style={{ ...at(60, 1296), ...monoStyle(26) }}>
+        <div style={{ ...at(60, 1372), ...monoStyle(26) }}>
           {t("mobile.wrapped.card.nextUp")}
         </div>
       )}
@@ -311,11 +326,11 @@ export function RecapPosterCard({
               width={210}
               height={280}
               radius={22}
-              style={{ ...at(x, 1342), boxShadow: THUMB_SHADOW }}
+              style={{ ...at(x, 1418), boxShadow: THUMB_SHADOW }}
             />
             <div
               style={{
-                ...at(x, 1640),
+                ...at(x, 1716),
                 ...displayStyle(30, accent),
                 letterSpacing: "-0.02em",
                 lineHeight: 1.1,
@@ -326,7 +341,7 @@ export function RecapPosterCard({
             <div
               className={"truncate"}
               style={{
-                ...at(x + 35, 1640, 175),
+                ...at(x + 35, 1716, 175),
                 ...displayStyle(30, RECAP_COLORS.cream, 600),
                 letterSpacing: "-0.01em",
                 lineHeight: 1.1,
@@ -334,14 +349,14 @@ export function RecapPosterCard({
             >
               {game?.name ?? "-"}
             </div>
-            <div style={{ ...at(x + 35, 1684), ...monoStyle(22) }}>
-              {formatPlaytime(seconds)}
+            <div style={{ ...at(x + 35, 1760), ...monoStyle(22) }}>
+              {formatRecapPlaytime(seconds, custom)}
             </div>
           </div>
         );
       })}
 
-      <div style={{ ...at(60, 1830), ...monoStyle(22, RECAP_COLORS.dim) }}>
+      <div style={{ ...at(60, 1848), ...monoStyle(22, RECAP_COLORS.dim) }}>
         {t("mobile.wrapped.card.madeOn")}
       </div>
     </div>

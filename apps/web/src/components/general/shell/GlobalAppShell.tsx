@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { AppShell, Container, useMantineTheme } from "@mantine/core";
 import GlobalShellHeader from "@/components/general/shell/header/GlobalShellHeader";
-import { useDisclosure, useMediaQuery } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery, useWindowEvent } from "@mantine/hooks";
 import GlobalShellFooter from "@/components/general/shell/GlobalShellFooter";
 import { Dock } from "@/components/general/shell/navbar/Dock";
 import { useRouter } from "next/router";
@@ -65,6 +65,15 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
     false,
   );
 
+  // On phones the transparent topbar sits over the content, so it is filled
+  // once the page scrolls.
+  const [scrolled, setScrolled] = useState(false);
+  // Also run from the effect below: a restored scroll position fires no event.
+  // oxlint-disable-next-line react/set-state-in-effect
+  const syncScrolled = () => setScrolled(window.scrollY > 0);
+  useWindowEvent("scroll", syncScrolled, { passive: true });
+  useEffect(syncScrolled, [pathname]);
+
   if (IGNORED_PATHNAMES.includes(pathname)) {
     return children;
   }
@@ -108,6 +117,7 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           !isConsole &&
             pathname.startsWith("/blog") &&
             "max-md:pointer-events-auto max-md:bg-body md:translate-y-[25px]",
+          !isConsole && scrolled && "max-md:pointer-events-auto max-md:bg-body",
           !isConsole &&
             pathname === "/explore" &&
             "max-xl:pointer-events-auto max-xl:bg-body",
@@ -185,6 +195,12 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       {isConsole && <GlobalShellConsoleBottomNav />}
       <AppShell.Footer
         pos={"static"}
+        // The Wrapped editor fills the window on wide screens.
+        className={
+          pathname === "/wrapped"
+            ? "[@media(min-width:80em)]:hidden"
+            : undefined
+        }
         data-xbox-focus-scope={isConsole ? "true" : undefined}
       >
         <GlobalShellFooter />

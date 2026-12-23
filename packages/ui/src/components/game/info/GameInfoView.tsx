@@ -1,4 +1,3 @@
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { GameInfoActions } from "#@/components/game/info/GameInfoActions";
 import { GameStarRating } from "#@/components/game/info/layout/GameStarRating";
 import { useGame } from "#@/components/game/hooks/useGame";
@@ -13,6 +12,7 @@ import { cn } from "#@/util";
 import { useTranslation } from "@repo/locales";
 import { Game, GameRepositoryFindOneDto } from "@repo/wrapper/server";
 import { IconStarFilled } from "@tabler/icons-react";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 export const DEFAULT_GAME_INFO_VIEW_DTO: GameRepositoryFindOneDto = {
   relations: {
@@ -240,7 +240,7 @@ const GameInfoView = ({ id }: GameInfoViewProps) => {
   const game = gameQuery.data;
 
   if (!game) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   return <GameInfoHero game={game} />;

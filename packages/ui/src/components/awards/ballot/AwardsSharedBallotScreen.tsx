@@ -8,13 +8,13 @@ import { sortByCategoryOrder } from "#@/components/awards/util/goty";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { SeasonEventHeader } from "#@/components/events/view/SeasonEventHeader";
-import { CenteredLoading } from "#@/components/general/CenteredLoading";
 import { UserAvatarGroup } from "#@/components/general/avatar/UserAvatarGroup";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { cn, Link } from "#@/util";
 import { Box, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import type { Game } from "@repo/wrapper/server";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 export interface AwardsSharedBallotScreenProps {
   eventYear: number;
@@ -65,7 +65,7 @@ const AwardsSharedBallotScreen = ({
   }
 
   if (eventQuery.isPending) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   if (!event) {
@@ -73,7 +73,7 @@ const AwardsSharedBallotScreen = ({
   }
 
   if (categoriesQuery.isPending || votesQuery.isPending) {
-    return <CenteredLoading />;
+    return <PageSkeleton />;
   }
 
   const votesByCategory = new Map(

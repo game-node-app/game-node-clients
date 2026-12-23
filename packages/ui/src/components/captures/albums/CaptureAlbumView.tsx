@@ -70,6 +70,7 @@ import {
   formatCapturePlaytimeHours,
   getCaptureAlbumShareUrl,
 } from "../util/captureConstants";
+import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 const MOMENT_LABEL_KEYS = {
   landscape: "captures.moments.landscape",
@@ -410,7 +411,7 @@ export function CaptureAlbumView({
   );
 
   if (albumQuery.isPending) {
-    return <CenteredLoading message={t("captures.common.loading")} />;
+    return <PageSkeleton />;
   }
 
   if (albumQuery.isError || !album) {
