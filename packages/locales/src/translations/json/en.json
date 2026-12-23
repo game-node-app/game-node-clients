@@ -3567,9 +3567,9 @@
           "inLibrary": "In your library"
         },
         "captures": {
-          "title": "Community captures",
+          "title": "Explore",
           "upload": "Send a capture",
-          "viewGallery": "View gallery",
+          "viewGallery": "See all",
           "quote": "“{{caption}}”"
         },
         "reviews": {
