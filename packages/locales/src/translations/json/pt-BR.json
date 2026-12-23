@@ -638,6 +638,38 @@
     "tabs": {
       "all": "Todos",
       "following": "Seguindo"
+    },
+    "diary": {
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "reviewed": "avaliou",
+      "posted": "publicou sobre",
+      "started": "começou a jogar",
+      "finished": "finalizou",
+      "dropped": "largou",
+      "planned": "quer jogar",
+      "added": "adicionou à biblioteca",
+      "addedMany_one": "adicionou {{count}} jogo",
+      "addedMany_other": "adicionou {{count}} jogos",
+      "platinum": "conquistou a platina",
+      "platinumBadge": "Platina",
+      "completed": "completou todas as conquistas",
+      "completedBadge": "100% completo",
+      "badges_one": "desbloqueou {{count}} emblema",
+      "badges_other": "desbloqueou {{count}} emblemas",
+      "moreAchievements_one": "+{{count}} conquista",
+      "moreAchievements_other": "+{{count}} conquistas",
+      "railGames": "Jogos em movimento",
+      "railPeople": "Quem está jogando",
+      "railPlayers_one": "{{count}} jogador",
+      "railPlayers_other": "{{count}} jogadores",
+      "railReleases": "Próximos lançamentos",
+      "railReviews": "Reviews recentes",
+      "level": "Nível {{level}}",
+      "obtained_one": "obteve {{count}} conquista",
+      "obtained_other": "obteve {{count}} conquistas",
+      "showRails": "Exibir coluna da esquerda",
+      "hideRails": "Ocultar coluna da esquerda"
     }
   },
   "app": {
@@ -4959,8 +4991,7 @@
   },
   "mobile": {
     "activity": {
-      "loadingMore": "Carregando mais atividades...",
-      "tip": "Dica: pressione e segure para ver as acoes."
+      "loadingMore": "Carregando mais atividades..."
     },
     "awards": {
       "nominationsTitle": "Indicações do Awards",
@@ -8417,7 +8448,9 @@
     "rail": {
       "captureOne": "1 captura",
       "captureMany": "{{count}} capturas",
-      "post": "Postar"
+      "post": "Postar",
+      "showExtras": "Exibir mais cards",
+      "hideExtras": "Ocultar cards extras"
     },
     "states": {
       "emptyTitle": "Faça o primeiro post",

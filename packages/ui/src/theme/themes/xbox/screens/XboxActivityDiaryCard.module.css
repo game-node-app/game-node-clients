@@ -1,0 +1,32 @@
+.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--gn-radius);
+  background: var(--gn-paper-2);
+  transition:
+    background-color 150ms ease,
+    outline-color 150ms ease;
+}
+
+.card[data-weight="compact"] {
+  padding: 8px 12px;
+}
+
+.card:hover,
+.card:focus-within {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

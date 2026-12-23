@@ -5,6 +5,7 @@
 export * from "./CaptureCommentsSheet";
 export * from "./CaptureEditModal";
 export * from "./CapturePermalinkView";
+export * from "./captureReply";
 export * from "./CaptureReportModal";
 export * from "./CaptureViewerComments";
 export * from "./CaptureViewerModal";

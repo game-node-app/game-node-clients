@@ -2,6 +2,7 @@ import React from "react";
 import type { SupportedLanguage } from "@repo/locales";
 import {
   ActivityItemProps,
+  ActivityDiaryCardProps,
   CollectionThumbnailCardProps,
   DetailsBoxProps,
   GameInfoActionsProps,
@@ -45,6 +46,7 @@ import type { ThemeStorage } from "#@/theme/runtime";
 export type UIPresenterRegistry = {
   DetailsBox: React.ComponentType<DetailsBoxProps>;
   ActivityItem: React.ComponentType<ActivityItemProps>;
+  ActivityDiaryCard: React.ComponentType<ActivityDiaryCardProps>;
   GameInfoTitleFigure: React.ComponentType<GameInfoTitleFigureProps>;
   GameInfoActions: React.ComponentType<GameInfoActionsProps>;
   TrendingReviewCard: React.ComponentType<ReviewCardProps>;

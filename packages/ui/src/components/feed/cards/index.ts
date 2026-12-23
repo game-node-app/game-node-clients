@@ -4,9 +4,9 @@
 
 export * from "./DoubleTapHeart";
 export * from "./FeedCardHeader";
-export * from "./LikedByLine";
 export * from "./FeedPromoCard";
 export * from "./formatRelativeTime";
+export * from "./LikedByLine";
 export * from "./mediaRatio";
 export * from "./PostCaptureMosaic";
 export * from "./PostComments";

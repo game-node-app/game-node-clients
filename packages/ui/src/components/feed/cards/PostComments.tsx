@@ -1,6 +1,6 @@
 import { UnstyledButton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { CreateCommentDto, FindAllCommentsDto } from "@repo/wrapper/server";
+import { CreateCommentDto } from "@repo/wrapper/server";
 import { CommentEditorView } from "#@/components/comment/editor/CommentEditorView";
 import { useInfiniteComments } from "#@/components/comment/hooks/useInfiniteComments";
 import { CommentsSkeleton } from "#@/components/comment/view/CommentsSkeleton";
@@ -19,15 +19,19 @@ const LINK_CLASS =
 export function PostComments({
   postId,
   commentsCount,
+  sourceType = "post",
 }: {
+  /** Id of the commented item. */
   postId: string;
+  /** Activities share the same inline thread. */
+  sourceType?: "post" | "activity";
   /** Sizes the loading placeholder. */
   commentsCount: number;
 }) {
   const { t } = useTranslation();
   const query = useInfiniteComments({
     sourceId: postId,
-    sourceType: FindAllCommentsDto.sourceType.POST,
+    sourceType,
     limit: POST_COMMENTS_PAGE_SIZE,
   });
   const { comments, isLoading, isError, hasNextPage, isFetchingNextPage } =
@@ -48,7 +52,7 @@ export function PostComments({
                 key={comment.id}
                 comment={comment}
                 sourceId={postId}
-                sourceType={CreateCommentDto.sourceType.POST}
+                sourceType={sourceType as CreateCommentDto.sourceType}
               />
             ))}
           </div>
@@ -86,7 +90,7 @@ export function PostComments({
         )}
         <CommentEditorView
           sourceId={postId}
-          sourceType={CreateCommentDto.sourceType.POST}
+          sourceType={sourceType as CreateCommentDto.sourceType}
           sticky={false}
         />
       </div>

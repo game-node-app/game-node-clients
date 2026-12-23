@@ -643,6 +643,38 @@ export type TranslationSchema = {
       all: string;
       following: string;
     };
+    diary: {
+      today: string;
+      yesterday: string;
+      reviewed: string;
+      posted: string;
+      started: string;
+      finished: string;
+      dropped: string;
+      planned: string;
+      added: string;
+      addedMany_one: string;
+      addedMany_other: string;
+      platinum: string;
+      platinumBadge: string;
+      completed: string;
+      completedBadge: string;
+      badges_one: string;
+      badges_other: string;
+      moreAchievements_one: string;
+      moreAchievements_other: string;
+      railGames: string;
+      railPeople: string;
+      railPlayers_one: string;
+      railPlayers_other: string;
+      railReleases: string;
+      railReviews: string;
+      level: string;
+      obtained_one: string;
+      obtained_other: string;
+      showRails: string;
+      hideRails: string;
+    };
   };
   app: {
     betterInApp: string;
@@ -4964,7 +4996,6 @@ export type TranslationSchema = {
   mobile: {
     activity: {
       loadingMore: string;
-      tip: string;
     };
     awards: {
       nominationsTitle: string;
@@ -8422,6 +8453,8 @@ export type TranslationSchema = {
       captureOne: string;
       captureMany: string;
       post: string;
+      showExtras: string;
+      hideExtras: string;
     };
     states: {
       emptyTitle: string;

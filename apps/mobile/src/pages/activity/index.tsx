@@ -5,7 +5,6 @@ import {
   IonRefresher,
   IonRefresherContent,
 } from "@ionic/react";
-import { Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
   ActivityFeed,
@@ -38,9 +37,6 @@ const ActivityPage = () => {
       >
         <IonRefresherContent />
       </IonRefresher>
-      <Text className={"text-sm text-dimmed mb-2"}>
-        {t("mobile.activity.tip")}
-      </Text>
       <ActivityFeedLayout
         currentTab={selectedActivityTab}
         onChange={setSelectedActivityTab}

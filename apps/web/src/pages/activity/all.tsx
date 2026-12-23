@@ -19,6 +19,7 @@ const All = () => {
       <OpenGraph title={t("seo.feed.title")} />
       <Box className={"w-full"}>
         <ActivityFeedLayout
+          layout={"web"}
           currentTab={"all"}
           onChange={(tab) => {
             router.push(`/activity/${tab}`);

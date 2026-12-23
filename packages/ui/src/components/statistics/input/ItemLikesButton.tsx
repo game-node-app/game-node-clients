@@ -4,16 +4,28 @@ import {
   useUserLike,
 } from "#@/components/statistics/hooks/useUserLike";
 import { ActionIcon, ActionIconProps, Text } from "@mantine/core";
-import { IconThumbUp, IconThumbUpFilled } from "@tabler/icons-react";
+import {
+  IconHeart,
+  IconHeartFilled,
+  IconThumbUp,
+  IconThumbUpFilled,
+} from "@tabler/icons-react";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { useTranslation } from "@repo/locales";
 
-interface Props extends IToggleLikeProps, ActionIconProps {}
+interface Props extends IToggleLikeProps, ActionIconProps {
+  /**
+   * Social feeds use the heart.
+   * @default "thumb"
+   */
+  icon?: "thumb" | "heart";
+}
 
 const ItemLikesButton = ({
   sourceType,
   sourceId,
   initialStatistics,
+  icon = "thumb",
   ...others
 }: Props) => {
   const { t } = useTranslation();
@@ -24,6 +36,9 @@ const ItemLikesButton = ({
     sourceType: sourceType,
     initialStatistics,
   });
+
+  const Icon = icon === "heart" ? IconHeart : IconThumbUp;
+  const FilledIcon = icon === "heart" ? IconHeartFilled : IconThumbUpFilled;
 
   return (
     <ActionIcon
@@ -42,7 +57,7 @@ const ItemLikesButton = ({
       data-disabled={!userId}
       {...others}
     >
-      {isLiked ? <IconThumbUpFilled /> : <IconThumbUp />}
+      {isLiked ? <FilledIcon /> : <Icon />}
       {likesCount > 0 && <Text>{likesCount}</Text>}
     </ActionIcon>
   );
