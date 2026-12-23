@@ -180,7 +180,6 @@ export function CaptureCommentsSheet({
             key={capture.id}
             captureId={capture.id}
             viewerId={viewerId}
-            variant={"pill"}
           />
         </div>
       </div>

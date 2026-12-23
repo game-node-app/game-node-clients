@@ -37,7 +37,6 @@ import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
-  IconChevronUp,
   IconClock,
   IconCrop,
   IconDeviceDesktop,
@@ -106,6 +105,9 @@ import {
   CaptureCommentThread,
   CaptureCommentsPreview,
 } from "./CaptureViewerComments";
+import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
+import { useMergedRef } from "@mantine/hooks";
+import { useViewTransition } from "#@/components/feed/composer/useViewTransition";
 import { toClearedCoverUpdate, toShowcaseUpdate } from "../util/showcaseUpdate";
 import { CaptureEditModal } from "./CaptureEditModal";
 import { CaptureReportModal } from "./CaptureReportModal";
@@ -139,10 +141,10 @@ export interface CaptureViewerModalProps {
 const clampIndex = (index: number, length: number) =>
   Math.min(Math.max(index, 0), Math.max(length - 1, 0));
 
-/** Collapsed height of the mobile sheet (share of the viewport). */
-const MOBILE_SHEET_COLLAPSED_RATIO = 0.46;
-/** Expanded sheet leaves the close/navigation header visible. */
-const MOBILE_SHEET_EXPANDED_TOP = 56;
+/** Smallest height an expanded sheet can be dragged to. */
+const MOBILE_SHEET_MIN_RATIO = 0.35;
+/** Share of the screen the open sheet takes; the photo keeps the rest. */
+const MOBILE_SHEET_EXPANDED_RATIO = 0.6;
 /** One tap of the zoom buttons. */
 const ZOOM_BUTTON_STEP = 1.5;
 /** Visible hint on the cinema-mode button, kept in sync with the binding. */
@@ -231,6 +233,7 @@ function CaptureViewerContent({
   const { t } = useTranslation();
   const { language } = useI18nContext();
   const viewerId = useUserId();
+  const redirectToAuth = useRedirectToAuth();
   const [currentIndex, setCurrentIndex] = useState(() =>
     clampIndex(initialIndex ?? 0, captures.length),
   );
@@ -272,6 +275,11 @@ function CaptureViewerContent({
   const activeThumbRef = useRef<HTMLButtonElement | null>(null);
   const mobileCanvasRef = useRef<HTMLDivElement | null>(null);
   const mobileSheetRef = useRef<HTMLDivElement | null>(null);
+  const sheetTransitionRef = useViewTransition<HTMLDivElement>(
+    mobileSheetExpanded ? "expanded" : "collapsed",
+    { fade: false },
+  );
+  const mergedSheetRef = useMergedRef(mobileSheetRef, sheetTransitionRef);
   const sheetDragRef = useRef<{
     pointerId: number;
     startY: number;
@@ -497,13 +505,17 @@ function CaptureViewerContent({
   }, [captures.length, safeIndex]);
 
   const toggleLike = useCallback(() => {
-    if (!currentCapture || !viewerId) return;
+    if (!currentCapture) return;
+    if (!viewerId) {
+      void redirectToAuth();
+      return;
+    }
 
     toggleLikeMutation.mutate({
       captureId: currentCapture.id,
       liked: !currentCapture.isLikedByViewer,
     });
-  }, [currentCapture, viewerId, toggleLikeMutation]);
+  }, [currentCapture, viewerId, toggleLikeMutation, redirectToAuth]);
 
   const zoomOut = () => zoomByFactor(1 / ZOOM_BUTTON_STEP);
 
@@ -710,7 +722,11 @@ function CaptureViewerContent({
 
   const toggleSave = () => {
     // The owner cannot save their own capture; the UI shows a read-only stat.
-    if (!viewerId || isOwner) return;
+    if (isOwner) return;
+    if (!viewerId) {
+      void redirectToAuth();
+      return;
+    }
 
     toggleSaveMutation.mutate({
       captureId: capture.id,
@@ -1172,10 +1188,14 @@ function CaptureViewerContent({
     if (!sheet || !frame) return;
 
     const frameHeight = frame.clientHeight || window.innerHeight;
-    const minHeight = frameHeight * MOBILE_SHEET_COLLAPSED_RATIO;
+    // Collapsed, the panel is as tall as its content.
+    const minHeight = mobileSheetExpanded
+      ? frameHeight * MOBILE_SHEET_MIN_RATIO
+      : sheet.getBoundingClientRect().height ||
+        frameHeight * MOBILE_SHEET_MIN_RATIO;
     const maxHeight = Math.max(
       minHeight,
-      frameHeight - MOBILE_SHEET_EXPANDED_TOP,
+      frameHeight * MOBILE_SHEET_EXPANDED_RATIO,
     );
 
     sheetDragRef.current = {
@@ -2015,7 +2035,6 @@ function CaptureViewerContent({
                   captureId={capture.id}
                   viewerId={viewerId}
                   inputRef={commentInputRef}
-                  variant={"pill"}
                 />
               </div>
             </div>
@@ -2050,14 +2069,17 @@ function CaptureViewerContent({
               >
                 <IconX size={20} />
               </ActionIcon>
-              <div className={"min-w-0"}>
-                <Text size="xs" fw={600} className={"text-media"}>
-                  {positionLabel}
-                </Text>
-                <Text size="xs" className={"truncate text-media-muted"}>
-                  {resolvedContextTitle}
-                </Text>
-              </div>
+              {/* A single capture needs no position: the author is right below. */}
+              {captures.length > 1 && (
+                <div className={"min-w-0"}>
+                  <Text size="xs" fw={600} className={"text-media"}>
+                    {positionLabel}
+                  </Text>
+                  <Text size="xs" className={"truncate text-media-muted"}>
+                    {resolvedContextTitle}
+                  </Text>
+                </div>
+              )}
             </div>
             <div className={"flex items-center gap-1"}>
               <ActionIcon
@@ -2075,7 +2097,7 @@ function CaptureViewerContent({
           <div
             ref={mobileCanvasRef}
             className={
-              "relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden px-2 pt-16"
+              "relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden pt-16"
             }
             style={{ touchAction: "none" }}
             onTouchStart={handleTouchStart}
@@ -2104,52 +2126,23 @@ function CaptureViewerContent({
             )}
           </div>
 
-          {/* The gesture legend and the zoom controls sit below the photo, in
-              the band the collapsed sheet does not cover, so they never hide
-              the capture itself. */}
           <div
-            className={
-              "relative z-10 flex shrink-0 items-center gap-2 px-3 pb-2"
-            }
-          >
-            <span
-              className={
-                "min-w-0 flex-1 truncate rounded-full bg-media-scrim/70 px-3 py-1 text-center text-[11px] text-media backdrop-blur-sm"
-              }
-            >
-              {t("captures.viewer.mobileGestureHint")}
-            </span>
-            {imageSource && !spoilerHidden && (
-              <ImageViewerZoomControls
-                scale={imageZoom.scale}
-                onZoomIn={() => zoomByFactor(ZOOM_BUTTON_STEP)}
-                onZoomOut={() => zoomByFactor(1 / ZOOM_BUTTON_STEP)}
-                onReset={resetImageZoom}
-                className={"shrink-0 bg-media-scrim/70 backdrop-blur-sm"}
-              />
-            )}
-          </div>
-
-          {/* Reserved for the collapsed sheet, so the photo is centered in the
-              visible band instead of behind it. */}
-          <div
-            aria-hidden
-            className={"shrink-0"}
-            style={{ height: `${MOBILE_SHEET_COLLAPSED_RATIO * 100}%` }}
-          />
-
-          <div
-            ref={mobileSheetRef}
+            ref={mergedSheetRef}
             style={{
               height:
-                sheetDragHeight != null
-                  ? sheetDragHeight
-                  : mobileSheetExpanded
-                    ? `calc(100% - ${MOBILE_SHEET_EXPANDED_TOP}px)`
-                    : `${MOBILE_SHEET_COLLAPSED_RATIO * 100}%`,
+                sheetDragHeight ??
+                (mobileSheetExpanded
+                  ? `${MOBILE_SHEET_EXPANDED_RATIO * 100}%`
+                  : undefined),
             }}
             className={cn(
-              "absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-2xl border-t border-line bg-paper-1",
+              "z-30 flex flex-col",
+              // Always below the photo, never over it: collapsed it takes only
+              // what it needs, open the photo shrinks to make room.
+              "relative shrink-0",
+              mobileSheetExpanded || sheetDragHeight != null
+                ? "rounded-t-2xl border-t border-line bg-paper-1"
+                : "max-h-[45%] bg-paper-0",
               sheetDragHeight == null
                 ? "transition-[height] duration-300"
                 : "transition-none",
@@ -2161,17 +2154,21 @@ function CaptureViewerContent({
                 "focus-visible:ring-focus flex w-full shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2"
               }
               aria-expanded={mobileSheetExpanded}
-              aria-label={t("captures.viewer.mobileGestureHint")}
+              aria-label={
+                mobileSheetExpanded
+                  ? t("actions.showLess")
+                  : t("actions.showMore")
+              }
               onPointerDown={handleSheetPointerDown}
               onPointerMove={handleSheetPointerMove}
               onPointerUp={(event) => finishSheetDrag(event, false)}
               onPointerCancel={(event) => finishSheetDrag(event, true)}
               onClick={toggleMobileSheet}
             >
-              <span className={"h-1.5 w-10 rounded-full bg-line-strong"} />
+              <span className={"h-1 w-9 rounded-full bg-line-strong"} />
             </button>
 
-            <div className={"min-h-0 flex-1 overflow-y-auto px-4 pb-6"}>
+            <div className={"min-h-0 flex-1 overflow-y-auto px-4 pb-4"}>
               <div className={"flex items-start gap-3"}>
                 <UserAvatar
                   userId={capture.author?.userId ?? capture.profileUserId}
@@ -2193,7 +2190,7 @@ function CaptureViewerContent({
                     · {visibilityLabel}
                   </Text>
                 </div>
-                {isOwner ? (
+                {isOwner && (
                   <Button
                     variant={"default"}
                     size={"compact-xs"}
@@ -2202,25 +2199,6 @@ function CaptureViewerContent({
                   >
                     {t("captures.common.edit")}
                   </Button>
-                ) : (
-                  <ActionIcon
-                    variant={"subtle"}
-                    color={"gray"}
-                    aria-label={
-                      mobileSheetExpanded
-                        ? t("actions.showLess")
-                        : t("actions.showMore")
-                    }
-                    onClick={() =>
-                      setMobileSheetExpanded((previous) => !previous)
-                    }
-                  >
-                    {mobileSheetExpanded ? (
-                      <IconChevronDown size={17} />
-                    ) : (
-                      <IconChevronUp size={17} />
-                    )}
-                  </ActionIcon>
                 )}
               </div>
 
@@ -2228,16 +2206,17 @@ function CaptureViewerContent({
                 <div>
                   <ContentTranslationSwap translation={captionTranslation}>
                     <p
-                      className={
-                        "m-0 mt-2 border-l-2 border-brand pl-3 text-sm leading-relaxed text-foreground"
-                      }
+                      className={cn(
+                        "m-0 mt-2 text-sm leading-relaxed text-foreground",
+                        !mobileSheetExpanded && "line-clamp-2",
+                      )}
                     >
                       “{captionTranslation.content}”
                     </p>
                   </ContentTranslationSwap>
                   <ContentTranslationToggle
                     translation={captionTranslation}
-                    className={"mt-1 pl-3"}
+                    className={"mt-1"}
                   />
                 </div>
               )}
@@ -2300,13 +2279,13 @@ function CaptureViewerContent({
                 </div>
               )}
 
-              <Group gap={"xs"} mt={"sm"} grow>
+              <div className={"-mx-2 mt-1 flex items-center gap-1"}>
                 <MobileAction
                   icon={
                     capture.isLikedByViewer ? (
-                      <IconHeartFilled size={18} />
+                      <IconHeartFilled size={20} />
                     ) : (
-                      <IconHeart size={18} />
+                      <IconHeart size={20} />
                     )
                   }
                   label={formatCompactCount(capture.likesCount, language)}
@@ -2314,9 +2293,8 @@ function CaptureViewerContent({
                   onClick={toggleLike}
                 />
                 <MobileAction
-                  icon={<IconMessageCircle size={18} />}
+                  icon={<IconMessageCircle size={20} />}
                   label={formatCompactCount(capture.commentsCount, language)}
-                  active={mobileSheetExpanded}
                   onClick={() => setMobileSheetExpanded(true)}
                 />
                 {isOwner ? (
@@ -2326,10 +2304,10 @@ function CaptureViewerContent({
                       count: capture.savesCount ?? 0,
                     })}
                     className={
-                      "border-line bg-paper-2 text-muted flex flex-col items-center gap-1 rounded-md border px-2 py-2 text-xs"
+                      "text-muted ml-auto inline-flex min-h-11 items-center gap-1.5 px-2 text-sm"
                     }
                   >
-                    <IconBookmark size={18} aria-hidden />
+                    <IconBookmark size={20} aria-hidden />
                     <span className={"tabular-nums"}>
                       {formatCompactCount(capture.savesCount ?? 0, language)}
                     </span>
@@ -2338,17 +2316,18 @@ function CaptureViewerContent({
                   <MobileAction
                     icon={
                       capture.isSavedByViewer ? (
-                        <IconBookmarkFilled size={18} />
+                        <IconBookmarkFilled size={20} />
                       ) : (
-                        <IconBookmark size={18} />
+                        <IconBookmark size={20} />
                       )
                     }
                     label={t("captures.common.save")}
+                    className={"ml-auto"}
                     active={capture.isSavedByViewer}
                     onClick={toggleSave}
                   />
                 )}
-              </Group>
+              </div>
 
               {captures.length > 1 && (
                 <div className={"mt-3 flex justify-center gap-1"}>
@@ -2658,6 +2637,7 @@ function ContextRow({ icon, title, note }: ContextRowProps) {
 }
 
 interface MobileActionProps {
+  className?: string;
   icon: ReactNode;
   label: string;
   active?: boolean;
@@ -2669,6 +2649,7 @@ function MobileAction({
   label,
   active = false,
   onClick,
+  className,
 }: MobileActionProps) {
   return (
     <button
@@ -2676,10 +2657,9 @@ function MobileAction({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "focus-visible:ring-focus flex flex-col items-center gap-1 rounded-md border px-2 py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2",
-        active
-          ? "border-brand bg-brand/10 text-brand-4"
-          : "border-line bg-paper-2 text-muted",
+        "focus-visible:ring-focus inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2",
+        active ? "text-brand" : "text-muted hover:text-foreground",
+        className,
       )}
     >
       {icon}

@@ -5,4 +5,3 @@
 export * from "./useComment";
 export * from "./useComments";
 export * from "./useInfiniteComments";
-export * from "./useRenderedComments";

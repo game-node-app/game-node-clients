@@ -344,7 +344,7 @@ const DEFAULT_GameInfoActions = ({
               onClick={toggleFavorite}
             >
               {gameInFavorites ? (
-                <IconHeartFilled size={"1.05rem"} />
+                <IconHeartFilled size={"1.05rem"} className={"text-brand"} />
               ) : (
                 <IconHeart size={"1.05rem"} />
               )}

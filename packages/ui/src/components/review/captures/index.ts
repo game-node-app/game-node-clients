@@ -3,6 +3,6 @@
  */
 
 export * from "./ReviewCaptureBlock";
-export * from "./reviewCaptureContentModel";
 export * from "./ReviewCaptureContent";
+export * from "./reviewCaptureContentModel";
 export * from "./reviewCapturePolling";

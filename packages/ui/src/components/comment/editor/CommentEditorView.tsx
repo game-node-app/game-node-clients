@@ -1,26 +1,26 @@
-import { useUserProfile } from "#@/components";
+import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
+import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { CommentEditor } from "#@/components/comment/editor/CommentEditor";
 import { useComment } from "#@/components/comment/hooks/useComment";
-import { useCommentsContext } from "#@/components/comment/view/context.ts";
 import { invalidateCommentSourceQueries } from "#@/components/comment/util/invalidateCommentQueries";
-import { createErrorNotification } from "#@/util";
+import { useCommentsContext } from "#@/components/comment/view/context.ts";
+import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
+import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
+import { cn, createErrorNotification } from "#@/util";
 import {
   ActionIcon,
-  Box,
-  Group,
+  Button,
   LoadingOverlay,
   ScrollArea,
-  Stack,
-  Text,
   UnstyledButton,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
 import { CommentService, CreateCommentDto } from "@repo/wrapper/server";
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Editor } from "@tiptap/core";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Props {
   /**
@@ -34,6 +34,8 @@ interface Props {
   onEditEnd?: () => void;
   sourceType: CreateCommentDto.sourceType;
   sourceId: string;
+  /** Pins the composer to the bottom of its scroll container. */
+  sticky?: boolean;
 }
 
 const CommentEditorView = ({
@@ -41,18 +43,31 @@ const CommentEditorView = ({
   sourceType,
   sourceId,
   onEditEnd,
+  sticky = true,
 }: Props) => {
   const { t } = useTranslation();
   const context = useCommentsContext();
   const queryClient = useQueryClient();
+  const userId = useUserId();
+  const redirectToAuth = useRedirectToAuth();
   const editorRef = useRef<Editor>(null);
+  const mentionRef = useRef<string>(null);
+  const [hasContent, setHasContent] = useState(false);
+  const isEditing = commentId != undefined;
+  // The edit box of a comment ignores whoever the composer is replying to.
+  const repliedCommentId = isEditing ? undefined : context.repliedCommentId;
   /**
    * Queries to fetch edited comment and/or replied to comment
    */
   const commentQuery = useComment(commentId, sourceType);
   const childOfProfileQuery = useUserProfile(
-    context.repliedCommentProfileUserId,
+    isEditing ? undefined : context.repliedCommentProfileUserId,
   );
+  const repliedUsername = childOfProfileQuery.data?.username;
+  const mention =
+    repliedCommentId && context.mentionRepliedUser && repliedUsername
+      ? `@${repliedUsername}`
+      : null;
 
   const isLoading = commentQuery.isLoading || childOfProfileQuery.isLoading;
 
@@ -62,12 +77,8 @@ const CommentEditorView = ({
     context.updateContext({
       repliedCommentId: undefined,
       repliedCommentProfileUserId: undefined,
+      mentionRepliedUser: false,
     });
-  };
-
-  const clearEditor = () => {
-    editorRef.current?.commands.clearContent();
-    clearTargetComment();
   };
 
   const commentMutation = useMutation({
@@ -84,7 +95,7 @@ const CommentEditorView = ({
         sourceId,
         sourceType,
         content: content,
-        childOf: context.repliedCommentId,
+        childOf: repliedCommentId,
       });
     },
     onSettled: () => {
@@ -95,28 +106,47 @@ const CommentEditorView = ({
         void queryClient.invalidateQueries({
           queryKey: ["comment", "findOne", sourceType, commentId],
         });
+      } else {
+        editorRef.current?.commands.clearContent();
+        setHasContent(false);
+        clearTargetComment();
       }
       notifications.show({
         color: "green",
         message: t("comment.messages.submitted"),
       });
-      clearEditor();
-      if (onEditEnd) onEditEnd();
+      onEditEnd?.();
     },
-    onError: (err) => {
-      if (onEditEnd) onEditEnd();
-      createErrorNotification(err);
-    },
+    onError: createErrorNotification,
   });
 
   /**
    * Essentially focuses the editor when the reply button is pressed
    */
   useEffect(() => {
-    if (context.repliedCommentId != undefined) {
-      editorRef.current?.commands.focus();
+    if (repliedCommentId != undefined) {
+      editorRef.current?.commands.focus("end");
     }
-  }, [context.repliedCommentId]);
+  }, [repliedCommentId]);
+
+  // Starts a reply to a reply with "@author ", without touching typed text.
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor || editor.isDestroyed) return;
+    const previous = mentionRef.current;
+    if (previous && editor.getText().trim() === previous) {
+      editor.commands.clearContent(true);
+    }
+    mentionRef.current = null;
+    if (mention && editor.isEmpty) {
+      editor
+        .chain()
+        .insertContent({ type: "text", text: `${mention} ` })
+        .focus("end")
+        .run();
+      mentionRef.current = mention;
+    }
+  }, [mention]);
 
   const submitComment = () => {
     const editor = editorRef.current;
@@ -125,43 +155,107 @@ const CommentEditorView = ({
     }
   };
 
-  const replyingTo = childOfProfileQuery.data != undefined && (
-    <UnstyledButton onClick={clearTargetComment}>
-      <Text className={"text-sm text-dimmed text-start underline"}>
-        {t("comment.labels.replyingTo", {
-          username: childOfProfileQuery.data.username,
-        })}
-      </Text>
-    </UnstyledButton>
+  const rootClassName = cn(
+    "relative flex w-full flex-col gap-2",
+    sticky && !isEditing && "border-line sticky bottom-0 mt-auto border-t py-3",
+  );
+  const rootStyle =
+    sticky && !isEditing
+      ? { background: "var(--mantine-color-body)" }
+      : undefined;
+
+  if (!userId) {
+    return (
+      <div className={rootClassName} style={rootStyle}>
+        <UnstyledButton
+          onClick={() => void redirectToAuth()}
+          className={"bg-paper-2 text-muted rounded-full px-4 py-2.5 text-sm"}
+          data-slot={"review-comment-login"}
+        >
+          {t("reviews.feed.comments.loginToComment")}
+        </UnstyledButton>
+      </div>
+    );
+  }
+
+  const editorBox = (
+    <div className={"bg-paper-2 min-w-0 flex-1 rounded-2xl px-4 py-2 text-sm"}>
+      <ScrollArea.Autosize mah={100}>
+        <CommentEditor
+          className={
+            "border-0 bg-transparent [&_.ProseMirror_p]:m-0 [&_.mantine-RichTextEditor-content]:bg-transparent [&_.tiptap]:p-0"
+          }
+          placeholderText={t("comment.placeholders.reply")}
+          content={previousContent}
+          onCreate={({ editor }) => {
+            editorRef.current = editor;
+            setHasContent(!editor.isEmpty);
+          }}
+          onUpdate={({ editor }) => {
+            setHasContent(!editor.isEmpty);
+          }}
+        />
+      </ScrollArea.Autosize>
+    </div>
+  );
+
+  const submitButton = (
+    <Button
+      radius={"xl"}
+      onClick={submitComment}
+      disabled={!hasContent}
+      loading={commentMutation.isPending}
+    >
+      {isEditing ? t("actions.save") : t("comment.actions.reply")}
+    </Button>
   );
 
   return (
-    <Stack className={"w-full sticky py-1 bottom-0 left-0 gap-1.5 mt-auto"}>
+    <div
+      className={rootClassName}
+      style={rootStyle}
+      data-slot={"comment-composer"}
+    >
       <LoadingOverlay visible={isLoading} />
-      {replyingTo}
-
-      <Group className={"w-full flex-nowrap items-center"}>
-        <Box className={"w-10/12 lg:flex-grow"}>
-          <ScrollArea.Autosize mah={100}>
-            <CommentEditor
-              content={previousContent}
-              onCreate={(props) => {
-                editorRef.current = props.editor;
-              }}
-            />
-          </ScrollArea.Autosize>
-        </Box>
-
-        <ActionIcon
-          size={"xl"}
-          aria-label={t("actions.submit")}
-          onClick={submitComment}
-          loading={commentMutation.isPending}
-        >
-          <IconArrowRight />
-        </ActionIcon>
-      </Group>
-    </Stack>
+      {repliedCommentId && repliedUsername && (
+        <div className={"flex items-center justify-between pl-[46px]"}>
+          <span className={"text-muted text-[13px]"}>
+            {t("comment.labels.replyingTo", { username: repliedUsername })}
+          </span>
+          <ActionIcon
+            variant={"subtle"}
+            color={"gray"}
+            size={"sm"}
+            aria-label={t("actions.cancel")}
+            onClick={clearTargetComment}
+          >
+            <IconX size={14} />
+          </ActionIcon>
+        </div>
+      )}
+      {isEditing ? (
+        <>
+          {editorBox}
+          <div className={"flex justify-end gap-2"}>
+            <Button
+              variant={"subtle"}
+              color={"gray"}
+              radius={"xl"}
+              onClick={onEditEnd}
+            >
+              {t("actions.cancel")}
+            </Button>
+            {submitButton}
+          </div>
+        </>
+      ) : (
+        <div className={"flex w-full items-center gap-2.5"}>
+          <UserAvatar userId={userId} size={36} radius={"xl"} />
+          {editorBox}
+          {submitButton}
+        </div>
+      )}
+    </div>
   );
 };
 

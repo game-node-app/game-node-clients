@@ -5,3 +5,4 @@
 export * from "./getCommentReportType";
 export * from "./getCommentStatisticsType";
 export * from "./invalidateCommentQueries";
+export * from "./sortCommentsByDate";

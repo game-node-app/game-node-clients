@@ -409,7 +409,7 @@ function HeroMoreMenu({
             <Menu.Item
               leftSection={
                 isFavorite ? (
-                  <IconHeartFilled size={16} />
+                  <IconHeartFilled size={16} className={"text-brand"} />
                 ) : (
                   <IconHeart size={16} />
                 )

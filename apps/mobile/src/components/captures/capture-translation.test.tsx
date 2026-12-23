@@ -61,6 +61,8 @@ vi.mock("@repo/locales", () => {
     "captures.viewer.commentsTitle": "{{count}} comentários",
     "captures.viewer.noComments": "Nenhum comentário ainda",
     "captures.viewer.commentPlaceholder": "Escreva um comentário",
+    "comment.placeholders.reply": "Poste sua resposta",
+    "comment.actions.reply": "Responder",
     "captures.visibility.publicAdjective": "Pública",
     "captures.visibility.followers": "Seguidores",
     "captures.visibility.private": "Privada",

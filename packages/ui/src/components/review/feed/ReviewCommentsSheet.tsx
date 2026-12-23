@@ -5,10 +5,11 @@ import {
   FindTranslationsRequestDto,
 } from "@repo/wrapper/server";
 import { useInfiniteComments } from "#@/components/comment/hooks/useInfiniteComments";
+import { CommentsView } from "#@/components/comment/view/CommentsView";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import { ContentTranslationToggle } from "#@/components/translation/view/ContentTranslationToggle";
 import { sheetModalStyles } from "#@/components/general/sheetModalStyles";
-import { cn, Modal } from "#@/util";
+import { Modal } from "#@/util";
 import styles from "./ReviewFeed.module.css";
 import { formatFeedRating, getReviewDisplayText } from "./feedModel";
 import {
@@ -99,6 +100,7 @@ export function ReviewCommentsSheet({
         content: { ...sheetModalStyles.content, height: "90dvh" },
       }}
     >
+      <CommentsView>
       <div className={styles.commentsSheet} data-slot={"review-comments-sheet"}>
         <div className={styles.commentsSheetHeader}>
           <h2
@@ -136,15 +138,10 @@ export function ReviewCommentsSheet({
           <ReviewCommentsThread query={commentsQuery} />
         </div>
         <div className={styles.commentsSheetComposer}>
-          <ReviewCommentComposer
-            reviewId={reviewId}
-            className={cn(
-              styles.commentEditorBox,
-              styles.commentsSheetComposerBox,
-            )}
-          />
+          <ReviewCommentComposer reviewId={reviewId} />
         </div>
       </div>
+      </CommentsView>
     </Modal>
   );
 }

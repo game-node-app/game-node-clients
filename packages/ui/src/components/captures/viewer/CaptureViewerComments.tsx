@@ -1,17 +1,17 @@
-import { useMemo, useState, type ReactNode, type Ref } from "react";
-import { ActionIcon, Button, Text, TextInput } from "@mantine/core";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { useMergedRef } from "@mantine/hooks";
+import { ActionIcon, Button, Text } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import {
   FindTranslationsRequestDto,
   type CaptureCommentResponseDto,
 } from "@repo/wrapper/server";
 import {
-  IconArrowUp,
   IconFlag,
   IconMessageCircle,
-  IconSend,
   IconTrash,
 } from "@tabler/icons-react";
+import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
 import {
@@ -25,6 +25,7 @@ import {
   useDeleteCaptureCommentMutation,
 } from "../hooks";
 import { getCaptureImageUrl } from "../util/captureConstants";
+import { onCaptureReply, requestCaptureReply } from "./captureReply";
 import { formatViewerRelativeTime } from "./captureViewerUtils";
 
 export interface CaptureCommentsSectionProps {
@@ -72,7 +73,7 @@ export function CaptureCommentsPreview({
         type={"button"}
         onClick={onExpand}
         className={
-          "focus-visible:ring-focus mt-2 flex w-full items-center justify-center gap-1 rounded-md border border-line bg-paper-2 p-2 text-xs font-medium text-brand-4 transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2"
+          "focus-visible:ring-focus text-muted min-h-9 rounded-sm text-left text-sm focus-visible:outline-none focus-visible:ring-2"
         }
       >
         {t("captures.viewer.commentsTitle", { count: total })}
@@ -89,42 +90,25 @@ export function CaptureCommentsPreview({
         type={"button"}
         onClick={onExpand}
         className={
-          "focus-visible:ring-focus mt-2 flex w-full items-start gap-2 rounded-md border border-line bg-paper-2 p-2 text-left transition-colors hover:border-line-strong focus-visible:outline-none focus-visible:ring-2"
+          "focus-visible:ring-focus block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2"
         }
       >
-        <UserAvatar
-          userId={preview.author?.userId ?? preview.profileUserId}
-          src={getCaptureImageUrl(preview.author?.avatarUrl)}
-          size={22}
-          radius={"xl"}
-          className={"shrink-0"}
-        >
-          {preview.author?.username?.charAt(0).toUpperCase()}
-        </UserAvatar>
-        <span className={"min-w-0 flex-1"}>
-          <span className={"flex items-baseline justify-between gap-2"}>
-            <span className={"truncate text-xs font-semibold text-foreground"}>
-              {preview.author?.username}
-            </span>
-            <span className={"shrink-0 text-[10px] text-dimmed"}>
-              {formatViewerRelativeTime(preview.createdAt, language)}
-            </span>
+        <span className={"line-clamp-2 text-sm text-foreground"}>
+          <span className={"mr-1.5 font-semibold"}>
+            {preview.author?.username}
           </span>
-          <ContentTranslationSwap
-            translation={translation}
-            inline
-            className={"mt-0.5 line-clamp-1 text-xs text-muted"}
-          >
+          <ContentTranslationSwap translation={translation} inline>
             {translation.content}
           </ContentTranslationSwap>
         </span>
-        <span className={"shrink-0 text-[10px] text-brand-4"}>
-          {t("captures.viewer.commentsTitle", { count: total })}
+        <span className={"mt-1 block text-xs text-muted"}>
+          {t("captures.viewer.commentsTitle", { count: total })} ·{" "}
+          {formatViewerRelativeTime(preview.createdAt, language)}
         </span>
       </button>
       <ContentTranslationToggle
         translation={translation}
-        className={"mt-0.5 pl-10"}
+        className={"mt-0.5"}
       />
     </div>
   );
@@ -164,6 +148,19 @@ function CaptureCommentRow({
     content: comment.content,
     authorId: comment.profileUserId,
   });
+  const username = commentAuthor?.username;
+  const replyButton = viewerId && !isOwnComment && username && (
+    <button
+      type={"button"}
+      onClick={() => requestCaptureReply(comment.captureId, username)}
+      data-slot={"capture-comment-reply"}
+      className={
+        "focus-visible:ring-focus text-muted min-h-7 rounded-sm text-xs font-semibold transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2"
+      }
+    >
+      {t("comment.actions.reply")}
+    </button>
+  );
 
   if (variant === "thread") {
     return (
@@ -197,6 +194,7 @@ function CaptureCommentRow({
             </ContentTranslationSwap>
           </div>
           <div className={"mt-1 flex items-center gap-3 px-1 text-xs text-dimmed"}>
+            {replyButton}
             {viewerId && !isOwnComment && onReport && (
               <button
                 type={"button"}
@@ -261,6 +259,7 @@ function CaptureCommentRow({
           translation={translation}
           className={"mt-0.5"}
         />
+        {replyButton}
       </div>
       {viewerId && !isOwnComment && onReport && (
         <ActionIcon
@@ -305,27 +304,13 @@ export function CaptureCommentsSection({
 }: CaptureCommentsSectionProps) {
   const { t } = useTranslation();
   const commentsQuery = useCaptureComments(captureId);
-  const addCommentMutation = useAddCaptureCommentMutation();
   const deleteCommentMutation = useDeleteCaptureCommentMutation();
-  const [content, setContent] = useState("");
 
   const comments = useMemo(
     () => commentsQuery.data?.pages.flatMap((page) => page.data) ?? [],
     [commentsQuery.data],
   );
   const total = commentsQuery.data?.pages[0]?.total ?? commentsCount;
-  const canComment = Boolean(viewerId);
-
-  const submit = () => {
-    const trimmed = content.trim();
-
-    if (!trimmed || !canComment || addCommentMutation.isPending) return;
-
-    addCommentMutation.mutate(
-      { captureId, content: trimmed },
-      { onSuccess: () => setContent("") },
-    );
-  };
 
   return (
     <div className={cn("flex min-h-0 flex-col", className)}>
@@ -379,34 +364,10 @@ export function CaptureCommentsSection({
         )}
       </div>
 
-      <TextInput
-        mt={"sm"}
-        size={dense ? "xs" : "sm"}
-        value={content}
-        onChange={(event) => setContent(event.currentTarget.value)}
-        placeholder={t("captures.viewer.commentPlaceholder")}
-        aria-label={t("captures.viewer.commentPlaceholder")}
-        disabled={!canComment || addCommentMutation.isPending}
-        rightSectionPointerEvents={"all"}
-        rightSection={
-          <ActionIcon
-            variant={"subtle"}
-            color={"brand"}
-            size={"sm"}
-            aria-label={t("actions.submit")}
-            disabled={!content.trim() || !canComment}
-            loading={addCommentMutation.isPending}
-            onClick={submit}
-          >
-            <IconSend size={14} aria-hidden />
-          </ActionIcon>
-        }
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.shiftKey) {
-            event.preventDefault();
-            submit();
-          }
-        }}
+      <CaptureCommentComposer
+        captureId={captureId}
+        viewerId={viewerId}
+        className={"px-0 pb-0"}
       />
     </div>
   );
@@ -509,28 +470,41 @@ export function CaptureCommentThread({
   );
 }
 
-/** Pinned "Add a comment…" row with a text Post action. */
+/** Comment composer of the viewer, matching the post reply box. */
 export function CaptureCommentComposer({
   captureId,
   viewerId,
   inputRef,
-  variant = "bar",
+  className,
 }: {
   captureId: string;
   viewerId?: string | null;
   inputRef?: Ref<HTMLInputElement>;
-  /** `pill` is the mobile sheet row: avatar, rounded field, round send. */
-  variant?: "bar" | "pill";
+  className?: string;
 }) {
   const { t } = useTranslation();
   const addCommentMutation = useAddCaptureCommentMutation();
   const [content, setContent] = useState("");
-  const canComment = Boolean(viewerId);
+  const redirectToAuth = useRedirectToAuth();
+  const ownRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRef(ownRef, inputRef);
+
+  useEffect(
+    () =>
+      onCaptureReply(captureId, (username) => {
+        // A new reply swaps the mention and keeps what was already typed.
+        setContent(
+          (current) => `@${username} ${current.replace(/^@\S+\s*/, "")}`,
+        );
+        ownRef.current?.focus();
+      }),
+    [captureId],
+  );
 
   const submit = () => {
     const trimmed = content.trim();
 
-    if (!trimmed || !canComment || addCommentMutation.isPending) return;
+    if (!trimmed || addCommentMutation.isPending) return;
 
     addCommentMutation.mutate(
       { captureId, content: trimmed },
@@ -538,66 +512,40 @@ export function CaptureCommentComposer({
     );
   };
 
-  if (variant === "pill") {
+  if (!viewerId) {
     return (
-      <div className={"flex items-center gap-2.5 px-4 py-3"}>
-        <UserAvatar
-          userId={viewerId ?? undefined}
-          size={34}
-          radius={"xl"}
-          className={"shrink-0"}
-        />
-        <div
+      <div className={cn("flex flex-col px-4 py-3", className)}>
+        <button
+          type={"button"}
+          onClick={() => void redirectToAuth()}
           className={
-            "focus-within:ring-focus flex min-w-0 flex-1 items-center rounded-full bg-paper-3 pl-4 pr-1 focus-within:ring-2"
+            "bg-paper-2 text-muted focus-visible:ring-focus rounded-full px-4 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2"
           }
         >
-          <input
-            ref={inputRef}
-            value={content}
-            onChange={(event) => setContent(event.currentTarget.value)}
-            placeholder={t("captures.viewer.commentPlaceholder")}
-            aria-label={t("captures.viewer.commentPlaceholder")}
-            disabled={!canComment || addCommentMutation.isPending}
-            enterKeyHint={"send"}
-            className={
-              "min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-dimmed disabled:opacity-60"
-            }
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                submit();
-              }
-            }}
-          />
-          <ActionIcon
-            variant={"filled"}
-            color={"brand"}
-            radius={"xl"}
-            size={30}
-            aria-label={t("captures.viewer.postComment")}
-            disabled={!content.trim() || !canComment}
-            loading={addCommentMutation.isPending}
-            onClick={submit}
-          >
-            <IconArrowUp size={16} aria-hidden />
-          </ActionIcon>
-        </div>
+          {t("reviews.feed.comments.loginToComment")}
+        </button>
       </div>
     );
   }
 
   return (
-    <div className={"flex items-center gap-2 px-4 py-2.5"}>
+    <div className={cn("flex items-center gap-2.5 px-4 py-3", className)}>
+      <UserAvatar
+        userId={viewerId}
+        size={36}
+        radius={"xl"}
+        className={"shrink-0"}
+      />
       <input
-        ref={inputRef}
+        ref={mergedRef}
         value={content}
         onChange={(event) => setContent(event.currentTarget.value)}
-        placeholder={t("captures.viewer.commentPlaceholder")}
-        aria-label={t("captures.viewer.commentPlaceholder")}
-        disabled={!canComment || addCommentMutation.isPending}
+        placeholder={t("comment.placeholders.reply")}
+        aria-label={t("comment.placeholders.reply")}
+        disabled={addCommentMutation.isPending}
+        enterKeyHint={"send"}
         className={
-          "min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-dimmed disabled:opacity-60"
+          "bg-paper-2 text-foreground placeholder:text-dimmed focus-visible:ring-focus min-w-0 flex-1 rounded-2xl border-0 px-4 py-2 text-sm leading-5 outline-none focus-visible:ring-2 disabled:opacity-60"
         }
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.shiftKey) {
@@ -607,14 +555,12 @@ export function CaptureCommentComposer({
         }}
       />
       <Button
-        variant={"subtle"}
-        color={"brand"}
-        size={"compact-sm"}
-        disabled={!content.trim() || !canComment}
+        radius={"xl"}
+        disabled={!content.trim()}
         loading={addCommentMutation.isPending}
         onClick={submit}
       >
-        {t("captures.viewer.postComment")}
+        {t("comment.actions.reply")}
       </Button>
     </div>
   );
