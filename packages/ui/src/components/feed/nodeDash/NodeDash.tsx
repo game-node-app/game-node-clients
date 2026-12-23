@@ -24,6 +24,7 @@ import { GameNodeStar } from "#@/components/general/GameNodeStar";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { getRecapBackdropImages } from "#@/components/wrapped/card/recapBackdropImages";
 import { cn } from "#@/util";
+import { getS3StoredUpload } from "#@/util/getServerStoredImages";
 import { NodeDashBackgroundPicker } from "./NodeDashBackgroundPicker";
 import { NodeDashCard } from "./NodeDashCard";
 import {
@@ -104,6 +105,12 @@ export function NodeDash({ state, layout, defaultGame = null }: NodeDashProps) {
       ImageSize.COVER_BIG_2X,
     ),
   );
+  const avatarFile = profile.data?.avatar;
+  const avatar = useImageData(
+    avatarFile
+      ? getS3StoredUpload(`${avatarFile.filename}.${avatarFile.extension}`)
+      : undefined,
+  );
   const backgroundSrc =
     background.kind === "photo" ? background.src : (art.data ?? null);
 
@@ -123,6 +130,7 @@ export function NodeDash({ state, layout, defaultGame = null }: NodeDashProps) {
     isNodeDashReady({ ...draft, game }) &&
     !missingMedia &&
     !cover.isFetching &&
+    !avatar.isFetching &&
     !art.isFetching;
 
   const submit = () => {
@@ -196,6 +204,7 @@ export function NodeDash({ state, layout, defaultGame = null }: NodeDashProps) {
               gameName={game?.name ?? t("feed.nodeDash.noGame")}
               cover={cover.data ?? null}
               username={profile.data?.username ?? ""}
+              avatar={avatar.data ?? null}
               text={text}
               textPlaceholder={t("feed.nodeDash.placeholder")}
               score={draft.score}

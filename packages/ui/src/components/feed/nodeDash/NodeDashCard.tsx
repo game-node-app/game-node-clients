@@ -11,6 +11,8 @@ export interface NodeDashCardProps {
   /** A data URL, so the export never depends on the image host. */
   cover: string | null;
   username: string;
+  /** The author's photo as a data URL; their initial stands in without one. */
+  avatar?: string | null;
   text: string;
   /** Shown faded while there is no text; never exported, as publishing needs one. */
   textPlaceholder?: string;
@@ -47,6 +49,7 @@ export function NodeDashCard({
   gameName,
   cover,
   username,
+  avatar = null,
   text,
   textPlaceholder,
   score,
@@ -160,7 +163,38 @@ export function NodeDashCard({
               {gameName}
             </span>
             {username && (
-              <span style={{ fontSize: 32, opacity: 0.7 }}>@{username}</span>
+              <span style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                <span
+                  style={{
+                    display: "flex",
+                    width: 56,
+                    height: 56,
+                    flexShrink: 0,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    overflow: "hidden",
+                    borderRadius: "50%",
+                    background: "var(--gn-surface)",
+                    fontSize: 28,
+                    fontWeight: 700,
+                  }}
+                >
+                  {avatar ? (
+                    <img
+                      src={avatar}
+                      alt={""}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  ) : (
+                    username.charAt(0).toUpperCase()
+                  )}
+                </span>
+                <span style={{ fontSize: 32, opacity: 0.85 }}>@{username}</span>
+              </span>
             )}
           </div>
         </div>
