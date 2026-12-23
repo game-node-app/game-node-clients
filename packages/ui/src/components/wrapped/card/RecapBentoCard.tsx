@@ -169,7 +169,7 @@ export function RecapBentoCard({
         color: RECAP_COLORS.cream,
       }}
     >
-      <div style={at(GRID_X, 88)}>
+      <div style={at(GRID_X, 64)}>
         <GameNodeLogo style={{ width: 140 }} />
       </div>
       <div
@@ -177,7 +177,7 @@ export function RecapBentoCard({
         style={{
           position: "absolute",
           right: GRID_X,
-          top: 84,
+          top: 63,
           height: 61,
           boxSizing: "border-box",
           padding: "0 22px",
