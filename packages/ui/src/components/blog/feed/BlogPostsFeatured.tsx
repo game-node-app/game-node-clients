@@ -1,17 +1,17 @@
 import {
   BLOG_FEATURED_POSTS_LIMIT,
-  BlogPostCompactCard,
   CenteredErrorMessage,
   CenteredLoading,
   useBlogPosts,
 } from "#@/components";
+import { BLOG_BLEED_CLASS } from "#@/components/blog/constants";
 import { BlogPostFeaturedCard } from "#@/components/blog/card/BlogPostFeaturedCard.tsx";
 import { getErrorMessage } from "#@/util";
-import { Box, Button, Text } from "@mantine/core";
+import { Button, Text } from "@mantine/core";
 
 import { useTranslation } from "@repo/locales";
 
-/** Latest post as a full-width hero banner, the next two as compact rows under it. */
+/** Front page: the four latest posts as a featured carousel. */
 const BlogPostsFeatured = () => {
   const { t } = useTranslation();
   const { data, isLoading, error, refetch } = useBlogPosts({
@@ -30,18 +30,13 @@ const BlogPostsFeatured = () => {
     );
   }
 
-  const [hero, ...rest] = data?.data ?? [];
-  if (!hero) return <Text>{t("blog.list.empty")}</Text>;
+  const posts = data?.data ?? [];
+  if (!posts.length) return <Text>{t("blog.list.empty")}</Text>;
 
   return (
-    <Box className={"grid grid-cols-1 md:grid-cols-2 gap-3"}>
-      <Box className={"md:col-span-2"}>
-        <BlogPostFeaturedCard post={hero} />
-      </Box>
-      {rest.map((post) => (
-        <BlogPostCompactCard key={post.id} post={post} />
-      ))}
-    </Box>
+    <div className={BLOG_BLEED_CLASS}>
+      <BlogPostFeaturedCard posts={posts} />
+    </div>
   );
 };
 

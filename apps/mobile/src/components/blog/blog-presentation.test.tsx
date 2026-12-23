@@ -48,9 +48,9 @@ vi.mock("../../../../../packages/ui/src/components", async () => ({
   ...(await import("../../../../../packages/ui/src/components/blog/constants")),
   useBlogPost: () => reading.query,
   useBlogPosts: () => reading.categoryQuery,
-  BlogPostCard: ({ post }: { post: BlogArticleDto }) => <p>{post.title}</p>,
   CenteredLoading: () => <span>Loading</span>,
   UserAvatarGroup: () => null,
+  BlogPostDate: () => null,
   BlogPostTags: () => null,
   BlogPostReviewInfo: ({ reviewInfo }: { reviewInfo: { rating: number } }) => (
     <span>Rating {reviewInfo.rating}</span>
@@ -235,7 +235,7 @@ it("presents an unpublished exact-locale preview with its real draft state", () 
 it("distinguishes loading, missing and failed detail reads with retry", () => {
   reading.query = { isLoading: true };
   const view = render(<BlogPostDetailView postId="article" />);
-  expect(screen.getByTestId("page-skeleton")).toBeTruthy();
+  expect(screen.getByText("Loading")).toBeTruthy();
   reading.query = { isError: true, error: { status: 404 } };
   view.rerender(<BlogPostDetailView postId="article" />);
   expect(screen.getByRole("alert").textContent).toBe("blog.read.missing");

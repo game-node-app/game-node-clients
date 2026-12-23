@@ -24,6 +24,9 @@ vi.mock("@repo/locales", () => ({
 vi.mock("@repo/ui", async () => ({
   ...(await import("../../../../../packages/ui/src/components/blog/constants")),
   ...(await import(
+    "../../../../../packages/ui/src/components/blog/homeSections"
+  )),
+  ...(await import(
     "../../../../../packages/ui/src/components/blog/hooks/queryOptions"
   )),
   useBlogPost: () => ({ data: selected.post }),
@@ -44,7 +47,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("hydrates the featured posts and each published category on the blog home", async () => {
+it("hydrates the carousel, the news, the reviews and the categories", async () => {
   const tag = { id: "interviews", name: "Entrevistas", articles: [] };
   const data = [{ ...portuguese, tags: [tag] } as BlogArticleDto];
   vi.spyOn(BlogPostService, "blogPostControllerTagsV1").mockResolvedValue([
@@ -61,30 +64,23 @@ it("hydrates the featured posts and each published category on the blog home", a
   } as import("next").GetServerSidePropsContext);
 
   expect(list.mock.calls).toEqual([
-    ["pt-BR", undefined, 3, undefined],
-    ["pt-BR", tag.id, 8, undefined],
+    ["pt-BR", undefined, 4, undefined],
+    ["pt-BR", undefined, 5, 4],
+    ["pt-BR", "review", 6, undefined],
+    ["pt-BR", tag.id, 3, undefined],
   ]);
-  expect(
-    props.dehydratedState.queries.map(({ queryKey, state }) => [
-      queryKey,
-      state.data,
-    ]),
-  ).toEqual(
+  expect(props.dehydratedState.queries.map(({ queryKey }) => queryKey)).toEqual(
     expect.arrayContaining([
-      [["blog", "tags", "pt-BR"], [tag]],
-      [
-        ["blog", "posts", "pt-BR", null, 3, null],
-        expect.objectContaining({ data }),
-      ],
-      [
-        ["blog", "posts", "pt-BR", tag.id, 8, null],
-        expect.objectContaining({ data }),
-      ],
+      ["blog", "tags", "pt-BR"],
+      ["blog", "posts", "pt-BR", null, 4, null],
+      ["blog", "posts", "pt-BR", null, 5, 4],
+      ["blog", "posts", "pt-BR", "review", 6, null],
+      ["blog", "posts", "pt-BR", tag.id, 3, null],
     ]),
   );
 });
 
-it("keeps the featured posts in SSR when category discovery fails", async () => {
+it("keeps the posts in SSR when category discovery fails", async () => {
   vi.spyOn(BlogPostService, "blogPostControllerTagsV1").mockRejectedValue({
     status: 503,
   });
@@ -98,9 +94,11 @@ it("keeps the featured posts in SSR when category discovery fails", async () => 
   );
   expect(props.dehydratedState.queries).toMatchObject([
     {
-      queryKey: ["blog", "posts", "en", null, 3, null],
+      queryKey: ["blog", "posts", "en", null, 4, null],
       state: { data: { data } },
     },
+    { queryKey: ["blog", "posts", "en", null, 5, 4] },
+    { queryKey: ["blog", "posts", "en", "review", 6, null] },
   ]);
 });
 
