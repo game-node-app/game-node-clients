@@ -16,8 +16,8 @@ import { useViewTransition } from "./useViewTransition";
 export interface FeedQuickBarProps {
   layout: "web" | "mobile";
   /**
-   * Keeps the collapsed bar under the feed tabs. While scrolling down it turns
-   * minimal on the website and hides in the app.
+   * Keeps the collapsed bar under the feed tabs, turning minimal while
+   * scrolling down.
    */
   pinned?: boolean;
   className?: string;
@@ -210,8 +210,7 @@ export function FeedQuickBar({
   const scrolledDown = useHideOnScrollDown(ref);
   // Only the one-line bar stays put: an open composer is taller than the screen allows.
   const sticky = pinned && (view === "bar" || floating);
-  const minimal = sticky && scrolledDown && layout === "web";
-  const hidden = sticky && scrolledDown && layout === "mobile";
+  const minimal = sticky && scrolledDown;
 
   return (
     <div
@@ -220,13 +219,11 @@ export function FeedQuickBar({
       className={cn(
         "group/quickbar flex w-full flex-col",
         sticky &&
-          "bg-body sticky top-[calc(var(--app-shell-header-offset,0px)+56px)] z-[80] -my-2 py-2 transition-[translate,opacity,padding,margin] duration-300 motion-reduce:transition-none xl:top-[var(--feed-tabs-height,3.5rem)]",
+          "bg-body sticky top-[calc(var(--app-shell-header-offset,0px)+56px)] z-[80] -my-2 py-2 transition-[padding,margin] duration-300 motion-reduce:transition-none xl:top-[var(--feed-tabs-height,3.5rem)]",
         // The height it loses comes back as margin, so the posts do not jump.
         // Posts fade out under it instead of meeting a second divider.
         minimal &&
           "after:from-body mb-2 py-1.5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:to-transparent",
-        hidden &&
-          "pointer-events-none -translate-y-full opacity-0 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100",
         className,
       )}
     >
