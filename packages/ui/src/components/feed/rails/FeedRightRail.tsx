@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { Button } from "@mantine/core";
 import { IconPhoto } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
@@ -8,26 +8,10 @@ import { getCaptureImageUrl } from "#@/components/captures/util/captureConstants
 import { UserFollowActions } from "#@/components/follow/input/UserFollowActions";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { Link } from "#@/util";
+import { SidebarCard } from "./SidebarCard";
 import { useFeed, type FeedPageCriteria } from "../hooks/useFeed";
 
 const MAX_ITEMS = 5;
-
-function SidebarCard({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={"bg-paper-2 border-line rounded-xl border p-4"}>
-      <h2 className={"text-foreground m-0 mb-3 text-base font-semibold"}>
-        {title}
-      </h2>
-      <ul className={"m-0 flex list-none flex-col gap-3 p-0"}>{children}</ul>
-    </section>
-  );
-}
 
 export interface FeedRightRailProps {
   criteria: FeedPageCriteria;
@@ -93,57 +77,60 @@ export function FeedRightRail({ criteria, postId }: FeedRightRailProps) {
   }, [feed.data]);
 
   return (
-    <div className={"flex flex-col gap-4"} data-slot="feed-right-rail">
+    <div
+      className={"flex flex-col gap-4"}
+      data-slot="feed-right-rail"
+    >
       {games.length > 0 && (
         <SidebarCard title={t("captures.feed.sidebarGames")}>
           {games.map((game) => {
             const cover = getCaptureImageUrl(game.coverUrl);
             return (
               <li key={game.id}>
-                <Link
-                  href={`/game/${game.id}`}
-                  className={
-                    "focus-visible:ring-focus flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2"
-                  }
-                >
-                  <span
+                  <Link
+                    href={`/game/${game.id}`}
                     className={
-                      "border-line bg-paper-3 grid h-12 w-9 shrink-0 place-items-center overflow-hidden rounded-md border"
+                      "focus-visible:ring-focus flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset"
                     }
                   >
-                    {cover ? (
-                      <img
-                        src={cover}
-                        alt={""}
-                        loading={"lazy"}
-                        decoding={"async"}
-                        className={"h-full w-full object-cover"}
-                      />
-                    ) : (
-                      <IconPhoto
-                        size={14}
-                        className={"text-muted"}
-                        aria-hidden
-                      />
-                    )}
-                  </span>
-                  <span className={"min-w-0 flex-1"}>
                     <span
                       className={
-                        "text-foreground block truncate text-sm font-semibold"
+                        "border-line bg-paper-3 grid h-12 w-9 shrink-0 place-items-center overflow-hidden rounded-md border"
                       }
                     >
-                      {game.name}
+                      {cover ? (
+                        <img
+                          src={cover}
+                          alt={""}
+                          loading={"lazy"}
+                          decoding={"async"}
+                          className={"h-full w-full object-cover"}
+                        />
+                      ) : (
+                        <IconPhoto
+                          size={14}
+                          className={"text-muted"}
+                          aria-hidden
+                        />
+                      )}
                     </span>
-                    <span className={"text-muted block text-xs"}>
-                      {game.count === 1
-                        ? t("captures.feed.sidebarPostsOne")
-                        : t("captures.feed.sidebarPostsMany", {
-                            count: game.count,
-                          })}
+                    <span className={"min-w-0 flex-1"}>
+                      <span
+                        className={
+                          "text-foreground block truncate text-sm font-semibold"
+                        }
+                      >
+                        {game.name}
+                      </span>
+                      <span className={"text-muted block text-xs"}>
+                        {game.count === 1
+                          ? t("captures.feed.sidebarPostsOne")
+                          : t("captures.feed.sidebarPostsMany", {
+                              count: game.count,
+                            })}
+                      </span>
                     </span>
-                  </span>
-                </Link>
+                  </Link>
               </li>
             );
           })}
