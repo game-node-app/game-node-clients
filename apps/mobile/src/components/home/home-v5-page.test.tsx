@@ -409,6 +409,8 @@ describe("mobile Home V5 composition", () => {
     expect(screen.getByTestId("home-v5-sections-skeleton")).toBeTruthy();
     expect(sections()).toEqual(["hero"]);
     const hero = document.querySelector("[data-section='hero']");
+    // Its dialogs would close if the library turns out to be a small one.
+    expect(hero?.closest("[inert]")).toBeTruthy();
     expect(
       document
         .querySelector("[data-home-v5-topbar]")
@@ -420,6 +422,7 @@ describe("mobile Home V5 composition", () => {
     rerender(<HomePage />);
 
     expect(document.querySelector("[data-section='hero']")).toBe(hero);
+    expect(hero?.closest("[inert]")).toBeNull();
     expect(screen.queryByTestId("home-v5-sections-skeleton")).toBeNull();
     expect(sections()).toContain("daily");
   });

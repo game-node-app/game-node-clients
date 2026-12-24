@@ -236,7 +236,11 @@ const SignedInHome = ({
 }) => {
   return (
     <>
-      <HomeV5Hero layout={"mobile"} />
+      {/* A small library swaps this hero for the first-visit one, which would
+          close any dialog opened from it: it takes no input until then. */}
+      <div className={"contents"} inert={libraryPending}>
+        <HomeV5Hero layout={"mobile"} />
+      </div>
       {libraryPending ? (
         <HomeV5SectionsLoading />
       ) : (

@@ -481,8 +481,11 @@ const WrappedRecapScreen = ({
   // when the card arrives (or when there is nothing to show on phones).
   const placeholder = isLoading ? (
     <CenteredLoading />
-  ) : compact ? (
-    emptyMessage
+  ) : compact && emptyMessage ? (
+    // Wider than the card box, which is too narrow for it on short phones.
+    <div className={"w-[calc(100vw-2rem)] max-w-sm shrink-0"}>
+      {emptyMessage}
+    </div>
   ) : null;
 
   const previewContent: ReactNode = (
