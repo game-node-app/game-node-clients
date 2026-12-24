@@ -13,6 +13,8 @@ const EXCLUDED_ROUTES = [
   "/",
   "/about",
   "/premium",
+  "/desktop",
+  "/downloads",
   "/tos",
   "/privacy",
   "/auth",
