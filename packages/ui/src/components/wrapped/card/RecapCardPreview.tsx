@@ -1,12 +1,20 @@
+import { useViewportHeight } from "#@/components/general/hooks/useViewportHeight";
 import {
+  getRecapPreviewMaxHeight,
   getRecapPreviewScale,
   RECAP_CARD_FORMATS,
-  RECAP_PREVIEW_MAX_HEIGHT,
   type RecapCardFormat,
 } from "#@/components/wrapped/card/recapCardFormats";
 import { cn } from "#@/util";
-import { useElementSize, useViewportSize } from "@mantine/hooks";
-import type { CSSProperties, PropsWithChildren, RefObject } from "react";
+import { useElementSize, useMergedRef } from "@mantine/hooks";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PropsWithChildren,
+  type RefObject,
+} from "react";
 
 interface Props extends PropsWithChildren {
   format: RecapCardFormat;
@@ -38,15 +46,20 @@ export function RecapCardPreview({
   maxHeight: maxHeightOverride,
   children,
 }: Props) {
-  const { ref, width } = useElementSize();
-  const { height: viewportHeight } = useViewportSize();
+  const { ref, width: observedWidth } = useElementSize();
+  // The observer only answers after the first paint; reading the width before
+  // it gives the frame its final size from the start.
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [mountWidth, setMountWidth] = useState(0);
+  useLayoutEffect(() => {
+    setMountWidth(containerRef.current?.clientWidth ?? 0);
+  }, []);
+  const mergedRef = useMergedRef(ref, containerRef);
+  const width = observedWidth || mountWidth;
+  const viewportHeight = useViewportHeight();
   const size = RECAP_CARD_FORMATS[format];
-  // Use the available window height (minus header, title, the stage's
-  // label row and format switch, and paddings) so the card fills the preview
-  // area on large screens; never below the default.
   const maxHeight =
-    maxHeightOverride ??
-    Math.max(RECAP_PREVIEW_MAX_HEIGHT, viewportHeight - 300);
+    maxHeightOverride ?? getRecapPreviewMaxHeight(viewportHeight);
   const scale =
     scaleOverride != null
       ? width > 0
@@ -55,7 +68,7 @@ export function RecapCardPreview({
       : getRecapPreviewScale(width, format, maxHeight);
 
   return (
-    <div ref={ref} className={"w-full flex justify-center"}>
+    <div ref={mergedRef} className={"w-full flex justify-center"}>
       <div
         className={cn("shrink-0 overflow-hidden rounded-md", frameClassName)}
         style={{

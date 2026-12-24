@@ -5,6 +5,7 @@ import {
   useUserId,
   useUserProfile,
 } from "#@/components";
+import { useViewportHeight } from "#@/components/general/hooks/useViewportHeight";
 import { RecapStoreSync } from "#@/components/recap/RecapStoreSync";
 import { RecapCardPreview } from "#@/components/wrapped/card/RecapCardPreview";
 import { RecapAuraCard } from "#@/components/wrapped/card/RecapAuraCard";
@@ -47,6 +48,8 @@ import {
   type RecapTemplate,
 } from "#@/components/wrapped/RecapTemplatePicker";
 import {
+  getRecapPreviewBox,
+  getRecapPreviewMaxHeight,
   RECAP_CARD_FORMATS,
   type RecapCardFormat,
 } from "#@/components/wrapped/card/recapCardFormats";
@@ -87,7 +90,7 @@ import {
   Transition,
 } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { useElementSize, useMediaQuery, useViewportSize } from "@mantine/hooks";
+import { useElementSize, useMediaQuery } from "@mantine/hooks";
 import {
   IconAdjustmentsHorizontal,
   IconDeviceMobile,
@@ -181,7 +184,7 @@ const WrappedRecapScreen = ({
   // in a bottom sheet. Wide screens keep the two-column editor.
   const isWide = useMediaQuery("(min-width: 64em)", false);
   const compact = !isWide;
-  const { height: viewportHeight } = useViewportSize();
+  const viewportHeight = useViewportHeight();
   const isExtraWide = useMediaQuery("(min-width: 80em)", false);
   const fits = fitViewport && isExtraWide;
   // Wide enough to give the template gallery a column of its own.
@@ -457,9 +460,45 @@ const WrappedRecapScreen = ({
     setSheetOpen(true);
   };
 
+  const emptyMessage = isEmpty && (
+    <Text c={"red"}>
+      {t("mobile.wrapped.messages.noPlaytime")}{" "}
+      <TextLink href={"/preferences/connections"}>
+        {t("mobile.importer.clickHere")}
+      </TextLink>{" "}
+    </Text>
+  );
+
+  const previewMaxHeight = compact
+    ? sheetOpen
+      ? Math.max(140, viewportHeight * 0.26)
+      : Math.max(240, viewportHeight - 440)
+    : fits && previewAreaHeight > 0
+      ? previewAreaHeight
+      : getRecapPreviewMaxHeight(viewportHeight);
+
+  // Stands in for the card with its final size, so nothing around it moves
+  // when the card arrives (or when there is nothing to show on phones).
+  const placeholder = isLoading ? (
+    <CenteredLoading />
+  ) : compact && emptyMessage ? (
+    // Wider than the card box, which is too narrow for it on short phones.
+    <div className={"w-[calc(100vw-2rem)] max-w-sm shrink-0"}>
+      {emptyMessage}
+    </div>
+  ) : null;
+
   const previewContent: ReactNode = (
     <>
-      {isLoading && <CenteredLoading />}
+      {placeholder && (
+        <div
+          data-slot={"recap-preview-placeholder"}
+          className={"mx-auto flex items-center justify-center text-center"}
+          style={getRecapPreviewBox(format, previewMaxHeight)}
+        >
+          {placeholder}
+        </div>
+      )}
       {isReady && !isEmpty && (
         // The card is rasterized as-is, so its subtree keeps the dark theme
         // variables the exported artwork is designed against.
@@ -467,15 +506,7 @@ const WrappedRecapScreen = ({
           <RecapCardPreview
             format={format}
             cardRef={cardRef}
-            maxHeight={
-              compact
-                ? sheetOpen
-                  ? Math.max(140, viewportHeight * 0.26)
-                  : Math.max(240, viewportHeight - 440)
-                : fits && previewAreaHeight > 0
-                  ? previewAreaHeight
-                  : undefined
-            }
+            maxHeight={previewMaxHeight}
           >
             {hasVideo ? (
               <div
@@ -602,6 +633,8 @@ const WrappedRecapScreen = ({
     </Text>
   );
 
+  const hasEstimate = current != null && current.estimatedPlaytimeSeconds > 0;
+
   const periodControl = (className: string) => (
     <div className={cn("flex flex-col gap-1", className)}>
       <SegmentedControl
@@ -611,7 +644,7 @@ const WrappedRecapScreen = ({
         disabled={exportPending}
         onChange={(value) => setRecapPeriod(value as RecapPeriod)}
       />
-      {current && current.estimatedPlaytimeSeconds > 0 && (
+      {hasEstimate ? (
         <Group gap={"xs"}>
           <Text size={"sm"} c={"dimmed"}>
             {t("mobile.wrapped.card.hoursPlayed")}{" "}
@@ -634,17 +667,12 @@ const WrappedRecapScreen = ({
             </ActionIcon>
           </Tooltip>
         </Group>
+      ) : (
+        // On phones the line sits above the card: it always keeps its place,
+        // so the card does not move whether or not there is an estimate.
+        compact && <div aria-hidden className={"h-[22px]"} />
       )}
     </div>
-  );
-
-  const emptyMessage = isEmpty && (
-    <Text c={"red"}>
-      {t("mobile.wrapped.messages.noPlaytime")}{" "}
-      <TextLink href={"/preferences/connections"}>
-        {t("mobile.importer.clickHere")}
-      </TextLink>{" "}
-    </Text>
   );
 
   if (compact) {
@@ -676,7 +704,6 @@ const WrappedRecapScreen = ({
         <RecapCardFonts />
         {!sheetOpen && <Title order={2}>{t("mobile.wrapped.title")}</Title>}
         {periodControl("w-full")}
-        {emptyMessage}
 
         <div
           className={"flex flex-1 flex-col justify-center touch-pan-y min-h-40"}
