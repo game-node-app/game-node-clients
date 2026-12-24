@@ -1,0 +1,28 @@
+{
+  "source": "82166b42cf29164043b8817946a4bda5c0c64ac5",
+  "changesets": [
+    ".changeset/fix-wrapped-shift-stores-privacy-home-paint.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[1950702e1e70f62f98e9651c60b24ddb1d323a0a...82166b42cf29164043b8817946a4bda5c0c64ac5]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/82166b42cf29164043b8817946a4bda5c0c64ac5",
+  "versions": {
+    "web": "1.56.1",
+    "mobile": "1.55.1"
+  }
+}
