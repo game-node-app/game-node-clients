@@ -223,8 +223,30 @@ interface CaptureUploadControls {
 
 const HomeV5Events = () => <HomeEventsSection layout={"mobile"} />;
 
-/** M1: signed in with 5+ shelf games. */
+/**
+ * M1: signed in with 5+ shelf games. The hero also renders while the library
+ * count loads, so its art never waits for that read.
+ */
 const SignedInHome = ({
+  captureUpload,
+  libraryPending,
+}: {
+  captureUpload: CaptureUploadControls;
+  libraryPending: boolean;
+}) => {
+  return (
+    <>
+      <HomeV5Hero layout={"mobile"} />
+      {libraryPending ? (
+        <HomeV5SectionsLoading />
+      ) : (
+        <SignedInSections captureUpload={captureUpload} />
+      )}
+    </>
+  );
+};
+
+const SignedInSections = ({
   captureUpload,
 }: {
   captureUpload: CaptureUploadControls;
@@ -233,7 +255,6 @@ const SignedInHome = ({
 
   return (
     <>
-      <HomeV5Hero layout={"mobile"} />
       <HomeV5DailyCard layout={"mobile"} />
       <HomeV5Events />
       <HomeV5WhatToPlay layout={"mobile"} />
@@ -291,6 +312,17 @@ const VisitorHome = () => {
   );
 };
 
+const HomeV5SectionsLoading = () => (
+  <div
+    data-testid={"home-v5-sections-skeleton"}
+    aria-busy={"true"}
+    className={homeV5Styles.stack}
+  >
+    <Skeleton height={273} radius={12} />
+    <Skeleton height={140} radius={12} />
+  </div>
+);
+
 const HomeV5Loading = () => (
   <div
     data-testid={"home-v5-skeleton"}
@@ -298,8 +330,7 @@ const HomeV5Loading = () => (
     className={homeV5Styles.stack}
   >
     <Skeleton height={300} radius={12} />
-    <Skeleton height={273} radius={12} />
-    <Skeleton height={140} radius={12} />
+    <HomeV5SectionsLoading />
   </div>
 );
 
@@ -367,7 +398,7 @@ const HomeV5Page = () => {
         <IonRefresherContent />
       </IonRefresher>
       <BackToTopButton stackAboveFab={false} />
-      {loading ? (
+      {sessionPending ? (
         <HomeV5Loading />
       ) : (
         <div
@@ -378,7 +409,10 @@ const HomeV5Page = () => {
           ) : isFirstVisit ? (
             <FirstVisitHome captureUpload={captureUpload} />
           ) : (
-            <SignedInHome captureUpload={captureUpload} />
+            <SignedInHome
+              captureUpload={captureUpload}
+              libraryPending={libraryPending}
+            />
           )}
         </div>
       )}

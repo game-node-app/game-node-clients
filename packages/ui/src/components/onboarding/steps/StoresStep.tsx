@@ -10,12 +10,14 @@ import { UserConnectionDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useProfileMetricsOverview } from "#@/components/profile/hooks/useProfileMetricsOverview";
 import { PreferencesConnectionModal } from "#@/components/preferences/handlers/connections/PreferencesConnectionModal";
+import { useOpenExternalUrl } from "#@/context";
 import { cn } from "#@/util";
 import { getServerStoredIcon } from "#@/util/getServerStoredImages";
 import { useOnboarding } from "../context/OnboardingProvider";
 import { StoreConnectRow } from "../primitives/StoreConnectRow";
 import { StickyActionBar } from "../primitives/StickyActionBar";
 import {
+  getStorePrivacyUrl,
   requiresReauth,
   useOnboardingStores,
   type StoreConnectionRow,
@@ -48,6 +50,7 @@ export function StoresStep() {
   const { isCompact, next, back, goTo, startedImports, markImportsStarted } =
     useOnboarding();
   const stores = useOnboardingStores();
+  const openExternalUrl = useOpenExternalUrl();
   const { describe, title, actionLabel } = useStoreRowLabels();
   const metricsQuery = useProfileMetricsOverview(userId ?? "");
   const [modalType, setModalType] = useState<UserConnectionDto.type | null>(
@@ -79,18 +82,32 @@ export function StoresStep() {
     openConnect(row.type);
   };
 
-  const renderRow = (row: StoreConnectionRow) => (
-    <StoreConnectRow
-      key={row.type}
-      icon={<StoreIcon type={row.type} />}
-      name={title(row)}
-      description={describe(row)}
-      state={row.state}
-      actionLabel={actionLabel(row.state)}
-      disabled={row.state === "syncing"}
-      onAction={row.state === "syncing" ? undefined : () => retryRow(row)}
-    />
-  );
+  const renderRow = (row: StoreConnectionRow) => {
+    const privacyUrl = getStorePrivacyUrl(row);
+
+    return (
+      <StoreConnectRow
+        key={row.type}
+        icon={<StoreIcon type={row.type} />}
+        name={title(row)}
+        description={describe(row)}
+        state={row.state}
+        actionLabel={actionLabel(row.state)}
+        disabled={row.state === "syncing"}
+        onAction={row.state === "syncing" ? undefined : () => retryRow(row)}
+        secondaryAction={
+          privacyUrl
+            ? {
+                label: t("importer.redesign.privateLibrary.openPrivacy", {
+                  source: row.name,
+                }),
+                onClick: () => void openExternalUrl(privacyUrl),
+              }
+            : undefined
+        }
+      />
+    );
+  };
 
   const handlePrimary = () => {
     const pendingTypes = stores.importableTypes.filter(

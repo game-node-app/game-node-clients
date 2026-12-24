@@ -12,6 +12,7 @@ import {
   UserConnectionDto,
 } from "@repo/wrapper/server";
 import {
+  getStorePrivacyUrl,
   getStoreState,
   isStoreImportable,
   requiresReauth,
@@ -291,6 +292,40 @@ function row(overrides: Partial<StoreConnectionRow> = {}): StoreConnectionRow {
   };
 }
 
+describe("getStorePrivacyUrl", () => {
+  const failed = (
+    lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome,
+    type = UserConnectionDto.type.STEAM,
+  ) =>
+    getStorePrivacyUrl(
+      row({
+        type,
+        state: "error",
+        connection: connection({ type, lastSyncedAt: null, lastSyncOutcome }),
+      }),
+    );
+  const { lastSyncOutcome } = OwnUserConnectionDto;
+
+  it("offers the privacy page of a store that refused the library", () => {
+    expect(failed(lastSyncOutcome.UNAVAILABLE)).toBe(
+      "https://steamcommunity.com/profiles/steam-1/edit/settings",
+    );
+    expect(
+      failed(lastSyncOutcome.UNAVAILABLE, UserConnectionDto.type.PSN),
+    ).toBe("https://www.playstation.com/acct/privacy");
+  });
+
+  it("offers nothing when privacy is not the problem", () => {
+    expect(failed(lastSyncOutcome.THROTTLED)).toBeNull();
+    expect(failed(lastSyncOutcome.FAILED)).toBeNull();
+    expect(failed(lastSyncOutcome.REAUTH_REQUIRED)).toBeNull();
+    expect(
+      failed(lastSyncOutcome.UNAVAILABLE, UserConnectionDto.type.GOG),
+    ).toBeNull();
+    expect(getStorePrivacyUrl(row())).toBeNull();
+  });
+});
+
 describe("useStoreRowLabels", () => {
   afterEach(cleanup);
 
@@ -468,6 +503,53 @@ describe("useOnboardingStores - import analytics", () => {
       },
       expect.any(Date),
     );
+  });
+
+  it("reads as syncing from the retry until the next outcome", async () => {
+    const own = (lastSyncOutcome: OwnUserConnectionDto.lastSyncOutcome) => [
+      connection({ lastSyncedAt: null, lastSyncOutcome }),
+    ];
+    const { UNAVAILABLE, UNKNOWN } = OwnUserConnectionDto.lastSyncOutcome;
+    mockConnections();
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerFindAvailableConnectionsV1",
+    ).mockResolvedValue([provider()]);
+    const ownSpy = vi
+      .spyOn(ConnectionsService, "connectionsControllerFindOwnV1")
+      .mockResolvedValue(own(UNAVAILABLE));
+    let answer!: () => void;
+    vi.spyOn(
+      ConnectionsService,
+      "connectionsControllerRetrySyncV1",
+    ).mockImplementation(
+      () => new Promise<void>((resolve) => (answer = resolve)) as never,
+    );
+
+    const { result } = renderHook(() => useOnboardingStores(), {
+      wrapper: createWrapper(),
+    });
+    const state = () => result.current.primaryStores[0]?.state;
+    await waitFor(() => expect(state()).toBe("error"));
+
+    let retry!: Promise<void>;
+    act(() => {
+      retry = result.current.retrySync(UserConnectionDto.type.STEAM);
+    });
+    expect(state()).toBe("syncing");
+
+    ownSpy.mockResolvedValue(own(UNKNOWN));
+    await act(async () => {
+      answer();
+      await retry;
+    });
+    expect(state()).toBe("syncing");
+
+    ownSpy.mockResolvedValue(own(UNAVAILABLE));
+    await act(async () => {
+      result.current.refetch();
+    });
+    await waitFor(() => expect(state()).toBe("error"));
   });
 
   it("emits the event even after the user leaves the step", async () => {

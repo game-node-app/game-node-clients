@@ -60,6 +60,7 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
+  gap: 8px;
 }
 
 .action {
@@ -174,7 +175,30 @@
   color: var(--gn-status-danger-text);
 }
 
+.error .secondaryAction {
+  border-color: var(--gn-line);
+  background: var(--gn-panel-raised);
+  color: var(--gn-text);
+}
+
 @media (max-width: 62em) {
+  /* Two actions do not fit beside the text on a phone: they take their own line. */
+  .withSecondary {
+    flex-wrap: wrap;
+  }
+
+  .withSecondary .info {
+    flex-basis: calc(100% - 54px);
+  }
+
+  .withSecondary .actionSlot {
+    flex: 1 0 100%;
+  }
+
+  .withSecondary .action {
+    flex: 1 1 0;
+  }
+
   .row {
     min-height: 68px;
     padding: 14px;
