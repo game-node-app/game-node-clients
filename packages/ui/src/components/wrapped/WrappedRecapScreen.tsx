@@ -630,6 +630,8 @@ const WrappedRecapScreen = ({
     </Text>
   );
 
+  const hasEstimate = current != null && current.estimatedPlaytimeSeconds > 0;
+
   const periodControl = (className: string) => (
     <div className={cn("flex flex-col gap-1", className)}>
       <SegmentedControl
@@ -639,9 +641,7 @@ const WrappedRecapScreen = ({
         disabled={exportPending}
         onChange={(value) => setRecapPeriod(value as RecapPeriod)}
       />
-      {/* Holds the hours line on phones, where it sits above the card. */}
-      {compact && isLoading && <div aria-hidden className={"h-[22px]"} />}
-      {current && current.estimatedPlaytimeSeconds > 0 && (
+      {hasEstimate ? (
         <Group gap={"xs"}>
           <Text size={"sm"} c={"dimmed"}>
             {t("mobile.wrapped.card.hoursPlayed")}{" "}
@@ -664,6 +664,10 @@ const WrappedRecapScreen = ({
             </ActionIcon>
           </Tooltip>
         </Group>
+      ) : (
+        // On phones the line sits above the card: it always keeps its place,
+        // so the card does not move whether or not there is an estimate.
+        compact && <div aria-hidden className={"h-[22px]"} />
       )}
     </div>
   );
