@@ -1,0 +1,28 @@
+{
+  "source": "ebcf7b56530aa50c73ed996240987ae0c2b2cdb1",
+  "changesets": [
+    ".changeset/comments-redesign.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[956c9a790ac4e7bc05fcff5536210eaca8e47d7e...ebcf7b56530aa50c73ed996240987ae0c2b2cdb1]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/ebcf7b56530aa50c73ed996240987ae0c2b2cdb1",
+  "versions": {
+    "web": "1.58.0",
+    "mobile": "1.56.0"
+  }
+}
