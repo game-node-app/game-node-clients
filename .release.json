@@ -1,0 +1,34 @@
+{
+  "source": "e2682ca88d34f11b5fc305f86f7223284cc5f843",
+  "changesets": [
+    ".changeset/activity-diary.md",
+    ".changeset/feed-cards.md",
+    ".changeset/feed-compact-composer.md",
+    ".changeset/feed-featured-games-title.md",
+    ".changeset/feed-server-listing.md",
+    ".changeset/open-in-app-banner.md",
+    ".changeset/steam-achievement-icons.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ebcf7b56530aa50c73ed996240987ae0c2b2cdb1...e2682ca88d34f11b5fc305f86f7223284cc5f843]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/e2682ca88d34f11b5fc305f86f7223284cc5f843",
+  "versions": {
+    "web": "1.59.0",
+    "mobile": "1.57.0"
+  }
+}
