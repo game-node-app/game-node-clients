@@ -1,0 +1,24 @@
+{
+  "source": "ec4f87e25dd9e2738bc724cc24f3480f7c6c66c5",
+  "changesets": [
+    ".changeset/desktop-announcement-page.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[82166b42cf29164043b8817946a4bda5c0c64ac5...ec4f87e25dd9e2738bc724cc24f3480f7c6c66c5]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/ec4f87e25dd9e2738bc724cc24f3480f7c6c66c5",
+  "versions": {
+    "web": "1.57.0"
+  }
+}
