@@ -38,6 +38,8 @@ const IGNORED_PATHNAMES = [
   "/",
   "/about",
   "/premium",
+  "/desktop",
+  "/downloads",
   "/awards",
   "/auth",
   "/oauth/consent",

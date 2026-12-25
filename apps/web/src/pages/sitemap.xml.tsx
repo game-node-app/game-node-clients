@@ -29,6 +29,8 @@ const STATIC_PATHS = [
   "/",
   "/about",
   "/premium",
+  "/desktop",
+  "/downloads",
   "/mcp",
   "/explore",
   "/explore/games",

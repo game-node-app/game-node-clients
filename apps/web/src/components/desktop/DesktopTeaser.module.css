@@ -1,0 +1,87 @@
+.section {
+  width: min(100% - 32px, 1270px);
+  margin-inline: auto;
+  padding-block: 48px;
+}
+.panel {
+  position: relative;
+  overflow: clip;
+  border: 1px solid var(--gn-line);
+  border-radius: 18px;
+  background: var(--gn-nav-canvas) url("/img/landing/hero-background.webp") 50%
+    30% / cover;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--gn-nav-canvas) 20%,
+    rgb(from var(--gn-nav-canvas) r g b / 0.8) 50%,
+    transparent
+  );
+}
+.copy {
+  position: relative;
+  padding: 28px 28px 32px;
+}
+.eyebrow {
+  color: var(--gn-accent-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.title {
+  margin-top: 12px;
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.description {
+  max-width: 34em;
+  margin-block: 20px 28px;
+  color: var(--gn-text-chalk);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.visual {
+  position: relative;
+  height: 230px;
+  margin-left: 28px;
+}
+/* Wider than its column: the panel's edge cuts it. */
+.visual img {
+  width: 760px;
+  max-width: none;
+}
+@media (min-width: 62em) {
+  .section {
+    padding-block: 80px;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 620px;
+  }
+  .panel::before {
+    background: linear-gradient(
+      90deg,
+      var(--gn-nav-canvas) 30%,
+      rgb(from var(--gn-nav-canvas) r g b / 0.7) 50%,
+      transparent 80%
+    );
+  }
+  .copy {
+    align-self: center;
+    padding: 56px 24px 56px 56px;
+  }
+  .visual {
+    height: auto;
+    margin: 72px 0 0 24px;
+  }
+  .visual img {
+    position: absolute;
+    width: 1000px;
+  }
+}
