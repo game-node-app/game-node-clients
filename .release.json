@@ -1,0 +1,29 @@
+{
+  "source": "956c9a790ac4e7bc05fcff5536210eaca8e47d7e",
+  "changesets": [
+    ".changeset/reviews-phone-gutter.md",
+    ".changeset/wrapped-polish.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[886adebee3b650a912602e45451e00f5add3b696...956c9a790ac4e7bc05fcff5536210eaca8e47d7e]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/956c9a790ac4e7bc05fcff5536210eaca8e47d7e",
+  "versions": {
+    "web": "1.57.2",
+    "mobile": "1.55.3"
+  }
+}
