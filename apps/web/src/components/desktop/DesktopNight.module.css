@@ -1,0 +1,142 @@
+.night {
+  background: var(--gn-media-scrim);
+  padding-block: 72px;
+}
+.shell {
+  width: min(100% - 32px, 1270px);
+  margin-inline: auto;
+}
+.title {
+  max-width: 20ch;
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.chapters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chapter {
+  padding-top: 56px;
+}
+.time {
+  display: block;
+  color: var(--gn-brand);
+  font-size: 72px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.chapterTitle {
+  margin-top: 16px;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.chapterText {
+  margin-top: 12px;
+  max-width: 44ch;
+  color: var(--gn-text-subtle);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.crop {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin-top: 24px;
+  border: 1px solid var(--gn-line-strong);
+  border-radius: 12px;
+}
+.stageColumn {
+  display: none;
+}
+
+@media (min-width: 62em) {
+  .night {
+    padding-block: 120px 40px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 64px;
+  }
+  .chapter {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 82vh;
+    padding-top: 0;
+    opacity: 0.32;
+    transition: opacity 0.4s;
+  }
+  .chapter[data-active] {
+    opacity: 1;
+  }
+  /* The clock on the stage shows it. */
+  .time {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .chapterTitle {
+    font-size: 34px;
+  }
+  .crop {
+    display: none;
+  }
+  .stageColumn {
+    display: block;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100vh;
+  }
+  .clock {
+    font-size: min(19vw, 32vh, 290px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+    margin: 0 0 28px -0.04em;
+  }
+  .window {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    max-height: 62vh;
+    border: 1px solid var(--gn-line-strong);
+    border-radius: 14px;
+    background: var(--gn-surface);
+  }
+  .frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    opacity: 0;
+    transition:
+      opacity 0.45s,
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .frame[data-active] {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter,
+  .frame {
+    transition: none;
+  }
+}

@@ -1,0 +1,165 @@
+.page {
+  background: var(--gn-nav-canvas);
+  color: var(--gn-text);
+}
+.page a:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 4px;
+}
+.shell {
+  width: min(100% - 32px, 1270px);
+  margin-inline: auto;
+  padding-block: 32px 96px;
+}
+.title {
+  max-width: 19ch;
+  font-size: clamp(38px, 5.2vw, 72px);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.lede {
+  margin-top: 20px;
+  color: var(--gn-text-subtle);
+  font-size: 19px;
+  line-height: 1.5;
+}
+.apps {
+  display: grid;
+  gap: 16px;
+  margin-top: 48px;
+}
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--gn-line);
+  border-radius: 18px;
+  background: var(--gn-panel);
+}
+.copy {
+  position: relative;
+  padding: 28px;
+}
+.appTitle {
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.appText {
+  max-width: 34em;
+  margin-block: 12px 24px;
+  color: var(--gn-text-subtle);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.note {
+  margin-top: 16px;
+  color: var(--gn-text-subtle);
+  font-size: 14px;
+}
+.phones {
+  position: relative;
+  margin-top: auto;
+  padding-inline: 28px;
+}
+.phones img {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+}
+.phones::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    50% 60% at 50% 70%,
+    rgba(var(--gn-brand-rgb), 0.34),
+    rgba(var(--gn-brand-rgb), 0)
+  );
+}
+.phones img {
+  position: relative;
+}
+.browser {
+  height: 250px;
+  margin: auto 0 0 28px;
+  overflow: hidden;
+}
+.browser img {
+  display: block;
+  width: 760px;
+  max-width: none;
+  height: auto;
+  border: 1px solid var(--gn-line-strong);
+  border-radius: 12px 0 0;
+}
+.window {
+  position: relative;
+  height: 230px;
+  margin-left: 28px;
+}
+.window img {
+  width: 760px;
+  max-width: none;
+}
+.desktop {
+  background: var(--gn-nav-canvas) url("/img/landing/hero-background.webp") 50%
+    40% / cover;
+}
+.desktop .appTitle {
+  margin-top: 12px;
+}
+.desktop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--gn-nav-canvas) 35%, transparent);
+}
+@media (min-width: 62em) {
+  .shell {
+    padding-block: 48px 140px;
+  }
+  .apps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 64px;
+  }
+  .copy {
+    padding: 40px 40px 32px;
+  }
+  .browser {
+    height: 340px;
+    margin-left: 40px;
+  }
+  .desktop {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    min-height: 460px;
+  }
+  .desktop::before {
+    background: linear-gradient(
+      90deg,
+      var(--gn-nav-canvas) 30%,
+      transparent 75%
+    );
+  }
+  .desktop .copy {
+    flex: 0 0 42%;
+    align-self: center;
+  }
+  .window {
+    flex: 1;
+    height: auto;
+    margin: 56px 0 0 16px;
+  }
+  .window img {
+    position: absolute;
+    width: 960px;
+  }
+}

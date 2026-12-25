@@ -1,5 +1,4 @@
 import { AccountMenuItem } from "@/components/general/shell/navbar/AccountMenuItem";
-import { GAMENODE_ANDROID_URL } from "@/components/general/shell/navbar/dockItems";
 import { Menu, UnstyledButton } from "@mantine/core";
 import classes from "./DockAccount.module.css";
 import { useTranslation } from "@repo/locales";
@@ -129,8 +128,7 @@ export function DockAccount({ collapsed, onNavigate, onMenuChange }: Props) {
         <AccountMenuItem
           label={t("navigation.account.downloads")}
           icon={NavDownloadIcon}
-          href={GAMENODE_ANDROID_URL}
-          target="_blank"
+          href="/downloads"
           onClick={handleLinkClick}
         />
         <div aria-hidden="true" className="h-px w-full bg-nav-border" />

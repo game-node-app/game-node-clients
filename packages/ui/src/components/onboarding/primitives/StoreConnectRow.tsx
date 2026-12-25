@@ -12,6 +12,8 @@ export interface StoreConnectRowProps {
   actionLabel: string;
   onAction?: () => void;
   disabled?: boolean;
+  /** Extra way out of the state, shown before the main action. */
+  secondaryAction?: { label: string; onClick: () => void };
   className?: string;
 }
 
@@ -29,10 +31,18 @@ export function StoreConnectRow({
   actionLabel,
   onAction,
   disabled = false,
+  secondaryAction,
   className,
 }: StoreConnectRowProps) {
   return (
-    <div className={cn(classes.row, classes[state], className)}>
+    <div
+      className={cn(
+        classes.row,
+        classes[state],
+        secondaryAction && classes.withSecondary,
+        className,
+      )}
+    >
       <span className={classes.iconTile} aria-hidden="true">
         {icon}
       </span>
@@ -48,6 +58,15 @@ export function StoreConnectRow({
       </div>
 
       <div className={classes.actionSlot} aria-live="polite">
+        {secondaryAction ? (
+          <button
+            type="button"
+            className={cn(classes.action, classes.secondaryAction)}
+            onClick={secondaryAction.onClick}
+          >
+            {secondaryAction.label}
+          </button>
+        ) : null}
         {onAction ? (
           <button
             type="button"

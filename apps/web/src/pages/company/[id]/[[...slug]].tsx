@@ -167,7 +167,7 @@ const CompanyPage = ({ companyMissing = false }: { companyMissing?: boolean }) =
         />
       )}
       {/* The Figma frame is 1144 px wide, like the game page. */}
-      <div className="mx-auto w-full max-w-[1144px] py-4 max-lg:-mx-4 max-lg:w-[calc(100%+2rem)]">
+      <div className="mx-auto w-full max-w-[1144px] py-4 md:max-lg:-mx-4 md:max-lg:w-[calc(100%+2rem)]">
         <CompanyPageView
           companyId={companyId}
           role={role}
