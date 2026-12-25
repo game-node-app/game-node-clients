@@ -1,5 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CapturesService,
@@ -11,7 +18,10 @@ import {
 import { FeedPageView } from "../../../../../packages/ui/src/components/feed/view/FeedPageView";
 import { FeedLeftRail } from "../../../../../packages/ui/src/components/feed/rails/FeedLeftRail";
 import { FeedComposerContext } from "../../../../../packages/ui/src/components/feed/composer/FeedComposerContext";
-import { feedOptions, getFeedQueryKey } from "../../../../../packages/ui/src/components/feed/hooks/useFeed";
+import {
+  feedOptions,
+  getFeedQueryKey,
+} from "../../../../../packages/ui/src/components/feed/hooks/useFeed";
 import { QueryClient } from "@tanstack/react-query";
 import {
   makeCapture,
@@ -91,9 +101,7 @@ vi.mock(
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import(
-          "../../../../../packages/ui/src/components/feed/composer/FeedComposerContext"
-        )
+        typeof import("../../../../../packages/ui/src/components/feed/composer/FeedComposerContext")
       >();
     const React = await import("react");
     return {
@@ -105,27 +113,28 @@ vi.mock(
           composerMock.get,
           composerMock.get,
         );
-        return override === null
-          ? base
-          : { ...base, publishCount: override };
+        return override === null ? base : { ...base, publishCount: override };
       },
     };
   },
 );
 
-vi.mock("../../../../../packages/ui/src/components/auth/authClient", async () => {
-  const React = await import("react");
-  return {
-    authClient: {
-      useSession: () =>
-        React.useSyncExternalStore(
-          sessionStore.subscribe,
-          sessionStore.get,
-          sessionStore.get,
-        ),
-    },
-  };
-});
+vi.mock(
+  "../../../../../packages/ui/src/components/auth/authClient",
+  async () => {
+    const React = await import("react");
+    return {
+      authClient: {
+        useSession: () =>
+          React.useSyncExternalStore(
+            sessionStore.subscribe,
+            sessionStore.get,
+            sessionStore.get,
+          ),
+      },
+    };
+  },
+);
 
 function page(
   items: FeedResponseDto["data"],
@@ -166,10 +175,7 @@ describe("FeedPageView", () => {
   });
 
   it("renders posts and capture groups in one merged list", async () => {
-    vi.spyOn(
-      FeedService,
-      "feedControllerGetFeedV1",
-    ).mockResolvedValue(
+    vi.spyOn(FeedService, "feedControllerGetFeedV1").mockResolvedValue(
       page([
         postWithText("post-1", "Texto único da postagem"),
         makeCaptureItem(
@@ -191,10 +197,9 @@ describe("FeedPageView", () => {
   });
 
   it("shows a loading skeleton while the first page loads", () => {
-    vi.spyOn(
-      FeedService,
-      "feedControllerGetFeedV1",
-    ).mockReturnValue(new Promise(() => undefined) as never);
+    vi.spyOn(FeedService, "feedControllerGetFeedV1").mockReturnValue(
+      new Promise(() => undefined) as never,
+    );
 
     renderFeed(<FeedPageView layout="web" />);
 
@@ -204,10 +209,9 @@ describe("FeedPageView", () => {
   });
 
   it("shows the empty state when the feed has no items", async () => {
-    vi.spyOn(
-      FeedService,
-      "feedControllerGetFeedV1",
-    ).mockResolvedValue(page([]));
+    vi.spyOn(FeedService, "feedControllerGetFeedV1").mockResolvedValue(
+      page([]),
+    );
 
     renderFeed(<FeedPageView layout="web" />);
 
@@ -263,10 +267,9 @@ describe("FeedPageView", () => {
   });
 
   it("shows the end state after the last page", async () => {
-    vi.spyOn(
-      FeedService,
-      "feedControllerGetFeedV1",
-    ).mockResolvedValue(page([postWithText("post-1", "Última postagem")]));
+    vi.spyOn(FeedService, "feedControllerGetFeedV1").mockResolvedValue(
+      page([postWithText("post-1", "Última postagem")]),
+    );
 
     renderFeed(<FeedPageView layout="web" />);
 
@@ -294,80 +297,15 @@ describe("FeedPageView", () => {
 
   it("shows the left rail for the signed-in viewer", async () => {
     sessionStore.set("viewer-1");
-    vi.spyOn(
-      FeedService,
-      "feedControllerGetFeedV1",
-    ).mockResolvedValue(page([]));
+    vi.spyOn(FeedService, "feedControllerGetFeedV1").mockResolvedValue(
+      page([]),
+    );
 
     renderFeed(<FeedPageView layout="web" />);
 
-    expect(
-      await screen.findByText("Suas últimas capturas"),
-    ).toBeTruthy();
+    expect(await screen.findByText("Suas últimas capturas")).toBeTruthy();
     expect(screen.getByText("Ver todas")).toBeTruthy();
     expect(document.querySelector('[data-slot="feed-left-rail"]')).toBeTruthy();
-  });
-
-  it("keeps loading when a page is empty but has a next page", async () => {
-    const spy = vi
-      .spyOn(FeedService, "feedControllerGetFeedV1")
-      .mockResolvedValueOnce(
-        page([], { hasNextPage: true, nextCursor: "cursor-2" }),
-      )
-      .mockResolvedValueOnce(
-        page([postWithText("post-2", "Segunda página carregada")]),
-      );
-
-    renderFeed(<FeedPageView layout="web" />);
-
-    expect(
-      await screen.findByText("Segunda página carregada"),
-    ).toBeTruthy();
-    await waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
-    expect(spy).toHaveBeenNthCalledWith(2, "all", 10, "cursor-2", undefined);
-  });
-
-  it("shows load more instead of the empty state when the empty-page continuation caps", async () => {
-    let pageNumber = 0;
-    const spy = vi
-      .spyOn(FeedService, "feedControllerGetFeedV1")
-      .mockImplementation((async () => {
-        pageNumber += 1;
-        if (pageNumber <= 6) {
-          return page([], {
-            hasNextPage: true,
-            nextCursor: `cursor-${pageNumber + 1}`,
-          });
-        }
-        return page(
-          [postWithText("late-post", "Postagem depois do limite")],
-          { hasNextPage: false },
-        );
-      }) as never);
-
-    const { client } = renderFeed(<FeedPageView layout="web" />);
-
-    await screen.findByRole("button", { name: "Carregar mais" });
-    expect(screen.queryByText("Faça o primeiro post")).toBeNull();
-    const callsAtCap = spy.mock.calls.length;
-    expect(callsAtCap).toBeGreaterThan(1);
-    expect(callsAtCap).toBeLessThanOrEqual(8);
-
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    expect(spy.mock.calls.length).toBe(callsAtCap);
-
-    // Coming back to the cached feed must not start the loop again.
-    cleanup();
-    renderFeed(<FeedPageView layout="web" />, { client });
-    const loadMoreAgain = await screen.findByRole("button", {
-      name: "Carregar mais",
-    });
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    expect(spy.mock.calls.length).toBe(callsAtCap);
-
-    fireEvent.click(loadMoreAgain);
-
-    expect(await screen.findByText("Postagem depois do limite")).toBeTruthy();
   });
 
   it("shows the skeleton, not the empty state, while the session is pending", async () => {
@@ -437,11 +375,14 @@ describe("FeedPageView", () => {
     renderFeed(<FeedPageView layout="web" />);
     await screen.findByText("Feed para rolar");
 
-    const scrollIntoView = HTMLElement.prototype
-      .scrollIntoView as ReturnType<typeof vi.fn>;
+    const scrollIntoView = HTMLElement.prototype.scrollIntoView as ReturnType<
+      typeof vi.fn
+    >;
     expect(scrollIntoView).not.toHaveBeenCalled();
 
-    const root = document.querySelector('[data-slot="feed-page"]') as HTMLElement;
+    const root = document.querySelector(
+      '[data-slot="feed-page"]',
+    ) as HTMLElement;
     act(() => composerMock.set(1));
 
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
@@ -528,7 +469,9 @@ describe("FeedPageView", () => {
     expect(status).not.toHaveBeenCalled();
     expect(batch).not.toHaveBeenCalled();
     const cached = client.getQueryData<{
-      pages: Array<{ data: Array<{ post?: { likesCount: number; commentsCount: number } }> }>;
+      pages: Array<{
+        data: Array<{ post?: { likesCount: number; commentsCount: number } }>;
+      }>;
     }>(["feed", "all", "viewer-1", null]);
     expect(cached?.pages[0]?.data[0]?.post?.likesCount).toBe(5);
     expect(cached?.pages[0]?.data[0]?.post?.commentsCount).toBe(4);
@@ -552,8 +495,7 @@ describe("FeedPageView", () => {
       .mockImplementationOnce(
         (() =>
           new Promise((resolve) => {
-            finishRefetch = () =>
-              resolve({ ...stale() });
+            finishRefetch = () => resolve({ ...stale() });
           })) as never,
       );
     vi.spyOn(
@@ -591,43 +533,14 @@ describe("FeedPageView", () => {
     expect(like.getAttribute("aria-pressed")).toBe("true");
     expect(like.textContent).toContain("3");
     const cached = client.getQueryData<{
-      pages: Array<{ data: Array<{ post?: { likesCount: number; isLiked: boolean } }> }>;
+      pages: Array<{
+        data: Array<{ post?: { likesCount: number; isLiked: boolean } }>;
+      }>;
     }>(["feed", "all", "viewer-1", null]);
     expect(cached?.pages[0]?.data[0]?.post).toMatchObject({
       likesCount: 3,
       isLiked: true,
     });
-  });
-
-  it("shows load more when the empty-page cap is reached after loaded items", async () => {
-    let calls = 0;
-    vi.spyOn(FeedService, "feedControllerGetFeedV1").mockImplementation(
-      (async () => {
-        calls += 1;
-        return calls === 1
-          ? page([postWithText("first", "Primeira")], {
-              hasNextPage: true,
-              nextCursor: "c1",
-            })
-          : calls <= 7
-            ? page([], { hasNextPage: true, nextCursor: `c${calls}` })
-            : page([postWithText("late", "Depois das vazias")]);
-      }) as never,
-    );
-    const { client } = renderFeed(<FeedPageView layout="web" />);
-    await screen.findByText("Primeira");
-    const observer = client
-      .getQueryCache()
-      .find({ queryKey: ["feed", "all", sessionStore.get().data?.user.id ?? null, null] })
-      ?.observers[0] as unknown as { fetchNextPage: () => Promise<unknown> };
-    await act(async () => {
-      await observer.fetchNextPage();
-    });
-
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Carregar mais" }),
-    );
-    expect(await screen.findByText("Depois das vazias")).toBeTruthy();
   });
 
   it("shows Seguir in the right rail for guests and sends them to login", async () => {
@@ -640,11 +553,26 @@ describe("FeedPageView", () => {
         }),
       ]),
     );
+    vi.spyOn(FeedService, "feedControllerGetHighlightsV1").mockResolvedValue({
+      games: [],
+      authors: [
+        {
+          author: {
+            userId: "author-1",
+            username: "author",
+            avatarUrl: null,
+            isSupporter: false,
+          },
+          gameName: null,
+        },
+      ],
+    });
     const router = makeRouter();
 
     renderFeed(<FeedPageView layout="web" />, { router });
 
     await screen.findByText("Post público");
+    await screen.findByText("author");
     const rail = document.querySelector(
       '[data-slot="feed-right-rail"]',
     ) as HTMLElement;
@@ -655,30 +583,16 @@ describe("FeedPageView", () => {
     expect(String(router.push.mock.calls[0]?.[0])).toContain("/auth");
   });
 
-  it("stops continuing empty pages when fetching the next page fails", async () => {
-    const spy = vi
-      .spyOn(FeedService, "feedControllerGetFeedV1")
-      .mockResolvedValueOnce(
-        page([], { hasNextPage: true, nextCursor: "cursor-2" }),
-      )
-      .mockRejectedValueOnce(new Error("network"));
-
-    renderFeed(<FeedPageView layout="web" />);
-
-    await waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    expect(spy).toHaveBeenCalledTimes(2);
-  });
-
-  it("places the targeted post first, scrolls to it and focuses it", async () => {
-    const scrollIntoView = HTMLElement.prototype
-      .scrollIntoView as ReturnType<typeof vi.fn>;
+  it("marks the targeted post, scrolls to it and focuses it", async () => {
+    const scrollIntoView = HTMLElement.prototype.scrollIntoView as ReturnType<
+      typeof vi.fn
+    >;
     const spy = vi
       .spyOn(FeedService, "feedControllerGetFeedV1")
       .mockResolvedValue(
         page([
-          makeCaptureItem(makeGroup([makeCapture()], { id: "grp-1" })),
           postWithText("target-post", "Postagem alvo"),
+          makeCaptureItem(makeGroup([makeCapture()], { id: "grp-1" })),
         ]),
       );
 
@@ -695,29 +609,22 @@ describe("FeedPageView", () => {
     expect(spy).toHaveBeenCalledWith("all", 10, undefined, "target-post");
   });
 
-  it("counts posts and capture groups together in the right rail", async () => {
-    const spy = vi
-      .spyOn(FeedService, "feedControllerGetFeedV1")
-      .mockResolvedValue(
-        page([
-          makePostItem({
-            id: "p1",
+  it("shows the highlights of the server in the right rail, whatever is loaded", async () => {
+    vi.spyOn(FeedService, "feedControllerGetFeedV1").mockResolvedValue(
+      page([postWithText("p1", "Só um post")]),
+    );
+    const highlights = vi
+      .spyOn(FeedService, "feedControllerGetHighlightsV1")
+      .mockResolvedValue({
+        games: [
+          {
             game: { id: 1, name: "Outer Wilds", coverUrl: null },
-          }),
-          makeCaptureItem(
-            makeGroup([makeCapture({ id: "c1" })], {
-              id: "g1",
-              game: { id: 1, name: "Outer Wilds", coverUrl: null },
-            }),
-          ),
-          makeCaptureItem(
-            makeGroup([makeCapture({ id: "c2", gameId: 2 })], {
-              id: "g2",
-              game: { id: 2, name: "Hades", coverUrl: null },
-            }),
-          ),
-        ]),
-      );
+            itemsCount: 2,
+          },
+          { game: { id: 2, name: "Hades", coverUrl: null }, itemsCount: 1 },
+        ],
+        authors: [],
+      });
 
     renderFeed(<FeedPageView layout="web" />);
 
@@ -725,7 +632,7 @@ describe("FeedPageView", () => {
     expect(screen.getByText("2 posts")).toBeTruthy();
     expect(screen.getByText("1 post")).toBeTruthy();
     expect(screen.getByText("Hades")).toBeTruthy();
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(highlights).toHaveBeenCalledWith("all");
   });
 
   it("does not show the previous user's feed after sign-in or sign-out", async () => {
@@ -737,7 +644,9 @@ describe("FeedPageView", () => {
       .mockResolvedValueOnce(
         page([postWithText("post-b", "Feed do usuário B")]),
       )
-      .mockResolvedValueOnce(page([postWithText("post-guest", "Feed visitante")]));
+      .mockResolvedValueOnce(
+        page([postWithText("post-guest", "Feed visitante")]),
+      );
 
     sessionStore.set("user-a");
     renderFeed(<FeedPageView layout="web" />);
@@ -814,7 +723,12 @@ describe("FeedPageView", () => {
       page([
         makeCaptureItem(
           makeGroup(
-            [makeCapture({ id: "capture-delete", caption: "Captura que vai sumir" })],
+            [
+              makeCapture({
+                id: "capture-delete",
+                caption: "Captura que vai sumir",
+              }),
+            ],
             { id: "group-delete" },
           ),
         ),
@@ -847,7 +761,13 @@ describe("FeedPageView", () => {
         page([
           makeCaptureItem(
             makeGroup(
-              [makeCapture({ id: "like-cap", likesCount: 0, isLikedByViewer: false })],
+              [
+                makeCapture({
+                  id: "like-cap",
+                  likesCount: 0,
+                  isLikedByViewer: false,
+                }),
+              ],
               { id: "like-group" },
             ),
           ),

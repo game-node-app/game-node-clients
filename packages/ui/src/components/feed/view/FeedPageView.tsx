@@ -52,7 +52,6 @@ export interface FeedPageViewProps {
   postId?: string;
 }
 
-const MAX_CONSECUTIVE_EMPTY_PAGES = 5;
 const FEED_PREFETCH_MARGIN = "0px 0px 100% 0px";
 
 /** The home widgets have a fixed rail width, so they are stretched. */
@@ -129,63 +128,17 @@ function FeedPageContent({
     [],
   );
 
-  const rawItems = useMemo(
+  const items = useMemo(
     () => feed.data?.pages.flatMap((page) => page.data) ?? [],
     [feed.data],
   );
 
-  const items = useMemo(() => {
-    if (!postId) return rawItems;
-    const index = rawItems.findIndex(
-      (item) => item.type === "post" && item.post?.id === postId,
-    );
-    if (index <= 0) return rawItems;
-    return [
-      rawItems[index],
-      ...rawItems.slice(0, index),
-      ...rawItems.slice(index + 1),
-    ];
-  }, [rawItems, postId]);
-
-  const trailingEmptyPages = useMemo(() => {
-    const pages = feed.data?.pages ?? [];
-    let count = 0;
-    for (let index = pages.length - 1; index >= 0; index -= 1) {
-      if ((pages[index]?.data.length ?? 0) === 0) count += 1;
-      else break;
-    }
-    return count;
-  }, [feed.data]);
-
-  const { hasNextPage, isFetching, isFetchNextPageError, isError, fetchNextPage, refetch } = feed;
+  const { refetch } = feed;
 
   const fetchStartedAtRef = useFeedFetchStartedAt();
 
-  // Keep loading when the server returns an empty page that still has a next
-  // cursor. Stopped on errors and capped by the loaded pages, so neither a
-  // remount nor a manual "load more" can start the loop again.
-  useEffect(() => {
-    if (
-      trailingEmptyPages === 0 ||
-      trailingEmptyPages > MAX_CONSECUTIVE_EMPTY_PAGES ||
-      !hasNextPage ||
-      isFetching ||
-      isFetchNextPageError ||
-      isError
-    ) {
-      return;
-    }
-    void fetchNextPage();
-  }, [
-    trailingEmptyPages,
-    hasNextPage,
-    isFetching,
-    isFetchNextPageError,
-    isError,
-    fetchNextPage,
-  ]);
-
-  const targetedPresent = !!postId &&
+  const targetedPresent =
+    !!postId &&
     items.some((item) => item.type === "post" && item.post?.id === postId);
 
   useEffect(() => {
@@ -240,29 +193,9 @@ function FeedPageContent({
     setSelectedCriteria("all");
   };
 
-  const handleContinuationContinue = () => {
-    if (feed.isFetchingNextPage) return;
-    void feed.fetchNextPage();
-  };
-
   // The query stays disabled until the session resolves: that is still loading,
   // not an empty feed.
-  const isLoadingFirstPage =
-    feed.isLoading || (sessionPending && items.length === 0);
-  const isContinuingEmpty =
-    items.length === 0 &&
-    !isLoadingFirstPage &&
-    !feed.isError &&
-    feed.hasNextPage &&
-    trailingEmptyPages > 0 &&
-    trailingEmptyPages <= MAX_CONSECUTIVE_EMPTY_PAGES &&
-    !feed.isFetchNextPageError;
-  const showSkeleton = isLoadingFirstPage || isContinuingEmpty;
-  // The automatic continuation gave up below loaded items: the reader decides.
-  const isContinuationCapped =
-    items.length > 0 &&
-    trailingEmptyPages > MAX_CONSECUTIVE_EMPTY_PAGES &&
-    Boolean(feed.hasNextPage);
+  const showSkeleton = feed.isLoading || (sessionPending && items.length === 0);
   const showEndState =
     items.length > 0 &&
     !feed.hasNextPage &&
@@ -392,7 +325,7 @@ function FeedPageContent({
 
           {showSkeleton ? (
             <FeedSkeleton />
-          ) : (feed.isError || isFetchNextPageError) && items.length === 0 ? (
+          ) : feed.isError && items.length === 0 ? (
             <ListEmptyState
               icon={<IconAlertTriangle size={28} stroke={1.5} aria-hidden />}
               title={t("feed.states.errorTitle")}
@@ -406,17 +339,6 @@ function FeedPageContent({
                 </Button>
               }
             />
-          ) : items.length === 0 && feed.hasNextPage ? (
-            <div className={"flex justify-center py-8"}>
-              <Button
-                variant={"default"}
-                size={"sm"}
-                loading={feed.isFetchingNextPage}
-                onClick={handleContinuationContinue}
-              >
-                {t("feed.states.loadMore")}
-              </Button>
-            </div>
           ) : items.length === 0 ? (
             criteria === "following" ? (
               <ListEmptyState
@@ -452,41 +374,39 @@ function FeedPageContent({
               {items.map((item, index) => {
                 const promo = getFeedPromoFeature(index, !!viewerId);
                 const isTargeted =
-                  !!postId &&
-                  item.type === "post" &&
-                  item.post?.id === postId;
+                  !!postId && item.type === "post" && item.post?.id === postId;
                 return (
                   <Fragment key={item.id}>
-                  <div
-                    ref={isTargeted ? targetedRef : undefined}
-                    data-feed-type={item.type}
-                    data-feed-item-id={item.id}
-                    data-feed-post-id={
-                      item.type === "post" ? item.post?.id : undefined
-                    }
-                    data-targeted={isTargeted ? "true" : undefined}
-                    tabIndex={isTargeted ? -1 : undefined}
-                    className={cn(
-                      "scroll-mt-24 min-w-0 outline-none",
-                      isTargeted && "rounded-xl ring-2 ring-brand/40",
-                    )}
-                  >
-                    {item.type === "post" && item.post ? (
-                      <PostFeedCard
-                        post={item.post}
-                        layout={layout}
-                        onOpenViewer={openViewer}
-                        feedFetchStartedAtRef={fetchStartedAtRef}
-                      />
-                    ) : item.captureGroup ? (
-                      <CaptureFeedCard
-                        group={item.captureGroup}
-                        layout={layout}
-                        onOpenViewer={openViewer}
-                      />
-                    ) : null}
-                  </div>
-                  {promo && <FeedPromoCard feature={promo} />}
+                    <div
+                      ref={isTargeted ? targetedRef : undefined}
+                      data-feed-type={item.type}
+                      data-feed-item-id={item.id}
+                      data-feed-post-id={
+                        item.type === "post" ? item.post?.id : undefined
+                      }
+                      data-targeted={isTargeted ? "true" : undefined}
+                      tabIndex={isTargeted ? -1 : undefined}
+                      className={cn(
+                        "scroll-mt-24 min-w-0 outline-none",
+                        isTargeted && "rounded-xl ring-2 ring-brand/40",
+                      )}
+                    >
+                      {item.type === "post" && item.post ? (
+                        <PostFeedCard
+                          post={item.post}
+                          layout={layout}
+                          onOpenViewer={openViewer}
+                          feedFetchStartedAtRef={fetchStartedAtRef}
+                        />
+                      ) : item.captureGroup ? (
+                        <CaptureFeedCard
+                          group={item.captureGroup}
+                          layout={layout}
+                          onOpenViewer={openViewer}
+                        />
+                      ) : null}
+                    </div>
+                    {promo && <FeedPromoCard feature={promo} />}
                   </Fragment>
                 );
               })}
@@ -504,18 +424,8 @@ function FeedPageContent({
                 {t("feed.states.retry")}
               </Button>
             </div>
-          ) : isContinuationCapped ? (
-            <div className={"flex justify-center py-2"}>
-              <Button
-                variant={"default"}
-                size={"sm"}
-                loading={feed.isFetchingNextPage}
-                onClick={handleContinuationContinue}
-              >
-                {t("feed.states.loadMore")}
-              </Button>
-            </div>
-          ) : items.length > 0 && (feed.hasNextPage || feed.isFetchingNextPage) ? (
+          ) : items.length > 0 &&
+            (feed.hasNextPage || feed.isFetchingNextPage) ? (
             <SimpleInfiniteLoader
               rootMargin={FEED_PREFETCH_MARGIN}
               hasNextPage={Boolean(feed.hasNextPage)}
@@ -534,7 +444,7 @@ function FeedPageContent({
       {layout === "web" && (
         <aside className={"hidden w-72 shrink-0 xl:block"}>
           <div ref={rightRailRef} className={"sticky top-16"}>
-            <FeedRightRail criteria={criteria} postId={postId} />
+            <FeedRightRail criteria={criteria} />
             <Collapse
               expanded={!sideCards.hidden}
               transitionDuration={extrasDuration}

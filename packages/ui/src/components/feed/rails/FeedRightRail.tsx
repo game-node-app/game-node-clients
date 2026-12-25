@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { Button } from "@mantine/core";
 import { IconPhoto } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
@@ -9,128 +8,77 @@ import { UserFollowActions } from "#@/components/follow/input/UserFollowActions"
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { Link } from "#@/util";
 import { SidebarCard } from "./SidebarCard";
-import { useFeed, type FeedPageCriteria } from "../hooks/useFeed";
-
-const MAX_ITEMS = 5;
+import type { FeedPageCriteria } from "../hooks/useFeed";
+import { useFeedHighlights } from "../hooks/useFeedHighlights";
 
 export interface FeedRightRailProps {
   criteria: FeedPageCriteria;
-  postId?: string | null;
 }
 
 /**
- * Right rail of the web feed: featured games and recent authors derived from
- * the same feed query the center column already renders (no extra request).
- * Games count both post items and capture groups of the loaded feed.
+ * Right rail of the web feed: featured games and recent authors. The server
+ * picks them, so they do not change while the feed loads more pages.
  */
-export function FeedRightRail({ criteria, postId }: FeedRightRailProps) {
+export function FeedRightRail({ criteria }: FeedRightRailProps) {
   const { t } = useTranslation();
   const viewerId = useUserId();
   const redirectToAuth = useRedirectToAuth();
-  const feed = useFeed(criteria, { postId });
-
-  const { games, authors } = useMemo(() => {
-    const items = feed.data?.pages.flatMap((page) => page.data) ?? [];
-    const gameCount = new Map<
-      number,
-      { id: number; name: string; coverUrl?: string | null; count: number }
-    >();
-    const authorMap = new Map<
-      string,
-      {
-        userId: string;
-        username: string;
-        avatarUrl?: string | null;
-        gameName?: string;
-      }
-    >();
-
-    for (const item of items) {
-      const game =
-        item.type === "post" ? item.post?.game : item.captureGroup?.game;
-      const author =
-        item.type === "post" ? item.post?.author : item.captureGroup?.author;
-
-      if (game) {
-        const current = gameCount.get(game.id);
-        gameCount.set(game.id, {
-          id: game.id,
-          name: game.name,
-          coverUrl: game.coverUrl,
-          count: (current?.count ?? 0) + 1,
-        });
-      }
-      if (author && !authorMap.has(author.userId)) {
-        authorMap.set(author.userId, {
-          userId: author.userId,
-          username: author.username,
-          avatarUrl: author.avatarUrl,
-          gameName: game?.name,
-        });
-      }
-    }
-
-    return {
-      games: [...gameCount.values()].slice(0, MAX_ITEMS),
-      authors: [...authorMap.values()].slice(0, MAX_ITEMS),
-    };
-  }, [feed.data]);
+  const { data } = useFeedHighlights(criteria);
+  const games = data?.games ?? [];
+  const authors = data?.authors ?? [];
 
   return (
-    <div
-      className={"flex flex-col gap-4"}
-      data-slot="feed-right-rail"
-    >
+    <div className={"flex flex-col gap-4"} data-slot="feed-right-rail">
       {games.length > 0 && (
         <SidebarCard title={t("captures.feed.sidebarGames")}>
-          {games.map((game) => {
+          {games.map(({ game, itemsCount }) => {
             const cover = getCaptureImageUrl(game.coverUrl);
             return (
               <li key={game.id}>
-                  <Link
-                    href={`/game/${game.id}`}
+                <Link
+                  href={`/game/${game.id}`}
+                  className={
+                    "focus-visible:ring-focus flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                  }
+                >
+                  <span
                     className={
-                      "focus-visible:ring-focus flex items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset"
+                      "border-line bg-paper-3 grid h-12 w-9 shrink-0 place-items-center overflow-hidden rounded-md border"
                     }
                   >
+                    {cover ? (
+                      <img
+                        src={cover}
+                        alt={""}
+                        loading={"lazy"}
+                        decoding={"async"}
+                        className={"h-full w-full object-cover"}
+                      />
+                    ) : (
+                      <IconPhoto
+                        size={14}
+                        className={"text-muted"}
+                        aria-hidden
+                      />
+                    )}
+                  </span>
+                  <span className={"min-w-0 flex-1"}>
                     <span
                       className={
-                        "border-line bg-paper-3 grid h-12 w-9 shrink-0 place-items-center overflow-hidden rounded-md border"
+                        "text-foreground block truncate text-sm font-semibold"
                       }
                     >
-                      {cover ? (
-                        <img
-                          src={cover}
-                          alt={""}
-                          loading={"lazy"}
-                          decoding={"async"}
-                          className={"h-full w-full object-cover"}
-                        />
-                      ) : (
-                        <IconPhoto
-                          size={14}
-                          className={"text-muted"}
-                          aria-hidden
-                        />
-                      )}
+                      {game.name}
                     </span>
-                    <span className={"min-w-0 flex-1"}>
-                      <span
-                        className={
-                          "text-foreground block truncate text-sm font-semibold"
-                        }
-                      >
-                        {game.name}
-                      </span>
-                      <span className={"text-muted block text-xs"}>
-                        {game.count === 1
-                          ? t("captures.feed.sidebarPostsOne")
-                          : t("captures.feed.sidebarPostsMany", {
-                              count: game.count,
-                            })}
-                      </span>
+                    <span className={"text-muted block text-xs"}>
+                      {itemsCount === 1
+                        ? t("captures.feed.sidebarPostsOne")
+                        : t("captures.feed.sidebarPostsMany", {
+                            count: itemsCount,
+                          })}
                     </span>
-                  </Link>
+                  </span>
+                </Link>
               </li>
             );
           })}
@@ -139,7 +87,7 @@ export function FeedRightRail({ criteria, postId }: FeedRightRailProps) {
 
       {authors.length > 0 && (
         <SidebarCard title={t("captures.feed.sidebarAuthors")}>
-          {authors.map((author) => (
+          {authors.map(({ author, gameName }) => (
             <li key={author.userId} className={"flex items-center gap-3"}>
               <Link
                 href={`/profile/${author.userId}`}
@@ -162,9 +110,9 @@ export function FeedRightRail({ criteria, postId }: FeedRightRailProps) {
                   >
                     {author.username}
                   </span>
-                  {author.gameName && (
+                  {gameName && (
                     <span className={"text-muted block truncate text-xs"}>
-                      {author.gameName}
+                      {gameName}
                     </span>
                   )}
                 </span>

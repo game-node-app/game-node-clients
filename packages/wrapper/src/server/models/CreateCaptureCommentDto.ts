@@ -4,5 +4,9 @@
 /* eslint-disable */
 export type CreateCaptureCommentDto = {
     content: string;
+    /**
+     * Comment of the same capture being answered; its author is notified
+     */
+    replyToId?: string;
 };
 

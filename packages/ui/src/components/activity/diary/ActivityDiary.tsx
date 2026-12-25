@@ -1,18 +1,17 @@
 import { useI18nContext, useTranslation } from "@repo/locales";
-import { ActivityResponseDto as Activity } from "@repo/wrapper/server";
-import { useMemo, useState } from "react";
+import type { ActivityGroupDto } from "@repo/wrapper/server";
+import { useState } from "react";
 import { ActivityDiaryEntry } from "./ActivityDiaryEntry";
-import { buildActivityDiary, getDayKey } from "./diaryModel";
+import { getDayKey, groupByDay } from "./diaryModel";
 
 /** The feed as a diary: one section per day, one entry per story. */
 export function ActivityDiary({
-  activities,
+  groups,
 }: {
-  activities: readonly Activity[];
+  groups: readonly ActivityGroupDto[];
 }) {
   const { t } = useTranslation();
   const { language } = useI18nContext();
-  const days = useMemo(() => buildActivityDiary(activities), [activities]);
 
   const [now] = useState(() => new Date());
   const today = getDayKey(now);
@@ -25,21 +24,19 @@ export function ActivityDiary({
     month: "long",
   });
 
-  return days.map((day) => (
+  return groupByDay(groups).map((day) => (
     <section key={day.key} className={"flex w-full flex-col gap-2"}>
-      {day.date && (
-        <h2
-          className={
-            "m-0 pt-2 text-xs font-bold tracking-wide text-muted uppercase"
-          }
-        >
-          {day.key === today
-            ? t("activity.diary.today")
-            : day.key === yesterday
-              ? t("activity.diary.yesterday")
-              : formatter.format(day.date)}
-        </h2>
-      )}
+      <h2
+        className={
+          "m-0 pt-2 text-xs font-bold tracking-wide text-muted uppercase"
+        }
+      >
+        {day.key === today
+          ? t("activity.diary.today")
+          : day.key === yesterday
+            ? t("activity.diary.yesterday")
+            : formatter.format(new Date(`${day.key}T00:00`))}
+      </h2>
       {day.groups.map((group) => (
         <ActivityDiaryEntry key={group.id} group={group} />
       ))}

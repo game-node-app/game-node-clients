@@ -13,6 +13,7 @@ import { Link, useRouter } from "#@/util";
 import { Badge } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import {
+  type ActivityGroupDto,
   ActivityResponseDto as Activity,
   AchievementIconDto,
   CollectionEntry,
@@ -21,8 +22,7 @@ import { IconTrophy } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { ActivityDiaryActions } from "./ActivityDiaryActions";
 import { ActivityDiaryCard } from "./ActivityDiaryCard";
-import { DiaryAchievements, getObtainedTotal } from "./DiaryAchievements";
-import { type DiaryGroup, getActivityGameId } from "./diaryModel";
+import { DiaryAchievements } from "./DiaryAchievements";
 
 const STRIP_COVERS = 5;
 
@@ -87,20 +87,19 @@ function Header({
 
 function Excerpt({ content }: { content: string }) {
   return (
-    <div
-      className={"max-h-24 overflow-hidden text-sm [&_p]:m-0 [&_p+p]:mt-1"}
-    >
+    <div className={"max-h-24 overflow-hidden text-sm [&_p]:m-0 [&_p+p]:mt-1"}>
       <RichTextContent content={content} />
     </div>
   );
 }
 
 /** Entry about one game: cover on the side, the story next to it. */
-function GameEntry({ group }: { group: DiaryGroup }) {
+function GameEntry({ group }: { group: ActivityGroupDto }) {
   const { t } = useTranslation();
   const onMobile = useOnMobile();
   const router = useRouter();
-  const { lead, activities } = group;
+  const { activities } = group;
+  const [lead] = activities;
   const { game, gameHref, review } = useDiaryGame(lead);
 
   const isAchievements = lead.type === Activity.type.OBTAINED_GAME_ACHIEVEMENT;
@@ -127,7 +126,7 @@ function GameEntry({ group }: { group: DiaryGroup }) {
         if (platinum) return t("activity.diary.platinum");
         if (completed) return t("activity.diary.completed");
         return t("activity.diary.obtained", {
-          count: getObtainedTotal(activities),
+          count: group.totalCount,
         });
       case Activity.type.COLLECTION_ENTRY:
         switch (lead.collectionEntry?.status) {
@@ -167,7 +166,11 @@ function GameEntry({ group }: { group: DiaryGroup }) {
         <div className={"flex min-w-0 flex-1 flex-col gap-2"}>
           {game && (
             <Link href={gameHref} className={"min-w-0"}>
-              <h3 className={"m-0 text-base font-bold text-foreground line-clamp-2"}>
+              <h3
+                className={
+                  "m-0 text-base font-bold text-foreground line-clamp-2"
+                }
+              >
                 {game.name}
               </h3>
             </Link>
@@ -183,7 +186,12 @@ function GameEntry({ group }: { group: DiaryGroup }) {
                 : t("activity.diary.completedBadge")}
             </Badge>
           )}
-          {isAchievements && <DiaryAchievements activities={activities} />}
+          {isAchievements && (
+            <DiaryAchievements
+              activities={activities}
+              totalCount={group.totalCount}
+            />
+          )}
           {review && <GameRating size={"sm"} value={review.rating} />}
           {review?.content && <Excerpt content={review.content} />}
           {post?.content && <Excerpt content={post.content} />}
@@ -203,27 +211,23 @@ function GameEntry({ group }: { group: DiaryGroup }) {
 }
 
 /** Several games added in a row. */
-function LibraryEntry({ group }: { group: DiaryGroup }) {
+function LibraryEntry({ group }: { group: ActivityGroupDto }) {
   const { t } = useTranslation();
-  const byGame = new Map(
-    group.activities.map((a) => [getActivityGameId(a) ?? a.id, a]),
-  );
-  const unique = [...byGame.values()];
-  if (unique.length === 1) return <GameEntry group={group} />;
+  if (group.totalCount === 1) return <GameEntry group={group} />;
 
-  const hidden = unique.length - STRIP_COVERS;
+  const hidden = group.totalCount - STRIP_COVERS;
 
   return (
     <ActivityDiaryCard
       weight={"regular"}
-      authorId={group.lead.profileUserId}
+      authorId={group.activities[0].profileUserId}
     >
       <Header
-        activity={group.lead}
-        action={t("activity.diary.addedMany", { count: unique.length })}
+        activity={group.activities[0]}
+        action={t("activity.diary.addedMany", { count: group.totalCount })}
       />
       <div className={"flex items-center gap-2 overflow-x-auto"}>
-        {unique.slice(0, STRIP_COVERS).map((activity) => (
+        {group.activities.slice(0, STRIP_COVERS).map((activity) => (
           <StripCover key={activity.id} activity={activity} />
         ))}
         {hidden > 0 && (
@@ -238,15 +242,18 @@ function LibraryEntry({ group }: { group: DiaryGroup }) {
 }
 
 /** Feats unlocked by a person: what each one is and what it took. */
-function BadgesEntry({ group }: { group: DiaryGroup }) {
+function BadgesEntry({ group }: { group: ActivityGroupDto }) {
   const { t } = useTranslation();
   const single = group.activities.length === 1;
 
   return (
-    <ActivityDiaryCard weight={"regular"} authorId={group.lead.profileUserId}>
+    <ActivityDiaryCard
+      weight={"regular"}
+      authorId={group.activities[0].profileUserId}
+    >
       <Header
-        activity={group.lead}
-        action={t("activity.diary.badges", { count: group.activities.length })}
+        activity={group.activities[0]}
+        action={t("activity.diary.badges", { count: group.totalCount })}
       />
       <ul className={"m-0 flex list-none flex-col gap-3 p-0"}>
         {group.activities.map((activity) => {
@@ -257,11 +264,12 @@ function BadgesEntry({ group }: { group: DiaryGroup }) {
             : undefined;
 
           return (
-            <li key={activity.id} className={"flex items-center gap-3 sm:gap-4"}>
+            <li
+              key={activity.id}
+              className={"flex items-center gap-3 sm:gap-4"}
+            >
               <AchievementBadge
-                icon={
-                  definition?.icon as AchievementIconDto | null | undefined
-                }
+                icon={definition?.icon as AchievementIconDto | null | undefined}
                 tier={tier}
                 size={single ? 80 : 48}
               />
@@ -291,7 +299,7 @@ function BadgesEntry({ group }: { group: DiaryGroup }) {
   );
 }
 
-function FollowsEntry({ group }: { group: DiaryGroup }) {
+function FollowsEntry({ group }: { group: ActivityGroupDto }) {
   const { t } = useTranslation();
   const followed = group.activities.flatMap((activity) =>
     activity.userFollow?.followed ? [activity.userFollow.followed] : [],
@@ -300,10 +308,10 @@ function FollowsEntry({ group }: { group: DiaryGroup }) {
   return (
     <ActivityDiaryCard
       weight={"compact"}
-      authorId={group.lead.profileUserId}
+      authorId={group.activities[0].profileUserId}
     >
       <Header
-        activity={group.lead}
+        activity={group.activities[0]}
         action={
           <>
             {t("activity.items.followed")}{" "}
@@ -326,8 +334,8 @@ function FollowsEntry({ group }: { group: DiaryGroup }) {
   );
 }
 
-export function ActivityDiaryEntry({ group }: { group: DiaryGroup }) {
-  switch (group.lead.type) {
+export function ActivityDiaryEntry({ group }: { group: ActivityGroupDto }) {
+  switch (group.activities[0].type) {
     case Activity.type.ACHIEVEMENT_UNLOCKED:
       return <BadgesEntry group={group} />;
     case Activity.type.FOLLOW:

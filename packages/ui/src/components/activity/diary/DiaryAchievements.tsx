@@ -28,23 +28,17 @@ function getEmbeddedDetails(
   return items as GameAchievementWithObtainedInfo[];
 }
 
-export function getObtainedTotal(activities: readonly Activity[]): number {
-  return activities.reduce(
-    (total, activity) =>
-      total +
-      (activity.obtainedGameAchievementActivity?.totalObtained || 1),
-    0,
-  );
-}
-
 /**
  * Achievement icons of an entry (name and description on hover or tap). The feed only embeds a
  * summary, so the details are read once the entry is near the viewport.
  */
 export function DiaryAchievements({
   activities,
+  totalCount,
 }: {
   activities: readonly Activity[];
+  /** Achievements of the whole entry, shown or not. */
+  totalCount: number;
 }) {
   const { t } = useTranslation();
   const { ref, entry } = useIntersection({ rootMargin: "200px" });
@@ -77,7 +71,7 @@ export function DiaryAchievements({
     0,
     onMobile ? VISIBLE_ACHIEVEMENTS_MOBILE : VISIBLE_ACHIEVEMENTS,
   );
-  const hidden = getObtainedTotal(activities) - visible.length;
+  const hidden = totalCount - visible.length;
 
   return (
     <div ref={ref} className={"flex min-h-10 flex-wrap items-center gap-1.5"}>

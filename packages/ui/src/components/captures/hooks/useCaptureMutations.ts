@@ -861,6 +861,8 @@ export function useToggleCaptureSaveMutation(
 export interface AddCaptureCommentVariables {
   captureId: string;
   content: string;
+  /** Comment being answered; its author is notified. */
+  replyToId?: string;
 }
 
 export function useAddCaptureCommentMutation() {
@@ -873,8 +875,8 @@ export function useAddCaptureCommentMutation() {
     AddCaptureCommentVariables
   >({
     mutationKey: ["captures", "comments", "add"],
-    mutationFn: ({ captureId, content }) =>
-      CapturesService.capturesControllerAddCommentV1(captureId, { content }),
+    mutationFn: ({ captureId, ...comment }) =>
+      CapturesService.capturesControllerAddCommentV1(captureId, comment),
     onSuccess: (_data, { captureId }) => {
       patchFeedCaptureComments(queryClient, captureId, 1, userId ?? null);
       void queryClient.invalidateQueries({

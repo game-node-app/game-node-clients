@@ -1,4 +1,4 @@
-import { useInfiniteActivities } from "#@/components/activity/hooks/useInfiniteActivities";
+import { useActivityHighlights } from "#@/components/activity/hooks/useActivityHighlights";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { SidebarCard } from "#@/components/feed/rails/SidebarCard";
@@ -12,57 +12,22 @@ import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { Link } from "#@/util";
 import { Button } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import type { ActivityResponseDto as Activity } from "@repo/wrapper/server";
-import { useMemo } from "react";
-
-const MAX_ITEMS = 5;
-/** Same page size as `ActivityFeed`, so both read one cached query. */
-export const ACTIVITY_PAGE_SIZE = 10;
 
 interface Props {
   criteria: "all" | "following";
 }
 
-function useLoadedActivities(criteria: Props["criteria"]): Activity[] {
-  const { data } = useInfiniteActivities({
-    criteria,
-    limit: ACTIVITY_PAGE_SIZE,
-  });
-  return useMemo(
-    () => data?.pages.flatMap((page) => page.data) ?? [],
-    [data],
-  );
-}
-
-/** Games that show up the most in the loaded activity. */
+/** Games with the most people in the recent activity. */
 export function ActivityGamesRail({ criteria }: Props) {
   const { t } = useTranslation();
-  const activities = useLoadedActivities(criteria);
-
-  const games = useMemo(() => {
-    const byId = new Map<
-      number,
-      { game: NonNullable<Activity["game"]>; players: Set<string> }
-    >();
-    for (const activity of activities) {
-      if (!activity.game) continue;
-      const entry = byId.get(activity.game.id) ?? {
-        game: activity.game,
-        players: new Set<string>(),
-      };
-      entry.players.add(activity.profileUserId);
-      byId.set(activity.game.id, entry);
-    }
-    return [...byId.values()]
-      .toSorted((a, b) => b.players.size - a.players.size)
-      .slice(0, MAX_ITEMS);
-  }, [activities]);
+  const { data } = useActivityHighlights(criteria);
+  const games = data?.games ?? [];
 
   if (games.length === 0) return null;
 
   return (
     <SidebarCard title={t("activity.diary.railGames")}>
-      {games.map(({ game, players }) => (
+      {games.map(({ game, playersCount }) => (
         <li key={game.id}>
           <Link
             href={`/game/${game.id}`}
@@ -95,7 +60,7 @@ export function ActivityGamesRail({ criteria }: Props) {
                 {game.name}
               </span>
               <span className={"text-muted block text-xs"}>
-                {t("activity.diary.railPlayers", { count: players.size })}
+                {t("activity.diary.railPlayers", { count: playersCount })}
               </span>
             </span>
           </Link>
@@ -105,38 +70,26 @@ export function ActivityGamesRail({ criteria }: Props) {
   );
 }
 
-/** Latest people in the loaded activity, with a follow shortcut. */
+/** Latest people in the recent activity, with a follow shortcut. */
 export function ActivityPeopleRail({ criteria }: Props) {
   const { t } = useTranslation();
   const viewerId = useUserId();
   const redirectToAuth = useRedirectToAuth();
-  const activities = useLoadedActivities(criteria);
-
-  const people = useMemo(() => {
-    const byId = new Map<string, Activity>();
-    for (const activity of activities) {
-      if (
-        activity.profileUserId !== viewerId &&
-        !byId.has(activity.profileUserId)
-      ) {
-        byId.set(activity.profileUserId, activity);
-      }
-    }
-    return [...byId.values()].slice(0, MAX_ITEMS);
-  }, [activities, viewerId]);
+  const { data } = useActivityHighlights(criteria);
+  const people = data?.people ?? [];
 
   if (people.length === 0) return null;
 
   return (
     <SidebarCard title={t("activity.diary.railPeople")}>
-      {people.map(({ profileUserId, profile, game }) => (
-        <li key={profileUserId} className={"flex items-center gap-3"}>
+      {people.map(({ profile, game }) => (
+        <li key={profile.userId} className={"flex items-center gap-3"}>
           <Link
-            href={`/profile/${profileUserId}`}
+            href={`/profile/${profile.userId}`}
             className={"flex min-w-0 flex-1 items-center gap-3 rounded-md"}
           >
             <UserAvatar
-              userId={profileUserId}
+              userId={profile.userId}
               profile={profile}
               size={40}
               radius={"xl"}
@@ -147,7 +100,7 @@ export function ActivityPeopleRail({ criteria }: Props) {
                   "text-foreground block truncate text-sm font-semibold"
                 }
               >
-                {profile?.username}
+                {profile.username}
               </span>
               {game && (
                 <span className={"text-muted block truncate text-xs"}>
@@ -158,7 +111,7 @@ export function ActivityPeopleRail({ criteria }: Props) {
           </Link>
           {viewerId ? (
             <UserFollowActions
-              targetUserId={profileUserId}
+              targetUserId={profile.userId}
               size={"compact-xs"}
               radius={"xl"}
             />

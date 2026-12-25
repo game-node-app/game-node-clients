@@ -152,8 +152,7 @@ export function CaptureFeedCard({
     setActiveIndexState(next);
   };
 
-  const openViewer = () =>
-    onOpenViewer(captures, activeIndex, contextTitle);
+  const openViewer = () => onOpenViewer(captures, activeIndex, contextTitle);
 
   const revealSpoiler = () => {
     setRevealedIds((previous) => {
@@ -201,9 +200,7 @@ export function CaptureFeedCard({
 
   const mediaWrapperClass = cn(
     "relative mx-auto w-full overflow-hidden",
-    layout === "web"
-      ? "border-line rounded-lg border"
-      : "rounded-none",
+    layout === "web" ? "border-line rounded-lg border" : "rounded-none",
     "bg-paper-3",
   );
   const sidePadding = layout === "mobile" ? "px-3" : undefined;
@@ -220,9 +217,7 @@ export function CaptureFeedCard({
         opened={removeOpened}
         onClose={() => setRemoveOpened(false)}
         title={t("captures.common.delete")}
-        onConfirm={() =>
-          deleteCaptureMutation.mutate({ captureId: active.id })
-        }
+        onConfirm={() => deleteCaptureMutation.mutate({ captureId: active.id })}
       />
       <div className={sidePadding}>
         <FeedCardHeader
@@ -370,18 +365,20 @@ export function CaptureFeedCard({
               <IconChevronLeft size={20} aria-hidden />
             </button>
           )}
-          {layout !== "mobile" && mediaCount > 1 && activeIndex < mediaCount - 1 && (
-            <button
-              type={"button"}
-              onClick={() => stepMedia(1)}
-              aria-label={t("feed.card.nextCapture")}
-              className={
-                "bg-media-scrim/75 text-media media-ink hover:bg-media-scrim/90 focus-visible:ring-focus absolute right-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 sm:grid"
-              }
-            >
-              <IconChevronRight size={20} aria-hidden />
-            </button>
-          )}
+          {layout !== "mobile" &&
+            mediaCount > 1 &&
+            activeIndex < mediaCount - 1 && (
+              <button
+                type={"button"}
+                onClick={() => stepMedia(1)}
+                aria-label={t("feed.card.nextCapture")}
+                className={
+                  "bg-media-scrim/75 text-media media-ink hover:bg-media-scrim/90 focus-visible:ring-focus absolute right-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 sm:grid"
+                }
+              >
+                <IconChevronRight size={20} aria-hidden />
+              </button>
+            )}
         </div>
       )}
 
@@ -481,7 +478,10 @@ export function CaptureFeedCard({
             )}
           </div>
         </div>
-        <LikedByLine item={active} likesCount={active.likesCount} />
+        <LikedByLine
+          likers={active.likedByFollowing}
+          likesCount={active.likesCount}
+        />
         {active.moments.length > 0 && (
           <div className={"mt-1 flex flex-wrap gap-1.5"}>
             {active.moments.slice(0, 3).map((moment) => (

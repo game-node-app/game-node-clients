@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { useMergedRef } from "@mantine/hooks";
 import { ActionIcon, Button, Text } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
@@ -6,11 +13,7 @@ import {
   FindTranslationsRequestDto,
   type CaptureCommentResponseDto,
 } from "@repo/wrapper/server";
-import {
-  IconFlag,
-  IconMessageCircle,
-  IconTrash,
-} from "@tabler/icons-react";
+import { IconFlag, IconMessageCircle, IconTrash } from "@tabler/icons-react";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useContentTranslation } from "#@/components/translation/hooks/useContentTranslation";
@@ -25,7 +28,11 @@ import {
   useDeleteCaptureCommentMutation,
 } from "../hooks";
 import { getCaptureImageUrl } from "../util/captureConstants";
-import { onCaptureReply, requestCaptureReply } from "./captureReply";
+import {
+  onCaptureReply,
+  requestCaptureReply,
+  type CaptureReplyTarget,
+} from "./captureReply";
 import { formatViewerRelativeTime } from "./captureViewerUtils";
 
 export interface CaptureCommentsSectionProps {
@@ -152,7 +159,12 @@ function CaptureCommentRow({
   const replyButton = viewerId && !isOwnComment && username && (
     <button
       type={"button"}
-      onClick={() => requestCaptureReply(comment.captureId, username)}
+      onClick={() =>
+        requestCaptureReply(comment.captureId, {
+          commentId: comment.id,
+          username,
+        })
+      }
       data-slot={"capture-comment-reply"}
       className={
         "focus-visible:ring-focus text-muted min-h-7 rounded-sm text-xs font-semibold transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2"
@@ -177,7 +189,9 @@ function CaptureCommentRow({
         <div className={"min-w-0 flex-1"}>
           <div className={"rounded-lg rounded-tl-sm bg-paper-2 px-3 py-2"}>
             <div className={"flex items-baseline gap-2"}>
-              <span className={"truncate text-sm font-semibold text-foreground"}>
+              <span
+                className={"truncate text-sm font-semibold text-foreground"}
+              >
                 {commentAuthor?.username}
               </span>
               <span className={"shrink-0 text-xs text-dimmed"}>
@@ -187,13 +201,17 @@ function CaptureCommentRow({
             <ContentTranslationSwap translation={translation}>
               <Text
                 size="sm"
-                className={"mt-0.5 whitespace-pre-wrap break-words leading-snug"}
+                className={
+                  "mt-0.5 whitespace-pre-wrap break-words leading-snug"
+                }
               >
                 {translation.content}
               </Text>
             </ContentTranslationSwap>
           </div>
-          <div className={"mt-1 flex items-center gap-3 px-1 text-xs text-dimmed"}>
+          <div
+            className={"mt-1 flex items-center gap-3 px-1 text-xs text-dimmed"}
+          >
             {replyButton}
             {viewerId && !isOwnComment && onReport && (
               <button
@@ -419,42 +437,42 @@ export function CaptureCommentThread({
         <IconMessageCircle size={16} aria-hidden />
         {t("captures.viewer.commentsTitle", { count: total })}
       </div>
-      {comments.length === 0 && !commentsQuery.isLoading ? (
-        (emptyState ?? (
-          <div className={"flex flex-col items-center gap-2 py-8 text-center"}>
-            <span
-              className={
-                "grid h-11 w-11 place-items-center rounded-full bg-paper-2 text-dimmed"
-              }
+      {comments.length === 0 && !commentsQuery.isLoading
+        ? (emptyState ?? (
+            <div
+              className={"flex flex-col items-center gap-2 py-8 text-center"}
             >
-              <IconMessageCircle size={22} aria-hidden />
-            </span>
-            <Text size="sm" c="dimmed" className={"max-w-[240px]"}>
-              {t("captures.viewer.noComments")}
-            </Text>
-          </div>
-        ))
-      ) : (
-        comments.map((comment) => (
-          <CaptureCommentRow
-            key={comment.id}
-            comment={comment}
-            viewerId={viewerId}
-            dense={false}
-            variant={"thread"}
-            deleting={deleteCommentMutation.isPending}
-            onDelete={() =>
-              deleteCommentMutation.mutate({
-                captureId,
-                commentId: comment.id,
-              })
-            }
-            onReport={
-              onReportComment ? () => onReportComment(comment.id) : undefined
-            }
-          />
-        ))
-      )}
+              <span
+                className={
+                  "grid h-11 w-11 place-items-center rounded-full bg-paper-2 text-dimmed"
+                }
+              >
+                <IconMessageCircle size={22} aria-hidden />
+              </span>
+              <Text size="sm" c="dimmed" className={"max-w-[240px]"}>
+                {t("captures.viewer.noComments")}
+              </Text>
+            </div>
+          ))
+        : comments.map((comment) => (
+            <CaptureCommentRow
+              key={comment.id}
+              comment={comment}
+              viewerId={viewerId}
+              dense={false}
+              variant={"thread"}
+              deleting={deleteCommentMutation.isPending}
+              onDelete={() =>
+                deleteCommentMutation.mutate({
+                  captureId,
+                  commentId: comment.id,
+                })
+              }
+              onReport={
+                onReportComment ? () => onReportComment(comment.id) : undefined
+              }
+            />
+          ))}
       {commentsQuery.hasNextPage && (
         <Button
           variant={"subtle"}
@@ -485,16 +503,18 @@ export function CaptureCommentComposer({
   const { t } = useTranslation();
   const addCommentMutation = useAddCaptureCommentMutation();
   const [content, setContent] = useState("");
+  const [replyTo, setReplyTo] = useState<CaptureReplyTarget | null>(null);
   const redirectToAuth = useRedirectToAuth();
   const ownRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRef(ownRef, inputRef);
 
   useEffect(
     () =>
-      onCaptureReply(captureId, (username) => {
+      onCaptureReply(captureId, (target) => {
+        setReplyTo(target);
         // A new reply swaps the mention and keeps what was already typed.
         setContent(
-          (current) => `@${username} ${current.replace(/^@\S+\s*/, "")}`,
+          (current) => `@${target.username} ${current.replace(/^@\S+\s*/, "")}`,
         );
         ownRef.current?.focus();
       }),
@@ -507,8 +527,20 @@ export function CaptureCommentComposer({
     if (!trimmed || addCommentMutation.isPending) return;
 
     addCommentMutation.mutate(
-      { captureId, content: trimmed },
-      { onSuccess: () => setContent("") },
+      {
+        captureId,
+        content: trimmed,
+        // Removing the mention turns the reply into a plain comment.
+        replyToId: trimmed.startsWith(`@${replyTo?.username} `)
+          ? replyTo?.commentId
+          : undefined,
+      },
+      {
+        onSuccess: () => {
+          setContent("");
+          setReplyTo(null);
+        },
+      },
     );
   };
 

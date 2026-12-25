@@ -18,5 +18,9 @@ export type FeedPostDto = {
     likesCount: number;
     commentsCount: number;
     isLiked: boolean;
+    /**
+     * Up to two people the viewer follows who liked it
+     */
+    likedByFollowing: Array<CaptureAuthorSummaryDto>;
 };
 

@@ -41,6 +41,7 @@ const CommentsThreadListView = ({
     context.updateContext({
       repliedCommentId: comment.id,
       repliedCommentProfileUserId: target.profileUserId,
+      replyToId: target.id !== comment.id ? target.id : undefined,
       mentionRepliedUser: target.id !== comment.id,
     });
   };

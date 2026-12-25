@@ -180,11 +180,7 @@ export function PostFeedCard({
       statistics.queryKey,
     );
     const fetchStartedAt = feedFetchStartedAtRef?.current;
-    if (
-      local?.data &&
-      fetchStartedAt &&
-      local.dataUpdatedAt > fetchStartedAt
-    ) {
+    if (local?.data && fetchStartedAt && local.dataUpdatedAt > fetchStartedAt) {
       patchFeedPostStatistics(
         queryClient,
         post.id,
@@ -251,10 +247,7 @@ export function PostFeedCard({
   };
 
   return (
-    <article
-      className={"min-w-0 py-4"}
-      data-slot="post-feed-card"
-    >
+    <article className={"min-w-0 py-4"} data-slot="post-feed-card">
       {dialogs}
       <div className={sidePadding}>
         <FeedCardHeader
@@ -269,9 +262,7 @@ export function PostFeedCard({
                 onClick={openReport}
                 disabled={isOwnPost}
               />
-              {isOwnPost && (
-                <ItemDropdown.RemoveButton onClick={openRemove} />
-              )}
+              {isOwnPost && <ItemDropdown.RemoveButton onClick={openRemove} />}
             </ItemDropdown>
           }
         />
@@ -306,7 +297,10 @@ export function PostFeedCard({
                 {textExpanded ? t("actions.showLess") : t("feed.card.readMore")}
               </button>
             )}
-            <ContentTranslationToggle translation={translation} className={"mt-1"} />
+            <ContentTranslationToggle
+              translation={translation}
+              className={"mt-1"}
+            />
           </div>
         )}
       </div>
@@ -319,9 +313,7 @@ export function PostFeedCard({
           onDoubleTapLike={() => {
             if (!isLiked) handleLike();
           }}
-          onOpen={(index) =>
-            onOpenViewer?.(captures, index, contextTitle)
-          }
+          onOpen={(index) => onOpenViewer?.(captures, index, contextTitle)}
         />
       )}
 
@@ -369,7 +361,7 @@ export function PostFeedCard({
             <IconShare size={20} aria-hidden />
           </button>
         </div>
-        <LikedByLine item={post} likesCount={likesCount} />
+        <LikedByLine likers={post.likedByFollowing} likesCount={likesCount} />
         <Collapse expanded={commentsOpen} keepMounted={false}>
           <PostComments postId={post.id} commentsCount={commentsCount} />
         </Collapse>

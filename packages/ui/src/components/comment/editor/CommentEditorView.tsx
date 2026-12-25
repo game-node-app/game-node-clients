@@ -77,6 +77,7 @@ const CommentEditorView = ({
     context.updateContext({
       repliedCommentId: undefined,
       repliedCommentProfileUserId: undefined,
+      replyToId: undefined,
       mentionRepliedUser: false,
     });
   };
@@ -96,6 +97,7 @@ const CommentEditorView = ({
         sourceType,
         content: content,
         childOf: repliedCommentId,
+        replyToId: context.replyToId,
       });
     },
     onSettled: () => {
