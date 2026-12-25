@@ -18,8 +18,7 @@ import {
 import type { ComponentType } from "react";
 
 /**
- * Download page of the Android app. Moved here from the old user menu and
- * consumed by `DockAccount` (task 5.5 removes the original declaration).
+ * Google Play page of the Android app, linked from `/downloads`.
  */
 export const GAMENODE_ANDROID_URL =
   "https://play.google.com/store/apps/details?id=app.gamenode";

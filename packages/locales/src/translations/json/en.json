@@ -103,6 +103,10 @@
         "premium": {
           "title": "Premium",
           "description": "Theme, badge, video cover, unlimited collections and your name on the Premium Wall."
+        },
+        "desktop": {
+          "title": "Desktop app",
+          "description": "Opens your games and times each session. Coming soon to Windows and Linux."
         }
       }
     },
@@ -8494,6 +8498,178 @@
       "post": "Write a post",
       "capture": "Upload captures",
       "camera": "Take a photo"
+    }
+  },
+  "desktop": {
+    "meta": {
+      "title": "GameNode Desktop: coming soon to Windows and Linux",
+      "description": "One app that gathers the games from your stores, launches them, times every session and keeps your GameNode profile up to date."
+    },
+    "nav": "Desktop",
+    "soon": "Soon",
+    "actions": {
+      "discord": "Follow the launch on Discord",
+      "github": "See the code on GitHub",
+      "details": "See GameNode Desktop"
+    },
+    "hero": {
+      "status": "Coming soon to Windows and Linux",
+      "title": "GameNode is coming to your PC.",
+      "description": "GameNode Desktop gathers the games from your stores, launches them, times every session and keeps your profile up to date.",
+      "note": "Version 0.1.0 is in testing. There is no release date yet.",
+      "imageAlt": "GameNode Desktop library with 22 games from Steam, GOG and Epic Games, and Hollow Knight open in the side panel"
+    },
+    "stores": {
+      "title": "Your stores stay where they are. The shelf is one.",
+      "description": "The app finds what is installed, reads what you own and matches each game with its GameNode page.",
+      "columns": {
+        "source": "Where your games are",
+        "windows": "Windows",
+        "linux": "Linux"
+      },
+      "yes": "Yes",
+      "no": "Not on this system",
+      "rows": {
+        "steam": {
+          "name": "Steam",
+          "detail": "Installed games, your account and achievements"
+        },
+        "epic": {
+          "name": "Epic Games",
+          "detail": "Installed games and your account"
+        },
+        "gog": {
+          "name": "GOG",
+          "detail": "Installed games"
+        },
+        "xbox": {
+          "name": "Xbox app",
+          "detail": "Installed games"
+        },
+        "drmFree": {
+          "name": "DRM-free",
+          "detail": "The folders you choose"
+        },
+        "heroic": {
+          "name": "Heroic and Lutris",
+          "detail": "The games you set up there"
+        },
+        "packages": {
+          "name": "Distro packages",
+          "detail": "Games installed by your package manager"
+        }
+      }
+    },
+    "night": {
+      "title": "One night of Hollow Knight, from Play to the diary.",
+      "play": {
+        "title": "You press Play",
+        "description": "The game opens through Steam and the timer starts. You have nothing to write down.",
+        "alt": "Game panel showing Hollow Knight running for 20 seconds"
+      },
+      "recap": {
+        "title": "The game closes and the recap opens",
+        "description": "2 h 14 min, two achievements and the captures from the session. Rate the game or change its status right there.",
+        "alt": "Session recap with 2 h 14 min, two achievements and two captures"
+      },
+      "diary": {
+        "title": "The diary keeps what you would forget",
+        "description": "Write one line about the fight. It stays with the session, the achievements and, on Windows, a copy of the save.",
+        "alt": "Hollow Knight diary with a note, the session, its captures and a copy of the save"
+      },
+      "profile": {
+        "title": "Your profile already knows",
+        "description": "With sync on, your total playtime goes to GameNode. Tomorrow, Hollow Knight is the first thing on screen.",
+        "alt": "Home screen offering to continue Hollow Knight, with the account synced"
+      }
+    },
+    "month": {
+      "title": "All of November in one image.",
+      "description": "The app adds up each month and each year: hours, days played, new games and your rarest achievement.",
+      "sessionTitle": "One session also makes an image",
+      "sessionDescription": "On Windows, copy it and paste it into the group chat.",
+      "monthAlt": "Image of November 2026: 37 h 30 min, 20 days, 8 games and the covers of the five most played",
+      "sessionAlt": "Image of a 2 h 14 min session of Hollow Knight over a capture of the game"
+    },
+    "extras": {
+      "title": "For the nights when choosing takes longer than playing.",
+      "draw": {
+        "title": "Draw a game you already own",
+        "description": "Say what you are in the mood for and how much time you have. The app picks from your own library.",
+        "alt": "“What do I play now?” card suggesting Stardew Valley"
+      },
+      "palette": {
+        "title": "Open any game from the keyboard",
+        "description": "Type two letters and press Enter. Settings and actions are in the same place.",
+        "alt": "Command palette listing games and actions"
+      },
+      "saves": {
+        "title": "Go back to yesterday’s save",
+        "description": "After each session, the app copies the saves to a folder on your PC. Windows only, for now.",
+        "alt": "Save copies from today, yesterday and December 15, each with a Restore button"
+      }
+    },
+    "privacy": {
+      "title": "The app has no analytics and no telemetry.",
+      "description": "You can use the whole library without an account. This is where your data goes when you sign in.",
+      "stays": {
+        "title": "Stays on your PC",
+        "sessions": "Each session, with its start and end",
+        "notes": "The notes in your diary",
+        "saves": "The copies of your saves",
+        "logins": "Your store sign-ins, in the system’s keyring"
+      },
+      "goes": {
+        "title": "Goes to GameNode",
+        "ids": "The store IDs or titles of your games, to find their pages",
+        "library": "Changes to your library, collections and ratings",
+        "total": "With sync on, favorites, total playtime and last played date",
+        "captures": "A capture, only when you send it"
+      },
+      "source": "All the code is public, under the GPL-3.0 license.",
+      "sourceLink": "Read the code on GitHub"
+    },
+    "closing": {
+      "title": "The download will appear on this page.",
+      "description": "Until then, you can get your shelf ready. What you organize on GameNode now will be in the app when it launches.",
+      "account": "Create my free account",
+      "downloads": "See the apps you can use today"
+    },
+    "teaser": {
+      "eyebrow": "GameNode Desktop · Coming soon",
+      "title": "Next stop: your PC.",
+      "description": "An app for Windows and Linux that opens the games from Steam, Epic Games, GOG and more, times each session and builds the diary with you.",
+      "announcement": "GameNode Desktop is coming to Windows and Linux"
+    },
+    "about": {
+      "eyebrow": "Desktop app",
+      "title": "Soon, on your PC too.",
+      "description": "GameNode Desktop opens your games, times each session and sends the total to your profile. Coming to Windows and Linux."
+    }
+  },
+  "downloads": {
+    "meta": {
+      "title": "Download GameNode: Android, web and desktop",
+      "description": "Get GameNode on Android, open it in your browser and see the desktop app coming to Windows and Linux."
+    },
+    "title": "GameNode on your phone, in your browser and, soon, on your PC.",
+    "description": "One account and one library on all of them.",
+    "android": {
+      "title": "GameNode for Android",
+      "description": "Your library, reviews, captures and GameNode Daily on your phone.",
+      "cta": "Get it on Google Play",
+      "ios": "The iPhone version is coming soon to the App Store.",
+      "alt": "GameNode on two phones"
+    },
+    "web": {
+      "title": "GameNode in the browser",
+      "description": "Nothing to install. It opens on any computer, tablet or phone.",
+      "cta": "Open GameNode",
+      "alt": "Explore page of GameNode in the browser"
+    },
+    "desktop": {
+      "title": "GameNode Desktop",
+      "description": "Opens the games from your stores, times each session and keeps the diary. For Windows and Linux."
     }
   }
 }
