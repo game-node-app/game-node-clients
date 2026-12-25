@@ -188,6 +188,7 @@ function scrim(accent: string) {
 export function RecapLeaderboardCard(props: RecapCardProps) {
   const data = getRecapCardData(props, "leaderboard");
   const { played, signature, heading } = useCopy(props, data);
+  const headingSize = fitFontSize(heading, 930, 128);
 
   return (
     <div
@@ -220,8 +221,10 @@ export function RecapLeaderboardCard(props: RecapCardProps) {
 
       <div
         style={{
-          ...at(68, 200, 944),
-          ...displayStyle(fitFontSize(heading, 930, 128), cream),
+          // Sits on the "played" line whatever size the heading is set in.
+          ...at(68, 306 - Math.round(headingSize * 0.84), 944),
+          ...displayStyle(headingSize, cream),
+          lineHeight: 1,
           letterSpacing: "-0.04em",
           whiteSpace: "nowrap",
         }}
@@ -231,7 +234,7 @@ export function RecapLeaderboardCard(props: RecapCardProps) {
       <div
         className={"truncate"}
         style={{
-          ...at(72, 352, 936),
+          ...at(72, 328, 936),
           ...displayStyle(44, data.accent, 700),
           lineHeight: 1.25,
         }}

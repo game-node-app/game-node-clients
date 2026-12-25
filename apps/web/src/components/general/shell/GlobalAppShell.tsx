@@ -174,7 +174,10 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           className={cn(
             // Phones keep a single 16px gutter (the shell `padding`); the Container's
             // own inline padding would double it.
-            "max-w-screen-xl max-md:!px-0 2xl:max-w-[110rem] 3xl:max-w-[130rem]",
+            "max-w-screen-xl 2xl:max-w-[110rem] 3xl:max-w-[130rem]",
+            // The reviews page cancels the shell padding for its full-bleed art,
+            // so there the Container's padding is the gutter.
+            pathname !== "/reviews" && "max-md:!px-0",
             pathname === "/reviews" && "min-[1800px]:max-w-[1760px]",
           )}
         >
