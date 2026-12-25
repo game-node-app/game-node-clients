@@ -3,13 +3,5 @@
  */
 
 export * from "./BlogPostsCategorySection";
-export * from "./BlogPostsFeatureBanner";
 export * from "./BlogPostsFeatured";
 export * from "./BlogPostsFeed";
-export * from "./BlogPostsHighlights";
-export * from "./BlogPostsLatest";
-export * from "./BlogPostsMeta";
-export * from "./BlogPostsReviews";
-export * from "./BlogPostsSectionHeader";
-export * from "./BlogPostsStory";
-export * from "./BlogSectionIcons";

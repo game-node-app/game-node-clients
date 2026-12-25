@@ -1,0 +1,11 @@
+.tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(var(--gn-brand-rgb), 0.18);
+  color: var(--gn-accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}

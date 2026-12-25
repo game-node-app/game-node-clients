@@ -1,0 +1,385 @@
+.page {
+  background: var(--gn-nav-canvas);
+  color: var(--gn-text);
+}
+.page a:focus-visible {
+  outline: 2px solid var(--gn-focus);
+  outline-offset: 4px;
+}
+.shell {
+  width: min(100% - 32px, 1270px);
+  margin-inline: auto;
+}
+
+/* Hero: the landing's artwork is the light behind the window. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: 72px;
+}
+.hero > header,
+.hero > .shell {
+  position: relative;
+}
+.heroArt {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: max(1440px, 100%);
+  max-width: none;
+  height: min(1180px, 92%);
+  object-fit: cover;
+  transform: translate(-50%, 6%);
+  mask-image: linear-gradient(var(--gn-media-scrim) 55%, transparent);
+  pointer-events: none;
+}
+/* Keeps the copy on a dark ground; the light stays on the right and below. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    var(--gn-nav-canvas) 0,
+    rgb(from var(--gn-nav-canvas) r g b / 0.86) 560px,
+    transparent 820px
+  );
+  pointer-events: none;
+}
+.heroCopy {
+  padding-block: 32px 48px;
+}
+.status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--gn-media-text);
+  color: var(--gn-text-on-brand);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.heroTitle {
+  margin-top: 20px;
+  max-width: 13ch;
+  font-size: clamp(44px, 6.4vw, 92px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.heroDescription {
+  max-width: 38em;
+  margin-top: 20px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.heroNote {
+  margin-top: 16px;
+  color: var(--gn-media-text-muted);
+  font-size: 14px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.section {
+  padding-block: 64px;
+}
+.splitHeader {
+  display: grid;
+  gap: 20px;
+}
+.title {
+  max-width: 17ch;
+  font-size: clamp(34px, 4.6vw, 64px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lede {
+  max-width: 52ch;
+  color: var(--gn-text-subtle);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* Stores: the compatibility table set as a type specimen. */
+.stores {
+  width: 100%;
+  margin-top: 40px;
+  border-collapse: collapse;
+}
+.stores thead th {
+  padding: 0 0 12px;
+  color: var(--gn-text-subtle);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+}
+.stores thead th:first-child {
+  text-align: left;
+}
+.stores tbody tr {
+  border-top: 1px solid var(--gn-line);
+  transition: background-color 0.2s;
+}
+.stores tbody tr:last-child {
+  border-bottom: 1px solid var(--gn-line);
+}
+.stores tbody th {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: center;
+  padding-block: 14px;
+  font-weight: 400;
+  text-align: left;
+}
+.storeIcon img,
+.storeIcon svg {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.storeName {
+  font-size: clamp(22px, 3.6vw, 46px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.storeDetail {
+  grid-column: 2;
+  color: var(--gn-text-subtle);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.stores td {
+  width: 72px;
+  text-align: center;
+}
+.stores td svg {
+  display: inline-block;
+}
+.supported {
+  color: var(--gn-brand);
+}
+.unsupported {
+  color: var(--gn-line-strong);
+}
+
+.monthGrid {
+  display: grid;
+  gap: 32px;
+  margin-top: 40px;
+}
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--gn-line);
+  border-radius: 12px;
+}
+.monthSide {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+.cardTitle {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.cardText {
+  margin-top: 10px;
+  color: var(--gn-text-subtle);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.extras {
+  display: grid;
+  gap: 16px;
+  margin-top: 40px;
+}
+.extra {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  overflow: hidden;
+  padding: 28px 28px 0;
+  border: 1px solid var(--gn-line);
+  border-radius: 16px;
+  background: var(--gn-panel);
+}
+.extraCopy {
+  max-width: 44ch;
+}
+.extraVisual {
+  margin-top: auto;
+}
+.extraVisual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--gn-line-strong);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.ledger {
+  display: grid;
+  gap: 40px;
+  margin-top: 48px;
+}
+.ledgerTitle {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--gn-text);
+  font-size: 22px;
+  font-weight: 600;
+}
+.ledger > div + div .ledgerTitle {
+  border-color: var(--gn-brand);
+}
+.ledger ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ledger li {
+  padding-block: 16px;
+  border-bottom: 1px solid var(--gn-line);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.source {
+  margin-top: 32px;
+  color: var(--gn-text-subtle);
+  font-size: 16px;
+}
+.source a {
+  color: var(--gn-text);
+  text-decoration: underline;
+  text-decoration-color: var(--gn-brand);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.closing {
+  padding-block: 72px 96px;
+}
+.closingTitle {
+  max-width: 14ch;
+  margin-bottom: 24px;
+  font-size: clamp(42px, 7.2vw, 104px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@media (min-width: 48em) {
+  .stores tbody th {
+    grid-template-columns: 32px minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 16px;
+  }
+  .storeDetail {
+    grid-column: 3;
+    font-size: 16px;
+  }
+  .stores td {
+    width: 132px;
+  }
+  .stores tbody tr:hover {
+    background: var(--gn-surface);
+  }
+  .ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+  }
+}
+@media (min-width: 62em) {
+  .hero {
+    padding-bottom: 120px;
+  }
+  .hero::before {
+    background: linear-gradient(
+      100deg,
+      var(--gn-nav-canvas) 22%,
+      rgb(from var(--gn-nav-canvas) r g b / 0.8) 42%,
+      transparent 68%
+    );
+  }
+  .heroCopy {
+    padding-block: 16px 48px;
+  }
+  .heroDescription {
+    max-width: 30em;
+  }
+  .section {
+    padding-block: 120px;
+  }
+  .splitHeader {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: end;
+  }
+  .stores,
+  .monthGrid,
+  .extras {
+    margin-top: 64px;
+  }
+  .monthGrid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .extras {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .extra {
+    padding: 36px 36px 0;
+  }
+  .extra[data-extra="palette"] .extraVisual {
+    height: 320px;
+  }
+  .extra[data-extra="saves"] {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    gap: 48px;
+  }
+  /* Only the end of the dialog: the history of the copies. */
+  .extra[data-extra="saves"] .extraVisual {
+    flex: 0 0 56%;
+  }
+  .extra[data-extra="saves"] img {
+    aspect-ratio: 870 / 500;
+    object-fit: cover;
+    object-position: 50% 82%;
+  }
+  .closing {
+    padding-block: 120px 160px;
+  }
+}
+
+/* One entrance, on load. */
+@media (prefers-reduced-motion: no-preference) {
+  .heroWindow {
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(48px);
+  }
+}

@@ -37,10 +37,6 @@ import {
   type PostDraftGame,
 } from "./usePostDraft";
 import { FeedNoticeMessage } from "./FeedNoticeMessage";
-import {
-  useNodeDashState,
-  type NodeDashState,
-} from "../nodeDash/useNodeDashState";
 
 /** Past this scroll the composer's place in the feed is out of sight. */
 const OFF_SCREEN_SCROLL = 200;
@@ -69,7 +65,6 @@ export interface FeedComposerInternalValue {
   handleCaptureDraftPublished: (
     captures: CaptureUploadAcceptedDto[],
   ) => void;
-  nodeDash: NodeDashState;
   /** It was opened on the website with the reader far down the page. */
   openedAway: boolean;
 }
@@ -124,7 +119,6 @@ export function FeedComposerProvider({
     files: [],
   });
   const [uploadedCaptureIds, setUploadedCaptureIds] = useState<string[]>([]);
-  const nodeDash = useNodeDashState();
   const [openedAway, setOpenedAway] = useState(false);
   const [captureInitialFiles, setCaptureInitialFiles] = useState<File[]>([]);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -203,15 +197,6 @@ export function FeedComposerProvider({
 
   const openCapture = () => {
     openCaptureWithFiles([]);
-  };
-
-  const openNodeDash = () => {
-    if (!userId) {
-      void redirectToAuth();
-      return;
-    }
-    rememberWhereOpened();
-    nodeDash.open();
   };
 
   const requestClose = () => {
@@ -335,7 +320,6 @@ export function FeedComposerProvider({
     previousUserIdRef.current = userId;
     openerRef.current = null;
     closeNow();
-    nodeDash.reset();
     // oxlint-disable-next-line react/exhaustive-deps -- reset only when the viewer changes
   }, [userId]);
 
@@ -496,7 +480,6 @@ export function FeedComposerProvider({
     mode,
     openPost,
     openCapture,
-    openNodeDash,
     requestClose,
     publishCount,
   };
@@ -520,7 +503,6 @@ export function FeedComposerProvider({
     setMode,
     openCapturePicker,
     handleCaptureDraftPublished,
-    nodeDash,
     openedAway,
   };
 

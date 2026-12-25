@@ -46,7 +46,7 @@ const LandingFooter = () => {
           <SimpleGrid cols={{ base: 2, sm: 3 }} spacing={24}>
             <Stack>
               <Text fw={600}>{t("landing.presentation.product")}</Text>
-              <Anchor href="#features">
+              <Anchor component={Link} href="/#features">
                 {t("landing.presentation.features")}
               </Anchor>
               <Anchor component={Link} href="/premium">
@@ -55,7 +55,10 @@ const LandingFooter = () => {
               <Anchor component={Link} href="/mcp">
                 GameNode + AI
               </Anchor>
-              <Anchor href="https://play.google.com/store/apps/details?id=app.gamenode">
+              <Anchor component={Link} href="/desktop">
+                GameNode Desktop
+              </Anchor>
+              <Anchor component={Link} href="/downloads">
                 {t("landing.presentation.downloads")}
               </Anchor>
               <Anchor component={Link} href="/blog">

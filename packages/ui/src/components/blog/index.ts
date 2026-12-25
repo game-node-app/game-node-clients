@@ -9,7 +9,6 @@ export * from "./BlogPostsNavHeader";
 export * from "./BlogPostTagBadges";
 export * from "./BlogPostTags";
 export * from "./constants";
-export * from "./homeSections";
 export * from "./RecentBlogPostsCarousel";
 export * from "./RecentBlogPostsSection";
 export * from "./card/index";

@@ -1,10 +1,9 @@
 import { ActionIcon, Tooltip } from "@mantine/core";
-import { IconPhoto, IconStar, IconUser } from "@tabler/icons-react";
+import { IconPhoto, IconUser } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { CaptureDraftComposer } from "#@/components/captures/upload/CaptureUploadModal";
-import { NodeDash } from "#@/components/feed/nodeDash/NodeDash";
 import { cn, useRouter } from "#@/util";
 import { useFeedComposer } from "./FeedComposerContext";
 import { useFeedComposerController } from "./FeedComposerProvider";
@@ -73,9 +72,7 @@ function FeedQuickBarContent({
   collapsed?: boolean;
 }) {
   const { t } = useTranslation();
-  const { mode, openPost, openCapture, openNodeDash, requestClose } =
-   
-    useFeedComposer();
+  const { mode, openPost, openCapture, requestClose } = useFeedComposer();
   const internal = useFeedComposerController();
 
   if (!collapsed && layout === "web" && (mode === "post" || mode === "capture")) {
@@ -115,16 +112,6 @@ function FeedQuickBarContent({
           ) : null}
         </section>
       </div>
-    );
-  }
-
-  if (!collapsed && internal.nodeDash.opened && mode === "closed") {
-    return (
-      <NodeDash
-        state={internal.nodeDash}
-        layout={layout}
-        defaultGame={internal.fixedGame}
-      />
     );
   }
 
@@ -170,20 +157,6 @@ function FeedQuickBarContent({
             </ActionIcon>
           </Tooltip>
         )}
-        <Tooltip label={t("feed.composer.nodeDash")}>
-          <ActionIcon
-            variant={"subtle"}
-            color={"gray"}
-            radius={"xl"}
-            size={32}
-            className={"group-data-[compact]/quickbar:scale-85"}
-            aria-label={t("feed.composer.nodeDash")}
-            data-slot={"feed-quickbar-node-dash"}
-            onClick={openNodeDash}
-          >
-            <IconStar size={18} aria-hidden />
-          </ActionIcon>
-        </Tooltip>
       </div>
     </div>
   );
@@ -196,13 +169,11 @@ export function FeedQuickBar({
   className,
 }: FeedQuickBarProps) {
   const { mode } = useFeedComposer();
-  const { nodeDash, openedAway } = useFeedComposerController();
+  const { openedAway } = useFeedComposerController();
 
   let view = "bar";
   if (layout === "web" && (mode === "post" || mode === "capture")) {
     view = mode;
-  } else if (nodeDash.opened && mode === "closed") {
-    view = "node-dash";
   }
   // Its place in the feed is off screen, so the card opens under the feed tabs.
   const floating = pinned && openedAway && view !== "bar";

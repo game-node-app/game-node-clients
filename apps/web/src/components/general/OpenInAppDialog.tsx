@@ -21,6 +21,8 @@ const EXCLUDED_ROUTES = [
   "/",
   "/about",
   "/premium",
+  "/desktop",
+  "/downloads",
   "/tos",
   "/privacy",
   "/auth",
@@ -51,14 +53,10 @@ const OpenInAppDialog = () => {
   });
 
   const [opened, { close, open }] = useDisclosure();
+  const isExcludedRoute = EXCLUDED_ROUTES.includes(router.pathname);
 
   useEffect(() => {
-    if (
-      !isFirstRender &&
-      onMobile &&
-      !EXCLUDED_ROUTES.includes(router.pathname) &&
-      !hasBeenClosed
-    ) {
+    if (!isFirstRender && onMobile && !isExcludedRoute && !hasBeenClosed) {
       open();
     }
   }, [
@@ -66,13 +64,14 @@ const OpenInAppDialog = () => {
     isFirstRender,
     onMobile,
     open,
-    router.pathname,
+    isExcludedRoute,
     setHasBeenClosed,
   ]);
 
   return (
     <Drawer
-      opened={opened}
+      // An open drawer must not follow the user back to an excluded route.
+      opened={opened && !isExcludedRoute}
       onClose={() => {
         close();
         setHasBeenClosed(true);

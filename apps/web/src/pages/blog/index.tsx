@@ -3,13 +3,9 @@ import { Stack } from "@mantine/core";
 import {
   BLOG_CATEGORY_POSTS_LIMIT,
   BLOG_FEATURED_POSTS_LIMIT,
-  BLOG_HIGHLIGHTS_POSTS_LIMIT,
-  BLOG_REVIEWS_POSTS_LIMIT,
-  BLOG_LATEST_POSTS_LIMIT,
   BlogPostsFeed,
   BlogPostsLayout,
   blogPostsOptions,
-  pickBlogHomeCategories,
   blogTagsOptions,
 } from "@repo/ui";
 import { dehydrate, QueryClient } from "@tanstack/react-query";
@@ -23,33 +19,24 @@ export const getServerSideProps = async ({
   const queryClient = new QueryClient();
   const language = (locale ?? "en") as SupportedLanguage;
   const tagsQuery = blogTagsOptions(language);
-  const prefetchPosts = (dto: Parameters<typeof blogPostsOptions>[0]) =>
-    queryClient.prefetchQuery(blogPostsOptions(dto, language));
   await Promise.all([
-    prefetchPosts({ limit: BLOG_FEATURED_POSTS_LIMIT }),
-    prefetchPosts({
-      limit: BLOG_LATEST_POSTS_LIMIT,
-      offset: BLOG_FEATURED_POSTS_LIMIT,
-    }),
-    prefetchPosts({ tag: "review", limit: BLOG_REVIEWS_POSTS_LIMIT }),
-    queryClient.prefetchQuery(tagsQuery).then(() => {
-      const { tabs, columns } = pickBlogHomeCategories(
-        (queryClient.getQueryData(tagsQuery.queryKey) ?? []).map(
-          ({ id }) => id,
-        ),
-      );
-      return Promise.all([
-        // Only the first tab is open on arrival.
-        ...tabs
-          .slice(0, 1)
-          .map((tag) =>
-            prefetchPosts({ tag, limit: BLOG_HIGHLIGHTS_POSTS_LIMIT }),
+    queryClient.prefetchQuery(
+      blogPostsOptions({ limit: BLOG_FEATURED_POSTS_LIMIT }, language),
+    ),
+    queryClient
+      .prefetchQuery(tagsQuery)
+      .then(() =>
+        Promise.all(
+          (queryClient.getQueryData(tagsQuery.queryKey) ?? []).map(({ id }) =>
+            queryClient.prefetchQuery(
+              blogPostsOptions(
+                { tag: id, limit: BLOG_CATEGORY_POSTS_LIMIT },
+                language,
+              ),
+            ),
           ),
-        ...columns.map((tag) =>
-          prefetchPosts({ tag, limit: BLOG_CATEGORY_POSTS_LIMIT }),
         ),
-      ]);
-    }),
+      ),
   ]);
 
   return {
@@ -62,12 +49,12 @@ export const getServerSideProps = async ({
 const BlogLandingPage = () => {
   const { t } = useTranslation();
   return (
-    <Stack className="w-full">
+    <Stack className="mx-auto lg:px-4 lg:py-8">
       <OpenGraph
         title={t("seo.blog.title")}
         description={t("seo.blog.description")}
       />
-      <BlogPostsLayout title={t("navigation.blog")} bleed>
+      <BlogPostsLayout title={t("navigation.blog")}>
         <BlogPostsFeed />
       </BlogPostsLayout>
     </Stack>

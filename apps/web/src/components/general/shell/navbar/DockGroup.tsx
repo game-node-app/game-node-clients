@@ -11,14 +11,10 @@ interface Props {
  */
 export function DockGroup({ label, collapsed, children }: Props) {
   return (
-    <div className="group/dock-group flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       {collapsed ? (
         // same height as the open title, so the icons stay put when switching
-        <div
-          aria-hidden="true"
-          // the first divider lines up with the blog bar border; the icons do not move
-          className="flex h-[14px] items-center group-first/dock-group:-translate-y-[15px]"
-        >
+        <div aria-hidden="true" className="flex h-[14px] items-center">
           <div className="h-px w-full bg-nav-border" />
         </div>
       ) : (

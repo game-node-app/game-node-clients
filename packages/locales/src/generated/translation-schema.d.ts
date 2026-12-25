@@ -108,6 +108,10 @@ export type TranslationSchema = {
           title: string;
           description: string;
         };
+        desktop: {
+          title: string;
+          description: string;
+        };
       };
     };
     library: {
@@ -986,14 +990,7 @@ export type TranslationSchema = {
   };
   blog: {
     about: string;
-    sections: {
-      fromArchive: string;
-      highlights: string;
-      latest: string;
-    };
     buttons: {
-      previous: string;
-      next: string;
       browseBlog: string;
       seeMore: string;
     };
@@ -8489,7 +8486,6 @@ export type TranslationSchema = {
       deletedTitle: string;
       replace: string;
       remove: string;
-      nodeDash: string;
       review: string;
     };
     discard: {
@@ -8546,7 +8542,6 @@ export type TranslationSchema = {
       post: string;
       capture: string;
       camera: string;
-      nodeDash: string;
     };
     promo: {
       wrapped: {
@@ -8579,40 +8574,183 @@ export type TranslationSchema = {
         action: string;
       };
     };
-    nodeDash: {
-      title: string;
-      score: string;
-      placeholder: string;
-      noGame: string;
-      publishError: string;
-      criteria: {
-        direction: string;
-        narrative: string;
-        art: string;
-        music: string;
-        audio: string;
-      };
-      background: string;
-      backgrounds: {
-        art: string;
-        photo: string;
-        video: string;
-      };
-      upload: {
-        photo: string;
-        video: string;
-      };
-      noArt: string;
-      photoError: string;
-      videoHint: string;
-      exportVideo: string;
-      videoError: string;
-    };
     likedBy: {
       prefix: string;
       and: string;
       others_one: string;
       others_other: string;
+    };
+  };
+  desktop: {
+    meta: {
+      title: string;
+      description: string;
+    };
+    nav: string;
+    soon: string;
+    actions: {
+      discord: string;
+      github: string;
+      details: string;
+    };
+    hero: {
+      status: string;
+      title: string;
+      description: string;
+      note: string;
+      imageAlt: string;
+    };
+    stores: {
+      title: string;
+      description: string;
+      columns: {
+        source: string;
+        windows: string;
+        linux: string;
+      };
+      yes: string;
+      no: string;
+      rows: {
+        steam: {
+          name: string;
+          detail: string;
+        };
+        epic: {
+          name: string;
+          detail: string;
+        };
+        gog: {
+          name: string;
+          detail: string;
+        };
+        xbox: {
+          name: string;
+          detail: string;
+        };
+        drmFree: {
+          name: string;
+          detail: string;
+        };
+        heroic: {
+          name: string;
+          detail: string;
+        };
+        packages: {
+          name: string;
+          detail: string;
+        };
+      };
+    };
+    night: {
+      title: string;
+      play: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+      recap: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+      diary: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+      profile: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+    };
+    month: {
+      title: string;
+      description: string;
+      sessionTitle: string;
+      sessionDescription: string;
+      monthAlt: string;
+      sessionAlt: string;
+    };
+    extras: {
+      title: string;
+      draw: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+      palette: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+      saves: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+    };
+    privacy: {
+      title: string;
+      description: string;
+      stays: {
+        title: string;
+        sessions: string;
+        notes: string;
+        saves: string;
+        logins: string;
+      };
+      goes: {
+        title: string;
+        ids: string;
+        library: string;
+        total: string;
+        captures: string;
+      };
+      source: string;
+      sourceLink: string;
+    };
+    closing: {
+      title: string;
+      description: string;
+      account: string;
+      downloads: string;
+    };
+    teaser: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      announcement: string;
+    };
+    about: {
+      eyebrow: string;
+      title: string;
+      description: string;
+    };
+  };
+  downloads: {
+    meta: {
+      title: string;
+      description: string;
+    };
+    title: string;
+    description: string;
+    android: {
+      title: string;
+      description: string;
+      cta: string;
+      ios: string;
+      alt: string;
+    };
+    web: {
+      title: string;
+      description: string;
+      cta: string;
+      alt: string;
+    };
+    desktop: {
+      title: string;
+      description: string;
     };
   };
 };

@@ -5,7 +5,6 @@ import {
   IconChevronRight,
   IconPencil,
   IconPhoto,
-  IconStar,
 } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import { cn } from "#@/util";
@@ -15,7 +14,6 @@ export interface FeedCreateSheetProps {
   onClose: () => void;
   onPost: () => void;
   onCapture: () => void;
-  onNodeDash: () => void;
   onTakePhoto: (files: File[]) => void;
 }
 
@@ -73,7 +71,6 @@ export function FeedCreateSheet({
   onClose,
   onPost,
   onCapture,
-  onNodeDash,
   onTakePhoto,
 }: FeedCreateSheetProps) {
   const { t } = useTranslation();
@@ -220,15 +217,6 @@ export function FeedCreateSheet({
             icon={<IconPhoto size={20} aria-hidden />}
             title={t("feed.create.capture")}
             onClick={handleCapture}
-          />
-          <CreateOption
-            slot={"feed-create-option-node-dash"}
-            icon={<IconStar size={20} aria-hidden />}
-            title={t("feed.create.nodeDash")}
-            onClick={() => {
-              onClose();
-              onNodeDash();
-            }}
           />
           <CreateOption
             slot={"feed-create-option-camera"}

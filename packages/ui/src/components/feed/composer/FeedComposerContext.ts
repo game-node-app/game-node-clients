@@ -14,8 +14,6 @@ export interface FeedComposerContextValue {
   openPost: (prefill?: FeedComposerPrefill) => void;
   /** Opens the capture draft; signed-out visitors go to login instead. */
   openCapture: () => void;
-  /** Opens the Node Dash panel in the feed; signed-out visitors go to login instead. */
-  openNodeDash: () => void;
   /** Closes, asking first when a draft would be lost. */
   requestClose: () => void;
   /** Grows by one after each confirmed publish, so the feed can scroll up. */
@@ -26,7 +24,6 @@ export const FeedComposerContext = createContext<FeedComposerContextValue>({
   mode: "closed",
   openPost: () => {},
   openCapture: () => {},
-  openNodeDash: () => {},
   requestClose: () => {},
   publishCount: 0,
 });

@@ -16,6 +16,7 @@ const ABOUT_SECTION_IDS = {
   ai: "ai",
   daily: "daily",
   mobileApp: "mobile-app",
+  desktopApp: "desktop-app",
   premium: "premium",
 } as const;
 

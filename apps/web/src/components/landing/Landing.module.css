@@ -17,6 +17,32 @@
   line-height: 1.2;
   font-weight: 600;
 }
+.announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-bottom: 24px;
+  padding: 7px 14px 7px 8px;
+  border: 1px solid var(--gn-line-strong);
+  border-radius: 999px;
+  background: var(--gn-nav-canvas);
+  color: var(--gn-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  transition: border-color 0.2s;
+}
+.announcement svg {
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.announcement:hover {
+  border-color: var(--gn-brand);
+}
+.announcement:hover svg {
+  transform: translateX(3px);
+}
 .mockups {
   position: relative;
   width: min(100%, 958px);
@@ -334,7 +360,11 @@
   border: 1px solid #292929;
   border-radius: 18px;
   background:
-    radial-gradient(60% 80% at 100% 0%, rgba(var(--gn-brand-rgb), 0.2), transparent),
+    radial-gradient(
+      60% 80% at 100% 0%,
+      rgba(var(--gn-brand-rgb), 0.2),
+      transparent
+    ),
     #090909;
 }
 .chat {
@@ -375,7 +405,13 @@
 
 .marquee {
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
 }
 .marqueeTrack {
   display: flex;
