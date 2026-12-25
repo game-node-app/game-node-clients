@@ -8,7 +8,7 @@ const BlogPostsPage = () => {
   return (
     <AppPage title={t("navigation.blog")}>
       <Stack className={"w-full mb-8 mt-3"}>
-        <BlogPostsLayout bleed>
+        <BlogPostsLayout>
           <BlogPostsFeed />
         </BlogPostsLayout>
       </Stack>

@@ -1,21 +1,24 @@
 import { BlogPostsNavHeader } from "#@/components";
-import { BLOG_CONTAINER_CLASS } from "#@/components/blog/constants";
-import { Stack } from "@mantine/core";
+import { Stack, Title } from "@mantine/core";
 import { PropsWithChildren } from "react";
 
 interface Props extends PropsWithChildren {
-  /** Page heading for screen readers and search engines; the category bar stands in for it visually. */
+  /** Page heading above the category tabs; omit where the app bar already shows one. */
   title?: string;
-  /** The page lays out its own width, to run sections from edge to edge. */
-  bleed?: boolean;
 }
 
-const BlogPostsLayout = ({ title, bleed = false, children }: Props) => (
-  <Stack className={"w-full"} gap={bleed ? 0 : undefined}>
-    {title && <h1 className="sr-only">{title}</h1>}
-    <BlogPostsNavHeader />
-    {bleed ? children : <div className={BLOG_CONTAINER_CLASS}>{children}</div>}
-  </Stack>
-);
+const BlogPostsLayout = ({ title, children }: Props) => {
+  return (
+    <Stack className={"w-full"}>
+      {title && (
+        <Title order={1} className="text-foreground text-3xl font-extrabold">
+          {title}
+        </Title>
+      )}
+      <BlogPostsNavHeader />
+      {children}
+    </Stack>
+  );
+};
 
 export { BlogPostsLayout };

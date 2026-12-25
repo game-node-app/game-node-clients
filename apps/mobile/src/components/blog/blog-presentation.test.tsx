@@ -48,9 +48,9 @@ vi.mock("../../../../../packages/ui/src/components", async () => ({
   ...(await import("../../../../../packages/ui/src/components/blog/constants")),
   useBlogPost: () => reading.query,
   useBlogPosts: () => reading.categoryQuery,
+  BlogPostCard: ({ post }: { post: BlogArticleDto }) => <p>{post.title}</p>,
   CenteredLoading: () => <span>Loading</span>,
   UserAvatarGroup: () => null,
-  BlogPostDate: () => null,
   BlogPostTags: () => null,
   BlogPostReviewInfo: ({ reviewInfo }: { reviewInfo: { rating: number } }) => (
     <span>Rating {reviewInfo.rating}</span>

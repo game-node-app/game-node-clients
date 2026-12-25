@@ -954,14 +954,7 @@
   },
   "blog": {
     "about": "About the blog",
-    "sections": {
-      "fromArchive": "From the archive",
-      "highlights": "More highlights",
-      "latest": "Latest stories"
-    },
     "buttons": {
-      "previous": "Previous story",
-      "next": "Next story",
       "browseBlog": "Browse blog",
       "seeMore": "See more"
     },
