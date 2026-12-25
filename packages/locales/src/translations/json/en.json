@@ -1683,8 +1683,14 @@
     }
   },
   "comment": {
+    "actions": {
+      "reply": "Reply",
+      "showReplies_one": "Show {{count}} reply",
+      "showReplies_other": "Show {{count}} replies",
+      "moreReplies": "Show more replies"
+    },
     "labels": {
-      "replyingTo": "Replying to {{username}}'s comment"
+      "replyingTo": "Replying to @{{username}}"
     },
     "messages": {
       "confirmRemove": "Are you sure you want to remove this comment?",
@@ -1693,7 +1699,8 @@
       "submitted": "Successfully submitted your comment!"
     },
     "placeholders": {
-      "writeComment": "Write a comment about this..."
+      "writeComment": "Write a comment about this...",
+      "reply": "Post your reply"
     },
     "remove": "Remove comment",
     "titles": {

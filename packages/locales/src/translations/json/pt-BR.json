@@ -1683,8 +1683,14 @@
     }
   },
   "comment": {
+    "actions": {
+      "reply": "Responder",
+      "showReplies_one": "Mostrar {{count}} resposta",
+      "showReplies_other": "Mostrar {{count}} respostas",
+      "moreReplies": "Mostrar mais respostas"
+    },
     "labels": {
-      "replyingTo": "Respondendo ao comentário de {{username}}"
+      "replyingTo": "Respondendo a @{{username}}"
     },
     "messages": {
       "confirmRemove": "Tem certeza de que deseja remover este comentário?",
@@ -1693,7 +1699,8 @@
       "submitted": "Comentário enviado com sucesso!"
     },
     "placeholders": {
-      "writeComment": "Escreva um comentário sobre isso..."
+      "writeComment": "Escreva um comentário sobre isso...",
+      "reply": "Poste sua resposta"
     },
     "remove": "Remover comentário",
     "titles": {

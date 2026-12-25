@@ -306,7 +306,7 @@ export function GameCaptureCard({
           className={cn(
             "inline-flex shrink-0 items-center gap-1 rounded-full text-[12px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
             capture.isLikedByViewer
-              ? "text-brand-5"
+              ? "text-brand"
               : "text-dimmed-1 hover:text-foreground",
           )}
         >

@@ -1,0 +1,88 @@
+{
+  "package": {
+    "name": "@repo/comment-icons",
+    "version": "0.0.0"
+  },
+  "framework": "react",
+  "style": "./icon-style.json",
+  "icons": [
+    {
+      "name": "comment-reply",
+      "label": "Responder",
+      "group": "comments",
+      "tags": [
+        "comment"
+      ],
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M12 4c4.42 0 8 3.25 8 7.5S16.42 19 12 19c-1.2 0-2.35-.23-3.37-.66L4 20l1.45-4.2A7.1 7.1 0 0 1 4 11.5C4 7.25 7.58 4 12 4z"
+        }
+      ]
+    },
+    {
+      "name": "comment-like",
+      "label": "Curtir",
+      "group": "comments",
+      "tags": [
+        "comment"
+      ],
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M12 20C6.5 16.6 4 13.3 4 9.8a4.3 4.3 0 0 1 4.3-4.3c1.6 0 2.9.8 3.7 2.1.8-1.3 2.1-2.1 3.7-2.1A4.3 4.3 0 0 1 20 9.8c0 3.5-2.5 6.8-8 10.2z"
+        }
+      ]
+    },
+    {
+      "name": "comment-like-filled",
+      "label": "Curtido",
+      "group": "comments",
+      "tags": [
+        "comment"
+      ],
+      "shapes": [
+        {
+          "type": "path",
+          "d": "M12 20C6.5 16.6 4 13.3 4 9.8a4.3 4.3 0 0 1 4.3-4.3c1.6 0 2.9.8 3.7 2.1.8-1.3 2.1-2.1 3.7-2.1A4.3 4.3 0 0 1 20 9.8c0 3.5-2.5 6.8-8 10.2z",
+          "paint": "fill"
+        },
+        {
+          "type": "path",
+          "d": "M12 20C6.5 16.6 4 13.3 4 9.8a4.3 4.3 0 0 1 4.3-4.3c1.6 0 2.9.8 3.7 2.1.8-1.3 2.1-2.1 3.7-2.1A4.3 4.3 0 0 1 20 9.8c0 3.5-2.5 6.8-8 10.2z"
+        }
+      ]
+    },
+    {
+      "name": "comment-more",
+      "label": "Mais opções",
+      "group": "comments",
+      "tags": [
+        "comment"
+      ],
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 5,
+          "cy": 12,
+          "r": 1.6,
+          "paint": "fill"
+        },
+        {
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 1.6,
+          "paint": "fill"
+        },
+        {
+          "type": "circle",
+          "cx": 19,
+          "cy": 12,
+          "r": 1.6,
+          "paint": "fill"
+        }
+      ]
+    }
+  ]
+}

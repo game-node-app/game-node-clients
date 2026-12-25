@@ -558,7 +558,7 @@
 }
 
 .actionButton[data-liked="true"] {
-  color: var(--gn-brand-4);
+  color: var(--gn-brand);
 }
 
 .actionButton:focus-visible {

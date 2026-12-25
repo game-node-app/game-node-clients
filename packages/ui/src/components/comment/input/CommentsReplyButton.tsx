@@ -1,36 +1,27 @@
-import { UserComment } from "#@/components";
-import { useCommentsContext } from "#@/components/comment/view/context.ts";
-import { ActionIcon } from "@mantine/core";
-import { IconMessageReply } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { CommentReplyIcon } from "#@/components/comment/icons/comment-reply";
+import { UnstyledButton } from "@mantine/core";
+import { useTranslation } from "@repo/locales";
 
 interface Props {
-  comment: UserComment;
-  /** Replaces the default reply icon. */
-  icon?: ReactNode;
+  /** Number of replies; hidden when zero. */
+  count?: number;
+  onClick: () => void;
 }
 
-const CommentsReplyButton = ({ comment, icon }: Props) => {
-  const context = useCommentsContext();
-
-  if (comment.childOfId != undefined) {
-    return null;
-  }
+const CommentsReplyButton = ({ count = 0, onClick }: Props) => {
+  const { t } = useTranslation();
 
   return (
-    <ActionIcon
-      variant={"subtle"}
-      size={"xl"}
-      color={"var(--gn-text)"}
-      onClick={() => {
-        context.updateContext({
-          repliedCommentId: comment.id,
-          repliedCommentProfileUserId: comment.profileUserId,
-        });
-      }}
+    <UnstyledButton
+      onClick={onClick}
+      aria-label={t("comment.actions.reply")}
+      className={
+        "text-muted hover:text-accent flex min-h-9 items-center gap-1.5 px-1.5"
+      }
     >
-      {icon ?? <IconMessageReply />}
-    </ActionIcon>
+      <CommentReplyIcon size={18} />
+      {count > 0 && <span className={"text-[13px]"}>{count}</span>}
+    </UnstyledButton>
   );
 };
 

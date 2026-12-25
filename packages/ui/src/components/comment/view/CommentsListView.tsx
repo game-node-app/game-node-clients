@@ -2,7 +2,8 @@ import {
   useComments,
   UseCommentsProps,
 } from "#@/components/comment/hooks/useComments";
-import { useRenderedComments } from "#@/components/comment/hooks/useRenderedComments";
+import { sortCommentsByDate } from "#@/components/comment/util/sortCommentsByDate";
+import { CommentsThreadListView } from "#@/components/comment/view/CommentsThreadListView";
 import { GameViewPagination } from "#@/components/game/view/GameViewPagination";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
 import { LoadingOverlay, Stack, Text } from "@mantine/core";
@@ -29,11 +30,7 @@ const CommentsListView = ({ emptyMessage, ...hookProps }: Props) => {
     limit: COMMENTS_LIST_VIEW_DEFAULT_LIMIT,
   });
 
-  const items = useRenderedComments({
-    data: commentsQuery.data?.data || [],
-    sourceId: hookProps.sourceId,
-    sourceType: hookProps.sourceType,
-  });
+  const comments = sortCommentsByDate(commentsQuery.data?.data ?? []);
 
   const hasNextPage =
     commentsQuery.data != undefined &&
@@ -42,12 +39,23 @@ const CommentsListView = ({ emptyMessage, ...hookProps }: Props) => {
   const shouldShowPagination =
     commentsQuery.data != undefined && (offsetAsPage !== 1 || hasNextPage);
   return (
-    <Stack className={"w-full h-full relative"}>
+    <Stack className={"relative h-full w-full gap-0"}>
       {commentsQuery.isError && (
         <CenteredErrorMessage message={t("comment.messages.fetchError")} />
       )}
       <LoadingOverlay visible={commentsQuery.isLoading} />
-      {items}
+      {comments.length > 0 && (
+        <div className={"border-line border-t"}>
+          {comments.map((comment) => (
+            <CommentsThreadListView
+              key={comment.id}
+              comment={comment}
+              sourceId={hookProps.sourceId}
+              sourceType={hookProps.sourceType}
+            />
+          ))}
+        </div>
+      )}
       {emptyMessage && commentsQuery.data?.data.length === 0 && offset === 0 && (
         <Text className={"text-muted py-6 text-center text-sm"}>
           {emptyMessage}

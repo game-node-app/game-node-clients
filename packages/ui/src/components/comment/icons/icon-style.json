@@ -1,0 +1,88 @@
+{
+  "name": "gamenode-line",
+  "grid": 24,
+  "live": 20,
+  "paint": "stroke",
+  "stroke": {
+    "width": 2,
+    "linecap": "round",
+    "linejoin": "round"
+  },
+  "radius": {
+    "outer": 2,
+    "inner": 1
+  },
+  "prefix": "gnc",
+  "tones": {
+    "line": {
+      "fallback": "currentColor",
+      "fallbackOpacity": 1
+    }
+  },
+  "palette": {
+    "light": {
+      "default": {
+        "line": "#52525B"
+      },
+      "hover": {
+        "line": "#18181B"
+      },
+      "active": {
+        "line": "#C8401C"
+      },
+      "disabled": {
+        "line": "#8E8E98"
+      }
+    },
+    "dark": {
+      "default": {
+        "line": "#828282"
+      },
+      "hover": {
+        "line": "#FFFFFF"
+      },
+      "active": {
+        "line": "#F15025"
+      },
+      "disabled": {
+        "line": "#3D3D3D"
+      }
+    }
+  },
+  "sizes": [
+    16,
+    18,
+    20
+  ],
+  "darkMode": "class",
+  "darkSelector": [
+    "[data-theme=\"gamenode\"]",
+    ".dark"
+  ],
+  "context": {
+    "font": "Roboto, sans-serif",
+    "radius": 8,
+    "brand": "#F15025",
+    "onBrand": "#000000",
+    "surface": "#F1F1F3",
+    "sidebar": "#E9E9EC",
+    "text": "#18181B",
+    "border": "#C4C4CA",
+    "surfaceDark": "#111111",
+    "sidebarDark": "#161616",
+    "textDark": "#FFFFFF",
+    "borderDark": "#2A2A2A"
+  },
+  "rationale": [
+    {
+      "decision": "linha 2px, pontas redondas, grade 24",
+      "because": "o app usa Tabler (tra\u00e7o 2) em 430 arquivos",
+      "source": ".icon-work/scan.json"
+    },
+    {
+      "decision": "currentColor, ativo em --gn-brand",
+      "because": "cores v\u00eam do tema",
+      "source": "packages/ui/src/theme/generated/themes.css:36"
+    }
+  ]
+}
