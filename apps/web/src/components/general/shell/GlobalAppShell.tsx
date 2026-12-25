@@ -172,7 +172,9 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
         <Container
           fluid
           className={cn(
-            "max-w-screen-xl 2xl:max-w-[110rem] 3xl:max-w-[130rem]",
+            // Phones keep a single 16px gutter (the shell `padding`); the Container's
+            // own inline padding would double it.
+            "max-w-screen-xl max-md:!px-0 2xl:max-w-[110rem] 3xl:max-w-[130rem]",
             pathname === "/reviews" && "min-[1800px]:max-w-[1760px]",
           )}
         >

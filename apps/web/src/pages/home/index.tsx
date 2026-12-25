@@ -597,10 +597,10 @@ const V5HomePage = () => {
   );
 
   return (
-    // Cancels the shell Container's 16px inline padding so the composition can
+    // From `md`, cancels the shell Container's 16px inline padding so the composition can
     // use the container width: up to 1408px below `2xl`, 1760px at `2xl` and
     // 2080px at `3xl` (main 896 + gap 48 + side 336 at the base width).
-    <div className={"-mx-4"}>
+    <div className={"md:-mx-4"}>
       <BackToTopButton />
       {variant === "loading" ? (
         <HomeV5LoadingSkeleton />
