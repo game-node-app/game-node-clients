@@ -400,17 +400,30 @@ describe("mobile Home V5 composition", () => {
     ).toBe("loading");
   });
 
-  it("renders a neutral skeleton while the library summary is loading", () => {
+  it("renders the hero and keeps it mounted while the library summary loads", () => {
     mocks.userId = "user-1";
     mocks.libraryLoading = true;
-    renderHome();
+    const { rerender } = renderHome();
 
-    expect(screen.getByTestId("home-v5-skeleton")).toBeTruthy();
-    expect(sections()).toEqual([]);
+    expect(screen.queryByTestId("home-v5-skeleton")).toBeNull();
+    expect(screen.getByTestId("home-v5-sections-skeleton")).toBeTruthy();
+    expect(sections()).toEqual(["hero"]);
+    const hero = document.querySelector("[data-section='hero']");
+    // Its dialogs would close if the library turns out to be a small one.
+    expect(hero?.closest("[inert]")).toBeTruthy();
     expect(
       document
         .querySelector("[data-home-v5-topbar]")
         ?.getAttribute("data-home-v5-topbar"),
     ).toBe("loading");
+
+    mocks.libraryLoading = false;
+    mocks.libraryTotal = 12;
+    rerender(<HomePage />);
+
+    expect(document.querySelector("[data-section='hero']")).toBe(hero);
+    expect(hero?.closest("[inert]")).toBeNull();
+    expect(screen.queryByTestId("home-v5-sections-skeleton")).toBeNull();
+    expect(sections()).toContain("daily");
   });
 });

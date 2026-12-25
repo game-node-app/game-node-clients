@@ -208,6 +208,13 @@ const ABOUT_FEATURE_INDEX_ITEMS: readonly AboutFeatureIndexItem[] = [
     href: `#${ABOUT_SECTION_IDS.mobileApp}`,
   },
   {
+    id: "desktop",
+    titleKey: "about.index.items.desktop.title",
+    descriptionKey: "about.index.items.desktop.description",
+    icon: aboutAsset("icon-desktop.svg"),
+    href: `#${ABOUT_SECTION_IDS.desktopApp}`,
+  },
+  {
     id: "notifications",
     titleKey: "about.index.items.notifications.title",
     descriptionKey: "about.index.items.notifications.description",

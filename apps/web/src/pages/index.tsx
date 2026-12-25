@@ -22,6 +22,9 @@ import { SupporterSection } from "@/components/landing/SupporterSection";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { SITE_URL } from "@/util/seo";
+import { DesktopTeaser } from "@/components/desktop/DesktopTeaser";
+import { SoonTag } from "@/components/desktop/SoonTag";
+import { IconArrowRight } from "@tabler/icons-react";
 
 // Below-the-fold community marquee pulls in RichTextContent (Tiptap/ProseMirror),
 // so keep its chunk out of the initial bundle.
@@ -87,7 +90,12 @@ const Home = () => {
           fetchPriority="high"
         />
         <LandingHeader />
-        <Container size={1302} pt={76}>
+        <Container size={1302} pt={{ base: 24, md: 40 }}>
+          <Link href="/desktop" className={styles.announcement}>
+            <SoonTag />
+            {t("desktop.teaser.announcement")}
+            <IconArrowRight size={16} aria-hidden />
+          </Link>
           <Title order={1} className={styles.headline}>
             {t("landing.presentation.heroTitle")}
           </Title>
@@ -315,6 +323,7 @@ const Home = () => {
             ))}
           </Box>
         </Container>
+        <DesktopTeaser />
         <Container
           component="section"
           id="ai"

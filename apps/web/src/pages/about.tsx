@@ -4,6 +4,7 @@ import { AboutAiSection } from "@/components/about/AboutAiSection";
 import { AboutBeyondLibrarySection } from "@/components/about/AboutBeyondLibrarySection";
 import { AboutCommunitySection } from "@/components/about/AboutCommunitySection";
 import { AboutConnectionsSection } from "@/components/about/AboutConnectionsSection";
+import { AboutDesktopAppSection } from "@/components/about/AboutDesktopAppSection";
 import { AboutFeatureIndex } from "@/components/about/AboutFeatureIndex";
 import { AboutFinalCta } from "@/components/about/AboutFinalCta";
 import { AboutHero } from "@/components/about/AboutHero";
@@ -48,6 +49,7 @@ const AboutPage = () => {
         <AboutConnectionsSection />
         <AboutAiSection />
         <AboutBeyondLibrarySection />
+        <AboutDesktopAppSection />
         <AboutMobileAppSection />
         <AboutPremiumSection />
         <AboutSupportersWall />

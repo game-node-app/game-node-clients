@@ -31,6 +31,7 @@ export function RecapMosaicCard(props: RecapCardProps) {
     getRecapCardData(props, "mosaic");
   const cream = RECAP_COLORS.cream;
   const ground = RECAP_COLORS.ground;
+  const hoursSize = fitFontSize(hours, 960, 240);
 
   const facts = [
     { label: t("mobile.wrapped.card.topGenre"), value: genre },
@@ -69,8 +70,10 @@ export function RecapMosaicCard(props: RecapCardProps) {
 
       <div
         style={{
-          ...at(52, 190, 970),
-          ...displayStyle(fitFontSize(hours, 960, 240), accent),
+          // Sits on the "played" line whatever size the total is set in.
+          ...at(52, 416 - Math.round(hoursSize * 0.84), 970),
+          ...displayStyle(hoursSize, accent),
+          lineHeight: 1,
           letterSpacing: "-0.05em",
           whiteSpace: "nowrap",
         }}

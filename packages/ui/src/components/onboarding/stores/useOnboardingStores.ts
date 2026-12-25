@@ -15,6 +15,7 @@ import {
 import { getConnectionName } from "#@/components/connections/util/getConnectionName";
 import { invalidateLibraryContentQueries } from "#@/components/library/util/invalidateLibraryContentQueries";
 import { createErrorNotification, trackEvent } from "#@/util";
+import { getProviderPrivacyUrl } from "#@/components/importer/util/importerFormat";
 import type { OnboardingStoreState } from "../types";
 
 /** Polling of a first sync: a few seconds apart, for a bounded time. */
@@ -33,6 +34,25 @@ export const isSyncFailureOutcome = isConnectionSyncFailureOutcome;
 
 /** Whether the store has to be authenticated again before it can sync. */
 export const requiresReauth = isConnectionReauthRequired;
+
+/**
+ * Privacy page that can unblock a failed row: the store refused to expose the
+ * library, so retrying alone keeps failing until the user makes it public.
+ */
+export function getStorePrivacyUrl(
+  row: Pick<StoreConnectionRow, "type" | "state" | "connection">,
+): string | null {
+  if (
+    row.state !== "error" ||
+    requiresReauth(row.connection) ||
+    row.connection?.lastSyncOutcome !==
+      OwnUserConnectionDto.lastSyncOutcome.UNAVAILABLE
+  ) {
+    return null;
+  }
+
+  return getProviderPrivacyUrl(row.type, row.connection.sourceUserId);
+}
 
 /**
  * State of one store row, derived only from real connection data. Polling that
@@ -137,6 +157,10 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
   // of stores still syncing, so a finished sync (or a store just connected)
   // starts a fresh budget without resetting state from an effect.
   const [pollRun, setPollRun] = useState({ key: "", count: 0 });
+  // Retries the server has not answered yet: their rows already read as syncing.
+  const [retryingTypes, setRetryingTypes] = useState<UserConnectionDto.type[]>(
+    [],
+  );
 
   const availableQuery = useQuery({
     queryKey: ["connections", "available"],
@@ -192,7 +216,9 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
         name: getConnectionName(provider.type),
         provider,
         connection,
-        state: getStoreState(connection, { isPollingSuspended }),
+        state: retryingTypes.includes(provider.type)
+          ? "syncing"
+          : getStoreState(connection, { isPollingSuspended }),
       });
     }
 
@@ -205,12 +231,19 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
         name: getConnectionName(connection.type),
         provider: undefined,
         connection,
-        state: getStoreState(connection, { isPollingSuspended }),
+        state: retryingTypes.includes(connection.type)
+          ? "syncing"
+          : getStoreState(connection, { isPollingSuspended }),
       });
     }
 
     return result;
-  }, [availableQuery.data, connectionsQuery.data, isPollingSuspended]);
+  }, [
+    availableQuery.data,
+    connectionsQuery.data,
+    isPollingSuspended,
+    retryingTypes,
+  ]);
 
   const isSyncing = rows.some((row) => row.state === "syncing");
   const shouldPoll = hasPendingSync && pollCount < STORES_MAX_POLLS;
@@ -292,6 +325,7 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
   };
 
   const retrySync = async (type: UserConnectionDto.type) => {
+    setRetryingTypes((types) => [...types, type]);
     try {
       await ConnectionsService.connectionsControllerRetrySyncV1(type);
 
@@ -301,6 +335,8 @@ export function useOnboardingStores(): UseOnboardingStoresResult {
       await queryClient.invalidateQueries({ queryKey: ["connections", "own"] });
     } catch (error) {
       createErrorNotification(error as Error);
+    } finally {
+      setRetryingTypes((types) => types.filter((item) => item !== type));
     }
   };
 

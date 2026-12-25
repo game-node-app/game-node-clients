@@ -14,7 +14,10 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WrappedRecapScreen } from "../../../../../packages/ui/src/components/wrapped/WrappedRecapScreen";
-import { getRecapPreviewScale } from "../../../../../packages/ui/src/components/wrapped/card/recapCardFormats";
+import {
+  getRecapPreviewBox,
+  getRecapPreviewScale,
+} from "../../../../../packages/ui/src/components/wrapped/card/recapCardFormats";
 
 const mocks = vi.hoisted(() => ({
   summary: undefined as unknown,
@@ -418,9 +421,30 @@ describe("getRecapPreviewScale", () => {
     expect(getRecapPreviewScale(5000, "feed", 5000)).toBe(1);
   });
 
-  it("does not scale before the container is measured", () => {
-    expect(getRecapPreviewScale(0, "story")).toBe(1);
+  it("never lays out the native size before the container is measured", () => {
+    expect(getRecapPreviewScale(0, "story")).toBe(0);
   });
+});
+
+describe("getRecapPreviewBox", () => {
+  // The placeholder has to match the card for every container it can get.
+  it.each([
+    ["story", 380, 400],
+    ["story", 200, 900],
+    ["feed", 380, 400],
+    ["feed", 5000, 5000],
+  ] as const)(
+    "matches the fitted %s card in a %ipx container up to %ipx tall",
+    (format, container, maxHeight) => {
+      const { width, aspectRatio } = getRecapPreviewBox(format, maxHeight);
+      const px = Number(/, ([\d.]+)px\)$/.exec(width)![1]);
+      const [w, h] = aspectRatio.split(" / ").map(Number);
+      const scale = getRecapPreviewScale(container, format, maxHeight);
+
+      expect(Math.min(container, px)).toBeCloseTo(w! * scale);
+      expect((Math.min(container, px) * h!) / w!).toBeCloseTo(h! * scale);
+    },
+  );
 });
 
 describe("WrappedRecapScreen", () => {

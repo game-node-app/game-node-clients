@@ -138,6 +138,8 @@ function GameRow({
   );
 }
 
+const HOURS_TOP = 710;
+
 /**
  * Aura (Story, 1080x1920): a warm brand-colored glow on the dark ground behind
  * a tilted row of the top four covers, the hours as a huge accent figure and
@@ -169,6 +171,8 @@ export function RecapAuraCard({
     custom,
   );
   const hoursSize = fitFontSize(hoursText, 960, 380);
+  // Follows the figure's size, so a long total (set smaller) does not leave a hole under it.
+  const playedTop = HOURS_TOP + Math.round(hoursSize * 0.84) + 30;
 
   const facts = [
     {
@@ -258,7 +262,7 @@ export function RecapAuraCard({
 
       <div
         style={{
-          ...at(56, 650, 980),
+          ...at(56, HOURS_TOP, 980),
           ...displayStyle(hoursSize, accent, 800),
           letterSpacing: "-0.045em",
           lineHeight: 1,
@@ -269,7 +273,7 @@ export function RecapAuraCard({
       </div>
       <div
         style={{
-          ...at(64, 1030, 940),
+          ...at(64, playedTop, 940),
           ...displayStyle(66, RECAP_COLORS.cream, 700),
           letterSpacing: "-0.02em",
           lineHeight: 1.1,
@@ -282,7 +286,7 @@ export function RecapAuraCard({
         <RecapChange
           percent={figures.changePercent}
           size={24}
-          style={{ ...at(64, 1200), width: "fit-content" }}
+          style={{ ...at(64, playedTop + 170), width: "fit-content" }}
         />
       )}
 

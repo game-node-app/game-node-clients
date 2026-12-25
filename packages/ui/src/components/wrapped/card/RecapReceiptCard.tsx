@@ -1,3 +1,4 @@
+import { GameNodeLogo } from "#@/components/general/GameNodeLogo";
 import { RecapArt } from "#@/components/wrapped/card/RecapArt";
 import {
   at,
@@ -81,9 +82,12 @@ export function RecapReceiptCard(props: RecapCardProps) {
             boxShadow: `0 40px 90px ${RECAP_COLORS.ink}99`,
           }}
         >
-          <div style={{ ...displayStyle(84, ink), textAlign: "center" }}>
-            GameNode
-          </div>
+          {/* Always the dark-lettered wordmark: the paper is light under every theme. */}
+          <GameNodeLogo
+            onLight
+            className={""}
+            style={{ display: "block", width: 260, margin: "0 auto 16px" }}
+          />
           <div
             style={{
               ...monoStyle(26, ink, false),

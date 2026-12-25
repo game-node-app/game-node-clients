@@ -128,6 +128,11 @@ export function HomeV5Hero({
     ? (getGameArtUrl(focused, ImageSize.FULL_HD) ??
       getSizedImageUrl(getCoverUrl(focused), ImageSize.FULL_HD))
     : undefined;
+  // Phones never need the 1920px file, whatever their pixel density.
+  const phoneBackdrop = focused
+    ? (getGameArtUrl(focused, ImageSize.SCREENSHOT_BIG) ??
+      getSizedImageUrl(getCoverUrl(focused), ImageSize.SCREENSHOT_BIG))
+    : undefined;
   // Only crossfade covers after the first paint (same reasoning as ConsoleHero).
   const [initialBackdrop] = useState<string | undefined>(() => backdrop);
   const shouldAnimateBackdrop =
@@ -232,12 +237,15 @@ export function HomeV5Hero({
               className={classes.backdrop}
               data-animate={shouldAnimateBackdrop || undefined}
             >
-              <img
-                className={classes.backdropImage}
-                src={backdrop}
-                alt=""
-                fetchPriority="high"
-              />
+              <picture>
+                <source media="(max-width: 600px)" srcSet={phoneBackdrop} />
+                <img
+                  className={classes.backdropImage}
+                  src={backdrop}
+                  alt=""
+                  fetchPriority="high"
+                />
+              </picture>
             </div>
           )}
           <div className={classes.verticalScrim} />

@@ -256,8 +256,8 @@ const GameInfoPage = ({
       <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-2 lg:gap-4 2xl:max-w-none">
         {/* Below `md` there is no Dock and the shell gutter is symmetric, so the
             hero is full-bleed like in the mobile app: edge to edge and up
-            behind the see-through topbar. `-mx-8`/`+4rem` give back the two
-            16 px gutters (AppShell `padding` and the Container), and the top
+            behind the see-through topbar. `-mx-4`/`+2rem` give back the
+            16 px gutter (AppShell `padding`), and the top
             margin cancels the topbar, `main`'s padding and this page's `mt-4`,
             so the art starts at the top of the viewport. The tab panels keep
             the page gutter, and the console (Xbox) hero already draws its own
@@ -266,7 +266,7 @@ const GameInfoPage = ({
           (experience === "console" ? (
             <GameInfoViewPresenter id={idAsNumber} />
           ) : (
-            <div className="max-md:-mx-8 max-md:mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+1rem))] max-md:w-[calc(100%+4rem)]">
+            <div className="max-md:-mx-4 max-md:mt-[calc(-1*(var(--app-shell-header-offset,0px)+var(--app-shell-padding,0px)+1rem))] max-md:w-[calc(100%+2rem)]">
               <GameInfoViewPresenter id={idAsNumber} />
             </div>
           ))}

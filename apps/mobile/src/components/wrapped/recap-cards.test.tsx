@@ -135,6 +135,16 @@ describe("RecapCardPreview", () => {
     expect(frame.style.height).toBe("450px");
   });
 
+  it("has its fitted size before the resize observer answers", () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(270);
+
+    const frame = renderPreview("story").parentElement!.parentElement!;
+
+    expect(frame.style.width).toBe("270px");
+    expect(frame.style.height).toBe("480px");
+    vi.restoreAllMocks();
+  });
+
   it("limits a Story preview in height", () => {
     mocks.width = 1500;
 

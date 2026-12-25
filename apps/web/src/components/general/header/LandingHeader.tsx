@@ -2,6 +2,7 @@ import { Anchor, Button, Container, Group, Menu } from "@mantine/core";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useTranslation } from "@repo/locales";
+import { SoonTag } from "@/components/desktop/SoonTag";
 import styles from "@/components/general/header/LandingHeader.module.css";
 
 const LandingHeader = () => {
@@ -11,16 +12,14 @@ const LandingHeader = () => {
     { href: "/about", label: t("landing.presentation.about") },
     { href: "/premium", label: t("landing.presentation.premium") },
     { href: "/mcp", label: t("mcp.title") },
-    {
-      href: "https://play.google.com/store/apps/details?id=app.gamenode",
-      label: t("landing.presentation.downloads"),
-    },
+    { href: "/desktop", label: t("desktop.nav"), soon: true },
+    { href: "/downloads", label: t("landing.presentation.downloads") },
     { href: "/blog", label: t("landing.presentation.blog") },
   ];
   return (
     <Container component="header" size={1302} py={32}>
       <Group justify="space-between" wrap="nowrap">
-        <Group gap={48} wrap="nowrap">
+        <Group className={styles.start} wrap="nowrap">
           <Link href="/" aria-label="GameNode">
             <img
               src="/img/landing/41a07.svg"
@@ -32,10 +31,10 @@ const LandingHeader = () => {
           <Group
             component="nav"
             visibleFrom="md"
-            gap={40}
+            className={styles.nav}
             aria-label={t("landing.presentation.menu")}
           >
-            {links.map(({ href, label }) => (
+            {links.map(({ href, label, soon }) => (
               <Anchor
                 component={Link}
                 c="var(--gn-text)"
@@ -46,6 +45,12 @@ const LandingHeader = () => {
                 className={href === pathname ? styles.active : undefined}
               >
                 {label}
+                {soon && (
+                  <>
+                    {" "}
+                    <SoonTag />
+                  </>
+                )}
               </Anchor>
             ))}
           </Group>
@@ -79,7 +84,7 @@ const LandingHeader = () => {
               </Button>
             </Menu.Target>
             <Menu.Dropdown>
-              {links.map(({ href, label }) => (
+              {links.map(({ href, label, soon }) => (
                 <Menu.Item
                   component={Link}
                   href={href}
@@ -88,6 +93,12 @@ const LandingHeader = () => {
                   className={href === pathname ? styles.active : undefined}
                 >
                   {label}
+                  {soon && (
+                    <>
+                      {" "}
+                      <SoonTag />
+                    </>
+                  )}
                 </Menu.Item>
               ))}
               <Menu.Item component={Link} href="/home" prefetch={false}>

@@ -1,0 +1,33 @@
+.section {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+  width: min(100% - 48px, 1200px);
+  margin-inline: auto;
+  padding-block: 56px;
+  scroll-margin-top: 24px;
+}
+.visual {
+  position: relative;
+}
+/* The same glow as the phones of the mobile section. */
+.visual::before {
+  content: "";
+  position: absolute;
+  inset: -18% 0;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(var(--gn-brand-rgb), 0.32),
+    rgba(var(--gn-brand-rgb), 0)
+  );
+}
+.visual img {
+  position: relative;
+}
+@media (min-width: 62em) {
+  .section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 56px;
+    padding-block: 80px;
+  }
+}
