@@ -1,7 +1,15 @@
 import React, { useEffect } from "react";
 import useOnMobile from "@/components/general/hooks/useOnMobile";
 import { useRouter } from "next/router";
-import { Anchor, Button, Divider, Drawer, Image, Stack } from "@mantine/core";
+import {
+  Anchor,
+  Button,
+  Drawer,
+  Group,
+  Image,
+  SimpleGrid,
+  Text,
+} from "@mantine/core";
 import {
   useDisclosure,
   useIsFirstRender,
@@ -69,31 +77,30 @@ const OpenInAppDialog = () => {
         setHasBeenClosed(true);
       }}
       withCloseButton
-      size="30vh"
+      // Height follows the content instead of a fixed share of the screen.
+      styles={{ content: { height: "auto" } }}
       radius="md"
       position={"bottom"}
-      title={t("app.betterInApp")}
+      title={
+        <Group wrap="nowrap" gap="sm">
+          <Image
+            src={"/img/main-logo.png"}
+            alt={""}
+            w={76}
+            h={40}
+            p={6}
+            fit={"contain"}
+            // The logo has white lettering: keep a dark tile on light themes.
+            bg={"var(--gn-media-scrim)"}
+            className={"shrink-0 rounded-md"}
+          />
+          <Text fw={500}>{t("app.betterInApp")}</Text>
+        </Group>
+      }
     >
-      <Stack className={"w-full items-center"}>
+      <SimpleGrid cols={2} spacing="sm" className={"items-center"}>
         <Anchor
-          href={
-            typeof window != "undefined"
-              ? window.location.href
-              : process.env.NEXT_PUBLIC_DOMAIN_WEBSITE
-          }
-          onClick={() => {
-            setHasBeenClosed(true);
-          }}
-        >
-          <Button size={"md"}>{t("app.openInApp")}</Button>
-        </Anchor>
-        <Divider
-          label={t("common.or")}
-          orientation={"horizontal"}
-          className={"w-full"}
-        />
-        <Anchor
-          className={"w-40"}
+          className={"w-36 justify-self-center"}
           href={
             "https://play.google.com/store/apps/details?id=app.gamenode&pcampaignid=web_share"
           }
@@ -103,7 +110,22 @@ const OpenInAppDialog = () => {
             alt={"Get it on Google Play badge"}
           />
         </Anchor>
-      </Stack>
+        <Button
+          component="a"
+          size={"md"}
+          fullWidth
+          href={
+            typeof window != "undefined"
+              ? window.location.href
+              : process.env.NEXT_PUBLIC_DOMAIN_WEBSITE
+          }
+          onClick={() => {
+            setHasBeenClosed(true);
+          }}
+        >
+          {t("app.openInApp")}
+        </Button>
+      </SimpleGrid>
     </Drawer>
   );
 };

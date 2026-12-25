@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { FeedHighlightsResponseDto } from '../models/FeedHighlightsResponseDto';
 import type { FeedResponseDto } from '../models/FeedResponseDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -55,6 +56,23 @@ export class FeedService {
                 'cursor': cursor,
                 'gameId': gameId,
                 'profileUserId': profileUserId,
+            },
+        });
+    }
+    /**
+     * Featured games and recent authors, the same on every page of the feed.
+     * @param criteria `following` limits the feed to the viewer and followed profiles
+     * @returns FeedHighlightsResponseDto
+     * @throws ApiError
+     */
+    public static feedControllerGetHighlightsV1(
+        criteria: 'all' | 'following' = 'all',
+    ): CancelablePromise<FeedHighlightsResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/feed/highlights',
+            query: {
+                'criteria': criteria,
             },
         });
     }

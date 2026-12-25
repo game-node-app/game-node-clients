@@ -1,16 +1,25 @@
+import { ActionIcon, Tooltip } from "@mantine/core";
 import { IconPhoto, IconUser } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { CaptureDraftComposer } from "#@/components/captures/upload/CaptureUploadModal";
-import { useRouter } from "#@/util";
+import { cn, useRouter } from "#@/util";
 import { useFeedComposer } from "./FeedComposerContext";
 import { useFeedComposerController } from "./FeedComposerProvider";
 import { PostComposer, PostComposerHeader } from "./PostComposer";
 import styles from "./PostComposer.module.css";
+import { useHideOnScrollDown } from "./useHideOnScrollDown";
+import { useViewTransition } from "./useViewTransition";
 
 export interface FeedQuickBarProps {
   layout: "web" | "mobile";
+  /**
+   * Keeps the collapsed bar under the feed tabs, turning minimal while
+   * scrolling down.
+   */
+  pinned?: boolean;
+  className?: string;
 }
 
 function QuickBarAvatar({ size }: { size: number }) {
@@ -55,13 +64,18 @@ function CaptureDraftPanel() {
   );
 }
 
-/** The composer entry of the feed; expands in place on the website. */
-export function FeedQuickBar({ layout }: FeedQuickBarProps) {
+function FeedQuickBarContent({
+  layout,
+  collapsed = false,
+}: Pick<FeedQuickBarProps, "layout"> & {
+  /** The open composer is elsewhere: keep showing the one-line bar. */
+  collapsed?: boolean;
+}) {
   const { t } = useTranslation();
   const { mode, openPost, openCapture, requestClose } = useFeedComposer();
   const internal = useFeedComposerController();
 
-  if (layout === "web" && (mode === "post" || mode === "capture")) {
+  if (!collapsed && layout === "web" && (mode === "post" || mode === "capture")) {
     return (
       <div className={"contents"}>
         {mode === "post" ? (
@@ -101,74 +115,108 @@ export function FeedQuickBar({ layout }: FeedQuickBarProps) {
     );
   }
 
-  if (layout === "mobile") {
-    return (
-      <div
-        className={
-          "border-line bg-paper-2 flex h-[60px] w-full items-center gap-2 rounded-xl border px-2"
-        }
-        data-slot={"feed-quickbar"}
-        data-layout={"mobile"}
-      >
-        <QuickBarAvatar size={36} />
-        <button
-          type={"button"}
-          className={
-            "bg-nav-canvas text-muted focus-visible:ring-focus h-11 min-w-0 flex-1 truncate rounded-lg px-3.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2"
-          }
-          data-slot={"feed-quickbar-field"}
-          onClick={() => openPost()}
-        >
-          {internal.placeholder}
-        </button>
-        {!internal.fixedGame && (
-          <button
-            type={"button"}
-            className={
-              "bg-brand-tint text-[var(--gn-brand-light-text)] focus-visible:ring-focus grid h-11 w-11 shrink-0 place-items-center rounded-lg focus-visible:outline-none focus-visible:ring-2"
-            }
-            aria-label={t("feed.composer.capture")}
-            data-slot={"feed-quickbar-capture"}
-            onClick={() => openCapture()}
-          >
-            <IconPhoto size={20} aria-hidden />
-          </button>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div
       className={
-        "border-line bg-paper-2 flex h-[68px] w-full items-center gap-2.5 rounded-xl border px-4"
+        "border-line bg-paper-2 focus-within:border-line-strong flex w-full items-center gap-2 rounded-xl border px-2.5 py-1.5 transition-[padding,background-color,border-color] duration-300 group-data-[compact]/quickbar:rounded-full group-data-[compact]/quickbar:border-transparent group-data-[compact]/quickbar:py-0.5 motion-reduce:transition-none"
       }
       data-slot={"feed-quickbar"}
-      data-layout={"web"}
+      data-layout={layout}
     >
-      <QuickBarAvatar size={36} />
+      <span
+        className={
+          "flex shrink-0 transition-transform duration-300 group-data-[compact]/quickbar:scale-85 motion-reduce:transition-none"
+        }
+      >
+        <QuickBarAvatar size={32} />
+      </span>
       <button
         type={"button"}
         className={
-          "bg-nav-canvas text-muted focus-visible:ring-focus h-10 min-w-0 flex-1 truncate rounded-lg px-3.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2"
+          "text-muted hover:text-foreground focus-visible:ring-focus h-9 min-w-0 flex-1 cursor-text truncate rounded-lg text-left text-sm transition-[height] duration-300 focus-visible:outline-none focus-visible:ring-2 group-data-[compact]/quickbar:h-8 motion-reduce:transition-none"
         }
         data-slot={"feed-quickbar-field"}
         onClick={() => openPost()}
       >
         {internal.placeholder}
       </button>
-      {!internal.fixedGame && (
-        <button
-          type={"button"}
-          className={
-            "bg-brand-tint text-[var(--gn-brand-light-text)] focus-visible:ring-focus inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2"
-          }
-          data-slot={"feed-quickbar-capture"}
-          onClick={() => openCapture()}
-        >
-          <IconPhoto size={16} aria-hidden />
-          {t("feed.composer.capture")}
-        </button>
+      <div className={"flex shrink-0 items-center"}>
+        {!internal.fixedGame && (
+          <Tooltip label={t("feed.composer.capture")}>
+            <ActionIcon
+              variant={"subtle"}
+              color={"gray"}
+              radius={"xl"}
+              size={32}
+              className={"group-data-[compact]/quickbar:scale-85"}
+              aria-label={t("feed.composer.capture")}
+              data-slot={"feed-quickbar-capture"}
+              onClick={() => openCapture()}
+            >
+              <IconPhoto size={18} aria-hidden />
+            </ActionIcon>
+          </Tooltip>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The composer entry of the feed; expands in place on the website. */
+export function FeedQuickBar({
+  layout,
+  pinned = false,
+  className,
+}: FeedQuickBarProps) {
+  const { mode } = useFeedComposer();
+  const { openedAway } = useFeedComposerController();
+
+  let view = "bar";
+  if (layout === "web" && (mode === "post" || mode === "capture")) {
+    view = mode;
+  }
+  // Its place in the feed is off screen, so the card opens under the feed tabs.
+  const floating = pinned && openedAway && view !== "bar";
+  const ref = useViewTransition<HTMLDivElement>(floating ? "bar" : view);
+  const scrolledDown = useHideOnScrollDown(ref);
+  // Only the one-line bar stays put: an open composer is taller than the screen allows.
+  const sticky = pinned && (view === "bar" || floating);
+  const minimal = sticky && scrolledDown;
+
+  return (
+    <div
+      ref={ref}
+      data-compact={minimal || undefined}
+      className={cn(
+        "group/quickbar flex w-full flex-col",
+        sticky &&
+          "bg-body sticky top-[calc(var(--app-shell-header-offset,0px)+56px)] z-[80] -my-2 py-2 transition-[padding,margin] duration-300 motion-reduce:transition-none xl:top-[var(--feed-tabs-height,3.5rem)]",
+        // The height it loses comes back as margin, so the posts do not jump.
+        // Posts fade out under it instead of meeting a second divider.
+        minimal &&
+          "after:from-body mb-2 py-1.5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:to-transparent",
+        className,
+      )}
+    >
+      {floating ? (
+        <>
+          {/* Holds the bar's height, so opening the card moves no post. */}
+          <div className={"invisible"} inert>
+            <FeedQuickBarContent layout={layout} collapsed />
+          </div>
+          <div
+            className={cn(
+              "absolute inset-x-0 top-2 max-h-[calc(100dvh-var(--feed-tabs-height,3.5rem)-1.5rem)] overflow-y-auto rounded-xl shadow-2xl",
+              "transition-[opacity,translate] duration-300 starting:-translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+              className,
+            )}
+            data-slot={"feed-composer-floating"}
+          >
+            <FeedQuickBarContent layout={layout} />
+          </div>
+        </>
+      ) : (
+        <FeedQuickBarContent layout={layout} />
       )}
     </div>
   );

@@ -430,10 +430,12 @@ function fireHardwareBack() {
   return { next };
 }
 
-function openCreateSheet() {
-  fireEvent.click(
-    document.querySelector('[data-slot="feed-create-button"]') as HTMLElement,
-  );
+function openPostFromQuickBar() {
+  const field = document.querySelector(
+    '[data-slot="feed-quickbar-field"]',
+  ) as HTMLElement;
+  field.focus();
+  fireEvent.click(field);
 }
 
 beforeEach(() => {
@@ -703,70 +705,7 @@ describe("FeedComposerProvider + FeedQuickBar", () => {
 });
 
 describe("mobile feed composer", () => {
-  it("shows the Criar FAB only with a session", () => {
-    authState.userId = undefined;
-    const signedOut = renderProvider("mobile");
-    expect(
-      document.querySelector('[data-slot="feed-create-button"]'),
-    ).toBeNull();
-    signedOut.unmount();
-
-    authState.userId = "user-1";
-    renderProvider("mobile");
-    const fab = document.querySelector(
-      '[data-slot="feed-create-button"]',
-    ) as HTMLElement;
-    expect(fab).not.toBeNull();
-    expect(fab.textContent).toContain("Criar");
-  });
-
-  it("opens the create sheet with the three options and closes it on outside tap, Escape, back and swipe", () => {
-    renderProvider("mobile");
-    openCreateSheet();
-
-    const sheet = document.querySelector(
-      '[data-slot="feed-create-sheet"]',
-    ) as HTMLElement;
-    expect(sheet).not.toBeNull();
-    expect(sheet.textContent).toContain("Escrever post");
-    expect(sheet.textContent).toContain("Enviar capturas");
-    expect(sheet.textContent).toContain("Tirar foto");
-
-    fireEvent.click(
-      document.querySelector(
-        '[data-slot="feed-create-sheet-backdrop"]',
-      ) as HTMLElement,
-    );
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).toBeNull();
-
-    openCreateSheet();
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).toBeNull();
-
-    openCreateSheet();
-    const back = fireHardwareBack();
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).toBeNull();
-    expect(back.next).not.toHaveBeenCalled();
-
-    openCreateSheet();
-    const panel = document.querySelector(
-      '[data-slot="feed-create-sheet"]',
-    ) as HTMLElement;
-    fireEvent.touchStart(panel, { touches: [{ clientY: 100 }] });
-    fireEvent.touchMove(panel, { touches: [{ clientY: 220 }] });
-    fireEvent.touchEnd(panel);
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).toBeNull();
-  });
-
-  it("opens the mobile post screen from the quick bar field and the sheet Post option", () => {
+  it("opens the mobile post screen from the quick bar field", () => {
     renderProvider("mobile");
     fireEvent.click(
       document.querySelector('[data-slot="feed-quickbar-field"]') as HTMLElement,
@@ -781,15 +720,6 @@ describe("mobile feed composer", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.getByTestId("mode").textContent).toBe("closed");
 
-    openCreateSheet();
-    fireEvent.click(screen.getByRole("button", { name: "Escrever post" }));
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).toBeNull();
-    expect(screen.getByTestId("mode").textContent).toBe("post");
-    expect(
-      document.querySelector('[data-slot="mobile-post-composer"]'),
-    ).not.toBeNull();
   });
 
   it("keeps the post screen below Mantine modals, so the web phone layout shows its dialogs", () => {
@@ -822,7 +752,7 @@ describe("mobile feed composer", () => {
     }
   });
 
-  it("opens the capture flow from the photo button and from the sheet Captura option", () => {
+  it("opens the capture flow from the photo button", () => {
     renderProvider("mobile");
     fireEvent.click(
       document.querySelector(
@@ -835,49 +765,6 @@ describe("mobile feed composer", () => {
     ).not.toBeNull();
     fireEvent.click(screen.getByTestId("fake-mobile-capture-close"));
     expect(screen.getByTestId("mode").textContent).toBe("closed");
-    cleanup();
-
-    renderProvider("mobile");
-    openCreateSheet();
-    fireEvent.click(
-      document.querySelector(
-        '[data-slot="feed-create-option-capture"]',
-      ) as HTMLElement,
-    );
-    expect(screen.getByTestId("mode").textContent).toBe("capture");
-    expect(mobileCaptureState.props?.opened).toBe(true);
-  });
-
-  it("uses a capture=environment file input for Tirar foto and feeds the picked file to the capture flow", () => {
-    renderProvider("mobile");
-    openCreateSheet();
-
-    const input = document.querySelector(
-      '[data-slot="feed-create-camera-input"]',
-    ) as HTMLInputElement;
-    expect(input).not.toBeNull();
-    expect(input.type).toBe("file");
-    expect(input.getAttribute("accept")).toBe("image/*");
-    expect(input.getAttribute("capture")).toBe("environment");
-
-    const clickSpy = vi.spyOn(input, "click").mockImplementation(() => {});
-    fireEvent.click(screen.getByRole("button", { name: /Tirar foto/ }));
-    expect(clickSpy).toHaveBeenCalledTimes(1);
-    // Keep the sheet mounted while the OS camera picker is open; unmounting
-    // the input would cancel it before `change` can deliver the photo.
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).not.toBeNull();
-
-    const file = new File(["photo"], "camera.png", { type: "image/png" });
-    fireEvent.change(input, { target: { files: [file] } });
-
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).toBeNull();
-    expect(screen.getByTestId("mode").textContent).toBe("capture");
-    expect(mobileCaptureState.props?.opened).toBe(true);
-    expect(mobileCaptureState.props?.initialFiles).toEqual([file]);
   });
 
   it("closes the post screen with X when empty, and asks to discard when it has content", () => {
@@ -923,8 +810,7 @@ describe("mobile feed composer", () => {
 
   it("handles Android back layer by layer: discard dialog, then post screen", () => {
     renderProvider("mobile");
-    openCreateSheet();
-    fireEvent.click(screen.getByRole("button", { name: "Escrever post" }));
+    openPostFromQuickBar();
     fireEvent.click(screen.getByTestId("probe-set-post-text"));
 
     const first = fireHardwareBack();
@@ -950,8 +836,7 @@ describe("mobile feed composer", () => {
 
   it("closes only an open popover on Android back", () => {
     renderProvider("mobile");
-    openCreateSheet();
-    fireEvent.click(screen.getByRole("button", { name: "Escrever post" }));
+    openPostFromQuickBar();
     fireEvent.click(screen.getByTestId("probe-set-post-text"));
     const popover = document.createElement("div");
     popover.className = "mantine-Popover-dropdown";
@@ -991,8 +876,7 @@ describe("mobile feed composer", () => {
       id: "post-new",
     } as never);
     renderProvider("mobile");
-    openCreateSheet();
-    fireEvent.click(screen.getByRole("button", { name: "Escrever post" }));
+    openPostFromQuickBar();
     fireEvent.click(screen.getByTestId("open-post-c1"));
 
     const publish = document.querySelector(
@@ -1053,43 +937,9 @@ describe("mobile feed composer", () => {
     );
   });
 
-  it("makes the sheet and mobile post screen modal dialogs with focus trap and FAB focus restore", async () => {
+  it("makes the mobile post screen a modal dialog with focus trap and focus restore", async () => {
     renderProvider("mobile");
-    openCreateSheet();
-    const sheet = document.querySelector(
-      '[data-slot="feed-create-sheet"]',
-    ) as HTMLElement;
-    expect(sheet).toHaveAttribute("role", "dialog");
-    expect(sheet).toHaveAttribute("aria-modal", "true");
-    expect(sheet).toHaveAccessibleName("Criar");
-    expect(sheet.contains(document.activeElement)).toBe(true);
-
-    const firstOption = sheet.querySelector<HTMLElement>(
-      '[data-slot="feed-create-option-post"]',
-    );
-    const lastOption = sheet.querySelector<HTMLElement>(
-      '[data-slot="feed-create-option-camera"]',
-    );
-    firstOption?.focus();
-    expect(fireEvent.keyDown(firstOption!, { key: "Tab", shiftKey: true })).toBe(
-      false,
-    );
-    expect(lastOption).toHaveFocus();
-    expect(fireEvent.keyDown(lastOption!, { key: "Tab" })).toBe(false);
-    expect(firstOption).toHaveFocus();
-
-    fireEvent.keyDown(document.body, { key: "Escape" });
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
-    ).toBeNull();
-    await waitFor(() =>
-      expect(
-        document.querySelector('[data-slot="feed-create-button"]'),
-      ).toHaveFocus(),
-    );
-
-    openCreateSheet();
-    fireEvent.click(screen.getByRole("button", { name: "Escrever post" }));
+    openPostFromQuickBar();
     const overlay = document.querySelector(
       '[data-slot="mobile-post-composer"]',
     ) as HTMLElement;
@@ -1122,7 +972,7 @@ describe("mobile feed composer", () => {
     ).toBeNull();
     await waitFor(() =>
       expect(
-        document.querySelector('[data-slot="feed-create-button"]'),
+        document.querySelector('[data-slot="feed-quickbar-field"]'),
       ).toHaveFocus(),
     );
   });
@@ -1318,8 +1168,7 @@ describe("feed composer drafts lifetime", () => {
 
   it("resets every draft and closes everything when the viewer changes", () => {
     const view = renderProvider("mobile");
-    openCreateSheet();
-    fireEvent.click(screen.getByRole("button", { name: "Escrever post" }));
+    openPostFromQuickBar();
     fireEvent.click(screen.getByTestId("probe-set-post-text"));
     fireEvent.click(screen.getByTestId("open-post-c1"));
     expect(screen.getByTestId("mode").textContent).toBe("post");
@@ -1333,13 +1182,6 @@ describe("feed composer drafts lifetime", () => {
     expect(screen.getByTestId("probe-capture-flags").textContent).toBe("0:0");
     expect(
       document.querySelector('[data-slot="mobile-post-composer"]'),
-    ).toBeNull();
-
-    openCreateSheet();
-    authState.userId = "user-3";
-    view.rerenderCurrent();
-    expect(
-      document.querySelector('[data-slot="feed-create-sheet"]'),
     ).toBeNull();
   });
 

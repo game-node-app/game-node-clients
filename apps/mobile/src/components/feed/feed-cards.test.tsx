@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CapturesService,
@@ -189,7 +189,7 @@ describe("PostCaptureMosaic", () => {
     expect(screen.getByText("Revelar")).toBeTruthy();
   });
 
-  it("keeps a single image at its own ratio inside the maximum height, without cropping", () => {
+  it("keeps a tall single image edge to edge, capped at 4:5", () => {
     const { container } = renderFeed(
       <PostCaptureMosaic
         captures={[
@@ -208,11 +208,10 @@ describe("PostCaptureMosaic", () => {
     const mosaic = container.querySelector(
       '[data-slot="post-capture-mosaic"]',
     ) as HTMLElement;
-    // 900 / 1600 = 0.5625, not clamped to the 4:5 capture-card minimum.
-    expect(parseFloat(mosaic.style.aspectRatio)).toBeCloseTo(0.5625, 4);
-    expect(mosaic.style.maxWidth).toBe("354px");
+    expect(parseFloat(mosaic.style.aspectRatio)).toBeCloseTo(0.8, 4);
+    expect(mosaic.style.maxWidth).toBe("");
     const image = screen.getByAltText("Cena alta");
-    expect(image.className).toContain("object-contain");
+    expect(image.className).toContain("object-cover");
   });
 
   it("uses 16/13/13 veil type on a single large image and a compact scale in small tiles", () => {
@@ -404,7 +403,7 @@ describe("CaptureFeedCard", () => {
     ) as HTMLElement;
     expect(parseFloat(tallMedia.style.aspectRatio)).toBeCloseTo(0.8, 2);
     const img = second.getByAltText("Alta");
-    expect(img.className).toContain("object-contain");
+    expect(img.className).toContain("object-cover");
     expect(img.getAttribute("src")).toBe(IMAGE_URL);
   });
 
@@ -481,9 +480,9 @@ describe("CaptureFeedCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Próxima captura" }));
 
-    // Portrait media keeps the 4:5 capture-card minimum, now centered in its own box.
+    // Portrait media keeps the 4:5 capture-card minimum, at full width.
     expect(parseFloat(media().style.aspectRatio)).toBeCloseTo(0.8, 3);
-    expect(media().style.maxWidth).toBe("504px");
+    expect(media().style.maxWidth).toBe("");
   });
 
   it("shows the relative date for 7-30 days without collapsing to zero months", () => {
@@ -541,47 +540,23 @@ describe("PostFeedCard", () => {
     vi.unstubAllGlobals();
   });
 
-  it("shows 'Ler mais' only when the text overflows, recalculates on resize and opens the full post", async () => {
-    const spoiler = makeCapture({
-      id: "cap-spoiler",
-      caption: "Cena secreta",
-      viewerShouldBlur: true,
-      isSpoiler: true,
-    });
-    const normal = makeCapture({ id: "cap-normal", caption: "Cena normal" });
+  it("shows 'Ler mais' only when the text overflows, recalculates on resize and expands in place", async () => {
     const post = makePost({
       id: "post-text",
       content: "<p>Um texto comprido</p>",
-      profileUserId: "other-1",
-      captures: [normal, spoiler],
-      author: {
-        userId: "other-1",
-        username: "bob",
-        avatarUrl: null,
-        isSupporter: false,
-      },
     });
     const { container } = renderFeed(<PostFeedCard post={post} layout="web" />);
 
-    const readMore = await screen.findByRole("button", { name: "Ler mais" });
-    fireEvent.click(readMore);
+    fireEvent.click(await screen.findByRole("button", { name: "Ler mais" }));
 
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Um texto comprido")).toBeTruthy();
-    expect(
-      dialog.querySelector('[data-slot="post-capture-mosaic"]'),
-    ).toBeTruthy();
-    expect(within(dialog).getByAltText("Cena normal")).toBeTruthy();
-    // Spoiler captures stay veiled inside the full post dialog.
-    expect(within(dialog).getByText("Spoiler de Outer Wilds")).toBeTruthy();
-    expect(within(dialog).queryByAltText("Cena secreta")).toBeNull();
-    // Text stays clamped in the card; there is no inline expansion toggle.
-    const measure = container.querySelector(
+    const text = container.querySelector(
       '[data-slot="post-text"]',
     ) as HTMLElement;
-    expect(measure.getAttribute("data-expanded")).toBeNull();
-    expect(measure.style.maxHeight).not.toBe("");
-    expect(screen.queryByRole("button", { name: "Mostrar menos" })).toBeNull();
+    expect(text.style.maxHeight).toBe("");
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar menos" }));
+    expect(text.style.maxHeight).not.toBe("");
     cleanup();
 
     textOverflows = false;
@@ -593,6 +568,48 @@ describe("PostFeedCard", () => {
     expect(
       await screen.findByRole("button", { name: "Ler mais" }),
     ).toBeTruthy();
+  });
+
+  it("expands a few comments under the post and loads more on demand", async () => {
+    const findComments = vi
+      .spyOn(CommentService, "commentControllerFindAllCursorV1")
+      .mockResolvedValue({
+        data: [],
+        hasNextPage: true,
+        nextCursor: "next",
+        totalItems: 5,
+      } as never);
+    const post = makePost({ id: "post-comments" });
+    const { container } = renderFeed(<PostFeedCard post={post} layout="web" />);
+    expect(findComments).not.toHaveBeenCalled();
+
+    const toggle = screen.getByRole("button", { name: "Ver comentários" });
+    fireEvent.click(toggle);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Ver mais" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(findComments).toHaveBeenCalledTimes(2));
+    expect(findComments.mock.calls[1]).toEqual([
+      "post-comments",
+      "post",
+      "next",
+      3,
+    ]);
+
+    fireEvent.click(toggle);
+    // It stays mounted while the collapse animates.
+    await waitFor(() => {
+      const panel = container.querySelector('[data-slot="post-comments"]');
+      if (panel?.parentElement) {
+        // jsdom has no TransitionEvent, so the property is set by hand.
+        const end = new Event("transitionend", { bubbles: true });
+        Object.defineProperty(end, "propertyName", { value: "height" });
+        fireEvent(panel.parentElement, end);
+      }
+      expect(
+        container.querySelector('[data-slot="post-comments"]'),
+      ).toBeNull();
+    });
   });
 
   it("likes the post itself, never a capture inside it, and updates the feed cache", async () => {

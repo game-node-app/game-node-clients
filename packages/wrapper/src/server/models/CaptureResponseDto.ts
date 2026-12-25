@@ -63,6 +63,10 @@ export type CaptureResponseDto = {
     game?: CaptureGameSummaryDto | null;
     author?: CaptureAuthorSummaryDto | null;
     isLikedByViewer: boolean;
+    /**
+     * Up to two people the viewer follows who liked it; only in the feed
+     */
+    likedByFollowing?: Array<CaptureAuthorSummaryDto>;
     isSavedByViewer: boolean;
     isPinnedInShowcase: boolean;
     /**

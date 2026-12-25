@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { IconEyeOff, IconPhoto } from "@tabler/icons-react";
 import { useTranslation } from "@repo/locales";
 import type { CaptureResponseDto } from "@repo/wrapper/server";
@@ -7,7 +7,9 @@ import {
   formatCapturePlaytimeHours,
   getCaptureImageUrl,
 } from "../../captures/util/captureConstants";
-import { getRawCaptureRatio } from "./mediaRatio";
+import { useDoubleTapLike } from "../hooks/useDoubleTapLike";
+import { DoubleTapHeart } from "./DoubleTapHeart";
+import { getCaptureMediaRatio } from "./mediaRatio";
 
 export interface PostCaptureMosaicProps {
   captures: CaptureResponseDto[];
@@ -16,10 +18,9 @@ export interface PostCaptureMosaicProps {
   gameName?: string | null;
   /** Opens the viewer at the clicked capture index. */
   onOpen: (index: number) => void;
+  /** Double tap on a photo (mobile only); must never remove a like. */
+  onDoubleTapLike?: () => void;
 }
-
-// Phones get more room, so a 9:16 capture still fills the screen width.
-const SINGLE_IMAGE_MAX_HEIGHT = { web: 630, mobile: 720 } as const;
 
 /**
  * Capture grid of a post card: 1 image at its ratio, 2 side by side, 3 with a
@@ -34,10 +35,15 @@ export function PostCaptureMosaic({
   layout,
   gameName,
   onOpen,
+  onDoubleTapLike,
 }: PostCaptureMosaicProps) {
   const { t } = useTranslation();
   const [revealedIds, setRevealedIds] = useState<ReadonlySet<string>>(
     () => new Set(),
+  );
+
+  const { handleTap, heartKey } = useDoubleTapLike(
+    layout === "mobile" && !!onDoubleTapLike,
   );
 
   if (captures.length === 0) return null;
@@ -48,7 +54,11 @@ export function PostCaptureMosaic({
   const tiles = single ? captures : captures.slice(0, Math.min(total, 4));
   const coveredIndex = total > 4 ? 3 : -1;
 
-  const handleTileClick = (capture: CaptureResponseDto, index: number) => {
+  const handleTileClick = (
+    event: MouseEvent,
+    capture: CaptureResponseDto,
+    index: number,
+  ) => {
     if (capture.viewerShouldBlur && !revealedIds.has(capture.id)) {
       setRevealedIds((previous) => {
         const next = new Set(previous);
@@ -57,16 +67,16 @@ export function PostCaptureMosaic({
       });
       return;
     }
-    onOpen(index);
+    handleTap(
+      event,
+      capture.id,
+      () => onOpen(index),
+      () => onDoubleTapLike?.(),
+    );
   };
 
-  const singleRatio = single ? getRawCaptureRatio(captures[0]) : undefined;
-  // A portrait single image shrinks its width so the height stays within the
-  // maximum instead of cropping the top and bottom.
-  const singleMaxWidth =
-    single && singleRatio != null && singleRatio < 1
-      ? Math.round(SINGLE_IMAGE_MAX_HEIGHT[layout] * singleRatio)
-      : undefined;
+  // Full width: images taller than 4:5 are cropped here and whole in the viewer.
+  const singleRatio = single ? getCaptureMediaRatio(captures[0]) : undefined;
   const veilContainerClass = single
     ? "gap-1 p-2"
     : "gap-0.5 p-1";
@@ -93,20 +103,19 @@ export function PostCaptureMosaic({
         single
           ? cn(
               "bg-paper-3 border-line border",
-              layout === "web" ? "rounded-lg" : "rounded-none border-x-0",
-              singleMaxWidth != null && "mx-auto",
+              layout === "web" ? "rounded-lg" : "rounded-none border-0",
             )
           : cn(
               "grid gap-1",
               layout === "web"
                 ? "rounded-lg border border-line"
-                : "rounded-none border-y border-line",
+                : "rounded-none",
               total === 2 ? "grid-cols-2" : "grid-cols-2 grid-rows-2",
             ),
       )}
       style={
         single
-          ? { aspectRatio: singleRatio, maxWidth: singleMaxWidth }
+          ? { aspectRatio: singleRatio }
           : { aspectRatio: layout === "web" ? "630 / 332" : "390 / 222" }
       }
     >
@@ -140,11 +149,11 @@ export function PostCaptureMosaic({
           <button
             key={capture.id}
             type={"button"}
-            onClick={() => handleTileClick(capture, index)}
+            onClick={(event) => handleTileClick(event, capture, index)}
             // Under the veil the visible text names the button: it reveals, not opens.
             aria-label={veiled ? undefined : label}
             className={cn(
-              "group focus-visible:ring-focus bg-paper-3 relative min-h-0 min-w-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset",
+              "group focus-visible:ring-focus bg-paper-3 relative touch-manipulation min-h-0 min-w-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset",
               total === 3 && index === 0 && "row-span-2",
             )}
           >
@@ -183,7 +192,7 @@ export function PostCaptureMosaic({
                 draggable={false}
                 className={cn(
                   "pointer-events-none h-full w-full select-none transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none",
-                  single ? "object-contain" : "object-cover",
+                  "object-cover",
                 )}
               />
             ) : (
@@ -204,6 +213,7 @@ export function PostCaptureMosaic({
           </button>
         );
       })}
+      <DoubleTapHeart playKey={heartKey} />
     </div>
   );
 }

@@ -7,13 +7,14 @@ import {
 describe("capture reply", () => {
   it("reaches only the composer of that capture, until it unmounts", () => {
     const listener = vi.fn();
+    const target = { commentId: "comment-1", username: "lamarck" };
     const unsubscribe = onCaptureReply("a", listener);
 
-    requestCaptureReply("b", "lamarck");
-    requestCaptureReply("a", "lamarck");
+    requestCaptureReply("b", target);
+    requestCaptureReply("a", target);
     unsubscribe();
-    requestCaptureReply("a", "lamarck");
+    requestCaptureReply("a", target);
 
-    expect(listener.mock.calls).toEqual([["lamarck"]]);
+    expect(listener.mock.calls).toEqual([[target]]);
   });
 });

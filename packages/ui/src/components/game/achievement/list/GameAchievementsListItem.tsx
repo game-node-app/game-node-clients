@@ -1,3 +1,4 @@
+import { getAchievementIconUrl } from "#@/components/game/achievement/util/getAchievementIconUrl";
 import {
   ACHIEVEMENT_TROPHY_COLORS,
   formatAchievementDate,
@@ -88,7 +89,7 @@ const GameAchievementsListItem = ({
       >
         {achievement.iconUrl ? (
           <Image
-            src={achievement.iconUrl}
+            src={getAchievementIconUrl(achievement.iconUrl)}
             alt={achievement.name}
             className="size-full object-cover"
           />

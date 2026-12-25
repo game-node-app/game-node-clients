@@ -1,10 +1,10 @@
 import {
   ActivityFeedTabValue,
-  ActivityItem,
   CenteredErrorMessage,
   InfiniteLoaderChildren,
-  useInfiniteActivities,
 } from "#@/components";
+import { ActivityDiary } from "#@/components/activity/diary/ActivityDiary";
+import { useActivityGroups } from "#@/components/activity/hooks/useActivityGroups";
 import { Skeleton, Stack } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { useCallback, useMemo } from "react";
@@ -16,10 +16,7 @@ interface Props {
 
 const ActivityFeed = ({ criteria, children }: Props) => {
   const { t } = useTranslation();
-  const activityQuery = useInfiniteActivities({
-    criteria,
-    limit: 10,
-  });
+  const activityQuery = useActivityGroups(criteria);
 
   const items = useMemo(() => {
     if (!activityQuery.data) return undefined;
@@ -29,15 +26,11 @@ const ActivityFeed = ({ criteria, children }: Props) => {
   const isLoading = activityQuery.isLoading;
   const isError = activityQuery.isError;
 
-  const isEmpty =
-    activityQuery.data != undefined &&
-    activityQuery.data?.pages.some((page) => {
-      return page.pagination.totalItems === 0;
-    });
+  const isEmpty = items?.length === 0 && !activityQuery.hasNextPage;
 
   const buildSkeletons = useCallback(() => {
     return new Array(4).fill(0).map((_, i) => {
-      return <Skeleton key={i} className={"w-full h-[140px]"} />;
+      return <Skeleton key={i} className={"w-full h-[180px]"} />;
     });
   }, []);
 
@@ -51,14 +44,7 @@ const ActivityFeed = ({ criteria, children }: Props) => {
         <CenteredErrorMessage message={t("activity.messages.fetchError")} />
       )}
 
-      {items?.map((activity) => (
-        <ActivityItem
-          key={activity.id}
-          activity={activity}
-          withUserAvatar
-          variant={"default"}
-        />
-      ))}
+      {items && <ActivityDiary groups={items} />}
 
       {children({
         fetchNextPage: async () => {

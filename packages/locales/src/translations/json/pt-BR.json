@@ -642,6 +642,38 @@
     "tabs": {
       "all": "Todos",
       "following": "Seguindo"
+    },
+    "diary": {
+      "today": "Hoje",
+      "yesterday": "Ontem",
+      "reviewed": "avaliou",
+      "posted": "publicou sobre",
+      "started": "começou a jogar",
+      "finished": "finalizou",
+      "dropped": "largou",
+      "planned": "quer jogar",
+      "added": "adicionou à biblioteca",
+      "addedMany_one": "adicionou {{count}} jogo",
+      "addedMany_other": "adicionou {{count}} jogos",
+      "platinum": "conquistou a platina",
+      "platinumBadge": "Platina",
+      "completed": "completou todas as conquistas",
+      "completedBadge": "100% completo",
+      "badges_one": "desbloqueou {{count}} emblema",
+      "badges_other": "desbloqueou {{count}} emblemas",
+      "moreAchievements_one": "+{{count}} conquista",
+      "moreAchievements_other": "+{{count}} conquistas",
+      "railGames": "Jogos em movimento",
+      "railPeople": "Quem está jogando",
+      "railPlayers_one": "{{count}} jogador",
+      "railPlayers_other": "{{count}} jogadores",
+      "railReleases": "Próximos lançamentos",
+      "railReviews": "Reviews recentes",
+      "level": "Nível {{level}}",
+      "obtained_one": "obteve {{count}} conquista",
+      "obtained_other": "obteve {{count}} conquistas",
+      "showRails": "Exibir coluna da esquerda",
+      "hideRails": "Ocultar coluna da esquerda"
     }
   },
   "app": {
@@ -4956,8 +4988,7 @@
   },
   "mobile": {
     "activity": {
-      "loadingMore": "Carregando mais atividades...",
-      "tip": "Dica: pressione e segure para ver as acoes."
+      "loadingMore": "Carregando mais atividades..."
     },
     "awards": {
       "nominationsTitle": "Indicações do Awards",
@@ -8414,7 +8445,9 @@
     "rail": {
       "captureOne": "1 captura",
       "captureMany": "{{count}} capturas",
-      "post": "Postar"
+      "post": "Postar",
+      "showExtras": "Exibir mais cards",
+      "hideExtras": "Ocultar cards extras"
     },
     "states": {
       "emptyTitle": "Faça o primeiro post",
@@ -8446,10 +8479,10 @@
       "moveCaptureForward": "Mover captura {{position}} para a frente",
       "privateOne": "1 captura ficará pública",
       "privateMany": "{{count}} capturas ficarão públicas",
-      "review": "Revisar",
       "deletedTitle": "Captura apagada",
       "replace": "Trocar",
-      "remove": "Remover"
+      "remove": "Remover",
+      "review": "Revisar"
     },
     "discard": {
       "postTitle": "Descartar este post?",
@@ -8505,6 +8538,43 @@
       "post": "Escrever post",
       "capture": "Enviar capturas",
       "camera": "Tirar foto"
+    },
+    "promo": {
+      "wrapped": {
+        "eyebrow": "Seu mês",
+        "played": "jogadas nos últimos 30 dias",
+        "title": "Seu mês em jogos",
+        "description": "Transforme suas horas, jogos e destaques em um card para compartilhar.",
+        "action": "Ver meu resumo"
+      },
+      "daily": {
+        "eyebrow": "Jogo do dia",
+        "title": "Você adivinha os jogos de hoje?",
+        "description": "Desafios novos todo dia. Mantenha sua sequência.",
+        "playedOne": "{{name}} já jogou hoje",
+        "playedTwo": "{{first}} e {{second}} já jogaram hoje",
+        "playedMany": "{{first}}, {{second}} e mais {{extra}} já jogaram hoje",
+        "action": "Jogar agora",
+        "ranking": "Ver o ranking"
+      },
+      "importer": {
+        "eyebrow": "Importador",
+        "title": "Traga sua biblioteca",
+        "description": "Importe seus jogos em vez de adicionar um por um.",
+        "action": "Importar jogos"
+      },
+      "feats": {
+        "eyebrow": "Conquistas",
+        "title": "Suas conquistas esperam por você",
+        "progress": "{{unlocked}} de {{total}} desbloqueadas",
+        "action": "Ver conquistas"
+      }
+    },
+    "likedBy": {
+      "prefix": "Curtido por",
+      "and": "e",
+      "others_one": "outra pessoa",
+      "others_other": "outras {{count}} pessoas"
     }
   },
   "desktop": {

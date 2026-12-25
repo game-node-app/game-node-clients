@@ -5,6 +5,8 @@ export interface CommentContextProps {
   repliedCommentProfileUserId: string | undefined;
   // Id of the currently replied comment
   repliedCommentId: string | undefined;
+  // Id of the reply being answered, when it is not the thread's first comment
+  replyToId?: string;
   // True when answering a reply: the composer starts with "@author"
   mentionRepliedUser?: boolean;
   updateContext: (v: Omit<CommentContextProps, "updateContext">) => void;

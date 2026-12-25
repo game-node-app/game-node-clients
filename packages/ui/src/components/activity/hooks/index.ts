@@ -3,5 +3,6 @@
  */
 
 export * from "./useActivity";
-export * from "./useInfiniteActivities";
+export * from "./useActivityGroups";
+export * from "./useActivityHighlights";
 export * from "./useLatestActivities";

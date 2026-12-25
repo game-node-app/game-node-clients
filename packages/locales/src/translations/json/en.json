@@ -642,6 +642,38 @@
     "tabs": {
       "all": "All",
       "following": "Following"
+    },
+    "diary": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "reviewed": "reviewed",
+      "posted": "posted about",
+      "started": "started playing",
+      "finished": "finished",
+      "dropped": "dropped",
+      "planned": "wants to play",
+      "added": "added to the library",
+      "addedMany_one": "added {{count}} game",
+      "addedMany_other": "added {{count}} games",
+      "platinum": "earned the platinum",
+      "platinumBadge": "Platinum",
+      "completed": "completed every achievement",
+      "completedBadge": "100% complete",
+      "badges_one": "unlocked {{count}} badge",
+      "badges_other": "unlocked {{count}} badges",
+      "moreAchievements_one": "+{{count}} achievement",
+      "moreAchievements_other": "+{{count}} achievements",
+      "railGames": "Games on the move",
+      "railPeople": "Who is playing",
+      "railPlayers_one": "{{count}} player",
+      "railPlayers_other": "{{count}} players",
+      "railReleases": "Coming soon",
+      "railReviews": "Latest reviews",
+      "level": "Level {{level}}",
+      "obtained_one": "got {{count}} achievement",
+      "obtained_other": "got {{count}} achievements",
+      "showRails": "Show left column",
+      "hideRails": "Hide left column"
     }
   },
   "app": {
@@ -4956,8 +4988,7 @@
   },
   "mobile": {
     "activity": {
-      "loadingMore": "Fetching more activities...",
-      "tip": "Tip: press and hold to show actions."
+      "loadingMore": "Fetching more activities..."
     },
     "awards": {
       "nominationsTitle": "Awards Nominations",
@@ -8414,7 +8445,9 @@
     "rail": {
       "captureOne": "1 capture",
       "captureMany": "{{count}} captures",
-      "post": "Post"
+      "post": "Post",
+      "showExtras": "Show more cards",
+      "hideExtras": "Hide extra cards"
     },
     "states": {
       "emptyTitle": "Be the first to post",
@@ -8446,10 +8479,10 @@
       "moveCaptureForward": "Move capture {{position}} forward",
       "privateOne": "1 capture will become public",
       "privateMany": "{{count}} captures will become public",
-      "review": "Review",
       "deletedTitle": "Capture deleted",
       "replace": "Replace",
-      "remove": "Remove"
+      "remove": "Remove",
+      "review": "Review"
     },
     "discard": {
       "postTitle": "Discard this post?",
@@ -8505,6 +8538,43 @@
       "post": "Write a post",
       "capture": "Upload captures",
       "camera": "Take a photo"
+    },
+    "promo": {
+      "wrapped": {
+        "eyebrow": "Your month",
+        "played": "played in the last 30 days",
+        "title": "Your month in games",
+        "description": "Turn your hours, games and highlights into a card to share.",
+        "action": "See my recap"
+      },
+      "daily": {
+        "eyebrow": "Game of the day",
+        "title": "Can you guess today's games?",
+        "description": "New challenges every day. Keep your streak going.",
+        "playedOne": "{{name}} already played today",
+        "playedTwo": "{{first}} and {{second}} already played today",
+        "playedMany": "{{first}}, {{second}} and {{extra}} more already played today",
+        "action": "Play now",
+        "ranking": "See the ranking"
+      },
+      "importer": {
+        "eyebrow": "Importer",
+        "title": "Bring your library",
+        "description": "Import your games instead of adding them one by one.",
+        "action": "Import games"
+      },
+      "feats": {
+        "eyebrow": "Achievements",
+        "title": "Your achievements are waiting",
+        "progress": "{{unlocked}} of {{total}} unlocked",
+        "action": "See achievements"
+      }
+    },
+    "likedBy": {
+      "prefix": "Liked by",
+      "and": "and",
+      "others_one": "{{count}} other",
+      "others_other": "{{count}} others"
     }
   },
   "desktop": {

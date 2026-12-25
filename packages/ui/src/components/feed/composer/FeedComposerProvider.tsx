@@ -37,8 +37,9 @@ import {
   type PostDraftGame,
 } from "./usePostDraft";
 import { FeedNoticeMessage } from "./FeedNoticeMessage";
-import { FeedCreateButton } from "./FeedCreateButton";
-import { FeedCreateSheet } from "./FeedCreateSheet";
+
+/** Past this scroll the composer's place in the feed is out of sight. */
+const OFF_SCREEN_SCROLL = 200;
 
 export interface FeedComposerProviderProps {
   layout: "web" | "mobile";
@@ -64,6 +65,8 @@ export interface FeedComposerInternalValue {
   handleCaptureDraftPublished: (
     captures: CaptureUploadAcceptedDto[],
   ) => void;
+  /** It was opened on the website with the reader far down the page. */
+  openedAway: boolean;
 }
 
 export const FeedComposerInternalContext =
@@ -116,13 +119,16 @@ export function FeedComposerProvider({
     files: [],
   });
   const [uploadedCaptureIds, setUploadedCaptureIds] = useState<string[]>([]);
-  const [createSheetOpen, setCreateSheetOpen] = useState(false);
+  const [openedAway, setOpenedAway] = useState(false);
   const [captureInitialFiles, setCaptureInitialFiles] = useState<File[]>([]);
   const openerRef = useRef<HTMLElement | null>(null);
   const mobilePostRef = useRef<HTMLDivElement | null>(null);
   const previousUserIdRef = useRef(userId);
   const previousLayoutRef = useRef(layout);
-  const sheetWasOpenRef = useRef(false);
+
+  const rememberWhereOpened = () => {
+    setOpenedAway(layout === "web" && window.scrollY > OFF_SCREEN_SCROLL);
+  };
 
   const closePicker = () => {
     setPickerState({ open: false });
@@ -137,7 +143,6 @@ export function FeedComposerProvider({
     setCaptureDraftHasContent(false);
     setCaptureDraftCount(0);
     setCaptureInitialFiles([]);
-    setCreateSheetOpen(false);
     closePicker();
     setUploadState({ open: false, files: [] });
   };
@@ -156,6 +161,7 @@ export function FeedComposerProvider({
       return;
     }
     if (mode === "closed") {
+      rememberWhereOpened();
       openerRef.current =
         typeof document !== "undefined"
           ? (document.activeElement as HTMLElement | null)
@@ -183,20 +189,14 @@ export function FeedComposerProvider({
           : null;
     }
     setCaptureInitialFiles(files);
+    // Already true when switching from an open post draft.
+    if (mode === "closed") rememberWhereOpened();
     setCaptureMounted(true);
     setModeState("capture");
   };
 
   const openCapture = () => {
     openCaptureWithFiles([]);
-  };
-
-  const openCreateSheet = () => {
-    if (!userId) {
-      void redirectToAuth();
-      return;
-    }
-    setCreateSheetOpen(true);
   };
 
   const requestClose = () => {
@@ -306,16 +306,6 @@ export function FeedComposerProvider({
     const opener = openerRef.current;
     openerRef.current = null;
     if (typeof document === "undefined") return;
-    // Game pages have no FAB; another kept-alive page might.
-    if (layout === "mobile" && !fixedGame) {
-      const fab = document.querySelector<HTMLElement>(
-        '[data-slot="feed-create-button"]',
-      );
-      if (fab) {
-        fab.focus({ preventScroll: true });
-        return;
-      }
-    }
     const target = opener.isConnected
       ? opener
       : document.querySelector<HTMLElement>(
@@ -323,22 +313,6 @@ export function FeedComposerProvider({
         );
     target?.focus?.({ preventScroll: true });
   }, [mode, layout, fixedGame]);
-
-  // Closing the sheet without choosing an option returns focus to the FAB.
-  useEffect(() => {
-    if (createSheetOpen) {
-      sheetWasOpenRef.current = true;
-      return;
-    }
-    if (!sheetWasOpenRef.current) return;
-    sheetWasOpenRef.current = false;
-    if (mode !== "closed" || !isViewActive || typeof document === "undefined") {
-      return;
-    }
-    document
-      .querySelector<HTMLElement>('[data-slot="feed-create-button"]')
-      ?.focus({ preventScroll: true });
-  }, [createSheetOpen, mode, isViewActive]);
 
   // Signing out or switching accounts clears every draft and closes all layers.
   useEffect(() => {
@@ -429,10 +403,6 @@ export function FeedComposerProvider({
     }
     if (draft.privacyReview.opened) {
       draft.cancelPrivacyReview();
-      return true;
-    }
-    if (layout === "mobile" && createSheetOpen) {
-      setCreateSheetOpen(false);
       return true;
     }
     if (mode !== "closed") {
@@ -533,6 +503,7 @@ export function FeedComposerProvider({
     setMode,
     openCapturePicker,
     handleCaptureDraftPublished,
+    openedAway,
   };
 
   const captureCountForDiscard =
@@ -550,24 +521,6 @@ export function FeedComposerProvider({
     <FeedComposerContext.Provider value={contextValue}>
       <FeedComposerInternalContext.Provider value={internalValue}>
         {children}
-
-        {layout === "mobile" &&
-        !fixedGame &&
-        userId &&
-        mode === "closed" &&
-        !createSheetOpen ? (
-          <FeedCreateButton onClick={openCreateSheet} />
-        ) : null}
-
-        {layout === "mobile" ? (
-          <FeedCreateSheet
-            opened={createSheetOpen && isViewActive}
-            onClose={() => setCreateSheetOpen(false)}
-            onPost={() => openPost()}
-            onCapture={() => openCapture()}
-            onTakePhoto={(files) => openCaptureWithFiles(files)}
-          />
-        ) : null}
 
         {layout === "mobile" &&
         mode === "post" &&

@@ -1,3 +1,4 @@
+import { getAchievementIconUrl } from "#@/components/game/achievement/util/getAchievementIconUrl";
 import { useOnMobile } from "#@/components";
 import { cn } from "#@/util";
 import {
@@ -26,7 +27,7 @@ const GameAchievementHoverIcon = ({ achievement, ...others }: Props) => {
         <Image
           loading={"lazy"}
           {...others}
-          src={achievement.iconUrl}
+          src={getAchievementIconUrl(achievement.iconUrl)}
           alt={achievement.name}
           className={cn("w-12 h-12", others.className)}
         />

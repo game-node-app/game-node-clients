@@ -4,3 +4,7 @@
 
 export * from "./FeedLeftRail";
 export * from "./FeedRightRail";
+export * from "./SidebarCard";
+export * from "./SideCardsToggle";
+export * from "./useFollowingRail";
+export * from "./useSideCards";

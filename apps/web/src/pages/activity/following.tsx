@@ -21,6 +21,7 @@ const Following = () => {
       <Stack className={"w-full items-center"}>
         <Box className={"w-full"}>
           <ActivityFeedLayout
+            layout={"web"}
             currentTab={"following"}
             onChange={(tab) => {
               router.push(`/activity/${tab}`);

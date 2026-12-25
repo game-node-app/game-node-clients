@@ -3,6 +3,7 @@ import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   CapturesService,
+  FeedService,
   FollowService,
   ProfileService,
   TranslationsService,
@@ -97,6 +98,7 @@ export function makePost(
     likesCount: 0,
     commentsCount: 0,
     isLiked: false,
+    likedByFollowing: [],
     ...overrides,
   };
 }
@@ -114,9 +116,7 @@ export function makePostItem(
   };
 }
 
-export function makeCaptureItem(
-  group: CaptureFeedGroupDto,
-): FeedItemDto {
+export function makeCaptureItem(group: CaptureFeedGroupDto): FeedItemDto {
   return {
     type: "captures" as FeedItemDto.type,
     id: `captures-${group.id}`,
@@ -216,18 +216,15 @@ export function mockBaseServices() {
       slug: null,
       avatar: null,
       roles: [],
-    }))) as never,
-  );
-  vi.spyOn(
-    ProfileService,
-    "profileControllerFindOneByIdV1",
-  ).mockImplementation((async (userId) => ({
-    userId,
-    username: `user-${userId}`,
-    slug: null,
-    avatar: null,
-    roles: [],
-  })) as never,
+    }))) as never);
+  vi.spyOn(ProfileService, "profileControllerFindOneByIdV1").mockImplementation(
+    (async (userId) => ({
+      userId,
+      username: `user-${userId}`,
+      slug: null,
+      avatar: null,
+      roles: [],
+    })) as never,
   );
   vi.spyOn(
     TranslationsService,
@@ -241,6 +238,10 @@ export function mockBaseServices() {
     FollowService,
     "followControllerGetFollowerStatusV1",
   ).mockResolvedValue({ isFollowing: false } as never);
+  vi.spyOn(FeedService, "feedControllerGetHighlightsV1").mockResolvedValue({
+    games: [],
+    authors: [],
+  });
   vi.spyOn(CapturesService, "capturesControllerGetQuotaV1").mockResolvedValue({
     usedBytes: 245 * 1024 * 1024,
     limitBytes: 1024 * 1024 * 1024,

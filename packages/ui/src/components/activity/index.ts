@@ -8,6 +8,7 @@ export * from "./ActivityFeedLayout";
 export * from "./ActivityList";
 export * from "./RecentActivityList";
 export * from "./types";
+export * from "./diary/index";
 export * from "./hooks/index";
 export * from "./input/index";
 export * from "./item/index";

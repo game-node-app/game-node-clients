@@ -11,6 +11,11 @@ export type CreateCommentDto = {
     sourceType: CreateCommentDto.sourceType;
     content: string;
     childOf?: string;
+    /**
+     * Comment of the `childOf` thread being answered, when it is itself a reply.
+     * The thread stays one level deep; this only decides who is notified.
+     */
+    replyToId?: string;
 };
 export namespace CreateCommentDto {
     export enum sourceType {
