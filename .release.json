@@ -1,0 +1,28 @@
+{
+  "source": "886adebee3b650a912602e45451e00f5add3b696",
+  "changesets": [
+    ".changeset/phone-gutter-explore-title.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ec4f87e25dd9e2738bc724cc24f3480f7c6c66c5...886adebee3b650a912602e45451e00f5add3b696]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/886adebee3b650a912602e45451e00f5add3b696",
+  "versions": {
+    "web": "1.57.1",
+    "mobile": "1.55.2"
+  }
+}
