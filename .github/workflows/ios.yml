@@ -1,0 +1,58 @@
+name: iOS
+
+# Standard runners are free for public repositories, macOS included, so this
+# builds the iOS app without a Mac on anyone's desk. It does not run the app.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "packages/**"
+      - "package.json"
+      - "bun.lock"
+      - "bunfig.toml"
+      - "scripts/native-fingerprint.cjs"
+      - "scripts/sync-mobile.cjs"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the iOS app
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      CI: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # `cap sync ios` writes the web bundle and the plugin list into the Xcode project.
+      - run: bun run --filter mobile build
+      - run: bun run --filter mobile sync:ios
+      # No signing: an unsigned build installs on a simulator.
+      - name: Build for the simulator
+        working-directory: apps/mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      # An artifact upload drops file permissions, so zip the bundle first.
+      - name: Package the app
+        run: >-
+          ditto -c -k --keepParent
+          apps/mobile/ios/App/build/Build/Products/Debug-iphonesimulator/App.app
+          GameNode.app.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-app
+          path: GameNode.app.zip
+          if-no-files-found: error
+          retention-days: 14
