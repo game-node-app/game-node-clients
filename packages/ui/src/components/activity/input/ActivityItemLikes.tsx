@@ -4,7 +4,7 @@ import {
   ActivityResponseDto,
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
-import sourceType = StatisticsSourceRequestDto.sourceType;
+const sourceType = StatisticsSourceRequestDto.sourceType;
 
 export type ActivityLikesItem = Omit<ActivityResponseDto, "statistics"> & {
   statistics?: InitialItemStatistics | null;

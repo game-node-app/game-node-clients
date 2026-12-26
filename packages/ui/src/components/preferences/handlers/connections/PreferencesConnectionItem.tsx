@@ -13,17 +13,15 @@ import { Link } from "#@/util";
 import { PreferencesConnectionModal } from "#@/components/preferences/handlers/connections/PreferencesConnectionModal";
 import { useTranslation } from "@repo/locales";
 import { getErrorMessage } from "#@/util/getErrorMessage";
-import type = UserConnectionDto.type;
-
 interface Props {
-  type: type;
+  type: UserConnectionDto.type;
 }
 
 /**
  * Connection state shown by a connection item: a 404 means "not connected",
  * any other lookup error is surfaced.
  */
-const usePreferencesConnectionStatus = (type: type) => {
+const usePreferencesConnectionStatus = (type: UserConnectionDto.type) => {
   const userConnection = useOwnUserConnectionByType(type);
 
   const isLookupError = Boolean(

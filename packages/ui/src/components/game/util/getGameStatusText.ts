@@ -1,5 +1,5 @@
 import { Game } from "../../../../../wrapper/src/server";
-import status = Game.status;
+const status = Game.status;
 
 export function getGameStatusText(statusNumber?: number) {
   if (!statusNumber) return undefined;

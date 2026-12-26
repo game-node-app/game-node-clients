@@ -8,7 +8,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { FindAllCommentsDto, Review } from "@repo/wrapper/server";
 import type { ReactNode } from "react";
-import sourceType = FindAllCommentsDto.sourceType;
+const sourceType = FindAllCommentsDto.sourceType;
 
 interface ReviewListItemCommentsProps {
   review: Review;

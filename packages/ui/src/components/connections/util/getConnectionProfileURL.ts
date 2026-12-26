@@ -1,6 +1,6 @@
 import { UserConnectionDto } from "@repo/wrapper/server";
 import { match } from "ts-pattern";
-import type = UserConnectionDto.type;
+const type = UserConnectionDto.type;
 
 export function getConnectionProfileURL(connection: UserConnectionDto) {
   return match(connection.type)

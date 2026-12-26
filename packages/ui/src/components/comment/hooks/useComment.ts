@@ -4,7 +4,6 @@ import {
 } from "../../../../../wrapper/src/server";
 import { useQuery } from "@tanstack/react-query";
 import { UserComment } from "../types";
-import sourceType = FindAllCommentsDto.sourceType;
 
 /**
  * Retrieves a single comment based on criteria.
@@ -12,7 +11,7 @@ import sourceType = FindAllCommentsDto.sourceType;
  */
 export function useComment<T extends UserComment = UserComment>(
   commentId: string | undefined,
-  sourceType: sourceType,
+  sourceType: FindAllCommentsDto.sourceType,
 ) {
   return useQuery({
     queryKey: ["comment", "findOne", sourceType, commentId],

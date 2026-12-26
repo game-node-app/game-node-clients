@@ -8,7 +8,7 @@ import { useReviewsForUserId } from "#@/components/review/hooks/useReviewsForUse
 import { GroupProps, SimpleGrid } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { FollowInfoRequestDto } from "@repo/wrapper/server";
-import criteria = FollowInfoRequestDto.criteria;
+const criteria = FollowInfoRequestDto.criteria;
 
 interface Props extends GroupProps {
   userId: string;

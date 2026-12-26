@@ -53,6 +53,11 @@ const nextConfig = (phase) => ({
     // `MantineContext` across SSR chunks when rewritten via optimizePackageImports.
     optimizePackageImports: ["@tabler/icons-react", "@repo/ui"],
     turbopackFileSystemCacheForDev: true,
+    // Run the React Compiler natively in Rust inside Turbopack instead of
+    // spawning a pool of Node/Babel loader workers (cuts `next dev` RAM in half
+    // and speeds up `next build`). Avoid TS `import x = Dto.x` aliases, which
+    // the Rust compiler drops.
+    turbopackRustReactCompiler: true,
     // Lazy theme packs own their CSS. Turbopack's default ("loose") chunking
     // merges those CSS Modules into the initial route CSS even though the JS
     // stays lazy; the graph strategy keeps route-irrelevant CSS in its async
