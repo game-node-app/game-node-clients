@@ -16,7 +16,7 @@ import {
   getSizedImageUrl,
   ImageSize,
 } from "#@/components/game/util/getSizedImageUrl";
-import CollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
+const CollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
 
 // safety cap: the date range below already bounds the request to about six weeks of releases
 const CALENDAR_LIMIT = 1000;

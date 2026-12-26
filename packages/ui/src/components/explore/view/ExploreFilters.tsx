@@ -11,7 +11,7 @@ import { ExploreGenreChips } from "#@/components/explore/view/ExploreGenreChips"
 import { ExplorePeriodSelect } from "#@/components/explore/view/ExplorePeriodSelect";
 import { buildPresenterComponent } from "#@/context";
 
-import period = StatisticsRankingsRequestDto.period;
+const period = StatisticsRankingsRequestDto.period;
 
 const ExplorePeriodSelectPresenter = buildPresenterComponent(
   "ExplorePeriodSelect",

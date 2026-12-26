@@ -29,7 +29,7 @@ import {
   StatisticsSourceRequestDto,
 } from "@repo/wrapper/server";
 import type { ReactElement } from "react";
-import sourceType = StatisticsSourceRequestDto.sourceType;
+const sourceType = StatisticsSourceRequestDto.sourceType;
 
 interface Props {
   review: Review;

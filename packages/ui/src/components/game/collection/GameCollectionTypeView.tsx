@@ -5,8 +5,9 @@ import { useTranslation } from "@repo/locales";
 import { FindGamesByCollectionTypeRequestDto } from "@repo/wrapper/server";
 import { useMemo } from "react";
 import { match } from "ts-pattern";
-import GameCollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
 import { PageSkeleton } from "#@/components/general/PageSkeleton";
+
+const GameCollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
 
 type Props = Omit<FindGamesByCollectionTypeRequestDto, "relations">;
 

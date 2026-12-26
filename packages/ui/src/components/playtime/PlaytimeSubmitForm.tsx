@@ -24,9 +24,10 @@ import { BaseModalChildrenProps, createErrorNotification } from "#@/util";
 import { DatePickerInput } from "@mantine/dates";
 import { useMutation } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
-import source = UserPlaytime.source;
 import dayjs from "dayjs";
 import { useTranslation } from "@repo/locales";
+
+const source = UserPlaytime.source;
 
 const createPlaytimeSourceOptions = (
   t: ReturnType<typeof useTranslation<"common">>["t"],

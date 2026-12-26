@@ -10,7 +10,7 @@ import { useTrendingGames } from "#@/components/statistics/hooks/useTrendingGame
 import { SimpleGrid, Skeleton, type SimpleGridProps } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { StatisticsRankingsRequestDto } from "../../../../../wrapper/src/server";
-import period = StatisticsRankingsRequestDto.period;
+const period = StatisticsRankingsRequestDto.period;
 
 export const DEFAULT_SEARCH_TRENDING_GAMES_DTO = {
   offset: 0,

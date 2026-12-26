@@ -10,7 +10,7 @@ import {
 } from "@repo/wrapper/server";
 import { MantineReactTable, MRT_ColumnDef } from "mantine-react-table";
 import { useState } from "react";
-import sourceType = CreateReportRequestDto.sourceType;
+const sourceType = CreateReportRequestDto.sourceType;
 
 const columns: MRT_ColumnDef<FindAllProfileResponseItemDto>[] = [
   {

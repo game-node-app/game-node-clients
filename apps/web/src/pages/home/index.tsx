@@ -61,7 +61,7 @@ import { ActivityResponseDto, OnboardingFocusMode } from "@repo/wrapper/server";
 import { useTranslation } from "@repo/locales";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { fetchForSeo } from "@/util/seo";
-import type = ActivityResponseDto.type;
+const type = ActivityResponseDto.type;
 
 // Below-the-fold sections use direct `@repo/ui/lazy/*` subpath exports so
 // `next/dynamic` does not pull the entire `@repo/ui` barrel into `/home`.
