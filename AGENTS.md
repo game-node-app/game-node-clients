@@ -65,3 +65,12 @@ Run from the repo root; filter with `-F <name>` (`web`, `admin`, `mobile`, `@rep
 - Keep `linker = "isolated"` in `bunfig.toml`: packages resolve from `node_modules/.bun` inside the repository root, which Turbopack requires. Run `bun install` in each worktree; it links from Bun's shared cache and takes seconds.
 - `apps/mobile/scripts/native-splash.ts` still says `pnpm` in the text it writes: those Android files are part of the native fingerprint, so rewording them would cut installed apps off from live updates until the next native release.
 - Local authenticated browser testing: `docs/local-browser-testing.md` (uses a throwaway session against a local DB only).
+
+## Compute & resource discipline
+
+This machine runs WSL with 23 GiB RAM, no swap, and multiple concurrent agents under `wsl-guard`:
+
+- **Target tests and packages while iterating:** run specific test paths (`bun run --filter mobile test src/components/<area>`) and filtered checks (`bun run type-check -F @repo/ui -F web`, `bun run lint -F <pkg>`) instead of the full 400-file mobile test suite or unfiltered `bun run build`. Leave full-suite sweeps to CI unless explicitly asked.
+- **Always stop dev servers after QA:** never leave `next dev`, `vite`, or local login helpers running in detached `nohup`/`setsid` background shells across worktrees; verify they exited before finishing.
+- **Avoid duplicate `next dev` / `vite build` processes:** check listening ports first and reuse or stop an existing worktree server instead of stacking multiple `next dev` instances.
+- **Serialize heavy builds and emulators across parallel subagents:** do not launch concurrent `mobile build`, `web build`, full Vitest runs, or Android emulators from multiple delegates at the same time.
