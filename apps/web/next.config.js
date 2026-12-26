@@ -8,6 +8,10 @@ const __dirname = path.dirname(__filename);
 /** @type {(phase: string) => import('next').NextConfig} */
 const nextConfig = (phase) => ({
   output: "standalone",
+  // `turbo.json` requires `web#type-check` before `web#build`; skip Next's
+  // duplicate internal `tsc` pass when invoked through Turbo (including CI and
+  // Docker builds), while keeping type-checking active for direct `next build`.
+  typescript: { ignoreBuildErrors: Boolean(process.env.TURBO_HASH) },
   // Bun cannot resolve the hashed external module symlinks Turbopack writes to
   // `.next/dev/node_modules`, so bundle pages-router server dependencies in dev.
   bundlePagesRouterDependencies: phase === PHASE_DEVELOPMENT_SERVER,
