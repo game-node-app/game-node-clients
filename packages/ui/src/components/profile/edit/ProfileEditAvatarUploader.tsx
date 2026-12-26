@@ -44,7 +44,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useState } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import type { Accept } from "react-dropzone";
-import type = UpdateProfileImageDto.type;
+const type = UpdateProfileImageDto.type;
 
 type Props = BaseModalChildrenProps;
 

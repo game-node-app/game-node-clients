@@ -32,8 +32,9 @@ import {
   isNotFoundError,
   SITE_URL,
 } from "../../../util/seo";
-import sourceType = StatisticsSourceRequestDto.sourceType;
 import { PageSkeleton } from "@repo/ui";
+
+const sourceType = StatisticsSourceRequestDto.sourceType;
 
 /**
  * Only the overview tab is part of the game page's initial chunk (it is the

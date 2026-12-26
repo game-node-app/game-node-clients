@@ -55,7 +55,7 @@ import { useMutation } from "@tanstack/react-query";
 import React, { useEffect, useRef, useState } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import type { Accept } from "react-dropzone";
-import type = UpdateProfileImageDto.type;
+const type = UpdateProfileImageDto.type;
 
 /** Same limit the banner dropzone used before the video flow. */
 const BANNER_IMAGE_MAX_SIZE = 3 * 1024 ** 2;

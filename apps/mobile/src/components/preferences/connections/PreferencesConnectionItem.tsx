@@ -17,11 +17,10 @@ import {
   useOwnUserConnectionByType,
   useRetryConnectionSync,
 } from "@repo/ui";
-import type = UserConnectionDto.type;
 import { useTranslation } from "@repo/locales";
 
 interface Props {
-  type: type;
+  type: UserConnectionDto.type;
 }
 
 const PreferencesConnectionItem = ({ type }: Props) => {

@@ -22,7 +22,8 @@ import {
 } from "@repo/wrapper/server";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import React, { PropsWithChildren, useMemo, useState } from "react";
-import CollectionEntryStatus = CollectionEntry.status;
+type CollectionEntryStatus = CollectionEntry.status;
+const CollectionEntryStatus = CollectionEntry.status;
 
 interface QuickAddMenuOption {
   labelKey: string;

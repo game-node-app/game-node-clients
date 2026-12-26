@@ -8,7 +8,8 @@ import {
   hasExploreFilterQuery,
   type ExploreViewValue,
 } from "@repo/ui";
-import period = StatisticsRankingsRequestDto.period;
+type period = StatisticsRankingsRequestDto.period;
+const period = StatisticsRankingsRequestDto.period;
 
 export const DEFAULT_EXPLORE_SCREEN_PERIOD = period.MONTH;
 

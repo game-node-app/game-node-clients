@@ -12,7 +12,7 @@ import { TrendingReviewCard } from "../../general/card/TrendingReviewCard.tsx";
 import { DetailsBox } from "../../general/DetailsBox";
 import { useTranslation } from "@repo/locales";
 import { TRENDING_REVIEW_LAYOUT } from "./TrendingReviewCarouselSkeleton";
-import period = StatisticsRankingsRequestDto.period;
+const period = StatisticsRankingsRequestDto.period;
 
 const buildSkeletons = () => {
   const skeletons: React.ReactNode[] = [];

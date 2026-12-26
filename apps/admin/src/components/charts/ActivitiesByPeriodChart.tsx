@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
 import { ActivityResponseDto } from "@repo/wrapper/server";
-import ActivityType = ActivityResponseDto.type;
 import { match } from "ts-pattern";
 import CenteredLoading from "@/components/general/CenteredLoading";
 import { BarChart } from "@mantine/charts";
 import { useLatestActivities } from "@repo/ui";
+
+type ActivityType = ActivityResponseDto.type;
+const ActivityType = ActivityResponseDto.type;
 
 interface ActivityPeriodItem {
   // MM/YYYY
@@ -32,7 +34,7 @@ const activitiesToChartData = (activities: ActivityResponseDto[]) => {
     const createdAtMonth = `${createdAt.getMonth() + 1}`.padStart(2, "0");
     const periodString = `${createdAtMonth}/${createdAt.getFullYear()}`;
     const targetProperty: keyof ActivityPeriodItem = match<
-      Exclude<ActivityType, ActivityType.ACHIEVEMENT_UNLOCKED>,
+      Exclude<ActivityType, ActivityResponseDto.type.ACHIEVEMENT_UNLOCKED>,
       keyof ActivityPeriodItem
     >(activity.type)
       .with(ActivityType.COLLECTION_ENTRY, () => "collectionEntryCount")

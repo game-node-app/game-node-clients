@@ -20,7 +20,8 @@ import { CONSOLE_GAME_RELATIONS, ConsoleGameRow } from "./ConsoleGameRow";
 import { ConsoleReleaseStrip } from "./ConsoleReleaseStrip";
 import { getGameArtUrl } from "./gameArt";
 import classes from "./ConsoleReleases.module.css";
-import CollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
+type CollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
+const CollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
 
 // the desktop row shares the hero's right column, more covers would shrink below thumbnail size
 const UPCOMING_LIMIT = 6;
