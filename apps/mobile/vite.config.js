@@ -1,4 +1,3 @@
-import legacy from "@vitejs/plugin-legacy";
 import babel from "@rolldown/plugin-babel";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -19,19 +18,20 @@ export default defineConfig(({ command }) => {
     },
     plugins: [
       react(),
-      // Babel React Compiler and legacy bundle transforms are only needed for
-      // production builds; skipping them in Vitest and `vite dev` avoids
-      // running Babel over @repo/ui and 400+ test files on every run.
-      ...(isBuild
-        ? [babel({ presets: [reactCompilerPreset()] }), legacy()]
-        : []),
+      // Babel React Compiler is only needed for production builds; skipping
+      // it in Vitest and `vite dev` avoids running Babel over @repo/ui and
+      // 400+ test files on every run.
+      ...(isBuild ? [babel({ presets: [reactCompilerPreset()] })] : []),
     ],
     css: {
       postcss: "./postcss.config.js",
     },
     build: {
-      // Vite's default (Lightning CSS) rewrites logical properties for the legacy
-      // targets into `:lang()` selector lists, which changes their specificity.
+      // Capacitor 8 targets Android WebView (Play-updated Chromium) and iOS 14+.
+      // Dropping `@vitejs/plugin-legacy` avoids a second full bundle/Terser pass
+      // (~8 MB legacy chunk, ~5.5 GiB peak RAM, ~2 min build time).
+      target: ["chrome87", "safari14", "firefox78"],
+      // Keep esbuild CSS minification to preserve logical-property specificity.
       cssMinify: "esbuild",
     },
     resolve: {
