@@ -46,7 +46,7 @@ describe("createNativeThemeChrome", () => {
     await chrome.apply("xbox");
 
     expect(deps.enableEdgeToEdge).toHaveBeenCalledTimes(1);
-    expect(deps.setEdgeToEdgeBackground).toHaveBeenLastCalledWith("#0F0F0F");
+    expect(deps.setEdgeToEdgeBackground).toHaveBeenLastCalledWith("#1A1B1E");
     expect(deps.setStatusBarStyle).toHaveBeenLastCalledWith(Style.Dark);
   });
 
@@ -107,7 +107,7 @@ describe("createNativeThemeChrome", () => {
     releaseFirst();
     await Promise.all([first, second]);
 
-    expect(setEdgeToEdgeBackground).toHaveBeenNthCalledWith(2, "#0F0F0F");
+    expect(setEdgeToEdgeBackground).toHaveBeenNthCalledWith(2, "#1A1B1E");
     expect(deps.setStatusBarStyle).toHaveBeenLastCalledWith(Style.Dark);
   });
 

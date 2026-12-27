@@ -93,7 +93,7 @@ describe("web startup with a saved theme", () => {
 
     expect(root.dataset.theme).toBe("xbox");
     expect(root.dataset.themeSsr).toBe("gamenode");
-    expect(tint.content.toLowerCase()).toBe("#0f0f0f");
+    expect(tint.content.toLowerCase()).toBe("#1a1b1e");
     expect(root.hasAttribute("data-theme-checking")).toBe(false);
     expect(root.hasAttribute("data-experience-pending")).toBe(false);
   });
