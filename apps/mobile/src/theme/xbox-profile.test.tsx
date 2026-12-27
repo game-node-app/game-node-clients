@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
     | undefined,
   viewerId: undefined as string | undefined,
   tab: "",
+  favoritesOf: undefined as string | undefined,
   settingsOpen: vi.fn(),
 }));
 
@@ -100,12 +101,15 @@ vi.mock(
 vi.mock(
   "../../../../packages/ui/src/components/collection/collection-entry/hooks/useFavoriteCollectionEntriesForUserId",
   () => ({
-    useFavoriteCollectionEntriesForUserId: (userId: string | undefined) => ({
-      data: userId
-        ? { data: [{ gameId: 7, visibility: "public" }] }
-        : undefined,
-      isLoading: false,
-    }),
+    useFavoriteCollectionEntriesForUserId: (userId: string | undefined) => {
+      state.favoritesOf = userId;
+      return {
+        data: userId
+          ? { data: [{ gameId: 7, visibility: "public" }] }
+          : undefined,
+        isLoading: false,
+      };
+    },
   }),
 );
 vi.mock(
@@ -335,6 +339,8 @@ describe("Xbox profile gamercard", () => {
 
     expect(screen.queryByTestId("xbox-profile-stats")).toBeNull();
     expect(screen.getByTestId("profile-tab-content")).toBeTruthy();
+    // Nor are the favorites requested for a tab that does not show them.
+    expect(state.favoritesOf).toBeUndefined();
   });
 
   it("renders supporter perks and the banner video when present", () => {

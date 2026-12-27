@@ -63,7 +63,11 @@ const XboxProfileView = ({
   const levelQuery = useUserLevel(userId);
   const profile = profileQuery.data;
   const { isHidden } = useIsLibraryHidden(userId, profile);
-  const favoritesUserId = profile && !isHidden ? userId : undefined;
+  const activeTab = router.query.get("tab");
+  const isOverview = activeTab == null || activeTab === "main";
+  // The other tabs show neither the favorites nor their art.
+  const favoritesUserId =
+    isOverview && profile && !isHidden ? userId : undefined;
   const favorites = useFavoriteCollectionEntriesForUserId(
     favoritesUserId,
     0,
@@ -120,8 +124,6 @@ const XboxProfileView = ({
       className={classes.gamerpic}
     />
   );
-  const activeTab = router.query.get("tab");
-  const isOverview = activeTab == null || activeTab === "main";
   const gamesById = new Map(
     favoriteGames.data?.map((game) => [game.id, game]),
   );
