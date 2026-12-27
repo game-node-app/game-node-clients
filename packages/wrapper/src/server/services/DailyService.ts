@@ -20,13 +20,19 @@ import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
 export class DailyService {
     /**
+     * @param wordSearch
      * @returns DailyTodayResponseDto
      * @throws ApiError
      */
-    public static dailyControllerFindTodayV1(): CancelablePromise<DailyTodayResponseDto> {
+    public static dailyControllerFindTodayV1(
+        wordSearch?: boolean,
+    ): CancelablePromise<DailyTodayResponseDto> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/v1/daily',
+            query: {
+                'wordSearch': wordSearch,
+            },
         });
     }
     /**
