@@ -40,13 +40,12 @@ function RailCover({ game }: { game: Game }) {
 export function ActivityReleasesRail() {
   const { t } = useTranslation();
   const { language } = useI18nContext();
-  const { gamesByDay } = useUpcomingReleasesByDay();
+  const { query } = useUpcomingReleasesByDay();
 
   const today = dayjs().format(DAY_KEY);
-  const releases = [...gamesByDay.entries()]
-    .filter(([day]) => day >= today)
-    .toSorted(([a], [b]) => a.localeCompare(b))
-    .flatMap(([day, games]) => games.map((game) => ({ day, game })))
+  // days come from the server in order, starting today
+  const releases = (query.data?.days ?? [])
+    .flatMap(({ date, games }) => games.map((game) => ({ day: date, game })))
     .slice(0, MAX_RELEASES);
 
   if (releases.length === 0) return null;

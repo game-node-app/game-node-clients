@@ -3,13 +3,16 @@ import React from "react";
 import type { ReactNode } from "react";
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
-import type { BlogArticleDto, Game } from "@repo/wrapper/server";
+import type {
+  BlogArticleDto,
+  Game,
+  GameReleaseCalendarDayDto,
+} from "@repo/wrapper/server";
 import { StatisticsRankingsRequestDto } from "@repo/wrapper/server";
 import {
   cleanup,
   fireEvent,
   render,
-  renderHook,
   screen,
   within,
 } from "@testing-library/react";
@@ -21,14 +24,12 @@ import { ConsoleReleaseStrip } from "../../../../packages/ui/src/theme/experienc
 import {
   DAY_KEY,
   getCalendarDays,
-  useUpcomingReleasesByDay,
 } from "../../../../packages/ui/src/theme/experiences/console/ConsoleReleaseCalendar";
 import { ConsoleExplore } from "../../../../packages/ui/src/theme/experiences/console/ConsoleExplore";
 import {
   ConsoleBlogSection,
   ConsoleBlogItem,
 } from "../../../../packages/ui/src/theme/experiences/console/ConsoleBlogSection";
-import { getReleaseDay } from "../../../../packages/ui/src/components/game/util/getLocalizedFirstReleaseDate";
 import { setupDom } from "../components/mcp/testUtils";
 
 const state = vi.hoisted(() => ({
@@ -36,19 +37,25 @@ const state = vi.hoisted(() => ({
   trendingIds: [] as number[],
   trendingCalls: [] as Array<Record<string, unknown>>,
   genres: [] as Array<{ id: number; name: string }>,
-  releases: undefined as { data: Game[] } | undefined,
+  releases: undefined as { days: GameReleaseCalendarDayDto[] } | undefined,
   releasesError: false,
   releasesLoading: false,
 }));
 
 vi.mock(
-  "../../../../packages/ui/src/components/game/hooks/useGamesByCollectionType",
+  "../../../../packages/ui/src/components/game/hooks/useReleaseCalendar",
   () => ({
-    useGamesByCollectionType: () => ({
+    useReleaseCalendar: () => ({
       data: state.releases,
       isLoading: state.releasesLoading,
       isError: state.releasesError,
     }),
+  }),
+);
+vi.mock(
+  "../../../../packages/ui/src/components/game/hooks/useGamesByCollectionType",
+  () => ({
+    useGamesByCollectionType: () => ({ data: undefined, isPending: true }),
   }),
 );
 vi.mock("../../../../packages/ui/src/components/game/hooks/useGames", () => ({
@@ -170,34 +177,11 @@ describe("console release calendar", () => {
     );
   });
 
-  it("groups UTC release dates on their intended day and skips undated games", () => {
-    expect(getReleaseDay("2026-11-03T00:00:00.000Z").format(DAY_KEY)).toBe(
-      "2026-11-03",
-    );
-    state.releases = {
-      data: [
-        game(1, { firstReleaseDate: "2026-11-03T00:00:00.000Z" }),
-        game(2, { firstReleaseDate: "2026-11-03T00:00:00.000Z" }),
-        game(3, { firstReleaseDate: "2026-11-04T00:00:00.000Z" }),
-        game(4),
-      ],
-    };
-
-    const { result } = renderHook(useUpcomingReleasesByDay, { wrapper });
-    expect([...result.current.gamesByDay.keys()]).toEqual([
-      "2026-11-03",
-      "2026-11-04",
-    ]);
-    expect(
-      result.current.gamesByDay.get("2026-11-03")?.map((game) => game.id),
-    ).toEqual([1, 2]);
-  });
-
   it("opens the month calendar from the weekly strip", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-03T12:00:00Z"));
     state.releases = {
-      data: [game(1, { firstReleaseDate: "2026-11-03T00:00:00.000Z" })],
+      days: [{ date: "2026-11-03", count: 1, games: [game(1)] }],
     };
 
     render(<ConsoleReleaseStrip />, { wrapper });

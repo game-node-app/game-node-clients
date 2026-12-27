@@ -244,6 +244,8 @@ export type { GamePlayerPerspective } from './models/GamePlayerPerspective';
 export type { GameRankingCriteriaDto } from './models/GameRankingCriteriaDto';
 export type { GameRelatedFranchiseDto } from './models/GameRelatedFranchiseDto';
 export type { GameRelatedGamesResponseDto } from './models/GameRelatedGamesResponseDto';
+export type { GameReleaseCalendarDayDto } from './models/GameReleaseCalendarDayDto';
+export type { GameReleaseCalendarResponseDto } from './models/GameReleaseCalendarResponseDto';
 export type { GameRepositoryFindAllDto } from './models/GameRepositoryFindAllDto';
 export type { GameRepositoryFindOneDto } from './models/GameRepositoryFindOneDto';
 export type { GameReviewsFeedResponseDto } from './models/GameReviewsFeedResponseDto';

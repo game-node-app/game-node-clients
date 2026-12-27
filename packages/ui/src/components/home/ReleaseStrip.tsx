@@ -71,14 +71,14 @@ const ReleaseStrip = () => {
   const { language } = useI18nContext();
   const [showCalendar, setShowCalendar] = useState(false);
   const reduceMotion = useReducedMotion();
-  const { query, gamesByDay } = useUpcomingReleasesByDay();
+  const { query, releasesByDay } = useUpcomingReleasesByDay();
 
   const weekdayFormat = useMemo(
     () => new Intl.DateTimeFormat(language, { weekday: "short" }),
     [language],
   );
 
-  if (query.isError || query.data?.data.length === 0) return null;
+  if (query.isError || query.data?.days.length === 0) return null;
 
   const today = dayjs();
   const todayKey = today.format(DAY_KEY);
@@ -97,15 +97,15 @@ const ReleaseStrip = () => {
         {!query.isLoading &&
           days.map((key) => {
             const day = dayjs(key);
-            const games = gamesByDay.get(key) ?? [];
-            const extra = games.length - GAMES_PER_DAY;
+            const { games = [], count = 0 } = releasesByDay.get(key) ?? {};
+            const extra = count - GAMES_PER_DAY;
             const isToday = key === todayKey;
             return (
               <div
                 key={key}
                 className={classes.stripDay}
                 data-today={isToday || undefined}
-                data-empty={games.length === 0 || undefined}
+                data-empty={count === 0 || undefined}
               >
                 <time className={classes.stripDayHead} dateTime={key}>
                   <span className={classes.stripDayDot}>{day.date()}</span>
@@ -115,7 +115,7 @@ const ReleaseStrip = () => {
                       : weekdayFormat.format(day.toDate())}
                   </span>
                 </time>
-                {games.length === 0 && (
+                {count === 0 && (
                   <span className={classes.stripDayEmpty}>
                     {t("game.releaseCalendar.noReleases")}
                   </span>

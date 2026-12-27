@@ -2375,6 +2375,7 @@
       "upcoming": "Em breve"
     },
     "releaseCalendar": {
+      "loadFailed": "Não foi possível carregar este jogo.",
       "gamesCount": "{{count}} jogos",
       "title": "Calendário de lançamentos",
       "inLibrary": "Na sua lista",

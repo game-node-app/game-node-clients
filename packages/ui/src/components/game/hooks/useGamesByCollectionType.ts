@@ -7,10 +7,11 @@ import { type QueryMeta, useQuery } from "@tanstack/react-query";
 
 export function useGamesByCollectionType(
   dto: FindGamesByCollectionTypeRequestDto,
-  options: { meta?: QueryMeta } = {},
+  options: { meta?: QueryMeta; enabled?: boolean } = {},
 ) {
   return useQuery({
     meta: options.meta,
+    enabled: options.enabled,
     queryKey: [
       "game",
       "all",
