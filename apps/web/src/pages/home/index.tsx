@@ -22,7 +22,6 @@ import {
   GameView,
   GameViewLayoutOption,
   getErrorMessage,
-  HomeCapturesSkeleton,
   HomeEventsSection,
   HomeGameHero,
   HomeV5Activity,
@@ -72,13 +71,6 @@ const TrendingReviewCarousel = dynamic(
       (mod) => mod.TrendingReviewCarousel,
     ),
   { ssr: false, loading: () => <TrendingReviewCarouselSkeleton /> },
-);
-const HomeCapturesSection = dynamic(
-  () =>
-    import("@repo/ui/lazy/HomeCapturesSection").then(
-      (mod) => mod.HomeCapturesSection,
-    ),
-  { ssr: false, loading: () => <HomeCapturesSkeleton /> },
 );
 const loadRecentActivityList = () =>
   import("@repo/ui/lazy/RecentActivityList").then(
@@ -190,6 +182,7 @@ const DailyTeaserRow = () => (
 const ConsoleHomePage = () => {
   const { t } = useTranslation();
   const userId = useUserId();
+  const phoneLayout = useHomeV5PhoneLayout();
 
   const [layout, setLayout] = useLocalStorage<GameViewLayoutOption>({
     key: "search-game-view-layout",
@@ -306,15 +299,29 @@ const ConsoleHomePage = () => {
     <RecentActivityList limit={10} />,
     <RecentReviewsList limit={10} type={type.REVIEW} />,
   );
-  const capturesSection = <HomeCapturesSection />;
   // The console home renders its own rows/releases/blog, so only the sections
   // it does not replace are passed through as extras.
-  const platformExtras = (
-    <>
-      {focusShortcuts}
-      {eventsSection}
-      {activitySection}
-    </>
+  const platformExtras = <>{focusShortcuts}</>;
+  const communitySection = (
+    <div className={"flex w-full flex-col gap-8 md:gap-12 lg:flex-row"}>
+      <div className={"flex min-w-0 flex-1 flex-col gap-8 md:gap-12"}>
+        <HomeV5WhatToPlay layout={phoneLayout} />
+        <DailyTeaserRow />
+        <HomeV5Captures layout={phoneLayout} title={t("navigation.explore")} />
+        <HomeV5RecentReviews />
+        <HomeV5Blog layout={phoneLayout} placement={"main"} />
+      </div>
+      <aside className={"flex w-full shrink-0 flex-col gap-7 lg:w-[336px]"}>
+        {userId ? (
+          <HomeV5DailyCard layout={phoneLayout} />
+        ) : (
+          <HomeV5DailyRanking layout={phoneLayout} />
+        )}
+        <HomeV5Guild layout={phoneLayout} />
+        <HomeV5ContextualShortcut layout={phoneLayout} />
+        <HomeV5Activity layout={phoneLayout} fill />
+      </aside>
+    </div>
   );
 
   return (
@@ -327,8 +334,10 @@ const ConsoleHomePage = () => {
       />
       <HomeViewPresenter
         search={searchContent}
+        events={extraItemsEnabled ? eventsSection : undefined}
         extras={extraItemsEnabled ? platformExtras : undefined}
-        captures={extraItemsEnabled ? capturesSection : undefined}
+        captures={extraItemsEnabled ? communitySection : undefined}
+        blog={null}
       >
         <Stack mih={"100%"} pos={"relative"} className="mb-8">
           <BackToTopButton />
@@ -358,7 +367,7 @@ const ConsoleHomePage = () => {
                   `loading` skeletons still cover the chunk arriving late. */}
               <TrendingReviewCarousel />
               <RecentBlogPostsPresenter />
-              {capturesSection}
+              <HomeV5Captures layout={phoneLayout} />
               {activitySection}
               <HomeReleasesPresenter />
             </Stack>

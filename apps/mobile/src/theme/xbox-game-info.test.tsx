@@ -7,7 +7,6 @@ import { I18nProvider } from "@repo/locales";
 import { Game } from "@repo/wrapper/server";
 import type { GameExternalStoreDto } from "@repo/wrapper/server";
 import { cleanup, render, screen } from "@testing-library/react";
-import Autoplay from "embla-carousel-autoplay";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UIProvider } from "../../../../packages/ui/src/context/UIProvider";
 import type { LinkComponentProps } from "../../../../packages/ui/src/util";
@@ -101,15 +100,6 @@ vi.mock(
     usePreferredPlatforms: () => ({ data: [] }),
   }),
 );
-
-vi.mock("embla-carousel-autoplay", () => ({
-  default: vi.fn(() => ({
-    name: "autoplay",
-    options: {},
-    init: vi.fn(),
-    destroy: vi.fn(),
-  })),
-}));
 
 const LinkPresenter = ({ href, children, ...rest }: LinkComponentProps) => (
   <a href={href} {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)}>
@@ -209,29 +199,21 @@ afterEach(() => {
 });
 
 describe("xbox game info view", () => {
-  it("renders the shared library actions and the fact-sheet children", () => {
+  it("renders the hero with the library actions and linked tags", () => {
     render(<XboxGameInfoView id={42} />, { wrapper });
 
     expect(screen.getByRole("button", { name: "Add to library" })).toBeTruthy();
-    expect(screen.getByText("A space adventure.")).toBeTruthy();
-    expect(screen.getByText("Bethesda Game Studios")).toBeTruthy();
-    expect(screen.getByAltText("Steam")).toBeTruthy();
-    expect(screen.getByText("User Rating")).toBeTruthy();
-    expect(screen.getAllByText("4.5").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("Role-playing").length).toBeGreaterThanOrEqual(
-      2,
-    );
-    expect(document.querySelector("[data-xbox-game-media]")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Starfield" })).toBeTruthy();
     expect(
-      document
-        .querySelector("[data-xbox-game-media]")
-        ?.getAttribute("data-autoplay"),
-    ).toBe("on");
-    expect(
-      document
-        .querySelector("[data-xbox-game-media]")
-        ?.getAttribute("data-plugins"),
-    ).toBe("1");
+      screen.getByRole("link", { name: "Role-playing" }).getAttribute("href"),
+    ).toBe("/explore/games?genres=12");
+  });
+
+  it("leaves the summary to the overview tab", () => {
+    render(<XboxGameInfoView id={42} />, { wrapper });
+
+    expect(screen.queryByText("A space adventure.")).toBeNull();
+    expect(screen.queryByText("User Rating")).toBeNull();
   });
 
   it("uses the artwork as the backdrop when one is available", () => {
@@ -243,50 +225,15 @@ describe("xbox game info view", () => {
     expect(art?.style.backgroundImage).toContain("art42.jpg");
   });
 
-  it("omits the strip without screenshots and falls back to the cover", () => {
+  it("falls back to the cover without artwork or screenshots", () => {
     state.game = game({ artworks: [], screenshots: [] });
 
     render(<XboxGameInfoView id={42} />, { wrapper });
-
-    expect(document.querySelector("[data-xbox-game-media]")).toBeNull();
-    expect(
-      document.querySelector("[data-has-art]")?.getAttribute("data-has-art"),
-    ).toBe("true");
 
     const art = document.querySelector(
       "[data-xbox-game-art]",
     ) as HTMLElement | null;
     expect(art?.style.backgroundImage).toContain("co42.jpg");
     expect(document.querySelector('img[src*="co42.jpg"]')).toBeTruthy();
-  });
-
-  it("does not autoplay screenshots under reduced motion", () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes("prefers-reduced-motion"),
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-
-    render(<XboxGameInfoView id={42} />, { wrapper });
-
-    expect(
-      document
-        .querySelector("[data-xbox-game-media]")
-        ?.getAttribute("data-autoplay"),
-    ).toBe("off");
-    expect(
-      document
-        .querySelector("[data-xbox-game-media]")
-        ?.getAttribute("data-plugins"),
-    ).toBe("0");
-    // hover pauses the strip when it does run
-    expect(vi.mocked(Autoplay)).toHaveBeenCalledWith(
-      expect.objectContaining({ stopOnMouseEnter: true }),
-    );
   });
 });

@@ -1,17 +1,17 @@
 .root {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
+  inset-inline: 12px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   z-index: 90;
   display: flex;
   align-items: center;
-  height: calc(60px + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: 72px;
   overflow-x: auto;
   overflow-y: hidden;
-  border-top: 1px solid var(--gn-border);
-  background: color-mix(in srgb, var(--gn-body) 88%, transparent);
-  backdrop-filter: blur(12px);
+  border: 1px solid var(--gn-border);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--gn-body) 70%, transparent);
+  backdrop-filter: blur(32px);
   scrollbar-width: none;
 }
 

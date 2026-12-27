@@ -161,18 +161,22 @@ export const ConsoleTrendingRow = (props: ConsoleRowProps) => {
   );
 };
 
+/** The hero row's source; it falls back to trending when this is empty. */
+export const useRecentPlaytime = (userId: string) =>
+  usePlaytimeForUser({
+    userId,
+    period: FindAllPlaytimeFiltersDto.period.ALL,
+    orderBy: { lastPlayedDate: "DESC" },
+    limit: 10,
+  });
+
 const RecentlyPlayedRow = ({
   userId,
   fallback,
   ...others
 }: ConsoleRowProps & { userId: string; fallback: React.ReactNode }) => {
   const { t } = useTranslation();
-  const playtimeQuery = usePlaytimeForUser({
-    userId,
-    period: FindAllPlaytimeFiltersDto.period.ALL,
-    orderBy: { lastPlayedDate: "DESC" },
-    limit: 10,
-  });
+  const playtimeQuery = useRecentPlaytime(userId);
   const gameIds = playtimeQuery.data?.data.map((playtime) => playtime.gameId);
 
   // no synced playtime yet: the hero still needs a row

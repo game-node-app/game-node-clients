@@ -1,9 +1,7 @@
-/* Xbox game page: a tall store hero over the game's art, a screenshot strip,
-   then description + fact sheet. */
+/* Xbox game page: a tall store hero over the game's art; the tabs follow. */
 .view {
   display: flex;
   flex-direction: column;
-  gap: 40px;
   width: 100%;
 }
 
@@ -86,14 +84,6 @@
   padding-bottom: 4px;
 }
 
-.heroGenres {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--gn-brand);
-}
-
 .title {
   max-width: 18ch;
   font-size: clamp(2rem, 1.2rem + 3vw, 3.75rem);
@@ -144,96 +134,35 @@
   margin-top: 10px;
 }
 
-/* screenshot strip: a plain row, no boxed heading; the ring is drawn inside the
-   slide so the carousel's clip cannot cut it */
-.media {
-  width: 100%;
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 60ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.mediaImage {
+.tag {
   display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: var(--gn-radius);
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-  transition: outline-color 150ms ease;
-}
-
-.mediaImage:hover,
-.mediaImage:focus-visible {
-  outline-color: var(--gn-focus);
-}
-
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-  align-items: start;
-  gap: 48px;
-}
-
-.main {
-  display: flex;
-  flex-direction: column;
-  gap: 36px;
-  min-width: 0;
-}
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.sectionTitle {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--gn-text);
-}
-
-.summary {
-  max-width: 68ch;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-  color: var(--gn-text-muted);
-}
-
-/* the fact sheet: a raised dark panel like the store's info pane */
-.facts {
-  position: sticky;
-  top: calc(var(--app-shell-header-height, 0px) + 16px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 4px 20px 16px;
+  padding: 4px 12px;
   border: 1px solid var(--gn-border);
-  border-top: 3px solid var(--gn-brand);
-  border-radius: calc(var(--gn-radius) * 2);
-  background: linear-gradient(180deg, var(--gn-paper-2) 0%, var(--gn-surface) 100%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gn-surface) 70%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
   color: var(--gn-text);
+  text-decoration: none;
 }
 
-.storeIcons {
-  gap: 12px;
-}
-
-@media (max-width: 61.99em) {
-  .body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .facts {
-    position: static;
-  }
+.tag:hover,
+.tag:focus-visible {
+  border-color: var(--gn-focus);
 }
 
 /* phones: cover and title stack centered over the art */
 @media (max-width: 47.99em) {
-  .view {
-    gap: 32px;
-  }
-
   .hero {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -264,7 +193,8 @@
     margin-inline: auto;
   }
 
-  .heroMeta {
+  .heroMeta,
+  .tags {
     justify-content: center;
   }
 }
@@ -272,9 +202,5 @@
 @media (prefers-reduced-motion: reduce) {
   .heroArt {
     animation: none;
-  }
-
-  .mediaImage {
-    transition: none;
   }
 }

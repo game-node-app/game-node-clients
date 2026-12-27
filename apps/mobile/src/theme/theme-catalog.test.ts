@@ -191,25 +191,26 @@ describe("xbox theme", () => {
     expect(xbox).toBeDefined();
     expect(xbox?.colorScheme).toBe("dark");
     expect(xbox?.tokens).toMatchObject({
-      background: "#0F0F0F",
-      surface: "#141414",
+      background: "#1A1B1E",
+      surface: "#1E2023",
       text: "#FFFFFF",
-      textMuted: "#9A9A9A",
-      accent: "#107C10",
-      focus: "#2EA043",
+      textMuted: "#ABACAE",
+      accent: "#007738",
+      focus: "#FFFFFF",
     });
     expect(xbox?.id).not.toBe(DEFAULT_REGISTERED_THEME_ID);
   });
 
-  it("declares the console experience, xbox screens, 4px radius and the Segoe stack", () => {
+  it("declares the console experience, xbox screens, 8px radius and the Segoe stack", () => {
     expect(xbox?.experience).toBe("console");
     expect(xbox?.screens).toBe("xbox");
-    expect(xbox?.radius).toBe("4px");
+    expect(xbox?.radius).toBe("8px");
 
     const font = xbox?.font ?? "";
     const order = [
       '"Segoe UI Variable"',
       '"Segoe UI"',
+      'var(--gn-font-open-sans, "Open Sans")',
       "var(--gn-font-inter, Inter)",
       "Roboto",
     ].map((part) => font.indexOf(part));
@@ -351,7 +352,25 @@ describe("app chrome tone and panel tokens", () => {
   };
 
   it.each(["gamenode", "xbox"])("keeps the old literals in %s", (theme) => {
-    for (const [name, literal] of Object.entries(DARK_LITERALS)) {
+    // Xbox moved its panels to the slate greys of the Xbox web app.
+    const expected: Record<string, string> =
+      theme === "xbox"
+        ? {
+            ...DARK_LITERALS,
+            panel: "#1e2023",
+            "panel-deep": "#17191b",
+            "panel-inset": "#25282c",
+            "panel-raised": "#27292c",
+            "panel-line": "#2d3036",
+            "panel-edge": "#3e434b",
+            "panel-floor": "#17191b",
+            "panel-rail": "#2d3036",
+            // Dark ink was unreadable on the darker Xbox green.
+            "text-on-brand": "#ffffff",
+            "text-on-brand-alt": "#ffffff",
+          }
+        : DARK_LITERALS;
+    for (const [name, literal] of Object.entries(expected)) {
       expect(readVar(theme, name).toLowerCase(), `${theme} ${name}`).toBe(
         literal,
       );

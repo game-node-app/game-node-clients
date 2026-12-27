@@ -161,6 +161,44 @@
   }
 }
 
+/*
+ * The autoplaying row scrolls, so covers get cut on both sides: fade both. The
+ * 48px padding is also where the row scrolls the selected cover to, which keeps
+ * it (and the focus ring) clear of the fade.
+ */
+section.upcomingHero [data-console-row] {
+  padding-inline: 48px;
+  scroll-padding-inline: 48px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--gn-text) 48px,
+    var(--gn-text) calc(100% - 48px),
+    transparent
+  );
+}
+
+@media (max-width: 47.99em) {
+  section.upcomingHero [data-console-row] {
+    padding-inline: 28px;
+    scroll-padding-inline: 28px;
+    margin-inline: -16px;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--gn-text) 28px,
+      var(--gn-text) calc(100% - 28px),
+      transparent
+    );
+  }
+}
+
+@media (min-width: 62em) {
+  section.upcomingHero [data-console-row] {
+    margin-inline: -32px;
+  }
+}
+
 /* recently released: one hero banner, art behind cover + info, paged by dots */
 .recentHero {
   position: relative;
