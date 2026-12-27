@@ -17,6 +17,7 @@ import {
   DAILY_MODES,
   type DailyMode,
 } from "#@/components/daily/util/dailyModes";
+import { formatDailyTime, isWordSearchMode } from "#@/components/daily/util/wordSearchTime";
 import { cn } from "#@/util/cn";
 import { Link } from "#@/util/link";
 
@@ -141,7 +142,9 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
           fw={500}
           c={"var(--gn-text-subtle)"}
         >
-          {points(row.averageAttempts)}
+          {isWordSearchMode(mode) && row.averageAttempts != undefined
+            ? formatDailyTime(row.averageAttempts)
+            : points(row.averageAttempts)}
         </Text>,
         <Streak key={"streak"} value={streak} />,
       ]
@@ -274,7 +277,9 @@ const DailyRankingHeader = ({ mode }: { mode: DailyMode | null }) => {
             label === "byMode" && "text-center",
           )}
         >
-          {t(`daily.ranking.columns.${label}`)}
+          {t(
+            `daily.ranking.columns.${label === "averageAttempts" && isWordSearchMode(mode ?? undefined) ? "averageTime" : label}`,
+          )}
         </Text>
       ))}
     </div>

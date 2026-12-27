@@ -1,3 +1,4 @@
+import type { WordSearchDifficulty } from "#@/components/daily/util/wordSearchTime";
 import type { DailyPlayResponseDto } from "@repo/wrapper/server";
 
 export type DailyPuzzleKind = "daily" | "weekly";
@@ -15,6 +16,10 @@ export interface DailyLocalResult {
   finishedAt: string | null;
   /** Feedback results, for the share text. */
   results: string[];
+  /** Word search only: found cell paths and when the clock started. */
+  paths?: number[][];
+  difficulty?: WordSearchDifficulty;
+  startedAt?: string;
   /** Missing on entries saved before weekly challenges existed: those are daily. */
   kind?: DailyPuzzleKind;
 }

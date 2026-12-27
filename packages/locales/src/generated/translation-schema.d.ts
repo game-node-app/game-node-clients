@@ -1841,6 +1841,20 @@ export type TranslationSchema = {
     title: string;
   };
   console: {
+    home: {
+      playing: string;
+      favorites: string;
+      onXbox: string;
+      byGenre: string;
+      genres: {
+        rpg: string;
+        adventure: string;
+        shooter: string;
+        indie: string;
+        strategy: string;
+        platform: string;
+      };
+    };
     a11y: {
       row: string;
     };
@@ -1852,6 +1866,63 @@ export type TranslationSchema = {
     };
   };
   daily: {
+    teaser: {
+      cards: {
+        play: string;
+        judge: string;
+        view: string;
+      };
+      wordSearch: {
+        title: string;
+        description: string;
+        done: string;
+        more: string;
+        play: string;
+        unlimited: string;
+      };
+    };
+    wordSearch: {
+      playUnlimited: string;
+      newBoard: string;
+      unlimited: {
+        badge: string;
+        theme: string;
+        time: string;
+        found: string;
+        best: string;
+        winTitle: string;
+        record: string;
+        yourBest: string;
+        solved: string;
+      };
+      introTitle: string;
+      introDescription: string;
+      tiersTitle: string;
+      theme: string;
+      found: string;
+      instructions: string;
+      done: string;
+      cell: string;
+      mixed: string;
+      start: string;
+      startHint: string;
+      difficulty: {
+        label: string;
+        easy: {
+          name: string;
+          rules: string;
+        };
+        medium: {
+          name: string;
+          rules: string;
+        };
+        hard: {
+          name: string;
+          rules: string;
+        };
+      };
+      hidden: string;
+    };
     subtitle: string;
     fetchError: string;
     fetchErrorDescription: string;
@@ -1874,12 +1945,17 @@ export type TranslationSchema = {
         name: string;
         description: string;
       };
+      "word-search": {
+        name: string;
+        description: string;
+      };
     };
     status: {
       notPlayed: string;
       inProgress: string;
       won: string;
       lost: string;
+      wonTime: string;
     };
     guess: {
       placeholder: string;
@@ -1982,13 +2058,20 @@ export type TranslationSchema = {
       none: string;
     };
     hub: {
+      play: string;
+      continue: string;
+      playMode: string;
+      continueMode: string;
+      allDone: string;
       attempts: string;
       won: string;
       lost: string;
       inProgress: string;
       streak: string;
       streakOne: string;
-      today: string;
+      wonTime: string;
+      wordsFound: string;
+      levels: string;
     };
     howToPlay: {
       button: string;
@@ -2004,6 +2087,7 @@ export type TranslationSchema = {
       livesTitle: string;
       footer: string;
       confirm: string;
+      wordSearch: string;
     };
     nextIn: string;
     stepper: {
@@ -2014,6 +2098,7 @@ export type TranslationSchema = {
     statsLine: {
       solved: string;
       average: string;
+      averageTime: string;
     };
     keywords: {
       clue: string;
@@ -2067,6 +2152,7 @@ export type TranslationSchema = {
         wins: string;
         averageAttempts: string;
         bestStreak: string;
+        averageTime: string;
       };
       points: string;
       pointsOne: string;
@@ -2106,6 +2192,7 @@ export type TranslationSchema = {
         specs: string;
         footer: string;
         notSolvedPoints: string;
+        wordSearch: string;
       };
       summary: {
         title: {
@@ -2174,6 +2261,10 @@ export type TranslationSchema = {
       };
     };
     practice: {
+      "word-search": {
+        title: string;
+        description: string;
+      };
       section: string;
       noLimit: string;
       cover: {
@@ -2206,6 +2297,29 @@ export type TranslationSchema = {
       countdown: string;
       emptyTitle: string;
       emptyBody: string;
+    };
+    cards: {
+      section: string;
+      unranked: string;
+      title: string;
+      today: string;
+      yesterday: string;
+      play: string;
+      played: string;
+      signInTitle: string;
+      signInDescription: string;
+      pick: string;
+      votesLeft: string;
+      nobody: string;
+      stats: string;
+      tabs: {
+        today: string;
+        yesterday: string;
+        judge: string;
+      };
+      judge: string;
+      choose: string;
+      or: string;
     };
   };
   errors: {
@@ -3421,8 +3535,10 @@ export type TranslationSchema = {
           artwork: string;
           keywords: string;
           specs: string;
+          "word-search": string;
         };
         modeProgress: string;
+        progress: string;
         status: {
           now: string;
           lives: string;
@@ -3445,6 +3561,7 @@ export type TranslationSchema = {
             artwork: string;
             keywords: string;
             specs: string;
+            "word-search": string;
           };
           lost: string;
         };
@@ -5256,6 +5373,7 @@ export type TranslationSchema = {
     };
   };
   navigation: {
+    more: string;
     about: string;
     account: {
       caption: string;

@@ -88,7 +88,7 @@ describe("DailyRankingRow", () => {
       />,
     );
     const byMode = screen.getByLabelText("daily.ranking.columns.byMode");
-    expect(within(byMode).getAllByText("–")).toHaveLength(3);
+    expect(within(byMode).getAllByText("–")).toHaveLength(4);
     expect(screen.queryByTestId("supporter-badge")).toBeNull();
     expect(screen.getByLabelText("daily.ranking.change.same")).toBeTruthy();
   });

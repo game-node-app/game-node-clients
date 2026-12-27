@@ -9,7 +9,7 @@ import {
 } from "@repo/ui";
 import { OpenGraph } from "@/components/general/OpenGraph";
 
-/** Practice only exists for Cover and Specs. */
+/** Practice exists for Cover, Specs and the word search. */
 export const getServerSideProps = async ({
   params,
 }: GetServerSidePropsContext) =>

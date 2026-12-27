@@ -2,6 +2,7 @@ import {
   type Icon,
   IconAdjustments,
   IconCheck,
+  IconLetterCase,
   IconMinus,
   IconPalette,
   IconPhoto,
@@ -24,6 +25,7 @@ export const DAILY_MODE_ICONS: Record<DailyMode, typeof IconPhoto> = {
   artwork: IconPalette,
   keywords: IconTag,
   specs: IconAdjustments,
+  "word-search": IconLetterCase,
 };
 
 export type DailyDifficulty = "easy" | "medium" | "hard";
@@ -34,6 +36,7 @@ export const DAILY_MODE_DIFFICULTY: Record<DailyMode, DailyDifficulty> = {
   artwork: "medium",
   keywords: "medium",
   specs: "hard",
+  "word-search": "easy",
 };
 
 export const DAILY_DIFFICULTY_COLORS: Record<DailyDifficulty, string> = {

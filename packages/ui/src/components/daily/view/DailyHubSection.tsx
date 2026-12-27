@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Text } from "@mantine/core";
-import type { Icon } from "@tabler/icons-react";
+import { IconChevronRight, type Icon } from "@tabler/icons-react";
 import { cn } from "#@/util/cn";
 import { Link } from "#@/util/link";
 
@@ -8,8 +8,6 @@ interface SectionProps {
   title: string;
   /** Muted caption on the right of the title. */
   caption?: ReactNode;
-  /** Accent frame (the ranking panel). */
-  highlighted?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -20,14 +18,13 @@ interface SectionProps {
 const DailyHubSection = ({
   title,
   caption,
-  highlighted,
   children,
   className,
 }: SectionProps) => (
   <section
     className={cn(
       "flex flex-col gap-3 rounded-[14px] border border-solid bg-paper-7 p-4 sm:p-5",
-      highlighted ? "border-brand-5" : "border-line",
+      "border-line",
       className,
     )}
   >
@@ -54,38 +51,49 @@ interface CardProps {
   description: string;
   /** Right side: a status badge or similar. */
   aside?: ReactNode;
+  /** Illustration banner above the text. */
+  art?: ReactNode;
 }
 
-/** A dashed link card inside a hub section. */
+/** A link card inside a hub section. */
 const DailyHubLinkCard = ({
   href,
   icon: CardIcon,
   title,
   description,
   aside,
+  art,
 }: CardProps) => (
   <Link
     href={href}
     className={
-      "flex items-center gap-3.5 rounded-[12px] border border-dashed border-line bg-paper-8 p-4 text-inherit no-underline transition-colors hover:border-line-strong"
+      "flex flex-col overflow-hidden rounded-[12px] border border-solid border-line bg-paper-8 text-inherit no-underline transition-colors hover:border-line-strong"
     }
   >
-    <span
-      className={
-        "flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-nav-raised text-foreground"
-      }
-    >
-      <CardIcon size={20} aria-hidden />
+    {art}
+    <span className={"flex items-center gap-3.5 p-4"}>
+      <span
+        className={
+          "flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-nav-raised text-foreground"
+        }
+      >
+        <CardIcon size={20} aria-hidden />
+      </span>
+      <span className={"flex min-w-0 flex-1 flex-col gap-0.5"}>
+        <Text component={"span"} fz={16} fw={600} c="var(--gn-text)">
+          {title}
+        </Text>
+        <Text component={"span"} fz={13} c={"var(--gn-text-subtle)"}>
+          {description}
+        </Text>
+      </span>
+      {aside}
+      <IconChevronRight
+        size={16}
+        aria-hidden
+        className={"shrink-0 text-faint"}
+      />
     </span>
-    <span className={"flex min-w-0 flex-1 flex-col gap-0.5"}>
-      <Text component={"span"} fz={16} fw={600} c="var(--gn-text)">
-        {title}
-      </Text>
-      <Text component={"span"} fz={13} c={"var(--gn-text-subtle)"}>
-        {description}
-      </Text>
-    </span>
-    {aside}
   </Link>
 );
 

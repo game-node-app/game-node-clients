@@ -12,7 +12,6 @@ import { useDailyResults } from "#@/components/daily/hooks/useDailyResults";
 import { useDailyTodayResults } from "#@/components/daily/hooks/useDailyTodayResults";
 import { useDailyRanking } from "#@/components/daily/ranking/useDailyRanking";
 import { useDailyRemaining } from "#@/components/daily/ranking/useDailyRemaining";
-import { useLibrarySummary } from "#@/components/library/hooks/useLibrarySummary";
 import { DailyHowToPlayModal } from "#@/components/daily/view/DailyHowToPlayModal";
 import { computeDailyPlayStreak } from "#@/components/daily/util/computeDailyStats";
 import {
@@ -24,6 +23,7 @@ import {
   DAILY_SHARE_URL,
 } from "#@/components/daily/util/buildDailyShareText";
 import { dailyLocalResults } from "#@/components/daily/util/toDailyLocalResult";
+import { formatDailyTime } from "#@/components/daily/util/wordSearchTime";
 import { cn } from "#@/util/cn";
 import { createErrorNotification } from "#@/util/createErrorNotification";
 import { Link } from "#@/util/link";
@@ -34,7 +34,6 @@ import {
   type DailyCardState,
 } from "./dailyCardModel";
 
-const FIRST_VISIT_MAX_GAMES = 5;
 const NOW_TICK_MS = 30_000;
 
 /** Same 30s tick as the countdown, kept local to evaluate the 3h risk window. */
@@ -61,11 +60,13 @@ const MODE_TILE_LABEL: Record<
   | "home.v5.daily.modes.artwork"
   | "home.v5.daily.modes.keywords"
   | "home.v5.daily.modes.specs"
+  | "home.v5.daily.modes.word-search"
 > = {
   cover: "home.v5.daily.modes.cover",
   artwork: "home.v5.daily.modes.artwork",
   keywords: "home.v5.daily.modes.keywords",
   specs: "home.v5.daily.modes.specs",
+  "word-search": "home.v5.daily.modes.word-search",
 };
 
 const VISITOR_WON_LABEL: Record<
@@ -74,11 +75,13 @@ const VISITOR_WON_LABEL: Record<
   | "home.v5.daily.visitor.won.artwork"
   | "home.v5.daily.visitor.won.keywords"
   | "home.v5.daily.visitor.won.specs"
+  | "home.v5.daily.visitor.won.word-search"
 > = {
   cover: "home.v5.daily.visitor.won.cover",
   artwork: "home.v5.daily.visitor.won.artwork",
   keywords: "home.v5.daily.visitor.won.keywords",
   specs: "home.v5.daily.visitor.won.specs",
+  "word-search": "home.v5.daily.visitor.won.word-search",
 };
 
 const TIME_LABEL_KEY: Record<
@@ -103,7 +106,6 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
   const { todayQuery, entries } = useDailyTodayResults();
   const resultsQuery = useDailyResults();
   const [local] = useDailyLocalResults();
-  const librarySummary = useLibrarySummary({ ownerId: userId });
   const rankingQuery = useDailyRanking({ period: "week", limit: 3 });
   const remainingTime = useDailyRemaining(todayQuery.data?.nextResetAt);
   const now = useCardNow();
@@ -111,7 +113,7 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
   const widthClass = layout === "web" ? "w-full lg:w-[336px]" : "w-full";
 
   if (todayQuery.isLoading || (signedIn && resultsQuery.isLoading)) {
-    return <Skeleton height={273} radius={12} className={widthClass} />;
+    return <Skeleton height={372} radius={12} className={widthClass} />;
   }
 
   if (todayQuery.isError || (signedIn && resultsQuery.isError)) {
@@ -140,10 +142,6 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
   if (!model || entries.length === 0) return null;
 
   const number = entries[0]?.puzzle.number;
-  const isFirstVisit =
-    signedIn &&
-    librarySummary.data != undefined &&
-    librarySummary.data.total < FIRST_VISIT_MAX_GAMES;
   const showStreak = model.streak >= 1;
   const streakLabel =
     model.streak === 1
@@ -177,6 +175,9 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
     const { status } = tile;
     switch (status.kind) {
       case "attempts":
+        // Word search: a win's attempts are its seconds.
+        if (tile.mode === "word-search" && tile.result?.status === "won")
+          return formatDailyTime(status.attempts);
         return t("home.v5.daily.modeProgress", {
           attempts: status.attempts,
           max: status.maxAttempts,
@@ -186,6 +187,8 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
       case "toPlay":
         return t("daily.stepper.toPlay");
       case "lives":
+        if (tile.mode === "word-search")
+          return t("daily.hub.levels");
         return status.maxAttempts === 1
           ? t("home.v5.daily.status.livesOne", {
               count: status.maxAttempts,
@@ -234,7 +237,7 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
           kind: "link" as const,
           href: "/daily",
           label: t("home.v5.daily.cta.play"),
-          neutral: !signedIn || isFirstVisit,
+          neutral: false,
         };
     }
   })();
@@ -247,6 +250,10 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
   );
 
   const timeLabel = formatDailyCardRemaining(remainingTime);
+  const doneCount = model.modes.filter(
+    (tile) =>
+      tile.presentation === "solved" || tile.presentation === "failed",
+  ).length;
   const footerLinkClass =
     "whitespace-nowrap text-[12px] font-medium leading-[1.4] text-foreground no-underline";
 
@@ -254,13 +261,15 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
     const shareEntries = entries.map(({ puzzle, result }) => {
       const attempts = result?.attempts ?? 0;
       const solved = result?.status === "won";
+      const timed = puzzle.mode === "word-search";
       return {
         modeLabel: t(`daily.modes.${puzzle.mode}.name`),
         number: puzzle.number,
         maxAttempts: puzzle.maxAttempts,
-        results: Array.from({ length: attempts }, () =>
+        results: Array.from({ length: timed ? 0 : attempts }, () =>
           solved ? "correct" : "wrong",
         ),
+        seconds: timed && solved ? attempts : undefined,
       };
     });
     const text = buildDailyShareText(shareEntries, DAILY_SHARE_URL);
@@ -385,17 +394,47 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
           </p>
         )}
 
-        <div className="flex w-full items-center gap-2">
+        <div className="flex w-full flex-col gap-1.5">
+          <div className="flex w-full gap-1" aria-hidden>
+            {model.modes.map((tile) => (
+              <span
+                key={tile.mode}
+                className={cn(
+                  "h-1 flex-1 rounded-full",
+                  tile.presentation === "solved"
+                    ? "bg-status-success-text"
+                    : tile.presentation === "failed"
+                      ? "bg-foreground/[0.4]"
+                      : "bg-foreground/[0.12]",
+                )}
+              />
+            ))}
+          </div>
+          <p className="text-[12px] leading-[1.4] text-subtle">
+            {t("home.v5.daily.progress", {
+              done: doneCount,
+              total: model.modes.length,
+            })}
+          </p>
+        </div>
+
+        <div className="grid w-full grid-cols-2 gap-2 [&>*:last-child:nth-child(odd)]:col-span-2">
           {model.modes.map((tile) => {
             const ModeIcon = DAILY_MODE_ICONS[tile.mode];
             const isSolved = tile.presentation === "solved";
             const isFailed = tile.presentation === "failed";
             const isCurrent = tile.presentation === "current";
+            const TileIcon = isSolved
+              ? IconCheck
+              : isFailed
+                ? IconX
+                : ModeIcon;
             return (
-              <div
+              <Link
                 key={tile.mode}
+                href={`/daily/${tile.mode}`}
                 className={cn(
-                  "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg border border-solid px-1 py-2.5",
+                  "flex min-h-[56px] min-w-0 items-center gap-2.5 rounded-lg border border-solid p-2 no-underline transition-colors hover:bg-foreground/[0.08] focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-solid",
                   isSolved
                     ? "border-transparent bg-status-success-text/[0.14]"
                     : isCurrent
@@ -403,47 +442,32 @@ const HomeV5DailyCard = ({ layout }: HomeV5DailyCardProps) => {
                       : "border-line bg-paper-8",
                 )}
               >
-                {isSolved ? (
-                  <IconCheck
-                    size={18}
-                    className="shrink-0 text-status-success-text"
-                    aria-hidden
-                  />
-                ) : isFailed ? (
-                  <IconX
-                    size={18}
-                    className="shrink-0 text-subtle"
-                    aria-hidden
-                  />
-                ) : (
-                  <ModeIcon
-                    size={18}
+                <span
+                  className={cn(
+                    "flex size-9 shrink-0 items-center justify-center rounded-md",
+                    isSolved
+                      ? "bg-status-success-text/[0.14] text-status-success-text"
+                      : isCurrent
+                        ? "bg-brand-5 text-on-brand"
+                        : "bg-foreground/[0.08] text-foreground",
+                  )}
+                >
+                  <TileIcon size={20} aria-hidden />
+                </span>
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate text-[13px] font-semibold leading-[1.4] text-foreground">
+                    {t(MODE_TILE_LABEL[tile.mode])}
+                  </span>
+                  <span
                     className={cn(
-                      "shrink-0",
-                      isCurrent ? "text-foreground" : "text-subtle",
+                      "truncate text-[12px] leading-[1.4]",
+                      isSolved ? "text-status-success-text" : "text-subtle",
                     )}
-                    aria-hidden
-                  />
-                )}
-                <p
-                  className={cn(
-                    "whitespace-nowrap text-[12px] font-medium leading-[1.4]",
-                    tile.presentation === "available"
-                      ? "text-subtle"
-                      : "text-foreground",
-                  )}
-                >
-                  {t(MODE_TILE_LABEL[tile.mode])}
-                </p>
-                <p
-                  className={cn(
-                    "whitespace-nowrap text-[12px] leading-[1.4]",
-                    isSolved ? "text-status-success-text" : "text-subtle",
-                  )}
-                >
-                  {tileStatusLabel(tile)}
-                </p>
-              </div>
+                  >
+                    {tileStatusLabel(tile)}
+                  </span>
+                </span>
+              </Link>
             );
           })}
         </div>

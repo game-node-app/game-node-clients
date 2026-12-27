@@ -1,10 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@mantine/core";
 import {
+  IconCards,
   IconCheck,
   IconDeviceGamepad2,
   IconDownload,
   IconKey,
+  IconLetterCase,
   IconListDetails,
   IconPalette,
   IconPhoto,
@@ -19,6 +21,10 @@ import { useAchievementProgress } from "#@/components/achievement/hooks/useAchie
 import { useAchievementsV2 } from "#@/components/achievement/hooks/useAchievementsV2";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useAvailableConnections } from "#@/components/connections/hooks/useAvailableConnections";
+import { useCardBackdrop } from "#@/components/daily/cards/useCardBackdrop";
+import { useDailyCards } from "#@/components/daily/cards/useDailyCards";
+import { DailyCardsTeaser } from "#@/components/daily/teasers/DailyCardsTeaser";
+import { DailyWordSearchTeaser } from "#@/components/daily/teasers/DailyWordSearchTeaser";
 import { useDailyTodayResults } from "#@/components/daily/hooks/useDailyTodayResults";
 import { useGame } from "#@/components/game/hooks/useGame";
 import { useGames } from "#@/components/game/hooks/useGames";
@@ -35,12 +41,43 @@ import { useRecapSummary } from "#@/components/wrapped/hooks/useRecapSummary";
 import { getRecapFigures } from "#@/components/wrapped/util/recapFigures";
 import { cn, Link } from "#@/util";
 
-export type FeedPromoFeature = "wrapped" | "daily" | "importer" | "feats";
+export type FeedPromoFeature =
+  | "cards"
+  | "word-search"
+  | "wrapped"
+  | "daily"
+  | "importer"
+  | "feats";
+
+const FEATURES: FeedPromoFeature[] = [
+  "cards",
+  "word-search",
+  "wrapped",
+  "daily",
+  "importer",
+  "feats",
+];
 
 /** Feed items before the first promo. */
 const FIRST_PROMO_AFTER = 3;
 /** Each gap between promos is this many items longer than the one before. */
 const PROMO_GAP_STEP = 6;
+
+/**
+ * The promos in a new random order on every page load. Shuffled after mounting,
+ * so the server and the first client render agree.
+ */
+export function useFeedPromoOrder() {
+  const [order, setOrder] = useState(FEATURES);
+  useEffect(() => {
+    setOrder(
+      FEATURES.map((feature) => ({ feature, key: Math.random() }))
+        .sort((a, b) => a.key - b.key)
+        .map(({ feature }) => feature),
+    );
+  }, []);
+  return order;
+}
 
 /**
  * The promo to show under the feed item at `index`, if that slot has one.
@@ -49,11 +86,12 @@ const PROMO_GAP_STEP = 6;
 export function getFeedPromoFeature(
   index: number,
   signedIn: boolean,
+  order: FeedPromoFeature[] = FEATURES,
 ): FeedPromoFeature | null {
   // Achievements live on the viewer's own profile.
-  const features: FeedPromoFeature[] = signedIn
-    ? ["wrapped", "daily", "importer", "feats"]
-    : ["wrapped", "daily", "importer"];
+  const features = signedIn
+    ? order
+    : order.filter((feature) => feature !== "feats");
   let position = FIRST_PROMO_AFTER;
   let slot = 0;
   while (position < index + 1) {
@@ -68,6 +106,8 @@ interface PromoShellProps {
   icon: ReactNode;
   eyebrow: string;
   className?: string;
+  /** The promo's own art in place of a trending game's; `null` for none. */
+  art?: string | null;
   children: ReactNode;
 }
 
@@ -99,9 +139,11 @@ function PromoShell({
   icon,
   eyebrow,
   className,
+  art,
   children,
 }: PromoShellProps) {
-  const backdrop = usePromoBackdrop();
+  const trending = usePromoBackdrop();
+  const backdrop = art === undefined ? trending : art;
 
   return (
     <aside
@@ -240,6 +282,7 @@ const DAILY_MODE_ICONS = {
   [DailyPuzzleDto.mode.ARTWORK]: IconPalette,
   [DailyPuzzleDto.mode.KEYWORDS]: IconKey,
   [DailyPuzzleDto.mode.SPECS]: IconListDetails,
+  [DailyPuzzleDto.mode.WORD_SEARCH]: IconLetterCase,
 };
 
 /** Followed players who already have a counted result today. */
@@ -456,7 +499,45 @@ function FeatsPromo() {
   );
 }
 
+/** Today's card question and hand; the slot stays empty without the game. */
+function CardsPromo() {
+  const { t } = useTranslation();
+  const { data } = useDailyCards();
+  const art = useCardBackdrop(data?.prompt.gameId);
+  if (!data) return null;
+
+  return (
+    <PromoShell
+      feature={"cards"}
+      // The prompt's franchise or nothing: an unrelated game would mislead.
+      art={art ?? null}
+      icon={<IconCards size={14} aria-hidden />}
+      eyebrow={t("daily.cards.title")}
+    >
+      <DailyCardsTeaser />
+    </PromoShell>
+  );
+}
+
+function WordSearchPromo() {
+  const { t } = useTranslation();
+  const { entries } = useDailyTodayResults();
+  if (!entries.some(({ puzzle }) => puzzle.mode === "word-search")) return null;
+
+  return (
+    <PromoShell
+      feature={"word-search"}
+      icon={<IconLetterCase size={14} aria-hidden />}
+      eyebrow={t("daily.modes.word-search.name")}
+    >
+      <DailyWordSearchTeaser />
+    </PromoShell>
+  );
+}
+
 const PROMOS: Record<FeedPromoFeature, () => ReactNode> = {
+  cards: CardsPromo,
+  "word-search": WordSearchPromo,
   wrapped: WrappedPromo,
   daily: DailyPromo,
   importer: ImporterPromo,

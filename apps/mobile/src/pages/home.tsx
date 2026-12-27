@@ -7,6 +7,7 @@ import {
   HomeEventsSection,
   HomeV5Activity,
   HomeV5Blog,
+  HomeDailyTeasers,
   HomeV5BringGames,
   HomeV5Captures,
   HomeV5ContextualShortcut,
@@ -260,6 +261,7 @@ const SignedInSections = ({
   return (
     <>
       <HomeV5DailyCard layout={"mobile"} />
+      <HomeDailyTeasers />
       <HomeV5Events />
       <HomeV5WhatToPlay layout={"mobile"} />
       <HomeV5Guild layout={"mobile"} />
@@ -284,6 +286,7 @@ const FirstVisitHome = ({
     <>
       <HomeV5FirstVisitHero layout={"mobile"} />
       <HomeV5DailyCard layout={"mobile"} />
+      <HomeDailyTeasers />
       <HomeV5Events />
       <HomeV5Guild layout={"mobile"} />
       <HomeV5ContextualShortcut layout={"mobile"} />

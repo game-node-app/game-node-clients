@@ -95,7 +95,6 @@ const DailyRankingPanel = () => {
     <DailyHubSection
       title={t("daily.ranking.panel.title")}
       caption={you}
-      highlighted
       className={"gap-2.5"}
     >
       {body}

@@ -39,6 +39,7 @@ export namespace DailyRankingResponseDto {
         ARTWORK = 'artwork',
         KEYWORDS = 'keywords',
         SPECS = 'specs',
+        WORD_SEARCH = 'word-search',
     }
 }
 

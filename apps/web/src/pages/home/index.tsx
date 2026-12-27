@@ -27,6 +27,7 @@ import {
   HomeGameHero,
   HomeV5Activity,
   HomeV5Blog,
+  HomeDailyTeasers,
   HomeV5BringGames,
   HomeV5Captures,
   HomeV5ContextualShortcut,
@@ -176,6 +177,16 @@ const HomeReleasesPresenter = buildPresenterComponent("HomeReleases", () => (
 ));
 
 /** Console (Xbox) experience: unchanged pre-V5 composition. */
+/**
+ * The Daily invitations side by side in the main column: stacked in the side
+ * one they made it far taller and left a blank under the main sections.
+ */
+const DailyTeaserRow = () => (
+  <div className={"grid gap-4 empty:hidden md:grid-cols-2"}>
+    <HomeDailyTeasers />
+  </div>
+);
+
 const ConsoleHomePage = () => {
   const { t } = useTranslation();
   const userId = useUserId();
@@ -425,6 +436,7 @@ function HomeV5Body({
           ) : variant === "firstVisit" ? (
             <>
               <HomeV5Trending layout={phoneLayout} />
+              <DailyTeaserRow />
               <HomeV5Captures layout={phoneLayout} />
               <HomeV5RecentReviews />
               <HomeV5Blog layout={"web"} placement={"main"} />
@@ -432,6 +444,7 @@ function HomeV5Body({
           ) : (
             <>
               <HomeV5WhatToPlay layout={"web"} />
+              <DailyTeaserRow />
               <HomeV5Trending layout={phoneLayout} hidden={trendingHidden} />
               <HomeV5Captures layout={phoneLayout} />
               <HomeV5RecentReviews />

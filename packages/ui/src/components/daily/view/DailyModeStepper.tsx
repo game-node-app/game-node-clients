@@ -31,7 +31,7 @@ const DailyModeStepper = ({ current }: Props) => {
     <Group
       component={"nav"}
       aria-label={"GameNode Daily"}
-      className={"justify-center items-start flex-nowrap gap-1"}
+      className={"w-full justify-center items-start flex-nowrap gap-1"}
     >
       {entries.map(({ puzzle, result }, index) => {
         const isCurrent = puzzle.mode === current;
@@ -59,7 +59,7 @@ const DailyModeStepper = ({ current }: Props) => {
               <div
                 aria-hidden
                 className={cn(
-                  "mt-[23px] h-0.5 w-4 sm:w-10 shrink-0",
+                  "mt-[23px] hidden h-0.5 w-10 shrink-0 sm:block",
                   previous && previous.status !== "in_progress"
                     ? "bg-dimmed"
                     : "bg-[var(--mantine-color-default-border)]",
@@ -70,7 +70,7 @@ const DailyModeStepper = ({ current }: Props) => {
               href={`/daily/${puzzle.mode}`}
               aria-current={isCurrent ? "step" : undefined}
               className={
-                "flex w-[68px] sm:w-[84px] flex-col items-center gap-1.5 text-inherit no-underline"
+                "flex min-w-0 flex-1 flex-col items-center gap-1.5 text-inherit no-underline sm:w-[84px] sm:flex-none"
               }
             >
               <ThemeIcon
@@ -93,7 +93,8 @@ const DailyModeStepper = ({ current }: Props) => {
                 lh={1.2}
                 fw={isCurrent ? 700 : 500}
                 c={isCurrent ? undefined : "dimmed"}
-                className={"max-w-full truncate"}
+                // No room for five names on a phone; the header names the current one.
+                className={"sr-only sm:not-sr-only sm:max-w-full sm:truncate"}
               >
                 {t(`daily.modes.${puzzle.mode}.name`)}
               </Text>

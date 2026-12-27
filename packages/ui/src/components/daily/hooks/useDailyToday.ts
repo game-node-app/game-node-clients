@@ -9,6 +9,6 @@ export function useDailyToday() {
   const userId = useUserId();
   return useQuery({
     queryKey: ["daily", "today", userId],
-    queryFn: () => DailyService.dailyControllerFindTodayV1(),
+    queryFn: () => DailyService.dailyControllerFindTodayV1(true),
   });
 }

@@ -56,7 +56,9 @@ const isLostRound = (error: unknown) =>
  * for this account (or guest) and mode, or starts one. Practice never touches
  * the daily results or the ranking.
  */
-export function useDailyPractice(mode: DailyPracticeMode) {
+export function useDailyPractice(
+  mode: Exclude<DailyPracticeMode, "word-search">,
+) {
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } =
     authClient.useSession();

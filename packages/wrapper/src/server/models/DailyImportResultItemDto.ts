@@ -12,5 +12,15 @@ export type DailyImportResultItemDto = {
      */
     hintAt?: number | null;
     puzzleId: number;
+    wordSearchPaths?: Array<Array<number>>;
+    elapsedSeconds?: number;
+    difficulty?: DailyImportResultItemDto.difficulty;
 };
+export namespace DailyImportResultItemDto {
+    export enum difficulty {
+        EASY = 'easy',
+        MEDIUM = 'medium',
+        HARD = 'hard',
+    }
+}
 

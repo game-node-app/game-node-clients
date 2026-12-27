@@ -56,6 +56,9 @@ const DailyRankingScoringContent = () => {
       <Text fz={13} lh={"19px"} c={"var(--gn-text-subtle)"}>
         {t("daily.ranking.scoring.specs")}
       </Text>
+      <Text fz={13} lh={"19px"} c={"var(--gn-text-subtle)"}>
+        {t("daily.ranking.scoring.wordSearch")}
+      </Text>
       <Text fz={12} lh={"18px"} className={"text-faint"}>
         {t("daily.ranking.scoring.footer")}
       </Text>

@@ -1,16 +1,18 @@
 import { Group, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import { DailyCommunityDto } from "@repo/wrapper/server";
+import { formatDailyTime, isWordSearchMode } from "#@/components/daily/util/wordSearchTime";
 
 interface Props {
   number: number;
+  mode?: string;
   community?: DailyCommunityDto;
 }
 
 /**
  * "#N · X acertaram · média N tentativas"; only the number until someone solves it.
  */
-const DailyStatsLine = ({ number, community }: Props) => {
+const DailyStatsLine = ({ number, mode, community }: Props) => {
   const { t, i18n } = useTranslation();
   const parts = [`#${number}`];
   if (community && community.players > 0) {
@@ -18,11 +20,15 @@ const DailyStatsLine = ({ number, community }: Props) => {
       t("daily.statsLine.solved", {
         count: new Intl.NumberFormat(i18n.language).format(community.players),
       }),
-      t("daily.statsLine.average", {
-        average: new Intl.NumberFormat(i18n.language, {
-          maximumFractionDigits: 1,
-        }).format(community.averageAttempts),
-      }),
+      isWordSearchMode(mode)
+        ? t("daily.statsLine.averageTime", {
+            time: formatDailyTime(community.averageAttempts),
+          })
+        : t("daily.statsLine.average", {
+            average: new Intl.NumberFormat(i18n.language, {
+              maximumFractionDigits: 1,
+            }).format(community.averageAttempts),
+          }),
     );
   }
 
