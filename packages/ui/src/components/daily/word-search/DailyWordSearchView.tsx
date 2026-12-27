@@ -200,6 +200,7 @@ const DailyWordSearchView = ({ puzzleId }: Props) => {
               words={data.words.map((word) => ({
                 key: word.gameId,
                 name: word.name,
+                coverUrl: word.coverUrl,
                 length: word.length,
                 done: !!word.cells,
               }))}

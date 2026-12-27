@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-import { SearchService } from "@repo/wrapper/search";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import {
   DailyService,
   type DailyWordSearchPlayRequestDto,
@@ -47,7 +46,13 @@ afterEach(() => {
 
 /** A 4x4 board with a word across the first row and one down the first column. */
 const WORDS = [
-  { gameId: 1, name: "Doom", letters: "DOOM", cells: [0, 1, 2, 3] },
+  {
+    gameId: 1,
+    name: "Doom",
+    letters: "DOOM",
+    cells: [0, 1, 2, 3],
+    coverUrl: "https://images.igdb.com/doom.jpg",
+  },
   { gameId: 2, name: "Dusk", letters: "DUSK", cells: [0, 4, 8, 12] },
 ];
 const ROWS = ["DOOM", "UAAA", "SAAA", "KAAA"];
@@ -105,11 +110,12 @@ describe("word search time", () => {
 
 describe("DailyWordSearchView", () => {
   it("starts on demand and keeps a guest's time once every word is found", async () => {
-    vi.spyOn(SearchService, "postSearchGames").mockResolvedValue({});
-    vi.spyOn(DailyService, "dailyControllerFindTodayV1").mockResolvedValue(
-      // A reset in the past would refetch everything mid-test.
-      todayResponse({ nextResetAt: "2999-01-01T03:00:00.000Z" }) as never,
-    );
+    const today = vi
+      .spyOn(DailyService, "dailyControllerFindTodayV1")
+      .mockResolvedValue(
+        // A reset in the past would refetch everything mid-test.
+        todayResponse({ nextResetAt: "2999-01-01T03:00:00.000Z" }) as never,
+      );
     const request = vi
       .spyOn(DailyService, "dailyControllerPlayWordSearchV1")
       .mockImplementation(((_id: number, body: DailyWordSearchPlayRequestDto) =>
@@ -123,14 +129,21 @@ describe("DailyWordSearchView", () => {
       .getAllByRole("button")
       .filter((button) => button.dataset.cell);
 
+    const loads = today.mock.calls.length;
     // Picked backwards: still the same word.
     fireEvent.click(cells[3]);
     fireEvent.click(cells[0]);
     await screen.findByText("daily.wordSearch.found:1,2");
+    expect(
+      document.querySelector('img[src="https://images.igdb.com/doom.jpg"]'),
+    ).not.toBeNull();
+    // The day's list reloads on starting and finishing, not on each word.
+    expect(today).toHaveBeenCalledTimes(loads);
     fireEvent.click(cells[0]);
     fireEvent.click(cells[12]);
 
     await screen.findByText("daily.wordSearch.done:1:15");
+    await waitFor(() => expect(today).toHaveBeenCalledTimes(loads + 1));
     expect(request).toHaveBeenCalledTimes(4);
     expect(request.mock.calls[1][1]).toEqual({
       start: true,

@@ -31,6 +31,11 @@ import {
   type UnlimitedBoard,
 } from "#@/components/daily/word-search/wordSearchUnlimited";
 import { DailyWordSearchWords } from "#@/components/daily/word-search/DailyWordSearchWords";
+import { useGames } from "#@/components/game/hooks/useGames";
+import {
+  getSafeSizedImageUrl,
+  ImageSize,
+} from "#@/components/game/util/getSizedImageUrl";
 import { cn } from "#@/util/cn";
 import { Link } from "#@/util/link";
 
@@ -87,6 +92,10 @@ const DailyWordSearchUnlimitedView = () => {
   const [bestTimes, setBestTimes] = useLocalStorage<
     Partial<Record<WordSearchDifficulty, number>>
   >({ key: BEST_TIMES_KEY, defaultValue: {} });
+  const covers = useGames({
+    gameIds: game?.words.map((word) => word.gameId),
+    relations: { cover: true },
+  });
   // Drawn after mounting: a random board can't match a server render.
   useEffect(() => setGame(newGame("medium")), []);
 
@@ -264,7 +273,10 @@ const DailyWordSearchUnlimitedView = () => {
                   "w-full max-w-[300px] overflow-hidden !bg-paper-7 text-center"
                 }
               >
-                <DailyModeArt mode={"word-search"} className={"aspect-[3/1] sm:aspect-[2/1]"} />
+                <DailyModeArt
+                  mode={"word-search"}
+                  className={"aspect-[3/1] sm:aspect-[2/1]"}
+                />
                 <Stack className={"items-center gap-1 p-4"}>
                   <Title order={2} fz={22}>
                     {t("daily.wordSearch.unlimited.winTitle")}
@@ -315,6 +327,12 @@ const DailyWordSearchUnlimitedView = () => {
               return {
                 key: word.name,
                 name: done || game.difficulty !== "hard" ? word.name : "",
+                coverUrl:
+                  getSafeSizedImageUrl(
+                    covers.data?.find(({ id }) => id === word.gameId)?.cover
+                      ?.url,
+                    ImageSize.COVER_BIG,
+                  ) ?? undefined,
                 length: word.letters.length,
                 done,
               };

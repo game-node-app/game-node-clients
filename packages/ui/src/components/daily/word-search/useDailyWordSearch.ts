@@ -64,7 +64,8 @@ export function useDailyWordSearch(puzzleId: number | undefined) {
     const local = readDailyLocalResults()[puzzleId!];
     return {
       paths: local?.paths ?? [],
-      difficulty: local?.difficulty as DailyWordSearchPlayRequestDto["difficulty"],
+      difficulty:
+        local?.difficulty as DailyWordSearchPlayRequestDto["difficulty"],
       startedAt: local?.startedAt,
       elapsedSeconds: local?.status === "won" ? local.attempts : undefined,
     };
@@ -117,6 +118,11 @@ export function useDailyWordSearch(puzzleId: number | undefined) {
       return queryClient.invalidateQueries({
         queryKey: ["daily"],
         predicate: ({ queryKey }) => shouldRefreshAfterDailyPlay(queryKey),
+        // A word in between only marks the hub stale; it refetches when opened.
+        refetchType:
+          !previous?.startedAt || response.status !== "in_progress"
+            ? "active"
+            : "none",
       });
     },
     onError: createErrorNotification,

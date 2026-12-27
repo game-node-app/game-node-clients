@@ -10,6 +10,10 @@ export type DailyWordSearchWordDto = {
      * Present only once found.
      */
     cells?: Array<number>;
+    /**
+     * Absent while a hidden word is not found or without a cover.
+     */
+    coverUrl?: string;
     length: number;
 };
 
