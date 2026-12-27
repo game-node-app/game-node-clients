@@ -1,0 +1,28 @@
+{
+  "source": "f64a0b51ab957ba85dc2b1fb79237840ad859a77",
+  "changesets": [
+    ".changeset/release-calendar-day-counts.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ca359177db60820e5b1240bd9aac1db28ee40444...f64a0b51ab957ba85dc2b1fb79237840ad859a77]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/f64a0b51ab957ba85dc2b1fb79237840ad859a77",
+  "versions": {
+    "web": "1.59.1",
+    "mobile": "1.57.1"
+  }
+}
