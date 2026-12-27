@@ -83,7 +83,8 @@ export function V5SectionHeader({
     >
       <h2
         className={cn(
-          "m-0 min-w-0 truncate font-semibold text-foreground",
+          // Truncation clips the box, so it needs room for descenders.
+          "m-0 min-w-0 truncate leading-[1.4] font-semibold text-foreground",
           rail
             ? "text-[15px]"
             : layout === "web"

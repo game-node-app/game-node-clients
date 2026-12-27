@@ -1,0 +1,50 @@
+/*
+ * The underline is one element laid over the list's baseline, not each tab's
+ * border: the scrolling list left that border floating above the line.
+ */
+.list {
+  position: relative;
+}
+
+.tab[data-active],
+.tab:hover {
+  border-color: transparent;
+}
+
+.indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 2px;
+  background: var(--gn-brand);
+  pointer-events: none;
+}
+
+/* Set after the first placement, so the line doesn't slide in on load. */
+.indicator[data-animated] {
+  transition:
+    transform 220ms ease,
+    width 220ms ease;
+}
+
+.panel {
+  animation: panel-in 220ms ease;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator[data-animated] {
+    transition: none;
+  }
+
+  .panel {
+    animation: none;
+  }
+}
