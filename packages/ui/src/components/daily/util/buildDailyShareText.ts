@@ -7,7 +7,11 @@ export interface DailyShareEntry {
   /** Server guess results: "correct" | "franchise" | "wrong" | "skipped". */
   results: string[];
   hintUsed?: boolean;
+  /** Word search only: resolution time once solved. */
+  seconds?: number;
 }
+
+import { formatDailyTime } from "#@/components/daily/util/wordSearchTime";
 
 const EMOJI: Record<string, string> = { correct: "🟩", franchise: "🟨" };
 
@@ -18,11 +22,14 @@ const toLine = ({
   maxAttempts,
   results,
   hintUsed,
+  seconds,
 }: DailyShareEntry) => {
+  const label = title ?? `${modeLabel} #${number}`;
+  if (seconds != undefined)
+    return `${label} ${"🟩".repeat(maxAttempts)} ⏱️ ${formatDailyTime(seconds)}`;
   const used = results.map((result) => EMOJI[result] ?? "🟥");
   if (hintUsed) used.push("💡");
   const unused = "⬜".repeat(Math.max(maxAttempts - used.length, 0));
-  const label = title ?? `${modeLabel} #${number}`;
   return `${label} ${used.join("")}${unused}`;
 };
 

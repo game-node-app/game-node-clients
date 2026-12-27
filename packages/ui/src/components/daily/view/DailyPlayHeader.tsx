@@ -18,7 +18,8 @@ interface Props {
   countdown?: DailyPlayHeaderCountdown;
   /** Omitted where there is no archive (weekly, practice). */
   archiveHref?: string;
-  onHowToPlay: () => void;
+  /** Omitted where the screen explains itself (unlimited word search). */
+  onHowToPlay?: () => void;
 }
 
 const CountdownContent = ({
@@ -95,24 +96,28 @@ const DailyPlayHeader = ({
         </Text>
       </Link>
       <Group className={"justify-end gap-2 flex-nowrap"}>
-        <Button
-          variant={"default"}
-          leftSection={<IconHelp size={16} />}
-          onClick={onHowToPlay}
-          visibleFrom={"md"}
-        >
-          {t("daily.howToPlay.button")}
-        </Button>
-        <ActionIcon
-          variant={"subtle"}
-          color={"gray"}
-          size={"lg"}
-          onClick={onHowToPlay}
-          hiddenFrom={"md"}
-          aria-label={t("daily.howToPlay.button")}
-        >
-          <IconHelp size={20} />
-        </ActionIcon>
+        {onHowToPlay && (
+          <>
+            <Button
+              variant={"default"}
+              leftSection={<IconHelp size={16} />}
+              onClick={onHowToPlay}
+              visibleFrom={"md"}
+            >
+              {t("daily.howToPlay.button")}
+            </Button>
+            <ActionIcon
+              variant={"subtle"}
+              color={"gray"}
+              size={"lg"}
+              onClick={onHowToPlay}
+              hiddenFrom={"md"}
+              aria-label={t("daily.howToPlay.button")}
+            >
+              <IconHelp size={20} />
+            </ActionIcon>
+          </>
+        )}
         {archiveHref && (
           <>
             <Button

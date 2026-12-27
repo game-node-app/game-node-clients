@@ -48,6 +48,7 @@ import DailyArchivePage from "@/pages/daily/archive";
 import DailyRankingPage from "@/pages/daily/ranking";
 import DailyWeeklyPage from "@/pages/daily/weekly";
 import DailyPracticePage from "@/pages/daily/practice";
+import DailyCardsPage from "@/pages/daily/cards";
 import GuildPage from "@/pages/guild";
 import { freezeInactiveView } from "@/pages/routes/FreezeWhenInactive";
 
@@ -73,7 +74,7 @@ const PREFERENCES_CATEGORIES = [
  * matching route, so `/daily/:mode` must not match `/daily/ranking` or
  * `/daily/weekly` whatever the order. Kept in sync with `DAILY_MODES`.
  */
-export const DAILY_MODE_PARAM = ":mode(cover|artwork|keywords|specs)";
+export const DAILY_MODE_PARAM = ":mode(cover|artwork|keywords|specs|word-search)";
 
 /** Path of the legacy `${prefix}/preferences/:category` deep link. */
 export function getPreferencesCategoryPath(prefix: string) {
@@ -141,6 +142,12 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-daily-weekly`}
       path={`${prefix}/daily/weekly`}
       render={() => <DailyWeeklyPage />}
+    />,
+    <Route
+      exact
+      key={`${prefix}-daily-cards`}
+      path={`${prefix}/daily/cards`}
+      render={() => <DailyCardsPage />}
     />,
     <Route
       exact

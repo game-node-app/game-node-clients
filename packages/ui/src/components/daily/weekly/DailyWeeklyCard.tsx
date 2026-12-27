@@ -2,6 +2,7 @@ import { Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import type { DailyWeeklyDto } from "@repo/wrapper/server";
 import { IconTrophy } from "@tabler/icons-react";
+import { DailyModeArt } from "#@/components/daily/view/DailyModeArt";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useDailyLocalResults } from "#@/components/daily/hooks/useDailyLocalResults";
 import { DailyStatusBadge } from "#@/components/daily/result/DailyStatusBadge";
@@ -33,6 +34,7 @@ const DailyWeeklyCard = ({ weekly }: { weekly: DailyWeeklyDto }) => {
       <DailyHubLinkCard
         href={"/daily/weekly"}
         icon={IconTrophy}
+        art={<DailyModeArt mode={"weekly"} className={"h-32"} />}
         title={t("daily.weekly.titleNumber", { number: weekly.number })}
         description={t("daily.weekly.description")}
         aside={result && <DailyStatusBadge result={result} />}

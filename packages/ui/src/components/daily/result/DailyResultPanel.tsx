@@ -152,12 +152,18 @@ const DailySharePanel = ({
   const { t } = useTranslation();
   const entries: DailyShareEntry[] = [
     {
-      modeLabel: t(`daily.modes.${play.mode}.name`),
+      modeLabel: [t(`daily.modes.${play.mode}.name`), play.detail]
+        .filter(Boolean)
+        .join(" · "),
       title,
       number: play.number,
       maxAttempts: play.maxAttempts,
       results: play.feedback.map((feedback) => feedback.result),
       hintUsed: play.hintAt != null,
+      seconds:
+        play.mode === "word-search" && play.status === "won"
+          ? play.attempts
+          : undefined,
     },
   ];
 

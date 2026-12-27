@@ -9,13 +9,17 @@ import { isDailyLocalResult } from "#@/components/daily/util/toDailyLocalResult"
 export function useDailyTodayResults() {
   const todayQuery = useDailyToday();
   const [local] = useDailyLocalResults();
-  const entries = (todayQuery.data?.puzzles ?? []).map((puzzle) => ({
-    puzzle,
-    result: startedDailyResult(
+  const entries = (todayQuery.data?.puzzles ?? []).map((puzzle) => {
+    const result =
       puzzle.result ??
-        (isDailyLocalResult(local[puzzle.id]) ? local[puzzle.id] : undefined),
-    ),
-  }));
+      (isDailyLocalResult(local[puzzle.id]) ? local[puzzle.id] : undefined);
+    return {
+      puzzle,
+      // A running word search counts as started before the first word.
+      result:
+        puzzle.mode === "word-search" ? result : startedDailyResult(result),
+    };
+  });
 
   return { todayQuery, entries };
 }

@@ -78,7 +78,7 @@
         },
         "daily": {
           "title": "GameNode Daily",
-          "description": "Quatro jogos novos para adivinhar todo dia. Mesmo desafio para todo mundo."
+          "description": "Cinco jogos novos para adivinhar todo dia. Mesmo desafio para todo mundo."
         },
         "achievements": {
           "title": "Conquistas e níveis",
@@ -318,7 +318,7 @@
       "title": "Um desafio por dia e uma votação por ano.",
       "daily": {
         "title": "GameNode Daily",
-        "description": "Quatro jogos novos todo dia. Mesmo puzzle para todo mundo.",
+        "description": "Cinco jogos novos todo dia. Mesmo puzzle para todo mundo.",
         "nextIn": "Próximo em",
         "modes": {
           "cover": {
@@ -1837,6 +1837,20 @@
     "title": "Confirmar ação"
   },
   "console": {
+    "home": {
+      "playing": "Jogando agora",
+      "favorites": "Seus favoritos",
+      "onXbox": "Em alta no Xbox",
+      "byGenre": "Em alta por gênero",
+      "genres": {
+        "rpg": "RPG",
+        "adventure": "Aventura",
+        "shooter": "Tiro",
+        "indie": "Indie",
+        "strategy": "Estratégia",
+        "platform": "Plataforma"
+      }
+    },
     "a11y": {
       "row": "Use as setas esquerda e direita para navegar nesta fileira."
     },
@@ -1848,7 +1862,64 @@
     }
   },
   "daily": {
-    "subtitle": "Quatro jogos novos todo dia. Mesmo puzzle para todo mundo.",
+    "teaser": {
+      "cards": {
+        "play": "Jogar minha carta",
+        "judge": "Julgar as respostas de ontem",
+        "view": "Ver a rodada"
+      },
+      "wordSearch": {
+        "title": "Ache os jogos escondidos",
+        "description": "Três dificuldades. Vale pontos no ranking.",
+        "done": "Resolvido em {{time}}",
+        "more": "Quer mais? Tem tabuleiro à vontade.",
+        "play": "Procurar agora",
+        "unlimited": "Jogar ilimitado"
+      }
+    },
+    "wordSearch": {
+      "playUnlimited": "Jogar ilimitado (não vale pontos)",
+      "newBoard": "Novo tabuleiro",
+      "unlimited": {
+        "badge": "Ilimitado",
+        "theme": "Tema",
+        "time": "Tempo",
+        "found": "Achadas",
+        "best": "Recorde",
+        "winTitle": "Tabuleiro limpo!",
+        "record": "Novo recorde!",
+        "yourBest": "Seu recorde: {{time}}",
+        "solved": "Tabuleiros limpos nesta sessão: {{total}}"
+      },
+      "introTitle": "Ache {{count}} jogos escondidos",
+      "introDescription": "Na horizontal, vertical ou diagonal. Contra o relógio.",
+      "tiersTitle": "Quanto mais rápido, mais pontos",
+      "theme": "Tema de hoje: {{theme}}",
+      "found": "{{found}} de {{total}} encontrados",
+      "instructions": "Arraste sobre um título, ou toque na primeira e na última letra.",
+      "done": "Você achou todos em {{time}}",
+      "cell": "{{letter}}, linha {{row}}, coluna {{column}}",
+      "mixed": "Variado",
+      "start": "Começar",
+      "startHint": "O relógio começa assim que as letras aparecerem.",
+      "difficulty": {
+        "label": "Dificuldade",
+        "easy": {
+          "name": "Fácil",
+          "rules": "5 palavras, na horizontal e na vertical"
+        },
+        "medium": {
+          "name": "Médio",
+          "rules": "6 palavras, em todas as direções, até de trás pra frente"
+        },
+        "hard": {
+          "name": "Difícil",
+          "rules": "6 palavras ocultas, em todas as direções"
+        }
+      },
+      "hidden": "{{count}} letras"
+    },
+    "subtitle": "Cinco jogos novos todo dia. Mesmo puzzle para todo mundo.",
     "fetchError": "Não foi possível carregar os desafios do dia.",
     "fetchErrorDescription": "Verifique sua conexão e tente de novo. Se continuar, volte em alguns minutos.",
     "noPuzzle": "Não há desafio para este modo hoje.",
@@ -1869,13 +1940,18 @@
       "specs": {
         "name": "Especificações",
         "description": "Compare gênero, ano, plataforma e mais"
+      },
+      "word-search": {
+        "name": "Caça-palavras",
+        "description": "Ache os jogos escondidos contra o relógio"
       }
     },
     "status": {
       "notPlayed": "Não jogado",
       "inProgress": "Em andamento",
       "won": "Acertou em {{attempts}}",
-      "lost": "Não acertou"
+      "lost": "Não acertou",
+      "wonTime": "Resolvido em {{time}}"
     },
     "guess": {
       "placeholder": "Digite o nome de um jogo…",
@@ -1978,13 +2054,20 @@
       "none": "Franquia diferente"
     },
     "hub": {
+      "play": "Jogar",
+      "continue": "Continuar",
+      "playMode": "Jogar {{mode}}",
+      "continueMode": "Continuar {{mode}}",
+      "allDone": "Tudo jogado por hoje",
       "attempts": "{{max}} tentativas",
       "won": "Acertou em {{attempts}} · ver resultado",
       "lost": "Não acertou · ver resultado",
       "inProgress": "Em andamento · {{attempts}} de {{max}}",
       "streak": "Sequência de {{count}} dias · {{finished}} de {{total}} hoje",
       "streakOne": "Sequência de {{count}} dia · {{finished}} de {{total}} hoje",
-      "today": "{{finished}} de {{total}} hoje"
+      "wonTime": "Resolvido em {{time}} · ver resultado",
+      "wordsFound": "Em andamento · {{attempts}} palavras achadas",
+      "levels": "3 dificuldades"
     },
     "howToPlay": {
       "button": "Como jogar",
@@ -1999,7 +2082,8 @@
       "traitsTitle": "Gênero, tema e plataforma",
       "livesTitle": "Vidas",
       "footer": "Specs tem 10 vidas. Um novo puzzle às 00:00 (BRT).",
-      "confirm": "Entendi, jogar"
+      "confirm": "Entendi, jogar",
+      "wordSearch": "Escolha a dificuldade e ache os jogos escondidos nas letras. É uma escolha por dia. O relógio começa quando você toca em Começar e continua se você sair."
     },
     "nextIn": "Próximo em",
     "stepper": {
@@ -2009,7 +2093,8 @@
     },
     "statsLine": {
       "solved": "{{count}} acertaram",
-      "average": "média {{average}} tentativas"
+      "average": "média {{average}} tentativas",
+      "averageTime": "média {{time}}"
     },
     "keywords": {
       "clue": "Pista {{number}}",
@@ -2062,7 +2147,8 @@
         "winRate": "Acerto",
         "wins": "Resolvidos",
         "averageAttempts": "Média tent.",
-        "bestStreak": "Melhor seq."
+        "bestStreak": "Melhor seq.",
+        "averageTime": "Tempo médio"
       },
       "points": "{{points}} pts",
       "pointsOne": "{{points}} pt",
@@ -2101,7 +2187,8 @@
         "notSolved": "Não acertou",
         "specs": "Specs (10 vidas): pontos × 0,6 por tentativa restante, de 6 a 0,6.",
         "footer": "Pular conta como tentativa. Jogos do Arquivo não contam. Bônus de +2 por dia com os 4 modos acertados.",
-        "notSolvedPoints": "0 pt"
+        "notSolvedPoints": "0 pt",
+        "wordSearch": "O caça-palavras pontua pelo tempo: até 1:00 vale 6 pontos, 1:30 vale 5, 2:00 vale 4, 3:00 vale 3, 5:00 vale 2 e acima disso vale 1. O médio desconta 1 ponto e o fácil desconta 2, sem ficar abaixo de 1."
       },
       "summary": {
         "title": {
@@ -2142,7 +2229,7 @@
         "entered": "você entrou em #{{position}}",
         "same": "você está em #{{position}}",
         "week": "Semana: {{points}} pts.",
-        "bonus": "Inclui +{{points}} por acertar os quatro modos hoje.",
+        "bonus": "Inclui +{{points}} por acertar todos os modos hoje.",
         "notCounted": "Jogos do Arquivo não pontuam no ranking",
         "notCountedDescription": "Só os puzzles de hoje, terminados hoje, valem pontos.",
         "see": "Ver ranking",
@@ -2170,6 +2257,10 @@
       }
     },
     "practice": {
+      "word-search": {
+        "title": "Caça-palavras ilimitado",
+        "description": "Tabuleiros novos na hora, só para passar o tempo"
+      },
       "section": "Ilimitado",
       "noLimit": "Sem limite diário",
       "cover": {
@@ -2202,6 +2293,29 @@
       "countdown": "Próximo em %s",
       "emptyTitle": "GameNode Daily",
       "emptyBody": "Abra o GameNode para jogar o desafio de hoje"
+    },
+    "cards": {
+      "section": "Com a comunidade",
+      "unranked": "Sem ranking",
+      "title": "Completa Aí",
+      "today": "Carta de hoje",
+      "yesterday": "Rodada de ontem",
+      "play": "Jogar esta carta",
+      "played": "Carta na mesa. Volte amanhã para ver quem desceu tão baixo quanto você.",
+      "signInTitle": "Entre para jogar",
+      "signInDescription": "Sua resposta aparece com o seu nome, então precisa de uma conta.",
+      "pick": "Qual resposta é melhor?",
+      "votesLeft": "Votos restantes: {{votes}}",
+      "nobody": "Ninguém jogou nessa rodada.",
+      "stats": "Venceu {{wins}} de {{duels}} duelos · jogadores: {{players}}",
+      "tabs": {
+        "today": "Hoje",
+        "yesterday": "Ontem",
+        "judge": "Julgar · {{votes}}"
+      },
+      "judge": "Julgar as respostas de ontem",
+      "choose": "Escolha a resposta que você teria vergonha de assinar",
+      "or": "ou"
     }
   },
   "errors": {
@@ -3403,7 +3517,7 @@
       "daily": {
         "title": "Daily Nodes",
         "subtitle": {
-          "aJogar": "Quatro jogos novos todo dia, o mesmo desafio para todo mundo.",
+          "aJogar": "Cinco jogos novos todo dia, o mesmo desafio para todo mundo.",
           "missing": "Faltam {{count}} para fechar o dia.",
           "missingOne": "Falta 1 para fechar o dia.",
           "concluded": "Dia fechado. Volte amanhã para o {{next}}º dia."
@@ -3416,9 +3530,11 @@
           "cover": "Capa",
           "artwork": "Artwork",
           "keywords": "Palavras",
-          "specs": "Specs"
+          "specs": "Specs",
+          "word-search": "Caça-palavras"
         },
         "modeProgress": "{{attempts}} de {{max}}",
+        "progress": "{{done}} de {{total}} concluídos",
         "status": {
           "now": "Agora",
           "lives": "{{count}} vidas",
@@ -3440,7 +3556,8 @@
             "cover": "Você acertou a capa! Crie sua conta para não perder a sequência.",
             "artwork": "Você acertou o artwork! Crie sua conta para não perder a sequência.",
             "keywords": "Você acertou as palavras-chave! Crie sua conta para não perder a sequência.",
-            "specs": "Você acertou as especificações! Crie sua conta para não perder a sequência."
+            "specs": "Você acertou as especificações! Crie sua conta para não perder a sequência.",
+            "word-search": "Caça-palavras resolvido! Crie sua conta para guardar a sequência."
           },
           "lost": "Não foi desta vez. Crie sua conta para não perder a sequência."
         },
@@ -3599,7 +3716,7 @@
         "captures": {
           "title": "Explorar",
           "upload": "Enviar captura",
-          "viewGallery": "Ver tudo",
+          "viewGallery": "Ver feed",
           "quote": "“{{caption}}”"
         },
         "reviews": {
@@ -5252,6 +5369,7 @@
     }
   },
   "navigation": {
+    "more": "Mais",
     "about": "Sobre",
     "account": {
       "caption": "Minha conta",

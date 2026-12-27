@@ -11,6 +11,7 @@ import { DailyErrorState } from "#@/components/daily/view/DailyErrorState";
 import { DailyHowToPlayModal } from "#@/components/daily/view/DailyHowToPlayModal";
 import { DailyPlayBoard } from "#@/components/daily/view/DailyPlayBoard";
 import { DailyPlayHeader } from "#@/components/daily/view/DailyPlayHeader";
+import { DailyWordSearchUnlimitedView } from "#@/components/daily/word-search/DailyWordSearchUnlimitedView";
 import { Link } from "#@/util/link";
 
 interface Props {
@@ -27,7 +28,11 @@ const PRACTICE_ERRORS = {
  * An unlimited Cover or Specs round: same board as the daily, a new round on
  * "Play again", and nothing counted towards stats or the ranking.
  */
-const DailyPracticeView = ({ mode }: Props) => {
+const DailyPracticeRound = ({
+  mode,
+}: {
+  mode: Exclude<DailyPracticeMode, "word-search">;
+}) => {
   const { t } = useTranslation();
   const practice = useDailyPractice(mode);
   const [howToPlayOpened, howToPlay] = useDisclosure(false);
@@ -120,5 +125,13 @@ const DailyPracticeView = ({ mode }: Props) => {
     </Stack>
   );
 };
+
+/** The word search draws its own boards; the other modes play server rounds. */
+const DailyPracticeView = ({ mode }: Props) =>
+  mode === "word-search" ? (
+    <DailyWordSearchUnlimitedView />
+  ) : (
+    <DailyPracticeRound mode={mode} />
+  );
 
 export { DailyPracticeView };

@@ -78,7 +78,7 @@
         },
         "daily": {
           "title": "GameNode Daily",
-          "description": "Four new games to guess every day. The same challenge for everyone."
+          "description": "Five new games to guess every day. The same challenge for everyone."
         },
         "achievements": {
           "title": "Achievements and levels",
@@ -318,7 +318,7 @@
       "title": "One challenge a day and one vote a year.",
       "daily": {
         "title": "GameNode Daily",
-        "description": "Four new games every day. The same puzzle for everyone.",
+        "description": "Five new games every day. The same puzzle for everyone.",
         "nextIn": "Next in",
         "modes": {
           "cover": {
@@ -1837,6 +1837,20 @@
     "title": "Confirm action"
   },
   "console": {
+    "home": {
+      "playing": "Playing now",
+      "favorites": "Your favorites",
+      "onXbox": "Popular on Xbox",
+      "byGenre": "Trending by genre",
+      "genres": {
+        "rpg": "RPG",
+        "adventure": "Adventure",
+        "shooter": "Shooter",
+        "indie": "Indie",
+        "strategy": "Strategy",
+        "platform": "Platformer"
+      }
+    },
     "a11y": {
       "row": "Use the left and right arrow keys to browse this row."
     },
@@ -1848,7 +1862,64 @@
     }
   },
   "daily": {
-    "subtitle": "Four new games every day. The same puzzle for everyone.",
+    "teaser": {
+      "cards": {
+        "play": "Play my card",
+        "judge": "Judge yesterday's answers",
+        "view": "See the round"
+      },
+      "wordSearch": {
+        "title": "Find the hidden games",
+        "description": "Three difficulties. Counts for the ranking.",
+        "done": "Solved in {{time}}",
+        "more": "Want more? Boards never run out.",
+        "play": "Search now",
+        "unlimited": "Play unlimited"
+      }
+    },
+    "wordSearch": {
+      "playUnlimited": "Play unlimited (no points)",
+      "newBoard": "New board",
+      "unlimited": {
+        "badge": "Unlimited",
+        "theme": "Theme",
+        "time": "Time",
+        "found": "Found",
+        "best": "Best",
+        "winTitle": "Board cleared!",
+        "record": "New best time!",
+        "yourBest": "Your best: {{time}}",
+        "solved": "Boards cleared this session: {{total}}"
+      },
+      "introTitle": "Find {{count}} hidden games",
+      "introDescription": "Across, down or diagonal. Against the clock.",
+      "tiersTitle": "The faster you are, the more points",
+      "theme": "Today's theme: {{theme}}",
+      "found": "{{found}} of {{total}} found",
+      "instructions": "Drag over a title, or tap its first and last letters.",
+      "done": "You found them all in {{time}}",
+      "cell": "{{letter}}, row {{row}}, column {{column}}",
+      "mixed": "Mixed",
+      "start": "Start",
+      "startHint": "The clock starts as soon as the letters show up.",
+      "difficulty": {
+        "label": "Difficulty",
+        "easy": {
+          "name": "Easy",
+          "rules": "5 words, across and down"
+        },
+        "medium": {
+          "name": "Medium",
+          "rules": "6 words in every direction, backwards too"
+        },
+        "hard": {
+          "name": "Hard",
+          "rules": "6 hidden words, every direction"
+        }
+      },
+      "hidden": "{{count}} letters"
+    },
+    "subtitle": "Five new games every day. The same puzzle for everyone.",
     "fetchError": "Couldn't load the daily puzzles.",
     "fetchErrorDescription": "Check your connection and try again. If it keeps happening, come back in a few minutes.",
     "noPuzzle": "There's no puzzle for this mode today.",
@@ -1869,13 +1940,18 @@
       "specs": {
         "name": "Specs",
         "description": "Compare genre, year, platform and more"
+      },
+      "word-search": {
+        "name": "Word search",
+        "description": "Find today's hidden games against the clock"
       }
     },
     "status": {
       "notPlayed": "Not played",
       "inProgress": "In progress",
       "won": "Solved in {{attempts}}",
-      "lost": "Not solved"
+      "lost": "Not solved",
+      "wonTime": "Solved in {{time}}"
     },
     "guess": {
       "placeholder": "Type a game's name…",
@@ -1978,13 +2054,20 @@
       "none": "Different franchise"
     },
     "hub": {
+      "play": "Play",
+      "continue": "Continue",
+      "playMode": "Play {{mode}}",
+      "continueMode": "Continue {{mode}}",
+      "allDone": "All done for today",
       "attempts": "{{max}} attempts",
       "won": "Solved in {{attempts}} · see result",
       "lost": "Not solved · see result",
       "inProgress": "In progress · {{attempts}} of {{max}}",
       "streak": "{{count}}-day streak · {{finished}} of {{total}} today",
       "streakOne": "{{count}}-day streak · {{finished}} of {{total}} today",
-      "today": "{{finished}} of {{total}} today"
+      "wonTime": "Solved in {{time}} · see result",
+      "wordsFound": "In progress · {{attempts}} words found",
+      "levels": "3 difficulties"
     },
     "howToPlay": {
       "button": "How to play",
@@ -1999,7 +2082,8 @@
       "traitsTitle": "Genre, theme and platform",
       "livesTitle": "Lives",
       "footer": "Specs has 10 lives. A new puzzle at 00:00 (BRT).",
-      "confirm": "Got it, play"
+      "confirm": "Got it, play",
+      "wordSearch": "Pick a difficulty and find the games hidden in the letters. You get one choice per day. The clock starts when you press Start and keeps running if you leave."
     },
     "nextIn": "Next in",
     "stepper": {
@@ -2009,7 +2093,8 @@
     },
     "statsLine": {
       "solved": "{{count}} solved",
-      "average": "{{average}} attempts on average"
+      "average": "{{average}} attempts on average",
+      "averageTime": "average {{time}}"
     },
     "keywords": {
       "clue": "Clue {{number}}",
@@ -2062,7 +2147,8 @@
         "winRate": "Win rate",
         "wins": "Solved",
         "averageAttempts": "Avg. attempts",
-        "bestStreak": "Best streak"
+        "bestStreak": "Best streak",
+        "averageTime": "Avg. time"
       },
       "points": "{{points}} pts",
       "pointsOne": "{{points}} pt",
@@ -2101,7 +2187,8 @@
         "notSolved": "Not solved",
         "specs": "Specs (10 lives): 0.6 points per remaining life, from 6 to 0.6.",
         "footer": "Skipping counts as an attempt. Archive plays don't count. +2 bonus for each day with all 4 modes solved.",
-        "notSolvedPoints": "0 pts"
+        "notSolvedPoints": "0 pts",
+        "wordSearch": "Word search scores by time: up to 1:00 is 6 points, 1:30 is 5, 2:00 is 4, 3:00 is 3, 5:00 is 2 and slower is 1. Medium takes 1 point off and easy takes 2, never below 1."
       },
       "summary": {
         "title": {
@@ -2142,7 +2229,7 @@
         "entered": "you entered at #{{position}}",
         "same": "you're at #{{position}}",
         "week": "Week: {{points}} pts.",
-        "bonus": "Includes +{{points}} for solving all four modes today.",
+        "bonus": "Includes +{{points}} for solving every mode today.",
         "notCounted": "Archive plays don't score in the ranking",
         "notCountedDescription": "Only today's puzzles, finished today, earn points.",
         "see": "See ranking",
@@ -2170,6 +2257,10 @@
       }
     },
     "practice": {
+      "word-search": {
+        "title": "Unlimited word search",
+        "description": "Fresh boards on demand, just to pass the time"
+      },
       "section": "Unlimited",
       "noLimit": "No daily limit",
       "cover": {
@@ -2202,6 +2293,29 @@
       "countdown": "Next in %s",
       "emptyTitle": "GameNode Daily",
       "emptyBody": "Open GameNode to play today's challenge"
+    },
+    "cards": {
+      "section": "With the community",
+      "unranked": "Unranked",
+      "title": "Fill the Blank",
+      "today": "Today's card",
+      "yesterday": "Yesterday's round",
+      "play": "Play this card",
+      "played": "Card played. Come back tomorrow to see who sank as low as you.",
+      "signInTitle": "Sign in to play",
+      "signInDescription": "Your answer shows up next to your name, so you need an account.",
+      "pick": "Which answer is better?",
+      "votesLeft": "{{votes}} votes left",
+      "nobody": "Nobody played this round.",
+      "stats": "Won {{wins}} of {{duels}} duels · players: {{players}}",
+      "tabs": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "judge": "Judge · {{votes}}"
+      },
+      "judge": "Judge yesterday's answers",
+      "choose": "Pick the answer you'd be ashamed of",
+      "or": "or"
     }
   },
   "errors": {
@@ -3403,7 +3517,7 @@
       "daily": {
         "title": "Daily Nodes",
         "subtitle": {
-          "aJogar": "Four new games every day, the same challenge for everyone.",
+          "aJogar": "Five new games every day, the same challenge for everyone.",
           "missing": "{{count}} to go to close the day.",
           "missingOne": "1 to go to close the day.",
           "concluded": "Day complete. Come back tomorrow for day {{next}}."
@@ -3416,9 +3530,11 @@
           "cover": "Cover",
           "artwork": "Artwork",
           "keywords": "Words",
-          "specs": "Specs"
+          "specs": "Specs",
+          "word-search": "Word search"
         },
         "modeProgress": "{{attempts}} of {{max}}",
+        "progress": "{{done}} of {{total}} completed",
         "status": {
           "now": "Now",
           "lives": "{{count}} lives",
@@ -3440,7 +3556,8 @@
             "cover": "You got the cover! Create your account to keep your streak.",
             "artwork": "You got the artwork! Create your account to keep your streak.",
             "keywords": "You got the keywords! Create your account to keep your streak.",
-            "specs": "You got the specs! Create your account to keep your streak."
+            "specs": "You got the specs! Create your account to keep your streak.",
+            "word-search": "Word search solved! Sign up to keep your streak."
           },
           "lost": "Not this time. Create your account to keep your streak."
         },
@@ -3599,7 +3716,7 @@
         "captures": {
           "title": "Explore",
           "upload": "Send a capture",
-          "viewGallery": "See all",
+          "viewGallery": "View feed",
           "quote": "“{{caption}}”"
         },
         "reviews": {
@@ -5252,6 +5369,7 @@
     }
   },
   "navigation": {
+    "more": "More",
     "about": "About",
     "account": {
       "caption": "My account",

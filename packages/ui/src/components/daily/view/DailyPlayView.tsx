@@ -17,6 +17,7 @@ import { DailyRankingSignInCard } from "#@/components/daily/ranking/DailyRanking
 import { DailyPlayBoard } from "#@/components/daily/view/DailyPlayBoard";
 import { DailyModeStepper } from "#@/components/daily/view/DailyModeStepper";
 import { DailyPlayHeader } from "#@/components/daily/view/DailyPlayHeader";
+import { DailyWordSearchView } from "#@/components/daily/word-search/DailyWordSearchView";
 import type { DailyMode } from "#@/components/daily/util/dailyModes";
 import { Link } from "#@/util/link";
 
@@ -26,7 +27,7 @@ interface Props {
   puzzleId?: number;
 }
 
-const DailyPlayView = ({ mode, puzzleId }: Props) => {
+const DailyGuessPlayView = ({ mode, puzzleId }: Props) => {
   const { t } = useTranslation();
   const userId = useUserId();
   useDailyImportOnLogin();
@@ -153,5 +154,12 @@ const DailyPlayView = ({ mode, puzzleId }: Props) => {
     </Stack>
   );
 };
+
+const DailyPlayView = (props: Props) =>
+  props.mode === "word-search" ? (
+    <DailyWordSearchView puzzleId={props.puzzleId} />
+  ) : (
+    <DailyGuessPlayView {...props} />
+  );
 
 export { DailyPlayView };

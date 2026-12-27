@@ -1,11 +1,12 @@
 import type { DailyMode } from "#@/components/daily/util/dailyModes";
 
-/** Visual order of the four daily modes: Capa, Artwork, Palavras, Specs. */
+/** Visual order of the daily modes: Capa, Artwork, Palavras, Specs, Caça-palavras. */
 export const DAILY_CARD_MODE_ORDER: readonly DailyMode[] = [
   "cover",
   "artwork",
   "keywords",
   "specs",
+  "word-search",
 ];
 
 /** "Sequência em risco" starts three hours before the next reset. */
@@ -84,11 +85,16 @@ const isFinishedStatus = (
 
 const normalizeResult = (
   result: DailyCardResultLike | null | undefined,
+  mode: string,
 ): { status: DailyCardResultStatus; attempts: number } | undefined => {
   if (!result) return undefined;
   // Opening a puzzle without guessing saves an in-progress play with no attempts;
-  // it does not count as started.
-  if (result.status === "in_progress" && result.attempts === 0)
+  // it does not count as started. A word search only saves once its clock runs.
+  if (
+    mode !== "word-search" &&
+    result.status === "in_progress" &&
+    result.attempts === 0
+  )
     return undefined;
   if (
     result.status !== "won" &&
@@ -113,7 +119,7 @@ const normalizeEntries = (
       mode,
       maxAttempts: entry.maxAttempts,
     };
-    const result = normalizeResult(entry.result);
+    const result = normalizeResult(entry.result, mode);
     if (result) normalized.result = result;
     return [normalized];
   });

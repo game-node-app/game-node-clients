@@ -5,12 +5,14 @@ import {
   DAILY_RESULT_STYLES,
   DAILY_STATUS_KIND,
 } from "#@/components/daily/util/dailyModes";
+import { formatDailyTime, isWordSearchMode } from "#@/components/daily/util/wordSearchTime";
 
 interface Props {
+  mode?: string;
   result?: { status: string; attempts: number };
 }
 
-const DailyStatusBadge = ({ result }: Props) => {
+const DailyStatusBadge = ({ mode, result }: Props) => {
   const { t } = useTranslation();
   const { color, icon: ResultIcon } =
     DAILY_RESULT_STYLES[
@@ -21,7 +23,9 @@ const DailyStatusBadge = ({ result }: Props) => {
   const label = !result
     ? t("daily.status.notPlayed")
     : result.status === "won"
-      ? t("daily.status.won", { attempts: result.attempts })
+      ? isWordSearchMode(mode)
+        ? t("daily.status.wonTime", { time: formatDailyTime(result.attempts) })
+        : t("daily.status.won", { attempts: result.attempts })
       : result.status === "lost"
         ? t("daily.status.lost")
         : t("daily.status.inProgress");

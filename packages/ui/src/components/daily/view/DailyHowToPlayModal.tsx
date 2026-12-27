@@ -93,6 +93,10 @@ const DailyHowToPlayModal = ({ opened, onClose }: Props) => {
         <Text fz={13} c={"dimmed"}>
           {t("daily.howToPlay.footer")}
         </Text>
+        <SectionLabel>{t("daily.modes.word-search.name")}</SectionLabel>
+        <Text fz={13} c={"dimmed"}>
+          {t("daily.howToPlay.wordSearch")}
+        </Text>
         <Button fullWidth size={"md"} onClick={onClose}>
           {t("daily.howToPlay.confirm")}
         </Button>

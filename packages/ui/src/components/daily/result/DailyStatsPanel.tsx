@@ -9,12 +9,18 @@ import {
   toSaoPauloDate,
 } from "#@/components/daily/util/computeDailyStats";
 import { dailyLocalResults } from "#@/components/daily/util/toDailyLocalResult";
+import {
+  formatDailyTime,
+  isWordSearchMode,
+  WORD_SEARCH_TIME_BRACKETS,
+  wordSearchTimeBucket,
+} from "#@/components/daily/util/wordSearchTime";
 import { cn } from "#@/util/cn";
 
 interface Props {
   mode: DailyMode;
   maxAttempts: number;
-  /** Today's bucket, highlighted: the attempts of a win, or "lost". */
+  /** Today's bucket, highlighted: the attempts (word search: seconds) of a win, or "lost". */
   highlight?: number | "lost";
 }
 
@@ -27,20 +33,41 @@ const DailyStatsPanel = ({ mode, maxAttempts, highlight }: Props) => {
     ? (resultsQuery.data?.data ?? [])
     : dailyLocalResults(local).filter((result) => result.mode === mode);
 
+  const timed = isWordSearchMode(mode);
+  const timeLabels = [
+    ...WORD_SEARCH_TIME_BRACKETS.map((max) => `≤${formatDailyTime(max)}`),
+    `>${formatDailyTime(WORD_SEARCH_TIME_BRACKETS.at(-1)!)}`,
+  ];
+  const bucket = (attempts: number) =>
+    timed ? wordSearchTimeBucket(attempts) : attempts;
   const stats = computeDailyStats(
-    results,
-    maxAttempts,
+    results.map((result) =>
+      result.status === "won"
+        ? { ...result, attempts: bucket(result.attempts) }
+        : result,
+    ),
+    timed ? timeLabels.length : maxAttempts,
     toSaoPauloDate(new Date()),
   );
   const losses = stats.played - stats.wins;
   const rows = [
     ...stats.distribution.map((count, index) => ({
-      label: `${index + 1}`,
+      label: timed ? timeLabels[index] : `${index + 1}`,
       count,
-      today: highlight === index + 1,
+      today:
+        typeof highlight === "number" && bucket(highlight) === index + 1,
       lost: false,
     })),
-    { label: "X", count: losses, today: highlight === "lost", lost: true },
+    ...(timed
+      ? []
+      : [
+          {
+            label: "X",
+            count: losses,
+            today: highlight === "lost",
+            lost: true,
+          },
+        ]),
   ];
   const highest = Math.max(...rows.map((row) => row.count), 1);
   const numbers = [
@@ -79,7 +106,7 @@ const DailyStatsPanel = ({ mode, maxAttempts, highlight }: Props) => {
         <Stack className={"gap-2.5"} aria-label={t("daily.stats.distribution")}>
           {rows.map((row) => (
             <Group key={row.label} className={"flex-nowrap gap-2"}>
-              <Text fz={13} fw={600} w={16} c={row.lost ? "red" : "dimmed"}>
+              <Text fz={13} fw={600} w={timed ? 40 : 16} c={row.lost ? "red" : "dimmed"}>
                 {row.label}
               </Text>
               <div className={"flex-1"}>
@@ -100,9 +127,11 @@ const DailyStatsPanel = ({ mode, maxAttempts, highlight }: Props) => {
             </Group>
           ))}
         </Stack>
-        <Text fz={12} c={"dimmed"}>
-          {t("daily.stats.lostNote", { lost: losses, played: stats.played })}
-        </Text>
+        {!timed && (
+          <Text fz={12} c={"dimmed"}>
+            {t("daily.stats.lostNote", { lost: losses, played: stats.played })}
+          </Text>
+        )}
       </Stack>
     </Paper>
   );

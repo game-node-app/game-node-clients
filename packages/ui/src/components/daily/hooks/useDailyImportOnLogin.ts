@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { DailyService } from "@repo/wrapper/server";
+import { type DailyImportResultItemDto, DailyService } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import {
   readDailyLocalResults,
@@ -27,11 +27,18 @@ export function useDailyImportOnLogin() {
     importedFor.current = userId;
 
     DailyService.dailyControllerImportResultsV1({
-      results: finished.map(({ puzzleId, guesses, hintAt }) => ({
-        puzzleId,
-        guesses,
-        hintAt,
-      })),
+      results: finished.map(
+        ({ puzzleId, guesses, hintAt, paths, attempts, difficulty }) => ({
+          puzzleId,
+          guesses,
+          hintAt,
+          ...(paths && {
+            wordSearchPaths: paths,
+            difficulty: difficulty as DailyImportResultItemDto["difficulty"],
+            elapsedSeconds: attempts,
+          }),
+        }),
+      ),
     })
       .then(() => {
         updateLocal((current) =>

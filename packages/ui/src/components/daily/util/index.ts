@@ -10,3 +10,4 @@ export * from "./dailyWidgetSnapshot";
 export * from "./formatDailyDate";
 export * from "./startedDailyResult";
 export * from "./toDailyLocalResult";
+export * from "./wordSearchTime";

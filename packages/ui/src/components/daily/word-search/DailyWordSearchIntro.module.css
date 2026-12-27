@@ -1,0 +1,31 @@
+/* Each word is traced in turn, held, then cleared, so the board keeps moving. */
+.stroke {
+    stroke-dasharray: 1;
+    animation: trace 6s ease-in-out infinite both;
+}
+
+@keyframes trace {
+    0% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+    4% {
+        opacity: 1;
+    }
+    22%,
+    85% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stroke {
+        animation: none;
+        stroke-dasharray: none;
+    }
+}

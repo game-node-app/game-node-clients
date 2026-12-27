@@ -179,6 +179,7 @@ vi.mock("@repo/ui", async () => {
       }),
     HomeV5ContextualShortcut: ({ layout }: { layout?: string }) =>
       slot("shortcut", { "data-layout": layout }),
+    HomeDailyTeasers: () => null,
     HomeV5DailyCard: ({ layout }: { layout?: string }) =>
       slot("daily", { "data-layout": layout }),
     HomeV5DailyRanking: ({ layout }: { layout?: string }) =>

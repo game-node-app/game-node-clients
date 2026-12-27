@@ -37,6 +37,12 @@ interface Props {
   mode: DailyMode;
 }
 
+// A running word search counts as started before the first word.
+const archiveResult = (mode: string) =>
+  mode === "word-search"
+    ? <T,>(result: T) => result
+    : startedDailyResult;
+
 const DailyArchiveView = ({ mode }: Props) => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -120,7 +126,8 @@ const DailyArchiveView = ({ mode }: Props) => {
                 </Group>
                 <div>
                   <DailyStatusBadge
-                    result={startedDailyResult(
+                    mode={puzzle.mode}
+                    result={archiveResult(puzzle.mode)(
                       puzzle.result ??
                         (isDailyLocalResult(local[puzzle.id])
                           ? local[puzzle.id]
