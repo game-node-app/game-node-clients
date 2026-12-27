@@ -13,6 +13,8 @@ import type { DailyRankingResponseDto } from '../models/DailyRankingResponseDto'
 import type { DailyResultsResponseDto } from '../models/DailyResultsResponseDto';
 import type { DailyTodayResponseDto } from '../models/DailyTodayResponseDto';
 import type { DailyWeeklyRankingResponseDto } from '../models/DailyWeeklyRankingResponseDto';
+import type { DailyWordSearchPlayRequestDto } from '../models/DailyWordSearchPlayRequestDto';
+import type { DailyWordSearchPlayResponseDto } from '../models/DailyWordSearchPlayResponseDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
 import { request as __request } from '../core/request';
@@ -38,7 +40,7 @@ export class DailyService {
      */
     public static dailyControllerFindRankingV1(
         period: 'today' | 'week' | 'month' | 'all' = 'week',
-        mode?: 'cover' | 'artwork' | 'keywords' | 'specs',
+        mode?: 'cover' | 'artwork' | 'keywords' | 'specs' | 'word-search',
         scope: 'all' | 'following' = 'all',
         offset?: number,
         limit: number = 20,
@@ -73,7 +75,7 @@ export class DailyService {
      * @throws ApiError
      */
     public static dailyControllerFindArchiveV1(
-        mode?: 'cover' | 'artwork' | 'keywords' | 'specs',
+        mode?: 'cover' | 'artwork' | 'keywords' | 'specs' | 'word-search',
         offset?: number,
         limit: number = 20,
     ): CancelablePromise<DailyArchiveResponseDto> {
@@ -152,7 +154,7 @@ export class DailyService {
      * @throws ApiError
      */
     public static dailyControllerFindResultsV1(
-        mode?: 'cover' | 'artwork' | 'keywords' | 'specs',
+        mode?: 'cover' | 'artwork' | 'keywords' | 'specs' | 'word-search',
         kind?: 'daily' | 'weekly',
     ): CancelablePromise<DailyResultsResponseDto> {
         return __request(OpenAPI, {
@@ -194,6 +196,27 @@ export class DailyService {
             path: {
                 'token': token,
             },
+        });
+    }
+    /**
+     * Word search: starts the clock and validates found words.
+     * @param id
+     * @param requestBody
+     * @returns DailyWordSearchPlayResponseDto
+     * @throws ApiError
+     */
+    public static dailyControllerPlayWordSearchV1(
+        id: number,
+        requestBody: DailyWordSearchPlayRequestDto,
+    ): CancelablePromise<DailyWordSearchPlayResponseDto> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/v1/daily/puzzles/{id}/word-search',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
         });
     }
 }

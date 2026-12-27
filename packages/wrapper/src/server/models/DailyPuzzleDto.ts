@@ -20,6 +20,7 @@ export namespace DailyPuzzleDto {
         ARTWORK = 'artwork',
         KEYWORDS = 'keywords',
         SPECS = 'specs',
+        WORD_SEARCH = 'word-search',
     }
 }
 

@@ -32,6 +32,7 @@ export namespace DailyPracticePlayResponseDto {
         ARTWORK = 'artwork',
         KEYWORDS = 'keywords',
         SPECS = 'specs',
+        WORD_SEARCH = 'word-search',
     }
     export enum status {
         IN_PROGRESS = 'in_progress',
