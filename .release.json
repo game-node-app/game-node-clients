@@ -1,0 +1,28 @@
+{
+  "source": "c8b93129a5925c22037d1c3ff4dc547ad01eb1c0",
+  "changesets": [
+    ".changeset/daily-word-search-cards.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[f64a0b51ab957ba85dc2b1fb79237840ad859a77...c8b93129a5925c22037d1c3ff4dc547ad01eb1c0]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/c8b93129a5925c22037d1c3ff4dc547ad01eb1c0",
+  "versions": {
+    "web": "1.60.0",
+    "mobile": "1.58.0"
+  }
+}
