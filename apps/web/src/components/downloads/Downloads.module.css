@@ -113,8 +113,10 @@
   background: var(--gn-nav-canvas) url("/img/landing/hero-background.webp") 50%
     40% / cover;
 }
-.desktop .appTitle {
-  margin-top: 12px;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .desktop::before {
   content: "";

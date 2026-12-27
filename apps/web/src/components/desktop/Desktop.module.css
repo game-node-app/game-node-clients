@@ -176,6 +176,14 @@
   color: var(--gn-line-strong);
 }
 
+/* What the app does on each system: the same table at reading size. */
+.features tbody th {
+  display: table-cell;
+  padding-right: 16px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
 .monthGrid {
   display: grid;
   gap: 32px;
@@ -225,6 +233,9 @@
 .extraCopy {
   max-width: 44ch;
 }
+.beyond .extraCopy {
+  max-width: 60ch;
+}
 .extraVisual {
   margin-top: auto;
 }
@@ -273,6 +284,13 @@
   text-decoration-color: var(--gn-brand);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
+}
+
+.installLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 48px;
 }
 
 .closing {
@@ -345,6 +363,9 @@
   }
   .extras {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .beyond {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .extra {
     padding: 36px 36px 0;

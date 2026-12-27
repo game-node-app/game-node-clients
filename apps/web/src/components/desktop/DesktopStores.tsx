@@ -1,13 +1,12 @@
-import { VisuallyHidden } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
-  IconCheck,
+  IconDeviceGamepad,
   IconFolder,
-  IconMinus,
   IconPackage,
   IconPuzzle,
 } from "@tabler/icons-react";
 import styles from "./Desktop.module.css";
+import { SystemSupport } from "./SystemSupport";
 
 const storeIcon = (file: string) => (
   <img
@@ -19,30 +18,17 @@ const storeIcon = (file: string) => (
   />
 );
 
-/** What each edition reads, as the README of the desktop app states it. */
+/** What each edition reads, from the plugins of the desktop app. */
 const SOURCES = [
   { id: "steam", icon: storeIcon("780e4.svg"), windows: true, linux: true },
-  { id: "epic", icon: storeIcon("317b0.svg"), windows: true, linux: false },
+  { id: "epic", icon: storeIcon("317b0.svg"), windows: true, linux: true },
   { id: "gog", icon: storeIcon("b5a83.svg"), windows: true, linux: false },
   { id: "xbox", icon: storeIcon("24331.svg"), windows: true, linux: false },
-  { id: "drmFree", icon: <IconFolder />, windows: true, linux: false },
+  { id: "drmFree", icon: <IconFolder />, windows: true, linux: true },
+  { id: "emulators", icon: <IconDeviceGamepad />, windows: true, linux: true },
   { id: "heroic", icon: <IconPuzzle />, windows: false, linux: true },
   { id: "packages", icon: <IconPackage />, windows: false, linux: true },
 ] as const;
-
-const Support = ({ supported }: { supported: boolean }) => {
-  const { t } = useTranslation();
-  const Icon = supported ? IconCheck : IconMinus;
-
-  return (
-    <td className={supported ? styles.supported : styles.unsupported}>
-      <Icon size={24} aria-hidden />
-      <VisuallyHidden>
-        {t(supported ? "desktop.stores.yes" : "desktop.stores.no")}
-      </VisuallyHidden>
-    </td>
-  );
-};
 
 export const DesktopStores = () => {
   const { t } = useTranslation();
@@ -78,8 +64,8 @@ export const DesktopStores = () => {
                     {t(`desktop.stores.rows.${id}.detail`)}
                   </span>
                 </th>
-                <Support supported={windows} />
-                <Support supported={linux} />
+                <SystemSupport supported={windows} />
+                <SystemSupport supported={linux} />
               </tr>
             ))}
           </tbody>

@@ -106,7 +106,7 @@
         },
         "desktop": {
           "title": "App para computador",
-          "description": "Abre seus jogos e conta o tempo de cada sessão. Em breve para Windows e Linux."
+          "description": "Abre seus jogos e conta o tempo de cada sessão, no Windows e no Linux."
         }
       }
     },
@@ -8698,22 +8698,24 @@
   },
   "desktop": {
     "meta": {
-      "title": "GameNode Desktop: em breve para Windows e Linux",
-      "description": "Um app que junta os jogos das suas lojas, abre cada um, conta o tempo de cada sessão e mantém seu perfil no GameNode em dia."
+      "title": "GameNode Desktop para Windows e Linux: baixe grátis",
+      "description": "Um app que junta os jogos das suas lojas e emuladores, abre cada um, conta o tempo de cada sessão e mantém seu perfil no GameNode em dia."
     },
     "nav": "Desktop",
-    "soon": "Em breve",
     "actions": {
-      "discord": "Acompanhar no Discord",
-      "github": "Ver o código no GitHub",
-      "details": "Conhecer o GameNode Desktop"
+      "discord": "Falar com a gente no Discord",
+      "details": "Conhecer o GameNode Desktop",
+      "windows": "Baixar para Windows",
+      "linux": "Baixar para Linux",
+      "releases": "Ver todas as versões no GitHub"
     },
     "hero": {
-      "status": "Em breve para Windows e Linux",
-      "title": "O GameNode está chegando ao seu PC.",
-      "description": "O GameNode Desktop junta os jogos das suas lojas, abre cada um, conta o tempo de cada sessão e mantém seu perfil em dia.",
-      "note": "A versão 0.1.0 está em testes. Ainda não há data de lançamento.",
-      "imageAlt": "Biblioteca do GameNode Desktop com 22 jogos da Steam, GOG e Epic Games, e Hollow Knight aberto no painel lateral"
+      "status": "Disponível para Windows e Linux",
+      "title": "O GameNode chegou ao seu PC.",
+      "description": "O GameNode Desktop junta os jogos das suas lojas e emuladores, abre cada um, conta o tempo de cada sessão e mantém seu perfil em dia.",
+      "note": "Grátis e de código aberto, para PCs de 64 bits (x86-64).",
+      "imageAlt": "Biblioteca do GameNode Desktop com 22 jogos da Steam, GOG e Epic Games, e Hollow Knight aberto no painel lateral",
+      "noteVersion": "Versão {{version}}. Grátis e de código aberto, para PCs de 64 bits (x86-64)."
     },
     "stores": {
       "title": "Suas lojas ficam onde estão. A estante é uma só.",
@@ -8728,15 +8730,15 @@
       "rows": {
         "steam": {
           "name": "Steam",
-          "detail": "Jogos instalados, sua conta e conquistas"
+          "detail": "Jogos instalados, sua conta, tempo de jogo e conquistas"
         },
         "epic": {
           "name": "Epic Games",
-          "detail": "Jogos instalados e sua conta"
+          "detail": "Jogos instalados, sua conta e tempo de jogo"
         },
         "gog": {
           "name": "GOG",
-          "detail": "Jogos instalados"
+          "detail": "Jogos instalados, sua conta, tempo de jogo e conquistas"
         },
         "xbox": {
           "name": "App Xbox",
@@ -8744,11 +8746,15 @@
         },
         "drmFree": {
           "name": "DRM-free",
-          "detail": "As pastas que você escolher"
+          "detail": "Os jogos que você adiciona e as pastas que escolhe"
+        },
+        "emulators": {
+          "name": "Emuladores",
+          "detail": "Suas pastas de jogos, do NES ao Switch"
         },
         "heroic": {
           "name": "Heroic e Lutris",
-          "detail": "Os jogos que você já configurou neles"
+          "detail": "Os jogos que você já configurou neles, inclusive da Epic, GOG e Amazon"
         },
         "packages": {
           "name": "Pacotes da distro",
@@ -8770,7 +8776,7 @@
       },
       "diary": {
         "title": "O diário guarda o que você esqueceria",
-        "description": "Escreva uma linha sobre a luta. Ela fica junto da sessão, das conquistas e, no Windows, de uma cópia do save.",
+        "description": "Escreva uma linha sobre a luta. Ela fica junto da sessão, das conquistas e de uma cópia do save.",
         "alt": "Diário de Hollow Knight com uma nota, a sessão, as capturas e a cópia do save"
       },
       "profile": {
@@ -8783,7 +8789,7 @@
       "title": "Novembro inteiro em uma imagem.",
       "description": "O app soma cada mês e cada ano: horas, dias jogados, jogos novos e a sua conquista mais rara.",
       "sessionTitle": "Uma sessão também vira imagem",
-      "sessionDescription": "No Windows, copie e cole no grupo.",
+      "sessionDescription": "Copie e cole no grupo.",
       "monthAlt": "Imagem de novembro de 2026: 37 h 30 min, 20 dias, 8 jogos e as capas dos cinco mais jogados",
       "sessionAlt": "Imagem de uma sessão de 2 h 14 min de Hollow Knight sobre uma captura do jogo"
     },
@@ -8801,7 +8807,7 @@
       },
       "saves": {
         "title": "Volte para o save de ontem",
-        "description": "Depois de cada sessão, o app copia os saves para uma pasta no seu PC. Por enquanto, só no Windows.",
+        "description": "Depois de cada sessão, o app copia os saves que conhece para uma pasta no seu PC. Vale para lojas, jogos DRM-free e emuladores.",
         "alt": "Cópias de save de hoje, de ontem e de 15 de dezembro, cada uma com o botão Restaurar"
       }
     },
@@ -8823,32 +8829,75 @@
         "captures": "Uma captura, só quando você envia"
       },
       "source": "Todo o código é público, com licença GPL-3.0.",
-      "sourceLink": "Ler o código no GitHub"
-    },
-    "closing": {
-      "title": "O download vai aparecer nesta página.",
-      "description": "Até lá, você pode deixar a estante pronta. O que você organizar no GameNode agora vai estar no app no lançamento.",
-      "account": "Criar minha conta grátis",
-      "downloads": "Ver os apps que já dá para usar"
+      "sourceLink": "Ler o código no GitHub",
+      "updates": "O app também procura uma versão nova no GitHub uma vez por dia. Dá para desligar nas configurações."
     },
     "teaser": {
-      "eyebrow": "GameNode Desktop · Em breve",
-      "title": "Próxima parada: o seu PC.",
-      "description": "Um app para Windows e Linux que abre os jogos da Steam, Epic Games, GOG e outras, conta o tempo de cada sessão e monta o diário com você.",
-      "announcement": "O GameNode Desktop vem aí para Windows e Linux"
+      "eyebrow": "GameNode Desktop · Já disponível",
+      "title": "O GameNode, agora no seu PC.",
+      "description": "Um app para Windows e Linux que abre os jogos das suas lojas e emuladores, conta o tempo de cada sessão e monta o diário com você.",
+      "announcement": "O GameNode Desktop chegou para Windows e Linux"
     },
     "about": {
       "eyebrow": "App para computador",
-      "title": "Em breve, também no seu PC.",
-      "description": "O GameNode Desktop abre seus jogos, conta o tempo de cada sessão e leva o total para o seu perfil. Vem aí para Windows e Linux."
+      "title": "Também no seu PC.",
+      "description": "O GameNode Desktop abre seus jogos, conta o tempo de cada sessão e leva o total para o seu perfil. Baixe para Windows e Linux."
+    },
+    "new": "Novo",
+    "beyond": {
+      "title": "Também cabe o que está fora das lojas.",
+      "emulators": {
+        "title": "Seus consoles, na mesma estante",
+        "description": "No Windows e no Linux, o app encontra RetroArch, DuckStation, PCSX2, PPSSPP, Dolphin, Ryujinx, Eden e Citron, e você pode adicionar outros. O tempo vai para o seu perfil com o console certo, e as conquistas vêm do RetroAchievements quando essa conta está conectada.",
+        "alt": "Página Emuladores das configurações, com RetroArch, Dolphin e PCSX2 encontrados no computador"
+      },
+      "proton": {
+        "title": "No Linux, jogos de Windows sem a Steam",
+        "description": "Adicione o .exe de um jogo DRM-free e jogue com o Proton. O app instala o GE-Proton e o Proton-CachyOS, e cada jogo tem versão, prefixo e opções próprios.",
+        "alt": "Página Proton das configurações, com o GE-Proton como versão padrão"
+      }
+    },
+    "systems": {
+      "title": "Quase tudo funciona nos dois sistemas.",
+      "description": "Onde Windows e Linux são diferentes, o app também é.",
+      "feature": "O que o app faz",
+      "rows": {
+        "playtime": "Sessões, resumo, diário e o seu mês e ano em jogos",
+        "duplicates": "Uma entrada só para o jogo que você tem em várias lojas",
+        "offline": "Mudanças feitas offline, enviadas quando a conexão volta",
+        "saves": "Cópias de saves que você pode restaurar",
+        "captures": "Capturas da Steam no diário",
+        "tray": "Fica na bandeja e inicia com o sistema",
+        "updates": "Atualizações assinadas, no canal estável ou nightly",
+        "systemCaptures": "Capturas feitas pelo Windows, no diário",
+        "optiscaler": "OptiScaler, instalado e atualizado em cada jogo",
+        "proton": "Proton para jogos DRM-free de Windows",
+        "steamCompat": "Ver e trocar a versão do Proton de cada jogo da Steam"
+      }
+    },
+    "install": {
+      "title": "Baixe e aperte Jogar.",
+      "description": "O app ainda está na versão 0.x: muda com frequência, e algo pode falhar. Conte para a gente o que você encontrar.",
+      "windows": {
+        "title": "Windows",
+        "run": "Abra o instalador. Ele instala só para o seu usuário.",
+        "smartScreen": "O instalador ainda não tem assinatura de código, então o Windows mostra um aviso do SmartScreen. Compare o SHA-256 do arquivo com o do GitHub. Se for igual, escolha “Mais informações” e depois “Executar assim mesmo”.",
+        "msi": "Se você precisa de um pacote do Windows Installer, há um .msi no GitHub."
+      },
+      "linux": {
+        "title": "Linux",
+        "run": "Torne o AppImage executável e abra.",
+        "requirements": "Precisa de glibc 2.38 ou mais nova (como no Ubuntu 24.04), FUSE, GTK 3 e libsoup 3. Para entrar em uma loja, também do WebKitGTK 4.1.",
+        "proton": "Para rodar jogos de Windows com o Proton, também precisa do Python 3.10 ou mais novo."
+      }
     }
   },
   "downloads": {
     "meta": {
-      "title": "Baixar o GameNode: Android, web e desktop",
-      "description": "Baixe o GameNode para Android, abra no navegador e conheça o app para Windows e Linux que vem aí."
+      "title": "Baixar o GameNode: Android, Windows, Linux e web",
+      "description": "Baixe o GameNode para Android, Windows e Linux, ou abra no navegador."
     },
-    "title": "GameNode no celular, no navegador e, em breve, no PC.",
+    "title": "GameNode no celular, no navegador e no PC.",
     "description": "A mesma conta e a mesma biblioteca em todos.",
     "android": {
       "title": "GameNode para Android",
@@ -8865,7 +8914,7 @@
     },
     "desktop": {
       "title": "GameNode Desktop",
-      "description": "Abre os jogos das suas lojas, conta o tempo de cada sessão e guarda o diário. Para Windows e Linux."
+      "description": "Abre os jogos das suas lojas e emuladores, conta o tempo de cada sessão e guarda o diário. Para Windows e Linux."
     }
   }
 }

@@ -5,10 +5,11 @@ import Link from "next/link";
 interface Props {
   size?: "md" | "lg";
   mt?: number;
+  variant?: "filled" | "default";
 }
 
-/** Link to the announcement page. The label wraps in very narrow cards. */
-const DesktopDetailsButton = ({ size = "lg", mt }: Props) => {
+/** Link to the page of the desktop app. The label wraps in very narrow cards. */
+const DesktopDetailsButton = ({ size = "lg", mt, variant }: Props) => {
   const { t } = useTranslation();
 
   return (
@@ -17,6 +18,7 @@ const DesktopDetailsButton = ({ size = "lg", mt }: Props) => {
       href="/desktop"
       size={size}
       mt={mt}
+      variant={variant}
       radius={8}
       h="auto"
       py={size === "lg" ? 14 : 11}
