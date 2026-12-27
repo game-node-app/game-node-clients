@@ -1,12 +1,12 @@
 import { useTranslation } from "@repo/locales";
 import { IconCircleCheckFilled } from "@tabler/icons-react";
-import { useWordSearchCovers } from "#@/components/daily/word-search/useWordSearchCovers";
 import { cn } from "#@/util/cn";
 
 export interface DailyWordSearchWord {
   key: string | number;
   /** Empty while the title is still hidden. */
   name: string;
+  coverUrl?: string;
   length: number;
   done: boolean;
 }
@@ -20,12 +20,11 @@ const DailyWordSearchWords = ({
   className?: string;
 }) => {
   const { t } = useTranslation();
-  const covers = useWordSearchCovers(words.map((word) => word.name));
 
   return (
     <ul className={cn("m-0 grid list-none grid-cols-2 gap-2 p-0", className)}>
-      {words.map((word, index) => {
-        const cover = word.name ? covers[index] : undefined;
+      {words.map((word) => {
+        const cover = word.name ? word.coverUrl : undefined;
         return (
           <li
             key={word.key}

@@ -8,6 +8,5 @@ export * from "./DailyWordSearchUnlimitedView";
 export * from "./DailyWordSearchView";
 export * from "./DailyWordSearchWords";
 export * from "./useDailyWordSearch";
-export * from "./useWordSearchCovers";
 export * from "./wordSearchLine";
 export * from "./wordSearchUnlimited";

@@ -7,14 +7,14 @@ import {
   type WordSearchDifficulty,
 } from "#@/components/daily/util/wordSearchTime";
 
-/** Game titles short enough for the grid, by theme. */
-const TITLES: Record<string, string[]> = {
-  RPG: ["Diablo", "Fallout", "Skyrim", "Persona", "Fable", "Gothic", "Nioh", "Mother", "Tyranny", "Omori", "Kenshi"],
-  Shooter: ["Doom", "Quake", "Halo", "Control", "Prey", "Rage", "Destiny", "Gears", "Crysis", "Metro", "Unreal", "Turok"],
-  Platform: ["Celeste", "Limbo", "Rayman", "Braid", "Inside", "Sonic", "Kirby", "Crash", "Spyro", "Metroid", "Cuphead"],
-  Adventure: ["Zelda", "Myst", "Journey", "Abzu", "Okami", "Oxenfree", "Syberia", "Stray", "Kena", "Jusant", "Sable"],
-  Indie: ["Hades", "Tunic", "Balatro", "Terraria", "Bastion", "Gris", "Pyre", "Chicory", "Owlboy", "Spelunky"],
-  Strategy: ["Factorio", "Anno", "Pikmin", "XCOM", "Warcraft", "Tropico", "Patapon", "Banished", "Dune", "Worms", "Lemmings"],
+/** Game titles short enough for the grid and the game whose cover each shows, by theme. */
+const TITLES: Record<string, Record<string, number>> = {
+  RPG: { Diablo: 125, Fallout: 13, Skyrim: 472, Persona: 9927, Fable: 521, Gothic: 2261, Nioh: 12571, Mother: 238665, Tyranny: 18398, Omori: 26673, Kenshi: 30225 },
+  Shooter: { Doom: 7351, Quake: 333, Halo: 740, Control: 103329, Prey: 19531, Rage: 509, Destiny: 1939, Gears: 547, Crysis: 296, Metro: 37016, Unreal: 273, Turok: 1321 },
+  Platform: { Celeste: 26226, Limbo: 1331, Rayman: 1963, Braid: 2853, Inside: 7342, Sonic: 3192, Kirby: 3717, Crash: 1185, Spyro: 1576, Metroid: 1101, Cuphead: 9061 },
+  Adventure: { Zelda: 7346, Myst: 236, Journey: 1352, Abzu: 7352, Okami: 1271, Oxenfree: 14587, Syberia: 890, Stray: 110248, Kena: 134588, Jusant: 252836, Sable: 79995 },
+  Indie: { Hades: 113112, Tunic: 23733, Balatro: 251833, Terraria: 1879, Bastion: 1983, Gris: 22917, Pyre: 18822, Chicory: 117266, Owlboy: 12597, Spelunky: 3029 },
+  Strategy: { Factorio: 7046, Anno: 55036, Pikmin: 2239, XCOM: 1318, Warcraft: 132, Tropico: 274, Patapon: 7812, Banished: 2002, Dune: 85, Worms: 9331, Lemmings: 4239 },
 };
 
 type Direction = [row: number, column: number];
@@ -39,6 +39,7 @@ const KINDS = [
 ];
 
 export interface UnlimitedWord {
+  gameId: number;
   name: string;
   letters: string;
 }
@@ -117,8 +118,8 @@ export const createUnlimitedBoard = (
   const { size, words: count } = WORD_SEARCH_LEVELS[difficulty];
   for (;;) {
     const [theme] = shuffle(Object.keys(TITLES));
-    const words = shuffle(TITLES[theme])
-      .map((name) => ({ name, letters: name.toUpperCase() }))
+    const words = shuffle(Object.entries(TITLES[theme]))
+      .map(([name, gameId]) => ({ gameId, name, letters: name.toUpperCase() }))
       .filter(({ letters }) => letters.length <= size)
       .slice(0, count);
     if (words.length < count) continue;
