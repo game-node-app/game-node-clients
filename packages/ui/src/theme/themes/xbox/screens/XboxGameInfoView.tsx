@@ -33,7 +33,7 @@ const HERO_ICON_PROPS = { w: 26 };
  * prefetch hydrates this screen too.
  */
 const XboxGameInfoView = ({ id }: GameInfoViewProps) => {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const gameQuery = useGame(id, DEFAULT_GAME_INFO_VIEW_DTO);
   const game = gameQuery.data;
   const score = useReviewsScore(id).data?.median;
