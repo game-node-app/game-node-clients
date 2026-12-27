@@ -35,9 +35,12 @@ import type { ReleaseStrip } from "#@/components/home/ReleaseStrip";
 import type { NotificationsPanelProps } from "#@/components/notifications/view/NotificationsPanel";
 import type { ProfileStatsViewProps } from "#@/components/profile/view/stats/ProfileStatsView";
 import type { ProfileStatsSimpleOverviewProps } from "#@/components/profile/view/ProfileStatsSimpleOverview";
+import type { ProfileViewMainLayoutProps } from "#@/components/profile/view/pages/ProfileViewMainLayout";
 import type { ProfileUserInfoWithBannerProps } from "#@/components/profile/view/ProfileUserInfoWithBanner";
 import type { ProfileViewNavbarItemProps } from "#@/components/profile/view/navbar/ProfileViewNavbarItem";
 import type { ThemeStorage } from "#@/theme/runtime";
+
+export type HomeReleasesPart = "upcoming" | "week" | "recent";
 
 /**
  * The registry of components that can be replaced at runtime
@@ -63,11 +66,15 @@ export type UIPresenterRegistry = {
   CompanyHeroActions: React.ComponentType<CompanyHeroActionsProps>;
   ProfileUserInfoWithBanner: React.ComponentType<ProfileUserInfoWithBannerProps>;
   ProfileViewNavbarItem: React.ComponentType<ProfileViewNavbarItemProps>;
+  ProfileViewMainLayout: React.ComponentType<ProfileViewMainLayoutProps>;
   ProfileStatsSimpleOverview: React.ComponentType<ProfileStatsSimpleOverviewProps>;
   ProfileStatsView: React.ComponentType<ProfileStatsViewProps>;
   RecentBlogPostsCarousel: React.ComponentType;
   HomeView: React.ComponentType<HomeViewProps>;
-  HomeReleases: React.ComponentType<React.ComponentProps<typeof ReleaseStrip>>;
+  /** `part` asks for one of the sections, so a home can space them apart. */
+  HomeReleases: React.ComponentType<
+    React.ComponentProps<typeof ReleaseStrip> & { part?: HomeReleasesPart }
+  >;
   ExploreTrendingGames: React.ComponentType<ExploreTrendingGamesProps>;
   ExplorePeriodSelect: React.ComponentType<ExplorePeriodSelectProps>;
   NotificationsPanel: React.ComponentType<NotificationsPanelProps>;

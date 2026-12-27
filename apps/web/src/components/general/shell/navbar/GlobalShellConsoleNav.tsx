@@ -1,7 +1,9 @@
 import { Fragment } from "react";
-import { Tooltip, UnstyledButton } from "@mantine/core";
+import { Drawer, Tooltip, UnstyledButton } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { cn, useSettingsModalState } from "@repo/ui";
+import { IconDots } from "@tabler/icons-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import {
@@ -42,13 +44,12 @@ export function GlobalShellConsoleNav({ variant }: Props) {
   const { t } = useTranslation();
   const groups = useDockGroups();
 
+  if (variant === "bottom") return <ConsoleBottomTabs groups={groups} />;
+
   return (
     <nav
       aria-label={t("navigation.dock.title")}
-      className={cn(
-        styles.strip,
-        variant === "header" ? styles.headerStrip : styles.bottomStrip,
-      )}
+      className={cn(styles.strip, styles.headerStrip)}
     >
       {groups.map((group, index) => (
         <Fragment key={group.id}>
@@ -66,12 +67,77 @@ export function GlobalShellConsoleNav({ variant }: Props) {
   );
 }
 
+/** Destinations with their own tab on phones; the rest sit under "More". */
+const PRIMARY_TAB_IDS = ["home", "explore", "daily", "library"];
+
+/**
+ * Phone tab bar in the Xbox app's shape: a few labelled tabs that always fit,
+ * and a sheet with every other Dock destination.
+ */
+function ConsoleBottomTabs({
+  groups,
+}: {
+  groups: ReturnType<typeof useDockGroups>;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const [opened, { open, close }] = useDisclosure(false);
+  const items = [
+    ...groups.flatMap((group) => group.items),
+    ...DOCK_UTILITY_ITEMS,
+  ];
+  const primary = PRIMARY_TAB_IDS.flatMap(
+    (id) => items.find((item) => item.id === id) ?? [],
+  );
+  const rest = items.filter((item) => !PRIMARY_TAB_IDS.includes(item.id));
+  const restActive = rest.some((item) =>
+    isDockItemActive(item, router.pathname, router.query),
+  );
+
+  return (
+    <nav aria-label={t("navigation.dock.title")} className={styles.bottomStrip}>
+      {primary.map((item) => (
+        <ConsoleNavItem key={item.id} item={item} variant={"bottom"} />
+      ))}
+      <UnstyledButton
+        aria-haspopup={"dialog"}
+        aria-expanded={opened}
+        className={cn(styles.item, styles.tab, restActive && styles.active)}
+        onClick={open}
+      >
+        <IconDots size={22} aria-hidden />
+        <span className={styles.label}>{t("navigation.more")}</span>
+      </UnstyledButton>
+      <Drawer
+        opened={opened}
+        onClose={close}
+        position={"bottom"}
+        size={"auto"}
+        title={t("navigation.more")}
+      >
+        <div className={styles.sheet} data-xbox-focus-scope={"true"}>
+          {rest.map((item) => (
+            <ConsoleNavItem
+              key={item.id}
+              item={item}
+              variant={"sheet"}
+              onSelect={close}
+            />
+          ))}
+        </div>
+      </Drawer>
+    </nav>
+  );
+}
+
 function ConsoleNavItem({
   item,
   variant,
+  onSelect,
 }: {
   item: DockItemDefinition;
-  variant: ConsoleNavVariant;
+  variant: ConsoleNavVariant | "sheet";
+  onSelect?: () => void;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -85,10 +151,15 @@ function ConsoleNavItem({
     <>
       <item.icon size={variant === "header" ? 20 : 22} />
       {item.badge && <span aria-hidden="true" className={styles.badge} />}
+      {variant !== "header" && <span className={styles.label}>{label}</span>}
     </>
   );
 
-  const itemClassName = cn(styles.item, active && styles.active);
+  const itemClassName = cn(
+    styles.item,
+    variant !== "header" && styles.tab,
+    active && styles.active,
+  );
 
   const element =
     item.kind === "link" ? (
@@ -97,6 +168,7 @@ function ConsoleNavItem({
         aria-label={ariaLabel}
         aria-current={active ? "page" : undefined}
         className={itemClassName}
+        onClick={onSelect}
       >
         {content}
       </Link>
@@ -104,14 +176,17 @@ function ConsoleNavItem({
       <UnstyledButton
         aria-label={ariaLabel}
         className={itemClassName}
-        onClick={() => settings.open(item.action)}
+        onClick={() => {
+          onSelect?.();
+          settings.open(item.action);
+        }}
       >
         {content}
       </UnstyledButton>
     );
 
-  // The bottom bar is touch-first: no hover tooltip that could stick.
-  if (variant === "bottom") {
+  // Phone tabs are touch-first: no hover tooltip that could stick.
+  if (variant !== "header") {
     return element;
   }
 

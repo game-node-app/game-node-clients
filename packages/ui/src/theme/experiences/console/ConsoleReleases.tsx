@@ -8,6 +8,7 @@ import {
   Game,
 } from "@repo/wrapper/server";
 import { Link } from "#@/util";
+import type { HomeReleasesPart } from "#@/context/registry";
 import { useGames } from "#@/components/game/hooks/useGames";
 import { useGamesByCollectionType } from "#@/components/game/hooks/useGamesByCollectionType";
 import { getCoverUrl } from "#@/components/game/util/getCoverUrl";
@@ -232,11 +233,11 @@ const RecentReleasesHero = () => {
 };
 
 /** Xbox home's upcoming / recently released section, in place of the two GameCollectionTypeView lists. */
-const ConsoleReleases = () => (
+const ConsoleReleases = ({ part }: { part?: HomeReleasesPart }) => (
   <>
-    <ConsoleUpcomingHero />
-    <ConsoleReleaseStrip />
-    <RecentReleasesHero />
+    {(!part || part === "upcoming") && <ConsoleUpcomingHero />}
+    {(!part || part === "week") && <ConsoleReleaseStrip />}
+    {(!part || part === "recent") && <RecentReleasesHero />}
   </>
 );
 

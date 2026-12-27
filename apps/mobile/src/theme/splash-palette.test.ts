@@ -75,8 +75,8 @@ describe("native splash palette", () => {
     expect(androidColor("splash_background")).toBe("#1A1A1A");
     expect(androidColor("splash_brand")).toBe("#F15025");
     expect(androidColor("splash_logo_inner")).toBe("#FFFFFF");
-    expect(androidColor("splash_xbox_background")).toBe("#0F0F0F");
-    expect(androidColor("splash_xbox_brand")).toBe("#107C10");
+    expect(androidColor("splash_xbox_background")).toBe("#1A1B1E");
+    expect(androidColor("splash_xbox_brand")).toBe("#007738");
     expect(androidColor("splash_xbox_logo_inner")).toBe("#FFFFFF");
   });
 

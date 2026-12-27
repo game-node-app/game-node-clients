@@ -1,4 +1,4 @@
-/* Xbox gamercard: banner behind the gamerpic, identity, actions and achievements. */
+/* Xbox profile stage: a clear cover with the name, everything else below it. */
 .profileView {
   display: flex;
   flex-direction: column;
@@ -8,52 +8,64 @@
 }
 
 .hero {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* The art carries only the name and the actions. */
+.cover {
   position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: end;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 24px;
-  min-height: 320px;
-  padding: 32px;
+  width: 100%;
+  min-height: 360px;
+  padding: 24px 32px;
   overflow: hidden;
   border-radius: var(--gn-radius);
-  isolation: isolate;
   background:
     radial-gradient(
       120% 90% at 85% 0%,
       color-mix(in srgb, var(--gn-brand) 45%, transparent) 0%,
       transparent 60%
     ),
-    var(--gn-surface);
+    var(--gn-background);
+}
+
+.hero[data-compact] .cover {
+  min-height: 220px;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+/* Theme background under theme text, only along the bottom edge. */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    var(--gn-background) 0%,
+    color-mix(in srgb, var(--gn-background) 75%, transparent) 30%,
+    transparent 65%
+  );
 }
 
 .heroArt {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  overflow: hidden;
   background-position: center 30%;
   background-repeat: no-repeat;
   background-size: cover;
-}
-
-.heroArt::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--gn-background) 92%, transparent) 0%,
-      color-mix(in srgb, var(--gn-background) 55%, transparent) 55%,
-      transparent 90%
-    ),
-    linear-gradient(
-      0deg,
-      var(--gn-background) 0%,
-      color-mix(in srgb, var(--gn-background) 70%, transparent) 25%,
-      transparent 65%
-    );
 }
 
 .heroVideo {
@@ -61,47 +73,46 @@
   inset: 0;
 }
 
-.addBanner {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 1;
+.gameArt {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  animation: stageIn 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+.identity {
+  min-width: 0;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
 }
 
 .avatar {
-  position: relative;
-  align-self: end;
   flex: none;
 }
 
 .gamerpic {
-  --avatar-size: clamp(96px, 12vw, 160px);
+  --avatar-size: clamp(72px, 9vw, 120px);
   border: 4px solid var(--gn-brand);
-  box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--gn-background) 45%, transparent),
-    0 24px 48px color-mix(in srgb, var(--gn-background) 60%, transparent);
-}
-
-.levelChip {
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  padding: 2px 12px;
-  border: 2px solid var(--gn-brand);
-  border-radius: 999px;
   background: var(--gn-surface);
-  color: var(--gn-text);
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transform: translateX(-50%);
 }
 
-.info {
+.name {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -120,8 +131,6 @@
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
-  text-shadow: 0 2px 24px
-    color-mix(in srgb, var(--gn-background) 80%, transparent);
 }
 
 /* level + XP bar, in the place of Xbox's gamerscore */
@@ -133,12 +142,12 @@
 }
 
 .levelValue {
-  color: var(--gn-focus);
+  color: var(--gn-text);
   font-weight: 700;
 }
 
 .xp {
-  width: min(220px, 50vw);
+  width: min(220px, 40vw);
   height: 6px;
   overflow: hidden;
   border-radius: 3px;
@@ -152,58 +161,226 @@
 }
 
 .xpLabel {
-  color: color-mix(in srgb, var(--gn-text) 70%, transparent);
+  color: color-mix(in srgb, var(--gn-text) 75%, transparent);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* followers | following | member since, split by thin rules */
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bio {
+  max-width: 65ch;
+  color: var(--gn-text);
+  overflow-wrap: anywhere;
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  color: color-mix(in srgb, var(--gn-text) 80%, transparent);
-  font-size: 0.95rem;
-}
-
-.metaItem + .metaItem {
-  padding-left: 16px;
-  border-left: 1px solid
-    color-mix(in srgb, var(--gn-text) 25%, transparent);
+  gap: 8px 20px;
 }
 
 .since {
-  color: color-mix(in srgb, var(--gn-text) 70%, transparent);
+  color: var(--gn-text-muted);
+  font-size: 0.875rem;
 }
 
-.bio {
-  max-width: 60ch;
-  color: color-mix(in srgb, var(--gn-text) 85%, transparent);
-}
-
-.actions {
+.aside {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
-  margin-top: 4px;
+  gap: 16px 24px;
+  min-width: 0;
+}
+
+.featured:empty {
+  display: none;
+}
+
+.featured > * {
+  justify-content: flex-start;
 }
 
 .connections {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* favorites beside the numbers */
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gn-border);
+}
+
+/* favorites: the console tile row */
+.favorites {
   min-width: 0;
 }
 
-.featured {
-  align-self: end;
+.favoritesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
 }
 
-.featured:empty {
+.favoritesTitle {
+  margin: 0;
+  color: var(--gn-text);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.selectedName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--gn-text);
+  font-size: 1.125rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.editFavorites {
+  margin-left: auto;
+  color: var(--gn-text);
+  font-size: 0.875rem;
+}
+
+.editFavorites:hover {
+  text-decoration: underline;
+}
+
+/* room around the row for the selected tile's ring and lift */
+.tiles {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0 -8px;
+  padding: 16px 8px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.tiles::-webkit-scrollbar {
   display: none;
+}
+
+.tile {
+  position: relative;
+  flex: none;
+  width: 140px;
+  aspect-ratio: 264 / 354;
+  border-radius: var(--gn-radius);
+  scroll-snap-align: start;
+  transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.tile:hover {
+  translate: 0 -4px;
+}
+
+.tile:focus-visible,
+.tile[aria-pressed="true"] {
+  outline: 3px solid var(--gn-focus);
+  outline-offset: 3px;
+}
+
+.addFavorite {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 16px 20px;
+  border: 1px dashed var(--gn-border);
+  border-radius: var(--gn-radius);
+  color: var(--gn-text);
+}
+
+.empty {
+  margin: 8px 0 0;
+  color: var(--gn-text-muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 20px 40px;
+  margin: 0;
+  padding-bottom: 8px;
+}
+
+/* number above its label, while the label stays first for screen readers */
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  align-items: flex-start;
+  max-width: 180px;
+}
+
+.statLabel {
+  color: var(--gn-text-muted);
+  font-size: 0.8rem;
+}
+
+.statValue {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--gn-text);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.statDetail {
+  color: var(--gn-text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.statInfo {
+  display: inline-flex;
+  margin-left: 4px;
+  vertical-align: -2px;
 }
 
 .content {
@@ -211,16 +388,75 @@
 }
 
 @media (max-width: 61.99em) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    justify-items: start;
+  .profileView {
     gap: 16px;
-    min-height: 0;
-    padding: 24px 16px;
   }
 
-  .featured {
-    align-self: start;
+  .hero {
+    gap: 16px;
+  }
+
+  .cover {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    justify-content: space-between;
+    min-height: 300px;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .hero[data-compact] .cover {
+    min-height: 220px;
+  }
+
+  /* actions rise to the corner, the name stays on the bottom edge */
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-self: flex-end;
+    align-items: center;
+  }
+
+  .who {
+    gap: 12px;
+  }
+
+  .shelf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 16px;
+  }
+
+  .tile {
+    width: 104px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .statValue {
+    font-size: 1.5rem;
+  }
+}
+
+/* phones: the cover runs edge to edge, past the page padding */
+@media (max-width: 47.99em) {
+  .cover {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gameArt {
+    animation: none;
+  }
+
+  .tile {
+    transition: none;
   }
 }

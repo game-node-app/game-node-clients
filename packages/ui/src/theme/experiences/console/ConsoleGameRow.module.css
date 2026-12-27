@@ -4,6 +4,8 @@
 }
 
 .rowTitle {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
   font-weight: 600;
   color: var(--gn-text);
 }
@@ -47,8 +49,8 @@
   scroll-snap-align: start;
   outline: none;
   transition:
-    transform 150ms ease,
-    box-shadow 150ms ease;
+    transform 235ms cubic-bezier(0.232, 0.198, 0.139, 0.974),
+    box-shadow 235ms cubic-bezier(0.232, 0.198, 0.139, 0.974);
 }
 
 .tile img {
@@ -60,11 +62,13 @@
 
 .tile:hover,
 .tile:focus-visible {
-  transform: scale(1.08);
-  /* the dark gap keeps the green ring legible over bright cover art */
+  transform: scale(1.05);
+  /* Xbox focus: a white ring off the art (the dark gap keeps it legible over
+     bright covers) with a green glow around it */
   box-shadow:
     0 0 0 2px var(--gn-background),
-    0 0 0 4px var(--gn-focus);
+    0 0 0 4px var(--gn-focus),
+    0 0 12px 4px color-mix(in srgb, var(--gn-brand) 80%, transparent);
   z-index: 1;
 }
 
@@ -106,6 +110,42 @@
 
   [data-home-game-hero] .tile {
     width: auto;
+  }
+}
+
+/*
+ * Console home, from md up: the covers shrink to fit the row (never past their
+ * 150px) instead of being cut at its edge.
+ */
+@media (min-width: 62em) {
+  [data-console-home] [data-console-hero] .row,
+  [data-console-home] > .rowGroup .row,
+  [data-console-shelf] .row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 150px);
+    overflow: visible;
+    mask-image: none;
+  }
+
+  [data-console-home] [data-console-hero] .tile,
+  [data-console-home] > .rowGroup .tile,
+  [data-console-shelf] .tile {
+    width: auto;
+  }
+}
+
+/*
+ * Console home on phones: smaller covers, so a row shows that there is more to
+ * swipe (two and a half covers instead of one and a half).
+ */
+@media (max-width: 47.99em) {
+  [data-console-home] .tile {
+    width: 112px;
+  }
+
+  [data-console-home] .row {
+    gap: 10px;
   }
 }
 

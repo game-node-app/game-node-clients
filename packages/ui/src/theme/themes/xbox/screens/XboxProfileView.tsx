@@ -1,8 +1,12 @@
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import { useFavoriteCollectionEntriesForUserId } from "#@/components/collection/collection-entry/hooks/useFavoriteCollectionEntriesForUserId";
+import { toLibraryVisibilityLevel } from "#@/components/collection/collection-entry/visibility/LibraryVisibilityLevel";
 import {
   getCaptureCropStyle,
   getCaptureImageUrl,
 } from "#@/components/captures/util/captureConstants";
+import { useGames } from "#@/components/game/hooks/useGames";
+import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { CenteredErrorMessage } from "#@/components/general/CenteredErrorMessage";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useIsLibraryHidden } from "#@/components/library/hooks/useIsLibraryHidden";
@@ -23,23 +27,27 @@ import { useUserLevel } from "#@/components/user-level/hooks/useUserLevel";
 import { UserRoleBadge } from "#@/components/user-role/UserRoleBadge";
 import { useRouter } from "#@/util/link";
 import { getS3StoredUpload } from "#@/util/getServerStoredImages";
+import { getGameArtUrl } from "#@/theme/experiences/console/gameArt";
 import { Button, Text, Title } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import { FollowInfoRequestDto } from "@repo/wrapper/server";
 import { IconPhoto } from "@tabler/icons-react";
+import { useState } from "react";
+import { XboxProfileFavorites } from "./XboxProfileFavorites";
 import { XboxProfileStats } from "./XboxProfileStats";
 import classes from "./XboxProfileView.module.css";
 import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
 /**
- * Xbox gamercard: the banner behind a hero with the gamerpic, gamertag,
- * level/XP, follow counts, member since, connections, featured achievements and
- * the same profile actions as the default header (edit for the owner, follow
- * and report for everyone else).
+ * Xbox profile as a console stage. The player's own cover (capture, banner or
+ * video) fills it first; picking a favorite tile swaps in that game's art.
+ * The art only carries the name and the actions; bio, accounts, favorites and
+ * numbers sit on the page below it. Inside a tab the cover gets shorter and the
+ * favorites and numbers leave, so the panel stays in view.
  *
- * The default `ProfileStatsSimpleOverview` has no caller, so the headline strip
- * is rendered here, after the gamercard and before the tabs, hidden whenever
- * `useIsLibraryHidden` says the viewer cannot see the library.
+ * The default `ProfileStatsSimpleOverview` has no caller, so the numbers are
+ * rendered here, and hidden whenever `useIsLibraryHidden` says the viewer
+ * cannot see the library, as are the favorites.
  */
 const XboxProfileView = ({
   userId,
@@ -55,6 +63,27 @@ const XboxProfileView = ({
   const levelQuery = useUserLevel(userId);
   const profile = profileQuery.data;
   const { isHidden } = useIsLibraryHidden(userId, profile);
+  const activeTab = router.query.get("tab");
+  const isOverview = activeTab == null || activeTab === "main";
+  // The other tabs show neither the favorites nor their art.
+  const favoritesUserId =
+    isOverview && profile && !isHidden ? userId : undefined;
+  const favorites = useFavoriteCollectionEntriesForUserId(
+    favoritesUserId,
+    0,
+    10,
+  );
+  const favoriteEntries = favorites.data?.data;
+  const favoriteGames = useGames(
+    {
+      gameIds: favoriteEntries?.map((entry) => entry.gameId),
+      relations: { cover: true, artworks: true, screenshots: true },
+    },
+    false,
+    { ownerUserId: userId },
+  );
+  // null shows the player's own cover
+  const [pickedId, setPickedId] = useState<number | null>(null);
 
   if (profileQuery.isLoading && !profile) {
     return <PageSkeleton />;
@@ -95,155 +124,204 @@ const XboxProfileView = ({
       className={classes.gamerpic}
     />
   );
-  // The default profile shows the overview only on its main page, not inside a
-  // tab panel; keep that placement (the stats tab has its own headline strip).
-  const activeTab = router.query.get("tab");
-  const showSummary = !isHidden && (activeTab == null || activeTab === "main");
+  const gamesById = new Map(
+    favoriteGames.data?.map((game) => [game.id, game]),
+  );
+  const games = (favoriteEntries ?? []).flatMap(
+    (entry) => gamesById.get(entry.gameId) ?? [],
+  );
+  const hasOwnCover =
+    !!coverCaptureUrl || !!bannerSrc || !!profile.bannerVideo;
+  const picked =
+    games.find((game) => game.id === pickedId) ??
+    (hasOwnCover ? undefined : games[0]);
+  const pickedArt =
+    isOverview && picked
+      ? getGameArtUrl(picked, ImageSize.SCREENSHOT_HUGE)
+      : undefined;
+  const visibilities = isOwner
+    ? new Map(
+        favoriteEntries?.map((entry) => [
+          entry.gameId,
+          toLibraryVisibilityLevel(entry.visibility),
+        ]),
+      )
+    : undefined;
 
   return (
     <div className={classes.profileView}>
-      <section className={classes.hero} data-testid={"xbox-profile-gamercard"}>
-        <div
-          className={classes.heroArt}
-          style={
-            !coverCaptureUrl && !profile.bannerVideo && bannerSrc
-              ? { backgroundImage: `url(${bannerSrc})` }
-              : undefined
-          }
-          aria-hidden
-        >
-          {coverCaptureUrl && coverCapture && (
-            <img
-              data-testid={"profile-cover-capture"}
-              src={coverCaptureUrl}
-              alt={""}
-              style={getCaptureCropStyle(coverCapture.crop)}
-              className={"absolute inset-0 h-full w-full"}
-            />
-          )}
-          {profile.bannerVideo && (
-            <ProfileVideo
-              video={profile.bannerVideo}
-              poster={bannerSrc}
-              className={classes.heroVideo}
-            />
-          )}
-        </div>
-
-        {isOwner &&
-          !coverCaptureUrl &&
-          !profile.banner &&
-          !profile.bannerVideo && (
-            <Button
-              variant={"default"}
-              radius={"md"}
-              size={"compact-sm"}
-              className={classes.addBanner}
-              leftSection={<IconPhoto size={14} aria-hidden />}
-              onClick={() => settings.open("profile", "images")}
-            >
-              {t("profile.overview.addBanner")}
-            </Button>
-          )}
-
-        <div className={classes.avatar}>
-          {perks?.border ? (
-            <SupporterAvatarFrame accent={perks.accent}>
-              {avatar}
-            </SupporterAvatarFrame>
-          ) : (
-            avatar
-          )}
-          {level && (
-            <Text component={"span"} className={classes.levelChip}>
-              {t("profile.overview.level", { level: level.currentLevel })}
-            </Text>
-          )}
-        </div>
-
-        <div className={classes.info}>
-          <div className={classes.nameRow}>
-            <Title order={1} className={classes.gamertag}>
-              {profile.username}
-            </Title>
-            <UserRoleBadge roles={profile.roles} />
-            {perks?.badge && <SupporterBadge variant={"full"} perks={perks} />}
-            {perks?.liveProfile && (
-              <SupporterPresenceChip userId={userId} perks={perks} />
-            )}
-          </div>
-
-          <div className={classes.level}>
-            <Text className={classes.levelValue}>
-              {t("user.labels.level", { level: level?.currentLevel ?? 1 })}
-            </Text>
-            <div
-              className={classes.xp}
-              role={"progressbar"}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={xp}
-              aria-label={t("user.labels.xp", {
-                exp: currentLevelExp,
-                cost: levelUpExpCost,
-              })}
-            >
-              <span className={classes.xpFill} style={{ width: `${xp}%` }} />
-            </div>
-            <Text className={classes.xpLabel}>
-              {t("user.labels.xp", {
-                exp: currentLevelExp,
-                cost: levelUpExpCost,
-              })}
-            </Text>
-          </div>
-
-          <div className={classes.meta}>
-            <div className={classes.metaItem}>
-              <ProfileFollowInfo
-                targetUserId={userId}
-                criteria={FollowInfoRequestDto.criteria.FOLLOWERS}
+      <section
+        className={classes.hero}
+        data-testid={"xbox-profile-gamercard"}
+        data-compact={isOverview ? undefined : ""}
+      >
+        <div className={classes.cover}>
+          <div className={classes.art} aria-hidden>
+            {pickedArt ? (
+              <img
+                key={pickedArt}
+                data-testid={"profile-stage-art"}
+                src={pickedArt}
+                alt={""}
+                className={classes.gameArt}
               />
-            </div>
-            <div className={classes.metaItem}>
-              <ProfileFollowInfo
-                targetUserId={userId}
-                criteria={FollowInfoRequestDto.criteria.FOLLOWING}
-              />
-            </div>
-            {memberSince && (
-              <div className={classes.metaItem}>
-                <Text className={classes.since}>
-                  {t("profile.memberSince", { date: memberSince })}
-                </Text>
+            ) : (
+              <div
+                className={classes.heroArt}
+                style={
+                  !coverCaptureUrl && !profile.bannerVideo && bannerSrc
+                    ? { backgroundImage: `url(${bannerSrc})` }
+                    : undefined
+                }
+              >
+                {coverCaptureUrl && coverCapture && (
+                  <img
+                    data-testid={"profile-cover-capture"}
+                    src={coverCaptureUrl}
+                    alt={""}
+                    style={getCaptureCropStyle(coverCapture.crop)}
+                    className={"absolute inset-0 h-full w-full"}
+                  />
+                )}
+                {profile.bannerVideo && (
+                  <ProfileVideo
+                    video={profile.bannerVideo}
+                    poster={bannerSrc}
+                    className={classes.heroVideo}
+                  />
+                )}
               </div>
             )}
           </div>
 
-          {profile.bio && <Text className={classes.bio}>{profile.bio}</Text>}
-
-          {perks?.titleKey && (
-            <SupporterTitle
-              variant={"chip"}
-              titleKey={perks.titleKey}
-              perks={perks}
-            />
-          )}
+          <div className={classes.identity}>
+            <div className={classes.who}>
+              <div className={classes.avatar}>
+                {perks?.border ? (
+                  <SupporterAvatarFrame accent={perks.accent}>
+                    {avatar}
+                  </SupporterAvatarFrame>
+                ) : (
+                  avatar
+                )}
+              </div>
+              <div className={classes.name}>
+                <div className={classes.nameRow}>
+                  <Title order={1} className={classes.gamertag}>
+                    {profile.username}
+                  </Title>
+                  <UserRoleBadge roles={profile.roles} />
+                  {perks?.badge && (
+                    <SupporterBadge variant={"full"} perks={perks} />
+                  )}
+                  {perks?.liveProfile && (
+                    <SupporterPresenceChip userId={userId} perks={perks} />
+                  )}
+                  {perks?.titleKey && (
+                    <SupporterTitle
+                      variant={"chip"}
+                      titleKey={perks.titleKey}
+                      perks={perks}
+                    />
+                  )}
+                </div>
+                <div className={classes.level}>
+                  <Text className={classes.levelValue}>
+                    {t("user.labels.level", {
+                      level: level?.currentLevel ?? 1,
+                    })}
+                  </Text>
+                  <div
+                    className={classes.xp}
+                    role={"progressbar"}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={xp}
+                    aria-label={t("user.labels.xp", {
+                      exp: currentLevelExp,
+                      cost: levelUpExpCost,
+                    })}
+                  >
+                    <span
+                      className={classes.xpFill}
+                      style={{ width: `${xp}%` }}
+                    />
+                  </div>
+                  <Text className={classes.xpLabel}>
+                    {t("user.labels.xp", {
+                      exp: currentLevelExp,
+                      cost: levelUpExpCost,
+                    })}
+                  </Text>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className={classes.actions}>
             <ProfileAvatarSectionButtons userId={userId} />
+            {isOwner &&
+              !coverCaptureUrl &&
+              !profile.banner &&
+              !profile.bannerVideo && (
+                <Button
+                  variant={"default"}
+                  radius={"md"}
+                  size={"compact-sm"}
+                  leftSection={<IconPhoto size={14} aria-hidden />}
+                  onClick={() => settings.open("profile", "images")}
+                >
+                  {t("profile.overview.addBanner")}
+                </Button>
+              )}
+          </div>
+        </div>
+
+        <div className={classes.about}>
+          <div className={classes.story}>
+            {profile.bio && <Text className={classes.bio}>{profile.bio}</Text>}
+            <div className={classes.meta}>
+              <ProfileFollowInfo
+                targetUserId={userId}
+                criteria={FollowInfoRequestDto.criteria.FOLLOWERS}
+              />
+              <ProfileFollowInfo
+                targetUserId={userId}
+                criteria={FollowInfoRequestDto.criteria.FOLLOWING}
+              />
+              {memberSince && (
+                <Text className={classes.since}>
+                  {t("profile.memberSince", { date: memberSince })}
+                </Text>
+              )}
+            </div>
+          </div>
+          <div className={classes.aside}>
+            <div className={classes.featured}>
+              <ProfileFeaturedAchievements targetUserId={userId} />
+            </div>
             <div className={classes.connections}>
-              <ProfileUserInfoConnections userId={userId} />
+              <ProfileUserInfoConnections userId={userId} iconOnly />
             </div>
           </div>
         </div>
 
-        <div className={classes.featured}>
-          <ProfileFeaturedAchievements targetUserId={userId} />
-        </div>
+        {isOverview && !isHidden && (
+          <div className={classes.shelf}>
+            <XboxProfileFavorites
+              games={games}
+              isLoading={favorites.isLoading || favoriteGames.isLoading}
+              isOwner={isOwner}
+              selectedId={picked?.id}
+              visibilities={visibilities}
+              onSelect={(gameId) =>
+                setPickedId((current) => (current === gameId ? null : gameId))
+              }
+            />
+            <XboxProfileStats userId={userId} />
+          </div>
+        )}
       </section>
-
-      {showSummary && <XboxProfileStats userId={userId} />}
 
       {navigation}
 

@@ -1,3 +1,52 @@
 .home {
   width: 100%;
 }
+
+/* one section per screen-glance: clearly more room between sections than inside them */
+.home[data-console-home] {
+  gap: 3rem;
+}
+
+@media (max-width: 47.99em) {
+  .home[data-console-home] {
+    gap: 2rem;
+  }
+}
+
+.shelf {
+  width: 100%;
+  gap: var(--mantine-spacing-sm);
+}
+
+.shelfHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  /* room for the focus ring inside the scroll clip */
+  padding: 4px;
+  margin: -4px;
+  scrollbar-width: none;
+}
+
+.chips > * {
+  flex: none;
+}
+
+/* Xbox type scale for the shared sections on the console home. */
+.home [data-slot="home-v5-section-header"] h2 {
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.home :global(.mantine-Button-label) {
+  font-weight: 700;
+}

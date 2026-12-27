@@ -105,9 +105,12 @@ function FeedPageContent({
   const promoOrder = useFeedPromoOrder();
   // Reduced, the columns keep only the profile, captures, games and authors.
   const sideCards = useSideCards("gn-feed-extra-cards-hidden");
-  const leftRailRef = useFollowingRail(24);
+  const leftRailRef = useFollowingRail(24, { belowHeader: isConsole });
   // Stops with the featured games title still on screen.
-  const rightRailRef = useFollowingRail(64, 16);
+  const rightRailRef = useFollowingRail(64, {
+    minTop: 16,
+    belowHeader: isConsole,
+  });
   const extrasDuration = sideCards.animate ? SIDE_CARDS_TRANSITION.duration : 0;
   const [selectedCriteria, setSelectedCriteria] =
     useState<FeedPageCriteria>("all");
@@ -207,6 +210,9 @@ function FeedPageContent({
     !feed.isFetchingNextPage &&
     !feed.isFetchNextPageError;
 
+  // The painted console header takes real space: pull the rails up to sit the
+  // same 16px below it as they do in the headerless layout, and stick there.
+  const consoleRail = isConsole && "xl:-mt-6";
   const listGap = layout === "web" ? "gap-2" : "gap-3";
   const sidePadding = layout === "mobile" ? "px-3" : undefined;
 
@@ -227,6 +233,7 @@ function FeedPageContent({
         <aside
           className={cn(
             "hidden w-72 shrink-0 lg:block",
+            consoleRail,
             sideCards.animate &&
               "transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
             // Visitors have nothing here once the extras are hidden.
@@ -240,7 +247,7 @@ function FeedPageContent({
               transitionDuration={extrasDuration}
               transitionTimingFunction={SIDE_CARDS_TRANSITION.easing}
             >
-              <div className={EXTRAS_CLASS}>
+              <div className={EXTRAS_CLASS} data-rail-extras>
                 <HomeV5DailyCard layout={"web"} />
                 <ActivityReleasesRail />
                 <HomeV5Blog layout={"web"} />
@@ -255,22 +262,28 @@ function FeedPageContent({
           "min-w-0 w-full",
           // Same lift as the captures feed: the page adds 24px above the view
           // and the tabs slot into the topbar. The console topbar is painted
-          // and would hide the tabs, so the console experience keeps the lift
-          // off at xl.
+          // and would hide the tabs, so there they stop flush under it.
           layout === "web" &&
             "max-w-[630px] flex-1 max-xl:mt-[calc(-1*var(--app-shell-padding,0px))]",
           layout === "web" &&
             !isConsole &&
             "xl:mt-[calc(-1*var(--app-shell-header-offset,0px)-var(--app-shell-padding,0px)-24px)]",
-          // The pinned composer sticks right below the taller tabs.
+          layout === "web" &&
+            isConsole &&
+            "xl:mt-[calc(-1*var(--app-shell-padding,0px)-24px)]",
+          // The pinned composer sticks right below the tabs.
           layout === "web" &&
             !isConsole &&
             "xl:[--feed-tabs-height:calc(3.5rem+var(--app-shell-padding,0px))]",
+          layout === "web" &&
+            isConsole &&
+            "xl:[--feed-tabs-height:calc(var(--app-shell-header-offset,0px)+3.5rem)]",
         )}
       >
         <header
           className={cn(
-            "border-line bg-body sticky top-[var(--app-shell-header-offset,0px)] z-[90] flex h-14 items-stretch border-b xl:top-0 xl:z-[101]",
+            "border-line bg-body sticky top-[var(--app-shell-header-offset,0px)] z-[90] flex h-14 items-stretch border-b",
+            !isConsole && "xl:top-0 xl:z-[101]",
             sidePadding,
             layout === "web" &&
               !isConsole &&
@@ -451,7 +464,7 @@ function FeedPageContent({
       </div>
 
       {layout === "web" && (
-        <aside className={"hidden w-72 shrink-0 xl:block"}>
+        <aside className={cn("hidden w-72 shrink-0 xl:block", consoleRail)}>
           <div ref={rightRailRef} className={"sticky top-16"}>
             <FeedRightRail criteria={criteria} />
             <Collapse
@@ -459,7 +472,7 @@ function FeedPageContent({
               transitionDuration={extrasDuration}
               transitionTimingFunction={SIDE_CARDS_TRANSITION.easing}
             >
-              <div className={EXTRAS_CLASS}>
+              <div className={EXTRAS_CLASS} data-rail-extras>
                 <ActivityReviewsRail />
               </div>
             </Collapse>

@@ -62,23 +62,27 @@
 }
 
 @media (max-width: 61.99em) {
+  /* Three numbers side by side, the backlog meter on its own row. */
   .strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .stat {
-    padding: 16px;
+    padding: 12px;
   }
 
-  .stat + .stat {
+  .stat:last-child {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--gn-border);
     border-left: 0;
   }
 
-  .stat:nth-child(even) {
-    border-left: 1px solid var(--gn-border);
+  .value {
+    font-size: 1.375rem;
   }
 
-  .stat:nth-child(n + 3) {
-    border-top: 1px solid var(--gn-border);
+  .label {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
   }
 }

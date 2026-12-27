@@ -46,6 +46,8 @@ function isPortraitCapture(group: CaptureFeedGroupDto) {
 
 export interface HomeV5CapturesProps {
   layout: V5Layout;
+  /** Replaces the "community captures" heading. */
+  title?: string;
   /** Page-provided upload entry; without it the section opens the built-in upload modal. */
   onUpload?: () => void;
   /** Page-provided viewer entry; without it the section opens its own viewer. */
@@ -237,6 +239,7 @@ function CaptureTile({
  */
 export function HomeV5Captures({
   layout,
+  title,
   onUpload,
   onOpenCapture,
 }: HomeV5CapturesProps) {
@@ -378,10 +381,7 @@ export function HomeV5Captures({
     );
   };
 
-  const frameTiles = (
-    tiles: string[],
-    variant: CaptureTileProps["variant"],
-  ) =>
+  const frameTiles = (tiles: string[], variant: CaptureTileProps["variant"]) =>
     tiles.map((id) => ({
       id,
       node: renderTile(
@@ -415,7 +415,7 @@ export function HomeV5Captures({
   return (
     <>
       <section
-        aria-label={t("home.v5.main.captures.title")}
+        aria-label={title ?? t("home.v5.main.captures.title")}
         data-slot="home-v5-captures"
         className={cn(
           "flex w-full flex-col overflow-hidden",
@@ -423,7 +423,7 @@ export function HomeV5Captures({
         )}
       >
         <V5SectionHeader
-          title={t("home.v5.main.captures.title")}
+          title={title ?? t("home.v5.main.captures.title")}
           layout={layout}
           actions={actions}
         />
@@ -433,9 +433,7 @@ export function HomeV5Captures({
             "flex w-full gap-3",
             mobile ? "aspect-[7/6]" : "aspect-[7/3]",
           )}
-          onPointerEnter={(event) =>
-            setHovered(event.pointerType === "mouse")
-          }
+          onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
           onPointerLeave={() => setHovered(false)}
           onFocus={(event) =>
             setFocused(event.target.matches(":focus-visible"))

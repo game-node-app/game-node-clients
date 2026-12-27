@@ -17,8 +17,8 @@
     <color name="splash_ruins_brand">#4E4B42</color>
     <color name="splash_ruins_logo_inner">#DAD4BB</color>
     <!-- xbox -->
-    <color name="splash_xbox_background">#0F0F0F</color>
-    <color name="splash_xbox_brand">#107C10</color>
+    <color name="splash_xbox_background">#1A1B1E</color>
+    <color name="splash_xbox_brand">#007738</color>
     <color name="splash_xbox_logo_inner">#FFFFFF</color>
 
     <!-- System splash for "light" (Android 13+: MainActivity#applyLaunchTheme; older versions keep the default). -->

@@ -27,6 +27,13 @@ export interface HomeViewProps {
    * The default already renders it inside `children`.
    */
   captures?: ReactNode;
+  /**
+   * Replaces the console home's own blog section; `null` hides it. Unused by
+   * the default view.
+   */
+  blog?: ReactNode;
+  /** Console home only: announcements shown right under the hero and search. */
+  events?: ReactNode;
 }
 
 /**

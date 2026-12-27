@@ -10,9 +10,15 @@ import {
   type ConsoleRowProps,
   ConsoleTrendingRow,
   useConsoleHeroFocus,
+  useRecentPlaytime,
 } from "./ConsoleHero";
-import { ConsoleReviewRow } from "./ConsoleReviewRow";
 import classes from "./ConsoleHome.module.css";
+import {
+  FavoritesRow,
+  GenreShelf,
+  PlayingRow,
+  XboxTrendingRow,
+} from "./ConsoleShelves";
 
 const RecommendedRow = (props: ConsoleRowProps) => {
   const { t } = useTranslation();
@@ -27,6 +33,17 @@ const RecommendedRow = (props: ConsoleRowProps) => {
       {...props}
     />
   );
+};
+
+/** Without playtime the hero row already is the trending one. */
+const TrendingBelowRecent = ({
+  userId,
+  ...props
+}: ConsoleRowProps & { userId: string }) => {
+  const recent = useRecentPlaytime(userId);
+  if (recent.isError || !recent.data?.data.length) return null;
+
+  return <ConsoleTrendingRow {...props} />;
 };
 
 // Resolved through the presenter registry so a theme screen pack can override
@@ -49,24 +66,42 @@ const RecentBlogPostsPresenter = buildPresenterComponent(
  *
  * `search` sits under the hero row so searching starts in the first viewport.
  * Releases and the blog section come from their presenters (so a theme screen
- * pack can override them); `captures` follows the trending reviews row and
+ * pack can override them); `captures` follows the game rows and
  * `extras` keeps platform-only sections such as events and activities. The
  * rest of `children` is intentionally not rendered: the console composition
  * replaces those sections instead of duplicating them.
  */
-const ConsoleHome = ({ search, extras, captures }: HomeViewProps) => {
+const ConsoleHome = ({
+  search,
+  events,
+  extras,
+  captures,
+  blog,
+}: HomeViewProps) => {
   const userId = useUserId();
-  const focus = useConsoleHeroFocus();
+  const focus = useConsoleHeroFocus({ trailer: false });
 
   return (
     <Stack className={classes.home} data-console-home>
-      <ConsoleHero focus={focus} search={search} />
-      {userId && <ConsoleTrendingRow onFocusGame={focus.onFocusGame} />}
+      <ConsoleHero focus={focus} search={search} trailer={false} />
+      {events}
+      {userId && (
+        <TrendingBelowRecent userId={userId} onFocusGame={focus.onFocusGame} />
+      )}
       {userId && <RecommendedRow onFocusGame={focus.onFocusGame} />}
-      <ConsoleReviewRow />
+      <HomeReleasesPresenter part="upcoming" />
       {captures}
-      <HomeReleasesPresenter />
-      <RecentBlogPostsPresenter />
+      <XboxTrendingRow onFocusGame={focus.onFocusGame} />
+      <HomeReleasesPresenter part="week" />
+      {userId && (
+        <PlayingRow userId={userId} onFocusGame={focus.onFocusGame} />
+      )}
+      {userId && (
+        <FavoritesRow userId={userId} onFocusGame={focus.onFocusGame} />
+      )}
+      <GenreShelf onFocusGame={focus.onFocusGame} />
+      <HomeReleasesPresenter part="recent" />
+      {blog === undefined ? <RecentBlogPostsPresenter /> : blog}
       {extras}
     </Stack>
   );

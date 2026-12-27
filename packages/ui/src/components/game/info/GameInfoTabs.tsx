@@ -4,6 +4,7 @@ import { useTranslation } from "@repo/locales";
 import { useGameAchievementsCount } from "#@/components/game/achievement/hooks/useGameAchievementsCount";
 import { useReviewsScore } from "#@/components/review/hooks/useReviewsScore";
 import { cn } from "#@/util";
+import styles from "./GameInfoTabs.module.css";
 
 export enum GameInfoTabValue {
   overview = "overview",
@@ -49,6 +50,30 @@ const GameInfoTabs = ({
   const achievementsCount = useGameAchievementsCount(gameId).data;
   const listRef = useRef<HTMLDivElement>(null);
   const hasScrolledRef = useRef(false);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    const indicator = indicatorRef.current;
+    const active = list?.querySelector<HTMLElement>("[data-active]");
+    if (!list || !indicator || !active) return;
+    const place = () => {
+      indicator.style.width = `${active.offsetWidth}px`;
+      indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+    };
+    place();
+    const frame = requestAnimationFrame(() => {
+      indicator.dataset.animated = "";
+    });
+    // Late counts and web fonts change the tab widths.
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    observer?.observe(active);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [currentTab, reviewsCount, capturesCount, achievementsCount]);
 
   // On narrow screens the strip overflows: keep the active tab in view (deep
   // links to the last tabs, or a tap on a half-visible one). Only the strip
@@ -118,14 +143,15 @@ const GameInfoTabs = ({
       classNames={{
         root: "w-full min-w-0",
         list: cn(
-          "flex-nowrap overflow-x-auto ps-4 lg:ps-2",
+          styles.list,
+          "flex-nowrap overflow-x-auto ms-4 lg:ms-0",
           "gap-5 lg:gap-6",
           "[--tab-border-color:var(--gn-line)]",
           "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         ),
-        tab: TAB_BASE_CLASS,
+        tab: cn(styles.tab, TAB_BASE_CLASS),
         tabLabel: "text-inherit",
-        panel: "min-w-0",
+        panel: cn(styles.panel, "min-w-0"),
         ...others.classNames,
       }}
     >
@@ -140,6 +166,7 @@ const GameInfoTabs = ({
             )}
           </Tabs.Tab>
         ))}
+        <span ref={indicatorRef} className={styles.indicator} aria-hidden />
       </Tabs.List>
       {children}
     </Tabs>

@@ -104,7 +104,7 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       transitionDuration={150}
       className={
         isConsole
-          ? "pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-0"
+          ? "pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-0"
           : undefined
       }
       classNames={{
@@ -164,6 +164,12 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           // the home/reviews heroes size their full-bleed art from 100cqw
           (pathname === "/home" || pathname === "/reviews") &&
             "[container-type:inline-size]",
+          // The footer sits below the main area, so short pages fit one screen
+          // only if the main area leaves room for it (and the console bottom bar).
+          pathname !== "/wrapped" &&
+            (isConsole
+              ? "!min-h-[calc(100dvh-var(--app-shell-footer-height,0px)-88px-env(safe-area-inset-bottom))] md:!min-h-[calc(100dvh-var(--app-shell-footer-height,0px))]"
+              : "!min-h-[calc(100dvh-var(--app-shell-footer-height,0px))]"),
         )}
       >
         {/* Grows past `xl` on wide monitors so ultrawide screens are not mostly

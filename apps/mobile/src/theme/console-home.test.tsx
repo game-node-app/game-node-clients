@@ -45,6 +45,16 @@ vi.mock(
     }),
   }),
 );
+// the library and genre shelves have their own data sources; none of these tests need them
+vi.mock(
+  "../../../../packages/ui/src/theme/experiences/console/ConsoleShelves",
+  () => ({
+    FavoritesRow: () => null,
+    GenreShelf: () => null,
+    PlayingRow: () => null,
+    XboxTrendingRow: () => null,
+  }),
+);
 vi.mock("../../../../packages/ui/src/components/game/hooks/useGames", () => ({
   useGames: (dto: { gameIds?: number[] }) => ({
     data: (dto.gameIds ?? [])
@@ -58,12 +68,6 @@ vi.mock("../../../../packages/ui/src/components/game/hooks/useGame", () => ({
     data: id ? { videos: [{ videoId: "trailer-1" }] } : null,
   }),
 }));
-vi.mock(
-  "../../../../packages/ui/src/theme/experiences/console/ConsoleReviewRow",
-  () => ({
-    ConsoleReviewRow: () => <span data-slot="reviews">reviews</span>,
-  }),
-);
 
 const game = (id: number) =>
   ({
@@ -98,7 +102,9 @@ const hooks = {
 };
 
 const PresenterSlots = {
-  HomeReleases: () => <span data-slot="home-releases">home-releases</span>,
+  HomeReleases: ({ part }: { part?: string }) => (
+    <span data-slot={`releases-${part}`}>releases-{part}</span>
+  ),
   RecentBlogPostsCarousel: () => <span data-slot="blog">blog</span>,
 };
 
@@ -200,21 +206,25 @@ describe("console home", () => {
   it("renders releases and blog through their presenters", async () => {
     render(<ConsoleHome />, { wrapper });
 
-    expect(await screen.findByText("home-releases")).toBeTruthy();
+    expect(await screen.findByText("releases-upcoming")).toBeTruthy();
+    expect(screen.getByText("releases-week")).toBeTruthy();
+    expect(screen.getByText("releases-recent")).toBeTruthy();
     expect(screen.getByText("blog")).toBeTruthy();
   });
 
   it("lets a theme screen pack override the releases and blog presenters", async () => {
     render(<ConsoleHome />, {
       wrapper: makeWrapper({
-        HomeReleases: () => <span>override-releases</span>,
+        HomeReleases: ({ part }: { part?: string }) => (
+          <span>override-releases-{part}</span>
+        ),
         RecentBlogPostsCarousel: () => <span>override-blog</span>,
       }),
     });
 
-    expect(await screen.findByText("override-releases")).toBeTruthy();
+    expect(await screen.findByText("override-releases-upcoming")).toBeTruthy();
     expect(screen.getByText("override-blog")).toBeTruthy();
-    expect(screen.queryByText("home-releases")).toBeNull();
+    expect(screen.queryByText("releases-upcoming")).toBeNull();
     expect(screen.queryByText("blog")).toBeNull();
   });
 
@@ -226,7 +236,7 @@ describe("console home", () => {
     expect(await screen.findByText("events-and-activity")).toBeTruthy();
   });
 
-  it("places the captures feed right after the trending reviews row", async () => {
+  it("spreads the release sections around the captures feed", async () => {
     render(
       <ConsoleHome
         captures={<span data-slot="captures">captures-feed</span>}
@@ -238,83 +248,27 @@ describe("console home", () => {
     await screen.findByText("captures-feed");
     const order = [
       ...document.querySelectorAll(
-        "[data-slot='reviews'], [data-slot='captures'], [data-slot='home-releases'], [data-slot='blog'], [data-slot='extras']",
+        "[data-slot='captures'], [data-slot^='releases-'], [data-slot='blog'], [data-slot='extras']",
       ),
     ].map((node) => node.getAttribute("data-slot"));
     expect(order).toEqual([
-      "reviews",
+      "releases-upcoming",
       "captures",
-      "home-releases",
+      "releases-week",
+      "releases-recent",
       "blog",
       "extras",
     ]);
   });
 
-  it("starts the trailer only after the focus settles", async () => {
+  it("keeps the hero on the game art, without a video trailer", async () => {
     vi.useFakeTimers();
     render(<ConsoleHome />, { wrapper });
 
     await act(async () => {});
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2999);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeTruthy();
-    expect(document.querySelector("iframe")?.getAttribute("src")).toContain(
-      "trailer-1",
-    );
-  });
-
-  it("does not start the trailer under reduced motion", async () => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes("prefers-reduced-motion"),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })) as unknown as typeof window.matchMedia;
-    vi.useFakeTimers();
-    render(<ConsoleHome />, { wrapper });
-
     await act(async () => {
       vi.advanceTimersByTime(5000);
     });
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-  });
-
-  it("waits for the trailer again after A -> B -> A", async () => {
-    vi.useFakeTimers();
-    render(<ConsoleHome />, { wrapper });
-
-    await act(async () => {});
-    await act(async () => {
-      vi.advanceTimersByTime(3001);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeTruthy();
-
-    fireEvent.focus(screen.getByRole("link", { name: "Game 2" }));
-    await act(async () => {});
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(1000);
-    });
-    fireEvent.focus(screen.getByRole("link", { name: "Game 1" }));
-    await act(async () => {});
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2999);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeNull();
-
-    await act(async () => {
-      vi.advanceTimersByTime(2);
-    });
-    expect(document.querySelector("[data-console-trailer]")).toBeTruthy();
+    expect(document.querySelector("iframe")).toBeNull();
   });
 });

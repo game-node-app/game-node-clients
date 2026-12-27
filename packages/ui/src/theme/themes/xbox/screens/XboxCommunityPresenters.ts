@@ -4,6 +4,7 @@ import type { ThemePackPresenters } from "#@/theme/packs/types";
 import { XboxProfileStats } from "./XboxProfileStats";
 import { XboxProfileStatsView } from "./XboxProfileStatsView";
 import { XboxProfileView } from "./XboxProfileView";
+import { XboxProfileViewMainLayout } from "./XboxProfileViewMainLayout";
 import { XboxProfileViewNavbarItem } from "./XboxProfileViewNavbarItem";
 
 /**
@@ -13,6 +14,7 @@ import { XboxProfileViewNavbarItem } from "./XboxProfileViewNavbarItem";
  */
 export const xboxCommunityPresenters: ThemePackPresenters = {
   ProfileUserInfoWithBanner: XboxProfileView,
+  ProfileViewMainLayout: XboxProfileViewMainLayout,
   ProfileViewNavbarItem: XboxProfileViewNavbarItem,
   ProfileStatsSimpleOverview: XboxProfileStats,
   ProfileStatsView: XboxProfileStatsView,

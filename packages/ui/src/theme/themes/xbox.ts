@@ -3,36 +3,37 @@ import { defineTheme } from "../defineTheme";
 /**
  * Xbox-inspired theme (see the `xbox-theme` spec).
  *
- * Palette values come from the reference implementation
- * (`origin/feat/settings-modal-themes`, `theme/themes/xbox/theme.css`):
- * near-black background and surfaces, white text, grey muted text, Xbox green
- * accent and a brighter green focus ring. Status colors keep GameNode's
- * semantics so success/warning/danger stay distinguishable from the accent.
+ * Colors and radius follow the dark stylesheet of the Xbox web app
+ * (play.xbox.com): slate backgrounds and surfaces, the app's action green and
+ * a white focus ring (the green glow around it lives in the console CSS).
+ * Status colors keep GameNode's semantics so success/warning/danger stay
+ * distinguishable from the accent.
  *
- * Segoe is a local system font on Windows and is never bundled; elsewhere the
- * stack falls back to Inter through `--gn-font-inter` (task 7.2) and then to
- * Roboto. The `console` experience and the `xbox` screen pack are lazy, so
- * registering this definition does not enable or ship the Xbox UI by itself.
+ * Xbox uses Segoe, a Microsoft font that cannot be redistributed: it is only
+ * picked up where the system has it (Windows). Elsewhere the stack falls back
+ * to Open Sans, then Inter, then Roboto. The `console` experience and the
+ * `xbox` screen pack are lazy, so registering this definition does not enable
+ * or ship the Xbox UI by itself.
  */
 export const xboxTheme = defineTheme({
   id: "xbox",
   labelKey: "settings.appearance.theme.xbox",
   colorScheme: "dark",
   tokens: {
-    background: "#0F0F0F",
-    surface: "#141414",
+    background: "#1A1B1E",
+    surface: "#1E2023",
     text: "#FFFFFF",
-    textMuted: "#9A9A9A",
-    border: "#2A2A2A",
-    accent: "#107C10",
+    textMuted: "#ABACAE",
+    border: "#2E3138",
+    accent: "#007738",
     accentContrast: "#FFFFFF",
-    focus: "#2EA043",
+    focus: "#FFFFFF",
     success: "#0C9D61",
     warning: "#FE9B0E",
     danger: "#EC2D30",
   },
-  radius: "4px",
-  font: '"Segoe UI Variable", "Segoe UI", var(--gn-font-inter, Inter), Roboto, sans-serif',
+  radius: "8px",
+  font: '"Segoe UI Variable", "Segoe UI", var(--gn-font-open-sans, "Open Sans"), var(--gn-font-inter, Inter), Roboto, sans-serif',
   experience: "console",
   screens: "xbox",
   overrides: {
@@ -51,8 +52,8 @@ export const xboxTheme = defineTheme({
       neutral200: "#E5E5E5",
       gray100: "#F3F4F6",
       mantineGray4: "#CED4DA",
-      onBrand: "#0B0B0B",
-      onBrandAlt: "#111111",
+      onBrand: "#FFFFFF",
+      onBrandAlt: "#FFFFFF",
     },
     category: {
       news: "#4DABF7",
@@ -60,16 +61,16 @@ export const xboxTheme = defineTheme({
       article: "#38D9A9",
     },
     panel: {
-      base: "#141414",
-      deep: "#161616",
-      inset: "#1F1F1F",
-      raised: "#222222",
-      line: "#282828",
-      edge: "#302D2D",
+      base: "#1E2023",
+      deep: "#17191B",
+      inset: "#25282C",
+      raised: "#27292C",
+      line: "#2D3036",
+      edge: "#3E434B",
       tint: "#1A120F",
-      floor: "#121212",
+      floor: "#17191B",
       veil: "rgba(0, 0, 0, 0.4)",
-      rail: "#262626",
+      rail: "#2D3036",
       board: "#15130F",
       boardDot: "#2E2A22",
     },

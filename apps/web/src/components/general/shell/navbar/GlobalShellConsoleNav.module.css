@@ -13,9 +13,44 @@
 }
 
 .bottomStrip {
-  justify-content: center;
+  display: flex;
+  width: 100%;
   gap: 4px;
-  padding-inline: var(--mantine-spacing-xs);
+  padding-inline: 8px;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.tab {
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: var(--gn-nav-muted);
+}
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet .tab {
+  min-height: 72px;
+  padding: 8px 4px;
+  background: var(--gn-nav-raised);
+}
+
+.sheet .label {
+  white-space: normal;
 }
 
 .item {
@@ -36,9 +71,12 @@
   height: 40px;
 }
 
-.bottomStrip .item {
-  width: 44px;
-  height: 44px;
+/* Width follows the label, so the longest one keeps room around it. */
+.bottomStrip .tab {
+  flex: 1 1 auto;
+  height: 56px;
+  padding-inline: 6px;
+  border-radius: 12px;
 }
 
 .item:hover,
@@ -51,21 +89,13 @@
   color: var(--gn-accent-text);
 }
 
-.bottomStrip .active::after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  width: 16px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--gn-accent-text);
-  transform: translateX(-50%);
-}
-
 .item:focus-visible {
   outline: 2px solid var(--gn-focus);
   outline-offset: -2px;
+}
+
+.tab .badge {
+  right: calc(50% - 16px);
 }
 
 .badge {

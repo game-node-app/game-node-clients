@@ -2,10 +2,16 @@ import { getConnectionName } from "#@/components/connections/util/getConnectionN
 import { getConnectionProfileURL } from "#@/components/connections/util/getConnectionProfileURL";
 import { useUserConnections } from "#@/components/connections/hooks/useUserConnections";
 import { getServerStoredIcon } from "#@/util";
-import { Anchor, Group, Image, Text } from "@mantine/core";
+import { Anchor, Group, Image, Text, Tooltip } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 
-const ProfileUserInfoConnections = ({ userId }: { userId: string }) => {
+interface Props {
+  userId: string;
+  /** Platform icons only; the name and username move to a tooltip. */
+  iconOnly?: boolean;
+}
+
+const ProfileUserInfoConnections = ({ userId, iconOnly = false }: Props) => {
   const { t } = useTranslation();
   const { data, isError } = useUserConnections(userId);
 
@@ -30,6 +36,52 @@ const ProfileUserInfoConnections = ({ userId }: { userId: string }) => {
         const href = getConnectionProfileURL(connection);
         const key = `connection-${connection.type}`;
         const name = getConnectionName(connection.type);
+        if (iconOnly) {
+          const label = [name, connection.sourceUsername]
+            .filter(Boolean)
+            .join(": ");
+          const icon = (
+            <Image
+              aria-hidden
+              src={getServerStoredIcon(connection.type)}
+              alt={""}
+              w={20}
+              h={20}
+            />
+          );
+          const className =
+            "grid size-10 shrink-0 place-items-center rounded-md bg-paper-6";
+
+          return (
+            <Tooltip
+              key={key}
+              label={label}
+              events={{ hover: true, focus: true, touch: true }}
+            >
+              {href ? (
+                <Anchor
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className={className}
+                >
+                  {icon}
+                </Anchor>
+              ) : (
+                <span
+                  role="img"
+                  tabIndex={0}
+                  aria-label={label}
+                  className={className}
+                >
+                  {icon}
+                </span>
+              )}
+            </Tooltip>
+          );
+        }
+
         const badge = (
           <Group
             gap={6}

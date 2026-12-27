@@ -179,7 +179,7 @@ Reuse these before building new ones. All are in `packages/ui/src/components`.
 - **Separators** — `GradientSeparator` (a 2px line that fades white in the center) for hero and section breaks. `SettingsDivider` (`#2A2A2A`, 1px) inside cards.
 - **Feedback** — `CenteredLoading` (Mantine `Loader variant="bars"`), `CenteredErrorMessage` / `ErrorState`, `LoginPromptCentered`. Mutation errors go through `createErrorNotification` (red Mantine notification). Confirmations use `ActionConfirm`.
 - **Inputs** — Mantine inputs. `FloatingLabelInput`, `SearchBar`, `GameRating`, `ActionChip`/`SortingChip`, `SelectWithOrdering`. On mobile, inputs are borderless with a `#424242` outline, and selects use a chevron-down right section (from the mobile theme).
-- **Logo** — `GameNodeLogo` (`/img/main-logo.png`). Don't recolor or redraw it.
+- **Logo** — `GameNodeLogo` (`/img/main-logo.svg`). Don't recolor or redraw it.
 
 ## Motion
 

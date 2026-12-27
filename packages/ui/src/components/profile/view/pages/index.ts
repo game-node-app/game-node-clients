@@ -3,4 +3,5 @@
  */
 
 export * from "./ProfileGamesListView";
+export * from "./ProfileViewMainLayout";
 export * from "./ProfileViewMainPage";

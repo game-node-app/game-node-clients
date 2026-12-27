@@ -1,12 +1,13 @@
 import { CommandCenterContextProvider } from "@/components/general/shell/command-center/context/CommandCenterContext";
 import { ConsoleAccountMenu } from "@/components/general/shell/header/ConsoleAccountMenu";
 import GlobalShellHeaderNotifications from "@/components/general/shell/header/GlobalShellHeaderNotifications";
+import { ConsoleWordmark } from "@/components/general/shell/header/ConsoleWordmark";
 import { TopbarIconButton } from "@/components/general/shell/header/TopbarIconButton";
 import { GlobalShellConsoleNav } from "@/components/general/shell/navbar/GlobalShellConsoleNav";
 import { toggleSpotlight } from "@mantine/spotlight";
 import { useWindowScroll } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
-import { cn, GameNodeLogo, NavSearchIcon, useUserId } from "@repo/ui";
+import { cn, NavSearchIcon, useUserId } from "@repo/ui";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import styles from "./GlobalShellConsoleHeader.module.css";
@@ -66,7 +67,7 @@ export default function GlobalShellConsoleHeader() {
           aria-label={t("navigation.home")}
           className={styles.logo}
         >
-          <GameNodeLogo className="h-7 w-[72.8px]" />
+          <ConsoleWordmark className="h-7 w-auto" />
         </Link>
         {/* Below md the logo hides, so the profile keeps the left side. */}
         <div className={styles.mobileProfile}>

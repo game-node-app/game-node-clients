@@ -137,18 +137,18 @@ export const THEME_CATALOG = [
     "experience": "console",
     "screens": "xbox",
     "preview": {
-      "background": "#0F0F0F",
-      "sidebar": "#141414",
+      "background": "#1A1B1E",
+      "sidebar": "#1E2023",
       "title": "#FFFFFF",
-      "text": "#9A9A9A",
-      "accent": "#107C10"
+      "text": "#ABACAE",
+      "accent": "#007738"
     },
     "native": {
-      "background": "#0F0F0F",
+      "background": "#1A1B1E",
       "statusBarStyle": "light",
       "splash": {
-        "background": "#0F0F0F",
-        "brand": "#107C10",
+        "background": "#1A1B1E",
+        "brand": "#007738",
         "logoInner": "#FFFFFF"
       }
     }

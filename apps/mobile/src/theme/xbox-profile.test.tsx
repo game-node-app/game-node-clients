@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
     | undefined,
   viewerId: undefined as string | undefined,
   tab: "",
+  favoritesOf: undefined as string | undefined,
   settingsOpen: vi.fn(),
 }));
 
@@ -97,6 +98,38 @@ vi.mock(
     ),
   }),
 );
+vi.mock(
+  "../../../../packages/ui/src/components/collection/collection-entry/hooks/useFavoriteCollectionEntriesForUserId",
+  () => ({
+    useFavoriteCollectionEntriesForUserId: (userId: string | undefined) => {
+      state.favoritesOf = userId;
+      return {
+        data: userId
+          ? { data: [{ gameId: 7, visibility: "public" }] }
+          : undefined,
+        isLoading: false,
+      };
+    },
+  }),
+);
+vi.mock(
+  "../../../../packages/ui/src/components/game/hooks/useGameCoverImage",
+  () => ({
+    useGameCoverImage: () => ({ src: "cover.jpg", onError: () => {} }),
+  }),
+);
+vi.mock("../../../../packages/ui/src/components/game/hooks/useGames", () => ({
+  useGames: () => ({
+    data: [
+      {
+        id: 7,
+        name: "Hollow Knight",
+        artworks: [{ url: "art.jpg", width: 1920, height: 1080 }],
+      },
+    ],
+    isLoading: false,
+  }),
+}));
 vi.mock(
   "../../../../packages/ui/src/components/profile/view/ProfileVideo",
   () => ({
@@ -196,7 +229,16 @@ const renderProfile = (userId = "u1") =>
   render(
     <I18nProvider language="en">
       <MantineProvider>
-        <UIProvider hooks={hooks}>
+        <UIProvider
+          hooks={hooks}
+          presenters={{
+            Link: ({ href, children, ...rest }) => (
+              <a href={String(href)} {...rest}>
+                {children}
+              </a>
+            ),
+          }}
+        >
           <XboxProfileView userId={userId}>
             <div data-testid={"profile-tab-content"}>Tab content</div>
           </XboxProfileView>
@@ -297,6 +339,8 @@ describe("Xbox profile gamercard", () => {
 
     expect(screen.queryByTestId("xbox-profile-stats")).toBeNull();
     expect(screen.getByTestId("profile-tab-content")).toBeTruthy();
+    // Nor are the favorites requested for a tab that does not show them.
+    expect(state.favoritesOf).toBeUndefined();
   });
 
   it("renders supporter perks and the banner video when present", () => {
@@ -322,6 +366,49 @@ describe("Xbox profile gamercard", () => {
     expect(screen.getByTestId("supporter-presence")).toBeTruthy();
     expect(screen.getByTestId("supporter-frame")).toBeTruthy();
     expect(screen.getByTestId("profile-video")).toBeTruthy();
+  });
+});
+
+describe("Xbox profile stage", () => {
+  it("puts a picked favorite on the stage and returns to the cover", () => {
+    state.profile = { ...baseProfile, coverCapture: COVER_CAPTURE };
+
+    renderProfile();
+
+    const tile = screen.getByRole("button", { name: "Hollow Knight" });
+    expect(screen.queryByTestId("profile-stage-art")).toBeNull();
+
+    fireEvent.click(tile);
+    expect(tile.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("profile-stage-art")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Hollow Knight" }).getAttribute("href"),
+    ).toBe("/game/7");
+
+    fireEvent.click(tile);
+    expect(screen.queryByTestId("profile-stage-art")).toBeNull();
+    expect(screen.getByTestId("profile-cover-capture")).toBeTruthy();
+  });
+
+  it("fills the stage with the first favorite when there is no cover", () => {
+    renderProfile();
+
+    expect(screen.getByTestId("profile-stage-art")).toBeTruthy();
+  });
+
+  it("keeps the favorites out of a hidden library", () => {
+    state.viewerId = "u2";
+    state.profile = {
+      ...baseProfile,
+      canViewLibrary: false,
+      libraryVisibility: "private",
+    };
+
+    renderProfile();
+
+    expect(
+      screen.queryByRole("button", { name: "Hollow Knight" }),
+    ).toBeNull();
   });
 });
 
