@@ -84,7 +84,7 @@ const OpenInAppDialog = () => {
       title={
         <Group wrap="nowrap" gap="sm">
           <Image
-            src={"/img/main-logo.png"}
+            src={"/img/main-logo.svg"}
             alt={""}
             w={76}
             h={40}

@@ -35,7 +35,7 @@ const GameNodeLogo = ({
         data-slot={"brand-logo"}
         {...props}
         className={cn(className, classes.default)}
-        src={"/img/main-logo.png"}
+        src={"/img/main-logo.svg"}
       />
       <img
         alt={"GameNode logo"}

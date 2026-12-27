@@ -9,7 +9,7 @@ const GameNodeLogo = ({ ...props }: GameNodeLogoProps) => {
             <img
                 className="w-full h-auto max-h-full "
                 {...props}
-                src={"/img/main-logo.png"}
+                src={"/img/main-logo.svg"}
             />
             <Badge>ADMIN</Badge>
         </Group>

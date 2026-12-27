@@ -58,7 +58,7 @@ Success means a player trusts GameNode as the complete record of their gaming li
 - The name is **GameNode** (one word, capital G and N). The paid tier is called **Supporter** in product copy, even where code and routes say `premium`.
 - **No ads and no selling user data.** This is binding. Future work must not add ad slots, sponsored placements or monetization that depends on data.
 - Voice in current copy: plain, warm and direct ("Every game you've played deserves a place.", "Help keep GameNode online."). It talks to players as players, not as customers.
-- Existing assets: `apps/web/public/img/main-logo.png`, `favicon/`, `og_image.*`, store badges (`google_play_badge_english.png`) and community links (Discord, GitHub, Patreon, X/Twitter).
+- Existing assets: `apps/web/public/img/main-logo.svg`, `favicon/`, `og_image.*`, store badges (`google_play_badge_english.png`) and community links (Discord, GitHub, Patreon, X/Twitter).
 
 ## Evidence on Hand
 
