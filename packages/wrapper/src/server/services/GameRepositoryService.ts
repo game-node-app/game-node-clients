@@ -7,6 +7,7 @@ import type { FindGamesByCollectionTypeResponseDto } from '../models/FindGamesBy
 import type { Game } from '../models/Game';
 import type { GameExternalStoreDto } from '../models/GameExternalStoreDto';
 import type { GameRelatedGamesResponseDto } from '../models/GameRelatedGamesResponseDto';
+import type { GameReleaseCalendarResponseDto } from '../models/GameReleaseCalendarResponseDto';
 import type { GameRepositoryFindAllDto } from '../models/GameRepositoryFindAllDto';
 import type { GameRepositoryFindOneDto } from '../models/GameRepositoryFindOneDto';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -42,6 +43,26 @@ export class GameRepositoryService {
             url: '/v1/game/repository/collection',
             body: requestBody,
             mediaType: 'application/json',
+        });
+    }
+    /**
+     * Release count and first games of each day; page through one day with the `upcoming` collection.
+     * @param from First day, as YYYY-MM-DD.
+     * @param to Last day (inclusive), as YYYY-MM-DD.
+     * @returns GameReleaseCalendarResponseDto
+     * @throws ApiError
+     */
+    public static gameRepositoryControllerGetReleaseCalendarV1(
+        from: string,
+        to: string,
+    ): CancelablePromise<GameReleaseCalendarResponseDto> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/v1/game/repository/release-calendar',
+            query: {
+                'from': from,
+                'to': to,
+            },
         });
     }
     /**

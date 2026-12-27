@@ -2379,6 +2379,7 @@ export type TranslationSchema = {
       upcoming: string;
     };
     releaseCalendar: {
+      loadFailed: string;
       gamesCount: string;
       title: string;
       inLibrary: string;

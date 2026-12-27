@@ -7,19 +7,20 @@ import { useI18nContext, useTranslation } from "@repo/locales";
 import {
   FindGamesByCollectionTypeRequestDto,
   Game,
+  GameReleaseCalendarDayDto,
 } from "@repo/wrapper/server";
 import { Link } from "#@/util";
 import { useGamesByCollectionType } from "#@/components/game/hooks/useGamesByCollectionType";
+import { useReleaseCalendar } from "#@/components/game/hooks/useReleaseCalendar";
 import { getCoverUrl } from "#@/components/game/util/getCoverUrl";
-import { getReleaseDay } from "#@/components/game/util/getLocalizedFirstReleaseDate";
 import {
   getSizedImageUrl,
   ImageSize,
 } from "#@/components/game/util/getSizedImageUrl";
 const CollectionType = FindGamesByCollectionTypeRequestDto.collectionType;
 
-// safety cap: the date range below already bounds the request to about six weeks of releases
-const CALENDAR_LIMIT = 1000;
+// games per request when paging past the ones the calendar response already brings
+const DAY_PAGE_SIZE = 20;
 // the strip (ReleaseStrip) shows this many days from today
 export const STRIP_DAYS = 30;
 export const DAY_KEY = "YYYY-MM-DD";
@@ -35,43 +36,57 @@ export const getCalendarDays = (month: Dayjs): Dayjs[] => {
   return days;
 };
 
-/** Upcoming games grouped by release day, shared by the calendar and weekly strip. */
+/** Upcoming releases by day (total count and first games), shared by the calendar and weekly strip. */
 export const useUpcomingReleasesByDay = () => {
   // Only what the strip and this month's grid can show: from today to the later
   // of the strip's last day and the grid's last cell. Whole days, so every
   // visitor on the same day shares the server's cached answer.
   const today = dayjs().startOf("day");
-  const lastStripDay = today.add(STRIP_DAYS, "day");
+  const lastStripDay = today.add(STRIP_DAYS - 1, "day");
   const lastGridDay = today.endOf("month").endOf("week").startOf("day");
   const lastDay = lastStripDay.isAfter(lastGridDay)
     ? lastStripDay
     : lastGridDay;
+  const query = useReleaseCalendar(
+    today.format(DAY_KEY),
+    lastDay.format(DAY_KEY),
+    // keyed by today's date: an offline copy is useless once the day changes (mobile)
+    { meta: { persist: "while-observed" } },
+  );
+
+  const releasesByDay = useMemo(
+    () => new Map(query.data?.days.map((day) => [day.date, day])),
+    [query.data],
+  );
+
+  return { query, releasesByDay };
+};
+
+/** One release of a day by position: the calendar's own games first, then pages of the day's full list. */
+export const useReleaseDayGame = (
+  day: GameReleaseCalendarDayDto | undefined,
+  index: number,
+) => {
+  const loaded = day?.games[index];
   const query = useGamesByCollectionType(
     {
       collectionType: CollectionType.UPCOMING,
-      // `to` is inclusive at midnight UTC: one more day keeps the last day's releases
-      from: today.format(DAY_KEY),
-      to: lastDay.add(1, "day").format(DAY_KEY),
-      limit: CALENDAR_LIMIT,
+      from: day?.date,
+      to: `${day?.date}T23:59:59.999Z`,
+      offset: Math.floor(index / DAY_PAGE_SIZE) * DAY_PAGE_SIZE,
+      limit: DAY_PAGE_SIZE,
       relations: { cover: true, platforms: true },
     },
     {
-      // keyed by today's date: an offline copy is useless once the day changes (mobile)
+      enabled: day != undefined && !loaded,
       meta: { persist: "while-observed" },
     },
   );
 
-  const gamesByDay = useMemo(() => {
-    const map = new Map<string, Game[]>();
-    for (const game of query.data?.data ?? []) {
-      if (!game.firstReleaseDate) continue;
-      const key = getReleaseDay(game.firstReleaseDate).format(DAY_KEY);
-      map.set(key, [...(map.get(key) ?? []), game]);
-    }
-    return map;
-  }, [query.data]);
-
-  return { query, gamesByDay };
+  return {
+    game: loaded ?? query.data?.data[index % DAY_PAGE_SIZE],
+    isLoading: query.isLoading,
+  };
 };
 
 /** The selected day's release in the side panel: cover, name, platforms and summary. */
@@ -118,7 +133,7 @@ const ReleaseCalendar = () => {
   // the clicked day, whose games fill the agenda panel
   const [selectedKey, setSelectedKey] = useState<string>();
   const [index, setIndex] = useState(0);
-  const { query, gamesByDay } = useUpcomingReleasesByDay();
+  const { query, releasesByDay } = useUpcomingReleasesByDay();
 
   const [weekdayFormat, dayFormat] = useMemo(
     () => [
@@ -132,8 +147,6 @@ const ReleaseCalendar = () => {
     [language],
   );
 
-  if (query.isError || query.data?.data.length === 0) return null;
-
   const days = getCalendarDays(month);
   const title = t("game.releaseCalendar.title");
   // until a day is clicked: the month's first upcoming day with releases
@@ -144,16 +157,21 @@ const ReleaseCalendar = () => {
         (day) =>
           day.isSame(month, "month") &&
           !day.isBefore(today, "day") &&
-          gamesByDay.has(day.format(DAY_KEY)),
+          releasesByDay.has(day.format(DAY_KEY)),
       )
       ?.format(DAY_KEY);
-  const selectedGames = (selected && gamesByDay.get(selected)) || [];
+  const selectedDay = selected ? releasesByDay.get(selected) : undefined;
+  const selectedCount = selectedDay?.count ?? 0;
   // the day's games are shown one at a time, wrapping around
-  const gameIndex = selectedGames.length ? index % selectedGames.length : 0;
+  const gameIndex = selectedCount ? index % selectedCount : 0;
+  const { game: selectedGame, isLoading: isGameLoading } = useReleaseDayGame(
+    selectedDay,
+    gameIndex,
+  );
   const step = (direction: number) =>
-    setIndex(
-      (gameIndex + direction + selectedGames.length) % selectedGames.length,
-    );
+    setIndex((gameIndex + direction + selectedCount) % selectedCount);
+
+  if (query.isError || query.data?.days.length === 0) return null;
 
   return (
     <section className={classes.calendar} aria-label={title}>
@@ -167,7 +185,7 @@ const ReleaseCalendar = () => {
           ))}
           {days.map((day) => {
             const key = day.format(DAY_KEY);
-            const games = gamesByDay.get(key) ?? [];
+            const count = releasesByDay.get(key)?.count ?? 0;
             return (
               <div
                 key={key}
@@ -181,9 +199,9 @@ const ReleaseCalendar = () => {
                 <button
                   type={"button"}
                   className={classes.calendarSelect}
-                  disabled={games.length === 0}
+                  disabled={count === 0}
                   aria-pressed={key === selected}
-                  aria-label={`${dayFormat.format(day.toDate())}, ${t("game.releaseCalendar.gamesCount", { count: games.length })}`}
+                  aria-label={`${dayFormat.format(day.toDate())}, ${t("game.releaseCalendar.gamesCount", { count })}`}
                   onClick={() => {
                     setSelectedKey(key);
                     setIndex(0);
@@ -192,9 +210,9 @@ const ReleaseCalendar = () => {
                   <time className={classes.calendarDate} dateTime={key}>
                     {day.date()}
                   </time>
-                  {games.length > 0 && (
+                  {count > 0 && (
                     <span className={classes.calendarCount} aria-hidden>
-                      {games.length}
+                      {count}
                     </span>
                   )}
                 </button>
@@ -205,7 +223,7 @@ const ReleaseCalendar = () => {
             );
           })}
         </div>
-        {selected && selectedGames.length > 0 && (
+        {selected && selectedCount > 0 && (
           <div className={classes.calendarAgenda} aria-live={"polite"}>
             <div className={classes.calendarAgendaPanel}>
               <div className={classes.calendarAgendaHeader}>
@@ -213,11 +231,11 @@ const ReleaseCalendar = () => {
                   {dayFormat.format(dayjs(selected).toDate())}
                   <span>
                     {t("game.releaseCalendar.gamesCount", {
-                      count: selectedGames.length,
+                      count: selectedCount,
                     })}
                   </span>
                 </Text>
-                {selectedGames.length > 1 && (
+                {selectedCount > 1 && (
                   <div className={classes.calendarAgendaNav}>
                     <ActionIcon
                       variant={"default"}
@@ -228,7 +246,7 @@ const ReleaseCalendar = () => {
                       <IconChevronLeft size={18} />
                     </ActionIcon>
                     <span>
-                      {gameIndex + 1} / {selectedGames.length}
+                      {gameIndex + 1} / {selectedCount}
                     </span>
                     <ActionIcon
                       variant={"default"}
@@ -242,10 +260,13 @@ const ReleaseCalendar = () => {
                 )}
               </div>
               {/* keyed so each game fades in instead of swapping in place */}
-              <AgendaGame
-                key={selectedGames[gameIndex].id}
-                game={selectedGames[gameIndex]}
-              />
+              {selectedGame && (
+                <AgendaGame key={selectedGame.id} game={selectedGame} />
+              )}
+              {!selectedGame && isGameLoading && <Skeleton flex={1} />}
+              {!selectedGame && !isGameLoading && (
+                <Text c="dimmed">{t("game.releaseCalendar.loadFailed")}</Text>
+              )}
             </div>
           </div>
         )}

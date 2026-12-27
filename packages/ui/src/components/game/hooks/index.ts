@@ -17,6 +17,7 @@ export * from "./useGamesResource";
 export * from "./useInfiniteSearchGames";
 export * from "./useOwnedPlatformIcons";
 export * from "./useRelatedGames";
+export * from "./useReleaseCalendar";
 export * from "./useSearchGames";
 export * from "./useSetGameCoverChoice";
 export * from "./useUserRecentGames";

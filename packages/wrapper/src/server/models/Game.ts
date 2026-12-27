@@ -38,6 +38,10 @@ export type Game = {
     checksum: string;
     url: string;
     firstReleaseDate: string;
+    /**
+     * Null without a release date. IGDB fills in a placeholder day for anything less exact than `day`.
+     */
+    firstReleaseDatePrecision?: Game.firstReleaseDatePrecision | null;
     createdAt: string;
     updatedAt: string;
     igdbUpdatedAt: string | null;
@@ -105,6 +109,15 @@ export namespace Game {
         '_6' = 6,
         '_7' = 7,
         '_8' = 8,
+    }
+    /**
+     * Null without a release date. IGDB fills in a placeholder day for anything less exact than `day`.
+     */
+    export enum firstReleaseDatePrecision {
+        DAY = 'day',
+        MONTH = 'month',
+        QUARTER = 'quarter',
+        YEAR = 'year',
     }
     /**
      * Oh dear maintainer, please forgive me for using transient fields.

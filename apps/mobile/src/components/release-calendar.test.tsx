@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/locales";
-import { Game } from "@repo/wrapper/server";
+import type { Game, GameReleaseCalendarDayDto } from "@repo/wrapper/server";
 import dayjs from "dayjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -18,24 +18,41 @@ import {
   useUpcomingReleasesByDay,
 } from "../../../../packages/ui/src/components/home/ReleaseCalendar";
 import { ReleaseStrip } from "../../../../packages/ui/src/components/home/ReleaseStrip";
-import { getReleaseDay } from "../../../../packages/ui/src/components/game/util/getLocalizedFirstReleaseDate";
 import { setupDom } from "./mcp/testUtils";
 
 const state = vi.hoisted(() => ({
   query: {
-    data: undefined as { data: Game[] } | undefined,
+    data: undefined as { days: GameReleaseCalendarDayDto[] } | undefined,
     isLoading: false,
     isError: false,
   },
   ownEntry: vi.fn(() => ({ data: null })),
-  dto: undefined as unknown,
+  range: [] as string[],
+  dayPage: {
+    data: undefined as { data: Game[] } | undefined,
+    isLoading: false,
+  },
+  dayRequest: vi.fn(),
 }));
+vi.mock(
+  "../../../../packages/ui/src/components/game/hooks/useReleaseCalendar",
+  () => ({
+    useReleaseCalendar: (from: string, to: string) => {
+      state.range = [from, to];
+      return state.query;
+    },
+  }),
+);
 vi.mock(
   "../../../../packages/ui/src/components/game/hooks/useGamesByCollectionType",
   () => ({
-    useGamesByCollectionType: (dto: unknown) => {
-      state.dto = dto;
-      return state.query;
+    useGamesByCollectionType: (
+      dto: unknown,
+      { enabled }: { enabled: boolean },
+    ) => {
+      if (!enabled) return { data: undefined, isLoading: false };
+      state.dayRequest(dto);
+      return state.dayPage;
     },
   }),
 );
@@ -52,18 +69,11 @@ vi.mock("../../../../packages/ui/src/util", () => ({
   Link: (props: import("react").ComponentProps<"a">) => <a {...props} />,
 }));
 
-const game = (id: number, date?: string) =>
-  ({
-    id,
-    name: `Game ${id}`,
-    firstReleaseDate: date,
-    summary: `Summary ${id}`,
-  }) as Game;
-const releases = [
-  game(1, "2026-11-03T00:00:00.000Z"),
-  game(2, "2026-11-03T00:00:00.000Z"),
-  game(3, "2026-11-04T00:00:00.000Z"),
-  game(4),
+const game = (id: number) =>
+  ({ id, name: `Game ${id}`, summary: `Summary ${id}` }) as Game;
+const releases: GameReleaseCalendarDayDto[] = [
+  { date: "2026-11-03", count: 2, games: [game(1), game(2)] },
+  { date: "2026-11-04", count: 1, games: [game(3)] },
 ];
 const wrapper = ({ children }: import("react").PropsWithChildren) => (
   <I18nProvider language="en">
@@ -75,7 +85,7 @@ beforeEach(() => {
   setupDom();
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-11-03T12:00:00Z"));
-  state.query = { data: { data: releases }, isLoading: false, isError: false };
+  state.query = { data: { days: releases }, isLoading: false, isError: false };
 });
 afterEach(() => {
   cleanup();
@@ -99,28 +109,69 @@ describe("release calendar", () => {
     );
   });
 
-  it("groups UTC release dates on their intended day and skips undated games", () => {
-    expect(
-      getReleaseDay(releases[0].firstReleaseDate!).format("YYYY-MM-DD"),
-    ).toBe("2026-11-03");
+  it("only asks for the days the strip and this month's grid show", () => {
     const { result } = renderHook(useUpcomingReleasesByDay);
-    expect([...result.current.gamesByDay.keys()]).toEqual([
+    // strip: Nov 3 + 29 days = Dec 2; grid: the week of Nov 30 ends Sat Dec 5
+    expect(state.range).toEqual(["2026-11-03", "2026-12-05"]);
+    expect([...result.current.releasesByDay.keys()]).toEqual([
       "2026-11-03",
       "2026-11-04",
     ]);
-    expect(
-      result.current.gamesByDay.get("2026-11-03")?.map((game) => game.id),
-    ).toEqual([1, 2]);
   });
 
-  it("only asks for the days the strip and this month's grid show", () => {
-    renderHook(useUpcomingReleasesByDay);
-    // strip: Nov 3 + 30 days = Dec 3; grid: the week of Nov 30 ends Sat Dec 5
-    expect(state.dto).toMatchObject({
-      collectionType: "upcoming",
-      from: "2026-11-03",
-      to: "2026-12-06",
-    });
+  it("shows a busy day's full count without hiding the days after it", () => {
+    state.query.data = {
+      days: [
+        {
+          date: "2026-11-03",
+          count: 1773,
+          games: [1, 2, 3, 4, 5].map((id) => game(id)),
+        },
+        { date: "2026-11-04", count: 1, games: [game(6)] },
+      ],
+    };
+    render(<ReleaseStrip />, { wrapper });
+    const strip = within(screen.getByRole("region", { name: "Upcoming" }));
+    expect(strip.getByRole("button", { name: "+1770" })).toBeTruthy();
+    expect(strip.getAllByRole("link")).toHaveLength(4);
+    expect(strip.getByText("Game 6")).toBeTruthy();
+  });
+
+  it("pages through the games the calendar response left out", () => {
+    state.query.data = {
+      days: [{ date: "2026-11-03", count: 45, games: [game(1), game(2)] }],
+    };
+    state.dayPage = { data: undefined, isLoading: true };
+    render(<ReleaseCalendar />, { wrapper });
+    const agenda = within(
+      document.querySelector('[aria-live="polite"]') as HTMLElement,
+    );
+    expect(state.dayRequest).not.toHaveBeenCalled();
+
+    // backwards from the first game: the last one, on the day's third page
+    fireEvent.click(screen.getByRole("button", { name: "Previous game" }));
+    expect(state.dayRequest).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        collectionType: "upcoming",
+        from: "2026-11-03",
+        to: "2026-11-03T23:59:59.999Z",
+        offset: 40,
+        limit: 20,
+      }),
+    );
+    expect(agenda.getByText("45 / 45")).toBeTruthy();
+    expect(agenda.queryByRole("link")).toBeNull();
+
+    state.dayPage = {
+      data: { data: [41, 42, 43, 44, 45].map((id) => game(id)) },
+      isLoading: false,
+    };
+    fireEvent.click(screen.getByRole("button", { name: "Previous game" }));
+    expect(agenda.getByRole("link").getAttribute("href")).toBe("/game/44");
+
+    state.dayPage = { data: undefined, isLoading: false };
+    fireEvent.click(screen.getByRole("button", { name: "Previous game" }));
+    expect(agenda.getByText("Could not load this game.")).toBeTruthy();
   });
 
   it("selects a release day and cycles through that day's games", () => {
@@ -186,7 +237,7 @@ describe("release calendar", () => {
     const view = render(<ReleaseStrip />, { wrapper });
     expect(screen.getByRole("region", { name: "Upcoming" })).toBeTruthy();
     expect(screen.queryByRole("link")).toBeNull();
-    state.query = { data: { data: [] }, isLoading: false, isError: false };
+    state.query = { data: { days: [] }, isLoading: false, isError: false };
     view.rerender(<ReleaseStrip />);
     expect(screen.queryByRole("region")).toBeNull();
     state.query = { data: undefined, isLoading: false, isError: true };

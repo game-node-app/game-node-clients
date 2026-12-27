@@ -13,6 +13,7 @@ import {
 import {
   DAY_KEY,
   getCalendarDays,
+  useReleaseDayGame,
   useUpcomingReleasesByDay,
 } from "#@/components/home/ReleaseCalendar";
 import classes from "./ConsoleReleaseCalendar.module.css";
@@ -64,7 +65,7 @@ const ConsoleReleaseCalendar = () => {
   // the clicked day, whose games fill the agenda panel
   const [selectedKey, setSelectedKey] = useState<string>();
   const [index, setIndex] = useState(0);
-  const { query, gamesByDay } = useUpcomingReleasesByDay();
+  const { query, releasesByDay } = useUpcomingReleasesByDay();
 
   const [weekdayFormat, dayFormat] = useMemo(
     () => [
@@ -78,8 +79,6 @@ const ConsoleReleaseCalendar = () => {
     [language],
   );
 
-  if (query.isError || query.data?.data.length === 0) return null;
-
   const days = getCalendarDays(month);
   const title = t("game.releaseCalendar.title");
   // until a day is clicked: the month's first upcoming day with releases
@@ -90,16 +89,21 @@ const ConsoleReleaseCalendar = () => {
         (day) =>
           day.isSame(month, "month") &&
           !day.isBefore(today, "day") &&
-          gamesByDay.has(day.format(DAY_KEY)),
+          releasesByDay.has(day.format(DAY_KEY)),
       )
       ?.format(DAY_KEY);
-  const selectedGames = (selected && gamesByDay.get(selected)) || [];
+  const selectedDay = selected ? releasesByDay.get(selected) : undefined;
+  const selectedCount = selectedDay?.count ?? 0;
   // the day's games are shown one at a time, wrapping around
-  const gameIndex = selectedGames.length ? index % selectedGames.length : 0;
+  const gameIndex = selectedCount ? index % selectedCount : 0;
+  const { game: selectedGame, isLoading: isGameLoading } = useReleaseDayGame(
+    selectedDay,
+    gameIndex,
+  );
   const step = (direction: number) =>
-    setIndex(
-      (gameIndex + direction + selectedGames.length) % selectedGames.length,
-    );
+    setIndex((gameIndex + direction + selectedCount) % selectedCount);
+
+  if (query.isError || query.data?.days.length === 0) return null;
 
   return (
     <section className={classes.calendar} aria-label={title}>
@@ -115,7 +119,7 @@ const ConsoleReleaseCalendar = () => {
           ))}
           {days.map((day) => {
             const key = day.format(DAY_KEY);
-            const games = gamesByDay.get(key) ?? [];
+            const count = releasesByDay.get(key)?.count ?? 0;
             return (
               <div
                 key={key}
@@ -129,9 +133,9 @@ const ConsoleReleaseCalendar = () => {
                 <button
                   type={"button"}
                   className={classes.calendarSelect}
-                  disabled={games.length === 0}
+                  disabled={count === 0}
                   aria-pressed={key === selected}
-                  aria-label={`${dayFormat.format(day.toDate())}, ${t("game.releaseCalendar.gamesCount", { count: games.length })}`}
+                  aria-label={`${dayFormat.format(day.toDate())}, ${t("game.releaseCalendar.gamesCount", { count })}`}
                   onClick={() => {
                     setSelectedKey(key);
                     setIndex(0);
@@ -140,9 +144,9 @@ const ConsoleReleaseCalendar = () => {
                   <time className={classes.calendarDate} dateTime={key}>
                     {day.date()}
                   </time>
-                  {games.length > 0 && (
+                  {count > 0 && (
                     <span className={classes.calendarCount} aria-hidden>
-                      {games.length}
+                      {count}
                     </span>
                   )}
                 </button>
@@ -153,7 +157,7 @@ const ConsoleReleaseCalendar = () => {
             );
           })}
         </div>
-        {selected && selectedGames.length > 0 && (
+        {selected && selectedCount > 0 && (
           <div className={classes.calendarAgenda} aria-live={"polite"}>
             <div className={classes.calendarAgendaPanel}>
               <div className={classes.calendarAgendaHeader}>
@@ -161,11 +165,11 @@ const ConsoleReleaseCalendar = () => {
                   {dayFormat.format(dayjs(selected).toDate())}
                   <span>
                     {t("game.releaseCalendar.gamesCount", {
-                      count: selectedGames.length,
+                      count: selectedCount,
                     })}
                   </span>
                 </Text>
-                {selectedGames.length > 1 && (
+                {selectedCount > 1 && (
                   <div className={classes.calendarAgendaNav}>
                     <ActionIcon
                       variant={"default"}
@@ -176,7 +180,7 @@ const ConsoleReleaseCalendar = () => {
                       <IconChevronLeft size={18} />
                     </ActionIcon>
                     <span>
-                      {gameIndex + 1} / {selectedGames.length}
+                      {gameIndex + 1} / {selectedCount}
                     </span>
                     <ActionIcon
                       variant={"default"}
@@ -190,10 +194,13 @@ const ConsoleReleaseCalendar = () => {
                 )}
               </div>
               {/* keyed so each game fades in instead of swapping in place */}
-              <AgendaGame
-                key={selectedGames[gameIndex].id}
-                game={selectedGames[gameIndex]}
-              />
+              {selectedGame && (
+                <AgendaGame key={selectedGame.id} game={selectedGame} />
+              )}
+              {!selectedGame && isGameLoading && <Skeleton flex={1} />}
+              {!selectedGame && !isGameLoading && (
+                <Text c="dimmed">{t("game.releaseCalendar.loadFailed")}</Text>
+              )}
             </div>
           </div>
         )}
