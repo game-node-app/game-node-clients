@@ -25,7 +25,11 @@ import { ListEmptyState } from "#@/components/general/ListEmptyState";
 import { useAppExperience } from "#@/theme/AppThemeProvider";
 import { cn } from "#@/util";
 import { Link } from "#@/util";
-import { FeedPromoCard, getFeedPromoFeature } from "../cards/FeedPromoCard";
+import {
+  FeedPromoCard,
+  getFeedPromoFeature,
+  useFeedPromoOrder,
+} from "../cards/FeedPromoCard";
 import { PostFeedCard } from "../cards/PostFeedCard";
 import { FeedComposerProvider } from "../composer/FeedComposerProvider";
 import { useFeedComposer } from "../composer/FeedComposerContext";
@@ -98,6 +102,7 @@ function FeedPageContent({
   const redirectToAuth = useRedirectToAuth();
   const { openPost, publishCount } = useFeedComposer();
   const isConsole = useAppExperience() === "console";
+  const promoOrder = useFeedPromoOrder();
   // Reduced, the columns keep only the profile, captures, games and authors.
   const sideCards = useSideCards("gn-feed-extra-cards-hidden");
   const leftRailRef = useFollowingRail(24);
@@ -372,7 +377,11 @@ function FeedPageContent({
           ) : (
             <div className={cn("flex flex-col", listGap)}>
               {items.map((item, index) => {
-                const promo = getFeedPromoFeature(index, !!viewerId);
+                const promo = getFeedPromoFeature(
+                  index,
+                  !!viewerId,
+                  promoOrder,
+                );
                 const isTargeted =
                   !!postId && item.type === "post" && item.post?.id === postId;
                 return (
