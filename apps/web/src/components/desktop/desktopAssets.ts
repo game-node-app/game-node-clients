@@ -1,7 +1,7 @@
 import { useRouter } from "next/router";
 import { DEFAULT_SITE_LOCALE, SITE_LOCALES } from "@/util/seo";
 
-/** Public repository of the desktop app; its releases will be published here. */
+/** Public repository of the desktop app, where its releases are. */
 export const DESKTOP_GITHUB_URL =
   "https://github.com/game-node-app/game-node-desktop";
 export const DISCORD_URL = "https://discord.gg/3KKfabQE8R";
@@ -25,6 +25,8 @@ const DESKTOP_SCREENS = {
   draw: { width: 846, height: 488 },
   palette: { width: 900, height: 778 },
   saves: { width: 870, height: 1050 },
+  emulators: { width: 1452, height: 820 },
+  proton: { width: 1452, height: 820 },
   "card-month": { width: 1280, height: 720 },
   "card-session": { width: 960, height: 540 },
 } as const;

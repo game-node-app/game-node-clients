@@ -6,7 +6,7 @@ import styles from "./AboutDesktopApp.module.css";
 import { ABOUT_SECTION_IDS } from "./aboutMockData";
 import { AboutSectionHeader } from "./common/AboutSectionHeader";
 
-/** Desktop app section, right before the mobile one: the PC comes next. */
+/** Desktop app section, right before the mobile one. */
 const AboutDesktopAppSection = () => {
   const { t } = useTranslation();
   const titleId = "about-desktop-app-title";

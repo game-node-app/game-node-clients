@@ -1,12 +1,11 @@
-import { Button } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { IconBrandDiscord, IconBrandGithub } from "@tabler/icons-react";
 import { LandingHeader } from "@/components/general/header/LandingHeader";
 import styles from "./Desktop.module.css";
-import { DESKTOP_GITHUB_URL, DISCORD_URL } from "./desktopAssets";
+import { DesktopDownloadButtons } from "./DesktopDownloadButtons";
+import type { DesktopReleaseProps } from "./desktopRelease";
 import { DesktopWindow } from "./DesktopWindow";
 
-export const DesktopHero = () => {
+export const DesktopHero = ({ release }: DesktopReleaseProps) => {
   const { t } = useTranslation();
 
   return (
@@ -28,31 +27,13 @@ export const DesktopHero = () => {
             {t("desktop.hero.description")}
           </p>
           <div className={styles.actions}>
-            <Button
-              component="a"
-              href={DISCORD_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-              size="md"
-              radius={8}
-              leftSection={<IconBrandDiscord size={20} aria-hidden />}
-            >
-              {t("desktop.actions.discord")}
-            </Button>
-            <Button
-              component="a"
-              href={DESKTOP_GITHUB_URL}
-              target="_blank"
-              rel="noreferrer noopener"
-              variant="default"
-              size="md"
-              radius={8}
-              leftSection={<IconBrandGithub size={20} aria-hidden />}
-            >
-              {t("desktop.actions.github")}
-            </Button>
+            <DesktopDownloadButtons release={release} />
           </div>
-          <p className={styles.heroNote}>{t("desktop.hero.note")}</p>
+          <p className={styles.heroNote}>
+            {release.version
+              ? t("desktop.hero.noteVersion", { version: release.version })
+              : t("desktop.hero.note")}
+          </p>
         </div>
         <DesktopWindow
           className={styles.heroWindow}

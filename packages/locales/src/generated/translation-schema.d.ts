@@ -8706,11 +8706,12 @@ export type TranslationSchema = {
       description: string;
     };
     nav: string;
-    soon: string;
     actions: {
       discord: string;
-      github: string;
       details: string;
+      windows: string;
+      linux: string;
+      releases: string;
     };
     hero: {
       status: string;
@@ -8718,6 +8719,7 @@ export type TranslationSchema = {
       description: string;
       note: string;
       imageAlt: string;
+      noteVersion: string;
     };
     stores: {
       title: string;
@@ -8747,6 +8749,10 @@ export type TranslationSchema = {
           detail: string;
         };
         drmFree: {
+          name: string;
+          detail: string;
+        };
+        emulators: {
           name: string;
           detail: string;
         };
@@ -8828,12 +8834,7 @@ export type TranslationSchema = {
       };
       source: string;
       sourceLink: string;
-    };
-    closing: {
-      title: string;
-      description: string;
-      account: string;
-      downloads: string;
+      updates: string;
     };
     teaser: {
       eyebrow: string;
@@ -8845,6 +8846,54 @@ export type TranslationSchema = {
       eyebrow: string;
       title: string;
       description: string;
+    };
+    new: string;
+    beyond: {
+      title: string;
+      emulators: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+      proton: {
+        title: string;
+        description: string;
+        alt: string;
+      };
+    };
+    systems: {
+      title: string;
+      description: string;
+      feature: string;
+      rows: {
+        playtime: string;
+        duplicates: string;
+        offline: string;
+        saves: string;
+        captures: string;
+        tray: string;
+        updates: string;
+        systemCaptures: string;
+        optiscaler: string;
+        proton: string;
+        steamCompat: string;
+      };
+    };
+    install: {
+      title: string;
+      description: string;
+      windows: {
+        title: string;
+        run: string;
+        smartScreen: string;
+        msi: string;
+      };
+      linux: {
+        title: string;
+        run: string;
+        requirements: string;
+        proton: string;
+      };
     };
   };
   downloads: {

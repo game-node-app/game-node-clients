@@ -10,6 +10,8 @@ web
 
 The Android app (Ionic + Capacitor) renders the same `@repo/ui` views as the website and keeps GameNode's own design language instead of adopting Material. iOS is announced as "coming soon" but has not shipped.
 
+GameNode Desktop is a separate native app for Windows and Linux, in its own repository (`game-node-app/game-node-desktop`). It is public and still 0.x. The website presents it on `/desktop` and offers its files there and on `/downloads`.
+
 ## Users
 
 GameNode serves players everywhere, not one market. The interface ships in English and Brazilian Portuguese. It serves three kinds of player equally, and no one of them takes priority over the others:

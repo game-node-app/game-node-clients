@@ -47,6 +47,7 @@ export const DesktopPrivacy = () => {
             </div>
           ))}
         </div>
+        <p className={styles.source}>{t("desktop.privacy.updates")}</p>
         <p className={styles.source}>
           {t("desktop.privacy.source")}{" "}
           <a

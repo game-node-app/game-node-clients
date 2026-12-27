@@ -23,7 +23,7 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { SITE_URL } from "@/util/seo";
 import { DesktopTeaser } from "@/components/desktop/DesktopTeaser";
-import { SoonTag } from "@/components/desktop/SoonTag";
+import { NewTag } from "@/components/desktop/NewTag";
 import { IconArrowRight } from "@tabler/icons-react";
 
 // Below-the-fold community marquee pulls in RichTextContent (Tiptap/ProseMirror),
@@ -92,7 +92,7 @@ const Home = () => {
         <LandingHeader />
         <Container size={1302} pt={{ base: 24, md: 40 }}>
           <Link href="/desktop" className={styles.announcement}>
-            <SoonTag />
+            <NewTag />
             {t("desktop.teaser.announcement")}
             <IconArrowRight size={16} aria-hidden />
           </Link>

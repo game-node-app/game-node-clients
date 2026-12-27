@@ -4,16 +4,20 @@ import { ThemeScope } from "@repo/ui";
 import { IconBrandGooglePlay } from "@tabler/icons-react";
 import Link from "next/link";
 import { DesktopDetailsButton } from "@/components/desktop/DesktopDetailsButton";
+import { DesktopDownloadButtons } from "@/components/desktop/DesktopDownloadButtons";
+import {
+  type DesktopReleaseProps,
+  getDesktopReleaseProps,
+} from "@/components/desktop/desktopRelease";
 import { DesktopWindow } from "@/components/desktop/DesktopWindow";
-import { SoonTag } from "@/components/desktop/SoonTag";
 import styles from "@/components/downloads/Downloads.module.css";
 import { LandingHeader } from "@/components/general/header/LandingHeader";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { GAMENODE_ANDROID_URL } from "@/components/general/shell/navbar/dockItems";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
-/** Every place where GameNode runs: today on Android and the web, next on PC. */
-const DownloadsPage = () => {
+/** Every place where GameNode runs: Android, the web, Windows and Linux. */
+const DownloadsPage = ({ release }: DesktopReleaseProps) => {
   const { t } = useTranslation();
 
   return (
@@ -88,14 +92,16 @@ const DownloadsPage = () => {
             aria-labelledby="downloads-desktop"
           >
             <div className={styles.copy}>
-              <SoonTag />
               <h2 id="downloads-desktop" className={styles.appTitle}>
                 {t("downloads.desktop.title")}
               </h2>
               <p className={styles.appText}>
                 {t("downloads.desktop.description")}
               </p>
-              <DesktopDetailsButton size="md" />
+              <div className={styles.actions}>
+                <DesktopDownloadButtons release={release} />
+                <DesktopDetailsButton size="md" variant="default" />
+              </div>
             </div>
             <div className={styles.window}>
               <DesktopWindow
@@ -110,5 +116,7 @@ const DownloadsPage = () => {
     </ThemeScope>
   );
 };
+
+export const getStaticProps = getDesktopReleaseProps;
 
 export default DownloadsPage;

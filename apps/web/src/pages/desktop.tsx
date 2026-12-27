@@ -1,18 +1,24 @@
 import { useTranslation } from "@repo/locales";
 import { ThemeScope } from "@repo/ui";
 import styles from "@/components/desktop/Desktop.module.css";
-import { DesktopClosing } from "@/components/desktop/DesktopClosing";
+import { DesktopBeyond } from "@/components/desktop/DesktopBeyond";
 import { DesktopExtras } from "@/components/desktop/DesktopExtras";
 import { DesktopHero } from "@/components/desktop/DesktopHero";
+import { DesktopInstall } from "@/components/desktop/DesktopInstall";
 import { DesktopMonth } from "@/components/desktop/DesktopMonth";
 import { DesktopNight } from "@/components/desktop/DesktopNight";
 import { DesktopPrivacy } from "@/components/desktop/DesktopPrivacy";
 import { DesktopStores } from "@/components/desktop/DesktopStores";
+import {
+  type DesktopReleaseProps,
+  getDesktopReleaseProps,
+} from "@/components/desktop/desktopRelease";
+import { DesktopSystems } from "@/components/desktop/DesktopSystems";
 import { OpenGraph } from "@/components/general/OpenGraph";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 
-/** Public announcement of GameNode Desktop, which has no release yet. */
-const DesktopPage = () => {
+/** Public page of GameNode Desktop, with its downloads. */
+const DesktopPage = ({ release }: DesktopReleaseProps) => {
   const { t } = useTranslation();
 
   return (
@@ -20,22 +26,26 @@ const DesktopPage = () => {
       <OpenGraph
         title={t("desktop.meta.title")}
         description={t("desktop.meta.description")}
-        imageUrl="/img/desktop/og.jpg"
+        imageUrl="/img/desktop/og-launch.jpg"
         imageAlt={t("desktop.hero.imageAlt")}
         wideImage
       />
       <main>
-        <DesktopHero />
+        <DesktopHero release={release} />
         <DesktopStores />
+        <DesktopBeyond />
         <DesktopNight />
         <DesktopMonth />
         <DesktopExtras />
+        <DesktopSystems />
         <DesktopPrivacy />
-        <DesktopClosing />
+        <DesktopInstall release={release} />
       </main>
       <LandingFooter />
     </ThemeScope>
   );
 };
+
+export const getStaticProps = getDesktopReleaseProps;
 
 export default DesktopPage;
