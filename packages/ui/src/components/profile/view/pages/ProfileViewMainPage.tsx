@@ -21,6 +21,8 @@ import reviewStyles from "#@/components/profile/review/ProfileReviews.module.css
 import { ProfileAchievementHighlights } from "#@/components/profile/view/ProfileAchievementHighlights";
 import { ProfileFavoriteGames } from "#@/components/profile/view/ProfileFavoriteGames";
 import { ProfileFooter } from "#@/components/profile/view/ProfileFooter";
+import { ProfileViewMainLayout } from "#@/components/profile/view/pages/ProfileViewMainLayout";
+import { buildPresenterComponent } from "#@/context";
 import type { ProfileTab } from "#@/components/profile/view/ProfileViewContent";
 import { ContextualReviewItem } from "#@/components/review/feed/ContextualReviewItem";
 import {
@@ -51,6 +53,11 @@ const TEXT_LINK =
   "self-start text-sm text-[var(--profile-accent-text,var(--mantine-color-brand-filled))] hover:underline";
 const TAB_STYLE =
   "border-b-2 border-transparent px-1 py-2 text-sm text-dimmed data-[active]:border-[var(--profile-accent,var(--mantine-color-brand-filled))] data-[active]:font-semibold data-[active]:text-foreground";
+
+const ProfileMainLayoutPresenter = buildPresenterComponent(
+  "ProfileViewMainLayout",
+  (props) => <ProfileViewMainLayout {...props} />,
+);
 
 const GameInfoReviewEditorView = lazy(() =>
   import("../../../game/info/review/editor/GameInfoReviewEditorView").then(
@@ -162,19 +169,20 @@ const ProfileViewMainPage = ({
 
   return (
     <Stack gap="xl" className="min-w-0">
-      {isHidden ? (
-        <LibraryHiddenState profile={profile} />
-      ) : (
-        <ProfileFavoriteGames userId={userId} />
-      )}
-      {/* Captures carry their own per-capture visibility, so the showcase is
-          shown even when the library is hidden. */}
-      <ProfileCapturesSection
+      <ProfileMainLayoutPresenter
+        notice={isHidden && <LibraryHiddenState profile={profile} />}
+        favorites={!isHidden && <ProfileFavoriteGames userId={userId} />}
+        // Captures carry their own per-capture visibility, so the showcase is
+        // shown even when the library is hidden.
+        captures={
+          <ProfileCapturesSection
         userId={userId}
         onViewAll={() => onNavigate("captures")}
       />
-      {!isHidden && (
-        <Stack gap="xs">
+        }
+        journal={
+          !isHidden && (
+            <Stack gap="xs">
           <JournalHeatmap userId={userId} />
           <Group gap="md" justify="flex-end">
             <UnstyledButton
@@ -191,9 +199,10 @@ const ProfileViewMainPage = ({
             </UnstyledButton>
           </Group>
         </Stack>
-      )}
-
-      <Box className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          )
+        }
+        highlights={
+          <Box className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Tabs
           key={String(isHidden)}
           defaultValue="reviews"
@@ -316,8 +325,9 @@ const ProfileViewMainPage = ({
           onFeats={() => onNavigate("feats")}
         />
       </Box>
-
-      {profile && <ProfileFooter profile={profile} />}
+        }
+        footer={profile && <ProfileFooter profile={profile} />}
+      />
 
       {isMobileLayout && (
         <>
