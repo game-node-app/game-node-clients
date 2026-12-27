@@ -85,7 +85,8 @@ export const useReleaseDayGame = (
 
   return {
     game: loaded ?? query.data?.data[index % DAY_PAGE_SIZE],
-    isLoading: query.isLoading,
+    // also true while offline, where the request waits for the connection
+    isPending: query.isPending,
   };
 };
 
@@ -164,7 +165,7 @@ const ReleaseCalendar = () => {
   const selectedCount = selectedDay?.count ?? 0;
   // the day's games are shown one at a time, wrapping around
   const gameIndex = selectedCount ? index % selectedCount : 0;
-  const { game: selectedGame, isLoading: isGameLoading } = useReleaseDayGame(
+  const { game: selectedGame, isPending: isGamePending } = useReleaseDayGame(
     selectedDay,
     gameIndex,
   );
@@ -263,8 +264,8 @@ const ReleaseCalendar = () => {
               {selectedGame && (
                 <AgendaGame key={selectedGame.id} game={selectedGame} />
               )}
-              {!selectedGame && isGameLoading && <Skeleton flex={1} />}
-              {!selectedGame && !isGameLoading && (
+              {!selectedGame && isGamePending && <Skeleton flex={1} />}
+              {!selectedGame && !isGamePending && (
                 <Text c="dimmed">{t("game.releaseCalendar.loadFailed")}</Text>
               )}
             </div>

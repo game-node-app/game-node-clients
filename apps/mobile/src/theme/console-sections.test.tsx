@@ -55,7 +55,7 @@ vi.mock(
 vi.mock(
   "../../../../packages/ui/src/components/game/hooks/useGamesByCollectionType",
   () => ({
-    useGamesByCollectionType: () => ({ data: undefined, isLoading: false }),
+    useGamesByCollectionType: () => ({ data: undefined, isPending: true }),
   }),
 );
 vi.mock("../../../../packages/ui/src/components/game/hooks/useGames", () => ({

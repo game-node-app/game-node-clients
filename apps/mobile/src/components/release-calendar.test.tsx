@@ -30,7 +30,7 @@ const state = vi.hoisted(() => ({
   range: [] as string[],
   dayPage: {
     data: undefined as { data: Game[] } | undefined,
-    isLoading: false,
+    isPending: false,
   },
   dayRequest: vi.fn(),
 }));
@@ -50,7 +50,7 @@ vi.mock(
       dto: unknown,
       { enabled }: { enabled: boolean },
     ) => {
-      if (!enabled) return { data: undefined, isLoading: false };
+      if (!enabled) return { data: undefined, isPending: true };
       state.dayRequest(dto);
       return state.dayPage;
     },
@@ -141,7 +141,7 @@ describe("release calendar", () => {
     state.query.data = {
       days: [{ date: "2026-11-03", count: 45, games: [game(1), game(2)] }],
     };
-    state.dayPage = { data: undefined, isLoading: true };
+    state.dayPage = { data: undefined, isPending: true };
     render(<ReleaseCalendar />, { wrapper });
     const agenda = within(
       document.querySelector('[aria-live="polite"]') as HTMLElement,
@@ -161,15 +161,16 @@ describe("release calendar", () => {
     );
     expect(agenda.getByText("45 / 45")).toBeTruthy();
     expect(agenda.queryByRole("link")).toBeNull();
+    expect(agenda.queryByText("Could not load this game.")).toBeNull();
 
     state.dayPage = {
       data: { data: [41, 42, 43, 44, 45].map((id) => game(id)) },
-      isLoading: false,
+      isPending: false,
     };
     fireEvent.click(screen.getByRole("button", { name: "Previous game" }));
     expect(agenda.getByRole("link").getAttribute("href")).toBe("/game/44");
 
-    state.dayPage = { data: undefined, isLoading: false };
+    state.dayPage = { data: undefined, isPending: false };
     fireEvent.click(screen.getByRole("button", { name: "Previous game" }));
     expect(agenda.getByText("Could not load this game.")).toBeTruthy();
   });
