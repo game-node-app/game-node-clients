@@ -1,0 +1,33 @@
+{
+  "source": "a2fbbdc8cab8218ce6f572436851a6f17fbc12fc",
+  "changesets": [
+    ".changeset/xbox-interface-refresh.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[c8b93129a5925c22037d1c3ff4dc547ad01eb1c0...a2fbbdc8cab8218ce6f572436851a6f17fbc12fc]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor",
+    "admin": "patch"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/a2fbbdc8cab8218ce6f572436851a6f17fbc12fc",
+  "versions": {
+    "web": "1.61.0",
+    "admin": "1.13.4",
+    "mobile": "1.59.0"
+  }
+}
