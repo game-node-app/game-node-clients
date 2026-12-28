@@ -14,7 +14,11 @@ import {
   type DailyRankingRowDto,
 } from "@repo/wrapper/server";
 import { DailyRankingView } from "../../../../../packages/ui/src/components/daily/ranking/DailyRankingView";
-import { renderDaily, stubMatchMedia } from "./dailyTestUtils";
+import {
+  renderDaily,
+  stubMatchMedia,
+  todayResponse,
+} from "./dailyTestUtils";
 
 /**
  * Always ahead of the clock: a fixed date turns into a past one, the countdown
@@ -81,6 +85,9 @@ const spy = () => vi.spyOn(DailyService, "dailyControllerFindRankingV1");
 
 beforeEach(() => {
   mocks.userId = "me";
+  vi.spyOn(DailyService, "dailyControllerFindTodayV1").mockResolvedValue(
+    todayResponse(),
+  );
 });
 
 afterEach(() => {
@@ -117,10 +124,12 @@ describe("DailyRankingView", () => {
     renderDaily(<DailyRankingView />);
 
     await screen.findByText("daily.ranking.yourPosition");
-    // The pinned row and the summary tile.
-    expect(screen.getAllByText("#142")).toHaveLength(2);
-    expect(screen.getByText("daily.ranking.summary.gap:38")).toBeTruthy();
-    expect(screen.getByText("daily.ranking.showing:4,10,3,812")).toBeTruthy();
+    expect(screen.getByText("#142")).toBeTruthy();
+    expect(
+      screen.getByText("daily.ranking.standing.title:142,daily.ranking.points:858"),
+    ).toBeTruthy();
+    expect(screen.getByText(/daily\.ranking\.summary\.gap:38/)).toBeTruthy();
+    expect(screen.getByText("daily.ranking.showing:1,10,3,812")).toBeTruthy();
   });
 
   it("highlights the viewer in the list instead of pinning", async () => {
@@ -139,7 +148,22 @@ describe("DailyRankingView", () => {
     expect(highlighted[0].textContent).toContain("player6");
   });
 
-  it("shows the early banner on a quiet Today", async () => {
+  it("tells the viewer the gap to the player above", async () => {
+    spy().mockResolvedValue(
+      response({ viewer: row(6, { userId: "user-6" }) }) as never,
+    );
+    renderDaily(<DailyRankingView />);
+
+    await screen.findByText(
+      /daily\.ranking\.standing\.behind:daily\.ranking\.pointsOne:1,player5/,
+    );
+    const play = await screen.findByRole("link", {
+      name: /daily\.ranking\.standing\.play/,
+    });
+    expect(play.getAttribute("href")).toBe("/daily");
+  });
+
+  it("says when few players are in the list", async () => {
     spy().mockResolvedValue(
       response(
         {
@@ -152,9 +176,8 @@ describe("DailyRankingView", () => {
     );
     renderDaily(<DailyRankingView initialFilters={{ period: "today" }} />);
 
-    await screen.findByText("daily.ranking.early.title:2");
-    expect(screen.getByText("daily.ranking.emptyTable")).toBeTruthy();
-    expect(screen.getByText("daily.ranking.openSpot")).toBeTruthy();
+    await screen.findByText("daily.ranking.few.many:2");
+    expect(screen.getByText("player1")).toBeTruthy();
     expect(screen.queryByText("daily.ranking.loadMore")).toBeNull();
   });
 
@@ -172,7 +195,7 @@ describe("DailyRankingView", () => {
       expect.anything(),
       expect.anything(),
     );
-    expect(screen.queryByText("daily.ranking.summary.title.week")).toBeNull();
+    expect(screen.queryByText(/daily\.ranking\.standing/)).toBeNull();
   });
 
   it("retries after an error", async () => {

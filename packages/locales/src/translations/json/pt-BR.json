@@ -2163,21 +2163,12 @@
         "same": "Sem mudança"
       },
       "you": "Você",
-      "openSpot": "Vaga aberta",
-      "openSpotHint": "Jogue hoje para entrar",
       "loadMore": "Carregar mais",
       "showing": "Mostrando {{from}}–{{to}} de {{total}} jogadores",
       "yourPosition": "Sua posição",
-      "emptyTable": "Ninguém além do pódio ainda. As próximas posições aparecem aqui.",
-      "early": {
-        "title": "Ainda é cedo: {{count}} jogadores pontuaram hoje",
-        "titleOne": "Ainda é cedo: {{count}} jogador pontuou hoje",
-        "description": "O ranking de Hoje reinicia às 00:00 (BRT). Jogue o Daily para entrar no pódio.",
-        "action": "Jogar o Daily"
-      },
       "scoring": {
         "title": "Como funciona a pontuação",
-        "intro": "Cover, Artwork e Keywords: menos tentativas, mais pontos.",
+        "intro": "Capa, Artwork e Palavras-chave: menos tentativas, mais pontos.",
         "attempt1": "Acertou na 1ª tentativa",
         "attempt2": "2ª",
         "attempt3": "3ª",
@@ -2185,25 +2176,13 @@
         "attempt5": "5ª",
         "attempt6": "6ª",
         "notSolved": "Não acertou",
-        "specs": "Specs (10 vidas): pontos × 0,6 por tentativa restante, de 6 a 0,6.",
-        "footer": "Pular conta como tentativa. Jogos do Arquivo não contam. Bônus de +2 por dia com os 4 modos acertados.",
+        "specs": "Especificações (10 vidas): pontos × 0,6 por tentativa restante, de 6 a 0,6.",
+        "footer": "Pular conta como tentativa. Jogos do Arquivo não contam. Bônus de +2 por dia com todos os modos acertados.",
         "notSolvedPoints": "0 pt",
         "wordSearch": "O caça-palavras pontua pelo tempo: até 1:00 vale 6 pontos, 1:30 vale 5, 2:00 vale 4, 3:00 vale 3, 5:00 vale 2 e acima disso vale 1. O médio desconta 1 ponto e o fácil desconta 2, sem ficar abaixo de 1."
       },
       "summary": {
-        "title": {
-          "today": "Seu resumo de hoje",
-          "week": "Seu resumo da semana",
-          "month": "Seu resumo do mês",
-          "all": "Seu resumo de todos os tempos"
-        },
-        "position": "Posição",
-        "points": "Pontos",
-        "streak": "Sequência",
-        "bestStreak": "Melhor seq.",
-        "streakValue": "{{count}}d",
-        "gap": "Faltam {{points}} pts para o top 100.",
-        "empty": "Você ainda não tem resultado nesta lista. Jogue o Daily de hoje para entrar."
+        "gap": "Faltam {{points}} pts para o top 100."
       },
       "guestWarning": {
         "title": "Entre antes de terminar para ganhar pontos",
@@ -2235,7 +2214,24 @@
         "see": "Ver ranking",
         "imported": "Este resultado foi terminado antes de você entrar",
         "importedDescription": "Jogadas como visitante não pontuam no ranking. Entre antes de jogar o Daily de hoje para ganhar pontos."
-      }
+      },
+      "standing": {
+        "title": "Você está em #{{position}} com {{points}}",
+        "empty": "Você ainda não pontuou nesta lista",
+        "ahead": "{{points}} à frente de {{name}}.",
+        "behind": "{{points}} atrás de {{name}}.",
+        "tied": "Empatado com {{name}}.",
+        "pending": "Ainda há modos de hoje para jogar.",
+        "done": "Você já jogou todos os modos de hoje.",
+        "play": "Jogar o de hoje"
+      },
+      "few": {
+        "none": "Ninguém pontuou nesta lista ainda.",
+        "one": "Só {{count}} jogador nesta lista por enquanto. Chame quem joga com você.",
+        "many": "Só {{count}} jogadores nesta lista por enquanto. Chame quem joga com você."
+      },
+      "openSpot": "Vaga aberta",
+      "openSpotHint": "Jogue hoje para entrar"
     },
     "weekly": {
       "section": "Semanal",

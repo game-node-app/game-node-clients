@@ -1,9 +1,6 @@
-import { Collapse, Stack, Text, UnstyledButton } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { Stack, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { IconChevronDown, IconHelpCircle } from "@tabler/icons-react";
 import { Modal } from "#@/util/modal";
-import { cn } from "#@/util/cn";
 
 const ATTEMPT_POINTS = [6, 5, 4, 3, 2, 1] as const;
 
@@ -66,56 +63,6 @@ const DailyRankingScoringContent = () => {
   );
 };
 
-/**
- * Side card explaining the scoring; the title toggles the rules.
- */
-const DailyRankingScoring = ({
-  defaultOpened = true,
-}: {
-  defaultOpened?: boolean;
-}) => {
-  const { t } = useTranslation();
-  const [opened, { toggle }] = useDisclosure(defaultOpened);
-
-  return (
-    <div
-      className={
-        "flex flex-col rounded-[14px] border border-solid border-line bg-paper-8 p-[18px]"
-      }
-    >
-      <UnstyledButton
-        onClick={toggle}
-        aria-expanded={opened}
-        className={"flex items-center gap-2"}
-      >
-        <IconHelpCircle size={16} className={"text-foreground"} aria-hidden />
-        <Text
-          component={"span"}
-          fz={15}
-          fw={700}
-          c="var(--gn-text)"
-          className={"flex-1"}
-        >
-          {t("daily.ranking.scoring.title")}
-        </Text>
-        <IconChevronDown
-          size={16}
-          aria-hidden
-          className={cn(
-            "text-faint transition-transform",
-            opened && "rotate-180",
-          )}
-        />
-      </UnstyledButton>
-      <Collapse expanded={opened}>
-        <div className={"pt-2.5"}>
-          <DailyRankingScoringContent />
-        </div>
-      </Collapse>
-    </div>
-  );
-};
-
 const DailyRankingScoringModal = ({
   opened,
   onClose,
@@ -140,7 +87,6 @@ const DailyRankingScoringModal = ({
 };
 
 export {
-  DailyRankingScoring,
   DailyRankingScoringContent,
   DailyRankingScoringModal,
 };

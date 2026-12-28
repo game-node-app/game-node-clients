@@ -32,6 +32,10 @@ export const DAILY_RANKING_COLUMNS = {
 
 const MUTED = "text-faint";
 
+/** Gold, silver and bronze. */
+// theme-exempt: gold/silver/bronze medal artwork
+const MEDAL_COLORS = ["#F5C542", "#C9CED6", "#D08A54"];
+
 const Dash = () => <span className={MUTED}>–</span>;
 
 const Streak = ({ value }: { value: number | undefined }) => (
@@ -64,20 +68,31 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
   const modePoints = (row.modePoints ?? {}) as Partial<
     Record<DailyMode, number>
   >;
-  const top = row.position <= 3;
+  // A medal is earned: a top place without points stays a plain number.
+  const medal = row.points > 0 ? MEDAL_COLORS[row.position - 1] : undefined;
 
   const position = (
     <span className={"flex items-center gap-1.5"}>
-      <Text
-        component={"span"}
-        fw={700}
-        className={cn(
-          "text-[14px] @[720px]:text-[15px]",
-          top && !isViewer ? "text-brand-5" : "text-foreground",
-        )}
-      >
-        #{row.position}
-      </Text>
+      {medal ? (
+        // theme-exempt: dark ink on the gold/silver/bronze medal artwork
+        <span
+          data-medal={row.position}
+          className={
+            "flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold text-[#0B0B0B]"
+          }
+          style={{ backgroundColor: medal }}
+        >
+          {row.position}
+        </span>
+      ) : (
+        <Text
+          component={"span"}
+          fw={700}
+          className={"text-[14px] text-foreground @[720px]:text-[15px]"}
+        >
+          #{row.position}
+        </Text>
+      )}
       <DailyRankingChange value={row.positionChange} />
     </span>
   );
