@@ -5,7 +5,7 @@ Word search is solitary. A live duel lets two players compete on the same board 
 ## What Changes
 
 ### Invite and start
-- A signed-in player shares an invite link. Inviting from the follower list and the mobile app come later.
+- A signed-in player shares an invite link. It works on the web and in the app. Inviting from the follower list comes later.
 - An invite expires after 5 minutes. A player has at most one pending invite and one running duel.
 - The match starts, after a 3 s countdown, only when both players confirm "ready". Either may cancel before that.
 
