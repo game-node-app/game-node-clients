@@ -152,13 +152,9 @@ async function expectTrendingCovers(tier: V5WideTier, expectedCovers: number) {
     ).toBe(expectedCovers),
   );
   expect(
-    document.querySelectorAll('[data-slot="home-v5-trending-spotlight"]')
-      .length,
-  ).toBe(1);
-  expect(
     StatisticsService.statisticsControllerFindRankingsV1,
   ).toHaveBeenCalledWith(
-    expect.objectContaining({ limit: expectedCovers + 1 }),
+    expect.objectContaining({ limit: expectedCovers }),
   );
 }
 
@@ -182,20 +178,20 @@ async function expectCaptureTiles(tier: V5WideTier) {
 }
 
 describe("Home V5 wide main sections", () => {
-  it("shows three trending covers at the base tier", async () => {
-    await expectTrendingCovers("base", 3);
+  it("shows five trending covers at the base tier", async () => {
+    await expectTrendingCovers("base", 5);
   });
 
-  it("shows four trending covers at the large tier", async () => {
-    await expectTrendingCovers("large", 4);
+  it("shows six trending covers at the large tier", async () => {
+    await expectTrendingCovers("large", 6);
   });
 
-  it("shows five trending covers at the wide tier", async () => {
-    await expectTrendingCovers("wide", 5);
+  it("shows seven trending covers at the wide tier", async () => {
+    await expectTrendingCovers("wide", 7);
   });
 
-  it("shows seven trending covers at the ultrawide tier", async () => {
-    await expectTrendingCovers("ultrawide", 7);
+  it("shows nine trending covers at the ultrawide tier", async () => {
+    await expectTrendingCovers("ultrawide", 9);
   });
 
   it.each(["base", "large", "wide", "ultrawide"] as const)(

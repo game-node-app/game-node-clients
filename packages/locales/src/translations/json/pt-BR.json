@@ -3710,8 +3710,7 @@
         "trending": {
           "title": "Em alta esta semana",
           "exploreWeb": "Explorar catálogo →",
-          "exploreMobile": "Explorar →",
-          "inLibrary": "Na sua estante"
+          "exploreMobile": "Explorar →"
         },
         "captures": {
           "title": "Explorar",

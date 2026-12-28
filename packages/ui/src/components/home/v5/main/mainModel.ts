@@ -74,23 +74,6 @@ export function formatHomeV5CaptureMeta(
   return game ? `${handle} · ${game}` : handle;
 }
 
-/**
- * Splits the trending list into the featured tile and the cover tiles of the
- * web row: the first item is the spotlight, the next `coverCount` are covers.
- */
-export function pickHomeV5Trending<T>(
-  items: readonly T[] | undefined,
-  featuredCount: number,
-  coverCount: number,
-): { featured: T[]; covers: T[] } {
-  const list = items ?? [];
-
-  return {
-    featured: list.slice(0, featuredCount),
-    covers: list.slice(featuredCount, featuredCount + coverCount),
-  };
-}
-
 export type HomeV5CaptureBlock<T> =
   /** Two columns: a large landscape over up to two small ones. */
   | { kind: "wide"; large: T; small: T[] }
