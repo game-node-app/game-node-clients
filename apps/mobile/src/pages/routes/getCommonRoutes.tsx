@@ -43,6 +43,7 @@ import { JournalPage } from "@/pages/journal/journal";
 import ReviewsPage from "@/pages/reviews";
 import ConnectionCallbackPage from "@/pages/connection_callback";
 import DailyPage from "@/pages/daily";
+import DailyDuelPage from "@/pages/daily/duel";
 import DailyPlayPage from "@/pages/daily/play";
 import DailyArchivePage from "@/pages/daily/archive";
 import DailyRankingPage from "@/pages/daily/ranking";
@@ -142,6 +143,18 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-daily-weekly`}
       path={`${prefix}/daily/weekly`}
       render={() => <DailyWeeklyPage />}
+    />,
+    <Route
+      exact
+      key={`${prefix}-daily-duel`}
+      path={`${prefix}/daily/duel`}
+      render={() => <DailyDuelPage />}
+    />,
+    <Route
+      exact
+      key={`${prefix}-daily-duel-match`}
+      path={`${prefix}/daily/duel/:duelId`}
+      render={({ match }) => <DailyDuelPage duelId={match.params.duelId} />}
     />,
     <Route
       exact

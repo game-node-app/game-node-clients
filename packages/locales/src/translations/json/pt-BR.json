@@ -2316,6 +2316,177 @@
       "judge": "Julgar as respostas de ontem",
       "choose": "Escolha a resposta que você teria vergonha de assinar",
       "or": "ou"
+    },
+    "duel": {
+      "title": "Duelo de caça-palavras",
+      "section": "Contra um amigo",
+      "unranked": "Não vale pontos",
+      "description": "O mesmo tabuleiro para vocês dois. Ache todas as palavras antes e use cartas para atrapalhar.",
+      "rules": "Cada palavra achada dá uma carta: quanto mais difícil a palavra, mais forte a carta.",
+      "create": "Desafiar um amigo",
+      "again": "Novo duelo",
+      "signIn": "Entre na sua conta para jogar o duelo.",
+      "signInAction": "Entrar",
+      "notFound": "Não encontramos este duelo.",
+      "unavailable": "Este convite não está mais disponível.",
+      "invitedBy": "{{name}} desafiou você para um duelo.",
+      "join": "Aceitar desafio",
+      "waiting": "Chame um amigo para a outra vaga.",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "confirm": "Você vai duelar com {{name}}. Os dois precisam confirmar.",
+      "ready": "Estou pronto",
+      "readyDone": "Confirmado",
+      "cancel": "Cancelar duelo",
+      "starting": "A partida começa em",
+      "you": "Você",
+      "opponent": "Adversário",
+      "opponentCards_zero": "adversário sem cartas",
+      "opponentCards_one": "adversário com {{count}} carta",
+      "opponentCards_other": "adversário com {{count}} cartas",
+      "hand": "Toque numa carta para jogar",
+      "handEmpty": "Ache uma palavra para ganhar uma carta.",
+      "discardPrompt": "Mão cheia: escolha uma carta para descartar.",
+      "cooldown": "Próxima carta em {{seconds}} s",
+      "incoming": "{{card}} chegando!",
+      "blocked": "Seu escudo bloqueou um ataque.",
+      "shielded": "Escudo ativo.",
+      "leave": "Encerrar",
+      "cards": {
+        "fog": {
+          "name": "Neblina",
+          "effect": "Cobre um quarto da grade do adversário por 5 s",
+          "received": "Neblina na sua grade"
+        },
+        "hint": {
+          "name": "Dica",
+          "effect": "Mostra a primeira letra de uma palavra oculta sua",
+          "received": "Dica revelada"
+        },
+        "freeze": {
+          "name": "Congelar",
+          "effect": "Trava a seleção do adversário por 3 s",
+          "received": "Você foi congelado"
+        },
+        "blank": {
+          "name": "Apagar lista",
+          "effect": "Esconde os nomes do adversário por 10 s",
+          "received": "Sua lista foi apagada"
+        },
+        "shield": {
+          "name": "Escudo",
+          "effect": "Bloqueia o próximo ataque",
+          "received": "Escudo ativo"
+        },
+        "shuffle": {
+          "name": "Embaralhar",
+          "effect": "Muda de lugar as palavras que faltam ao adversário",
+          "received": "Seu tabuleiro foi embaralhado"
+        },
+        "antidote": {
+          "name": "Antídoto",
+          "effect": "Tira o efeito que está em você",
+          "received": "Efeito removido"
+        },
+        "compass": {
+          "name": "Bússola",
+          "effect": "Acende onde começa uma palavra que falta",
+          "received": "Começo revelado"
+        },
+        "spin": {
+          "name": "Giro",
+          "effect": "Vira a grade do adversário de cabeça para baixo por 8 s",
+          "received": "Sua grade girou"
+        },
+        "mirror": {
+          "name": "Espelho",
+          "effect": "Devolve o próximo ataque a quem lançou",
+          "received": "Espelho ativo"
+        }
+      },
+      "result": {
+        "won": "Você venceu!",
+        "lost": "Você perdeu",
+        "draw": "Empate"
+      },
+      "reason": {
+        "words": "Todas as palavras foram achadas.",
+        "time": "O tempo acabou.",
+        "forfeit": "Vitória por W.O.: desistência ou saída da tela."
+      },
+      "errors": {
+        "frozen": "Você está congelado.",
+        "cooling-down": "Espere para usar outra carta.",
+        "protected": "O adversário está protegido por alguns segundos.",
+        "no-hint": "Não há palavra oculta para revelar.",
+        "shield-up": "Você já tem uma defesa ativa.",
+        "discard-first": "Descarte uma carta antes.",
+        "full": "Este duelo já tem dois jogadores.",
+        "closed": "Este duelo já foi encerrado.",
+        "in-another-duel": "Termine o duelo em andamento antes.",
+        "no-target": "Não há mais palavra para revelar.",
+        "no-effect": "Não há efeito em você agora."
+      },
+      "linkLabel": "Link do convite",
+      "share": "Compartilhar",
+      "cardsTitle": "Cartas em jogo",
+      "expiresIn": "Convite expira em {{time}}",
+      "notReady": "Ainda não confirmou",
+      "invited": "Convidado",
+      "waitingYou": "Esperando você",
+      "emptySeat": "Aguardando entrar",
+      "headline": "Quem acha primeiro?",
+      "note": "Vocês dois precisam de conta. Não vale pontos no ranking.",
+      "steps": {
+        "invite": "Envie o link do convite para um amigo.",
+        "confirm": "Os dois confirmam e o tabuleiro abre.",
+        "play": "Ache palavras, ganhe cartas e atrapalhe o outro. São 5 minutos."
+      },
+      "kinds": {
+        "attack": "Ataque",
+        "defense": "Defesa",
+        "help": "Ajuda",
+        "joker": "Coringa"
+      },
+      "youPlayed": "Você jogou {{card}} em {{name}}",
+      "theyPlayed": "{{name}} jogou {{card}}!",
+      "sound": "Sons do duelo",
+      "backToDaily": "Voltar ao Daily",
+      "yourWords": "Você achou {{found}} de {{total}}",
+      "history": {
+        "title": "Seus duelos",
+        "record": "{{won}} V · {{lost}} D · {{draw}} E",
+        "empty": "Seus duelos encerrados aparecem aqui.",
+        "won": "Vitória",
+        "lost": "Derrota",
+        "draw": "Empate",
+        "more": "Ver todos",
+        "less": "Ver menos"
+      },
+      "mirrored": "Seu espelho devolveu um ataque.",
+      "cameBack": "Seu {{card}} voltou contra você!",
+      "mirrorUp": "Espelho ativo.",
+      "difficulty": "Dificuldade",
+      "grid": "Tamanho da grade",
+      "levels": {
+        "easy": "Fácil",
+        "medium": "Médio",
+        "hard": "Difícil"
+      },
+      "levelHints": {
+        "easy": "Palavras para a frente, quase todas com o nome à mostra.",
+        "medium": "Diagonais, de trás para a frente e nomes escondidos.",
+        "hard": "Todas as direções, muitas ao contrário e nomes escondidos."
+      },
+      "opponentAway": "{{name}} saiu da tela. Vitória por W.O. em {{seconds}} s",
+      "leftTitle": "Você saiu do duelo",
+      "leftWarning": "Volte em 10 segundos ou o adversário vence por W.O.",
+      "comeBack": "Voltar ao duelo",
+      "confirmShort": "Confirmar",
+      "leaveHint": "Toque em Confirmar para encerrar. Você perde o duelo.",
+      "reconnecting": "Sem conexão. Reconectando…",
+      "loadFailed": "Não deu para carregar o duelo. Confira sua conexão.",
+      "retry": "Tentar de novo"
     }
   },
   "errors": {

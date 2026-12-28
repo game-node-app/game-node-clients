@@ -1,13 +1,58 @@
-import { type PointerEvent, useState } from "react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "@repo/locales";
+import { cn } from "#@/util/cn";
 import { wordSearchLine } from "#@/components/daily/word-search/wordSearchLine";
+import { shuffleOrigins } from "#@/components/daily/word-search/wordSearchShuffle";
 
 interface Props {
   rows: string[];
   /** The cells of each found word, in the order they were picked. */
   paths: number[][];
   onSelect: (cells: number[]) => void;
+  /** Drawn over the letters, as the duel's fog is. */
+  overlay?: ReactNode;
+  /** Cells to light up, as the duel's compass does. */
+  marks?: number[];
+  /** Upside down, as the duel's spin turns it. */
+  flipped?: boolean;
+  /** When the letters change, each one flies from its old place to the new. */
+  animateShuffle?: boolean;
 }
+
+/** Each letter crosses the board on a small tile of its own. */
+const flyLetters = (buttons: HTMLElement[], origins: number[]) => {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  origins.forEach((from, to) => {
+    const button = buttons[to];
+    if (from === to || !button.animate) return;
+    const x = buttons[from].offsetLeft - button.offsetLeft;
+    const y = buttons[from].offsetTop - button.offsetTop;
+    const tile = { backgroundColor: "var(--gn-paper-5)", zIndex: 1 };
+    button.animate(
+      [
+        { ...tile, transform: `translate(${x}px, ${y}px)` },
+        {
+          ...tile,
+          // Half the letters pass above the others, half below.
+          transform: `translate(${x / 2}px, ${y / 2}px) scale(${to % 2 ? 1.3 : 0.75})`,
+        },
+        { ...tile, transform: "none" },
+      ],
+      {
+        duration: 900,
+        delay: (to % 8) * 40,
+        easing: "ease-in-out",
+        fill: "backwards",
+      },
+    );
+  });
+};
 
 const cellAt = (event: PointerEvent) => {
   const cell = document
@@ -43,7 +88,15 @@ const Capsule = ({
   );
 };
 
-const DailyWordSearchGrid = ({ rows, paths, onSelect }: Props) => {
+const DailyWordSearchGrid = ({
+  rows,
+  paths,
+  onSelect,
+  overlay,
+  marks = [],
+  flipped,
+  animateShuffle,
+}: Props) => {
   const { t } = useTranslation();
   const size = rows.length;
   const [anchor, setAnchor] = useState<number>();
@@ -76,6 +129,27 @@ const DailyWordSearchGrid = ({ rows, paths, onSelect }: Props) => {
   };
 
   const letters = rows.join("");
+  const board = useRef<HTMLDivElement>(null);
+  const previous = useRef(letters);
+
+  // New letters drop a half made selection.
+  const [shown, setShown] = useState(letters);
+  if (shown !== letters) {
+    setShown(letters);
+    clear();
+  }
+
+  useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = letters;
+    if (!animateShuffle || before === letters) return;
+    if (before.length !== letters.length || !board.current) return;
+    flyLetters(
+      [...board.current.querySelectorAll<HTMLElement>("[data-cell]")],
+      shuffleOrigins(before, letters, new Set(paths.flat())),
+    );
+    // `paths` is new on every render; only new letters get past the check.
+  }, [letters, animateShuffle, paths]);
 
   return (
     <div className={"flex w-full flex-col gap-2"}>
@@ -94,7 +168,12 @@ const DailyWordSearchGrid = ({ rows, paths, onSelect }: Props) => {
           </span>
         )}
       </div>
-      <div className={"relative rounded-xl bg-paper-8 p-2"}>
+      <div
+        className={cn(
+          "relative rounded-xl bg-paper-8 p-2 motion-safe:transition-transform motion-safe:duration-500",
+          flipped && "rotate-180",
+        )}
+      >
         <svg
           aria-hidden
           viewBox={`0 0 ${size} ${size}`}
@@ -119,6 +198,16 @@ const DailyWordSearchGrid = ({ rows, paths, onSelect }: Props) => {
               className={"stroke-brand-5 opacity-40"}
             />
           ))}
+          {marks.map((cell) => (
+            <circle
+              key={cell}
+              cx={(cell % size) + 0.5}
+              cy={Math.floor(cell / size) + 0.5}
+              r={0.4}
+              strokeWidth={0.1}
+              className={"fill-none stroke-brand-5 motion-safe:animate-pulse"}
+            />
+          ))}
           {selection.length > 0 && (
             <Capsule
               cells={selection}
@@ -128,6 +217,7 @@ const DailyWordSearchGrid = ({ rows, paths, onSelect }: Props) => {
           )}
         </svg>
         <div
+          ref={board}
           // Without `touch-none` a drag over the letters scrolls the page.
           className={"relative grid w-full touch-none select-none"}
           style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
@@ -191,6 +281,7 @@ const DailyWordSearchGrid = ({ rows, paths, onSelect }: Props) => {
             }),
           )}
         </div>
+        {overlay}
       </div>
     </div>
   );

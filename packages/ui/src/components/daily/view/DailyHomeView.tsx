@@ -17,6 +17,7 @@ import { DailyRankingPanel } from "#@/components/daily/ranking/DailyRankingPanel
 import { DailyWeeklyCard } from "#@/components/daily/weekly/DailyWeeklyCard";
 import { DailyHowToPlayModal } from "#@/components/daily/view/DailyHowToPlayModal";
 import { DailyCardsSection } from "#@/components/daily/cards/DailyCardsSection";
+import { DailyDuelSection } from "#@/components/daily/duel/DailyDuelSection";
 import { useDailyImportOnLogin } from "#@/components/daily/hooks/useDailyImportOnLogin";
 import { useDailyLocalResults } from "#@/components/daily/hooks/useDailyLocalResults";
 import { useDailyResults } from "#@/components/daily/hooks/useDailyResults";
@@ -181,6 +182,7 @@ const DailyHomeView = () => {
           <DailyPracticeSection />
         </div>
         <div className={"flex min-w-0 flex-col gap-5"}>
+          <DailyDuelSection />
           <DailyCardsSection />
           {weekly && <DailyWeeklyCard weekly={weekly} />}
           <DailyRankingPanel />
