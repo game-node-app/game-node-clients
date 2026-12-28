@@ -1910,7 +1910,7 @@
         },
         "medium": {
           "name": "Medium",
-          "rules": "6 words in every direction, backwards too"
+          "rules": "6 words, 3 of them hidden and 3 written backwards"
         },
         "hard": {
           "name": "Hard",

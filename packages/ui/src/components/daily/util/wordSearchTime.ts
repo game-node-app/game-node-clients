@@ -18,14 +18,17 @@ export const formatDailyTime = (seconds: number) => {
 
 export type WordSearchDifficulty = "easy" | "medium" | "hard";
 
-/** Mirrors the server: words on each board and the points it takes off the time score. */
+/**
+ * Mirrors the server: words on each board, how many of them (the last of the
+ * list) show only their length, and the points it takes off the time score.
+ */
 export const WORD_SEARCH_LEVELS: Record<
   WordSearchDifficulty,
-  { size: number; words: number; penalty: number }
+  { size: number; words: number; hidden: number; penalty: number }
 > = {
-  easy: { size: 7, words: 5, penalty: 2 },
-  medium: { size: 8, words: 6, penalty: 1 },
-  hard: { size: 8, words: 6, penalty: 0 },
+  easy: { size: 7, words: 5, hidden: 0, penalty: 2 },
+  medium: { size: 8, words: 6, hidden: 3, penalty: 1 },
+  hard: { size: 8, words: 6, hidden: 6, penalty: 0 },
 };
 
 export const WORD_SEARCH_DIFFICULTIES = Object.keys(

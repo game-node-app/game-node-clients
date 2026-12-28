@@ -22,6 +22,7 @@ import {
 import {
   formatDailyTime,
   WORD_SEARCH_DIFFICULTIES,
+  WORD_SEARCH_LEVELS,
   type WordSearchDifficulty,
 } from "#@/components/daily/util/wordSearchTime";
 import { DailyModeArt } from "#@/components/daily/view/DailyModeArt";
@@ -322,11 +323,12 @@ const DailyWordSearchUnlimitedView = () => {
 
         <Stack className={"gap-3 md:col-start-2 md:row-start-3"}>
           <DailyWordSearchWords
-            words={game.words.map((word) => {
+            words={game.words.map((word, index) => {
+              const { words, hidden } = WORD_SEARCH_LEVELS[game.difficulty];
               const done = !!game.found[word.name];
               return {
                 key: word.name,
-                name: done || game.difficulty !== "hard" ? word.name : "",
+                name: done || index < words - hidden ? word.name : "",
                 coverUrl:
                   getSafeSizedImageUrl(
                     covers.data?.find(({ id }) => id === word.gameId)?.cover
