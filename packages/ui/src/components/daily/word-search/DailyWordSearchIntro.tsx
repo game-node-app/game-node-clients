@@ -84,6 +84,8 @@ interface Props {
   scored: boolean;
   starting: boolean;
   onStart: () => void;
+  /** Difficulties already finished on this puzzle. */
+  done?: Partial<Record<WordSearchDifficulty, number>>;
 }
 
 /** What is at stake before the clock starts. */
@@ -93,6 +95,7 @@ const DailyWordSearchIntro = ({
   scored,
   starting,
   onStart,
+  done,
 }: Props) => {
   const { t } = useTranslation();
   const { words, size, penalty } = WORD_SEARCH_LEVELS[difficulty];
@@ -100,7 +103,10 @@ const DailyWordSearchIntro = ({
   const tiers = [...WORD_SEARCH_TIME_BRACKETS, undefined].map(
     (seconds, index) => ({
       seconds,
-      points: Math.max(1, WORD_SEARCH_TIME_BRACKETS.length + 1 - index - penalty),
+      points: Math.max(
+        1,
+        WORD_SEARCH_TIME_BRACKETS.length + 1 - index - penalty,
+      ),
     }),
   );
   const slowest = formatDailyTime(WORD_SEARCH_TIME_BRACKETS.at(-1)!);
@@ -129,11 +135,12 @@ const DailyWordSearchIntro = ({
               }
               data={WORD_SEARCH_DIFFICULTIES.map((value) => ({
                 value,
-                label: t(`daily.wordSearch.difficulty.${value}.name`),
+                label: `${t(`daily.wordSearch.difficulty.${value}.name`)}${done?.[value] != undefined ? " ✓" : ""}`,
               }))}
             />
             <Text fz={13} c={"dimmed"} ta={"center"}>
-              {size}x{size} · {t(`daily.wordSearch.difficulty.${difficulty}.rules`)}
+              {size}x{size} ·{" "}
+              {t(`daily.wordSearch.difficulty.${difficulty}.rules`)}
             </Text>
           </Stack>
 
@@ -141,6 +148,9 @@ const DailyWordSearchIntro = ({
             <Stack className={"gap-1.5"}>
               <Text fz={13} fw={600}>
                 {t("daily.wordSearch.tiersTitle")}
+              </Text>
+              <Text fz={12} c={"dimmed"}>
+                {t("daily.wordSearch.levelsAdd")}
               </Text>
               <ol className={"m-0 grid list-none grid-cols-6 gap-1 p-0"}>
                 {tiers.map(({ seconds, points }, index) => (

@@ -1922,6 +1922,8 @@ export type TranslationSchema = {
         };
       };
       hidden: string;
+      levelsAdd: string;
+      playLevel: string;
     };
     subtitle: string;
     fetchError: string;

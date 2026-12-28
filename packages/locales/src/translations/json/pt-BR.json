@@ -1917,7 +1917,9 @@
           "rules": "6 palavras ocultas, em todas as direções"
         }
       },
-      "hidden": "{{count}} letras"
+      "hidden": "{{count}} letras",
+      "levelsAdd": "Jogue as três: cada dificuldade soma pontos no dia.",
+      "playLevel": "Jogar no {{level}}"
     },
     "subtitle": "Cinco jogos novos todo dia. Mesmo puzzle para todo mundo.",
     "fetchError": "Não foi possível carregar os desafios do dia.",
