@@ -1,0 +1,29 @@
+{
+  "source": "e897353aa3f927e55867d9dd191c209e550fd6ec",
+  "changesets": [
+    ".changeset/feed-right-rail-scroll.md",
+    ".changeset/word-search-medium.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[ebedcdc68a954223d1424e8f2ef80224644021d1...e897353aa3f927e55867d9dd191c209e550fd6ec]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/e897353aa3f927e55867d9dd191c209e550fd6ec",
+  "versions": {
+    "web": "1.62.3",
+    "mobile": "1.59.1"
+  }
+}
