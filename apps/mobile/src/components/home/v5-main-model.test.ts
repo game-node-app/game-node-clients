@@ -6,7 +6,6 @@ import {
   packHomeV5CaptureBlocks,
   rotateHomeV5CaptureBlocks,
   getHomeV5StarStates,
-  pickHomeV5Trending,
 } from "../../../../../packages/ui/src/components/home/v5/main/mainModel";
 
 describe("Home V5 main-column model", () => {
@@ -61,26 +60,6 @@ describe("Home V5 main-column model", () => {
     );
     expect(formatHomeV5CaptureMeta("@luna", null)).toBe("@luna");
     expect(formatHomeV5CaptureMeta("luna", "  ")).toBe("@luna");
-  });
-
-  it("splits trending entries into spotlight and covers", () => {
-    const items = [1, 2, 3, 4, 5];
-    expect(pickHomeV5Trending(items, 1, 3)).toEqual({
-      featured: [1],
-      covers: [2, 3, 4],
-    });
-    expect(pickHomeV5Trending(items, 1, 4)).toEqual({
-      featured: [1],
-      covers: [2, 3, 4, 5],
-    });
-    expect(pickHomeV5Trending(items, 0, 5)).toEqual({
-      featured: [],
-      covers: [1, 2, 3, 4, 5],
-    });
-    expect(pickHomeV5Trending(undefined, 1, 3)).toEqual({
-      featured: [],
-      covers: [],
-    });
   });
 
   it("never puts two portraits side by side", () => {

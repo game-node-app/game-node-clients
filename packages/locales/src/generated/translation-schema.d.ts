@@ -3715,7 +3715,6 @@ export type TranslationSchema = {
           title: string;
           exploreWeb: string;
           exploreMobile: string;
-          inLibrary: string;
         };
         captures: {
           title: string;
