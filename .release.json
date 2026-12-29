@@ -1,0 +1,28 @@
+{
+  "source": "bceeca6bad3090e746e3062eddaf94807bc5745b",
+  "changesets": [
+    ".changeset/word-search-levels.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[e897353aa3f927e55867d9dd191c209e550fd6ec...bceeca6bad3090e746e3062eddaf94807bc5745b]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/bceeca6bad3090e746e3062eddaf94807bc5745b",
+  "versions": {
+    "web": "1.63.0",
+    "mobile": "1.60.0"
+  }
+}
