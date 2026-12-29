@@ -1917,7 +1917,9 @@
           "rules": "6 hidden words, every direction"
         }
       },
-      "hidden": "{{count}} letters"
+      "hidden": "{{count}} letters",
+      "levelsAdd": "Play all three: each difficulty adds points to your day.",
+      "playLevel": "Play on {{level}}"
     },
     "subtitle": "Five new games every day. The same puzzle for everyone.",
     "fetchError": "Couldn't load the daily puzzles.",

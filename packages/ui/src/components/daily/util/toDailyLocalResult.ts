@@ -3,6 +3,32 @@ import type { DailyPlayResponseDto } from "@repo/wrapper/server";
 
 export type DailyPuzzleKind = "daily" | "weekly";
 
+/** A guest's play of one word search difficulty. */
+export interface DailyLocalLevel {
+  paths: number[][];
+  startedAt: string;
+  status: DailyPlayResponseDto.status;
+  attempts: number;
+  finishedAt: string | null;
+}
+
+/** The difficulties played on a device, including saves from before there were several. */
+export const dailyLocalLevels = (
+  result: DailyLocalResult | undefined,
+): NonNullable<DailyLocalResult["levels"]> => {
+  if (result?.levels) return result.levels;
+  if (!result?.difficulty || !result.startedAt) return {};
+  return {
+    [result.difficulty]: {
+      paths: result.paths ?? [],
+      startedAt: result.startedAt,
+      status: result.status,
+      attempts: result.attempts,
+      finishedAt: result.finishedAt,
+    },
+  };
+};
+
 /** A guest's play, kept on the device since the server saves nothing for guests. */
 export interface DailyLocalResult {
   puzzleId: number;
@@ -20,6 +46,8 @@ export interface DailyLocalResult {
   paths?: number[][];
   difficulty?: WordSearchDifficulty;
   startedAt?: string;
+  /** Word search only: each difficulty played; the fields above mirror one. */
+  levels?: Partial<Record<WordSearchDifficulty, DailyLocalLevel>>;
   /** Missing on entries saved before weekly challenges existed: those are daily. */
   kind?: DailyPuzzleKind;
 }
