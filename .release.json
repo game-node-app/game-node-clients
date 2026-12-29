@@ -1,0 +1,24 @@
+{
+  "source": "ac02671f0ffa0518a8bc045ae218c4be2667b27f",
+  "changesets": [
+    ".changeset/home-trending-even-covers.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[11e8bd7f500053bf7f146f83646422dbcaaee3db...ac02671f0ffa0518a8bc045ae218c4be2667b27f]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/ac02671f0ffa0518a8bc045ae218c4be2667b27f",
+  "versions": {
+    "web": "1.62.2"
+  }
+}
