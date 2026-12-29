@@ -44,18 +44,13 @@ function fitRail(rail: HTMLElement) {
  * Attach the returned ref to the sticky element, whose parent spans the feed.
  *
  * @param topOffset Where the column sticks while it fits, in pixels.
- * @param minTop How far up the column may move, in pixels. Keeps the first card
- * on screen, at the cost of what does not fit below it.
  * @param belowHeader For a topbar that covers the page (console header): the
  * column stays 16px below it and, instead of moving up under it, shows only the
  * cards that fit whole.
  */
 export function useFollowingRail(
   topOffset: number,
-  {
-    minTop = -Infinity,
-    belowHeader = false,
-  }: { minTop?: number; belowHeader?: boolean } = {},
+  { belowHeader = false }: { belowHeader?: boolean } = {},
 ) {
   const [rail, setRail] = useState<HTMLDivElement | null>(null);
 
@@ -71,12 +66,9 @@ export function useFollowingRail(
 
     const update = () => {
       const current = track.getBoundingClientRect().top;
-      const lowest = Math.max(
-        minTop,
-        Math.min(
-          topOffset,
-          window.innerHeight - rail.offsetHeight - BOTTOM_GAP,
-        ),
+      const lowest = Math.min(
+        topOffset,
+        window.innerHeight - rail.offsetHeight - BOTTOM_GAP,
       );
       top = Math.min(topOffset, Math.max(lowest, top + current - previous));
       previous = current;
@@ -98,7 +90,7 @@ export function useFollowingRail(
       window.removeEventListener("resize", update);
       observer?.disconnect();
     };
-  }, [rail, topOffset, minTop, belowHeader]);
+  }, [rail, topOffset, belowHeader]);
 
   return setRail;
 }

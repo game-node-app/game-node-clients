@@ -106,11 +106,7 @@ function FeedPageContent({
   // Reduced, the columns keep only the profile, captures, games and authors.
   const sideCards = useSideCards("gn-feed-extra-cards-hidden");
   const leftRailRef = useFollowingRail(24, { belowHeader: isConsole });
-  // Stops with the featured games title still on screen.
-  const rightRailRef = useFollowingRail(64, {
-    minTop: 16,
-    belowHeader: isConsole,
-  });
+  const rightRailRef = useFollowingRail(64, { belowHeader: isConsole });
   const extrasDuration = sideCards.animate ? SIDE_CARDS_TRANSITION.duration : 0;
   const [selectedCriteria, setSelectedCriteria] =
     useState<FeedPageCriteria>("all");

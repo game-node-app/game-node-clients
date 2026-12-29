@@ -130,7 +130,7 @@ export function useDailyWordSearch(puzzleId: number | undefined) {
 
   /**
    * Sends `cells` when they can be a word still to be found: spelling one of the
-   * listed words, or, on a hidden list, having the length of one.
+   * listed words, or having the length of a hidden one.
    */
   const select = (cells: number[]) => {
     const play = query.data;

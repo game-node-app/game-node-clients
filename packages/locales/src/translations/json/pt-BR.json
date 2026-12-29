@@ -1910,7 +1910,7 @@
         },
         "medium": {
           "name": "Médio",
-          "rules": "6 palavras, em todas as direções, até de trás pra frente"
+          "rules": "6 palavras, 3 delas ocultas e 3 de trás pra frente"
         },
         "hard": {
           "name": "Difícil",

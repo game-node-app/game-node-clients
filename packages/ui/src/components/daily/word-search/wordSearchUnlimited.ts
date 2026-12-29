@@ -24,6 +24,11 @@ const ANY: Direction[] = [
   ...DIAGONAL,
   ...DIAGONAL.map(([row, column]): Direction => [-row, -column]),
 ];
+/** Reads right to left, or straight up. */
+const isBackwards = ([row, column]: Direction) =>
+  column < 0 || (column === 0 && row < 0);
+/** Exact number of words written backwards; chance when absent. */
+const BACKWARDS: Partial<Record<WordSearchDifficulty, number>> = { medium: 3 };
 /** Same rules as the daily boards. */
 const DIRECTIONS: Record<WordSearchDifficulty, Direction[]> = {
   easy: STRAIGHT,
@@ -65,19 +70,30 @@ const place = (
   size: number,
   directions: Direction[],
   decoys: boolean,
+  backwards?: number,
 ) => {
   // The kinds take turns: any free spot would mostly pick the same one, as long
   // words have few diagonal positions.
   const turns = shuffle(KINDS.filter((kind) => directions.some(kind)));
   const pool = words.map((word) => word.letters).join("");
+  const reversed =
+    backwards === undefined
+      ? null
+      : new Set(shuffle(words).slice(0, backwards));
   const grid = Array.from({ length: size }, () => Array<string>(size).fill(""));
   // Longest first: they have the fewest possible positions.
-  for (const [turn, { letters }] of [...words]
+  for (const [turn, word] of [...words]
     .sort((a, b) => b.letters.length - a.letters.length)
     .entries()) {
+    const { letters } = word;
+    const allowed = reversed
+      ? directions.filter(
+          (direction) => isBackwards(direction) === reversed.has(word),
+        )
+      : directions;
     const spots = grid.flatMap((line, row) =>
       line.flatMap((_, column) =>
-        directions
+        allowed
           .filter(([dr, dc]) =>
             [...letters].every((letter, i) => {
               const cell = grid[row + dr * i]?.[column + dc * i];
@@ -128,6 +144,7 @@ export const createUnlimitedBoard = (
       size,
       DIRECTIONS[difficulty],
       difficulty !== "easy",
+      BACKWARDS[difficulty],
     );
     if (rows) return { theme, rows, words };
   }
