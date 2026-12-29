@@ -43,7 +43,7 @@ function SuggestionCover({ game, layout }: SuggestionCoverProps) {
       decoding={"async"}
       className={cn(
         "shrink-0 rounded-sm object-cover",
-        layout === "web" ? "h-[68px] w-[50px]" : "h-[62px] w-[46px]",
+        layout === "web" ? "h-[88px] w-[66px]" : "h-[62px] w-[46px]",
       )}
     />
   );
@@ -81,7 +81,7 @@ function SuggestionTile({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
         mobile
           ? "w-full rounded-lg bg-transparent p-0"
-          : "flex-1 self-stretch rounded-lg bg-paper-8 py-2.5 pl-[10px] pr-3 transition-colors hover:bg-paper-4",
+          : "w-full rounded-lg bg-transparent p-2 transition-colors hover:bg-paper-4",
       )}
     >
       <SuggestionCover game={game} layout={layout} />
@@ -280,21 +280,30 @@ export function HomeV5WhatToPlay({ layout }: HomeV5WhatToPlayProps) {
 
         <div
           className={cn(
-            "flex w-full overflow-hidden",
+            "flex overflow-hidden",
             mobile
-              ? "flex-col"
-              : "items-stretch gap-3 2xl:w-auto 2xl:min-w-0 2xl:flex-1",
+              ? "w-full flex-col"
+              : "-mx-2 w-auto items-stretch 2xl:min-w-0 2xl:flex-1",
           )}
         >
           {tiles.map(({ game, reason, meta }) => (
-            <SuggestionTile
+            // Columns split by a rule, not boxed: the section is already a card.
+            <div
               key={game.id}
-              game={game}
-              reason={reason}
-              meta={meta}
-              layout={layout}
-              onClick={() => setInitial({ step: "result", gameId: game.id })}
-            />
+              className={cn(
+                "flex min-w-0",
+                !mobile &&
+                  "flex-1 border-0 border-l border-solid border-line px-2 first:border-l-0 first:pl-0 last:pr-0",
+              )}
+            >
+              <SuggestionTile
+                game={game}
+                reason={reason}
+                meta={meta}
+                layout={layout}
+                onClick={() => setInitial({ step: "result", gameId: game.id })}
+              />
+            </div>
           ))}
         </div>
 
