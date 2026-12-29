@@ -2163,18 +2163,9 @@
         "same": "No change"
       },
       "you": "You",
-      "openSpot": "Open spot",
-      "openSpotHint": "Play today to get in",
       "loadMore": "Load more",
       "showing": "Showing {{from}}–{{to}} of {{total}} players",
       "yourPosition": "Your position",
-      "emptyTable": "No one beyond the podium yet. Further positions will show up here.",
-      "early": {
-        "title": "Still early: {{count}} players scored today",
-        "titleOne": "Still early: {{count}} player scored today",
-        "description": "Today's ranking resets at 00:00 (BRT). Play the Daily to make the podium.",
-        "action": "Play the Daily"
-      },
       "scoring": {
         "title": "How scoring works",
         "intro": "Cover, Artwork and Keywords: fewer attempts, more points.",
@@ -2186,24 +2177,12 @@
         "attempt6": "6th",
         "notSolved": "Not solved",
         "specs": "Specs (10 lives): 0.6 points per remaining life, from 6 to 0.6.",
-        "footer": "Skipping counts as an attempt. Archive plays don't count. +2 bonus for each day with all 4 modes solved.",
+        "footer": "Skipping counts as an attempt. Archive plays don't count. +2 bonus for each day with every mode solved.",
         "notSolvedPoints": "0 pts",
         "wordSearch": "Word search scores by time: up to 1:00 is 6 points, 1:30 is 5, 2:00 is 4, 3:00 is 3, 5:00 is 2 and slower is 1. Medium takes 1 point off and easy takes 2, never below 1."
       },
       "summary": {
-        "title": {
-          "today": "Your summary for today",
-          "week": "Your summary for the week",
-          "month": "Your summary for the month",
-          "all": "Your all-time summary"
-        },
-        "position": "Position",
-        "points": "Points",
-        "streak": "Streak",
-        "bestStreak": "Best streak",
-        "streakValue": "{{count}}d",
-        "gap": "{{points}} pts to the top 100.",
-        "empty": "You have no counted result in this list yet. Play today's Daily to get in."
+        "gap": "{{points}} pts to the top 100."
       },
       "guestWarning": {
         "title": "Sign in before finishing to earn points",
@@ -2235,7 +2214,24 @@
         "see": "See ranking",
         "imported": "This result was finished before you signed in",
         "importedDescription": "Guest plays don't score in the ranking. Sign in before playing today's Daily to earn points."
-      }
+      },
+      "standing": {
+        "title": "You are #{{position}} with {{points}}",
+        "empty": "You haven't scored in this list yet",
+        "ahead": "{{points}} ahead of {{name}}.",
+        "behind": "{{points}} behind {{name}}.",
+        "tied": "Tied with {{name}}.",
+        "pending": "You still have modes to play today.",
+        "done": "You've played every mode today.",
+        "play": "Play today's"
+      },
+      "few": {
+        "none": "No one has scored in this list yet.",
+        "one": "Only {{count}} player in this list so far. Invite the people you play with.",
+        "many": "Only {{count}} players in this list so far. Invite the people you play with."
+      },
+      "openSpot": "Open spot",
+      "openSpotHint": "Play today to get in"
     },
     "weekly": {
       "section": "Weekly",

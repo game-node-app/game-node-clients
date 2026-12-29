@@ -2167,18 +2167,9 @@ export type TranslationSchema = {
         same: string;
       };
       you: string;
-      openSpot: string;
-      openSpotHint: string;
       loadMore: string;
       showing: string;
       yourPosition: string;
-      emptyTable: string;
-      early: {
-        title: string;
-        titleOne: string;
-        description: string;
-        action: string;
-      };
       scoring: {
         title: string;
         intro: string;
@@ -2195,19 +2186,7 @@ export type TranslationSchema = {
         wordSearch: string;
       };
       summary: {
-        title: {
-          today: string;
-          week: string;
-          month: string;
-          all: string;
-        };
-        position: string;
-        points: string;
-        streak: string;
-        bestStreak: string;
-        streakValue: string;
         gap: string;
-        empty: string;
       };
       guestWarning: {
         title: string;
@@ -2240,6 +2219,23 @@ export type TranslationSchema = {
         imported: string;
         importedDescription: string;
       };
+      standing: {
+        title: string;
+        empty: string;
+        ahead: string;
+        behind: string;
+        tied: string;
+        pending: string;
+        done: string;
+        play: string;
+      };
+      few: {
+        none: string;
+        one: string;
+        many: string;
+      };
+      openSpot: string;
+      openSpotHint: string;
     };
     weekly: {
       section: string;
