@@ -1,0 +1,24 @@
+{
+  "source": "11e8bd7f500053bf7f146f83646422dbcaaee3db",
+  "changesets": [
+    ".changeset/home-what-to-play-flat.md"
+  ],
+  "apps": [
+    "web"
+  ],
+  "filters": [
+    "--filter=...[c27e4dfc54faed6261cfac39e4e9bc5eb9a3c755...11e8bd7f500053bf7f146f83646422dbcaaee3db]",
+    "--filter=web..."
+  ],
+  "bumps": {
+    "web": "patch"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": false,
+  "ref": "releases/11e8bd7f500053bf7f146f83646422dbcaaee3db",
+  "versions": {
+    "web": "1.62.1"
+  }
+}
