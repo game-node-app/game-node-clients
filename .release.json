@@ -1,0 +1,31 @@
+{
+  "source": "e44cd33ac5fb169951bb65b887de55195a6a9d87",
+  "changesets": [
+    ".changeset/daily-help-archive.md",
+    ".changeset/explore-social.md",
+    ".changeset/screens-refresh.md",
+    ".changeset/xbox-mobile-home.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[bceeca6bad3090e746e3062eddaf94807bc5745b...e44cd33ac5fb169951bb65b887de55195a6a9d87]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/e44cd33ac5fb169951bb65b887de55195a6a9d87",
+  "versions": {
+    "web": "1.64.0",
+    "mobile": "1.61.0"
+  }
+}
