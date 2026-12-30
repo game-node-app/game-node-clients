@@ -2336,6 +2336,179 @@
       "judge": "Judge yesterday's answers",
       "choose": "Pick the answer you'd be ashamed of",
       "or": "or"
+    },
+    "duel": {
+      "title": "Word search duel",
+      "section": "Against a friend",
+      "unranked": "Unranked",
+      "description": "The same board for both of you. Find every word first and use cards to get in the way.",
+      "rules": "Each word found earns a card: the harder the word, the stronger the card.",
+      "create": "Challenge a friend",
+      "again": "New duel",
+      "signIn": "Sign in to play a duel.",
+      "signInAction": "Sign in",
+      "notFound": "We couldn't find this duel.",
+      "unavailable": "This invite is no longer available.",
+      "invitedBy": "{{name}} challenged you to a duel.",
+      "join": "Accept challenge",
+      "waiting": "Call a friend to take the other seat.",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "confirm": "You are facing {{name}}. Both of you have to confirm.",
+      "ready": "I'm ready",
+      "readyDone": "Confirmed",
+      "cancel": "Cancel duel",
+      "starting": "The match starts in",
+      "you": "You",
+      "opponent": "Opponent",
+      "opponentCards_zero": "opponent has no cards",
+      "opponentCards_one": "opponent holds {{count}} card",
+      "opponentCards_other": "opponent holds {{count}} cards",
+      "hand": "Tap a card to play it",
+      "handEmpty": "Find a word to earn a card.",
+      "discardPrompt": "Hand full: pick a card to discard.",
+      "cooldown": "Next card in {{seconds}} s",
+      "incoming": "{{card}} incoming!",
+      "blocked": "Your shield blocked an attack.",
+      "shielded": "Shield up.",
+      "leave": "End",
+      "cards": {
+        "fog": {
+          "name": "Fog",
+          "effect": "Covers a quarter of your opponent's grid for 5 s",
+          "received": "Fog on your grid"
+        },
+        "hint": {
+          "name": "Hint",
+          "effect": "Shows the first letter of one of your hidden words",
+          "received": "Hint revealed"
+        },
+        "freeze": {
+          "name": "Freeze",
+          "effect": "Blocks your opponent's selection for 3 s",
+          "received": "You are frozen"
+        },
+        "blank": {
+          "name": "Blank list",
+          "effect": "Hides your opponent's names for 10 s",
+          "received": "Your list was blanked"
+        },
+        "shield": {
+          "name": "Shield",
+          "effect": "Stops the next attack",
+          "received": "Shield up"
+        },
+        "shuffle": {
+          "name": "Shuffle",
+          "effect": "Moves the words your opponent still has to find",
+          "received": "Your board was shuffled"
+        },
+        "antidote": {
+          "name": "Antidote",
+          "effect": "Removes the effect on you",
+          "received": "Effect removed"
+        },
+        "compass": {
+          "name": "Compass",
+          "effect": "Lights up where a missing word starts",
+          "received": "Start revealed"
+        },
+        "spin": {
+          "name": "Spin",
+          "effect": "Turns your opponent's grid upside down for 8 s",
+          "received": "Your grid spun around"
+        },
+        "mirror": {
+          "name": "Mirror",
+          "effect": "Sends the next attack back",
+          "received": "Mirror up"
+        }
+      },
+      "result": {
+        "won": "You won!",
+        "lost": "You lost",
+        "draw": "Draw"
+      },
+      "reason": {
+        "words": "Every word was found.",
+        "time": "Time is up.",
+        "forfeit": "Walkover: a player quit or left the screen."
+      },
+      "wrongLine": "Wrong line · wait {{seconds}}s",
+      "errors": {
+        "frozen": "You are frozen.",
+        "penalized": "Wrong line. Wait a moment before trying again.",
+        "cooling-down": "Wait before using another card.",
+        "protected": "Your opponent is protected for a few seconds.",
+        "no-hint": "There is no hidden word to reveal.",
+        "shield-up": "You already have a defense up.",
+        "discard-first": "Discard a card first.",
+        "full": "This duel already has two players.",
+        "closed": "This duel is over.",
+        "in-another-duel": "Finish your running duel first.",
+        "no-target": "No word left to reveal.",
+        "no-effect": "Nothing is affecting you."
+      },
+      "linkLabel": "Invite link",
+      "share": "Share",
+      "cardsTitle": "Cards in play",
+      "expiresIn": "Invite expires in {{time}}",
+      "notReady": "Not confirmed yet",
+      "invited": "Invited",
+      "waitingYou": "Waiting for you",
+      "emptySeat": "Waiting to join",
+      "headline": "Who finds them first?",
+      "note": "You both need an account. It doesn't count for the ranking.",
+      "steps": {
+        "invite": "Send the invite link to a friend.",
+        "confirm": "Both confirm and the board opens.",
+        "play": "Find words, earn cards and get in their way. You have 5 minutes."
+      },
+      "kinds": {
+        "attack": "Attack",
+        "defense": "Defense",
+        "help": "Help",
+        "joker": "Joker"
+      },
+      "youPlayed": "You played {{card}} on {{name}}",
+      "theyPlayed": "{{name}} played {{card}}!",
+      "sound": "Duel sounds",
+      "backToDaily": "Back to Daily",
+      "yourWords": "You found {{found}} of {{total}}",
+      "history": {
+        "title": "Your duels",
+        "record": "{{won}} W · {{lost}} L · {{draw}} D",
+        "empty": "Your finished duels show up here.",
+        "won": "Win",
+        "lost": "Loss",
+        "draw": "Draw",
+        "more": "Show all",
+        "less": "Show less"
+      },
+      "mirrored": "Your mirror sent an attack back.",
+      "cameBack": "Your {{card}} came back at you!",
+      "mirrorUp": "Mirror up.",
+      "difficulty": "Difficulty",
+      "grid": "Grid size",
+      "levels": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "levelHints": {
+        "easy": "Words read forwards, most of them named.",
+        "medium": "Diagonals, backwards words and hidden names.",
+        "hard": "Every direction, many backwards and hidden names."
+      },
+      "opponentAway": "{{name}} left the screen. You win by walkover in {{seconds}} s",
+      "leftTitle": "You left the duel",
+      "leftWarning": "Come back within 10 seconds or your opponent wins by walkover.",
+      "comeBack": "Back to the duel",
+      "confirmShort": "Confirm",
+      "leaveHint": "Tap Confirm to end it. You lose the duel.",
+      "reconnecting": "Connection lost. Reconnecting…",
+      "loadFailed": "The duel could not be loaded. Check your connection.",
+      "retry": "Try again"
     }
   },
   "errors": {

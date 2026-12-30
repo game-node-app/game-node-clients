@@ -1,6 +1,9 @@
 import React from "react";
 import { useRouter } from "next/router";
 import { GetServerSidePropsContext } from "next";
+import { Button } from "@mantine/core";
+import { IconSwords } from "@tabler/icons-react";
+import Link from "next/link";
 import { useTranslation } from "@repo/locales";
 import { DailyMode, DailyPlayView, isDailyMode } from "@repo/ui";
 import { OpenGraph } from "@/components/general/OpenGraph";
@@ -22,6 +25,18 @@ const DailyModePage = () => {
         title={`${t(`daily.modes.${mode}.name`)} - GameNode Daily`}
         description={t(`daily.modes.${mode}.description`)}
       />
+      {/* A second entry, next to the puzzle; the Daily hub has its own. */}
+      {mode === "word-search" && (
+        <Button
+          component={Link}
+          href={"/daily/duel"}
+          variant={"default"}
+          className={"mb-4 self-center"}
+          leftSection={<IconSwords size={16} />}
+        >
+          {t("daily.duel.create")}
+        </Button>
+      )}
       <DailyPlayView mode={mode} puzzleId={puzzleId} />
     </>
   );

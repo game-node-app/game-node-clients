@@ -2341,6 +2341,179 @@ export type TranslationSchema = {
       choose: string;
       or: string;
     };
+    duel: {
+      title: string;
+      section: string;
+      unranked: string;
+      description: string;
+      rules: string;
+      create: string;
+      again: string;
+      signIn: string;
+      signInAction: string;
+      notFound: string;
+      unavailable: string;
+      invitedBy: string;
+      join: string;
+      waiting: string;
+      copy: string;
+      copied: string;
+      confirm: string;
+      ready: string;
+      readyDone: string;
+      cancel: string;
+      starting: string;
+      you: string;
+      opponent: string;
+      opponentCards_zero: string;
+      opponentCards_one: string;
+      opponentCards_other: string;
+      hand: string;
+      handEmpty: string;
+      discardPrompt: string;
+      cooldown: string;
+      incoming: string;
+      blocked: string;
+      shielded: string;
+      leave: string;
+      cards: {
+        fog: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        hint: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        freeze: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        blank: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        shield: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        shuffle: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        antidote: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        compass: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        spin: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+        mirror: {
+          name: string;
+          effect: string;
+          received: string;
+        };
+      };
+      result: {
+        won: string;
+        lost: string;
+        draw: string;
+      };
+      reason: {
+        words: string;
+        time: string;
+        forfeit: string;
+      };
+      wrongLine: string;
+      errors: {
+        frozen: string;
+        penalized: string;
+        "cooling-down": string;
+        protected: string;
+        "no-hint": string;
+        "shield-up": string;
+        "discard-first": string;
+        full: string;
+        closed: string;
+        "in-another-duel": string;
+        "no-target": string;
+        "no-effect": string;
+      };
+      linkLabel: string;
+      share: string;
+      cardsTitle: string;
+      expiresIn: string;
+      notReady: string;
+      invited: string;
+      waitingYou: string;
+      emptySeat: string;
+      headline: string;
+      note: string;
+      steps: {
+        invite: string;
+        confirm: string;
+        play: string;
+      };
+      kinds: {
+        attack: string;
+        defense: string;
+        help: string;
+        joker: string;
+      };
+      youPlayed: string;
+      theyPlayed: string;
+      sound: string;
+      backToDaily: string;
+      yourWords: string;
+      history: {
+        title: string;
+        record: string;
+        empty: string;
+        won: string;
+        lost: string;
+        draw: string;
+        more: string;
+        less: string;
+      };
+      mirrored: string;
+      cameBack: string;
+      mirrorUp: string;
+      difficulty: string;
+      grid: string;
+      levels: {
+        easy: string;
+        medium: string;
+        hard: string;
+      };
+      levelHints: {
+        easy: string;
+        medium: string;
+        hard: string;
+      };
+      opponentAway: string;
+      leftTitle: string;
+      leftWarning: string;
+      comeBack: string;
+      confirmShort: string;
+      leaveHint: string;
+      reconnecting: string;
+      loadFailed: string;
+      retry: string;
+    };
   };
   errors: {
     comeBackSoon: string;

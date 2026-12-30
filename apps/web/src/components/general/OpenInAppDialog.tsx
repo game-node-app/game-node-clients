@@ -30,6 +30,8 @@ const EXCLUDED_ROUTES = [
   "/connections/callback/[type]",
   // Full-screen flow: the drawer would cover its action bar.
   "/wizard/init",
+  // A running duel: the drawer would cover the board and the hand.
+  "/daily/duel/[id]",
 ];
 
 /**

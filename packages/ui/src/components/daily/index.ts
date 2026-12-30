@@ -3,6 +3,7 @@
  */
 
 export * from "./cards/index";
+export * from "./duel/index";
 export * from "./guess/index";
 export * from "./hint/index";
 export * from "./hooks/index";
