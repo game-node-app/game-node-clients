@@ -30,6 +30,7 @@ export type WordSearchDuelDto = {
     reason: WordSearchDuelDto.reason | null;
     mirrored: boolean;
     reflectedAt: string | null;
+    penaltyUntil: string | null;
     difficulty: WordSearchDuelDto.difficulty;
     size: number;
 };

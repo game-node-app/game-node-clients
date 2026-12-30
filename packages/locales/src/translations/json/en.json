@@ -2412,8 +2412,10 @@
         "time": "Time is up.",
         "forfeit": "Walkover: a player quit or left the screen."
       },
+      "wrongLine": "Wrong line · wait {{seconds}}s",
       "errors": {
         "frozen": "You are frozen.",
+        "penalized": "Wrong line. Wait a moment before trying again.",
         "cooling-down": "Wait before using another card.",
         "protected": "Your opponent is protected for a few seconds.",
         "no-hint": "There is no hidden word to reveal.",

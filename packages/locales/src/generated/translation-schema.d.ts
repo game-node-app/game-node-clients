@@ -2416,8 +2416,10 @@ export type TranslationSchema = {
         time: string;
         forfeit: string;
       };
+      wrongLine: string;
       errors: {
         frozen: string;
+        penalized: string;
         "cooling-down": string;
         protected: string;
         "no-hint": string;

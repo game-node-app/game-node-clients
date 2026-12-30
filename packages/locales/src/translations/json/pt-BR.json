@@ -2412,8 +2412,10 @@
         "time": "O tempo acabou.",
         "forfeit": "Vitória por W.O.: desistência ou saída da tela."
       },
+      "wrongLine": "Linha errada · espere {{seconds}}s",
       "errors": {
         "frozen": "Você está congelado.",
+        "penalized": "Linha errada. Espere um pouco para tentar de novo.",
         "cooling-down": "Espere para usar outra carta.",
         "protected": "O adversário está protegido por alguns segundos.",
         "no-hint": "Não há palavra oculta para revelar.",

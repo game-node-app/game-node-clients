@@ -71,6 +71,10 @@ const DuelMatch = ({
   const running = !!effect && now >= from && now < until;
   const active = running ? effect.card : undefined;
   const frozen = active === "freeze";
+  // Seconds left of the wait a wrong line costs.
+  const penalty = duel.penaltyUntil
+    ? Math.max(0, Math.ceil((Date.parse(duel.penaltyUntil) - now) / 1000))
+    : 0;
   const spun = active === "spin";
   const secondsLeft = (time: number) => Math.ceil((time - now) / 1000);
   const clock = Math.max(0, secondsLeft(Date.parse(duel.endsAt!)));
@@ -233,9 +237,9 @@ const DuelMatch = ({
                 className={cn(
                   "relative w-[min(100cqw,calc(100cqh-36px))]",
                   incoming && classes.shake,
-                  frozen && "pointer-events-none",
+                  (frozen || penalty > 0) && "pointer-events-none",
                 )}
-                aria-disabled={frozen || undefined}
+                aria-disabled={frozen || penalty > 0 || undefined}
               >
                 <DailyWordSearchGrid
                   animateShuffle
@@ -293,6 +297,16 @@ const DuelMatch = ({
                           })
                         : t(`daily.duel.cards.${effect.card}.received`)}
                       {running && ` · ${secondsLeft(until)}s`}
+                    </Text>
+                  )}
+                  {penalty > 0 && !(incoming || running) && (
+                    <Text
+                      fz={13}
+                      fw={700}
+                      ta={"center"}
+                      className={"bg-body py-1"}
+                    >
+                      {t("daily.duel.wrongLine", { seconds: penalty })}
                     </Text>
                   )}
                 </div>

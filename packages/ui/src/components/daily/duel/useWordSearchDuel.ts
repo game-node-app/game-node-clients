@@ -27,6 +27,7 @@ const cardRequest = (card: DuelCard) => ({
 const ERROR_CODES = [
   "frozen",
   "cooling-down",
+  "penalized",
   "protected",
   "no-hint",
   "shield-up",
