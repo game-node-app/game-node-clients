@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, BillingService } from "@repo/wrapper/server";
 import { authClient } from "#@/components/auth/authClient";
-import { PROJECT_CONTEXT } from "#@/util/projectContext";
 import { getSupporterStatusQueryKey } from "#@/components/supporter/hooks/supporterQueryKeys";
 import {
   AppThemeProvider,
@@ -56,9 +55,7 @@ export function SupporterThemeProvider(props: Props) {
       {...props}
       restoreUnverifiedPreference={isStartup && !hasVerdict}
       hasSupporterThemeAccess={
-        // TEMP-SUPPORTER-PREVIEW: do not commit (debugUserId is dev-only)
-        !!PROJECT_CONTEXT?.debugUserId ||
-        (!!userId && !billingUnauthorized && entitlement.data === true)
+        !!userId && !billingUnauthorized && entitlement.data === true
       }
     />
   );

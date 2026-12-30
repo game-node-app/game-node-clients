@@ -1,16 +1,20 @@
 import {
-  GameFigureImage,
   GameRating,
   getLocalizedCollectionEntryStatusName,
+  ImageSize,
   useCollectionEntry,
   useGame,
   useReviewForUserIdAndGameId,
 } from "#@/components";
+import {
+  GAME_COVER_PLACEHOLDER,
+  useGameCoverImage,
+} from "#@/components/game/hooks/useGameCoverImage";
 import { buildPresenterComponent } from "#@/context";
 import { isNotFoundApiError, Link } from "#@/util";
 import { Badge, Group, Skeleton, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { JournalEntryStatusDto } from "@repo/wrapper/server";
+import { Game, JournalEntryStatusDto } from "@repo/wrapper/server";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useMemo } from "react";
 
@@ -52,6 +56,22 @@ function useJournalOverviewItem(userId: string, item: JournalEntryStatusDto) {
   return { collectionEntryQuery, gameQuery, reviewQuery, platformNames };
 }
 
+const JournalOverviewCover = ({ game }: { game: Game }) => {
+  const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG);
+
+  return (
+    <img
+      src={src ?? GAME_COVER_PLACEHOLDER}
+      onError={onError}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      data-slot="game-cover"
+      className="aspect-[264/354] w-full rounded-sm object-cover"
+    />
+  );
+};
+
 const DEFAULT_JournalOverviewItem = ({
   userId,
   item,
@@ -80,10 +100,7 @@ const DEFAULT_JournalOverviewItem = ({
           {targetDay}
         </span>
         <div className="w-14 shrink-0">
-          <GameFigureImage
-            game={gameQuery.data}
-            linkProps={{ onClick: (event) => event.preventDefault() }}
-          />
+          <JournalOverviewCover game={gameQuery.data} />
         </div>
         <div className="flex min-w-0 grow flex-col items-start gap-1.5">
           <Text className="w-full truncate font-bold text-foreground">
