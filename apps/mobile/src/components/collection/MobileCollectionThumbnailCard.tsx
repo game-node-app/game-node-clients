@@ -12,6 +12,7 @@ import {
   Title,
 } from "@mantine/core";
 import { useClipboard, useDisclosure } from "@mantine/hooks";
+import { useTranslation } from "@repo/locales";
 import {
   CollectionCreateOrUpdateModal,
   CollectionRemoveModal,
@@ -34,6 +35,7 @@ const ITEMS_LIMIT = 9;
 const MobileCollectionThumbnailCard = ({
   collectionId,
 }: CollectionThumbnailCardProps) => {
+  const { t } = useTranslation();
   const router = useIonRouter();
   const ownUserId = useUserId();
   const clipboardManager = useClipboard();
@@ -86,7 +88,7 @@ const MobileCollectionThumbnailCard = ({
           leftSection={<IconPencil size={20} />}
           onClick={collectionEditUtils.open}
         >
-          Edit Collection
+          {t("actions.edit")}
         </Menu.Item>
         <Menu.Item
           leftSection={<IconBrandTelegram size={20} />}
@@ -96,19 +98,19 @@ const MobileCollectionThumbnailCard = ({
             );
             await Share.share({
               url: `https://${window.location.host}${targetHref}`,
-              text: `Check out my ${collection?.name} collection on GameNode!`,
-              dialogTitle: "Share your collection with friends!",
+              text: t("collection.share.text", { name: collection?.name }),
+              dialogTitle: t("collection.share.title"),
             });
           }}
         >
-          Share
+          {t("actions.share")}
         </Menu.Item>
         <Menu.Item
           className={"text-status-danger-text"}
           leftSection={<IconTrash size={20} />}
           onClick={collectionRemoveUtils.open}
         >
-          Delete
+          {t("actions.delete")}
         </Menu.Item>
       </Menu.Dropdown>
       <Stack
@@ -144,7 +146,7 @@ const MobileCollectionThumbnailCard = ({
         >
           {isEmpty && (
             <Text className={"col-span-12 text-center"}>
-              This collection is empty.
+              {t("collection.emptyCard")}
             </Text>
           )}
           {games?.slice(0, ITEMS_LIMIT).map((game, i) => {
@@ -177,7 +179,7 @@ const MobileCollectionThumbnailCard = ({
             >
               <Center className={"w-full h-full p-4"}>
                 <Text className={"text-xl text-wrap text-center"}>
-                  {remainingItemsCapped} more
+                  +{remainingItemsCapped}
                 </Text>
               </Center>
             </Box>

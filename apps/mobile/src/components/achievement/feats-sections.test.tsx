@@ -485,7 +485,7 @@ describe("FeatsEvents", () => {
     expect(screen.getByText("Evento ativo")).toBeTruthy();
     expect(screen.getByText("Prêmios GameNode 2025")).toBeTruthy();
     expect(screen.getByText("Evento encerrado")).toBeTruthy();
-    expect(screen.getByText("Obtida · +30 XP")).toBeTruthy();
+    expect(screen.getByText("Obtido · +30 XP")).toBeTruthy();
     expect(screen.queryByText("Evento aposentado")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /Eventos passados/ }));
@@ -648,7 +648,7 @@ describe("FeatsFilters and FeatsSection", () => {
       </>,
     );
 
-    expect(screen.getByRole("heading", { name: "Obtidas" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Obtidos" })).toBeTruthy();
     expect(screen.getByText("10 feitos")).toBeTruthy();
     expect(
       screen.getByRole("heading", { name: "Ainda não obtidas" }),

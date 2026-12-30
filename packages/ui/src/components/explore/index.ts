@@ -3,7 +3,8 @@
  */
 
 export * from "./ExploreTrendingGames";
+export * from "./community/index";
+export * from "./hero/index";
 export * from "./hooks/index";
-export * from "./shelf/index";
 export * from "./util/index";
 export * from "./view/index";

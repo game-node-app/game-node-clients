@@ -5,6 +5,7 @@ import {
   useProgressiveRender,
 } from "#@/components";
 import { Stack } from "@mantine/core";
+import { useTranslation } from "@repo/locales";
 import {
   JournalAchievementsGameGroup,
   JournalAchievementsYearGroup,
@@ -26,6 +27,7 @@ type Row =
  * rendered progressively as the user scrolls.
  */
 const JournalAchievementsDetailedLayoutView = ({ userId, groups }: Props) => {
+  const { t } = useTranslation();
   const rows = useMemo(() => {
     const rows: Row[] = [];
     for (const yearGroup of groups) {
@@ -67,7 +69,9 @@ const JournalAchievementsDetailedLayoutView = ({ userId, groups }: Props) => {
               <JournalYearHeader
                 key={row.key}
                 year={row.year}
-                subtitle={`${row.totalObtained} achievements`}
+                subtitle={t("journal.achievements.count", {
+                  count: row.totalObtained,
+                })}
               />
             );
           case "month":

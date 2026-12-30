@@ -36,7 +36,7 @@ const ExploreFilters = ({
 
   return (
     <Flex
-      className={"w-full items-center gap-2 md:items-start"}
+      className={"w-full items-center gap-3 border-b border-line md:items-start"}
       wrap={"nowrap"}
     >
       <ExplorePeriodSelectPresenter
@@ -53,7 +53,7 @@ const ExploreFilters = ({
       />
       <div
         aria-hidden
-        className={"h-5 w-px shrink-0 bg-foreground/15 md:mt-1.5"}
+        className={"h-5 w-px shrink-0 bg-foreground/15 md:mt-2.5"}
       />
       <ExploreGenreChips
         className={"min-w-0 flex-1"}

@@ -3,5 +3,6 @@
  */
 
 export * from "./exploreValue";
+export * from "./genreCharts";
 export * from "./trendingGenres";
 export * from "./trendingShelf";

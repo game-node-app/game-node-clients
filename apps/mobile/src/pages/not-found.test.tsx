@@ -35,6 +35,8 @@ vi.mock("@repo/locales", () => ({
 }));
 
 vi.mock("@repo/ui", () => ({
+  cn: (...values: unknown[]) => values.filter(Boolean).join(" "),
+  useAppExperience: () => "default",
   NotFoundView: ({
     homeHref,
     searchHref,

@@ -3,30 +3,24 @@ import {
   CenteredLoading,
   JournalAchievementsCompactLayoutView,
   JournalAchievementsEmpty,
+  JournalAchievementsSummary,
   useJournalObtainedAchievements,
   useOnMobile,
   UserAvatarWithLevelInfo,
   useUserId,
 } from "#@/components";
 import { JournalAchievementsDetailedLayoutView } from "#@/components/journal/achievement/JournalAchievementsDetailedLayoutView";
-import { cn } from "#@/util";
 import {
   ActionIcon,
-  Box,
-  Divider,
   Flex,
   Group,
   Popover,
+  SegmentedControl,
   Stack,
   Text,
-  Tooltip,
 } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import {
-  IconBaselineDensityMedium,
-  IconBaselineDensitySmall,
-  IconQuestionMark,
-} from "@tabler/icons-react";
+import { IconInfoCircle } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
 
 interface Props {
@@ -83,63 +77,63 @@ const JournalObtainedAchievementsView = ({
         </Flex>
       )}
       {isEmpty && <JournalAchievementsEmpty userId={userId} />}
-      <Flex
-        className={"justify-between mb-2"}
+      {!isEmpty && (
+        <JournalAchievementsSummary groups={achievementGroups?.years || []} />
+      )}
+      <Group
+        gap={"xs"}
+        justify={"flex-end"}
+        wrap={"nowrap"}
+        className={"my-2"}
         display={isEmpty ? "none" : undefined}
       >
-        <Popover position={"bottom"}>
+        <SegmentedControl
+          size={"xs"}
+          className={"grow sm:grow-0"}
+          value={layout}
+          onChange={(value) => setLayout(value as "compact" | "detailed")}
+          data={[
+            { value: "compact", label: t("view.compact") },
+            { value: "detailed", label: t("view.detailed") },
+          ]}
+        />
+        <Popover position={"bottom-end"}>
           <Popover.Target>
-            <ActionIcon className={cn(isOwnJournal ? "visible" : "invisible")}>
-              <IconQuestionMark />
+            <ActionIcon
+              variant={"default"}
+              size={"lg"}
+              aria-label={t("journal.achievements.helpLabel")}
+            >
+              <IconInfoCircle size={18} />
             </ActionIcon>
           </Popover.Target>
           <Popover.Dropdown>
-            <Box className={"w-full max-w-60"}>
-              <Text className={"text-wrap"}>
-                {t("journal.achievements.description")}
+            <Stack className={"w-full max-w-60 gap-2"}>
+              {isOwnJournal && (
+                <>
+                  <Text className={"text-sm"}>
+                    {t("journal.achievements.description")}
+                  </Text>
+                  <Text className={"text-sm text-dimmed"}>
+                    {t("journal.achievements.autoUpdate")}
+                  </Text>
+                  <Text className={"text-sm text-dimmed"}>
+                    {t("journal.achievements.updateNote")}
+                  </Text>
+                </>
+              )}
+              <Text className={"text-sm"}>
+                {t("journal.achievements.tipLabel")}
+                {t("journal.achievements.tipAction", {
+                  action: onMobile
+                    ? t("journal.achievements.tap")
+                    : t("journal.achievements.hover"),
+                })}
               </Text>
-              <Text className={"text-sm text-dimmed text-wrap"}>
-                {t("journal.achievements.autoUpdate")}
-              </Text>
-              <Text className={"text-dimmed text-sm"}>
-                {t("journal.achievements.updateNote")}
-              </Text>
-            </Box>
+            </Stack>
           </Popover.Dropdown>
         </Popover>
-        <Group wrap={"nowrap"} gap={"xs"}>
-          <Tooltip label={t("view.compact")} position={"bottom"}>
-            <ActionIcon
-              size={"md"}
-              onClick={() => setLayout("compact")}
-              variant={layout === "compact" ? "filled" : "outline"}
-            >
-              <IconBaselineDensitySmall />
-            </ActionIcon>
-          </Tooltip>
-          <Divider orientation={"vertical"} />
-          <Tooltip label={t("view.detailed")} position={"bottom"}>
-            <ActionIcon
-              size={"md"}
-              onClick={() => setLayout("detailed")}
-              variant={layout === "detailed" ? "filled" : "outline"}
-            >
-              <IconBaselineDensityMedium />
-            </ActionIcon>
-          </Tooltip>
-        </Group>
-      </Flex>
-      <Text
-        className={"text-start text-sm text-dimmed"}
-        display={isEmpty ? "none" : undefined}
-      >
-        {t("journal.achievements.tipLabel")}
-        {t("journal.achievements.tipAction", {
-          action: onMobile
-            ? t("journal.achievements.tap")
-            : t("journal.achievements.hover"),
-        })}
-      </Text>
+      </Group>
       {isLoading && (
         <CenteredLoading message={t("journal.achievements.loading")} />
       )}

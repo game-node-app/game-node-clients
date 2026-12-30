@@ -10,45 +10,45 @@ import {
 } from "#@/components/game/hooks/useGameCoverImage";
 import { buildPresenterComponent } from "#@/context";
 import { Link } from "#@/util";
-import { Carousel } from "@mantine/carousel";
-import { Card, Image, Stack, Text, Title } from "@mantine/core";
+import { useTranslation } from "@repo/locales";
 import { Game } from "@repo/wrapper/server";
-import Autoplay from "embla-carousel-autoplay";
-import { useMemo, useState } from "react";
 
 export interface CollectionThumbnailCardProps {
   collectionId: string;
 }
 
-const CollectionCoverSlide = ({ game }: { game: Game }) => {
-  const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG_2X);
+const SHELF_SIZE = 5;
+
+const ShelfCover = ({ game }: { game: Game }) => {
+  const { src, onError } = useGameCoverImage(game, ImageSize.COVER_BIG);
 
   return (
-    <Carousel.Slide>
-      <Image
-        src={src ?? GAME_COVER_PLACEHOLDER}
-        onError={onError}
-        className={"w-full h-full object-cover"}
-      />
-    </Carousel.Slide>
+    <img
+      src={src ?? GAME_COVER_PLACEHOLDER}
+      onError={onError}
+      alt=""
+      loading="lazy"
+      className="aspect-[3/4] w-full rounded-sm object-cover"
+    />
   );
 };
 
 const DEFAULT_CollectionThumbnailCard = ({
   collectionId,
 }: CollectionThumbnailCardProps) => {
-  const [autoplay] = useState(() => Autoplay({ delay: 4000 }));
+  const { t } = useTranslation();
   const collectionQuery = useCollection(collectionId);
   const entriesQuery = useCollectionEntriesForCollectionId({
     collectionId,
     offset: 0,
-    limit: 10,
+    limit: SHELF_SIZE,
     orderBy: {
       addedDate: "DESC",
     },
   });
 
   const gameIds = entriesQuery.data?.data.map((entry) => entry.gameId) ?? [];
+  const total = entriesQuery.data?.pagination.totalItems;
 
   const gamesQuery = useGames(
     {
@@ -60,54 +60,41 @@ const DEFAULT_CollectionThumbnailCard = ({
     false,
     { ownerUserId: collectionQuery.data?.libraryUserId },
   );
-
-  const carouselSlides = useMemo(() => {
-    if (gamesQuery.data == undefined || gamesQuery.data.length === 0)
-      return [
-        <Carousel.Slide key={collectionId + "placeholder-image"}>
-          <Image
-            src={"/img/game_placeholder.jpeg"}
-            className={"w-full h-full object-cover"}
-          />
-        </Carousel.Slide>,
-      ];
-
-    return gamesQuery.data.map((game) => (
-      <CollectionCoverSlide key={game.id} game={game} />
-    ));
-  }, [collectionId, gamesQuery.data]);
+  const games = gamesQuery.data?.slice(0, SHELF_SIZE) ?? [];
 
   return (
-    <Card shadow="sm" padding="md" radius="md" bg={"var(--gn-paper-0)"}>
-      <Card.Section>
-        <Carousel
-          plugins={[autoplay]}
-          height={200}
-          withControls={false}
-          withIndicators
-          slideGap={"xs"}
-          slideSize={"100%"}
-          emblaOptions={{
-            loop: true,
-          }}
-          classNames={{
-            indicator: "w-2 h-2 rounded-xl",
-          }}
-        >
-          {carouselSlides}
-        </Carousel>
-      </Card.Section>
-      <Link
-        href={`/library/${collectionQuery.data?.libraryUserId}/collection/${collectionId}`}
-      >
-        <Stack className={"mt-4 gap-2"}>
-          <Title size={"h4"}>{collectionQuery.data?.name}</Title>
-          <Text className={"text-dimmed"}>
-            {collectionQuery.data?.description}
-          </Text>
-        </Stack>
-      </Link>
-    </Card>
+    <Link
+      href={`/library/${collectionQuery.data?.libraryUserId}/collection/${collectionId}`}
+    >
+      <div className="flex h-full flex-col gap-3 rounded-lg border border-line bg-paper-6 p-3 transition-colors hover:bg-paper-4">
+        <div className="grid grid-cols-5 gap-1.5" aria-hidden>
+          {games.map((game) => (
+            <ShelfCover key={game.id} game={game} />
+          ))}
+          {Array.from({ length: SHELF_SIZE - games.length }, (_, slot) => (
+            <div
+              key={slot}
+              className="aspect-[3/4] w-full rounded-sm border border-dashed border-line-strong"
+            />
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="truncate text-base font-bold text-foreground">
+            {collectionQuery.data?.name}
+          </span>
+          {total !== undefined && (
+            <span className="text-sm text-dimmed">
+              {t("collection.gamesCount", { count: total })}
+            </span>
+          )}
+          {collectionQuery.data?.description && (
+            <span className="line-clamp-2 text-sm text-muted">
+              {collectionQuery.data.description}
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
   );
 };
 

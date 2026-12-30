@@ -1624,6 +1624,13 @@ export type TranslationSchema = {
       title: string;
       description: string;
     };
+    gamesCount_one: string;
+    gamesCount_other: string;
+    emptyCard: string;
+    share: {
+      text: string;
+      title: string;
+    };
   };
   collectionEntry: {
     buttons: {
@@ -2041,6 +2048,15 @@ export type TranslationSchema = {
       link: string;
       title: string;
       empty: string;
+      description: string;
+      playPending: string;
+      older: string;
+      legend: {
+        won: string;
+        lost: string;
+        inProgress: string;
+        notPlayed: string;
+      };
     };
     announce: {
       guess: string;
@@ -2078,7 +2094,6 @@ export type TranslationSchema = {
     howToPlay: {
       button: string;
       title: string;
-      intro: string;
       franchiseTitle: string;
       franchise: {
         none: string;
@@ -2087,9 +2102,16 @@ export type TranslationSchema = {
       };
       traitsTitle: string;
       livesTitle: string;
-      footer: string;
       confirm: string;
       wordSearch: string;
+      modes: {
+        cover: string;
+        artwork: string;
+        keywords: string;
+        specs: string;
+      };
+      livesNote: string;
+      reset: string;
     };
     nextIn: string;
     stepper: {
@@ -2603,6 +2625,9 @@ export type TranslationSchema = {
       trendingIn: string;
     };
     metaTitle: string;
+    community: {
+      playingNow: string;
+    };
     sections: {
       scrollNext: string;
       scrollPrevious: string;
@@ -4259,6 +4284,11 @@ export type TranslationSchema = {
       emptyDescription: string;
       emptyDescriptionOwn: string;
       emptyAction: string;
+      summary: {
+        unlocked: string;
+        games: string;
+        finished: string;
+      };
     };
     loading: string;
     overview: {

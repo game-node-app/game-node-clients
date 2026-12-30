@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MantineProvider } from "@mantine/core";
 import { DEFAULT_MANTINE_THEME, UIProvider } from "@repo/ui";
@@ -188,5 +188,43 @@ describe("owner cover call sites", () => {
     expect(findOne.mock.calls.some(([, dto]) => dto.personalizeCovers)).toBe(
       false,
     );
+  });
+
+  it("opens the entry from the cover without a nested link", async () => {
+    signIn("viewer-1");
+    vi.spyOn(
+      ProfileService,
+      "profileControllerFindOneByIdV1",
+    ).mockResolvedValue(profile("any"));
+    vi.spyOn(
+      CollectionsEntriesService,
+      "collectionsEntriesControllerFindEntryByIdV1",
+    ).mockResolvedValue({ id: "entry-1" } as CollectionEntry);
+    vi.spyOn(
+      GameRepositoryService,
+      "gameRepositoryControllerFindOneByIdV1",
+    ).mockResolvedValue(game(1));
+
+    const item: JournalEntryStatusDto = {
+      collectionEntryId: "entry-1",
+      gameId: 1,
+      status: JournalEntryStatusDto.status.PLAYING,
+    };
+
+    const { Wrapper } = createWrapper(createClient());
+    const { container } = render(
+      <JournalOverviewItem userId="owner-1" item={item} targetDay={1} />,
+      { wrapper: Wrapper },
+    );
+
+    await waitFor(() => expect(container.querySelector("img")).toBeTruthy());
+    const links = container.querySelectorAll("a");
+    expect(links).toHaveLength(1);
+    expect(links[0].getAttribute("href")).toBe(
+      "/library/owner-1/collection/entry/entry-1",
+    );
+    const cover = container.querySelector("img")!;
+    expect(links[0].contains(cover)).toBe(true);
+    expect(fireEvent.click(cover)).toBe(true);
   });
 });
