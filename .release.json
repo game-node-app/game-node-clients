@@ -1,0 +1,28 @@
+{
+  "source": "237c22f3e75a4ae0690aa08852691ee4aedc0122",
+  "changesets": [
+    ".changeset/word-search-duel.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[e44cd33ac5fb169951bb65b887de55195a6a9d87...237c22f3e75a4ae0690aa08852691ee4aedc0122]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/237c22f3e75a4ae0690aa08852691ee4aedc0122",
+  "versions": {
+    "web": "1.65.0",
+    "mobile": "1.62.0"
+  }
+}
