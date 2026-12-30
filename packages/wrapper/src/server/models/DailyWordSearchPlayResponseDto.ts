@@ -5,6 +5,7 @@
 import type { DailyAnswerDto } from './DailyAnswerDto';
 import type { DailyCommunityDto } from './DailyCommunityDto';
 import type { DailyRankingSummaryDto } from './DailyRankingSummaryDto';
+import type { DailyWordSearchLevelDto } from './DailyWordSearchLevelDto';
 import type { DailyWordSearchWordDto } from './DailyWordSearchWordDto';
 export type DailyWordSearchPlayResponseDto = {
     puzzleId: number;
@@ -27,6 +28,7 @@ export type DailyWordSearchPlayResponseDto = {
     community?: DailyCommunityDto;
     ranking?: DailyRankingSummaryDto;
     difficulty: DailyWordSearchPlayResponseDto.difficulty | null;
+    levels: Array<DailyWordSearchLevelDto>;
 };
 export namespace DailyWordSearchPlayResponseDto {
     export enum mode {

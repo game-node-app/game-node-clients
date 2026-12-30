@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, within } from "@testing-library/react";
 import type { DailyRankingRowDto } from "@repo/wrapper/server";
 import { DailyRankingRow } from "../../../../../packages/ui/src/components/daily/ranking/DailyRankingRow";
-import { DailyRankingPodium } from "../../../../../packages/ui/src/components/daily/ranking/DailyRankingPodium";
 import { renderDaily, stubMatchMedia } from "./dailyTestUtils";
 
 vi.mock("@repo/locales", () => ({
@@ -114,56 +113,19 @@ describe("DailyRankingRow", () => {
   });
 });
 
-describe("DailyRankingPodium", () => {
-  const places = (container: HTMLElement) =>
-    [...container.querySelectorAll("[data-place]")].map((element) => ({
-      place: element.getAttribute("data-place"),
-      open: element.textContent?.includes("daily.ranking.openSpot"),
-    }));
-
-  it("orders three players 2-1-3", () => {
-    const { container } = renderDaily(
-      <DailyRankingPodium
-        rows={[1, 2, 3].map((position) =>
-          row({ position, userId: `u${position}`, username: `p${position}` }),
-        )}
-        isOverall
-      />,
+describe("DailyRankingRow medals", () => {
+  it("gives a medal to a top place only with points", () => {
+    const first = renderDaily(
+      <DailyRankingRow row={row({ position: 1 })} mode={null} />,
     );
-    expect(places(container)).toEqual([
-      { place: "2", open: false },
-      { place: "1", open: false },
-      { place: "3", open: false },
-    ]);
-    expect(screen.getAllByText("daily.ranking.points:1,899").length).toBe(3);
-  });
+    expect(first.container.querySelector("[data-medal='1']")).toBeTruthy();
+    expect(screen.queryByText("#1")).toBeNull();
+    first.unmount();
 
-  it("fills missing places with open spots", () => {
-    const one = renderDaily(
-      <DailyRankingPodium rows={[row({ position: 1 })]} isOverall />,
+    const empty = renderDaily(
+      <DailyRankingRow row={row({ position: 3, points: 0 })} mode={null} />,
     );
-    expect(places(one.container)).toEqual([
-      { place: "2", open: true },
-      { place: "1", open: false },
-      { place: "3", open: true },
-    ]);
-    one.unmount();
-
-    const two = renderDaily(
-      <DailyRankingPodium
-        rows={[row({ position: 1 }), row({ position: 2, userId: "u2" })]}
-        isOverall
-      />,
-    );
-    expect(places(two.container).map(({ open }) => open)).toEqual([
-      false,
-      false,
-      true,
-    ]);
-    two.unmount();
-
-    const none = renderDaily(<DailyRankingPodium rows={[]} isOverall />);
-    expect(screen.getAllByText("daily.ranking.openSpot")).toHaveLength(3);
-    none.unmount();
+    expect(empty.container.querySelector("[data-medal]")).toBeNull();
+    expect(screen.getByText("#3")).toBeTruthy();
   });
 });

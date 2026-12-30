@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Button, Paper, Skeleton, Stack, Text } from "@mantine/core";
+import {
+  Button,
+  Paper,
+  SegmentedControl,
+  Skeleton,
+  Stack,
+  Text,
+} from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconArrowRight, IconInfinity } from "@tabler/icons-react";
@@ -13,6 +20,7 @@ import { DailyStatsLine } from "#@/components/daily/result/DailyStatsLine";
 import { DailyStatsPanel } from "#@/components/daily/result/DailyStatsPanel";
 import {
   formatDailyTime,
+  WORD_SEARCH_DIFFICULTIES,
   type WordSearchDifficulty,
 } from "#@/components/daily/util/wordSearchTime";
 import { DailyErrorState } from "#@/components/daily/view/DailyErrorState";
@@ -23,6 +31,7 @@ import { DailyWordSearchWords } from "#@/components/daily/word-search/DailyWordS
 import { DailyWordSearchGrid } from "#@/components/daily/word-search/DailyWordSearchGrid";
 import { DailyWordSearchIntro } from "#@/components/daily/word-search/DailyWordSearchIntro";
 import { useDailyWordSearch } from "#@/components/daily/word-search/useDailyWordSearch";
+import { cn } from "#@/util/cn";
 import { Link } from "#@/util/link";
 
 /** Counts up from the server's start instant until the last word is found. */
@@ -61,13 +70,14 @@ const DailyWordSearchView = ({ puzzleId }: Props) => {
   useDailyImportOnLogin();
   const { todayQuery, entries } = useDailyTodayResults();
   const [howToPlayOpened, howToPlay] = useDisclosure(false);
-  const [difficulty, setDifficulty] = useState<WordSearchDifficulty>("medium");
+  const [picked, setPicked] = useState<WordSearchDifficulty>();
   const id =
     puzzleId ??
     todayQuery.data?.puzzles.find((puzzle) => puzzle.mode === "word-search")
       ?.id;
-  const play = useDailyWordSearch(id);
-  const { data } = play;
+  const play = useDailyWordSearch(id, picked);
+  const { data, done } = play;
+  const difficulty = picked ?? data?.difficulty ?? "medium";
   const isToday = puzzleId == undefined;
   const missingPuzzle = isToday && todayQuery.isSuccess && !id;
 
@@ -107,6 +117,10 @@ const DailyWordSearchView = ({ puzzleId }: Props) => {
     ...entries.slice(0, position),
   ].find(({ result }) => !result || result.status === "in_progress");
 
+  const nextLevel = WORD_SEARCH_DIFFICULTIES.find(
+    (level) => level !== data.difficulty && done[level] == undefined,
+  );
+
   return (
     <Stack
       className={
@@ -141,26 +155,44 @@ const DailyWordSearchView = ({ puzzleId }: Props) => {
             className={"shadow-none"}
           />
         )}
+        {started && (
+          <SegmentedControl
+            className={"w-full max-w-[420px] self-center"}
+            aria-label={t("daily.wordSearch.difficulty.label")}
+            value={difficulty}
+            onChange={(value) => setPicked(value as WordSearchDifficulty)}
+            data={WORD_SEARCH_DIFFICULTIES.map((value) => ({
+              value,
+              label: `${t(`daily.wordSearch.difficulty.${value}.name`)}${
+                done[value] == undefined
+                  ? ""
+                  : ` ✓ ${formatDailyTime(done[value])}`
+              }`,
+            }))}
+          />
+        )}
         {data.difficulty && (
           <Text fw={600} ta={"center"}>
-            {t("daily.wordSearch.theme", { theme })} ·{" "}
-            {t(`daily.wordSearch.difficulty.${data.difficulty}.name`)}
+            {t("daily.wordSearch.theme", { theme })}
           </Text>
         )}
 
         {!started ? (
           <DailyWordSearchIntro
             difficulty={difficulty}
-            onDifficultyChange={setDifficulty}
+            onDifficultyChange={setPicked}
+            done={done}
             scored={isToday}
             starting={play.isStarting}
             onStart={() => play.start(difficulty)}
           />
         ) : (
           <div
-            className={
-              "grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1fr)_260px] md:gap-6"
-            }
+            className={cn(
+              "grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1fr)_260px] md:gap-6",
+              // Still the other difficulty's board.
+              play.isPlaceholderData && "pointer-events-none opacity-50",
+            )}
           >
             {/* The board grows with the column but stays within the window. */}
             <div
@@ -189,7 +221,7 @@ const DailyWordSearchView = ({ puzzleId }: Props) => {
                 </Text>
               </div>
               <DailyWordSearchGrid
-                key={data.puzzleId}
+                key={`${data.puzzleId}-${data.difficulty}`}
                 rows={data.rows}
                 paths={paths}
                 onSelect={play.select}
@@ -223,6 +255,17 @@ const DailyWordSearchView = ({ puzzleId }: Props) => {
                 })}
               </Text>
             </Paper>
+            {nextLevel && (
+              <Button
+                size={"lg"}
+                fullWidth
+                onClick={() => setPicked(nextLevel)}
+              >
+                {t("daily.wordSearch.playLevel", {
+                  level: t(`daily.wordSearch.difficulty.${nextLevel}.name`),
+                })}
+              </Button>
+            )}
             <DailySharePanel
               play={{
                 mode: "word-search",

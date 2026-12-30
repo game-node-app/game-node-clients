@@ -35,12 +35,10 @@ interface Option {
 const SegmentGroup = ({
   label,
   options,
-  variant,
   dimmed,
 }: {
   label: string;
   options: Option[];
-  variant: "accent" | "raised";
   dimmed?: boolean;
 }) => (
   <div
@@ -59,16 +57,42 @@ const SegmentGroup = ({
         disabled={option.disabled}
         onClick={option.onSelect}
         className={cn(
-          "flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-solid py-2 font-[inherit] transition-colors disabled:cursor-not-allowed",
-          variant === "accent"
-            ? "px-3.5 text-[14px] font-semibold"
-            : "px-3 text-[13px]",
+          "flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-[8px] border border-solid px-3 py-2 font-[inherit] text-[13px] transition-colors disabled:cursor-not-allowed",
           option.active
-            ? variant === "accent"
-              ? "border-transparent bg-brand-5 text-on-brand"
-              : "border-line bg-nav-raised font-semibold text-foreground"
-            : "border-transparent bg-transparent text-subtle hover:text-foreground",
-          variant === "raised" && !option.active && "font-medium",
+            ? "border-line bg-nav-raised font-semibold text-foreground"
+            : "border-transparent bg-transparent font-medium text-subtle hover:text-foreground",
+        )}
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+);
+
+/** Underlined tabs for the ranking's mode, the page's main switch. */
+const ModeTabs = ({
+  label,
+  options,
+}: {
+  label: string;
+  options: Option[];
+}) => (
+  <div
+    role={"group"}
+    aria-label={label}
+    className={"flex flex-wrap gap-x-6 border-0 border-b border-solid border-line"}
+  >
+    {options.map((option) => (
+      <button
+        key={option.key}
+        type={"button"}
+        aria-pressed={option.active}
+        onClick={option.onSelect}
+        className={cn(
+          "-mb-px flex cursor-pointer items-center gap-1.5 whitespace-nowrap border-0 border-b-2 border-solid bg-transparent px-0 py-2.5 font-[inherit] text-[14px] transition-colors",
+          option.active
+            ? "border-brand-5 font-bold text-foreground"
+            : "border-transparent font-medium text-subtle hover:text-foreground",
         )}
       >
         {option.icon}
@@ -153,26 +177,19 @@ const DailyRankingFilters = ({ filters, onChange, signedIn }: Props) => {
 
   return (
     <>
-      <div
-        className={
-          "hidden flex-wrap items-center justify-between gap-3 @[900px]/page:flex"
-        }
-      >
-        <SegmentGroup
+      <div className={"hidden flex-col gap-3 @[900px]/page:flex"}>
+        <ModeTabs
           label={t("daily.ranking.filters.mode")}
           options={modeOptions(16)}
-          variant={"accent"}
         />
-        <div className={"flex flex-wrap gap-3"}>
+        <div className={"flex flex-wrap items-center justify-between gap-3"}>
           <SegmentGroup
             label={t("daily.ranking.filters.period")}
             options={periodOptions(DAILY_RANKING_PERIODS)}
-            variant={"raised"}
           />
           <SegmentGroup
             label={t("daily.ranking.filters.scope")}
             options={scopeOptions}
-            variant={"raised"}
             dimmed={!signedIn}
           />
         </div>

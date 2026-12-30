@@ -175,6 +175,7 @@ export type { DailyTodayResponseDto } from './models/DailyTodayResponseDto';
 export { DailyWeeklyDto } from './models/DailyWeeklyDto';
 export type { DailyWeeklyRankingResponseDto } from './models/DailyWeeklyRankingResponseDto';
 export { DailyWeeklyRankingRowDto } from './models/DailyWeeklyRankingRowDto';
+export { DailyWordSearchLevelDto } from './models/DailyWordSearchLevelDto';
 export { DailyWordSearchPlayRequestDto } from './models/DailyWordSearchPlayRequestDto';
 export { DailyWordSearchPlayResponseDto } from './models/DailyWordSearchPlayResponseDto';
 export type { DailyWordSearchWordDto } from './models/DailyWordSearchWordDto';

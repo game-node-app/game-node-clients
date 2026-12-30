@@ -30,7 +30,7 @@ describe("Home V5 wide tier", () => {
       heroCovers: 10,
       visitorCovers: 8,
       firstVisitCovers: 10,
-      trendingCovers: 4,
+      trendingCovers: 6,
       reviews: 4,
       blogPosts: 2,
       activityRows: 16,

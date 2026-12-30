@@ -2,17 +2,12 @@ import { useMemo } from "react";
 import { useTranslation } from "@repo/locales";
 import { StatisticsRankingsRequestDto, type Game } from "@repo/wrapper/server";
 import { IconStarFilled } from "@tabler/icons-react";
-import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useGames } from "#@/components/game/hooks/useGames";
 import {
   GAME_COVER_PLACEHOLDER,
   useGameCoverImage,
 } from "#@/components/game/hooks/useGameCoverImage";
-import {
-  getSafeSizedImageUrl,
-  ImageSize,
-} from "#@/components/game/util/getSizedImageUrl";
-import { useOwnEntriesForGames } from "#@/components/library/hooks/useOwnEntriesForGames";
+import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { useReviewsScore } from "#@/components/review/hooks/useReviewsScore";
 import { useTrendingGames } from "#@/components/statistics/hooks/useTrendingGames";
 import { cn, Link } from "#@/util";
@@ -23,7 +18,7 @@ import {
   useV5WideTier,
   type V5Layout,
 } from "../shared";
-import { formatHomeV5Score, pickHomeV5Trending } from "./mainModel";
+import { formatHomeV5Score } from "./mainModel";
 
 const MOBILE_LIMIT = 6;
 
@@ -35,7 +30,7 @@ export interface HomeV5TrendingProps {
 
 interface TrendingRatingProps {
   gameId: number;
-  variant: "spotlight" | "cover" | "mobile";
+  variant: "cover" | "mobile";
 }
 
 /** `★ 4,9` from the game's review score (hidden when it has no reviews). */
@@ -51,11 +46,9 @@ function TrendingRating({ gameId, variant }: TrendingRatingProps) {
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1 leading-[1.42] whitespace-nowrap",
-        variant === "spotlight"
-          ? "text-[13px] font-semibold text-media-muted"
-          : variant === "cover"
-            ? "text-[12px] font-semibold text-subtle"
-            : "text-[12px] font-normal text-subtle",
+        variant === "cover"
+          ? "text-[12px] font-semibold text-subtle"
+          : "text-[12px] font-normal text-subtle",
       )}
     >
       <IconStarFilled
@@ -65,29 +58,6 @@ function TrendingRating({ gameId, variant }: TrendingRatingProps) {
       />
       {score}
     </span>
-  );
-}
-
-function TrendingArtwork({
-  game,
-  className,
-}: {
-  game: Game;
-  className?: string;
-}) {
-  const artwork = game.artworks?.[0]?.url;
-  const backdrop = getSafeSizedImageUrl(artwork, ImageSize.SCREENSHOT_BIG_2X);
-  const cover = useGameCoverImage(game, ImageSize.COVER_BIG_2X);
-  const src = backdrop ?? cover.src ?? GAME_COVER_PLACEHOLDER;
-
-  return (
-    <img
-      src={src}
-      alt={""}
-      loading={"lazy"}
-      decoding={"async"}
-      className={className}
-    />
   );
 }
 
@@ -112,68 +82,6 @@ function TrendingCover({
   );
 }
 
-function TrendingSpotlight({
-  game,
-  inLibrary,
-}: {
-  game: Game;
-  inLibrary: boolean;
-}) {
-  const { t } = useTranslation();
-
-  return (
-    <Link
-      href={`/game/${game.id}`}
-      data-slot="home-v5-trending-spotlight"
-      className={
-        "group relative flex h-[256px] min-w-0 flex-1 overflow-hidden rounded-xl border border-solid border-line no-underline"
-      }
-    >
-      <TrendingArtwork
-        game={game}
-        className={
-          "absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
-        }
-      />
-      <div
-        aria-hidden
-        className={
-          "pointer-events-none absolute inset-0 bg-gradient-to-b from-media-scrim/15 via-media-scrim/65 to-media-scrim/[0.94]"
-        }
-      />
-      <div
-        className={"absolute inset-x-[17px] bottom-5 flex items-end gap-3.5"}
-      >
-        <TrendingCover
-          game={game}
-          className={"h-[88px] w-[66px] shrink-0 rounded-sm"}
-        />
-        <div className={"flex min-w-0 flex-col items-start gap-[5px]"}>
-          <p
-            className={
-              "m-0 max-w-full truncate text-[18px] font-bold leading-[1.25] text-media"
-            }
-          >
-            {game.name}
-          </p>
-          <div className={"flex items-center gap-1.5"}>
-            <TrendingRating gameId={game.id} variant={"spotlight"} />
-          </div>
-          {inLibrary && (
-            <span
-              className={
-                "inline-flex items-start rounded-full bg-media-scrim/75 px-2 py-[3px] text-[12px] font-medium leading-[1.42] whitespace-nowrap text-media"
-              }
-            >
-              {t("home.v5.main.trending.inLibrary")}
-            </span>
-          )}
-        </div>
-      </div>
-    </Link>
-  );
-}
-
 function TrendingCoverTileWeb({ game }: { game: Game }) {
   const genre = game.genres?.[0]?.name;
 
@@ -182,13 +90,12 @@ function TrendingCoverTileWeb({ game }: { game: Game }) {
       href={`/game/${game.id}`}
       data-slot="home-v5-trending-cover"
       className={
-        // The last cover gives way on narrow columns (tablets, small laptops) so
-        // the spotlight keeps room for its title.
-        "group flex w-[156px] shrink-0 flex-col gap-[7px] no-underline [@container(max-width:759px)]:last:hidden"
+        // Covers share the row; narrow columns (tablets, small laptops) keep four.
+        "group flex min-w-0 max-w-[220px] flex-1 flex-col gap-[7px] no-underline [@container(max-width:759px)]:[&:nth-child(n+5)]:hidden"
       }
     >
       <div
-        className={"h-[209px] w-[156px] overflow-hidden rounded-sm bg-paper-3"}
+        className={"aspect-[3/4] w-full overflow-hidden rounded-sm bg-paper-3"}
       >
         <TrendingCover
           game={game}
@@ -246,9 +153,8 @@ function TrendingCoverTileMobile({ game }: { game: Game }) {
 }
 
 /**
- * "Em alta esta semana" (main column of every V5 screen). Web draws one large
- * spotlight tile plus the tier's cover tiles; mobile draws a horizontal cover
- * row. Hidden when the page passes `hidden` (the hero already shows trending)
+ * "Em alta esta semana" (main column of every V5 screen). Web draws one row of
+ * equal covers, as many as the width tier takes; mobile a horizontal cover row. Hidden when the page passes `hidden` (the hero already shows trending)
  * or when the trending read fails or is empty.
  */
 export function HomeV5Trending({
@@ -256,36 +162,29 @@ export function HomeV5Trending({
   hidden = false,
 }: HomeV5TrendingProps) {
   const { t } = useTranslation();
-  const userId = useUserId();
   const wideTier = useV5WideTier();
   const mobile = layout === "mobile";
-  const signedIn = !!userId;
   const webCoverCount = V5_WIDE_LIMITS[wideTier].trendingCovers;
 
   const trendingQuery = useTrendingGames(
     {
       offset: 0,
-      limit: mobile ? MOBILE_LIMIT : webCoverCount + 1,
+      limit: mobile ? MOBILE_LIMIT : webCoverCount,
       criteria: {},
       period: StatisticsRankingsRequestDto.period.WEEK,
     },
     { enabled: !hidden },
   );
 
-  const entries = trendingQuery.data?.items ?? [];
-  const { featured, covers } = pickHomeV5Trending(
-    entries,
-    mobile ? 0 : 1,
-    mobile ? MOBILE_LIMIT : webCoverCount,
-  );
-  const visibleIds = [...featured, ...covers]
+  const visibleIds = (trendingQuery.data?.items ?? [])
+    .slice(0, mobile ? MOBILE_LIMIT : webCoverCount)
     .map((entry) => entry.sourceId)
     .filter((id): id is number => typeof id === "number");
 
   const gamesQuery = useGames(
     {
       gameIds: visibleIds.length > 0 ? visibleIds : undefined,
-      relations: { cover: true, artworks: true, genres: true },
+      relations: { cover: true, genres: true },
     },
     false,
   );
@@ -293,10 +192,6 @@ export function HomeV5Trending({
     () => new Map((gamesQuery.data ?? []).map((game) => [game.id, game])),
     [gamesQuery.data],
   );
-
-  const ownEntries = useOwnEntriesForGames(visibleIds, {
-    enabled: signedIn && !hidden,
-  });
 
   if (hidden || trendingQuery.isError || gamesQuery.isError) {
     return null;
@@ -306,14 +201,11 @@ export function HomeV5Trending({
     return null;
   }
 
-  const spotlightGame = featured
-    .map((entry) => gamesById.get(entry.sourceId as number))
-    .find((game): game is Game => game != undefined);
-  const coverGames = covers
-    .map((entry) => gamesById.get(entry.sourceId as number))
+  const coverGames = visibleIds
+    .map((id) => gamesById.get(id))
     .filter((game): game is Game => game != undefined);
 
-  if (!spotlightGame && coverGames.length === 0) {
+  if (coverGames.length === 0) {
     return null;
   }
 
@@ -355,12 +247,6 @@ export function HomeV5Trending({
             "flex w-full items-start gap-4 overflow-hidden [container-type:inline-size]"
           }
         >
-          {spotlightGame && (
-            <TrendingSpotlight
-              game={spotlightGame}
-              inLibrary={ownEntries.entriesByGameId.has(spotlightGame.id)}
-            />
-          )}
           {coverGames.map((game) => (
             <TrendingCoverTileWeb key={game.id} game={game} />
           ))}
