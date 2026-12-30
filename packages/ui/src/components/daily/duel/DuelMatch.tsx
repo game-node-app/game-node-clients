@@ -27,6 +27,9 @@ const QUADRANTS = [
   "bottom-2 right-2",
 ];
 
+/** The server rejects a line under this many cells. */
+const MIN_WORD_CELLS = 4;
+
 /** The board, both players and the hand, while the clock runs. */
 const DuelMatch = ({
   duel,
@@ -247,7 +250,9 @@ const DuelMatch = ({
                   paths={duel.words.flatMap((word) =>
                     word.cells ? [word.cells] : [],
                   )}
-                  onSelect={play.select}
+                  onSelect={(cells) => {
+                    if (cells.length >= MIN_WORD_CELLS) play.select(cells);
+                  }}
                   flipped={spun}
                   marks={duel.words.flatMap((word) =>
                     word.start === undefined ? [] : [word.start],

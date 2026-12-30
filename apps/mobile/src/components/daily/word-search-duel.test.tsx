@@ -180,6 +180,28 @@ describe("WordSearchDuelView", () => {
     );
   });
 
+  it("ignores a line shorter than four cells", async () => {
+    const select = vi
+      .spyOn(WordSearchDuelsService, "wordSearchDuelControllerSelectV1")
+      .mockResolvedValue(duel({}) as never);
+    render(duel({}));
+
+    await screen.findByText("D???");
+    const cells = screen
+      .getAllByRole("button")
+      .filter((button) => button.dataset.cell);
+    fireEvent.click(cells[0]);
+    fireEvent.click(cells[2]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(select).not.toHaveBeenCalled();
+    fireEvent.click(cells[0]);
+    fireEvent.click(cells[3]);
+    await waitFor(() =>
+      expect(select).toHaveBeenCalledWith("duel", { path: [0, 1, 2, 3] }),
+    );
+    expect(select).toHaveBeenCalledTimes(1);
+  });
+
   it("asks which card to drop with a full hand", async () => {
     const discard = vi
       .spyOn(WordSearchDuelsService, "wordSearchDuelControllerDiscardV1")
