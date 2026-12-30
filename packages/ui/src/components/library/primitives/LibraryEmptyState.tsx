@@ -39,7 +39,7 @@ export function LibraryEmptyState({
 
   return (
     <div
-      className={cn(LIBRARY_STATE_FRAME_CLASS, className)}
+      className={cn(LIBRARY_STATE_FRAME_CLASS, "min-h-[55dvh]", className)}
       data-slot="library-empty-state"
     >
       {/* An empty shelf: three cover slots fanned like a hand of cards, the

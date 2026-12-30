@@ -6,6 +6,7 @@ import {
   JournalAchievementsCompactLayoutView,
   JournalAchievementsDetailedLayoutView,
   JournalAchievementsEmpty,
+  JournalAchievementsSummary,
   useJournalObtainedAchievements,
   UserAvatarWithLevelInfo,
   useUserId,
@@ -38,6 +39,7 @@ export const MobileJournalAchievements = ({
       <BackToTopButton />
       {withUserInfo && <UserAvatarWithLevelInfo userId={userId} />}
       {isEmpty && <JournalAchievementsEmpty userId={userId} />}
+      <JournalAchievementsSummary groups={groups} />
       <div className={isEmpty ? "hidden" : "flex items-center gap-2"}>
         <SegmentedControl
           fullWidth

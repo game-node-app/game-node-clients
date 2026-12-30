@@ -64,6 +64,7 @@ const ProfileCollectionsPage = ({ userId }: Props) => {
         <SimpleGrid
           cols={{
             base: 1,
+            sm: 2,
             lg: 3,
           }}
         >
@@ -95,6 +96,7 @@ const ProfileCollectionsPage = ({ userId }: Props) => {
         <SimpleGrid
           cols={{
             base: 1,
+            sm: 2,
             lg: 3,
           }}
         >

@@ -19,6 +19,7 @@ import {
 } from "@/util/getTabAwareHref";
 import { useTabSlideAnimation } from "@/util/useTabSlideAnimation";
 import {
+  IonLabel,
   IonMenu,
   IonRouterOutlet,
   IonTabBar,
@@ -26,6 +27,7 @@ import {
   IonTabs,
 } from "@ionic/react";
 import { useTranslation } from "@repo/locales";
+import { cn, useAppExperience } from "@repo/ui";
 import {
   IconCompass,
   IconHome,
@@ -85,6 +87,8 @@ function scrollActiveOutletToTop(outlet: unknown) {
 
 const TabsContent = () => {
   const { t } = useTranslation();
+  // Xbox theme: the web console's labelled tab bar.
+  const isConsole = useAppExperience() === "console";
   const [dimmed, setDimmed] = useState(false);
   const [closing, setClosing] = useState(false);
   const hideTimer = useRef<number>(undefined);
@@ -194,7 +198,10 @@ const TabsContent = () => {
           />
         )}
         <IonTabs
-          className={hideTabBar ? "gn-hide-tabbar" : undefined}
+          className={cn(
+            hideTabBar && "gn-hide-tabbar",
+            isConsole && !hideTabBar && "gn-console-tabs",
+          )}
           onIonTabsWillChange={onIonTabsWillChange}
         >
           <IonRouterOutlet id="main-outlet" ref={outletRef}>
@@ -324,6 +331,7 @@ const TabsContent = () => {
           </IonRouterOutlet>
           <IonTabBar
             slot="bottom"
+            className={isConsole ? "gn-console-tabbar" : undefined}
             inert={hideTabBar}
             aria-hidden={hideTabBar ? "true" : undefined}
           >
@@ -334,6 +342,7 @@ const TabsContent = () => {
               onClick={handleTabClick}
             >
               <IconLibrary />
+              {isConsole && <IonLabel>{t("navigation.library")}</IonLabel>}
             </IonTabButton>
             <IonTabButton
               tab="explore"
@@ -342,6 +351,7 @@ const TabsContent = () => {
               onClick={handleTabClick}
             >
               <IconCompass />
+              {isConsole && <IonLabel>{t("navigation.explore")}</IonLabel>}
             </IonTabButton>
             <IonTabButton
               tab="home"
@@ -350,6 +360,7 @@ const TabsContent = () => {
               onClick={handleTabClick}
             >
               <IconHome />
+              {isConsole && <IonLabel>{t("navigation.home")}</IonLabel>}
             </IonTabButton>
             <IonTabButton
               tab="notifications"
@@ -357,6 +368,7 @@ const TabsContent = () => {
               onClick={handleTabClick}
             >
               <NotificationsIcon />
+              {isConsole && <IonLabel>{t("notifications.title")}</IonLabel>}
             </IonTabButton>
             <IonTabButton
               tab="wrapped"
@@ -365,6 +377,7 @@ const TabsContent = () => {
               onClick={handleTabClick}
             >
               <IconLayout2 />
+              {isConsole && <IonLabel>{t("mobile.wrapped.title")}</IonLabel>}
             </IonTabButton>
           </IonTabBar>
         </IonTabs>

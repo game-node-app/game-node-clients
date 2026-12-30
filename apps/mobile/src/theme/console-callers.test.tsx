@@ -35,6 +35,10 @@ vi.mock("@/components/general/AppPage.tsx", () => ({
   ),
 }));
 
+vi.mock("@/components/home/ConsoleHomeProfile", () => ({
+  ConsoleHomeProfile: () => null,
+}));
+
 vi.mock("@/components/home/HomeActivityShelf", () => ({
   HomeActivityShelf: ({ title }: { title: string }) => (
     <span data-slot="activity">{title}</span>
@@ -74,6 +78,11 @@ vi.mock("@repo/ui", async () => {
         "div",
         { "data-slot": "search" },
         props.search as ReactNode,
+      ),
+      React.createElement(
+        "div",
+        { "data-slot": "events" },
+        props.events as ReactNode,
       ),
       React.createElement(
         "div",
@@ -123,7 +132,23 @@ vi.mock("@repo/ui", async () => {
   GameViewLoadingSkeletons.displayName = "GameView.LoadingSkeletons";
   GameView.LoadingSkeletons = GameViewLoadingSkeletons;
 
+  const section = (name: string) => {
+    const Section = () =>
+      React.createElement("span", { "data-section": name });
+    return Section;
+  };
+
   return {
+    HomeDailyTeasers: section("teasers"),
+    HomeV5Activity: section("activity"),
+    HomeV5Blog: section("blog"),
+    HomeV5Captures: section("captures"),
+    HomeV5ContextualShortcut: section("shortcut"),
+    HomeV5DailyCard: section("daily-card"),
+    HomeV5DailyRanking: section("daily-ranking"),
+    HomeV5Guild: section("guild"),
+    HomeV5RecentReviews: section("reviews"),
+    HomeV5WhatToPlay: section("what-to-play"),
     BackToTopButton: () => null,
     buildPresenterComponent: () => Probe,
     CaptureCropEditorModal: () => null,
@@ -304,26 +329,41 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+const communitySections = () =>
+  Array.from(
+    document.querySelectorAll("[data-slot='captures'] [data-section]"),
+    (node) => node.getAttribute("data-section"),
+  );
+
 describe("mobile home caller under the console experience", () => {
-  it("keeps native search and hands events/activity to the console composition", async () => {
+  it("composes the same sections as the web phone Home", async () => {
     renderHomePage();
 
-    const extras = await screen.findByText("events");
-    expect(extras).toBeTruthy();
+    expect(await screen.findByText("events")).toBeTruthy();
     expect(screen.getByTestId("app-page").dataset.withSearch).toBe("true");
-    expect(screen.getByText("home.recentActivity")).toBeTruthy();
-    expect(screen.getByText("home.lastReviews")).toBeTruthy();
-    expect(document.querySelector("[data-slot='search']")?.textContent).toBe(
-      "",
+    expect(document.querySelector("[data-slot='events']")?.textContent).toBe(
+      "events",
     );
-    // the caller passes each platform-only section once
-    expect(screen.getAllByText("events")).toHaveLength(1);
-    expect(document.querySelectorAll("[data-slot='activity']")).toHaveLength(2);
-    // The captures feed has its own slot so the console home can place it
-    // right after the trending reviews row.
-    expect(screen.getAllByText("captures-feed")).toHaveLength(1);
-    expect(document.querySelector("[data-slot='captures']")?.textContent).toBe(
-      "captures-feed",
-    );
+    expect(document.querySelector("[data-slot='extras']")?.textContent).toBe("");
+    expect(communitySections()).toEqual([
+      "teasers",
+      "captures",
+      "reviews",
+      "blog",
+      "daily-ranking",
+      "guild",
+      "shortcut",
+      "activity",
+    ]);
+  });
+
+  it("gives a signed-in player the picker and the Daily card", async () => {
+    state.userId = "user-1";
+    renderHomePage();
+
+    await screen.findByText("events");
+    expect(communitySections()).toContain("what-to-play");
+    expect(communitySections()).toContain("daily-card");
+    expect(communitySections()).not.toContain("daily-ranking");
   });
 });

@@ -13,6 +13,8 @@ export const TRENDING_SHELF_RELATIONS: GameRepositoryFindAllDto["relations"] = {
   cover: true,
   genres: true,
   artworks: true,
+  // the banner falls back to them when the artworks are too small
+  screenshots: true,
 };
 
 export const getTrendingShelfRequest = (

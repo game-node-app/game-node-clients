@@ -445,7 +445,7 @@
       }
     },
     "labels": {
-      "complete": "Completa",
+      "complete": "Completo",
       "secret": "Conquista secreta",
       "secretDescription": "Continue jogando para descobrir esta conquista.",
       "progress": "{{value}} / {{threshold}}",
@@ -455,7 +455,7 @@
       "tiers": "Níveis"
     },
     "sections": {
-      "obtained": "Obtidas",
+      "obtained": "Obtidos",
       "notObtained": "Ainda não obtidas",
       "pastEvents": "Eventos passados",
       "obtainedCount_one": "{{count}} feito",
@@ -495,7 +495,7 @@
       "subtitle": "Feitos com prazo. Ficam no seu perfil depois que o evento acaba.",
       "endsAt": "Termina em {{date}}",
       "ended": "Evento encerrado",
-      "obtained": "Obtida · +{{xp}} XP",
+      "obtained": "Obtido · +{{xp}} XP",
       "pastEvents": "Eventos passados",
       "pastEventsDescription": "Feitos de eventos encerrados não podem mais ser obtidos.",
       "noLongerObtainable": "Não é mais possível obter"
@@ -527,8 +527,8 @@
       "reward": "Recompensa: {{xp}} XP",
       "rarity": "{{rarity}}% dos usuários",
       "tiersAction": "Níveis",
-      "complete": "Completa",
-      "obtained": "Obtida",
+      "complete": "Completo",
+      "obtained": "Obtido",
       "earnedXp": "+{{xp}} XP ganhos",
       "secretTitle": "Conquista secreta",
       "secretBadge": "Secreta",
@@ -551,7 +551,7 @@
       "obtainedAt": "Obtido em {{date}}",
       "obtained": "Obtido",
       "locked": "Bloqueado",
-      "complete": "Completa"
+      "complete": "Completo"
     },
     "redeem": {
       "title": "Resgatar conquista com um código",
@@ -1619,6 +1619,13 @@
     "empty": {
       "title": "Nenhuma coleção ainda",
       "description": "Organize seus jogos do seu jeito: backlog, favoritos, os melhores do ano."
+    },
+    "gamesCount_one": "{{count}} jogo",
+    "gamesCount_other": "{{count}} jogos",
+    "emptyCard": "Esta coleção está vazia.",
+    "share": {
+      "text": "Veja minha coleção {{name}} no GameNode!",
+      "title": "Compartilhe sua coleção"
     }
   },
   "collectionEntry": {
@@ -2036,7 +2043,16 @@
     "archive": {
       "link": "Arquivo",
       "title": "Arquivo: {{mode}}",
-      "empty": "Ainda não há desafios anteriores."
+      "empty": "Ainda não há desafios anteriores.",
+      "description": "Toque em um dia para jogar ou rever.",
+      "playPending": "Jogar o pendente de {{date}}",
+      "older": "Ver meses anteriores",
+      "legend": {
+        "won": "Acertou",
+        "lost": "Não acertou",
+        "inProgress": "Em andamento",
+        "notPlayed": "Não jogado"
+      }
     },
     "announce": {
       "guess": "{{name}}: {{result}}",
@@ -2074,7 +2090,6 @@
     "howToPlay": {
       "button": "Como jogar",
       "title": "Como jogar",
-      "intro": "Descubra o jogo do dia. A cada erro ou Pular, a dica fica mais clara e você perde uma vida.",
       "franchiseTitle": "Franquia do seu palpite",
       "franchise": {
         "none": "Nada a ver com a resposta",
@@ -2083,9 +2098,16 @@
       },
       "traitsTitle": "Gênero, tema e plataforma",
       "livesTitle": "Vidas",
-      "footer": "Specs tem 10 vidas. Um novo puzzle às 00:00 (BRT).",
       "confirm": "Entendi, jogar",
-      "wordSearch": "Escolha a dificuldade e ache os jogos escondidos nas letras. É uma escolha por dia. O relógio começa quando você toca em Começar e continua se você sair."
+      "wordSearch": "Escolha a dificuldade e ache os jogos escondidos nas letras. É uma escolha por dia. O relógio começa quando você toca em Começar e continua se você sair.",
+      "modes": {
+        "cover": "Descubra o jogo pela capa. Ela começa pixelada e fica mais nítida a cada erro ou Pular.",
+        "artwork": "Descubra o jogo por uma arte dele. Ela começa pixelada e fica mais nítida a cada erro ou Pular.",
+        "keywords": "Descubra o jogo pelas palavras-chave. Cada erro ou Pular revela uma pista nova, e na última tentativa a capa aparece.",
+        "specs": "Descubra o jogo comparando fichas: cada palpite mostra o que bate com a resposta em gênero, tema e plataforma."
+      },
+      "livesNote": "Cada erro ou Pular custa uma vida.",
+      "reset": "Um novo desafio sai às 00:00 (BRT)."
     },
     "nextIn": "Próximo em",
     "stepper": {
@@ -2426,6 +2448,9 @@
       "trendingIn": "Em alta em"
     },
     "metaTitle": "Explorar - GameNode",
+    "community": {
+      "playingNow": "O que a galera está jogando"
+    },
     "sections": {
       "scrollNext": "Rolar para frente",
       "scrollPrevious": "Rolar para trás",
@@ -2651,7 +2676,7 @@
         "filters": {
           "label": "Filtrar conquistas",
           "all": "Todas",
-          "obtained": "Obtidas",
+          "obtained": "Obtidos",
           "locked": "Bloqueadas",
           "empty": "Nenhuma conquista corresponde a este filtro."
         },
@@ -4081,7 +4106,12 @@
       "emptyTitle": "Nenhuma conquista ainda",
       "emptyDescription": "As conquistas que este usuário desbloquear nos jogos vão aparecer aqui.",
       "emptyDescriptionOwn": "Vincule Steam, PlayStation, Xbox ou RetroAchievements e as conquistas que você desbloquear vão aparecer aqui.",
-      "emptyAction": "Vincular conta"
+      "emptyAction": "Vincular conta",
+      "summary": {
+        "unlocked": "Conquistas",
+        "games": "Jogos",
+        "finished": "Completos"
+      }
     },
     "loading": "Carregando Diário...",
     "overview": {

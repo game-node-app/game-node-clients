@@ -39,18 +39,27 @@ vi.mock("@ionic/react", () => ({
   IonSelectOption: () => null,
 }));
 vi.mock(
-  "../../../../../packages/ui/src/components/explore/shelf/TrendingShelf",
+  "../../../../../packages/ui/src/components/explore/hero/ExploreHero",
   () => ({
-    TrendingShelf: ({
-      title,
-      onSeeAll,
-    }: {
-      title: string;
-      onSeeAll?: () => void;
-    }) => (
+    ExploreHero: ({ onSeeAll }: { onSeeAll: () => void }) => (
       <button data-testid="shelf" onClick={onSeeAll}>
-        {title}
+        explore.sections.topOverall
       </button>
+    ),
+  }),
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/explore/view/ExploreCommunity",
+  () => ({ ExploreCommunity: () => null }),
+);
+vi.mock(
+  "../../../../../packages/ui/src/components/explore/view/ExploreGenreCharts",
+  () => ({
+    ExploreGenreCharts: () => (
+      <>
+        <span data-testid="shelf">RPG</span>
+        <span data-testid="shelf">Adventure</span>
+      </>
     ),
   }),
 );

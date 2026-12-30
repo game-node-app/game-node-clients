@@ -231,6 +231,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
   return (
     <ProfileUserInfoPresenter
       userId={userId}
+      compact={tab !== "main"}
       navigation={
         <>
           <Divider />

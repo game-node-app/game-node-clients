@@ -121,7 +121,11 @@ const DailyPracticeRound = ({
         </DailyPlayBoard>
         <DailyBackToHubButton />
       </Stack>
-      <DailyHowToPlayModal opened={howToPlayOpened} onClose={howToPlay.close} />
+      <DailyHowToPlayModal
+        mode={mode}
+        opened={howToPlayOpened}
+        onClose={howToPlay.close}
+      />
     </Stack>
   );
 };

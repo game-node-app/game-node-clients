@@ -173,10 +173,7 @@ ion-menu {
 
 .gn-period-select::part(container) {
     gap: 4px;
-    padding: 5px 10px 5px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--mantine-color-default-border);
-    background: var(--mantine-color-default);
+    padding: 8px 4px;
 }
 
 .gn-period-select::part(icon) {
@@ -299,4 +296,59 @@ ion-menu {
   width: 20px;
   height: 20px;
   color: var(--gn-media-text);
+}
+
+/*
+ * Xbox theme (console experience): the web console's phone bar. Labelled tabs
+ * on a rounded translucent slab; the active one is raised, not filled.
+ */
+ion-tab-bar.gn-console-tabbar {
+    --background: color-mix(in srgb, var(--gn-body) 70%, transparent);
+    height: 72px;
+    min-height: 72px;
+    left: 12px;
+    right: 12px;
+    border-radius: 20px !important;
+    padding: 0 4px !important;
+    gap: 0;
+    backdrop-filter: blur(32px);
+}
+
+ion-tabs.gn-console-tabs ion-content::part(scroll) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.gn-console-tabbar ion-tab-button {
+    --background: transparent;
+    --padding-start: 0;
+    --padding-end: 0;
+    min-width: 0;
+}
+
+.gn-console-tabbar ion-tab-button::part(native) {
+    border-radius: 12px;
+}
+
+.gn-console-tabbar ion-tab-button.tab-selected::part(native) {
+    background: var(--gn-nav-raised);
+}
+
+.gn-console-tabbar ion-tab-button.tab-selected {
+    --color-selected: var(--gn-accent-text);
+    color: var(--gn-accent-text);
+}
+
+.gn-console-tabbar ion-label {
+    max-width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: 10px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The app's game page has no page gutter: keep the Xbox tag chips off the edges. */
+[data-xbox-game-view] ul {
+    padding-inline: 16px;
 }

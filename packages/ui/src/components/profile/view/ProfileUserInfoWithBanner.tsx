@@ -8,9 +8,11 @@ import { getCaptureImageUrl } from "#@/components/captures/util/captureConstants
 import { cn } from "#@/util";
 import { ProfileBanner } from "#@/components/profile/view/ProfileBanner";
 import { ProfileUserInfo } from "#@/components/profile/view/ProfileUserInfo";
+import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
+import { SupporterBadge } from "#@/components/supporter/perks/SupporterBadge";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { getActiveSupporterPerks } from "#@/components/supporter/perks/supporterPerks";
-import { Button, Group, Paper, Stack } from "@mantine/core";
+import { Button, Group, Paper, Stack, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import type { CaptureCropDto, CaptureResponseDto } from "@repo/wrapper/server";
 import { IconCrown, IconPhoto } from "@tabler/icons-react";
@@ -24,6 +26,8 @@ import {
 export interface ProfileUserInfoWithBannerProps extends PropsWithChildren {
   userId: string;
   navigation?: ReactNode;
+  /** Inside a profile tab: a slim header, so the panel starts on screen. */
+  compact?: boolean;
 }
 
 interface CoverCropRequest {
@@ -38,6 +42,7 @@ interface CoverCropRequest {
 const ProfileUserInfoWithBanner = ({
   userId,
   navigation,
+  compact = false,
   children,
 }: ProfileUserInfoWithBannerProps) => {
   const { t } = useTranslation();
@@ -115,44 +120,65 @@ const ProfileUserInfoWithBanner = ({
       className="w-full min-w-0 gap-6"
       style={accentVars}
     >
-      <Paper component="header" radius="lg" withBorder className="bg-body">
-        <ProfileBanner userId={userId} layout="cover">
-          {bannerControl && (
-            <Button
-              // Over imagery it needs the media pair; an empty banner is a
-              // theme surface, so it takes the theme's own button.
-              variant={hasBannerImage ? "unstyled" : "default"}
-              radius="md"
-              size="compact-sm"
-              className={cn(
-                "absolute end-4 top-4",
-                hasBannerImage &&
-                  "border-media/20 bg-media-scrim/80 text-media hover:bg-media-scrim inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium backdrop-blur-sm",
-              )}
-              leftSection={<IconPhoto size={14} aria-hidden />}
-              onClick={bannerControl.onClick}
-            >
-              {bannerControl.label}
-            </Button>
-          )}
-          {perks?.theme && (
-            <Group
-              data-testid="supporter-theme-strip"
-              gap={6}
-              justify="flex-end"
-              className="absolute inset-x-0 bottom-0 h-6 px-4 text-sm font-semibold sm:h-7"
-              style={{ backgroundColor: perks.accent, color: perks.onAccent }}
-            >
-              <IconCrown size={16} aria-hidden />
-              {t("supporter.badge.label")}
+      {compact && (
+        <Paper component="header" radius="lg" withBorder className="bg-body">
+          <Stack className="px-4 py-4 sm:px-8" gap="sm">
+            <Group gap="sm" wrap="nowrap" className="min-w-0">
+              <UserAvatar
+                userId={userId}
+                profile={profile}
+                alt={profile.username}
+                size={48}
+              />
+              <Title order={1} size="h3" className="min-w-0 truncate">
+                {profile.username}
+              </Title>
+              {perks?.badge && <SupporterBadge variant="full" perks={perks} />}
             </Group>
-          )}
-        </ProfileBanner>
-        <Stack className="px-4 pb-4 sm:px-8" gap="md">
-          <ProfileUserInfo profile={profile} perks={perks} />
-          {navigation}
-        </Stack>
-      </Paper>
+            {navigation}
+          </Stack>
+        </Paper>
+      )}
+      {!compact && (
+        <Paper component="header" radius="lg" withBorder className="bg-body">
+          <ProfileBanner userId={userId} layout="cover">
+            {bannerControl && (
+              <Button
+                // Over imagery it needs the media pair; an empty banner is a
+                // theme surface, so it takes the theme's own button.
+                variant={hasBannerImage ? "unstyled" : "default"}
+                radius="md"
+                size="compact-sm"
+                className={cn(
+                  "absolute end-4 top-4",
+                  hasBannerImage &&
+                    "border-media/20 bg-media-scrim/80 text-media hover:bg-media-scrim inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium backdrop-blur-sm",
+                )}
+                leftSection={<IconPhoto size={14} aria-hidden />}
+                onClick={bannerControl.onClick}
+              >
+                {bannerControl.label}
+              </Button>
+            )}
+            {perks?.theme && (
+              <Group
+                data-testid="supporter-theme-strip"
+                gap={6}
+                justify="flex-end"
+                className="absolute inset-x-0 bottom-0 h-6 px-4 text-sm font-semibold sm:h-7"
+                style={{ backgroundColor: perks.accent, color: perks.onAccent }}
+              >
+                <IconCrown size={16} aria-hidden />
+                {t("supporter.badge.label")}
+              </Group>
+            )}
+          </ProfileBanner>
+          <Stack className="px-4 pb-4 sm:px-8" gap="md">
+            <ProfileUserInfo profile={profile} perks={perks} />
+            {navigation}
+          </Stack>
+        </Paper>
+      )}
       {children}
       <CaptureShowcaseEditorModal
         opened={showcaseEditorOpened}

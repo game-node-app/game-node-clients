@@ -319,7 +319,11 @@ const DailyWordSearchView = ({ puzzleId }: Props) => {
           {t("daily.wordSearch.playUnlimited")}
         </Button>
       </Stack>
-      <DailyHowToPlayModal opened={howToPlayOpened} onClose={howToPlay.close} />
+      <DailyHowToPlayModal
+        mode={"word-search"}
+        opened={howToPlayOpened}
+        onClose={howToPlay.close}
+      />
     </Stack>
   );
 };

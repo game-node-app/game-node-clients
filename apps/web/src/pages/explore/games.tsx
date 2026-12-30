@@ -109,7 +109,8 @@ const Index = () => {
 
   return (
     <Stack
-      className={"w-full mt-3 mb-8"}
+      // the banner starts at the very top, under the header
+      className={value.criteria ? "w-full mt-3 mb-8" : "w-full mb-8"}
       data-xbox-focus-color={experience === "console" ? "true" : undefined}
     >
       <OpenGraph

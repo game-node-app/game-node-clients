@@ -41,6 +41,8 @@ interface Props extends PropsWithChildren {
    * @default false
    */
   withMenuButton?: boolean;
+  /** Replaces the menu button and the title at the start of the toolbar. */
+  startContent?: React.ReactNode;
   /**
    * Forces the back button, even on pages that would otherwise show the menu
    * button. Useful for screens reached from a tab through a stack push.
@@ -71,6 +73,7 @@ interface Props extends PropsWithChildren {
  */
 const AppPage = ({
   withMenuButton = false,
+  startContent,
   withBackButton = false,
   withSearch = true,
   title,
@@ -120,7 +123,7 @@ const AppPage = ({
             }
           >
             <IonButtons slot={"start"}>
-              {withBackButton ? (
+              {startContent ?? (withBackButton ? (
                 <IonBackButton />
               ) : withMenuButton && signedOut ? (
                 <IonButton
@@ -156,9 +159,10 @@ const AppPage = ({
                 </IonButton>
               ) : (
                 <IonBackButton />
-              )}
+              ))}
             </IonButtons>
             {title != undefined &&
+              startContent == undefined &&
               !overMedia &&
               (subtitle ? (
                 <IonTitle>
