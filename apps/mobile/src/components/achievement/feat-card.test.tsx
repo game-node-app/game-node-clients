@@ -218,8 +218,8 @@ describe("FeatCard", () => {
     );
     const { container } = renderCard(item);
 
-    expect(screen.getByText("Completa")).toBeTruthy();
-    expect(screen.getByText("Obtida")).toBeTruthy();
+    expect(screen.getByText("Completo")).toBeTruthy();
+    expect(screen.getByText("Obtido")).toBeTruthy();
     expect(screen.getByText("+100 XP ganhos")).toBeTruthy();
     expect(container.querySelector("[data-feat-tiers]")).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();

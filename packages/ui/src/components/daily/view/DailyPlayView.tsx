@@ -150,7 +150,11 @@ const DailyGuessPlayView = ({ mode, puzzleId }: Props) => {
           )}
         </DailyPlayBoard>
       </Stack>
-      <DailyHowToPlayModal opened={howToPlayOpened} onClose={howToPlay.close} />
+      <DailyHowToPlayModal
+        mode={data.mode}
+        opened={howToPlayOpened}
+        onClose={howToPlay.close}
+      />
     </Stack>
   );
 };

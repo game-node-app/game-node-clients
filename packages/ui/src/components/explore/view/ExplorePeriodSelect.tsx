@@ -10,7 +10,7 @@ export interface ExplorePeriodSelectProps {
 }
 
 /**
- * Period picker of the Explore screen, a pill next to the genre chips. Mobile
+ * Period picker of the Explore screen, next to the genre tabs. Mobile
  * replaces it with the native action sheet.
  */
 const ExplorePeriodSelect = ({
@@ -25,10 +25,10 @@ const ExplorePeriodSelect = ({
     <Menu position={"bottom-start"} width={200}>
       <Menu.Target>
         <Button
-          variant={"default"}
-          radius={"xl"}
-          size={"compact-md"}
-          className={"shrink-0"}
+          variant={"subtle"}
+          color={"gray"}
+          size={"sm"}
+          className={"h-10 shrink-0 px-2 text-foreground"}
           rightSection={<IconChevronDown size={16} aria-hidden />}
           aria-label={`${t("explore.filters.trendingIn")}: ${label}`}
         >

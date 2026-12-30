@@ -104,9 +104,9 @@ const ExploreScreenFilters = ({ criteria, onApply }: Props) => {
       </Drawer>
       <Indicator label={count} size={16} disabled={count === 0}>
         <ActionIcon
-          variant={"default"}
-          radius={"xl"}
-          size={"md"}
+          variant={"subtle"}
+          color={"gray"}
+          size={"lg"}
           aria-label={t("explore.filters.title")}
           onClick={drawer.open}
         >

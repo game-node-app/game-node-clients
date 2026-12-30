@@ -366,7 +366,7 @@ describe("FeatsScreen", () => {
     expect(screen.getByText("XP vindo de feitos")).toBeTruthy();
     expect(screen.getByText("125")).toBeTruthy();
     expect(screen.getByText("Backlog Dragon · Nível 3")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Obtidas" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Obtidos" })).toBeTruthy();
     expect(
       screen.getByRole("heading", { name: "Ainda não obtidas" }),
     ).toBeTruthy();

@@ -1619,6 +1619,13 @@
     "empty": {
       "title": "No collections yet",
       "description": "Group your games however you like: a backlog, your favorites, the best of the year."
+    },
+    "gamesCount_one": "{{count}} game",
+    "gamesCount_other": "{{count}} games",
+    "emptyCard": "This collection is empty.",
+    "share": {
+      "text": "Check out my {{name}} collection on GameNode!",
+      "title": "Share your collection"
     }
   },
   "collectionEntry": {
@@ -2036,7 +2043,16 @@
     "archive": {
       "link": "Archive",
       "title": "{{mode}} archive",
-      "empty": "No past puzzles yet."
+      "empty": "No past puzzles yet.",
+      "description": "Tap a day to play or look back.",
+      "playPending": "Play the one from {{date}}",
+      "older": "Show earlier months",
+      "legend": {
+        "won": "Won",
+        "lost": "Missed",
+        "inProgress": "In progress",
+        "notPlayed": "Not played"
+      }
     },
     "announce": {
       "guess": "{{name}}: {{result}}",
@@ -2074,7 +2090,6 @@
     "howToPlay": {
       "button": "How to play",
       "title": "How to play",
-      "intro": "Find the game of the day. Every miss or skip makes the hint clearer and costs you a life.",
       "franchiseTitle": "Your guess's franchise",
       "franchise": {
         "none": "Nothing to do with the answer",
@@ -2083,9 +2098,16 @@
       },
       "traitsTitle": "Genre, theme and platform",
       "livesTitle": "Lives",
-      "footer": "Specs has 10 lives. A new puzzle at 00:00 (BRT).",
       "confirm": "Got it, play",
-      "wordSearch": "Pick a difficulty and find the games hidden in the letters. You get one choice per day. The clock starts when you press Start and keeps running if you leave."
+      "wordSearch": "Pick a difficulty and find the games hidden in the letters. You get one choice per day. The clock starts when you press Start and keeps running if you leave.",
+      "modes": {
+        "cover": "Guess the game from its cover. It starts pixelated and gets sharper with every miss or Skip.",
+        "artwork": "Guess the game from a piece of its art. It starts pixelated and gets sharper with every miss or Skip.",
+        "keywords": "Guess the game from keywords. Every miss or Skip reveals a new clue, and the cover shows up on the last try.",
+        "specs": "Guess the game by comparing specs: each guess shows what matches the answer in genre, theme and platform."
+      },
+      "livesNote": "Every miss or Skip costs a life.",
+      "reset": "A new puzzle is out at 00:00 (BRT)."
     },
     "nextIn": "Next in",
     "stepper": {
@@ -2426,6 +2448,9 @@
       "trendingIn": "Trending in"
     },
     "metaTitle": "Explore - GameNode",
+    "community": {
+      "playingNow": "What people are playing"
+    },
     "sections": {
       "scrollNext": "Scroll forward",
       "scrollPrevious": "Scroll back",
@@ -4081,7 +4106,12 @@
       "emptyTitle": "No achievements yet",
       "emptyDescription": "Achievements this user unlocks in their games will show up here.",
       "emptyDescriptionOwn": "Link Steam, PlayStation, Xbox or RetroAchievements and the achievements you unlock will show up here.",
-      "emptyAction": "Link an account"
+      "emptyAction": "Link an account",
+      "summary": {
+        "unlocked": "Achievements",
+        "games": "Games",
+        "finished": "Completed"
+      }
     },
     "loading": "Loading Journal...",
     "overview": {

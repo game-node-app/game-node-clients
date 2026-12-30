@@ -31,6 +31,7 @@ import {
   WhatToPlayHomeBlock,
 } from "@repo/ui";
 import { AppPage } from "@/components/general/AppPage.tsx";
+import { ConsoleHomeProfile } from "@/components/home/ConsoleHomeProfile";
 import { HomeActivityShelf } from "@/components/home/HomeActivityShelf";
 import { HomeV5MobileTopbar } from "@/components/home/HomeV5MobileTopbar";
 import homeV5Styles from "@/components/home/home-v5.module.css";
@@ -101,7 +102,7 @@ function useHomeEntranceAnimation() {
   return animateEntrance;
 }
 
-/** Console experience (Xbox theme): the existing console Home, unchanged. */
+/** Console experience (Xbox theme): same sections, same order as the web phone Home. */
 const ConsoleHomePage = () => {
   const animateEntrance = useHomeEntranceAnimation();
   const { t } = useTranslation();
@@ -138,20 +139,36 @@ const ConsoleHomePage = () => {
   // M5: the compact Community feed carries its own title + "see all" link to
   // /captures; the camera quick entry lives in the page toolbar.
   const capturesShelf = <CapturesFeedPageView compact />;
-  // The console home renders its own rows/releases/blog, so only the sections
-  // it does not replace are passed through as extras.
-  const platformExtras = (
-    <>
-      {eventsSection}
-      {recentActivityShelf}
-      {lastReviewsShelf}
-    </>
+  // Mirrors the web console Home below `lg`: main column first, side one after.
+  const communitySection = (
+    <div className={"flex w-full flex-col gap-8"}>
+      {userId && <HomeV5WhatToPlay layout={"mobile"} />}
+      <HomeDailyTeasers />
+      <HomeV5Captures
+        layout={"mobile"}
+        title={t("navigation.explore")}
+        onUpload={userId ? captureUpload.openUpload : undefined}
+      />
+      <HomeV5RecentReviews />
+      <HomeV5Blog layout={"mobile"} placement={"main"} />
+      {userId ? (
+        <HomeV5DailyCard layout={"mobile"} />
+      ) : (
+        <HomeV5DailyRanking layout={"mobile"} />
+      )}
+      <HomeV5Guild layout={"mobile"} />
+      <HomeV5ContextualShortcut layout={"mobile"} />
+      <HomeV5Activity layout={"mobile"} />
+    </div>
   );
 
   return (
     <AppPage
       title={t("navigation.home")}
       withMenuButton
+      startContent={
+        userId ? <ConsoleHomeProfile userId={userId} /> : undefined
+      }
       withSearch
       endButtons={
         userId ? (
@@ -187,7 +204,11 @@ const ConsoleHomePage = () => {
         focusHrefs={onboardingFocusHrefs}
         className={"mb-4"}
       />
-      <HomeViewPresenter extras={platformExtras} captures={capturesShelf}>
+      <HomeViewPresenter
+        events={eventsSection}
+        captures={communitySection}
+        blog={null}
+      >
         <Stack
           className={cn(
             "w-full gap-8 my-4",

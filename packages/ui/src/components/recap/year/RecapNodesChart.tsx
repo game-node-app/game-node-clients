@@ -201,7 +201,7 @@ export function RecapNodesChart({
       ? [
           {
             left: nearEdge ? todayX - 9 - todayLabelWidth : todayX + 9,
-            top: RECAP_CHART.plotTop + 4,
+            top: RECAP_CHART.plotTop - 24,
             width: todayLabelWidth,
             height: 22,
           },
@@ -286,7 +286,7 @@ export function RecapNodesChart({
               <text
                 data-testid={"recap-hero-today"}
                 x={nearEdge ? todayX - 9 : todayX + 9}
-                y={RECAP_CHART.plotTop + 20}
+                y={RECAP_CHART.plotTop - 10}
                 fontSize={12}
                 fontWeight={700}
                 letterSpacing={0.72}

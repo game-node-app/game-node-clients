@@ -1,5 +1,6 @@
 import { Stack } from "@mantine/core";
 import { ExploreTrendingGames } from "#@/components/explore/ExploreTrendingGames";
+import { ExploreHero } from "#@/components/explore/hero/ExploreHero";
 import {
   ExploreFilters,
   ExploreFiltersProps,
@@ -46,6 +47,13 @@ const ExploreView = ({
       filtered={value.criteria !== undefined}
     >
       <Stack className={"w-full"}>
+        {/* a selection shows the ranking alone, right under its filters */}
+        {value.criteria === undefined && (
+          <ExploreHero
+            period={value.period}
+            onSeeAll={() => onChange({ ...value, criteria: {} })}
+          />
+        )}
         {filters}
         {results}
       </Stack>
