@@ -1,0 +1,28 @@
+{
+  "source": "a9da73bfd0dde63639190de5f08a8a43e26f706d",
+  "changesets": [
+    ".changeset/game-duels.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[8f51d5ea06a24b43a97a34a8c76ec818f1a67424...a9da73bfd0dde63639190de5f08a8a43e26f706d]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/a9da73bfd0dde63639190de5f08a8a43e26f706d",
+  "versions": {
+    "web": "1.68.0",
+    "mobile": "1.65.0"
+  }
+}
