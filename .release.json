@@ -1,0 +1,28 @@
+{
+  "source": "8f51d5ea06a24b43a97a34a8c76ec818f1a67424",
+  "changesets": [
+    ".changeset/wrapped-back-side.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[5b4d240c3e9d199438998a87515d242893046d43...8f51d5ea06a24b43a97a34a8c76ec818f1a67424]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/8f51d5ea06a24b43a97a34a8c76ec818f1a67424",
+  "versions": {
+    "web": "1.67.0",
+    "mobile": "1.64.0"
+  }
+}
