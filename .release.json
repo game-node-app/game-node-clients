@@ -1,0 +1,28 @@
+{
+  "source": "d869cd352daf019510b1437f3995bbd24476f6db",
+  "changesets": [
+    ".changeset/library-entry-share.md"
+  ],
+  "apps": [
+    "web",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[237c22f3e75a4ae0690aa08852691ee4aedc0122...d869cd352daf019510b1437f3995bbd24476f6db]",
+    "--filter=web...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "web": "minor",
+    "mobile": "minor"
+  },
+  "docker": [
+    "web"
+  ],
+  "mobile": true,
+  "ref": "releases/d869cd352daf019510b1437f3995bbd24476f6db",
+  "versions": {
+    "web": "1.66.0",
+    "mobile": "1.63.0"
+  }
+}
