@@ -16,6 +16,7 @@ import {
   IconLink,
   IconPhoto,
   IconPlus,
+  IconSend,
   IconStar,
   IconStarFilled,
   IconTrash,
@@ -62,6 +63,8 @@ export interface CollectionEntryHeroProps {
   onOwnStatusChange: (status: LibraryEntryStatus) => void;
   onOpenAddOwn: () => void;
   onCopyLink: () => void;
+  /** Opens the share card. Owner only: the card shows the viewer's own data. */
+  onShare: () => void;
   onChangeCover: () => void;
   onRequestRemove: () => void;
   /**
@@ -283,6 +286,7 @@ export function CollectionEntryHero({
   onOwnStatusChange,
   onOpenAddOwn,
   onCopyLink,
+  onShare,
   onChangeCover,
   onRequestRemove,
   onGoBack,
@@ -325,6 +329,7 @@ export function CollectionEntryHero({
     : t("library.actions.addToFavorites");
   const copyLinkLabel = t("library.entryPage.copyLink");
   const moreLabel = t("library.entryPage.moreActions");
+  const shareLabel = t("game.tooltips.share");
 
   const identity = !isOwner ? (
     <div className="flex min-w-0 items-center gap-2 overflow-clip">
@@ -378,6 +383,14 @@ export function CollectionEntryHero({
           size="mobile"
           data-slot="entry-hero-favorite"
         />
+        <EntryIconButton
+          icon={<IconSend size={16} aria-hidden />}
+          label={shareLabel}
+          tooltip={shareLabel}
+          onClick={onShare}
+          size="mobile"
+          data-slot="entry-hero-share"
+        />
       </div>
     ) : (
       <div className="flex flex-wrap items-center gap-2 pt-2">
@@ -400,6 +413,13 @@ export function CollectionEntryHero({
           disabled={isPending}
           onClick={onToggleFavorite}
           data-slot="entry-hero-favorite"
+        />
+        <EntryIconButton
+          icon={<IconSend size={16} aria-hidden />}
+          label={shareLabel}
+          tooltip={shareLabel}
+          onClick={onShare}
+          data-slot="entry-hero-share"
         />
         <EntryIconButton
           icon={<IconLink size={16} aria-hidden />}

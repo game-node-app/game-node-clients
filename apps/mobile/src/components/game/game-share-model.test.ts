@@ -92,7 +92,8 @@ describe("game share data from partial sources", () => {
         { totalPlaytimeSeconds: 3600 * 12 },
         { totalPlaytimeSeconds: 3600 * 7 + 60 },
       ]),
-    ).toBe(20);
+    ).toBe(19);
+    expect(getPlaytimeHours([{ totalPlaytimeSeconds: 60 }])).toBe(1);
   });
 
   it("picks the achievement source with the most progress", () => {
