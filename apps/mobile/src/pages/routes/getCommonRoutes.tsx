@@ -44,6 +44,7 @@ import ReviewsPage from "@/pages/reviews";
 import ConnectionCallbackPage from "@/pages/connection_callback";
 import DailyPage from "@/pages/daily";
 import DailyDuelPage from "@/pages/daily/duel";
+import DailyGameDuelPage from "@/pages/daily/game_duel";
 import DailyPlayPage from "@/pages/daily/play";
 import DailyArchivePage from "@/pages/daily/archive";
 import DailyRankingPage from "@/pages/daily/ranking";
@@ -75,7 +76,8 @@ const PREFERENCES_CATEGORIES = [
  * matching route, so `/daily/:mode` must not match `/daily/ranking` or
  * `/daily/weekly` whatever the order. Kept in sync with `DAILY_MODES`.
  */
-export const DAILY_MODE_PARAM = ":mode(cover|artwork|keywords|specs|word-search)";
+export const DAILY_MODE_PARAM =
+  ":mode(cover|artwork|keywords|specs|word-search)";
 
 /** Path of the legacy `${prefix}/preferences/:category` deep link. */
 export function getPreferencesCategoryPath(prefix: string) {
@@ -149,6 +151,25 @@ export function getCommonRoutes(prefix: string): React.ReactNode[] {
       key={`${prefix}-daily-duel`}
       path={`${prefix}/daily/duel`}
       render={() => <DailyDuelPage />}
+    />,
+    <Route
+      exact
+      // Before the word search match, whose id would swallow "games".
+      key={`${prefix}-daily-game-duel`}
+      path={`${prefix}/daily/duel/games`}
+      render={({ location }) => (
+        <DailyGameDuelPage
+          initialMode={
+            new URLSearchParams(location.search).get("mode") ?? undefined
+          }
+        />
+      )}
+    />,
+    <Route
+      exact
+      key={`${prefix}-daily-game-duel-match`}
+      path={`${prefix}/daily/duel/games/:duelId`}
+      render={({ match }) => <DailyGameDuelPage duelId={match.params.duelId} />}
     />,
     <Route
       exact

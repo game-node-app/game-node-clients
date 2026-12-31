@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   ActionIcon,
   Button,
@@ -20,6 +21,7 @@ import {
   DuelCardChip,
   DuelCardFace,
 } from "#@/components/daily/duel/DuelCardFace";
+import { useCountdownSeconds } from "#@/components/daily/duel/DuelClock";
 import type { DuelCard } from "#@/components/daily/duel/useWordSearchDuel";
 import { formatDailyTime } from "#@/components/daily/util/wordSearchTime";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
@@ -57,14 +59,14 @@ const Seat = ({ userId, status }: { userId?: string; status: string }) => {
 };
 
 /** The invite to send: the address itself, to copy or hand to another app. */
-const InviteLink = ({ duelId }: { duelId: string }) => {
+const InviteLink = ({ path }: { path: string }) => {
   const { t } = useTranslation();
   const { shareText } = useHooks();
   // The lobby only renders after the duel loads, so there is always a window.
   // The app's own address opens nowhere else: it sends the website's.
   const link =
     PROJECT_CONTEXT?.client === "mobile"
-      ? `https://gamenode.app/daily/duel/${duelId}`
+      ? `https://gamenode.app${path}`
       : window.location.href;
   const shareable = !!shareText || typeof navigator.share === "function";
   // A dismissed share sheet rejects, which is not an error.
@@ -156,9 +158,37 @@ const DuelCardsInPlay = () => {
   );
 };
 
+/** Isolated expiry badge so the lobby never re-renders for the countdown. */
+const InviteExpiryBadge = ({
+  expiresAt,
+  clockOffset,
+}: {
+  expiresAt: string;
+  clockOffset: number;
+}) => {
+  const { t } = useTranslation();
+  const secondsLeft = useCountdownSeconds(expiresAt, clockOffset);
+
+  return (
+    <span
+      className={
+        "flex items-center gap-1.5 rounded-full bg-paper-8 px-3 py-1 text-[13px] tabular-nums text-muted"
+      }
+    >
+      <IconClock size={14} aria-hidden />
+      {t("daily.duel.expiresIn", {
+        time: formatDailyTime(secondsLeft),
+      })}
+    </span>
+  );
+};
+
 interface Props {
+  /** The match's address, for the invite link. */
+  path: string;
+  /** Under the lobby: what is worth reading while waiting. */
+  footer?: ReactNode;
   /** The player looking at the screen. */
-  duelId: string;
   userId: string;
   /** The other side: the guest, or the host of an invite not yet accepted. */
   opponentId?: string;
@@ -168,8 +198,10 @@ interface Props {
   opponentReady: boolean;
   /** The difficulty and grid the host picked. */
   setup: string;
-  /** Seconds before the invite lapses. */
-  secondsLeft: number;
+  /** Server ISO timestamp when the invite lapses. */
+  expiresAt: string;
+  /** Server minus local clock offset in milliseconds. */
+  clockOffset: number;
   busy: boolean;
   onJoin: () => void;
   onReady: () => void;
@@ -178,14 +210,16 @@ interface Props {
 
 /** Before the match: who is in, what is missing and how long the invite lasts. */
 const DuelLobby = ({
-  duelId,
+  path,
+  footer,
   userId,
   opponentId,
   invited,
   ready,
   opponentReady,
   setup,
-  secondsLeft,
+  expiresAt,
+  clockOffset,
   busy,
   onJoin,
   onReady,
@@ -206,16 +240,7 @@ const DuelLobby = ({
     <Stack className={"gap-4"}>
       <Paper withBorder radius={14} className={"!bg-paper-7 p-4 sm:p-6"}>
         <Stack className={"mx-auto w-full max-w-[420px] items-center gap-5"}>
-          <span
-            className={
-              "flex items-center gap-1.5 rounded-full bg-paper-8 px-3 py-1 text-[13px] tabular-nums text-muted"
-            }
-          >
-            <IconClock size={14} aria-hidden />
-            {t("daily.duel.expiresIn", {
-              time: formatDailyTime(secondsLeft),
-            })}
-          </span>
+          <InviteExpiryBadge expiresAt={expiresAt} clockOffset={clockOffset} />
           <Stack className={"items-center gap-1"}>
             <Text fw={600} ta={"center"}>
               {headline}
@@ -262,7 +287,7 @@ const DuelLobby = ({
               {ready ? t("daily.duel.readyDone") : t("daily.duel.ready")}
             </Button>
           ) : (
-            <InviteLink duelId={duelId} />
+            <InviteLink path={path} />
           )}
           {!invited && (
             <Button
@@ -276,7 +301,7 @@ const DuelLobby = ({
           )}
         </Stack>
       </Paper>
-      <DuelCardsInPlay />
+      {footer}
     </Stack>
   );
 };

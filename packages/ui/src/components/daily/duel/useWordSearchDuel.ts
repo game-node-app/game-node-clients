@@ -33,13 +33,15 @@ const ERROR_CODES = [
   "shield-up",
   "no-target",
   "no-effect",
+  "stale",
   "discard-first",
   "full",
   "closed",
   "in-another-duel",
 ] as const;
 
-const useDuelError = () => {
+/** Shows a refused move, in words. */
+export const useDuelError = () => {
   const { t } = useTranslation();
   return (error: unknown) => {
     const message = getErrorMessage(error);
@@ -98,19 +100,22 @@ export const useWordSearchDuel = (
   });
 
   // The server's clock times the match, not the device's.
-  const offset = query.data
+  const clockOffset = query.data
     ? Date.parse(query.data.serverTime) - query.dataUpdatedAt
     : 0;
+  const isRunning = query.data?.status === "active";
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
+    if (!isRunning) return;
     const timer = setInterval(() => setNow(Date.now()), 200);
     return () => clearInterval(timer);
-  }, []);
+  }, [isRunning]);
 
   const service = WordSearchDuelsService;
   return {
     ...query,
-    now: now + offset,
+    clockOffset,
+    now: now + clockOffset,
     isMoving: move.isPending,
     join: () => move.mutate(() => service.wordSearchDuelControllerJoinV1(id!)),
     ready: () =>

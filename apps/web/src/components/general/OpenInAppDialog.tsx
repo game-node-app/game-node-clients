@@ -32,6 +32,7 @@ const EXCLUDED_ROUTES = [
   "/wizard/init",
   // A running duel: the drawer would cover the board and the hand.
   "/daily/duel/[id]",
+  "/daily/duel/games/[id]",
 ];
 
 /**

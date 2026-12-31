@@ -2432,7 +2432,8 @@
       "reason": {
         "words": "Every word was found.",
         "time": "Time is up.",
-        "forfeit": "Walkover: a player quit or left the screen."
+        "forfeit": "Walkover: a player quit or left the screen.",
+        "solved": "The score is settled."
       },
       "wrongLine": "Wrong line · wait {{seconds}}s",
       "errors": {
@@ -2447,7 +2448,8 @@
         "closed": "This duel is over.",
         "in-another-duel": "Finish your running duel first.",
         "no-target": "No word left to reveal.",
-        "no-effect": "Nothing is affecting you."
+        "no-effect": "Nothing is affecting you.",
+        "stale": "That move arrived too late. Try again."
       },
       "linkLabel": "Invite link",
       "share": "Share",
@@ -2508,7 +2510,24 @@
       "leaveHint": "Tap Confirm to end it. You lose the duel.",
       "reconnecting": "Connection lost. Reconnecting…",
       "loadFailed": "The duel could not be loaded. Check your connection.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "games": {
+        "title": "Game duel",
+        "headline": "Who guesses more?",
+        "description": "The same games for both of you, in the same order. Guess more of them than your friend.",
+        "rules": "Solve more games than your opponent. On a tie, whoever got there first wins.",
+        "mode": "Mode",
+        "setup": "{{games}} games · {{attempts}} attempts each · {{minutes}} minutes",
+        "round": "Game {{number}} of {{total}}",
+        "done": "Finished",
+        "previous": "The last game was",
+        "solved": "Solved",
+        "missed": "Missed",
+        "unreached": "Not reached",
+        "answers": "The games of this match",
+        "waitingOpponent": "You played every game. Waiting for {{name}}.",
+        "card": "Cover, Artwork, Keywords or Specs, against a friend."
+      }
     }
   },
   "errors": {

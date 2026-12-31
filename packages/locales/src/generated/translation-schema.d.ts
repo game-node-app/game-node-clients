@@ -2437,6 +2437,7 @@ export type TranslationSchema = {
         words: string;
         time: string;
         forfeit: string;
+        solved: string;
       };
       wrongLine: string;
       errors: {
@@ -2452,6 +2453,7 @@ export type TranslationSchema = {
         "in-another-duel": string;
         "no-target": string;
         "no-effect": string;
+        stale: string;
       };
       linkLabel: string;
       share: string;
@@ -2513,6 +2515,23 @@ export type TranslationSchema = {
       reconnecting: string;
       loadFailed: string;
       retry: string;
+      games: {
+        title: string;
+        headline: string;
+        description: string;
+        rules: string;
+        mode: string;
+        setup: string;
+        round: string;
+        done: string;
+        previous: string;
+        solved: string;
+        missed: string;
+        unreached: string;
+        answers: string;
+        waitingOpponent: string;
+        card: string;
+      };
     };
   };
   errors: {
