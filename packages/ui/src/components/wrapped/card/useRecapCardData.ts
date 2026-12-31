@@ -16,6 +16,7 @@ import {
 } from "#@/components/wrapped/card/recapCustomization";
 import type { RecapMediaTemplate } from "#@/components/wrapped/card/recapMedia";
 import { getPlatformShortName } from "#@/components/wrapped/util/recapPlatform";
+import { getShortGenreName } from "#@/components/wrapped/util/wrappedPersonality";
 
 /** Everything a template derives from its props before laying itself out. */
 export function getRecapCardData(
@@ -43,7 +44,12 @@ export function getRecapCardData(
       figures.games,
       custom,
     ),
-    genre: summary.topGenre?.name || "-",
+    /** The windows of the drawn cards only have room for the short name. */
+    genre:
+      summary.topGenre &&
+      (template === "desktop" || template === "battle" || template === "versus")
+        ? getShortGenreName(summary.topGenre.name).split("/")[0]!.trim()
+        : summary.topGenre?.name || "-",
     platform: getPlatformShortName(summary.topPlatform?.name) ?? "-",
     change: custom?.showComparison ? figures.changePercent : null,
   };

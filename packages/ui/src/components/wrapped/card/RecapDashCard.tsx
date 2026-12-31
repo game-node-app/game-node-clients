@@ -214,7 +214,7 @@ export function RecapDashCard({
       <div
         style={{
           ...at(56, 214),
-          ...displayStyle(88, "rgba(244, 239, 232, 0.7)"),
+          ...displayStyle(88, RECAP_COLORS.cream),
           letterSpacing: "-0.03em",
           whiteSpace: "nowrap",
         }}

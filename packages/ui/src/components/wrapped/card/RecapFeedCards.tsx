@@ -127,11 +127,14 @@ export function RecapPodiumWideCard(props: RecapCardProps) {
       data={data}
       scrim={`linear-gradient(to right, ${ink}F2, ${ink}B3)`}
     >
+      <div style={at(64, 40)}>
+        <GameNodeLogo style={{ width: 130 }} />
+      </div>
       <div
         className={"truncate"}
-        style={{ ...at(64, 70, 540), ...monoStyle(26, cream) }}
+        style={{ ...at(220, 66, 384), ...monoStyle(26, cream) }}
       >
-        GameNode · {props.periodText}
+        {props.periodText}
       </div>
       <div
         style={{
@@ -224,6 +227,9 @@ export function RecapMagazineWideCard(props: RecapCardProps) {
         }}
       >
         {masthead}
+      </div>
+      <div style={at(64, 254)}>
+        <GameNodeLogo style={{ width: 150 }} />
       </div>
       <div
         className={"flex items-center justify-end"}
@@ -451,8 +457,9 @@ export function RecapMosaicWideCard(props: RecapCardProps) {
 
       <div
         style={{
-          ...at(40, 118, 560),
-          ...displayStyle(fitFontSize(hours, 540, 200), accent),
+          ...at(40, 96, 560),
+          ...displayStyle(fitFontSize(hours, 540, 180), accent),
+          lineHeight: 1,
           letterSpacing: "-0.05em",
           whiteSpace: "nowrap",
         }}
@@ -460,11 +467,11 @@ export function RecapMosaicWideCard(props: RecapCardProps) {
         {hours}
       </div>
       <div
-        className={"flex items-end"}
         style={{
-          ...at(630, 150, 370, 140),
+          ...at(48, 246, 900),
           ...displayStyle(44, cream, 700),
           lineHeight: 1.15,
+          whiteSpace: "nowrap",
         }}
       >
         {played}
@@ -498,7 +505,6 @@ export function RecapMosaicWideCard(props: RecapCardProps) {
         <RecapCoverTile
           key={entry.game?.id ?? index}
           ranked={entry}
-          position={index + 1}
           accent={accent}
           custom={props.custom}
           x={48 + index * 304}

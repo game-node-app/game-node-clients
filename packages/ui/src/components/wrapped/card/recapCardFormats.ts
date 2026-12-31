@@ -5,9 +5,16 @@
 export const RECAP_CARD_FORMATS = {
   story: { width: 1080, height: 1920 },
   feed: { width: 1600, height: 900 },
+  /** 8:9, how X shows each of two images of a post. */
+  post: { width: 1200, height: 1350 },
 } as const;
 
 export type RecapCardFormat = keyof typeof RECAP_CARD_FORMATS;
+
+/** The formats of the game share card, which has no post layout. */
+export const SHARE_CARD_FORMATS = ["story", "feed"] as const;
+
+export type ShareCardFormat = (typeof SHARE_CARD_FORMATS)[number];
 
 /** Tallest the preview gets, so a Story card does not push the options off screen. */
 export const RECAP_PREVIEW_MAX_HEIGHT = 720;

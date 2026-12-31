@@ -1,3 +1,4 @@
+import { useRecapArtFrameStyle } from "#@/components/wrapped/card/recapArtFrame";
 import { useGameCoverImage } from "#@/components/game/hooks/useGameCoverImage";
 import {
   getSizedImageUrl,
@@ -89,6 +90,7 @@ export function RecapBackdrop({ game, imageUrl, style }: BackdropProps) {
   // The fallback cover fills a whole card, so it needs more than its tile size.
   const { src: coverSrc } = useGameCoverImage(game, ImageSize.FULL_HD);
   const src = imageUrl ?? getRecapBackdropUrl(game) ?? coverSrc;
+  const frameStyle = useRecapArtFrameStyle();
   if (!src) return null;
 
   return (
@@ -102,6 +104,7 @@ export function RecapBackdrop({ game, imageUrl, style }: BackdropProps) {
         width: "100%",
         height: "100%",
         objectFit: "cover",
+        ...frameStyle,
         ...style,
       }}
     />

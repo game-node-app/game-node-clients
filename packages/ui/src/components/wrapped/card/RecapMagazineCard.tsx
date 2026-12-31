@@ -1,3 +1,4 @@
+import { GameNodeLogo } from "#@/components/general/GameNodeLogo";
 import { RecapArt } from "#@/components/wrapped/card/RecapArt";
 import { RecapCover } from "#@/components/wrapped/card/RecapCover";
 import {
@@ -58,10 +59,13 @@ export function RecapMagazineCard(props: RecapCardProps) {
       >
         {masthead}
       </div>
+      <div style={at(50, 310)}>
+        <GameNodeLogo style={{ width: 170 }} />
+      </div>
       <div
         className={"flex items-center justify-end"}
         style={{
-          ...at(50, 320, 980),
+          ...at(260, 320, 770),
           ...monoStyle(28, cream),
           gap: 24,
           textShadow: shadow,
