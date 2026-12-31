@@ -10,6 +10,7 @@ import {
   useUserId,
   useUserProfile,
   WhatToPlayModal,
+  TitleLibraryIcon,
 } from "@repo/ui";
 
 interface Props {
@@ -32,6 +33,7 @@ const LibraryPage = (props: Props) => {
 
   return (
     <AppPage
+      titleIcon={TitleLibraryIcon}
       title={t("navigation.library")}
       withMenuButton
       withSearch

@@ -206,8 +206,9 @@ function FeedPageContent({
     !feed.isFetchingNextPage &&
     !feed.isFetchNextPageError;
 
-  // The painted console header takes real space: pull the rails up to sit the
-  // same 16px below it as they do in the headerless layout, and stick there.
+  // The painted console header takes real space: pull the right rail up to sit
+  // the same 16px below it as in the headerless layout, and stick there. The
+  // left rail stays in flow, under the page heading above it.
   const consoleRail = isConsole && "xl:-mt-6";
   const listGap = layout === "web" ? "gap-2" : "gap-3";
   const sidePadding = layout === "mobile" ? "px-3" : undefined;
@@ -229,7 +230,6 @@ function FeedPageContent({
         <aside
           className={cn(
             "hidden w-72 shrink-0 lg:block",
-            consoleRail,
             sideCards.animate &&
               "transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none",
             // Visitors have nothing here once the extras are hidden.
@@ -259,8 +259,10 @@ function FeedPageContent({
           // Same lift as the captures feed: the page adds 24px above the view
           // and the tabs slot into the topbar. The console topbar is painted
           // and would hide the tabs, so there they stop flush under it.
+          // Flat behind the posts, so the shell's cover art stays on the gutters.
+          // The extra width is that padding; the posts keep their 630px.
           layout === "web" &&
-            "max-w-[630px] flex-1 max-xl:mt-[calc(-1*var(--app-shell-padding,0px))]",
+            "bg-body max-w-[630px] flex-1 max-xl:mt-[calc(-1*var(--app-shell-padding,0px))] md:max-w-[662px] md:px-4",
           layout === "web" &&
             !isConsole &&
             "xl:mt-[calc(-1*var(--app-shell-header-offset,0px)-var(--app-shell-padding,0px)-24px)]",

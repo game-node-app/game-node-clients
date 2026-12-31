@@ -11,6 +11,7 @@ import {
   ActivityFeedLayout,
   ActivityFeedTabValue,
   InfiniteLoaderProps,
+  TitleActivityIcon,
 } from "@repo/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -22,7 +23,7 @@ const ActivityPage = () => {
     useState<ActivityFeedTabValue>("all");
 
   return (
-    <AppPage title={t("navigation.activity")} withSearch>
+    <AppPage titleIcon={TitleActivityIcon} title={t("navigation.activity")} withSearch>
       <IonRefresher
         slot={"fixed"}
         onIonRefresh={async (evt) => {

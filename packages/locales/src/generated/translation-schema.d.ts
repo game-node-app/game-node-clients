@@ -2529,6 +2529,14 @@ export type TranslationSchema = {
     reportPrompt: string;
     showDetails: string;
     unexpected: string;
+    toast: {
+      title: string;
+      sessionTitle: string;
+      sessionMessage: string;
+      signIn: string;
+      offlineTitle: string;
+      offlineMessage: string;
+    };
   };
   events: {
     card: {
@@ -2910,16 +2918,19 @@ export type TranslationSchema = {
         downloadImage: string;
       };
       backgrounds: {
+        photo: string;
         art: string;
         plain: string;
         transparent: string;
       };
       card: {
+        hoursCaption: string;
         achievements: string;
         platforms: string;
         playtime: string;
       };
       formats: {
+        post: string;
         feed: string;
         story: string;
       };
@@ -2937,7 +2948,13 @@ export type TranslationSchema = {
       };
       previewLabel: string;
       recentlyPlayed: string;
+      styles: {
+        classic: string;
+        hours: string;
+        desktop: string;
+      };
       sections: {
+        style: string;
         background: string;
         format: string;
         onCard: string;

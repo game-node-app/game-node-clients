@@ -139,6 +139,10 @@ setProjectContext({
   s3BucketUrl: import.meta.env.VITE_PUBLIC_S3_BUCKET_URL!,
   serverUrl: import.meta.env.VITE_PUBLIC_SERVER_URL!,
   searchUrl: import.meta.env.VITE_PUBLIC_SEARCH_URL!,
+  // TEMP-SUPPORTER-PREVIEW: do not commit (dev server only)
+  debugUserId: import.meta.env.DEV
+    ? import.meta.env.VITE_PUBLIC_DEBUG_USER_ID || undefined
+    : undefined,
 });
 
 // Native: cookies don't reach the API from the WebView origin, so the session travels as a bearer token.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import {
   CollectionsEntriesService,
   ConnectionsService,
@@ -134,7 +134,7 @@ afterEach(() => {
 
 const coverButtons = () =>
   Array.from(
-    document.querySelectorAll('[data-slot="home-v5-cover-row"] button'),
+    document.querySelectorAll('[data-slot="home-v5-cover-row"] [data-console-tile]'),
   );
 
 it.each([
@@ -222,4 +222,27 @@ it("keeps the mobile layout at 9 covers on an ultrawide viewport", async () => {
     PlaytimeService.playtimeControllerFindAllByUserIdWithFiltersV1,
   ).toHaveBeenCalledWith("me", expect.objectContaining({ limit: 10 }));
   expect(screen.getByText("Game 1")).toBeTruthy();
+});
+
+it("links web covers to their game page", async () => {
+  renderDaily(<HomeV5Hero layout={"web"} />);
+
+  await waitFor(() => expect(coverButtons()).toHaveLength(9));
+  expect(coverButtons()[1].getAttribute("href")).toBe("/game/2");
+});
+
+it("only selects another cover on the first tap", async () => {
+  renderDaily(<HomeV5Hero layout={"web"} />);
+
+  await waitFor(() => expect(coverButtons()).toHaveLength(9));
+  const cover = coverButtons()[1];
+  const tap = () => {
+    fireEvent.pointerDown(cover, { pointerType: "touch" });
+    return fireEvent.click(cover, { detail: 1 });
+  };
+
+  // `fireEvent` returns false when the navigation was prevented.
+  expect(tap()).toBe(false);
+  expect(cover.getAttribute("aria-current")).toBe("true");
+  expect(tap()).toBe(true);
 });

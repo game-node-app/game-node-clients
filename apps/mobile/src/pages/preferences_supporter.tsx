@@ -2,7 +2,7 @@ import { AppPage } from "@/components/general/AppPage";
 import { useSearchParameters } from "@/components/general/hooks/useSearchParameters";
 import { useSupporterCheckoutTracking } from "@/components/supporter/useSupporterCheckoutTracking";
 import { useTranslation } from "@repo/locales";
-import { SessionAuth, SupporterSettingsView } from "@repo/ui";
+import { SessionAuth, SupporterSettingsView, TitlePremiumIcon } from "@repo/ui";
 
 type SupporterCheckoutResult = "success" | "cancel";
 type SupporterInterval = "monthly" | "yearly";
@@ -31,7 +31,7 @@ const PreferencesSupporterPage = () => {
   const checkout = routeCheckout ?? (pendingCheckout ? "success" : null);
 
   return (
-    <AppPage withSearch={false} title={t("settings.tabs.premium.title")}>
+    <AppPage withSearch={false} titleIcon={TitlePremiumIcon} title={t("settings.tabs.premium.title")}>
       <SessionAuth>
         <SupporterSettingsView
           checkout={checkout}

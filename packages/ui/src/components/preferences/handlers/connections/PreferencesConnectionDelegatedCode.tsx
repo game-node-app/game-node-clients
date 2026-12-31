@@ -172,6 +172,7 @@ const PreferencesConnectionDelegatedCode = ({
           alt={name}
           w={48}
           h={48}
+          fit="contain"
         />
       </Group>
       <Stepper active={active} onStepClick={setActive} size="sm">
@@ -234,6 +235,7 @@ const PreferencesConnectionDelegatedCode = ({
                 alt=""
                 w={20}
                 h={20}
+                fit="contain"
               />
             }
             onClick={async () => {

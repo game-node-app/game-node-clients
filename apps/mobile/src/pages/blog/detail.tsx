@@ -5,6 +5,7 @@ import {
   BlogPostDetailLayout,
   BlogPostDetailView,
   BlogPostsLayout,
+  TitleBlogIcon,
 } from "@repo/ui";
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
 const BlogPostDetailPage = ({ postId }: Props) => {
   const { t } = useTranslation();
   return (
-    <AppPage title={t("navigation.blog")}>
+    <AppPage titleIcon={TitleBlogIcon} title={t("navigation.blog")}>
       <Box className={"w-full min-h-screen mb-8 mt-3"}>
         <BlogPostsLayout>
           <BlogPostDetailLayout postId={postId}>

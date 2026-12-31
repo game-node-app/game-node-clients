@@ -5,6 +5,8 @@ import {
   ActivityFeed,
   ActivityFeedLayout,
   InfiniteLoaderProps,
+  PageHeading,
+  TitleActivityIcon,
   SimpleInfiniteLoader,
 } from "@repo/ui";
 import { useRouter } from "next/router";
@@ -20,6 +22,11 @@ const Following = () => {
       <OpenGraph title={t("seo.feed.title")} noIndex />
       <Stack className={"w-full items-center"}>
         <Box className={"w-full"}>
+          <PageHeading
+            icon={TitleActivityIcon}
+            title={t("navigation.activity")}
+            className={"mb-4"}
+          />
           <ActivityFeedLayout
             layout={"web"}
             currentTab={"following"}

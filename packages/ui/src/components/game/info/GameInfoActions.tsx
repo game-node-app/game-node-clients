@@ -34,7 +34,7 @@ import {
   IconHeart,
   IconHeartFilled,
   IconPhotoEdit,
-  IconSend,
+  IconShare,
   IconTrash,
 } from "@tabler/icons-react";
 
@@ -263,7 +263,7 @@ const DEFAULT_GameInfoActions = ({
               label={t("game.tooltips.share")}
               caption={t("game.page.actions.share")}
               onClick={shareModalUtils.open}
-              icon={<IconSend size={20} />}
+              icon={<IconShare size={20} />}
               className={heroIconButtonClass}
             />
 
@@ -386,7 +386,7 @@ const DEFAULT_GameInfoActions = ({
               className="flex-1 w-auto"
               onClick={shareModalUtils.open}
             >
-              <IconSend size={"1.05rem"} />
+              <IconShare size={"1.05rem"} />
             </ActionIcon>
           </Tooltip>
 

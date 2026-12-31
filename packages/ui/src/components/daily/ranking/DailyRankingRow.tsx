@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
 import { Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import { IconFlame } from "@tabler/icons-react";
 import type { DailyRankingRowDto } from "@repo/wrapper/server";
+import { DailyRankingFlame } from "#@/components/daily/ranking/DailyRankingFlame";
+import {
+  DailyRankingMedal,
+  isMedalPosition,
+  medalTint,
+} from "#@/components/daily/ranking/DailyRankingMedal";
 import {
   DailyRankingAvatar,
   DailyRankingChange,
@@ -32,15 +37,17 @@ export const DAILY_RANKING_COLUMNS = {
 
 const MUTED = "text-faint";
 
-/** Gold, silver and bronze. */
-// theme-exempt: gold/silver/bronze medal artwork
-const MEDAL_COLORS = ["#F5C542", "#C9CED6", "#D08A54"];
-
 const Dash = () => <span className={MUTED}>–</span>;
 
-const Streak = ({ value }: { value: number | undefined }) => (
+const Streak = ({
+  value,
+  phase,
+}: {
+  value: number | undefined;
+  phase: number;
+}) => (
   <span className={"inline-flex items-center justify-end gap-1"}>
-    <IconFlame size={13} className={"text-brand-5"} aria-hidden />
+    <DailyRankingFlame streak={value} phase={phase} />
     <Text component={"span"} fz={13} fw={600} c="var(--gn-text)">
       {value ?? "–"}
     </Text>
@@ -52,13 +59,23 @@ interface Props {
   /** The response's mode: null is the overall ranking. */
   mode: DailyMode | null;
   isViewer?: boolean;
+  /** Highest points in the list; draws each row's distance to it. */
+  leaderPoints?: number;
+  /** Highest points per mode in the list, highlighted where matched. */
+  bestModePoints?: Partial<Record<DailyMode, number>>;
 }
 
 /**
  * One ranking line: a table row when the table is wide, a card otherwise
  * (frame 5051:13889). The name links to the profile.
  */
-const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
+const DailyRankingRow = ({
+  row,
+  mode,
+  isViewer,
+  leaderPoints,
+  bestModePoints,
+}: Props) => {
   const { t, i18n } = useTranslation();
   const language = i18n?.language ?? "en";
   const points = (value: number | null | undefined) =>
@@ -69,21 +86,14 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
     Record<DailyMode, number>
   >;
   // A medal is earned: a top place without points stays a plain number.
-  const medal = row.points > 0 ? MEDAL_COLORS[row.position - 1] : undefined;
+  const medal = isMedalPosition(row.position, row.points)
+    ? row.position
+    : undefined;
 
   const position = (
     <span className={"flex items-center gap-1.5"}>
       {medal ? (
-        // theme-exempt: dark ink on the gold/silver/bronze medal artwork
-        <span
-          data-medal={row.position}
-          className={
-            "flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold text-[#0B0B0B]"
-          }
-          style={{ backgroundColor: medal }}
-        >
-          {row.position}
-        </span>
+        <DailyRankingMedal position={medal} />
       ) : (
         <Text
           component={"span"}
@@ -124,7 +134,7 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
             MUTED,
           )}
         >
-          <IconFlame size={12} className={"text-brand-5"} aria-hidden />
+          <DailyRankingFlame streak={streak} phase={row.position} />
           {t(streak === 1 ? "daily.ranking.daysOne" : "daily.ranking.days", {
             count: streak ?? 0,
           })}
@@ -161,7 +171,7 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
             ? formatDailyTime(row.averageAttempts)
             : points(row.averageAttempts)}
         </Text>,
-        <Streak key={"streak"} value={streak} />,
+        <Streak key={"streak"} value={streak} phase={row.position} />,
       ]
     : [
         <span
@@ -172,18 +182,28 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
           {DAILY_MODES.map((dailyMode) => {
             const Icon = DAILY_MODE_ICONS[dailyMode];
             const value = modePoints[dailyMode];
+            const best = !!value && value === bestModePoints?.[dailyMode];
             return (
               <span
                 key={dailyMode}
                 className={"inline-flex items-center gap-1"}
                 title={t(`daily.modes.${dailyMode}.name`)}
+                data-best={best || undefined}
               >
-                <Icon size={13} className={"text-subtle"} aria-hidden />
+                <Icon
+                  size={13}
+                  className={
+                    best ? "text-brand-5" : value ? "text-subtle" : MUTED
+                  }
+                  aria-hidden
+                />
                 <Text
                   component={"span"}
                   fz={12}
                   fw={600}
-                  className={value == undefined ? MUTED : "text-foreground"}
+                  className={
+                    best ? "text-brand-5" : value ? "text-foreground" : MUTED
+                  }
                 >
                   {value == undefined
                     ? "–"
@@ -193,7 +213,7 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
             );
           })}
         </span>,
-        <Streak key={"streak"} value={streak} />,
+        <Streak key={"streak"} value={streak} phase={row.position} />,
       ];
 
   return (
@@ -209,18 +229,25 @@ const DailyRankingRow = ({ row, mode, isViewer }: Props) => {
           "border border-solid border-brand-5 !bg-nav-accent-subtle @[720px]:py-[13px]",
         !isViewer && "border border-solid border-transparent @[720px]:py-2.5",
       )}
+      style={medal ? { backgroundImage: medalTint(medal) } : undefined}
     >
       <span className={"w-[66px] shrink-0 @[720px]:w-auto"}>{position}</span>
       <span className={"min-w-0 flex-1"}>{name}</span>
-      <Text
-        component={"span"}
-        fz={15}
-        fw={700}
-        c="var(--gn-text)"
-        className={"shrink-0 text-right"}
-      >
-        {formatDailyPoints(row.points, language)}
-      </Text>
+      <span className={"flex shrink-0 flex-col items-end gap-1"}>
+        <Text component={"span"} fz={15} fw={700} c="var(--gn-text)">
+          {formatDailyPoints(row.points, language)}
+        </Text>
+        {!!leaderPoints && row.points > 0 && (
+          <span
+            aria-hidden
+            data-points-bar
+            className={"hidden h-[3px] rounded-full bg-brand-5 @[720px]:block"}
+            style={{
+              width: `${Math.min(100, (row.points / leaderPoints) * 100)}%`,
+            }}
+          />
+        )}
+      </span>
       {cells.map((cell, index) => (
         <span
           key={index}

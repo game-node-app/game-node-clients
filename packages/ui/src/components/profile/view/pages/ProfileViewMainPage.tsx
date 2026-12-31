@@ -39,7 +39,7 @@ import {
   REVIEW_EDITOR_MODAL_STYLES,
 } from "../../../game/info/review/editor/reviewEditorModalConfig";
 import type { ReviewFeedItemDto } from "@repo/wrapper/server";
-import { Box, Group, Stack, Tabs, UnstyledButton } from "@mantine/core";
+import { Group, Stack, Tabs, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 
 interface Props {
@@ -176,155 +176,156 @@ const ProfileViewMainPage = ({
         // shown even when the library is hidden.
         captures={
           <ProfileCapturesSection
-        userId={userId}
-        onViewAll={() => onNavigate("captures")}
-      />
+            userId={userId}
+            onViewAll={() => onNavigate("captures")}
+          />
         }
         journal={
           !isHidden && (
             <Stack gap="xs">
-          <JournalHeatmap userId={userId} />
-          <Group gap="md" justify="flex-end">
-            <UnstyledButton
-              className={TEXT_LINK}
-              onClick={() => onNavigate("journal")}
-            >
-              {t("profile.tabs.journal")}
-            </UnstyledButton>
-            <UnstyledButton
-              className={TEXT_LINK}
-              onClick={() => onNavigate("stats")}
-            >
-              {t("profile.labels.stats")}
-            </UnstyledButton>
-          </Group>
-        </Stack>
+              <JournalHeatmap userId={userId} />
+              <Group gap="md" justify="flex-end">
+                <UnstyledButton
+                  className={TEXT_LINK}
+                  onClick={() => onNavigate("journal")}
+                >
+                  {t("profile.tabs.journal")}
+                </UnstyledButton>
+                <UnstyledButton
+                  className={TEXT_LINK}
+                  onClick={() => onNavigate("stats")}
+                >
+                  {t("profile.labels.stats")}
+                </UnstyledButton>
+              </Group>
+            </Stack>
           )
         }
         highlights={
-          <Box className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <Tabs
-          key={String(isHidden)}
-          defaultValue="reviews"
-          keepMounted={false}
-          unstyled
-          className="min-w-0"
-        >
-          <Tabs.List
-            aria-label={t("profile.overview.highlights")}
-            className="mb-4 flex flex-wrap gap-5"
+          <Tabs
+            key={String(isHidden)}
+            defaultValue="reviews"
+            keepMounted={false}
+            unstyled
+            className="min-w-0"
           >
-            <Tabs.Tab value="reviews" className={TAB_STYLE}>
-              <span className="inline-flex items-baseline gap-1.5">
-                {t("profile.tabs.reviews")}
-                {totalReviews > 0 && (
-                  <span className="text-xs font-medium tabular-nums text-subtle">
-                    {formatFeedNumber(totalReviews, locale)}
-                  </span>
-                )}
-              </span>
-            </Tabs.Tab>
-            {!isHidden && (
-              <Tabs.Tab value="activity" className={TAB_STYLE}>
-                {t("profile.overview.activity")}
+            <Tabs.List
+              aria-label={t("profile.overview.highlights")}
+              className="mb-4 flex flex-wrap gap-5"
+            >
+              <Tabs.Tab value="reviews" className={TAB_STYLE}>
+                <span className="inline-flex items-baseline gap-1.5">
+                  {t("profile.tabs.reviews")}
+                  {totalReviews > 0 && (
+                    <span className="text-xs font-medium tabular-nums text-subtle">
+                      {formatFeedNumber(totalReviews, locale)}
+                    </span>
+                  )}
+                </span>
               </Tabs.Tab>
-            )}
-          </Tabs.List>
-          <Tabs.Panel value="reviews">
-            <Stack gap="md">
-              {isLoading && <CenteredLoading />}
-              {!isLoading && isError && (
-                <ReviewFeedState
-                  title={t("reviews.feed.empty.errorTitle")}
-                  body={t("reviews.feed.empty.errorBody")}
-                  action={{
-                    label: t("reviews.feed.empty.errorAction"),
-                    variant: "neutral",
-                    onClick: () => void reviewsFeed.refetch(),
-                  }}
-                />
+              {!isHidden && (
+                <Tabs.Tab value="activity" className={TAB_STYLE}>
+                  {t("profile.overview.activity")}
+                </Tabs.Tab>
               )}
-              {showEmptyState && (
-                <ReviewFeedState
-                  title={
-                    isOwnProfile
-                      ? t("reviews.profile.emptyOwnTitle")
-                      : t("reviews.profile.emptyTitle", { username })
-                  }
-                  body={t("reviews.profile.emptyBody")}
-                />
-              )}
-              {showReviews && (
-                <>
-                  {items.length === 0 && totalReviews > 0 && (
-                    <p
-                      className="text-sm text-subtle"
-                      data-slot="profile-overview-no-text"
+            </Tabs.List>
+            <Tabs.Panel value="reviews">
+              <Stack gap="md">
+                {isLoading && <CenteredLoading />}
+                {!isLoading && isError && (
+                  <ReviewFeedState
+                    title={t("reviews.feed.empty.errorTitle")}
+                    body={t("reviews.feed.empty.errorBody")}
+                    action={{
+                      label: t("reviews.feed.empty.errorAction"),
+                      variant: "neutral",
+                      onClick: () => void reviewsFeed.refetch(),
+                    }}
+                  />
+                )}
+                {showEmptyState && (
+                  <ReviewFeedState
+                    title={
+                      isOwnProfile
+                        ? t("reviews.profile.emptyOwnTitle")
+                        : t("reviews.profile.emptyTitle", { username })
+                    }
+                    body={t("reviews.profile.emptyBody")}
+                  />
+                )}
+                {showReviews && (
+                  <>
+                    {items.length === 0 && totalReviews > 0 && (
+                      <p
+                        className="text-sm text-subtle"
+                        data-slot="profile-overview-no-text"
+                      >
+                        {t("reviews.profile.overviewNoText")}
+                      </p>
+                    )}
+                    {items.length > 0 && (
+                      <div className="flex flex-col divide-y divide-line">
+                        {items.map((item) => (
+                          <div
+                            key={item.id}
+                            className="py-5 md:py-7 first:pt-0 last:pb-0"
+                          >
+                            <ContextualReviewItem
+                              item={item}
+                              context={"profile"}
+                              layout={isMobileLayout ? "mobile" : "web"}
+                              onOpenGameSheet={
+                                isMobileLayout
+                                  ? (selected) =>
+                                      setSelectedReviewId(selected.id)
+                                  : undefined
+                              }
+                              onOpenCommentsSheet={
+                                isMobileLayout ? setCommentsReview : undefined
+                              }
+                              onEditStart={
+                                isOwnProfile
+                                  ? () => openEditor(item.gameId)
+                                  : undefined
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <UnstyledButton
+                      className={TEXT_LINK}
+                      onClick={() => onNavigate("reviews")}
                     >
-                      {t("reviews.profile.overviewNoText")}
-                    </p>
-                  )}
-                  {items.length > 0 && (
-                    <div className="flex flex-col divide-y divide-line">
-                      {items.map((item) => (
-                        <div
-                          key={item.id}
-                          className="py-5 md:py-7 first:pt-0 last:pb-0"
-                        >
-                          <ContextualReviewItem
-                            item={item}
-                            context={"profile"}
-                            layout={isMobileLayout ? "mobile" : "web"}
-                            onOpenGameSheet={
-                              isMobileLayout
-                                ? (selected) => setSelectedReviewId(selected.id)
-                                : undefined
-                            }
-                            onOpenCommentsSheet={
-                              isMobileLayout ? setCommentsReview : undefined
-                            }
-                            onEditStart={
-                              isOwnProfile
-                                ? () => openEditor(item.gameId)
-                                : undefined
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <UnstyledButton
-                    className={TEXT_LINK}
-                    onClick={() => onNavigate("reviews")}
-                  >
-                    {totalReviews > 0
-                      ? t("reviews.profile.overviewViewAll", {
-                          count: totalReviews,
-                        })
-                      : t("profile.overview.allReviews")}
-                  </UnstyledButton>
-                </>
-              )}
-            </Stack>
-          </Tabs.Panel>
-          {!isHidden && (
-            <Tabs.Panel value="activity">
-              <RecentActivityList
-                userId={userId}
-                withUserAvatar
-                limit={10}
-                variant="card"
-              />
+                      {totalReviews > 0
+                        ? t("reviews.profile.overviewViewAll", {
+                            count: totalReviews,
+                          })
+                        : t("profile.overview.allReviews")}
+                    </UnstyledButton>
+                  </>
+                )}
+              </Stack>
             </Tabs.Panel>
-          )}
-        </Tabs>
-        <ProfileAchievementHighlights
-          userId={userId}
-          showGameAchievements={!isHidden}
-          onGameAchievements={() => onNavigate("achievements")}
-          onFeats={() => onNavigate("feats")}
-        />
-      </Box>
+            {!isHidden && (
+              <Tabs.Panel value="activity">
+                <RecentActivityList
+                  userId={userId}
+                  withUserAvatar
+                  limit={10}
+                  variant="card"
+                />
+              </Tabs.Panel>
+            )}
+          </Tabs>
+        }
+        achievements={
+          <ProfileAchievementHighlights
+            userId={userId}
+            showGameAchievements={!isHidden}
+            onGameAchievements={() => onNavigate("achievements")}
+            onFeats={() => onNavigate("feats")}
+          />
         }
         footer={profile && <ProfileFooter profile={profile} />}
       />

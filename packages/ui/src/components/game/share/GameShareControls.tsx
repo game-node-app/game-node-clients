@@ -1,5 +1,9 @@
+import {
+  RECAP_ACCENTS,
+  type RecapAccent,
+} from "#@/components/wrapped/card/recapCustomization";
 import { cn } from "#@/util";
-import { UnstyledButton } from "@mantine/core";
+import { ColorSwatch, UnstyledButton } from "@mantine/core";
 import { IconCheck } from "@tabler/icons-react";
 import { type KeyboardEvent, type ReactNode, useRef } from "react";
 
@@ -30,6 +34,48 @@ export function GameShareToggleChip({
       {checked && <IconCheck size={14} stroke={2} className={"text-brand"} />}
       {children}
     </UnstyledButton>
+  );
+}
+
+/** Accent of the card: one color of the Wrapped's set. */
+export function GameShareAccents({
+  value,
+  onChange,
+  label,
+  getLabel,
+}: {
+  value: RecapAccent;
+  onChange: (next: RecapAccent) => void;
+  label: string;
+  getLabel: (accent: RecapAccent) => string;
+}) {
+  return (
+    <div
+      role={"group"}
+      aria-label={label}
+      className={
+        "grid grid-cols-6 justify-items-center rounded-lg bg-panel-inset py-3"
+      }
+    >
+      {(Object.keys(RECAP_ACCENTS) as RecapAccent[]).map((key) => (
+        <ColorSwatch
+          key={key}
+          component={"button"}
+          type={"button"}
+          color={RECAP_ACCENTS[key]}
+          size={24}
+          withShadow={false}
+          aria-label={getLabel(key)}
+          aria-pressed={value === key}
+          className={"cursor-pointer transition-transform hover:scale-110"}
+          style={{
+            outline: `2px solid ${value === key ? RECAP_ACCENTS[key] : "transparent"}`,
+            outlineOffset: 3,
+          }}
+          onClick={() => onChange(key)}
+        />
+      ))}
+    </div>
   );
 }
 

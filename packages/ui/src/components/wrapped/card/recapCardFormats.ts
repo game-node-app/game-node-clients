@@ -11,8 +11,8 @@ export const RECAP_CARD_FORMATS = {
 
 export type RecapCardFormat = keyof typeof RECAP_CARD_FORMATS;
 
-/** The formats of the game share card, which has no post layout. */
-export const SHARE_CARD_FORMATS = ["story", "feed"] as const;
+/** The formats of the game share card. */
+export const SHARE_CARD_FORMATS = ["story", "feed", "post"] as const;
 
 export type ShareCardFormat = (typeof SHARE_CARD_FORMATS)[number];
 

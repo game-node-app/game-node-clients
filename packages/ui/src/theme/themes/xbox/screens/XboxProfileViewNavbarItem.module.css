@@ -58,6 +58,12 @@
   opacity: 0.45;
 }
 
+/* icons only in the rail's menu; the pill row stays compact */
+.icon {
+  display: none;
+  flex: none;
+}
+
 .count {
   font-variant-numeric: tabular-nums;
   opacity: 0.65;

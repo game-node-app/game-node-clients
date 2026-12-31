@@ -2,7 +2,7 @@ import { AppPage } from "@/components/general/AppPage";
 import { useTranslation } from "@repo/locales";
 import { IonRefresher, IonRefresherContent } from "@ionic/react";
 import { MobileJournalAchievements } from "@/components/journal/MobileJournalAchievements";
-import { useUserId } from "@repo/ui";
+import { useUserId, TitleAchievementsIcon } from "@repo/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { SessionAuth } from "@repo/ui";
 
@@ -17,7 +17,7 @@ const JournalAchievementsPage = ({ userId }: Props) => {
   const userIdToUse = userId || ownUserId;
 
   return (
-    <AppPage title={t("navigation.achievements")} withSearch>
+    <AppPage titleIcon={TitleAchievementsIcon} title={t("navigation.achievements")} withSearch>
       <IonRefresher
         slot={"fixed"}
         onIonRefresh={async (evt) => {

@@ -4,6 +4,7 @@
 
 export * from "./GameShareCard";
 export * from "./GameShareControls";
+export * from "./GameShareDesktopCard";
 export * from "./GameShareFonts";
 export * from "./GameShareModal";
 export * from "./gameShareModel";

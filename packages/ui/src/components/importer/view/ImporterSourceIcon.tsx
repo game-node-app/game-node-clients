@@ -25,6 +25,7 @@ const ImporterSourceIcon = ({ source, size = 20 }: ImporterSourceIconProps) => {
       src={getServerStoredIcon(source)}
       w={size}
       h={size}
+      fit="contain"
       alt=""
       className={"shrink-0"}
     />

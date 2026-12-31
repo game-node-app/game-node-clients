@@ -55,7 +55,7 @@ interface PercentFieldProps {
 }
 
 /** Name and typeable value on top, the slider across the whole width below. */
-function PercentField({
+export function PercentField({
   label,
   value,
   onChange,
@@ -120,7 +120,7 @@ interface DropzoneProps {
 }
 
 /** Empty state of a media control: one big target that opens the picker. */
-function MediaDropzone({
+export function MediaDropzone({
   accept,
   title,
   hint,
@@ -166,7 +166,7 @@ interface MediaRowProps {
 }
 
 /** Filled state of a media control: a thumbnail with replace and remove. */
-function MediaRow({
+export function MediaRow({
   accept,
   preview,
   name,
@@ -232,7 +232,7 @@ interface GalleryProps {
 }
 
 /** The official images of the game, to pick the one behind the card. */
-function BackdropGallery({
+export function BackdropGallery({
   label,
   images,
   selected,
@@ -310,7 +310,7 @@ interface FrameFieldsProps {
 }
 
 /** Zoom and position of the picture; it can also be dragged on the preview. */
-function FrameFields({ value, onChange }: FrameFieldsProps) {
+export function FrameFields({ value, onChange }: FrameFieldsProps) {
   const { t } = useTranslation();
   const frame = value ?? DEFAULT_RECAP_ART_FRAME;
 
@@ -355,7 +355,7 @@ function FrameFields({ value, onChange }: FrameFieldsProps) {
 }
 
 /** The sliders that fine-tune the picture, closed until asked for. */
-function ImageAdjustments({ children }: { children: ReactNode }) {
+export function ImageAdjustments({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
 
   return (

@@ -60,6 +60,7 @@ vi.mock("@/components/home/HomeActivityShelf", () => ({
 }));
 
 vi.mock("@ionic/react", () => ({
+  useIonViewWillEnter: () => {},
   IonButton: ({
     children,
     onClick,

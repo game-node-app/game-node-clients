@@ -1,0 +1,96 @@
+/*
+ * Xbox buttons: raised console tiles. A thin lit top edge and soft shading give
+ * them depth, and hovering lifts the tile. Global on
+ * the theme attribute so every Mantine button follows; ships with the Xbox pack.
+ */
+:global(:root[data-theme="xbox"] .mantine-Button-root),
+:global(:root[data-theme="xbox"] .mantine-ActionIcon-root) {
+  transition:
+    translate 150ms ease,
+    filter 150ms ease;
+}
+
+/* icon buttons are rounded squares too, so every hover has the same shape */
+:global(:root[data-theme="xbox"] .mantine-ActionIcon-root) {
+  border-radius: var(--gn-radius);
+}
+
+/* split buttons keep Mantine's joined corners */
+:global(:root[data-theme="xbox"])
+  :global(.mantine-Button-root):not(:global(.mantine-Button-group) > *) {
+  border-radius: 10px;
+}
+
+:global(:root[data-theme="xbox"])
+  :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):is(
+    [data-variant="filled"],
+    [data-variant="default"],
+    [data-variant="outline"],
+    [data-variant="light"]
+  ) {
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gn-text) 14%, transparent);
+}
+
+/* shading is an overlay, so it works over the brand and any status color */
+:global(:root[data-theme="xbox"])
+  :is(
+    :global(.mantine-Button-root),
+    :global(.mantine-ActionIcon-root)
+  )[data-variant="filled"] {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gn-text) 10%, transparent),
+    color-mix(in srgb, var(--gn-background) 18%, transparent)
+  );
+}
+
+/* secondary: a translucent tile; outline stops being a bare frame */
+:global(:root[data-theme="xbox"])
+  :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):is(
+    [data-variant="default"],
+    [data-variant="outline"]
+  ) {
+  background-color: color-mix(in srgb, var(--gn-text) 8%, transparent);
+}
+
+/* brand outline reads as the neutral secondary; status colors keep theirs */
+:global(:root[data-theme="xbox"])
+  :global(.mantine-Button-root)[data-variant="outline"][style*="color-brand"] {
+  color: var(--gn-text);
+}
+
+@media (hover: hover) {
+  :global(:root[data-theme="xbox"])
+    :is(:global(.mantine-Button-root), :global(.mantine-ActionIcon-root)):is(
+      [data-variant="filled"],
+      [data-variant="default"],
+      [data-variant="outline"],
+      [data-variant="light"]
+    ):hover:not(:disabled, [data-disabled], [data-loading]) {
+    filter: brightness(1.12);
+  }
+
+  /* one half of a split button must not lift away from the other */
+  :global(:root[data-theme="xbox"])
+    :global(.mantine-Button-root):is(
+      [data-variant="filled"],
+      [data-variant="default"],
+      [data-variant="outline"],
+      [data-variant="light"]
+    ):hover:not(
+      :disabled,
+      [data-disabled],
+      [data-loading],
+      :global(.mantine-Button-group) > *
+    ) {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-theme="xbox"] .mantine-Button-root),
+  :global(:root[data-theme="xbox"] .mantine-ActionIcon-root) {
+    transition: none;
+  }
+}

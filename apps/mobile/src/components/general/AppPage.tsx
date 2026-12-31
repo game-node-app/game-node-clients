@@ -11,11 +11,13 @@ import {
   IonTitle,
   IonToolbar,
   useIonRouter,
+  useIonViewWillEnter,
 } from "@ionic/react";
 import { openMainMenu } from "@/util/closeMainMenu";
 import {
   authClient,
   ErrorBoundaryFallback,
+  type TitleIconProps,
   UserAvatar,
   useUserId,
 } from "@repo/ui";
@@ -30,6 +32,8 @@ interface Props extends PropsWithChildren {
    * Usually doesn't work well with the search button.
    */
   title?: string;
+  /** Title icon drawn before the title. */
+  titleIcon?: React.ComponentType<TitleIconProps>;
   /**
    * Optional second line under the title (the company games screen shows the
    * company name there, design E-M2).
@@ -77,6 +81,7 @@ const AppPage = ({
   withBackButton = false,
   withSearch = true,
   title,
+  titleIcon: TitleIcon,
   subtitle,
   contentProps,
   endButtons,
@@ -90,6 +95,10 @@ const AppPage = ({
   const { isPending } = authClient.useSession();
   const signedOut = !isPending && userId == undefined;
   const overMedia = transparentHeader === "media";
+  // Ionic keeps tab pages mounted, so the title icon is remounted on each visit
+  // to play its entrance again.
+  const [visit, setVisit] = React.useState(0);
+  useIonViewWillEnter(() => setVisit((current) => current + 1));
   return (
     <IonPage>
       <IonHeader
@@ -174,7 +183,16 @@ const AppPage = ({
                   </span>
                 </IonTitle>
               ) : (
-                <IonTitle>{title}</IonTitle>
+                <IonTitle>
+                  {TitleIcon ? (
+                    <span className="inline-flex max-w-full items-center gap-2 align-middle">
+                      <TitleIcon key={visit} size={24} />
+                      <span className="truncate">{title}</span>
+                    </span>
+                  ) : (
+                    title
+                  )}
+                </IonTitle>
               ))}
             {(withSearch || endButtons) && (
               <IonButtons slot={"end"}>

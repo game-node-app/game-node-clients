@@ -2,13 +2,7 @@
 import React from "react";
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AchievementsService,
@@ -52,9 +46,7 @@ const translate = (key: string, options?: Record<string, unknown>) => {
   }
 
   return typeof value === "string"
-    ? value.replace(/\{\{(\w+)\}\}/g, (_, name) =>
-        String(options?.[name] ?? ""),
-      )
+    ? value.replace(/\{\{(\w+)\}\}/g, (_, name) => String(options?.[name] ?? ""))
     : key;
 };
 
@@ -131,10 +123,7 @@ const feat = (
   ...overrides,
 });
 
-const progress = (
-  achievementId: string,
-  overrides: Partial<FeatProgress> = {},
-): FeatProgress => ({
+const progress = (achievementId: string, overrides: Partial<FeatProgress> = {}): FeatProgress => ({
   achievementId,
   value: 0,
   tier: 0,
@@ -142,10 +131,7 @@ const progress = (
   ...overrides,
 });
 
-const obtained = (
-  achievementId: string,
-  isFeatured: boolean,
-): ObtainedAchievementDto =>
+const obtained = (achievementId: string, isFeatured: boolean): ObtainedAchievementDto =>
   ({ achievementId, isFeatured }) as unknown as ObtainedAchievementDto;
 
 const obtainedKey = (isFeatured?: boolean) => [
@@ -160,10 +146,7 @@ const obtainedKey = (isFeatured?: boolean) => [
 const allItems = (): FeatItem[] =>
   buildFeatsModel({
     achievements: [feat("alpha", "Alpha"), feat("beta", "Beta")],
-    progress: [
-      progress("alpha", { value: 10, tier: 1 }),
-      progress("beta", { value: 10, tier: 1 }),
-    ],
+    progress: [progress("alpha", { value: 10, tier: 1 }), progress("beta", { value: 10, tier: 1 })],
     now: Date.parse("2026-11-14T12:00:00Z"),
   }).items;
 
@@ -172,9 +155,7 @@ function FeatureHarness({ achievementId }: { achievementId: string }) {
   const pendingAchievementId = useOptimisticFeaturedAchievementId();
   return (
     <>
-      <span data-testid={"pending-featured"}>
-        {pendingAchievementId ?? "none"}
-      </span>
+      <span data-testid={"pending-featured"}>{pendingAchievementId ?? "none"}</span>
       <button
         type={"button"}
         disabled={mutation.isPending}
@@ -194,8 +175,7 @@ const renderFeatureHarness = (client: QueryClient, achievementId: string) =>
     </FeaturedFeatOptimisticProvider>,
   );
 
-const pendingFeatured = () =>
-  screen.getByTestId("pending-featured").textContent;
+const pendingFeatured = () => screen.getByTestId("pending-featured").textContent;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -217,10 +197,7 @@ afterEach(() => {
 describe("useFeatureFeat", () => {
   it("sends a single id and keeps only the chosen feat in the featured cache", async () => {
     const serviceSpy = vi
-      .spyOn(
-        AchievementsService,
-        "achievementsV2ControllerUpdateFeaturedObtainedAchievementsV2",
-      )
+      .spyOn(AchievementsService, "achievementsV2ControllerUpdateFeaturedObtainedAchievementsV2")
       .mockResolvedValue({} as never);
     const client = createClient();
     const featuredKey = obtainedKey(true);
@@ -234,9 +211,7 @@ describe("useFeatureFeat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Feature gamma" }));
 
     await waitFor(() => {
-      expect(
-        client.getQueryData<ObtainedAchievementDto[]>(featuredKey),
-      ).toEqual([
+      expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual([
         expect.objectContaining({ achievementId: "gamma", isFeatured: true }),
       ]);
     });
@@ -262,10 +237,7 @@ describe("useFeatureFeat", () => {
     const featuredKey = obtainedKey(true);
     const unfilteredKey = obtainedKey();
     client.setQueryData(featuredKey, [obtained("alpha", true)]);
-    client.setQueryData(unfilteredKey, [
-      obtained("alpha", true),
-      obtained("beta", false),
-    ]);
+    client.setQueryData(unfilteredKey, [obtained("alpha", true), obtained("beta", false)]);
 
     renderFeatureHarness(client, "beta");
     fireEvent.click(screen.getByRole("button", { name: "Feature beta" }));
@@ -273,12 +245,8 @@ describe("useFeatureFeat", () => {
     await waitFor(() => expect(pendingFeatured()).toBe("beta"));
     // "beta" is not part of the filtered cache and no ObtainedAchievementDto
     // is fabricated for it; the page reads the pending id instead.
-    expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual(
-      [],
-    );
-    expect(
-      client.getQueryData<ObtainedAchievementDto[]>(unfilteredKey),
-    ).toEqual([
+    expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual([]);
+    expect(client.getQueryData<ObtainedAchievementDto[]>(unfilteredKey)).toEqual([
       expect.objectContaining({ achievementId: "alpha", isFeatured: false }),
       expect.objectContaining({ achievementId: "beta", isFeatured: true }),
     ]);
@@ -313,9 +281,7 @@ describe("useFeatureFeat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Feature beta" }));
 
     await waitFor(() => expect(pendingFeatured()).toBe("beta"));
-    expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual(
-      [],
-    );
+    expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual([]);
 
     resolveRequest?.();
     await waitFor(() => expect(pendingFeatured()).toBe("none"));
@@ -331,14 +297,8 @@ describe("useFeatureFeat", () => {
     const featuredKey = obtainedKey(true);
     const notFeaturedKey = obtainedKey(false);
     const unfilteredKey = obtainedKey();
-    client.setQueryData(featuredKey, [
-      obtained("alpha", true),
-      obtained("beta", true),
-    ]);
-    client.setQueryData(notFeaturedKey, [
-      obtained("gamma", false),
-      obtained("delta", false),
-    ]);
+    client.setQueryData(featuredKey, [obtained("alpha", true), obtained("beta", true)]);
+    client.setQueryData(notFeaturedKey, [obtained("gamma", false), obtained("delta", false)]);
     client.setQueryData(unfilteredKey, [
       obtained("alpha", true),
       obtained("beta", false),
@@ -350,18 +310,12 @@ describe("useFeatureFeat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Feature gamma" }));
 
     await waitFor(() =>
-      expect(
-        client.getQueryData<ObtainedAchievementDto[]>(featuredKey),
-      ).toEqual([]),
+      expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual([]),
     );
-    expect(
-      client.getQueryData<ObtainedAchievementDto[]>(notFeaturedKey),
-    ).toEqual([
+    expect(client.getQueryData<ObtainedAchievementDto[]>(notFeaturedKey)).toEqual([
       expect.objectContaining({ achievementId: "delta", isFeatured: false }),
     ]);
-    expect(
-      client.getQueryData<ObtainedAchievementDto[]>(unfilteredKey),
-    ).toEqual([
+    expect(client.getQueryData<ObtainedAchievementDto[]>(unfilteredKey)).toEqual([
       expect.objectContaining({ achievementId: "alpha", isFeatured: false }),
       expect.objectContaining({ achievementId: "beta", isFeatured: false }),
       expect.objectContaining({ achievementId: "gamma", isFeatured: true }),
@@ -386,14 +340,14 @@ describe("useFeatureFeat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Feature alpha" }));
 
     await waitFor(() => {
-      expect(notifications.show).toHaveBeenCalledWith({
-        color: "red",
-        message: "Request failed",
-      });
+      expect(notifications.show).toHaveBeenCalledWith(
+        expect.objectContaining({
+          color: "red",
+          id: "error:Request failed",
+        }),
+      );
     });
-    expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual(
-      snapshot,
-    );
+    expect(client.getQueryData<ObtainedAchievementDto[]>(featuredKey)).toEqual(snapshot);
     await waitFor(() => expect(pendingFeatured()).toBe("none"));
   });
 });
@@ -401,10 +355,7 @@ describe("useFeatureFeat", () => {
 describe("FeatFeaturedPicker", () => {
   it("features one obtained feat and closes", async () => {
     const serviceSpy = vi
-      .spyOn(
-        AchievementsService,
-        "achievementsV2ControllerUpdateFeaturedObtainedAchievementsV2",
-      )
+      .spyOn(AchievementsService, "achievementsV2ControllerUpdateFeaturedObtainedAchievementsV2")
       .mockResolvedValue({} as never);
     const onClose = vi.fn();
     const client = createClient();
@@ -420,9 +371,7 @@ describe("FeatFeaturedPicker", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("heading", { name: "Featured on your profile" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Featured on your profile" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Beta/ }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));

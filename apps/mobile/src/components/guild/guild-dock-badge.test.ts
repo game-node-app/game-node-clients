@@ -13,6 +13,8 @@ vi.mock("@repo/ui", () => {
     NavFeatsIcon: Icon,
     NavGuildIcon: Icon,
     NavHomeIcon: Icon,
+    NavAwardsIcon: Icon,
+    NavRecapIcon: Icon,
     NavJournalIcon: Icon,
     NavLibraryIcon: Icon,
     NavPremiumIcon: Icon,

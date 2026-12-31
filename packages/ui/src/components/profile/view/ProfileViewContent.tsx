@@ -17,6 +17,10 @@ import { useRouter } from "#@/util";
 import { buildPresenterComponent } from "#@/context";
 import { Box, Button, Divider, Stack } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
+import { PageHeading } from "#@/components/general/PageHeading";
+import { TitleAchievementsIcon } from "#@/components/general/icons/title/TitleAchievementsIcon";
+import { TitleCollectionsIcon } from "#@/components/general/icons/title/TitleCollectionsIcon";
+import { TitleJournalIcon } from "#@/components/general/icons/title/TitleJournalIcon";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { PageSkeleton } from "#@/components/general/PageSkeleton";
@@ -224,6 +228,22 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
     stats: <ProfileStatsPresenter userId={userId} withUserLevel={false} />,
   };
 
+  // The other panels either carry a heading of their own or need none.
+  const panelHeadings: Partial<
+    Record<typeof tab, { icon: typeof TitleJournalIcon; title: string }>
+  > = {
+    collections: {
+      icon: TitleCollectionsIcon,
+      title: t("profile.tabs.collections"),
+    },
+    achievements: {
+      icon: TitleAchievementsIcon,
+      title: t("profile.tabs.achievements"),
+    },
+    journal: { icon: TitleJournalIcon, title: t("navigation.journal") },
+  };
+  const panelHeading = panelHeadings[tab];
+
   const isLibraryPanel = ["games", "collections", "journal", "stats"].includes(
     tab,
   );
@@ -243,6 +263,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
             {navigation.map(({ tab: value, label, count }) => (
               <ProfileNavbarItemPresenter
                 key={value}
+                tab={value}
                 label={label}
                 count={count}
                 active={tab === value}
@@ -275,6 +296,7 @@ const ProfileViewContent = ({ userId }: { userId: string }) => {
             >
               {t("profile.overview.back")}
             </Button>
+            {panelHeading && <PageHeading {...panelHeading} />}
             {isLibraryPanel && isHidden ? (
               <LibraryHiddenState profile={profile} />
             ) : (

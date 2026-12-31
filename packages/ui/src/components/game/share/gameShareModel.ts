@@ -3,8 +3,20 @@ import { getLibraryPlaytimeHours } from "#@/components/library/util/formatLibrar
 import type { Game, UserPlaytime } from "@repo/wrapper/server";
 
 /** What fills the card behind its content. `transparent` exports a PNG with no backdrop. */
-export const GAME_SHARE_BACKGROUNDS = ["art", "plain", "transparent"] as const;
+export const GAME_SHARE_BACKGROUNDS = [
+  "art",
+  "photo",
+  "plain",
+  "transparent",
+] as const;
 export type GameShareBackground = (typeof GAME_SHARE_BACKGROUNDS)[number];
+
+/**
+ * Looks of the card. `hours` leads with the playtime, so it needs one;
+ * `desktop` is the Wrapped's late-90s desktop and always has a picture.
+ */
+export const GAME_SHARE_STYLES = ["classic", "hours", "desktop"] as const;
+export type GameShareStyle = (typeof GAME_SHARE_STYLES)[number];
 
 /** Optional blocks the person can switch on or off ("No card"). */
 export const GAME_SHARE_BLOCKS = [

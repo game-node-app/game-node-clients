@@ -39,6 +39,8 @@ export const UI_PRESENTER_REGISTRY: Partial<UIPresenterRegistry> = {
   CollectionThumbnailCard: MobileCollectionThumbnailCard,
   BlogArticleLanguageLink: MobileBlogArticleLanguageLink,
   McpGuideScreen: MobileMcpGuideScreen,
+  // The top bar already draws the title icon.
+  HeadingIcon: () => null,
   UserLevelHeader: MobileUserLevelHeader,
   JournalAchievementsGameGroup: MobileJournalAchievementsGameGroup,
   JournalOverviewItem: MobileJournalOverviewItem,

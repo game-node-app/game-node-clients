@@ -302,7 +302,7 @@ export interface ProfileCapturesGalleryViewProps {
 }
 
 /**
- * W2 · profile captures page: albums bento + "the eye of" insight card,
+ * W2 · profile captures page: "the eye of" insight strip, albums row,
  * searchable/sortable filters, month-grouped gallery, owner multi-select bulk
  * bar and the narrated album entries.
  */
@@ -635,11 +635,105 @@ export function ProfileCapturesGalleryView({
 
       {isOwner && <CaptureProcessingBanner />}
 
-      <div
+      <Paper
         className={
-          "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+          "flex flex-row flex-wrap items-center gap-x-10 gap-y-4 rounded-md border border-line bg-paper-1 p-4"
         }
       >
+        <div>
+          <Text className={"font-semibold text-foreground"}>
+            {t("captures.gallery.eyeOf", { username: profile.username })}
+          </Text>
+          <Text size={"xs"} className={"mt-0.5 text-muted"}>
+            {t("captures.gallery.eyeSubtitle", {
+              year: dayjs().year(),
+            })}
+          </Text>
+        </div>
+
+        <div className={"grid grid-cols-3 gap-6"}>
+          <div>
+            <p className={"m-0 text-xl font-bold text-foreground"}>
+              {formatCompactCount(summary.totalCaptures, language)}
+            </p>
+            <p className={"m-0 text-xs text-muted"}>
+              {t("captures.gallery.statCaptures")}
+            </p>
+          </div>
+          <div>
+            <p className={"m-0 text-xl font-bold text-foreground"}>
+              {formatCompactCount(summary.totalGames, language)}
+            </p>
+            <p className={"m-0 text-xs text-muted"}>
+              {t("captures.gallery.statGames")}
+            </p>
+          </div>
+          <div>
+            <p className={"m-0 text-xl font-bold text-foreground"}>
+              {formatCompactCount(summary.totalLikes, language)}
+            </p>
+            <p className={"m-0 text-xs text-muted"}>
+              {t("captures.gallery.statLikes")}
+            </p>
+          </div>
+        </div>
+
+        {summary.palette.length > 0 && (
+          <div className={"flex w-full flex-col gap-1.5 sm:w-56"}>
+            <Text size={"xs"} className={"text-muted"}>
+              {t("captures.gallery.paletteTitle")}
+            </Text>
+            <CapturePaletteStrip colors={summary.palette} />
+          </div>
+        )}
+
+        {topMoments.length > 0 && (
+          <div className={"flex flex-col gap-1.5"}>
+            <Text size={"xs"} className={"text-muted"}>
+              {t("captures.gallery.favoriteMoments")}
+            </Text>
+            <Group gap={6} wrap={"wrap"}>
+              {topMoments.map((item) => (
+                <CaptureMomentChip
+                  key={item.moment}
+                  moment={item.moment as CaptureMomentValue}
+                  count={item.count}
+                  locale={language}
+                />
+              ))}
+            </Group>
+          </div>
+        )}
+
+        {mostPhotographedGame && (
+          <div className={"flex min-w-0 items-center gap-2 xl:ml-auto"}>
+            <CoverThumb
+              url={mostPhotographedGame.coverUrl}
+              name={mostPhotographedGame.name}
+              className={"h-14 w-10"}
+              icon={"album"}
+            />
+            <div className={"min-w-0"}>
+              <Text size={"xs"} className={"text-muted"}>
+                {t("captures.gallery.mostPhotographed")}
+              </Text>
+              <p
+                className={"text-foreground m-0 truncate text-sm font-semibold"}
+              >
+                {mostPhotographedGame.name}
+                <span className={"text-muted font-normal"}>
+                  {" · "}
+                  {t("captures.gallery.capturesCount", {
+                    count: mostPhotographedGame.count,
+                  })}
+                </span>
+              </p>
+            </div>
+          </div>
+        )}
+      </Paper>
+
+      {albums.length > 0 && (
         <Paper
           className={
             "flex flex-col gap-4 rounded-md border border-line bg-paper-1 p-4"
@@ -676,131 +770,20 @@ export function ProfileCapturesGalleryView({
             ) : null}
           </Group>
 
-          {albums.length > 0 ? (
-            <div className={"grid grid-cols-1 gap-3 sm:grid-cols-3"}>
-              {albums.slice(0, 3).map((album) => (
-                <AlbumStackCard
-                  key={album.id}
-                  album={album}
-                  href={albumHref(userId, album.id)}
-                  onOpen={onOpenAlbum}
-                />
-              ))}
-            </div>
-          ) : isOwner ? (
-            <button
-              type={"button"}
-              onClick={() => setCreateAlbumOpened(true)}
-              className={
-                "flex items-center justify-center gap-2 rounded-sm border border-dashed border-line px-4 py-6 text-sm font-medium text-brand transition-colors hover:border-brand-4 hover:text-brand-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              }
-            >
-              <IconPlus size={16} aria-hidden />
-              {t("captures.gallery.newAlbum")}
-            </button>
-          ) : null}
-        </Paper>
-
-        <Paper
-          className={
-            "flex flex-col gap-4 rounded-md border border-line bg-paper-1 p-4"
-          }
-        >
-          <div>
-            <Text className={"font-semibold text-foreground"}>
-              {t("captures.gallery.eyeOf", { username: profile.username })}
-            </Text>
-            <Text size={"xs"} className={"mt-0.5 text-muted"}>
-              {t("captures.gallery.eyeSubtitle", {
-                year: dayjs().year(),
-              })}
-            </Text>
-          </div>
-
-          <div className={"grid grid-cols-3 gap-2"}>
-            <div>
-              <p className={"m-0 text-xl font-bold text-foreground"}>
-                {formatCompactCount(summary.totalCaptures, language)}
-              </p>
-              <p className={"m-0 text-xs text-muted"}>
-                {t("captures.gallery.statCaptures")}
-              </p>
-            </div>
-            <div>
-              <p className={"m-0 text-xl font-bold text-foreground"}>
-                {formatCompactCount(summary.totalGames, language)}
-              </p>
-              <p className={"m-0 text-xs text-muted"}>
-                {t("captures.gallery.statGames")}
-              </p>
-            </div>
-            <div>
-              <p className={"m-0 text-xl font-bold text-foreground"}>
-                {formatCompactCount(summary.totalLikes, language)}
-              </p>
-              <p className={"m-0 text-xs text-muted"}>
-                {t("captures.gallery.statLikes")}
-              </p>
-            </div>
-          </div>
-
-          {summary.palette.length > 0 && (
-            <div className={"flex flex-col gap-1.5"}>
-              <Text size={"xs"} className={"text-muted"}>
-                {t("captures.gallery.paletteTitle")}
-              </Text>
-              <CapturePaletteStrip colors={summary.palette} />
-            </div>
-          )}
-
-          {topMoments.length > 0 && (
-            <div className={"flex flex-col gap-1.5"}>
-              <Text size={"xs"} className={"text-muted"}>
-                {t("captures.gallery.favoriteMoments")}
-              </Text>
-              <Group gap={6} wrap={"wrap"}>
-                {topMoments.map((item) => (
-                  <CaptureMomentChip
-                    key={item.moment}
-                    moment={item.moment as CaptureMomentValue}
-                    count={item.count}
-                    locale={language}
-                  />
-                ))}
-              </Group>
-            </div>
-          )}
-
-          {mostPhotographedGame && (
-            <div className={"flex items-center gap-2"}>
-              <CoverThumb
-                url={mostPhotographedGame.coverUrl}
-                name={mostPhotographedGame.name}
-                className={"h-14 w-10"}
-                icon={"album"}
+          <div
+            className={"grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"}
+          >
+            {albums.slice(0, 4).map((album) => (
+              <AlbumStackCard
+                key={album.id}
+                album={album}
+                href={albumHref(userId, album.id)}
+                onOpen={onOpenAlbum}
               />
-              <div className={"min-w-0"}>
-                <Text size={"xs"} className={"text-muted"}>
-                  {t("captures.gallery.mostPhotographed")}
-                </Text>
-                <p
-                  className={
-                    "text-foreground m-0 truncate text-sm font-semibold"
-                  }
-                >
-                  {mostPhotographedGame.name}
-                  <span className={"text-muted font-normal"}>
-                    {" · "}
-                    {t("captures.gallery.capturesCount", {
-                      count: mostPhotographedGame.count,
-                    })}
-                  </span>
-                </p>
-              </div>
-            </div>
-          )}
+            ))}
+          </div>
         </Paper>
-      </div>
+      )}
 
       <div
         className={"grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)]"}

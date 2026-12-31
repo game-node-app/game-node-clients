@@ -4,6 +4,8 @@ import { useTranslation } from "@repo/locales";
 import {
   ExploreView,
   ExploreViewValue,
+  PageHeading,
+  TitleExploreIcon,
   gamesResourceOptions,
   getExploreRankingDto,
   getInfiniteTrendingGamesKey,
@@ -117,6 +119,12 @@ const Index = () => {
         title={t("explore.metaTitle")}
         description={t("seo.explore.description")}
         canonicalPath={EXPLORE_GAMES_PATH}
+      />
+      {/* Above the banner's artwork, which is pulled up under it. */}
+      <PageHeading
+        icon={TitleExploreIcon}
+        title={t("navigation.explore")}
+        className={"relative z-10"}
       />
       <ExploreView
         value={value}

@@ -1,4 +1,7 @@
-/* Xbox profile stage: a clear cover with the name, everything else below it. */
+/*
+ * Xbox profile stage. Narrow: one column, where the wrappers dissolve and
+ * `order` sets the reading order. Wide (`data-wide`): rail, stage and side.
+ */
 .profileView {
   display: flex;
   flex-direction: column;
@@ -7,14 +10,152 @@
   min-width: 0;
 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
+/* wide windows: run past the page container so three columns have room */
+@media (min-width: 80em) {
+  :global(.mantine-AppShell-main) .profileView {
+    --xbox-profile-width: min(100vw - 64px, 1760px);
+    width: var(--xbox-profile-width);
+    margin-inline: calc((100% - var(--xbox-profile-width)) / 2);
+  }
 }
 
-/* The art carries only the name and the actions. */
+.rail,
+.main {
+  display: contents;
+}
+
+.cover {
+  order: 1;
+}
+
+.about {
+  order: 2;
+}
+
+.side {
+  order: 3;
+}
+
+.sections {
+  order: 4;
+}
+
+.content {
+  order: 5;
+}
+
+.sections,
+.side,
+.sideSlot {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sections {
+  gap: 16px;
+}
+
+.side {
+  padding-top: 20px;
+  border-top: 1px solid var(--gn-border);
+}
+
+.sideSlot:empty {
+  display: none;
+}
+
+.profileView[data-wide] {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 32px;
+}
+
+.profileView[data-wide][data-compact] {
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+
+.profileView[data-wide] .rail,
+.profileView[data-wide] .main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.profileView[data-wide] .rail {
+  position: sticky;
+  top: calc(var(--app-shell-header-height, 0px) + 16px);
+}
+
+.profileView[data-wide] .side {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* the section pills become the rail's menu: one panel, one row each */
+.profileView[data-wide] .sections :global(.mantine-Divider-root) {
+  display: none;
+}
+
+.profileView[data-wide] .sections :global(nav) {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow: visible;
+  padding: 6px;
+  border-radius: var(--gn-radius);
+  background: color-mix(in srgb, var(--gn-text) 6%, transparent);
+}
+
+.profileView[data-wide] .sections :global(nav) > button {
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--gn-radius);
+}
+
+.profileView[data-wide] .sections :global(nav) > button:not([data-active]) {
+  background: transparent;
+}
+
+.profileView[data-wide]
+  .sections
+  :global(nav)
+  > button:not([data-active]):hover {
+  background: color-mix(in srgb, var(--gn-text) 10%, transparent);
+}
+
+/* icon, label, then the count pushed to the end */
+.profileView[data-wide] .sections :global(nav) > button > svg {
+  display: block;
+}
+
+.profileView[data-wide] .sections :global(nav) > button > span:nth-of-type(2) {
+  margin-left: auto;
+}
+
+/* favorites turn from a tile row into a small shelf */
+.profileView[data-wide] .tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 12px 0 0;
+  overflow: visible;
+}
+
+.profileView[data-wide] .tile {
+  width: 100%;
+}
+
+/*
+ * Cinematic cover: no box, the picture dissolves into the page and the player's
+ * identity sits where it has almost gone.
+ */
 .cover {
   position: relative;
   isolation: isolate;
@@ -23,21 +164,12 @@
   justify-content: space-between;
   gap: 24px;
   width: 100%;
-  min-height: 360px;
-  padding: 24px 32px;
-  overflow: hidden;
-  border-radius: var(--gn-radius);
-  background:
-    radial-gradient(
-      120% 90% at 85% 0%,
-      color-mix(in srgb, var(--gn-brand) 45%, transparent) 0%,
-      transparent 60%
-    ),
-    var(--gn-background);
+  min-height: 440px;
+  padding: 24px 24px 0;
 }
 
-.hero[data-compact] .cover {
-  min-height: 220px;
+.profileView[data-compact] .cover {
+  min-height: 300px;
 }
 
 .art {
@@ -45,18 +177,25 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-}
-
-/* Theme background under theme text, only along the bottom edge. */
-.art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    0deg,
-    var(--gn-background) 0%,
-    color-mix(in srgb, var(--gn-background) 75%, transparent) 30%,
-    transparent 65%
+  border-radius: var(--gn-radius) var(--gn-radius) 0 0;
+  /* shows when the player has no cover of their own */
+  background: radial-gradient(
+    120% 90% at 85% 0%,
+    color-mix(in srgb, var(--gn-brand) 45%, transparent) 0%,
+    transparent 60%
+  );
+  /* only alpha matters in a mask */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    var(--gn-body) 35%,
+    color-mix(in srgb, var(--gn-body) 40%, transparent) 70%,
+    transparent 96%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    var(--gn-body) 35%,
+    color-mix(in srgb, var(--gn-body) 40%, transparent) 70%,
+    transparent 96%
   );
 }
 
@@ -90,6 +229,8 @@
 
 .identity {
   min-width: 0;
+  text-shadow: 0 1px 12px
+    color-mix(in srgb, var(--gn-background) 80%, transparent);
 }
 
 .who {
@@ -130,7 +271,7 @@
   font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3rem);
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.02em;
 }
 
 /* level + XP bar, in the place of Xbox's gamerscore */
@@ -222,22 +363,43 @@
   gap: 8px;
 }
 
+/* follow (or edit) and the menu on one row, the follow note centred below */
 .actions {
   display: flex;
   flex: none;
+  width: 240px;
+  min-width: 0;
   flex-direction: column;
-  align-items: flex-end;
   gap: 8px;
 }
 
-/* favorites beside the numbers */
-.shelf {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 32px;
-  padding-top: 20px;
-  border-top: 1px solid var(--gn-border);
+.actions > * {
+  width: 100%;
+}
+
+/* the follow column of `ProfileAvatarSectionButtons` takes the free width */
+.actions > div > div:first-child {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.actions > div > div:first-child > div,
+.actions > div > div:first-child button {
+  width: 100%;
+}
+
+.actions button {
+  min-height: 42px;
+}
+
+.actions > div > :global(.mantine-ActionIcon-root) {
+  width: 42px;
+}
+
+/* signed out, the follow button sits directly beside the menu */
+.actions > div > :global(.mantine-Button-root) {
+  flex: 1;
 }
 
 /* favorites: the console tile row */
@@ -337,35 +499,51 @@
   color: var(--gn-text-muted);
 }
 
+/* one panel, one line per number: icon and label, value at the end */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 20px 40px;
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  padding-bottom: 8px;
+  padding: 4px 16px;
+  border-radius: var(--gn-radius);
+  background: color-mix(in srgb, var(--gn-text) 6%, transparent);
 }
 
-/* number above its label, while the label stays first for screen readers */
 .stat {
   display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  align-items: flex-start;
-  max-width: 180px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 0;
+}
+
+.stat + .stat {
+  border-top: 1px solid var(--gn-border);
 }
 
 .statLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   color: var(--gn-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
+}
+
+.statIcon {
+  flex: none;
+  color: var(--gn-brand);
 }
 
 .statValue {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
   margin: 0;
   color: var(--gn-text);
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -373,18 +551,19 @@
 
 .statDetail {
   color: var(--gn-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 400;
 }
 
 .statInfo {
   display: inline-flex;
-  margin-left: 4px;
-  vertical-align: -2px;
+  flex: none;
+  margin-left: -4px;
 }
 
 .content {
   min-width: 0;
+  padding-top: 24px;
 }
 
 @media (max-width: 61.99em) {
@@ -392,53 +571,34 @@
     gap: 16px;
   }
 
-  .hero {
-    gap: 16px;
-  }
-
   .cover {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
-    min-height: 300px;
+    justify-content: flex-end;
+    min-height: 360px;
     gap: 16px;
-    padding: 16px;
+    padding: 16px 16px 0;
   }
 
-  .hero[data-compact] .cover {
+  .profileView[data-compact] .cover {
     min-height: 220px;
   }
 
-  /* actions rise to the corner, the name stays on the bottom edge */
   .actions {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-self: flex-end;
-    align-items: center;
+    width: 100%;
   }
 
   .who {
     gap: 12px;
   }
 
-  .shelf {
-    grid-template-columns: minmax(0, 1fr);
+  .side {
     gap: 20px;
     padding-top: 16px;
   }
 
   .tile {
     width: 104px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .statValue {
-    font-size: 1.5rem;
   }
 }
 
@@ -447,6 +607,10 @@
   .cover {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
+    border-radius: 0;
+  }
+
+  .art {
     border-radius: 0;
   }
 }

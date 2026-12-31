@@ -5,7 +5,7 @@
     "release:plan": "bun scripts/release-plan.cjs",
     "test:releases": "bun test ./scripts",
     "build": "turbo build",
-    "dev": "turbo dev",
+    "dev": "turbo dev --concurrency=10",
     "dev:web": "bun run dev -F web",
     "dev:mobile": "bun run dev -F mobile",
     "dev:admin": "bun run dev -F admin",

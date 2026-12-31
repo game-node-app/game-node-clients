@@ -11,7 +11,9 @@ import { useDisclosure } from "@mantine/hooks";
 import { useTranslation } from "@repo/locales";
 import { IconCalendar, IconHelp, IconTrophy } from "@tabler/icons-react";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
-import { DailyErrorState } from "#@/components/daily/view/DailyErrorState";
+import { TitleDailyIcon } from "#@/components/general/icons/title/TitleDailyIcon";
+import { HeadingIcon } from "#@/components/general/HeadingIcon";
+import { DailyErrorState }from "#@/components/daily/view/DailyErrorState";
 import { DailyPracticeSection } from "#@/components/daily/practice/DailyPracticeSection";
 import { DailyRankingPanel } from "#@/components/daily/ranking/DailyRankingPanel";
 import { DailyWeeklyCard } from "#@/components/daily/weekly/DailyWeeklyCard";
@@ -54,9 +56,12 @@ const DailyHomeView = () => {
   const intro = (
     <Group className={"justify-between items-end flex-nowrap"}>
       <Stack className={"gap-1.5"}>
-        <Title order={1} fz={{ base: 22, sm: 36 }}>
-          GameNode Daily
-        </Title>
+        <Group gap={10} wrap={"nowrap"} align={"center"}>
+          <HeadingIcon icon={TitleDailyIcon} className={"size-7 sm:size-9"} />
+          <Title order={1} fz={{ base: 22, sm: 36 }}>
+            GameNode Daily
+          </Title>
+        </Group>
         <Text fz={15} c={"dimmed"} visibleFrom={"sm"}>
           {t("daily.subtitle")}
         </Text>

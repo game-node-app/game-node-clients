@@ -10,6 +10,7 @@ import {
   DailyRankingScoringModal,
   DailyRankingView,
   isDailyMode,
+  TitleDailyIcon,
 } from "@repo/ui";
 import { IconHelpCircle } from "@tabler/icons-react";
 
@@ -29,6 +30,7 @@ const DailyRankingPage = () => {
 
   return (
     <AppPage
+      titleIcon={TitleDailyIcon}
       title={t("daily.ranking.title")}
       withSearch={false}
       endButtons={

@@ -19,7 +19,7 @@ import { useTranslation } from "@repo/locales";
 import type { CSSProperties, ReactNode } from "react";
 
 // theme-exempt: recap export card artwork (a late-90s desktop, fixed palette)
-const DESKTOP = {
+export const DESKTOP = {
   wallpaper: "#0E7C7B",
   dither: "#FFFFFF14",
   face: "#C6C3BD",
@@ -44,7 +44,7 @@ const MENU_HEIGHT = 46;
 /** Bevel and padding around what a window holds. */
 const EDGE = 12;
 
-const text = (size: number, color: string = DESKTOP.dark): CSSProperties => ({
+export const text = (size: number, color: string = DESKTOP.dark): CSSProperties => ({
   fontFamily: FONT,
   fontSize: size,
   lineHeight: 1.05,
@@ -106,7 +106,7 @@ const LAYOUTS: Record<RecapCardProps["format"], Layout> = {
 };
 
 /** The two-tone bevel every raised (or sunken) surface is made of. */
-const bevel = (sunken: boolean = false): CSSProperties => {
+export const bevel = (sunken: boolean = false): CSSProperties => {
   const [top, bottom] = sunken
     ? [DESKTOP.shade, DESKTOP.light]
     : [DESKTOP.light, DESKTOP.dark];
@@ -146,7 +146,7 @@ function Control({ kind }: { kind: "min" | "max" | "close" }) {
   );
 }
 
-function Window({
+export function Window({
   x,
   y,
   width,
@@ -261,13 +261,13 @@ const ICONS = [
 ] as const;
 
 /** Teal wallpaper with a dithered grain. */
-const wallpaper: CSSProperties = {
+export const wallpaper: CSSProperties = {
   backgroundColor: DESKTOP.wallpaper,
   backgroundImage: `radial-gradient(${DESKTOP.dither} 1.5px, transparent 2px)`,
   backgroundSize: "10px 10px",
 };
 
-function Icons({ icons }: { icons: Layout["icons"] }) {
+export function Icons({ icons }: { icons: Layout["icons"] }) {
   const { t } = useTranslation();
 
   return icons.map(({ x, y, size }, index) => {
@@ -290,7 +290,7 @@ function Icons({ icons }: { icons: Layout["icons"] }) {
 }
 
 /** `phoenix_wright.bmp`, from the game's name. */
-function toFileName(name: string): string {
+export function toFileName(name: string): string {
   const file = name
     .toLowerCase()
     .normalize("NFD")
@@ -302,7 +302,7 @@ function toFileName(name: string): string {
   return `${file || "wrapped"}.bmp`;
 }
 
-function Taskbar({
+export function Taskbar({
   taskbar,
   tasks,
   tray,

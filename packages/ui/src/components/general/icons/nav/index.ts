@@ -5,6 +5,7 @@
 export * from "./NavAchievementsIcon";
 export * from "./NavActivityIcon";
 export * from "./NavAiIcon";
+export * from "./NavAwardsIcon";
 export * from "./NavBellIcon";
 export * from "./NavBlogIcon";
 export * from "./NavChecksIcon";
@@ -24,6 +25,7 @@ export * from "./NavLibraryIcon";
 export * from "./NavLogoutIcon";
 export * from "./NavPaletteIcon";
 export * from "./NavPremiumIcon";
+export * from "./NavRecapIcon";
 export * from "./NavSearchIcon";
 export * from "./NavSettingsIcon";
 export * from "./NavUserIcon";

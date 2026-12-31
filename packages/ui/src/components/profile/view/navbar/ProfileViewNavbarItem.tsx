@@ -7,6 +7,8 @@ export interface ProfileViewNavbarItemProps {
   count?: string;
   active: boolean;
   onClick: () => void;
+  /** Section id, for themes that draw an icon per section. */
+  tab?: string;
 }
 
 const ProfileViewNavbarItem = ({

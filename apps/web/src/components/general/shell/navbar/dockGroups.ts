@@ -1,5 +1,4 @@
-import type { SeasonEvents } from "@repo/ui";
-import { IconAward, IconHistory } from "@tabler/icons-react";
+import { NavAwardsIcon, NavRecapIcon, type SeasonEvents } from "@repo/ui";
 import {
   DOCK_GROUPS,
   type DockGroupDefinition,
@@ -64,7 +63,7 @@ export function getAwardsDockItem(
     id: "awards",
     labelKey: "navigation.awards",
     labelParams: { year: event.year },
-    icon: IconAward,
+    icon: NavAwardsIcon,
     href: entry.href,
     badge: entry.dockBadge ?? undefined,
   };
@@ -87,7 +86,7 @@ export function getRecapDockItem(
     kind: "link",
     id: "recap",
     labelKey: "navigation.recap",
-    icon: IconHistory,
+    icon: NavRecapIcon,
     href: season.recapHref,
     badge: options.recapVisited ? undefined : "newFeminine",
   };

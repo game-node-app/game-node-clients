@@ -4,6 +4,8 @@
 
 export * from "./DailyRankingCompactRow";
 export * from "./DailyRankingFilters";
+export * from "./DailyRankingFlame";
+export * from "./DailyRankingMedal";
 export * from "./DailyRankingPanel";
 export * from "./DailyRankingParts";
 export * from "./DailyRankingResultCard";
