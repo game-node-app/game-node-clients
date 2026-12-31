@@ -2085,7 +2085,15 @@
       "streakOne": "Sequência de {{count}} dia · {{finished}} de {{total}} hoje",
       "wonTime": "Resolvido em {{time}} · ver resultado",
       "wordsFound": "Em andamento · {{attempts}} palavras achadas",
-      "levels": "3 dificuldades"
+      "levels": "3 dificuldades",
+      "today": "Hoje",
+      "games": "{{count}} jogos",
+      "tabs": {
+        "today": "Hoje",
+        "duels": "Duelos",
+        "practice": "Treino",
+        "community": "Comunidade"
+      }
     },
     "howToPlay": {
       "button": "Como jogar",
@@ -2299,7 +2307,8 @@
       "unavailable": {
         "title": "O treino está indisponível agora",
         "description": "Tente de novo em alguns minutos."
-      }
+      },
+      "train": "Treinar"
     },
     "widget": {
       "eyebrow": "GAMENODE DAILY",
@@ -2335,7 +2344,8 @@
       },
       "judge": "Julgar as respostas de ontem",
       "choose": "Escolha a resposta que você teria vergonha de assinar",
-      "or": "ou"
+      "or": "ou",
+      "answer": "Responder"
     },
     "duel": {
       "title": "Duelo de caça-palavras",

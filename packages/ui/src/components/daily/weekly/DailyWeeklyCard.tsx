@@ -1,45 +1,40 @@
 import { Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import type { DailyWeeklyDto } from "@repo/wrapper/server";
-import { IconTrophy } from "@tabler/icons-react";
-import { DailyModeArt } from "#@/components/daily/view/DailyModeArt";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useDailyLocalResults } from "#@/components/daily/hooks/useDailyLocalResults";
-import { DailyStatusBadge } from "#@/components/daily/result/DailyStatusBadge";
+import { useDailyStatusLabel } from "#@/components/daily/result/DailyStatusBadge";
 import { startedDailyResult } from "#@/components/daily/util/startedDailyResult";
-import {
-  DailyHubLinkCard,
-  DailyHubSection,
-} from "#@/components/daily/view/DailyHubSection";
+import { DailyHubTile, DailyHubTileAction } from "#@/components/daily/view/DailyHubSection";
+import { dailyStatusColor, dailyTextColor } from "#@/components/daily/view/dailyStatusColor";
 
 /**
- * The hub's weekly challenge card, with the player's status: the account's
+ * The hub's weekly challenge row, with the player's status: the account's
  * when signed in, else the device's.
  */
 const DailyWeeklyCard = ({ weekly }: { weekly: DailyWeeklyDto }) => {
   const { t } = useTranslation();
+  const getStatusLabel = useDailyStatusLabel();
   const userId = useUserId();
   const [local] = useDailyLocalResults();
   const result = startedDailyResult(userId ? weekly.result : local[weekly.id]);
 
   return (
-    <DailyHubSection
-      title={t("daily.weekly.section")}
-      caption={
-        <Text component={"span"} fz={12} className={"text-faint"}>
-          {t("daily.weekly.resets")}
-        </Text>
+    <DailyHubTile
+      href={"/daily/weekly"}
+      art={"weekly"}
+      title={t("daily.weekly.titleNumber", { number: weekly.number })}
+      description={t("daily.weekly.resets")}
+      aside={
+        result ? (
+          <Text component={"span"} fz={13} fw={600} c={dailyTextColor(dailyStatusColor(result)!)}>
+            {getStatusLabel(undefined, result)}
+          </Text>
+        ) : (
+          <DailyHubTileAction>{t("daily.hub.play")}</DailyHubTileAction>
+        )
       }
-    >
-      <DailyHubLinkCard
-        href={"/daily/weekly"}
-        icon={IconTrophy}
-        art={<DailyModeArt mode={"weekly"} className={"h-32"} />}
-        title={t("daily.weekly.titleNumber", { number: weekly.number })}
-        description={t("daily.weekly.description")}
-        aside={result && <DailyStatusBadge result={result} />}
-      />
-    </DailyHubSection>
+    />
   );
 };
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { DailyMode } from "#@/components/daily/util/dailyModes";
 import { cn } from "#@/util/cn";
 
@@ -8,20 +8,14 @@ import { cn } from "#@/util/cn";
  * tone, so they follow the theme. Decorative only: nothing comes from the
  * day's puzzle, so they can't spoil it.
  */
-type ArtKind = DailyMode | "cards" | "weekly" | "duel";
+export type DailyArtKind = DailyMode | "cards" | "weekly" | "duel";
 
-const ART: Record<ArtKind, ReactNode> = {
+const ART: Record<DailyArtKind, ReactNode> = {
   cover: (
     <>
-      <path
-        d="M110 30L126 18L242 28V163L126 174L110 162V30Z"
-        className="fill-brand-9"
-      />
+      <path d="M110 30L126 18L242 28V163L126 174L110 162V30Z" className="fill-brand-9" />
       <path d="M110 30L126 21V170L110 160V30Z" className="fill-brand-7" />
-      <path
-        d="M126 18L242 28L235 34L126 25L114 33L110 30L126 18Z"
-        className="fill-brand-5"
-      />
+      <path d="M126 18L242 28L235 34L126 25L114 33L110 30L126 18Z" className="fill-brand-5" />
       <path d="M126 25L238 35V159L126 170V25Z" className="fill-brand-7" />
       <clipPath id="daily-cover-mask">
         <path d="M132 29L234 38V156L132 165V29Z" />
@@ -40,18 +34,9 @@ const ART: Record<ArtKind, ReactNode> = {
           d="M132 112L150 99L165 109L182 91L205 115V149L132 152V112Z"
           className="fill-brand-7"
         />
-        <path
-          d="M132 136C151 122 164 136 181 125L205 129V167H132V136Z"
-          className="fill-brand-5"
-        />
-        <path
-          d="M132 153L150 145L169 146L188 139L208 146V168H132V153Z"
-          className="fill-brand-9"
-        />
-        <path
-          d="M156 116L149 136L160 133L165 120L156 116Z"
-          className="fill-brand-7"
-        />
+        <path d="M132 136C151 122 164 136 181 125L205 129V167H132V136Z" className="fill-brand-5" />
+        <path d="M132 153L150 145L169 146L188 139L208 146V168H132V153Z" className="fill-brand-9" />
+        <path d="M156 116L149 136L160 133L165 120L156 116Z" className="fill-brand-7" />
         <path
           d="M161 115C163.209 115 165 113.209 165 111C165 108.791 163.209 107 161 107C158.791 107 157 108.791 157 111C157 113.209 158.791 115 161 115Z"
           className="fill-brand-9"
@@ -60,10 +45,7 @@ const ART: Record<ArtKind, ReactNode> = {
           d="M157 116H164L168 123L173 120L175 123L167 128L163 124V133L169 144H164L159 136L157 145H152L155 131L157 116Z"
           className="fill-brand-9"
         />
-        <path
-          d="M173 119L183 104L181 113L176 121L173 119Z"
-          className="fill-brand-3"
-        />
+        <path d="M173 119L183 104L181 113L176 121L173 119Z" className="fill-brand-3" />
         <path
           d="M170 119L172 117L179 122L177 124L175 123L172 127L170 125L173 121L170 119Z"
           className="fill-brand-9"
@@ -119,10 +101,7 @@ const ART: Record<ArtKind, ReactNode> = {
         clipRule="evenodd"
         className="fill-brand-5"
       />
-      <path
-        d="M101 21H107V26H112V32H107V37H101V32H96V26H101V21Z"
-        className="fill-brand-3"
-      />
+      <path d="M101 21H107V26H112V32H107V37H101V32H96V26H101V21Z" className="fill-brand-3" />
       <path
         d="M143 25H125C122.791 25 121 26.7909 121 29C121 31.2091 122.791 33 125 33H143C145.209 33 147 31.2091 147 29C147 26.7909 145.209 25 143 25Z"
         className="fill-brand-9"
@@ -155,32 +134,17 @@ const ART: Record<ArtKind, ReactNode> = {
         d="M76 55H308V61H316V133H308V141H203L190 154V141H76V135H68V63H76V55Z"
         className="fill-brand-9"
       />
-      <path
-        d="M82 63H302V69H308V127H302V133H82V127H76V69H82V63Z"
-        className="fill-brand-5"
-      />
-      <path
-        d="M86 69H298V75H302V121H296V127H86V121H82V75H86V69Z"
-        className="fill-brand-7"
-      />
+      <path d="M82 63H302V69H308V127H302V133H82V127H76V69H82V63Z" className="fill-brand-5" />
+      <path d="M86 69H298V75H302V121H296V127H86V121H82V75H86V69Z" className="fill-brand-7" />
       <path d="M90 75H138V121H90V75Z" className="fill-brand-9" />
-      <path
-        d="M102 105H126V109H132V121H96V109H102V105Z"
-        className="fill-brand-5"
-      />
+      <path d="M102 105H126V109H132V121H96V109H102V105Z" className="fill-brand-5" />
       <path d="M110 101H118V113H110V101Z" className="fill-brand-3" />
-      <path
-        d="M102 85H126V101H122V105H106V101H102V85Z"
-        className="fill-brand-3"
-      />
+      <path d="M102 85H126V101H122V105H106V101H102V85Z" className="fill-brand-3" />
       <path
         d="M102 81H106V77H122V81H126V85H130V93H122V85H114V89H102V93H98V85H102V81Z"
         className="fill-brand-5"
       />
-      <path
-        d="M106 93H110V97H106V93ZM118 93H122V97H118V93Z"
-        className="fill-brand-9"
-      />
+      <path d="M106 93H110V97H106V93ZM118 93H122V97H118V93Z" className="fill-brand-9" />
       <path
         d="M102 109H106V113H110V117H118V113H122V109H126V121H102V109Z"
         className="fill-brand-7"
@@ -236,10 +200,7 @@ const ART: Record<ArtKind, ReactNode> = {
         clipRule="evenodd"
         className="fill-brand-3"
       />
-      <path
-        d="M251 156L258 165L251 174L244 165L251 156Z"
-        className="fill-brand-7"
-      />
+      <path d="M251 156L258 165L251 174L244 165L251 156Z" className="fill-brand-7" />
       <path
         d="M293 161H272C269.791 161 268 162.791 268 165C268 167.209 269.791 169 272 169H293C295.209 169 297 167.209 297 165C297 162.791 295.209 161 293 161Z"
         className="fill-brand-5"
@@ -348,24 +309,94 @@ const ART: Record<ArtKind, ReactNode> = {
   ),
 };
 
+/**
+ * A faint repeating backdrop per mode, so the banner isn't a flat fill around the
+ * illustration. Drawn on a 4px grid and tiled, so it covers any banner width.
+ */
+const SCENERY: Record<DailyArtKind, { size: [number, number]; path: string }> = {
+  // Game box spines on a shelf.
+  cover: {
+    size: [64, 48],
+    path: "M4 12h8v28H4zM16 20h8v20h-8zM28 8h8v32h-8zM40 16h4v24h-4zM48 24h12v16H48zM0 40h64v4H0z",
+  },
+  // Framed pictures on a gallery wall.
+  artwork: {
+    size: [72, 56],
+    path: "M8 8h32v4H8zM8 28h32v4H8zM8 12h4v16H8zM36 12h4v16h-4zM16 24h16v4H16zM20 20h8v4h-8zM48 32h20v4H48zM48 48h20v4H48zM48 36h4v12h-4zM64 36h4v12h-4z",
+  },
+  // Loose clue tags.
+  keywords: {
+    size: [72, 56],
+    path: "M8 8h20v12H8zM28 12h4v4h-4zM44 36h20v12H44zM40 40h4v4h-4zM52 8h4v4h4v4h-4v4h-4v-4h-4v-4h4zM16 36h4v4h-4z",
+  },
+  // Circuit traces.
+  specs: {
+    size: [64, 64],
+    path: "M0 12h24v4H0zM20 16h4v16h-4zM24 28h24v4H24zM48 24h12v12H48zM12 40h4v24h-4zM8 36h12v8H8zM36 48h28v4H36zM32 44h8v12h-8zM40 0h4v16h-4zM36 16h12v8H36z",
+  },
+  // An empty letter board.
+  "word-search": {
+    size: [24, 24],
+    path: "M4 4h16v4H4zM4 16h16v4H4zM4 8h4v8H4zM16 8h4v8h-4z",
+  },
+  // A fanned hand of cards.
+  cards: {
+    size: [64, 56],
+    path: "M8 12h20v32H8zM36 4h20v12H36zM36 40h20v16H36zM36 0h20v0H36z",
+  },
+  // Confetti.
+  weekly: {
+    size: [64, 48],
+    path: "M8 8h4v4H8zM40 4h8v4h-8zM24 24h4v8h-4zM52 28h4v4h-4zM12 36h8v4h-8zM36 40h4v4h-4z",
+  },
+  duel: {
+    size: [24, 24],
+    path: "M4 4h16v4H4zM4 16h16v4H4zM4 8h4v8H4zM16 8h4v8h-4z",
+  },
+};
+
 const DailyModeArt = ({
   mode,
   className,
+  artClassName,
+  crop = false,
 }: {
-  mode: ArtKind;
+  mode: DailyArtKind;
   className?: string;
-}) => (
-  <div aria-hidden className={cn("overflow-hidden bg-brand-tint", className)}>
-    <svg
-      // The duel banner is twice as wide as the card art.
-      viewBox={mode === "duel" ? "0 0 768 192" : "0 0 384 192"}
-      fill="none"
-      focusable="false"
-      className={"block h-full w-full"}
-    >
-      {ART[mode]}
-    </svg>
-  </div>
-);
+  /** Places the illustration inside the backdrop. */
+  artClassName?: string;
+  /** Trims the art's side margins, so it reads bigger on a card it shares with text. */
+  crop?: boolean;
+}) => {
+  // `useId` has characters that `url(#…)` can't reference.
+  const id = `daily-scenery-${useId().replace(/\W/g, "")}`;
+  const { size, path } = SCENERY[mode];
+
+  return (
+    <div aria-hidden className={cn("relative overflow-hidden bg-brand-tint", className)}>
+      <svg
+        focusable="false"
+        shapeRendering="crispEdges"
+        className={"absolute inset-0 h-full w-full fill-brand-7 opacity-20"}
+      >
+        <defs>
+          <pattern id={id} width={size[0]} height={size[1]} patternUnits="userSpaceOnUse">
+            <path d={path} />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${id})`} />
+      </svg>
+      <svg
+        // The duel banner is twice as wide as the card art.
+        viewBox={mode === "duel" ? "0 0 768 192" : crop ? "40 8 304 176" : "0 0 384 192"}
+        fill="none"
+        focusable="false"
+        className={cn("relative block h-full w-full", artClassName)}
+      >
+        {ART[mode]}
+      </svg>
+    </div>
+  );
+};
 
 export { DailyModeArt };

@@ -2090,6 +2090,14 @@ export type TranslationSchema = {
       wonTime: string;
       wordsFound: string;
       levels: string;
+      today: string;
+      games: string;
+      tabs: {
+        today: string;
+        duels: string;
+        practice: string;
+        community: string;
+      };
     };
     howToPlay: {
       button: string;
@@ -2304,6 +2312,7 @@ export type TranslationSchema = {
         title: string;
         description: string;
       };
+      train: string;
     };
     widget: {
       eyebrow: string;
@@ -2340,6 +2349,7 @@ export type TranslationSchema = {
       judge: string;
       choose: string;
       or: string;
+      answer: string;
     };
     duel: {
       title: string;

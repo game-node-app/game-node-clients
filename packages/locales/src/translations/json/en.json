@@ -2085,7 +2085,15 @@
       "streakOne": "{{count}}-day streak · {{finished}} of {{total}} today",
       "wonTime": "Solved in {{time}} · see result",
       "wordsFound": "In progress · {{attempts}} words found",
-      "levels": "3 difficulties"
+      "levels": "3 difficulties",
+      "today": "Today",
+      "games": "{{count}} games",
+      "tabs": {
+        "today": "Today",
+        "duels": "Duels",
+        "practice": "Practice",
+        "community": "Community"
+      }
     },
     "howToPlay": {
       "button": "How to play",
@@ -2299,7 +2307,8 @@
       "unavailable": {
         "title": "Practice is unavailable right now",
         "description": "Try again in a few minutes."
-      }
+      },
+      "train": "Practice"
     },
     "widget": {
       "eyebrow": "GAMENODE DAILY",
@@ -2335,7 +2344,8 @@
       },
       "judge": "Judge yesterday's answers",
       "choose": "Pick the answer you'd be ashamed of",
-      "or": "or"
+      "or": "or",
+      "answer": "Answer"
     },
     "duel": {
       "title": "Word search duel",
