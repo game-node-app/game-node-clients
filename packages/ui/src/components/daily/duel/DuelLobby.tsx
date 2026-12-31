@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   ActionIcon,
   Button,
@@ -57,14 +58,14 @@ const Seat = ({ userId, status }: { userId?: string; status: string }) => {
 };
 
 /** The invite to send: the address itself, to copy or hand to another app. */
-const InviteLink = ({ duelId }: { duelId: string }) => {
+const InviteLink = ({ path }: { path: string }) => {
   const { t } = useTranslation();
   const { shareText } = useHooks();
   // The lobby only renders after the duel loads, so there is always a window.
   // The app's own address opens nowhere else: it sends the website's.
   const link =
     PROJECT_CONTEXT?.client === "mobile"
-      ? `https://gamenode.app/daily/duel/${duelId}`
+      ? `https://gamenode.app${path}`
       : window.location.href;
   const shareable = !!shareText || typeof navigator.share === "function";
   // A dismissed share sheet rejects, which is not an error.
@@ -157,8 +158,11 @@ const DuelCardsInPlay = () => {
 };
 
 interface Props {
+  /** The match's address, for the invite link. */
+  path: string;
+  /** Under the lobby: what is worth reading while waiting. */
+  footer?: ReactNode;
   /** The player looking at the screen. */
-  duelId: string;
   userId: string;
   /** The other side: the guest, or the host of an invite not yet accepted. */
   opponentId?: string;
@@ -178,7 +182,8 @@ interface Props {
 
 /** Before the match: who is in, what is missing and how long the invite lasts. */
 const DuelLobby = ({
-  duelId,
+  path,
+  footer,
   userId,
   opponentId,
   invited,
@@ -262,7 +267,7 @@ const DuelLobby = ({
               {ready ? t("daily.duel.readyDone") : t("daily.duel.ready")}
             </Button>
           ) : (
-            <InviteLink duelId={duelId} />
+            <InviteLink path={path} />
           )}
           {!invited && (
             <Button
@@ -276,7 +281,7 @@ const DuelLobby = ({
           )}
         </Stack>
       </Paper>
-      <DuelCardsInPlay />
+      {footer}
     </Stack>
   );
 };

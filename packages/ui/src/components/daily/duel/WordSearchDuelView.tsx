@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   Button,
   Group,
@@ -12,11 +12,14 @@ import { useTranslation } from "@repo/locales";
 import { IconBolt, IconCheck, IconLink, IconSwords } from "@tabler/icons-react";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
+import {
+  DuelPanel,
+  DuelCountdown,
+} from "#@/components/daily/duel/DuelCountdown";
 import { DuelHistory } from "#@/components/daily/duel/DuelHistory";
 import { DuelCardsInPlay, DuelLobby } from "#@/components/daily/duel/DuelLobby";
 import { DuelMatch } from "#@/components/daily/duel/DuelMatch";
 import { DuelResult } from "#@/components/daily/duel/DuelResult";
-import { playDuelSound } from "#@/components/daily/duel/duelSounds";
 import { DuelSetup } from "#@/components/daily/duel/DuelSetup";
 import {
   type DuelOptions,
@@ -26,11 +29,9 @@ import {
 import { DailyModeArt } from "#@/components/daily/view/DailyModeArt";
 import { useLeaveWarning } from "#@/components/daily/duel/useLeaveWarning";
 import { DemoBoard } from "#@/components/daily/word-search/DailyWordSearchIntro";
-import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { useRouter } from "#@/util/link";
 import { useHooks } from "#@/context";
-import classes from "./duel.module.css";
 
 /** Invite a friend, or wait for the sign-in that both players need. */
 const Invite = ({
@@ -73,61 +74,6 @@ const STEPS = [
   { key: "play", icon: IconBolt },
 ] as const;
 
-const Card = ({ children }: { children: React.ReactNode }) => (
-  <Paper withBorder radius={14} className={"!bg-paper-7 p-4 sm:p-6"}>
-    <Stack className={"items-center gap-3 text-center"}>{children}</Stack>
-  </Paper>
-);
-
-/** Both players face off while the board is about to open. */
-const DuelCountdown = ({
-  seconds,
-  userId,
-  opponentId,
-  opponentName,
-}: {
-  seconds: number;
-  userId: string;
-  opponentId: string;
-  opponentName: string;
-}) => {
-  const { t } = useTranslation();
-
-  useEffect(() => {
-    playDuelSound(seconds > 1 ? "tick" : "go");
-  }, [seconds]);
-
-  return (
-    <Card>
-      <Text fw={600}>{t("daily.duel.starting")}</Text>
-      <div className={"flex items-center gap-6 py-4"}>
-        <UserAvatar userId={userId} size={72} radius={"xl"} />
-        <Title
-          // A new element each second, so the number lands again.
-          key={seconds}
-          order={2}
-          fz={96}
-          lh={1}
-          w={80}
-          className={`text-brand-5 ${classes.pop}`}
-          aria-live={"assertive"}
-        >
-          {seconds}
-        </Title>
-        <UserAvatar
-          userId={opponentId}
-          size={72}
-          radius={"xl"}
-          name={opponentName}
-        />
-      </div>
-      <Text fz={13} c={"dimmed"}>
-        {t("daily.duel.rules")}
-      </Text>
-    </Card>
-  );
-};
-
 const Banner = () => (
   <DailyModeArt mode={"duel"} className={"aspect-[4/1] w-full rounded-lg"} />
 );
@@ -142,7 +88,7 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
   const play = useWordSearchDuel(duelId, onScreen);
   const duel = play.data;
   useLeaveWarning(
-    duelId,
+    duelId && `/daily/duel/${duelId}`,
     duel?.status === "active" && duel.joined,
     onScreen,
   );
@@ -210,21 +156,23 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
       return (
         <>
           <Banner />
-          <Card>
+          <DuelPanel>
             <Text>{t("daily.duel.signIn")}</Text>
             <Button onClick={() => void redirectToAuth()}>
               {t("daily.duel.signInAction")}
             </Button>
-          </Card>
+          </DuelPanel>
         </>
       );
     if (play.isError && !duel)
       return (
         <>
           <Banner />
-          <Card>
+          <DuelPanel>
             {/* A bad or unknown address, as opposed to a failed read. */}
-            {[400, 404].includes((play.error as { status?: number }).status!) ? (
+            {[400, 404].includes(
+              (play.error as { status?: number }).status!,
+            ) ? (
               <>
                 <Text>{t("daily.duel.notFound")}</Text>
                 <Invite />
@@ -240,14 +188,13 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
                 </Button>
               </>
             )}
-          </Card>
+          </DuelPanel>
         </>
       );
     if (!duel) return <Skeleton h={320} radius={14} />;
 
     const lobby = (invited: boolean) => (
       <DuelLobby
-        duelId={duel.id}
         userId={userId}
         opponentId={otherId}
         invited={invited}
@@ -262,6 +209,8 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
         onJoin={play.join}
         onReady={play.ready}
         onCancel={play.leave}
+        path={`/daily/duel/${duel.id}`}
+        footer={<DuelCardsInPlay />}
       />
     );
 
@@ -270,10 +219,10 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
       return (
         <>
           <Banner />
-          <Card>
+          <DuelPanel>
             <Text>{t("daily.duel.unavailable")}</Text>
             <Invite />
-          </Card>
+          </DuelPanel>
         </>
       );
 
@@ -290,6 +239,7 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
             userId={userId}
             opponentId={duel.opponent!.userId}
             opponentName={opponentName}
+            rules={t("daily.duel.rules")}
           />
         );
       // The match covers the whole window: it must go with its screen.

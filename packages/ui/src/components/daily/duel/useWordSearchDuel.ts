@@ -33,13 +33,15 @@ const ERROR_CODES = [
   "shield-up",
   "no-target",
   "no-effect",
+  "stale",
   "discard-first",
   "full",
   "closed",
   "in-another-duel",
 ] as const;
 
-const useDuelError = () => {
+/** Shows a refused move, in words. */
+export const useDuelError = () => {
   const { t } = useTranslation();
   return (error: unknown) => {
     const message = getErrorMessage(error);

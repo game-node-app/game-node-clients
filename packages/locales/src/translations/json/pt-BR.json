@@ -2432,7 +2432,8 @@
       "reason": {
         "words": "Todas as palavras foram achadas.",
         "time": "O tempo acabou.",
-        "forfeit": "Vitória por W.O.: desistência ou saída da tela."
+        "forfeit": "Vitória por W.O.: desistência ou saída da tela.",
+        "solved": "O placar está decidido."
       },
       "wrongLine": "Linha errada · espere {{seconds}}s",
       "errors": {
@@ -2447,7 +2448,8 @@
         "closed": "Este duelo já foi encerrado.",
         "in-another-duel": "Termine o duelo em andamento antes.",
         "no-target": "Não há mais palavra para revelar.",
-        "no-effect": "Não há efeito em você agora."
+        "no-effect": "Não há efeito em você agora.",
+        "stale": "A jogada chegou tarde. Tente de novo."
       },
       "linkLabel": "Link do convite",
       "share": "Compartilhar",
@@ -2508,7 +2510,24 @@
       "leaveHint": "Toque em Confirmar para encerrar. Você perde o duelo.",
       "reconnecting": "Sem conexão. Reconectando…",
       "loadFailed": "Não deu para carregar o duelo. Confira sua conexão.",
-      "retry": "Tentar de novo"
+      "retry": "Tentar de novo",
+      "games": {
+        "title": "Duelo de jogos",
+        "headline": "Quem acerta mais?",
+        "description": "Os mesmos jogos para vocês dois, na mesma ordem. Acerte mais que seu amigo.",
+        "rules": "Acerte mais jogos que o adversário. No empate, vence quem chegou primeiro.",
+        "mode": "Modo",
+        "setup": "{{games}} jogos · {{attempts}} tentativas cada · {{minutes}} minutos",
+        "round": "Jogo {{number}} de {{total}}",
+        "done": "Terminou",
+        "previous": "O último jogo era",
+        "solved": "Acertou",
+        "missed": "Errou",
+        "unreached": "Não chegou",
+        "answers": "Os jogos da partida",
+        "waitingOpponent": "Você jogou todos. Esperando {{name}}.",
+        "card": "Capa, Artwork, Palavras-chave ou Especificações contra um amigo."
+      }
     }
   },
   "errors": {

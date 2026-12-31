@@ -9,7 +9,8 @@ import { useRouter } from "#@/util/link";
  * opponent unless they are back in time.
  */
 export const useLeaveWarning = (
-  duelId: string | undefined,
+  /** The match's address; absent outside one. */
+  path: string | undefined,
   running: boolean,
   /** False once a cached app screen is left behind without unmounting. */
   onScreen: boolean,
@@ -23,8 +24,8 @@ export const useLeaveWarning = (
   });
 
   useEffect(() => {
-    if (!duelId || !onScreen) return;
-    const id = `duel-away-${duelId}`;
+    if (!path || !onScreen) return;
+    const id = `duel-away-${path}`;
     notifications.hide(id);
     return () => {
       const { running, t, router } = latest.current;
@@ -37,17 +38,14 @@ export const useLeaveWarning = (
         message: (
           <Stack className={"items-start gap-2"}>
             <Text fz={13}>{t("daily.duel.leftWarning")}</Text>
-            <Button
-              size={"compact-sm"}
-              onClick={() => void router.push(`/daily/duel/${duelId}`)}
-            >
+            <Button size={"compact-sm"} onClick={() => void router.push(path)}>
               {t("daily.duel.comeBack")}
             </Button>
           </Stack>
         ),
       });
     };
-  }, [duelId, onScreen]);
+  }, [path, onScreen]);
 
   // Closing or reloading the tab takes the browser's own prompt.
   useEffect(() => {

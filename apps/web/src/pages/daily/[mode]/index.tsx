@@ -26,17 +26,19 @@ const DailyModePage = () => {
         description={t(`daily.modes.${mode}.description`)}
       />
       {/* A second entry, next to the puzzle; the Daily hub has its own. */}
-      {mode === "word-search" && (
-        <Button
-          component={Link}
-          href={"/daily/duel"}
-          variant={"default"}
-          className={"mb-4 self-center"}
-          leftSection={<IconSwords size={16} />}
-        >
-          {t("daily.duel.create")}
-        </Button>
-      )}
+      <Button
+        component={Link}
+        href={
+          mode === "word-search"
+            ? "/daily/duel"
+            : `/daily/duel/games?mode=${mode}`
+        }
+        variant={"default"}
+        className={"mb-4 self-center"}
+        leftSection={<IconSwords size={16} />}
+      >
+        {t("daily.duel.create")}
+      </Button>
       <DailyPlayView mode={mode} puzzleId={puzzleId} />
     </>
   );

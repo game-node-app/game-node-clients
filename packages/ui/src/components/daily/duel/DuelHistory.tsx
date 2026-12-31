@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Button, Paper, Text } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import type { WordSearchDuelHistoryItemDto } from "@repo/wrapper/server";
 import { useUserId } from "#@/components/auth/hooks/useUserId";
 import { useDuelHistory } from "#@/components/daily/duel/useWordSearchDuel";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
@@ -9,19 +8,25 @@ import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { cn } from "#@/util/cn";
 import { Link } from "#@/util/link";
 
+export interface DuelHistoryEntry {
+  id: string;
+  href: string;
+  opponentId: string;
+  winnerId: string | null;
+  finishedAt: string;
+  /** What was played, before the date. */
+  label: string;
+  score: number;
+  opponentScore: number;
+}
+
 /** Shown before asking for the rest. */
 const FIRST = 5;
 
-const outcomeOf = (item: WordSearchDuelHistoryItemDto, userId: string) =>
+const outcomeOf = (item: DuelHistoryEntry, userId: string) =>
   !item.winnerId ? "draw" : item.winnerId === userId ? "won" : "lost";
 
-const Row = ({
-  item,
-  userId,
-}: {
-  item: WordSearchDuelHistoryItemDto;
-  userId: string;
-}) => {
+const Row = ({ item, userId }: { item: DuelHistoryEntry; userId: string }) => {
   const { t, i18n } = useTranslation();
   const name =
     useUserProfile(item.opponentId).data?.username ?? t("daily.duel.opponent");
@@ -36,7 +41,7 @@ const Row = ({
   return (
     <li>
       <Link
-        href={`/daily/duel/${item.id}`}
+        href={item.href}
         className={
           "flex items-center gap-3 rounded-lg bg-paper-8 p-2.5 text-foreground no-underline hover:bg-paper-6 focus-visible:outline-2 focus-visible:outline-focus"
         }
@@ -50,7 +55,7 @@ const Row = ({
         <span className={"min-w-0 flex-1"}>
           <span className={"block truncate text-sm font-bold"}>{name}</span>
           <span className={"block truncate text-xs text-muted"}>
-            {item.theme ?? t("daily.wordSearch.mixed")} · {date}
+            {item.label} · {date}
           </span>
         </span>
         {/* The score says how it went: lit for a win, dim for a loss. */}
@@ -62,7 +67,7 @@ const Row = ({
           )}
         >
           <span className={"block text-lg font-black tabular-nums"}>
-            {item.found} × {item.opponentFound}
+            {item.score} × {item.opponentScore}
           </span>
           <span className={"block text-xs"}>
             {t(`daily.duel.history.${outcome}`)}
@@ -74,10 +79,9 @@ const Row = ({
 };
 
 /** The viewer's past duels, and how they went. */
-const DuelHistory = () => {
+const DuelHistoryList = ({ items }: { items?: DuelHistoryEntry[] }) => {
   const { t } = useTranslation();
   const userId = useUserId();
-  const items = useDuelHistory().data;
   const [all, setAll] = useState(false);
 
   // Nothing to say to a visitor, or while the list is on its way.
@@ -124,4 +128,22 @@ const DuelHistory = () => {
   );
 };
 
-export { DuelHistory };
+/** The viewer's past word search duels. */
+const DuelHistory = () => {
+  const { t } = useTranslation();
+  const items = useDuelHistory().data;
+
+  return (
+    <DuelHistoryList
+      items={items?.map((item) => ({
+        ...item,
+        href: `/daily/duel/${item.id}`,
+        label: item.theme ?? t("daily.wordSearch.mixed"),
+        score: item.found,
+        opponentScore: item.opponentFound,
+      }))}
+    />
+  );
+};
+
+export { DuelHistory, DuelHistoryList };
