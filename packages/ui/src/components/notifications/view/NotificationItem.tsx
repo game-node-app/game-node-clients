@@ -17,6 +17,8 @@ export interface NotificationItemProps {
   name: string;
   time: string;
   message: string;
+  /** Shows the whole message instead of two lines. */
+  fullMessage?: boolean;
   unread: boolean;
   action?: NotificationItemAction;
   onClick: () => void;
@@ -24,13 +26,14 @@ export interface NotificationItemProps {
 
 /**
  * Notifications/Item. Presentation-only row: leading element, name, relative
- * time, message clamped to two lines, optional action and the unread dot.
+ * time, message clamped to two lines by default, optional action and the unread dot.
  */
 export function NotificationItem({
   leading,
   name,
   time,
   message,
+  fullMessage,
   unread,
   action,
   onClick,
@@ -82,7 +85,8 @@ export function NotificationItem({
 
         <span
           className={cn(
-            "line-clamp-2 text-[14px] font-normal leading-[normal]",
+            "text-[14px] font-normal leading-[normal]",
+            fullMessage ? "break-words" : "line-clamp-2",
             unread ? "text-nav-text" : "text-nav-muted",
           )}
         >
