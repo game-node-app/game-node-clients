@@ -16,7 +16,8 @@ import { useGameShareData } from "#@/components/game/share/useGameShareData";
 import { RecapCardPreview } from "#@/components/wrapped/card/RecapCardPreview";
 import {
   RECAP_CARD_FORMATS,
-  type RecapCardFormat,
+  SHARE_CARD_FORMATS,
+  type ShareCardFormat,
 } from "#@/components/wrapped/card/recapCardFormats";
 import { exportCardImage } from "#@/components/wrapped/util/exportCardImage";
 import { useSaveFile, useShareFile, useShareText } from "#@/context";
@@ -70,7 +71,7 @@ export function GameShareView({
   // (the rating, say) that are switched on.
   const ready = !!data.game && !isPersonalLoading;
 
-  const [format, setFormat] = useState<RecapCardFormat>("story");
+  const [format, setFormat] = useState<ShareCardFormat>("story");
   const [background, setBackground] = useState<GameShareBackground>("art");
   const [blocks, setBlocks] = useState<GameShareBlocks>(
     DEFAULT_GAME_SHARE_BLOCKS,
@@ -158,7 +159,7 @@ export function GameShareView({
       // must not change underneath it.
       disabled={pending}
       className={compact ? undefined : "bg-body"}
-      options={(Object.keys(RECAP_CARD_FORMATS) as RecapCardFormat[]).map(
+      options={SHARE_CARD_FORMATS.map(
         (key) => ({
           value: key,
           label: (

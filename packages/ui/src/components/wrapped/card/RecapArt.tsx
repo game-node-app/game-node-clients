@@ -4,15 +4,17 @@ import {
   RecapMediaLayer,
 } from "#@/components/wrapped/card/RecapMediaLayer";
 import { at, RECAP_COLORS } from "#@/components/wrapped/card/recapCardTheme";
+import type { RecapCardFormat } from "#@/components/wrapped/card/recapCardFormats";
 import type { RecapCardMedia } from "#@/components/wrapped/card/recapCardTypes";
 import {
-  RECAP_MEDIA_RECTS,
+  getRecapMediaRect,
   type RecapMediaTemplate,
 } from "#@/components/wrapped/card/recapMedia";
 import type { Game } from "@repo/wrapper/server";
 
 interface Props {
   template: RecapMediaTemplate;
+  format?: RecapCardFormat;
   media?: RecapCardMedia;
   art: {
     game: Game | undefined;
@@ -30,8 +32,15 @@ interface Props {
 }
 
 /** The media area of a template: the user's photo or clip, or the game art. */
-export function RecapArt({ template, media, art, scrim, surround }: Props) {
-  const rect = RECAP_MEDIA_RECTS[template];
+export function RecapArt({
+  template,
+  format,
+  media,
+  art,
+  scrim,
+  surround,
+}: Props) {
+  const rect = getRecapMediaRect(template, format);
   const frame = {
     ...at(rect.x, rect.y, rect.width, rect.height),
     borderRadius: rect.radius,
@@ -48,7 +57,7 @@ export function RecapArt({ template, media, art, scrim, surround }: Props) {
         />
       )}
       {hasRecapMedia(media) ? (
-        <RecapMediaLayer media={media} template={template} />
+        <RecapMediaLayer media={media} template={template} format={format} />
       ) : (
         <div
           className={"overflow-hidden"}

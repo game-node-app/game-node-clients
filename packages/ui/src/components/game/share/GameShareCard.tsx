@@ -16,7 +16,7 @@ import {
   RecapCover,
   getRecapBackdropUrl,
 } from "#@/components/wrapped/card/RecapCover";
-import { type RecapCardFormat } from "#@/components/wrapped/card/recapCardFormats";
+import { type ShareCardFormat } from "#@/components/wrapped/card/recapCardFormats";
 import { ThemeScope } from "#@/theme/ThemeScope";
 import { getServerStoredIcon } from "#@/util/getServerStoredImages";
 import { useTranslation } from "@repo/locales";
@@ -684,7 +684,7 @@ function Backdrop({
   format,
 }: {
   data: GameShareData;
-  format: RecapCardFormat;
+  format: ShareCardFormat;
 }) {
   const story = format === "story";
 
@@ -720,7 +720,7 @@ export interface GameShareCardProps {
   data: GameShareData;
   /** Which optional blocks the person switched on. */
   blocks: GameShareBlocks;
-  format: RecapCardFormat;
+  format: ShareCardFormat;
   background: GameShareBackground;
 }
 

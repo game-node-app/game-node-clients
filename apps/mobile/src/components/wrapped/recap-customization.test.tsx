@@ -173,10 +173,12 @@ describe("customization helpers", () => {
       backdropOpacity: null,
       backdropImageUrl: null,
       backdropBlur: null,
+      artFrame: null,
       accent: "brand",
       extraStat: "finished",
       showComparison: false,
       hideHours: false,
+      showBack: false,
     });
     expect(getRecapAccent()).toBe(RECAP_ACCENTS.brand);
     expect(getRecapAccent(custom({ accent: "violet" }))).toBe("#8B7CF6");
@@ -559,7 +561,11 @@ describe("RecapCustomizePanel", () => {
   it("hides the hours", () => {
     const onChange = renderPanel(DEFAULT_RECAP_CUSTOMIZATION);
 
-    fireEvent.click(screen.getByLabelText("mobile.wrapped.custom.hideHours"));
+    fireEvent.click(
+      screen.getByRole("switch", {
+        name: /mobile\.wrapped\.custom\.hideHours/,
+      }),
+    );
 
     expect(onChange).toHaveBeenCalledWith({
       ...DEFAULT_RECAP_CUSTOMIZATION,
@@ -708,15 +714,23 @@ describe("RecapBackgroundControl", () => {
     ).toBeNull();
   });
 
-  it("shows the template's blur until the user sets one", () => {
+  it("shows the template's blur until the user sets one", async () => {
     const { onCustomChange } = renderControl({
       games: [gameWithImages(1)],
     });
 
     expect(screen.getByDisplayValue("35%")).toBeTruthy();
+    // The sliders start closed.
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "mobile.wrapped.frame.adjustments",
+      }),
+    );
 
     fireEvent.change(
-      screen.getByRole("textbox", { name: "mobile.wrapped.custom.blur (%)" }),
+      await screen.findByRole("textbox", {
+        name: "mobile.wrapped.custom.blur (%)",
+      }),
       { target: { value: "60" } },
     );
     fireEvent.blur(
@@ -749,7 +763,9 @@ describe("RecapBackgroundControl", () => {
       screen.getByRole("button", { name: /mobile\.wrapped\.photo\.pick/ }),
     ).toBeTruthy();
     // The overlay only matters once there is something to darken.
-    expect(screen.queryByDisplayValue("50%")).toBeNull();
+    expect(
+      screen.queryByLabelText("mobile.wrapped.custom.overlay (%)"),
+    ).toBeNull();
 
     empty.view.rerender(
       <MantineProvider>
@@ -764,7 +780,9 @@ describe("RecapBackgroundControl", () => {
     expect(
       screen.getByRole("button", { name: "mobile.wrapped.media.replace" }),
     ).toBeTruthy();
-    expect(screen.getByDisplayValue("50%")).toBeTruthy();
+    expect(
+      screen.getByLabelText("mobile.wrapped.custom.overlay (%)"),
+    ).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole("button", { name: "mobile.wrapped.photo.remove" }),

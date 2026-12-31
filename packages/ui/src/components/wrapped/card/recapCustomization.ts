@@ -1,3 +1,4 @@
+import type { RecapArtFrame } from "#@/components/wrapped/card/recapArtFrame";
 import { RECAP_COLORS } from "#@/components/wrapped/card/recapCardTheme";
 import type { ProfileMetricsSummaryResponseDto } from "@repo/wrapper/server";
 
@@ -34,31 +35,43 @@ export interface RecapCustomization {
    * own default.
    */
   backdropBlur: number | null;
+  /** Position and zoom of the art or photo; `null` keeps it centered. */
+  artFrame: RecapArtFrame | null;
   accent: RecapAccent;
   extraStat: RecapExtraStat;
   /** Whether the change against the previous period is drawn. Off by default. */
   showComparison: boolean;
   /** Leaves every playtime out of the card. */
   hideHours: boolean;
+  /** Also exports a back side with the covers of the period's games. */
+  showBack: boolean;
 }
 
 /** Art opacity each template uses until the user moves the slider. */
 export const RECAP_BACKDROP_OPACITY = {
-  poster: 0.25,
-  dash: 0.25,
-  bento: 0.25,
-  aura: 0.25,
-  magazine: 0.25,
-  trading: 0.25,
-  podiumWide: 0.25,
-  magazineWide: 0.25,
-  tradingWide: 0.25,
-  leaderboardWide: 0.25,
-  mosaicWide: 0.25,
-  receipt: 0.25,
-  leaderboard: 0.25,
-  mosaic: 0.25,
-  summary: 0.25,
+  poster: 0.4,
+  dash: 0.4,
+  bento: 0.4,
+  aura: 0.4,
+  magazine: 0.4,
+  desktop: 0.4,
+  battle: 0.4,
+  versus: 0.4,
+  trading: 0.4,
+  podiumWide: 0.4,
+  magazineWide: 0.4,
+  tradingWide: 0.4,
+  leaderboardWide: 0.4,
+  mosaicWide: 0.4,
+  receipt: 0.4,
+  leaderboard: 0.4,
+  mosaic: 0.4,
+  summary: 0.4,
+  post: 0.4,
+  postRanking: 0.4,
+  postHero: 0.4,
+  postPodium: 0.4,
+  postStats: 0.4,
 } as const;
 
 /** Blur of the art, in pixels, each template uses until the user moves the slider. */
@@ -68,6 +81,9 @@ export const RECAP_BACKDROP_BLUR = {
   bento: 5,
   aura: 5,
   magazine: 5,
+  desktop: 5,
+  battle: 5,
+  versus: 5,
   trading: 5,
   podiumWide: 5,
   magazineWide: 5,
@@ -78,6 +94,11 @@ export const RECAP_BACKDROP_BLUR = {
   leaderboard: 5,
   mosaic: 5,
   summary: 5,
+  post: 5,
+  postRanking: 5,
+  postHero: 5,
+  postPodium: 5,
+  postStats: 5,
 } as const;
 
 /** Largest blur the user can pick, in pixels. */
@@ -104,10 +125,12 @@ export const DEFAULT_RECAP_CUSTOMIZATION: RecapCustomization = {
   backdropOpacity: null,
   backdropImageUrl: null,
   backdropBlur: null,
+  artFrame: null,
   accent: "brand",
   extraStat: "finished",
   showComparison: false,
   hideHours: false,
+  showBack: false,
 };
 
 export function getRecapAccent(custom?: RecapCustomization): string {

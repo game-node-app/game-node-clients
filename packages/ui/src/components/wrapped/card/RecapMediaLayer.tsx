@@ -1,9 +1,11 @@
+import { useRecapArtFrameStyle } from "#@/components/wrapped/card/recapArtFrame";
 import { at } from "#@/components/wrapped/card/recapCardTheme";
+import type { RecapCardFormat } from "#@/components/wrapped/card/recapCardFormats";
 import type { RecapCardMedia } from "#@/components/wrapped/card/recapCardTypes";
 import { RECAP_OVERLAY_DEFAULT_OPACITY } from "#@/components/wrapped/card/recapCustomization";
 import {
   RECAP_MEDIA_FADES,
-  RECAP_MEDIA_RECTS,
+  getRecapMediaRect,
   type RecapMediaTemplate,
 } from "#@/components/wrapped/card/recapMedia";
 
@@ -19,6 +21,7 @@ export function hasRecapMedia(
 interface Props {
   media: RecapCardMedia;
   template: RecapMediaTemplate;
+  format?: RecapCardFormat;
   /** Fills the parent (a tile) instead of the template's media area. */
   fill?: boolean;
 }
@@ -28,8 +31,14 @@ interface Props {
  * readable. With a clip only the overlay is drawn: the encoder (or the
  * preview's video element) puts the clip underneath.
  */
-export function RecapMediaLayer({ media, template, fill = false }: Props) {
-  const rect = RECAP_MEDIA_RECTS[template];
+export function RecapMediaLayer({
+  media,
+  template,
+  format,
+  fill = false,
+}: Props) {
+  const rect = getRecapMediaRect(template, format);
+  const frameStyle = useRecapArtFrameStyle();
   const overlay = Math.min(
     1,
     Math.max(0, media.overlayOpacity ?? RECAP_OVERLAY_DEFAULT_OPACITY),
@@ -60,6 +69,7 @@ export function RecapMediaLayer({ media, template, fill = false }: Props) {
             width: "100%",
             height: "100%",
             objectFit: "cover",
+            ...frameStyle,
           }}
         />
       )}

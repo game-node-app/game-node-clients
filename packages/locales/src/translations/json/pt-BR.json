@@ -5408,7 +5408,34 @@
         "total": "Total",
         "topGames": "Mais jogados",
         "gamesUnit_one": "jogo jogado",
-        "gamesUnit_other": "jogos jogados"
+        "gamesUnit_other": "jogos jogados",
+        "backTitle": "Também joguei",
+        "desktop": {
+          "warning": "Aviso",
+          "grass": "Vá tomar um sol.",
+          "name": "Nome",
+          "time": "Tempo",
+          "hoursFile": "horas_jogadas.exe",
+          "gamesFile": "jogos_jogados.exe",
+          "myGames": "Meus jogos",
+          "trash": "Lixeira",
+          "menu": "Arquivo Editar Exibir Ajuda",
+          "sleep": "sono.zip"
+        },
+        "battle": {
+          "message": "@{{name}} derrotou a rotina!",
+          "messageYou": "Você derrotou a rotina!",
+          "empty": "Vaga em aberto",
+          "again": "Só mais uma",
+          "sleep": "Dormir",
+          "study": "Estudar",
+          "class": "Classe",
+          "gear": "Equip."
+        },
+        "versus": {
+          "style": "Estilo",
+          "arena": "Arena"
+        }
       },
       "custom": {
         "accent": "Cor de destaque",
@@ -5420,23 +5447,26 @@
           "teal": "Verde",
           "violet": "Violeta"
         },
-        "appearance": "Aparência",
         "backdropAuto": "Jogo mais jogado",
         "backdropGame": "Arte da capa",
-        "blur": "Intensidade do blur",
-        "data": "Dados",
-        "opacity": "Opacidade da arte",
-        "overlay": "Intensidade do overlay",
+        "blur": "Desfoque",
+        "opacity": "Opacidade",
+        "overlay": "Sombreado",
         "overlayHint": "Escurece a foto ou o clipe para o texto continuar legível.",
         "reset": "Restaurar",
         "resetOpacity": "Usar a opacidade padrão",
         "showComparison": "Comparar com o período anterior",
         "title": "Personalizar",
-        "hideHours": "Ocultar horas"
+        "hideHours": "Ocultar horas",
+        "backUnavailable": "Não há capas para o verso neste período.",
+        "showBackHint": "Gera uma segunda imagem com as capas.",
+        "hideHoursHint": "Os cards saem sem o tempo jogado.",
+        "showBack": "Incluir verso com as capas dos jogos"
       },
       "formats": {
         "feed": "Feed",
-        "story": "Story"
+        "story": "Story",
+        "post": "X"
       },
       "labels": {
         "format": "Formato",
@@ -5452,7 +5482,9 @@
         "replace": "Substituir"
       },
       "messages": {
-        "noPlaytime": "Não encontramos informações de tempo de jogo para o período selecionado. Você pode alterar o período abaixo ou configurar uma conexão para começar a importar dados."
+        "noPlaytime": "Não encontramos informações de tempo de jogo para o período selecionado. Você pode alterar o período abaixo ou configurar uma conexão para começar a importar dados.",
+        "saved": "Salvo na galeria, em DCIM/GameNode.",
+        "downloadStarted": "Download iniciado."
       },
       "monthly": "Wrapped Mensal",
       "photo": {
@@ -5480,7 +5512,15 @@
         "podiumWide": "Pódio",
         "mosaicWide": "Mural",
         "leaderboard": "Placar",
-        "leaderboardWide": "Placar"
+        "leaderboardWide": "Placar",
+        "postHero": "Destaque",
+        "postStats": "Números",
+        "post": "Resumo",
+        "postPodium": "Pódio",
+        "desktop": "Desktop 2000",
+        "battle": "RPG",
+        "versus": "Versus",
+        "postRanking": "Placar"
       },
       "title": "Wrapped",
       "video": {
@@ -5565,7 +5605,16 @@
         "topGameBadge": "JOGO #1",
         "viewRecap": "Ver recap →"
       },
-      "yearly": "Wrapped Anual"
+      "yearly": "Wrapped Anual",
+      "frame": {
+        "adjustments": "Ajustes da imagem",
+        "title": "Enquadramento",
+        "dragHint": "Arraste a imagem na prévia para reposicionar.",
+        "center": "Centralizar",
+        "zoom": "Zoom",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical"
+      }
     }
   },
   "navigation": {

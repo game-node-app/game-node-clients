@@ -5408,7 +5408,34 @@
         "total": "Total",
         "topGames": "Top games",
         "gamesUnit_one": "game played",
-        "gamesUnit_other": "games played"
+        "gamesUnit_other": "games played",
+        "backTitle": "Also played",
+        "desktop": {
+          "warning": "Warning",
+          "grass": "Go touch some grass.",
+          "name": "Name",
+          "time": "Time",
+          "hoursFile": "hours_played.exe",
+          "gamesFile": "games_played.exe",
+          "myGames": "My games",
+          "trash": "Recycle Bin",
+          "menu": "File Edit View Help",
+          "sleep": "sleep.zip"
+        },
+        "battle": {
+          "message": "@{{name}} defeated the routine!",
+          "messageYou": "You defeated the routine!",
+          "empty": "Open slot",
+          "again": "Just one more",
+          "sleep": "Sleep",
+          "study": "Study",
+          "class": "Class",
+          "gear": "Gear"
+        },
+        "versus": {
+          "style": "Style",
+          "arena": "Arena"
+        }
       },
       "custom": {
         "accent": "Accent color",
@@ -5420,23 +5447,26 @@
           "teal": "Green",
           "violet": "Violet"
         },
-        "appearance": "Appearance",
         "backdropAuto": "Most played game",
         "backdropGame": "Cover art",
-        "blur": "Blur intensity",
-        "data": "Data",
-        "opacity": "Art opacity",
-        "overlay": "Overlay intensity",
+        "blur": "Blur",
+        "opacity": "Opacity",
+        "overlay": "Overlay",
         "overlayHint": "Darkens the photo or clip so the text stays readable.",
         "reset": "Reset",
         "resetOpacity": "Use the default opacity",
         "showComparison": "Compare with the previous period",
         "title": "Customize",
-        "hideHours": "Hide hours"
+        "hideHours": "Hide hours",
+        "backUnavailable": "There are no covers for the back side in this period.",
+        "showBackHint": "Adds a second image with the covers.",
+        "hideHoursHint": "Cards are exported without playtime.",
+        "showBack": "Include a back side with the game covers"
       },
       "formats": {
         "feed": "Feed",
-        "story": "Story"
+        "story": "Story",
+        "post": "X"
       },
       "labels": {
         "format": "Format",
@@ -5452,7 +5482,9 @@
         "replace": "Replace"
       },
       "messages": {
-        "noPlaytime": "We've found no playtime info for the selected period. You may change the period criteria below or set up a connection to start importing playtime info."
+        "noPlaytime": "We've found no playtime info for the selected period. You may change the period criteria below or set up a connection to start importing playtime info.",
+        "saved": "Saved to your gallery, in DCIM/GameNode.",
+        "downloadStarted": "Download started."
       },
       "monthly": "Monthly Wrapped",
       "photo": {
@@ -5480,7 +5512,15 @@
         "podiumWide": "Podium",
         "mosaicWide": "Mosaic",
         "leaderboard": "Leaderboard",
-        "leaderboardWide": "Leaderboard"
+        "leaderboardWide": "Leaderboard",
+        "postHero": "Spotlight",
+        "postStats": "Numbers",
+        "post": "Summary",
+        "postPodium": "Podium",
+        "desktop": "Desktop 2000",
+        "battle": "RPG",
+        "versus": "Versus",
+        "postRanking": "Leaderboard"
       },
       "title": "Wrapped",
       "video": {
@@ -5565,7 +5605,16 @@
         "topGameBadge": "#1 GAME",
         "viewRecap": "View recap →"
       },
-      "yearly": "Yearly Wrapped"
+      "yearly": "Yearly Wrapped",
+      "frame": {
+        "adjustments": "Image adjustments",
+        "title": "Framing",
+        "dragHint": "Drag the image on the preview to move it.",
+        "center": "Center",
+        "zoom": "Zoom",
+        "horizontal": "Horizontal",
+        "vertical": "Vertical"
+      }
     }
   },
   "navigation": {

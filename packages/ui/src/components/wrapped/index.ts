@@ -5,6 +5,7 @@
 export * from "./RecapBackgroundControl";
 export * from "./recapControlStyles";
 export * from "./RecapCustomizePanel";
+export * from "./RecapGameSelect";
 export * from "./RecapTemplatePicker";
 export * from "./WrappedRecapScreen";
 export * from "./card/index";
