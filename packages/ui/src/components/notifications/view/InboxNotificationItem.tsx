@@ -58,6 +58,8 @@ export function InboxNotificationItem({
       name={content.name}
       time={formatNotificationTime(item.lastEventAt, t, i18n.language)}
       message={content.message}
+      // Staff messages and the appeal text have no other screen to be read on.
+      fullMessage={item.type === "moderation.applied"}
       unread={unread}
       action={action}
       onClick={handleClick}

@@ -129,17 +129,48 @@ describe("ReportHandleConfirmModal", () => {
     );
   });
 
-  it("does not offer removal for profiles", () => {
+  it("clears only the chosen profile parts and sends the staff message", async () => {
     renderModal({ sourceType: ReportDetailDto.sourceType.PROFILE });
 
-    const remove = screen.getByRole("radio", {
-      name: "Remove the content",
-    }) as HTMLInputElement;
+    selectOption("Clear parts of the profile");
+    selectOption("Alert the author");
+    expect((confirmButton() as HTMLButtonElement).disabled).toBe(true);
 
-    expect(remove.disabled).toBe(true);
-    expect(
-      screen.getByText("Profiles are not removed through reports."),
-    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Bio" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Banner" }));
+    fireEvent.change(screen.getByLabelText("Message to the author"), {
+      target: { value: " Your bio broke the rules. " },
+    });
+    fireEvent.click(confirmButton());
+
+    await waitFor(() =>
+      expect(mocks.handleReport).toHaveBeenCalledWith(42, {
+        contentAction: "remove",
+        userAction: "alert",
+        profileFields: ["bio", "banner"],
+        authorMessage: "Your bio broke the rules.",
+      }),
+    );
+  });
+
+  it("drops the message when the decision becomes a dismissal", async () => {
+    renderModal();
+
+    selectOption("Keep the content");
+    selectOption("Alert the author");
+    fireEvent.change(screen.getByLabelText("Message to the author"), {
+      target: { value: "Not sent" },
+    });
+    selectOption("No action against the author");
+    expect(screen.queryByLabelText("Message to the author")).toBeNull();
+    fireEvent.click(confirmButton());
+
+    await waitFor(() =>
+      expect(mocks.handleReport).toHaveBeenCalledWith(42, {
+        contentAction: "keep",
+        userAction: "none",
+      }),
+    );
   });
 
   it("reserves bans for admins", () => {

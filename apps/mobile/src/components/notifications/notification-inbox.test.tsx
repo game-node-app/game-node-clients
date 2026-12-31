@@ -374,6 +374,7 @@ describe("Notification Inbox - Zero-hydration item rendering", () => {
 
     expect(screen.getByText("Suspension")).toBeTruthy();
     const message = screen.getByText(/Inappropriate review text/i);
+    expect(message.className).not.toContain("line-clamp");
     expect(message.textContent).toContain(
       "The reported content may have been deleted.",
     );
