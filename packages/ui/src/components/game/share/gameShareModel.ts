@@ -1,4 +1,5 @@
 import type { GameAchievementExtendedGroup } from "#@/components/game/achievement/hooks/useGameAchievementsV2";
+import { getLibraryPlaytimeHours } from "#@/components/library/util/formatLibraryEntry";
 import type { Game, UserPlaytime } from "@repo/wrapper/server";
 
 /** What fills the card behind its content. `transparent` exports a PNG with no backdrop. */
@@ -108,7 +109,10 @@ export function formatShareRating(rating: number, locale: string): string {
   }
 }
 
-/** Whole hours across every playtime source; `null` when there is nothing played. */
+/**
+ * Hours across every playtime source, rounded like the library so the card
+ * matches the page it opens from; `null` when there is nothing played.
+ */
 export function getPlaytimeHours(
   entries:
     | readonly Pick<UserPlaytime, "totalPlaytimeSeconds">[]
@@ -122,7 +126,7 @@ export function getPlaytimeHours(
     0,
   );
 
-  return totalSeconds > 0 ? Math.ceil(totalSeconds / 3600) : null;
+  return getLibraryPlaytimeHours(totalSeconds) ?? null;
 }
 
 /**

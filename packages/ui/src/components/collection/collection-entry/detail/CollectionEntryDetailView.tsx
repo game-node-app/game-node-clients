@@ -30,6 +30,7 @@ import type { LibraryVisibilityLevel } from "#@/components/collection/collection
 import { useGame } from "#@/components/game/hooks/useGame";
 import { useRelatedGames } from "#@/components/game/hooks/useRelatedGames";
 import { GameCoverPickerModal } from "#@/components/game/info/GameCoverPickerModal";
+import { GameShareModal } from "#@/components/game/share/GameShareModal";
 import { ImageSize } from "#@/components/game/util/getSizedImageUrl";
 import { useGameAchievementsV2 } from "#@/components/game/achievement/hooks/useGameAchievementsV2";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
@@ -212,6 +213,7 @@ const CollectionEntryDetailView = ({
   const [navMatch, setNavMatch] = useState<LibraryEntryNavMatch | null>(null);
 
   const [coverOpened, coverUtils] = useDisclosure(false);
+  const [shareOpened, shareUtils] = useDisclosure(false);
   const [platformsOpened, platformsUtils] = useDisclosure(false);
   const [collectionsOpened, collectionsUtils] = useDisclosure(false);
   const [removeOpened, removeUtils] = useDisclosure(false);
@@ -618,6 +620,7 @@ const CollectionEntryDetailView = ({
       onOwnStatusChange={(status) => ownStatusMutation.mutate(status)}
       onOpenAddOwn={openOwnEditor}
       onCopyLink={() => void copyLink()}
+      onShare={shareUtils.open}
       onChangeCover={coverUtils.open}
       onRequestRemove={removeUtils.open}
       onGoBack={showMobileBackLink ? handleGoBack : undefined}
@@ -632,6 +635,12 @@ const CollectionEntryDetailView = ({
       {coverOpened && game != null ? (
         <GameCoverPickerModal opened onClose={coverUtils.close} game={game} />
       ) : null}
+
+      <GameShareModal
+        gameId={gameId}
+        opened={shareOpened}
+        onClose={shareUtils.close}
+      />
 
       <CollectionEntryEditModal
         gameId={gameId}

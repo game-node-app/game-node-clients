@@ -954,6 +954,37 @@ describe("CollectionEntryDetailView mobile owner (M8′)", () => {
   });
 });
 
+describe("CollectionEntryDetailView share card", () => {
+  it.each(["desktop", "mobile"] as const)(
+    "lets the owner open the share screen (%s)",
+    async (breakpoint) => {
+      mockViewport(breakpoint);
+      renderView();
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: "game.tooltips.share" }),
+      );
+
+      expect(
+        await screen.findByRole("button", {
+          name: "game.share.actions.downloadImage",
+        }),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it("is not offered on another person's entry", async () => {
+    auth.userId = "viewer-1";
+    mockViewport("mobile");
+    renderView();
+
+    await screen.findByRole("heading", { level: 1, name: "Elden Ring" });
+    expect(
+      screen.queryByRole("button", { name: "game.tooltips.share" }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("CollectionEntryDetailView mobile web (M8′)", () => {
   beforeEach(() => {
     mockViewport("mobile");
