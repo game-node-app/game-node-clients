@@ -19,19 +19,21 @@ const WrappedHomePage = () => {
       <SessionAuth>
         <WrappedRecapScreen
           initialPeriod={initialPeriod}
-          onShare={async (file) => {
-            const base64 = await blobToBase64(file);
-
-            const cachedFileResult = await Filesystem.writeFile({
-              path: file.name,
-              data: base64,
-              directory: Directory.Cache,
-            });
+          onShare={async (file, back) => {
+            const uris: string[] = [];
+            for (const item of back ? [file, back] : [file]) {
+              const cached = await Filesystem.writeFile({
+                path: item.name,
+                data: await blobToBase64(item),
+                directory: Directory.Cache,
+              });
+              uris.push(cached.uri);
+            }
 
             await Share.share({
               title: t("mobile.wrapped.sharePrompt"),
               dialogTitle: t("mobile.wrapped.shareDescription"),
-              url: cachedFileResult.uri,
+              ...(back ? { files: uris } : { url: uris[0] }),
             });
           }}
         />

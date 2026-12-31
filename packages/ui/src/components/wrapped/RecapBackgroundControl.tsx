@@ -1,14 +1,19 @@
+import {
+  DEFAULT_RECAP_ART_FRAME,
+  RECAP_ART_ZOOM_MAX,
+  type RecapArtFrame,
+} from "#@/components/wrapped/card/recapArtFrame";
 import { getRecapBackdropImages } from "#@/components/wrapped/card/recapBackdropImages";
 import type { RecapCustomization } from "#@/components/wrapped/card/recapCustomization";
-import { RECAP_CAPTION_PROPS } from "#@/components/wrapped/recapControlStyles";
+import { RecapGameSelect } from "#@/components/wrapped/RecapGameSelect";
 import { cn } from "#@/util";
 import {
+  Accordion,
   Button,
   FileButton,
   Group,
   Loader,
   NumberInput,
-  Select,
   Slider,
   Stack,
   Text,
@@ -27,12 +32,11 @@ import { useState, type ReactNode } from "react";
 /** What fills the top of the card: the game's art, a photo or a clip. */
 export type RecapBackground = "art" | "photo" | "video";
 
-const AUTO = "auto";
 const BACKGROUNDS: RecapBackground[] = ["art", "photo", "video"];
 const BACKGROUND_ICONS: Record<RecapBackground, ReactNode> = {
-  art: <IconDeviceGamepad2 size={20} aria-hidden />,
-  photo: <IconPhoto size={20} aria-hidden />,
-  video: <IconVideo size={20} aria-hidden />,
+  art: <IconDeviceGamepad2 size={16} aria-hidden />,
+  photo: <IconPhoto size={16} aria-hidden />,
+  video: <IconVideo size={16} aria-hidden />,
 };
 /** Images shown before the list is expanded. */
 const GALLERY_PREVIEW = 6;
@@ -45,10 +49,20 @@ interface PercentFieldProps {
   value: number;
   onChange: (next: number) => void;
   hint?: string;
+  /** Range in percent. */
+  min?: number;
+  max?: number;
 }
 
-/** A slider with the value in an input next to it, for precise choices. */
-function PercentField({ label, value, onChange, hint }: PercentFieldProps) {
+/** Name and typeable value on top, the slider across the whole width below. */
+function PercentField({
+  label,
+  value,
+  onChange,
+  hint,
+  min = 0,
+  max = 100,
+}: PercentFieldProps) {
   const percent = Math.round(value * 100);
 
   return (
@@ -59,15 +73,17 @@ function PercentField({ label, value, onChange, hint }: PercentFieldProps) {
         </Text>
         <NumberInput
           aria-label={`${label} (%)`}
+          variant={"filled"}
           size={"xs"}
-          w={84}
-          min={0}
-          max={100}
+          w={60}
+          min={min}
+          max={max}
           step={5}
           suffix={"%"}
           allowDecimal={false}
           hideControls
           clampBehavior={"strict"}
+          classNames={{ input: "text-center tabular-nums" }}
           value={percent}
           onChange={(next) => {
             if (typeof next === "number") onChange(next / 100);
@@ -75,11 +91,11 @@ function PercentField({ label, value, onChange, hint }: PercentFieldProps) {
         />
       </Group>
       <Slider
-        min={0}
-        max={100}
+        min={min}
+        max={max}
         step={1}
-        size={"md"}
-        thumbSize={22}
+        size={"sm"}
+        thumbSize={16}
         label={null}
         aria-label={label}
         value={percent}
@@ -234,9 +250,25 @@ function BackdropGallery({
 
   return (
     <Stack gap={8}>
-      <Text size={"sm"} fw={500}>
-        {label}
-      </Text>
+      <Group justify={"space-between"} wrap={"nowrap"}>
+        <Text size={"sm"} fw={500}>
+          {label}
+        </Text>
+        {images.length > GALLERY_PREVIEW && !hiddenSelected && (
+          <Button
+            variant={"subtle"}
+            size={"compact-xs"}
+            aria-expanded={showAll}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {showAll
+              ? t("mobile.wrapped.background.showLess")
+              : t("mobile.wrapped.background.showAll", {
+                  total: images.length,
+                })}
+          </Button>
+        )}
+      </Group>
       <div
         role={"radiogroup"}
         aria-label={label}
@@ -268,20 +300,85 @@ function BackdropGallery({
           );
         })}
       </div>
-      {images.length > GALLERY_PREVIEW && !hiddenSelected && (
-        <Button
-          variant={"subtle"}
-          size={"compact-xs"}
-          className={"self-start"}
-          aria-expanded={showAll}
-          onClick={() => setExpanded(!expanded)}
-        >
-          {showAll
-            ? t("mobile.wrapped.background.showLess")
-            : t("mobile.wrapped.background.showAll", { total: images.length })}
-        </Button>
-      )}
     </Stack>
+  );
+}
+
+interface FrameFieldsProps {
+  value: RecapArtFrame | null;
+  onChange: (next: RecapArtFrame | null) => void;
+}
+
+/** Zoom and position of the picture; it can also be dragged on the preview. */
+function FrameFields({ value, onChange }: FrameFieldsProps) {
+  const { t } = useTranslation();
+  const frame = value ?? DEFAULT_RECAP_ART_FRAME;
+
+  return (
+    <Stack gap={"md"}>
+      <Group justify={"space-between"} wrap={"nowrap"}>
+        <Text size={"sm"} fw={600}>
+          {t("mobile.wrapped.frame.title")}
+        </Text>
+        {value && (
+          <Button
+            variant={"subtle"}
+            size={"compact-xs"}
+            onClick={() => onChange(null)}
+          >
+            {t("mobile.wrapped.frame.center")}
+          </Button>
+        )}
+      </Group>
+      <Text size={"xs"} c={"dimmed"} mt={-8}>
+        {t("mobile.wrapped.frame.dragHint")}
+      </Text>
+      <PercentField
+        label={t("mobile.wrapped.frame.zoom")}
+        min={100}
+        max={RECAP_ART_ZOOM_MAX * 100}
+        value={frame.zoom}
+        onChange={(zoom) => onChange({ ...frame, zoom })}
+      />
+      <PercentField
+        label={t("mobile.wrapped.frame.horizontal")}
+        value={frame.x}
+        onChange={(x) => onChange({ ...frame, x })}
+      />
+      <PercentField
+        label={t("mobile.wrapped.frame.vertical")}
+        value={frame.y}
+        onChange={(y) => onChange({ ...frame, y })}
+      />
+    </Stack>
+  );
+}
+
+/** The sliders that fine-tune the picture, closed until asked for. */
+function ImageAdjustments({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+
+  return (
+    <Accordion
+      variant={"filled"}
+      radius={"md"}
+      chevronPosition={"right"}
+      classNames={{
+        item: "bg-panel-inset",
+        control: "px-3",
+        label: "py-3 text-sm font-semibold",
+        content: "px-3 pb-3 pt-1",
+      }}
+    >
+      <Accordion.Item value={"adjustments"}>
+        <Accordion.Control>
+          {t("mobile.wrapped.frame.adjustments")}
+        </Accordion.Control>
+        <Accordion.Panel>
+          <Stack gap={"md"}>{children}</Stack>
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion>
   );
 }
 
@@ -369,15 +466,16 @@ export function RecapBackgroundControl({
   return (
     <Stack gap={"md"} data-testid={"recap-background"}>
       <Group justify={"space-between"} wrap={"nowrap"}>
-        <Text {...RECAP_CAPTION_PROPS}>
-          {t("mobile.wrapped.background.title")}
-        </Text>
+        <Text fw={600}>{t("mobile.wrapped.background.title")}</Text>
         <Button variant={"subtle"} size={"compact-xs"} onClick={onReset}>
           {t("mobile.wrapped.custom.reset")}
         </Button>
       </Group>
 
-      <div role={"radiogroup"} className={"grid grid-cols-3 gap-2"}>
+      <div
+        role={"radiogroup"}
+        className={"grid grid-cols-3 gap-1 rounded-lg bg-panel-inset p-1"}
+      >
         {BACKGROUNDS.map((option) => {
           const active = option === value;
           const label = t(`mobile.wrapped.background.${option}`);
@@ -389,10 +487,10 @@ export function RecapBackgroundControl({
               aria-label={label}
               onClick={() => onChange(option)}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs transition-colors",
+                "flex min-h-9 items-center justify-center gap-1.5 rounded-md px-1 text-xs transition-colors",
                 active
-                  ? "border-brand bg-brand/10 font-semibold text-foreground"
-                  : "border-line bg-panel-inset text-muted hover:border-line-strong hover:text-foreground",
+                  ? "bg-panel-raised font-semibold text-foreground shadow-sm"
+                  : "text-muted hover:text-foreground",
               )}
             >
               {BACKGROUND_ICONS[option]}
@@ -404,26 +502,18 @@ export function RecapBackgroundControl({
 
       {value === "art" && (
         <Stack gap={"md"}>
-          <Select
+          <RecapGameSelect
             label={t("mobile.wrapped.custom.backdropGame")}
-            allowDeselect={false}
-            data={[
-              { value: AUTO, label: t("mobile.wrapped.custom.backdropAuto") },
-              ...games.map((game) => ({
-                value: `${game.id}`,
-                label: game.name,
-              })),
-            ]}
-            value={
-              custom.backdropGameId == null ? AUTO : `${custom.backdropGameId}`
-            }
-            onChange={(next) =>
+            autoLabel={t("mobile.wrapped.custom.backdropAuto")}
+            games={games}
+            value={custom.backdropGameId ?? null}
+            onChange={(backdropGameId) =>
               onCustomChange({
                 ...custom,
-                backdropGameId:
-                  next == null || next === AUTO ? null : Number(next),
+                backdropGameId,
                 // The images belong to a game: start over with its own.
                 backdropImageUrl: null,
+                artFrame: null,
               })
             }
           />
@@ -436,39 +526,49 @@ export function RecapBackgroundControl({
                 t("mobile.wrapped.background.imageOption", { number })
               }
               onSelect={(url) =>
-                onCustomChange({ ...custom, backdropImageUrl: url })
+                onCustomChange({
+                  ...custom,
+                  backdropImageUrl: url,
+                  artFrame: null,
+                })
               }
             />
           )}
-          <PercentField
-            label={t("mobile.wrapped.custom.blur")}
-            value={artBlur / 100}
-            onChange={(next) =>
-              onCustomChange({
-                ...custom,
-                backdropBlur: Math.round(next * 100),
-              })
-            }
-          />
-          <PercentField
-            label={t("mobile.wrapped.custom.opacity")}
-            value={artOpacity}
-            onChange={(next) =>
-              onCustomChange({ ...custom, backdropOpacity: next })
-            }
-          />
-          {custom.backdropOpacity != null && (
-            <Button
-              variant={"subtle"}
-              size={"compact-xs"}
-              className={"self-start"}
-              onClick={() =>
-                onCustomChange({ ...custom, backdropOpacity: null })
+          <ImageAdjustments>
+            <FrameFields
+              value={custom.artFrame}
+              onChange={(artFrame) => onCustomChange({ ...custom, artFrame })}
+            />
+            <PercentField
+              label={t("mobile.wrapped.custom.blur")}
+              value={artBlur / 100}
+              onChange={(next) =>
+                onCustomChange({
+                  ...custom,
+                  backdropBlur: Math.round(next * 100),
+                })
               }
-            >
-              {t("mobile.wrapped.custom.resetOpacity")}
-            </Button>
-          )}
+            />
+            <PercentField
+              label={t("mobile.wrapped.custom.opacity")}
+              value={artOpacity}
+              onChange={(next) =>
+                onCustomChange({ ...custom, backdropOpacity: next })
+              }
+            />
+            {custom.backdropOpacity != null && (
+              <Button
+                variant={"subtle"}
+                size={"compact-xs"}
+                className={"self-start"}
+                onClick={() =>
+                  onCustomChange({ ...custom, backdropOpacity: null })
+                }
+              >
+                {t("mobile.wrapped.custom.resetOpacity")}
+              </Button>
+            )}
+          </ImageAdjustments>
         </Stack>
       )}
 
@@ -500,7 +600,15 @@ export function RecapBackgroundControl({
               onPick={onPickPhoto}
             />
           )}
-          {hasMedia && overlayField}
+          {hasMedia && (
+            <ImageAdjustments>
+              <FrameFields
+                value={custom.artFrame}
+                onChange={(artFrame) => onCustomChange({ ...custom, artFrame })}
+              />
+              {overlayField}
+            </ImageAdjustments>
+          )}
         </Stack>
       )}
 

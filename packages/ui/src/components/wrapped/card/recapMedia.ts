@@ -1,3 +1,5 @@
+import type { RecapCardFormat } from "#@/components/wrapped/card/recapCardFormats";
+
 /** The templates a photo or clip can be the background of. */
 export type RecapMediaTemplate =
   | "poster"
@@ -8,13 +10,21 @@ export type RecapMediaTemplate =
   | "trading"
   | "podiumWide"
   | "magazineWide"
+  | "desktop"
+  | "battle"
+  | "versus"
   | "tradingWide"
   | "leaderboardWide"
   | "mosaicWide"
   | "receipt"
   | "leaderboard"
   | "mosaic"
-  | "summary";
+  | "summary"
+  | "post"
+  | "postRanking"
+  | "postHero"
+  | "postPodium"
+  | "postStats";
 
 export interface RecapMediaRect {
   x: number;
@@ -41,6 +51,10 @@ export const RECAP_MEDIA_RECTS: Record<RecapMediaTemplate, RecapMediaRect> = {
   leaderboard: { x: 0, y: 0, width: 1080, height: 1920, radius: 0 },
   mosaic: { x: 0, y: 0, width: 1080, height: 1920, radius: 0 },
   magazine: { x: 0, y: 0, width: 1080, height: 1920, radius: 0 },
+  // Story areas; the other formats are in `getRecapMediaRect`.
+  desktop: { x: 196, y: 152, width: 850, height: 424, radius: 0 },
+  battle: { x: 0, y: 0, width: 1080, height: 1920, radius: 0 },
+  versus: { x: 0, y: 0, width: 1080, height: 1920, radius: 0 },
   trading: { x: 0, y: 0, width: 1080, height: 1920, radius: 0 },
   podiumWide: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
   magazineWide: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
@@ -48,6 +62,11 @@ export const RECAP_MEDIA_RECTS: Record<RecapMediaTemplate, RecapMediaRect> = {
   leaderboardWide: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
   mosaicWide: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
   summary: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
+  post: { x: 0, y: 0, width: 1200, height: 1350, radius: 0 },
+  postRanking: { x: 0, y: 0, width: 1200, height: 1350, radius: 0 },
+  postHero: { x: 0, y: 0, width: 1200, height: 1350, radius: 0 },
+  postPodium: { x: 0, y: 0, width: 1200, height: 1350, radius: 0 },
+  postStats: { x: 0, y: 0, width: 1200, height: 1350, radius: 0 },
 };
 
 /**
@@ -61,6 +80,9 @@ export const RECAP_MEDIA_FADES: Record<RecapMediaTemplate, boolean> = {
   bento: false,
   aura: false,
   magazine: false,
+  desktop: false,
+  battle: false,
+  versus: false,
   trading: false,
   podiumWide: false,
   magazineWide: false,
@@ -71,4 +93,36 @@ export const RECAP_MEDIA_FADES: Record<RecapMediaTemplate, boolean> = {
   leaderboard: false,
   mosaic: false,
   summary: false,
+  post: false,
+  postRanking: false,
+  postHero: false,
+  postPodium: false,
+  postStats: false,
 };
+
+const FORMAT_RECTS: Partial<
+  Record<RecapMediaTemplate, Partial<Record<RecapCardFormat, RecapMediaRect>>>
+> = {
+  desktop: {
+    feed: { x: 190, y: 132, width: 610, height: 262, radius: 0 },
+    post: { x: 190, y: 140, width: 976, height: 300, radius: 0 },
+  },
+  battle: {
+    feed: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
+    post: { x: 0, y: 0, width: 1200, height: 1350, radius: 0 },
+  },
+  versus: {
+    feed: { x: 0, y: 0, width: 1600, height: 900, radius: 0 },
+    post: { x: 0, y: 0, width: 1200, height: 1350, radius: 0 },
+  },
+};
+
+/** The media area of a template that is drawn in more than one format. */
+export function getRecapMediaRect(
+  template: RecapMediaTemplate,
+  format?: RecapCardFormat,
+): RecapMediaRect {
+  return (
+    (format && FORMAT_RECTS[template]?.[format]) ?? RECAP_MEDIA_RECTS[template]
+  );
+}

@@ -5413,6 +5413,33 @@ export type TranslationSchema = {
         topGames: string;
         gamesUnit_one: string;
         gamesUnit_other: string;
+        backTitle: string;
+        desktop: {
+          warning: string;
+          grass: string;
+          name: string;
+          time: string;
+          hoursFile: string;
+          gamesFile: string;
+          myGames: string;
+          trash: string;
+          menu: string;
+          sleep: string;
+        };
+        battle: {
+          message: string;
+          messageYou: string;
+          empty: string;
+          again: string;
+          sleep: string;
+          study: string;
+          class: string;
+          gear: string;
+        };
+        versus: {
+          style: string;
+          arena: string;
+        };
       };
       custom: {
         accent: string;
@@ -5424,11 +5451,9 @@ export type TranslationSchema = {
           teal: string;
           violet: string;
         };
-        appearance: string;
         backdropAuto: string;
         backdropGame: string;
         blur: string;
-        data: string;
         opacity: string;
         overlay: string;
         overlayHint: string;
@@ -5437,10 +5462,15 @@ export type TranslationSchema = {
         showComparison: string;
         title: string;
         hideHours: string;
+        backUnavailable: string;
+        showBackHint: string;
+        hideHoursHint: string;
+        showBack: string;
       };
       formats: {
         feed: string;
         story: string;
+        post: string;
       };
       labels: {
         format: string;
@@ -5457,6 +5487,8 @@ export type TranslationSchema = {
       };
       messages: {
         noPlaytime: string;
+        saved: string;
+        downloadStarted: string;
       };
       monthly: string;
       photo: {
@@ -5485,6 +5517,14 @@ export type TranslationSchema = {
         mosaicWide: string;
         leaderboard: string;
         leaderboardWide: string;
+        postHero: string;
+        postStats: string;
+        post: string;
+        postPodium: string;
+        desktop: string;
+        battle: string;
+        versus: string;
+        postRanking: string;
       };
       title: string;
       video: {
@@ -5570,6 +5610,15 @@ export type TranslationSchema = {
         viewRecap: string;
       };
       yearly: string;
+      frame: {
+        adjustments: string;
+        title: string;
+        dragHint: string;
+        center: string;
+        zoom: string;
+        horizontal: string;
+        vertical: string;
+      };
     };
   };
   navigation: {

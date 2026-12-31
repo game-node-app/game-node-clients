@@ -107,6 +107,41 @@ const WIREFRAMES: Record<RecapTemplate, ReactNode> = {
       <div className={cn("flex-1 rounded-[2px]", FILL)} />
     </div>
   ),
+  desktop: (
+    <div className={"flex flex-col gap-0.5 w-full h-full p-1.5"}>
+      <div className={cn("h-1", BRAND)} />
+      <div className={cn("h-7", FILL)} />
+      <div className={cn("ml-2 h-1", BRAND)} />
+      <div className={cn("ml-2 h-4", FILL)} />
+      <div className={cn("h-1", BRAND)} />
+      <div className={cn("flex-1", FILL)} />
+      <div className={cn("h-1", LINE)} />
+    </div>
+  ),
+  battle: (
+    <div className={"flex w-full h-full flex-col gap-1 p-1.5"}>
+      <div className={"flex flex-1 items-end justify-center"}>
+        <div className={cn("h-3/4 w-1/3", BRAND)} />
+      </div>
+      <div className={cn("h-1/4 rounded-[2px]", LINE)} />
+      <div className={cn("h-1/4 rounded-[2px]", FILL)} />
+    </div>
+  ),
+  versus: (
+    <div className={"flex w-full h-full flex-col gap-1 p-1.5"}>
+      <div className={"flex gap-1"}>
+        <div className={cn("h-1.5 flex-1", BRAND)} />
+        <div className={cn("h-1.5 flex-1", FILL)} />
+      </div>
+      <div className={cn("mx-auto h-1/4 w-3/4", LINE)} />
+      <div className={"flex flex-1 items-end gap-1"}>
+        <div className={cn("h-full w-2/5", FILL)} />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className={cn("h-3/4 flex-1", FILL)} />
+        ))}
+      </div>
+    </div>
+  ),
   magazineWide: (
     <div className={"flex gap-1 w-full h-full p-1.5"}>
       <div className={cn("w-2/5 rounded-[2px]", BRAND)} />
@@ -153,6 +188,61 @@ const WIREFRAMES: Record<RecapTemplate, ReactNode> = {
         <div key={i} className={cn("rounded-[2px]", FILL)} />
       ))}
       <div className={cn("col-span-3 rounded-[2px]", BRAND)} />
+    </div>
+  ),
+  post: (
+    <div className={"flex flex-col gap-1 w-full h-full p-1.5"}>
+      <div className={cn("h-4 w-3/4 rounded-[2px]", BRAND)} />
+      <div className={"flex gap-1 flex-1"}>
+        <div className={cn("w-2/5 rounded-[2px]", FILL)} />
+        <div className={cn("flex-1 rounded-[2px]", LINE)} />
+      </div>
+      <div className={"flex gap-0.5 h-4"}>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className={cn("flex-1 rounded-[1px]", FILL)} />
+        ))}
+      </div>
+    </div>
+  ),
+  postRanking: (
+    <div className={"flex flex-col gap-1 w-full h-full p-1.5"}>
+      <div className={cn("h-2 w-2/3 rounded-[2px]", BRAND)} />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className={cn("flex-1 rounded-[2px]", FILL)} />
+      ))}
+    </div>
+  ),
+  postHero: (
+    <div className={"flex flex-col items-center gap-1 w-full h-full p-1.5"}>
+      <div className={cn("flex-1 w-3/5 rounded-[2px]", FILL)} />
+      <div className={cn("h-1.5 w-3/4", LINE)} />
+      <div className={cn("h-2 w-1/3 rounded-[2px]", BRAND)} />
+    </div>
+  ),
+  postPodium: (
+    <div className={"flex flex-col gap-1 w-full h-full p-1.5"}>
+      <div className={cn("h-3 w-3/4 rounded-[2px]", BRAND)} />
+      <div className={"flex flex-1 items-end gap-0.5"}>
+        <div className={cn("h-3/5 flex-1 rounded-[2px]", FILL)} />
+        <div className={cn("h-full flex-1 rounded-[2px]", LINE)} />
+        <div className={cn("h-3/5 flex-1 rounded-[2px]", FILL)} />
+      </div>
+      <div className={cn("h-1.5", FILL)} />
+    </div>
+  ),
+  postStats: (
+    <div className={"flex flex-col gap-1 w-full h-full p-1.5"}>
+      <div className={"flex gap-0.5 h-4"}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className={cn("flex-1 rounded-[1px]", FILL)} />
+        ))}
+      </div>
+      <div className={cn("flex-1 rounded-[2px]", BRAND)} />
+      <div className={"grid grid-cols-2 gap-0.5 h-5"}>
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className={cn("rounded-[1px]", FILL)} />
+        ))}
+      </div>
     </div>
   ),
   summary: (

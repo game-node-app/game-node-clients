@@ -1,3 +1,5 @@
+import { RecapArtFrameContext } from "#@/components/wrapped/card/recapArtFrame";
+import { useRecapArtDrag } from "#@/components/wrapped/hooks/useRecapArtDrag";
 import {
   CenteredLoading,
   TextLink,
@@ -9,9 +11,28 @@ import { useViewportHeight } from "#@/components/general/hooks/useViewportHeight
 import { RecapStoreSync } from "#@/components/recap/RecapStoreSync";
 import { RecapCardPreview } from "#@/components/wrapped/card/RecapCardPreview";
 import { RecapAuraCard } from "#@/components/wrapped/card/RecapAuraCard";
+import {
+  getRecapBackGameIds,
+  RecapBackCard,
+} from "#@/components/wrapped/card/RecapBackCard";
 import { RecapBentoCard } from "#@/components/wrapped/card/RecapBentoCard";
+import {
+  RecapBattleBackCard,
+  RecapBattleCard,
+} from "#@/components/wrapped/card/RecapBattleCard";
+import {
+  RecapVersusBackCard,
+  RecapVersusCard,
+} from "#@/components/wrapped/card/RecapVersusCard";
 import { RecapDashCard } from "#@/components/wrapped/card/RecapDashCard";
 import { RecapPosterCard } from "#@/components/wrapped/card/RecapPosterCard";
+import { RecapPostCard } from "#@/components/wrapped/card/RecapPostCard";
+import {
+  RecapPostHeroCard,
+  RecapPostPodiumCard,
+  RecapPostRankingCard,
+  RecapPostStatsCard,
+} from "#@/components/wrapped/card/RecapPostCards";
 import {
   RecapMagazineWideCard,
   RecapMosaicWideCard,
@@ -23,6 +44,10 @@ import {
   RecapLeaderboardWideCard,
 } from "#@/components/wrapped/card/RecapLeaderboardCard";
 import { RecapMagazineCard } from "#@/components/wrapped/card/RecapMagazineCard";
+import {
+  RecapDesktopCard,
+  RecapDesktopBackCard,
+} from "#@/components/wrapped/card/RecapDesktopCard";
 import { RecapTradingCard } from "#@/components/wrapped/card/RecapTradingCard";
 import { RecapReceiptCard } from "#@/components/wrapped/card/RecapReceiptCard";
 import { RecapMosaicCard } from "#@/components/wrapped/card/RecapMosaicCard";
@@ -57,9 +82,10 @@ import {
   useRecapSummary,
   type RecapPeriod,
 } from "#@/components/wrapped/hooks/useRecapSummary";
+import { useRecapPlayedGames } from "#@/components/wrapped/hooks/useRecapPlayedGames";
 import { getRecapFigures } from "#@/components/wrapped/util/recapFigures";
 import {
-  RECAP_MEDIA_RECTS,
+  getRecapMediaRect,
   type RecapMediaTemplate,
 } from "#@/components/wrapped/card/recapMedia";
 import {
@@ -67,6 +93,7 @@ import {
   formatPlaytime,
   RECAP_COLORS,
 } from "#@/components/wrapped/card/recapCardTheme";
+import { useSaveFile } from "#@/context";
 import { exportCardImage } from "#@/components/wrapped/util/exportCardImage";
 import {
   exportRecapVideo,
@@ -89,6 +116,7 @@ import {
   Tooltip,
   Transition,
 } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
 import {
@@ -101,14 +129,23 @@ import {
 } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { toPng } from "html-to-image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type TouchEvent,
+} from "react";
 
-/** Portrait templates for Story, landscape ones for Feed. */
+/** Portrait templates for Story and posts, landscape ones for Feed. */
 const TEMPLATES_BY_FORMAT: Record<RecapCardFormat, RecapTemplate[]> = {
   story: [
     "poster",
     "dash",
     "magazine",
+    "desktop",
+    "battle",
+    "versus",
     "trading",
     "bento",
     "aura",
@@ -116,10 +153,23 @@ const TEMPLATES_BY_FORMAT: Record<RecapCardFormat, RecapTemplate[]> = {
     "leaderboard",
     "mosaic",
   ],
+  post: [
+    "post",
+    "postRanking",
+    "postHero",
+    "postPodium",
+    "postStats",
+    "desktop",
+    "battle",
+    "versus",
+  ],
   feed: [
     "summary",
     "podiumWide",
     "magazineWide",
+    "desktop",
+    "battle",
+    "versus",
     "tradingWide",
     "leaderboardWide",
     "mosaicWide",
@@ -131,8 +181,9 @@ interface Props {
    * The function called when the user clicks the SHARE button.
    * Should throw errors if share is not possible.
    * @param file
+   * @param back The back side of the card, when the user asked for one.
    */
-  onShare: (file: File) => Promise<void>;
+  onShare: (file: File, back?: File) => Promise<void>;
   /**
    * The period the screen opens on, e.g. when coming from a home screen widget that
    * summarises the year.
@@ -146,17 +197,6 @@ interface Props {
    * @default false
    */
   fitViewport?: boolean;
-}
-
-function downloadFile(file: File) {
-  const objectURL = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.download = file.name;
-  link.href = objectURL;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(objectURL);
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -176,6 +216,7 @@ const WrappedRecapScreen = ({
 }: Props) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
   const userId = useUserId()!;
   const username = useUserProfile(userId).data?.username;
@@ -275,6 +316,27 @@ const WrappedRecapScreen = ({
     false,
     "off",
   );
+  // Older servers only rank five games, so the back side lists its own.
+  const rankedPlayed = summaryQuery.data?.playedGames;
+  const playedGamesQuery = useRecapPlayedGames(
+    recapPeriod,
+    !!summaryQuery.data && !rankedPlayed,
+  );
+  const backGameIds = summaryQuery.data
+    ? getRecapBackGameIds(
+        rankedPlayed?.map((played) => played.gameId) ??
+          playedGamesQuery.data ??
+          [],
+        summaryQuery.data,
+        template,
+        format,
+      )
+    : [];
+  const backGamesQuery = useGames(
+    { gameIds: backGameIds, relations: { cover: true } },
+    false,
+    "off",
+  );
   const figures = summaryQuery.data
     ? getRecapFigures(summaryQuery.data)
     : undefined;
@@ -293,6 +355,44 @@ const WrappedRecapScreen = ({
     return game ? [game] : [];
   });
 
+  const backAvailable = backGameIds.length > 0 && !!backGamesQuery.data;
+  const showBack = custom.showBack && backAvailable;
+
+  /** Renders the back side, when it is on. */
+  const exportBack = async () => {
+    if (!showBack) return undefined;
+    if (!backRef.current) {
+      throw new Error("Failed to generate final image.");
+    }
+    return exportCardImage(backRef.current, format, {
+      filenamePrefix: "gamenode-recap-back",
+    });
+  };
+
+  const saveFile = useSaveFile();
+
+  const deliver = async (
+    file: File,
+    back: File | undefined,
+    downloadOnly: boolean,
+  ) => {
+    if (downloadOnly) {
+      // The app saves to the device (`true`); the web starts a browser download.
+      const savedByApp = await saveFile(file);
+      if (back) await saveFile(back);
+      notifications.show({
+        message: t(
+          savedByApp
+            ? "mobile.wrapped.messages.saved"
+            : "mobile.wrapped.messages.downloadStarted",
+        ),
+      });
+      return;
+    }
+
+    await (back ? onShare(file, back) : onShare(file));
+  };
+
   const shareMutation = useMutation({
     mutationFn: async (downloadOnly: boolean = false) => {
       const node = cardRef.current;
@@ -301,18 +401,22 @@ const WrappedRecapScreen = ({
       }
       const file = await exportCardImage(node, format);
 
-      if (downloadOnly) {
-        return downloadFile(file);
-      }
-
-      await onShare(file);
+      await deliver(file, await exportBack(), downloadOnly);
     },
     onError: createErrorNotification,
   });
 
   // The template the card is drawn with and the area its media fills.
   const activeTemplate: RecapMediaTemplate = template;
-  const mediaRect = RECAP_MEDIA_RECTS[activeTemplate];
+  const BackCard =
+    template === "desktop"
+      ? RecapDesktopBackCard
+      : template === "battle"
+        ? RecapBattleBackCard
+        : template === "versus"
+          ? RecapVersusBackCard
+          : RecapBackCard;
+  const mediaRect = getRecapMediaRect(activeTemplate, format);
 
   const videoMutation = useMutation({
     mutationFn: async (downloadOnly: boolean = false) => {
@@ -337,11 +441,7 @@ const WrappedRecapScreen = ({
         onProgress: setVideoProgress,
       });
 
-      if (downloadOnly) {
-        return downloadFile(file);
-      }
-
-      await onShare(file);
+      await deliver(file, await exportBack(), downloadOnly);
     },
     onError: createErrorNotification,
   });
@@ -352,15 +452,12 @@ const WrappedRecapScreen = ({
     { label: t("explore.periods.year"), value: "year" },
   ];
 
-  const renderTemplate = (
-    target: RecapTemplate,
-    videoHero: boolean = false,
-  ) => {
+  const getCardProps = (videoHero: boolean = false) => {
     if (!summaryQuery.data || !figures || !summaryGamesQuery.data) {
       return null;
     }
 
-    const props = {
+    return {
       media: {
         photoSrc: background === "photo" ? photoUrl : null,
         video: videoHero,
@@ -376,7 +473,17 @@ const WrappedRecapScreen = ({
       games: summaryGamesQuery.data,
       custom,
     };
+  };
 
+  const drawTemplate = (target: RecapTemplate, videoHero: boolean = false) => {
+    const props = getCardProps(videoHero);
+    if (!props) return null;
+
+    if (target === "post") return <RecapPostCard {...props} />;
+    if (target === "postRanking") return <RecapPostRankingCard {...props} />;
+    if (target === "postHero") return <RecapPostHeroCard {...props} />;
+    if (target === "postPodium") return <RecapPostPodiumCard {...props} />;
+    if (target === "postStats") return <RecapPostStatsCard {...props} />;
     if (target === "summary") {
       return <RecapSummaryCard {...props} />;
     }
@@ -384,6 +491,9 @@ const WrappedRecapScreen = ({
     if (target === "bento") return <RecapBentoCard {...props} />;
     if (target === "aura") return <RecapAuraCard {...props} />;
     if (target === "magazine") return <RecapMagazineCard {...props} />;
+    if (target === "desktop") return <RecapDesktopCard {...props} />;
+    if (target === "battle") return <RecapBattleCard {...props} />;
+    if (target === "versus") return <RecapVersusCard {...props} />;
     if (target === "trading") return <RecapTradingCard {...props} />;
     if (target === "podiumWide") return <RecapPodiumWideCard {...props} />;
     if (target === "magazineWide") return <RecapMagazineWideCard {...props} />;
@@ -396,6 +506,25 @@ const WrappedRecapScreen = ({
     if (target === "mosaic") return <RecapMosaicCard {...props} />;
     return <RecapPosterCard {...props} />;
   };
+
+  const renderTemplate = (
+    target: RecapTemplate,
+    videoHero: boolean = false,
+  ) => (
+    <RecapArtFrameContext.Provider value={custom.artFrame}>
+      {drawTemplate(target, videoHero)}
+    </RecapArtFrameContext.Provider>
+  );
+
+  // A clip is not framed; a photo only once there is one.
+  const framable =
+    background === "art" || (background === "photo" && !!photoUrl);
+  // On phones a swipe changes the template, so the drag waits for the panel.
+  const draggable =
+    framable && (!compact || (sheetOpen && sheetTab === "backdrop"));
+  const artDrag = useRecapArtDrag(custom.artFrame, (artFrame) =>
+    setCustom((current) => ({ ...current, artFrame })),
+  );
 
   const renderCard = (videoHero: boolean = false) =>
     renderTemplate(template, videoHero);
@@ -488,6 +617,15 @@ const WrappedRecapScreen = ({
     </div>
   ) : null;
 
+  // With the back on, both sides show: Story cards side by side, Feed stacked.
+  // X cards stack on wide screens, where the preview column has height to spare.
+  const stacked =
+    showBack && (format === "feed" || (format === "post" && !compact));
+  const sideMaxHeight = stacked
+    ? (previewMaxHeight - 12) / 2
+    : previewMaxHeight;
+  const backProps = showBack ? getCardProps() : null;
+
   const previewContent: ReactNode = (
     <>
       {placeholder && (
@@ -502,40 +640,75 @@ const WrappedRecapScreen = ({
       {isReady && !isEmpty && (
         // The card is rasterized as-is, so its subtree keeps the dark theme
         // variables the exported artwork is designed against.
-        <div data-gn-scope={"dark"} className={"w-full"}>
-          <RecapCardPreview
-            format={format}
-            cardRef={cardRef}
-            maxHeight={previewMaxHeight}
-          >
-            {hasVideo ? (
-              <div
-                className={"relative w-full h-full"}
-                style={{ background: RECAP_COLORS.ground }}
-              >
-                <video
-                  src={videoUrl!}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className={"object-cover"}
-                  style={{
-                    ...at(
-                      mediaRect.x,
-                      mediaRect.y,
-                      mediaRect.width,
-                      mediaRect.height,
-                    ),
-                    borderRadius: mediaRect.radius,
-                  }}
-                />
-                <div className={"absolute inset-0"}>{renderCard(true)}</div>
-              </div>
-            ) : (
-              renderCard()
+        <div
+          data-gn-scope={"dark"}
+          className={cn("flex w-full gap-3", stacked && "flex-col")}
+        >
+          <div
+            data-slot={"recap-preview-card"}
+            className={cn(
+              "min-w-0 flex-1",
+              draggable &&
+                "cursor-grab touch-none select-none active:cursor-grabbing",
             )}
-          </RecapCardPreview>
+            {...(draggable && {
+              ...artDrag,
+              onTouchStart: (event: TouchEvent) => event.stopPropagation(),
+            })}
+          >
+            <RecapCardPreview
+              format={format}
+              cardRef={cardRef}
+              maxHeight={sideMaxHeight}
+            >
+              {hasVideo ? (
+                <div
+                  className={"relative w-full h-full"}
+                  style={{ background: RECAP_COLORS.ground }}
+                >
+                  <video
+                    src={videoUrl!}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className={"object-cover"}
+                    style={{
+                      ...at(
+                        mediaRect.x,
+                        mediaRect.y,
+                        mediaRect.width,
+                        mediaRect.height,
+                      ),
+                      borderRadius: mediaRect.radius,
+                    }}
+                  />
+                  <div className={"absolute inset-0"}>{renderCard(true)}</div>
+                </div>
+              ) : (
+                renderCard()
+              )}
+            </RecapCardPreview>
+          </div>
+          {backProps && (
+            <div className={"min-w-0 flex-1"}>
+              <RecapCardPreview
+                format={format}
+                cardRef={backRef}
+                maxHeight={sideMaxHeight}
+                testId={"recap-card-back"}
+              >
+                <RecapArtFrameContext.Provider value={custom.artFrame}>
+                  <BackCard
+                    {...backProps}
+                    games={[...backProps.games, ...(backGamesQuery.data ?? [])]}
+                    gameIds={backGameIds}
+                    template={activeTemplate}
+                  />
+                </RecapArtFrameContext.Provider>
+              </RecapCardPreview>
+            </div>
+          )}
         </div>
       )}
       {hasVideo && isReady && (
@@ -597,7 +770,10 @@ const WrappedRecapScreen = ({
       defaultBlur={RECAP_BACKDROP_BLUR[activeTemplate]}
       photoUrl={photoUrl}
       photoLoading={photoMutation.isPending}
-      onPickPhoto={(file) => photoMutation.mutate(file)}
+      onPickPhoto={(file) => {
+        setCustom((current) => ({ ...current, artFrame: null }));
+        photoMutation.mutate(file);
+      }}
       onRemovePhoto={() => setPhotoUrl(null)}
       videoSupported={videoSupported}
       videoFile={videoFile}
@@ -616,6 +792,7 @@ const WrappedRecapScreen = ({
       data={[
         { label: t("mobile.wrapped.formats.story"), value: "story" },
         { label: t("mobile.wrapped.formats.feed"), value: "feed" },
+        { label: t("mobile.wrapped.formats.post"), value: "post" },
       ]}
       value={format}
       disabled={exportPending}
@@ -852,7 +1029,11 @@ const WrappedRecapScreen = ({
                 )}
                 {sheetTab === "backdrop" && backgroundControl}
                 {sheetTab === "style" && (
-                  <RecapCustomizePanel value={custom} onChange={setCustom} />
+                  <RecapCustomizePanel
+                    value={custom}
+                    onChange={setCustom}
+                    backAvailable={backAvailable}
+                  />
                 )}
               </div>
             </div>
@@ -963,6 +1144,7 @@ const WrappedRecapScreen = ({
                 data={[
                   { label: t("mobile.wrapped.formats.story"), value: "story" },
                   { label: t("mobile.wrapped.formats.feed"), value: "feed" },
+                  { label: t("mobile.wrapped.formats.post"), value: "post" },
                 ]}
                 value={format}
                 disabled={exportPending}
@@ -994,7 +1176,11 @@ const WrappedRecapScreen = ({
 
               <div className={"h-px bg-line/40"} />
 
-              <RecapCustomizePanel value={custom} onChange={setCustom} />
+              <RecapCustomizePanel
+                value={custom}
+                onChange={setCustom}
+                backAvailable={backAvailable}
+              />
             </Stack>
           </fieldset>
 
