@@ -100,6 +100,7 @@ const GameDuelView = ({
   const onScreen = useIsViewActive?.() ?? true;
   const play = useGameDuel(duelId, onScreen);
   const duel = play.data;
+  const [countdownDoneFor, setCountdownDoneFor] = useState<string | null>(null);
   useLeaveWarning(
     duelId && gameDuelPath(duelId),
     duel?.status === "active" && duel.joined,
@@ -184,10 +185,8 @@ const GameDuelView = ({
         ready={duel.ready}
         setup={`${t(`daily.modes.${duel.mode}.name`)} · ${t("daily.duel.games.setup", GAME_DUEL_RULES[duel.mode])}`}
         opponentReady={!!duel.opponent?.ready}
-        secondsLeft={Math.max(
-          0,
-          Math.ceil((Date.parse(duel.expiresAt!) - play.now) / 1000),
-        )}
+        expiresAt={duel.expiresAt!}
+        clockOffset={play.clockOffset}
         busy={play.isMoving}
         onJoin={play.join}
         onReady={play.ready}
@@ -210,13 +209,16 @@ const GameDuelView = ({
     if (duel.status === "waiting") return lobby(false);
 
     if (duel.status === "active") {
-      const countdown = Math.ceil(
-        (Date.parse(duel.startsAt!) - play.now) / 1000,
-      );
-      if (countdown > 0 || duel.rounds.length === 0)
+      const waitingStart =
+        !!duel.startsAt &&
+        countdownDoneFor !== duel.startsAt &&
+        Date.parse(duel.startsAt) > Date.parse(duel.serverTime);
+      if (waitingStart || duel.rounds.length === 0)
         return (
           <DuelCountdown
-            seconds={Math.max(countdown, 1)}
+            startsAt={duel.startsAt!}
+            clockOffset={play.clockOffset}
+            onElapsed={() => setCountdownDoneFor(duel.startsAt!)}
             userId={userId}
             opponentId={duel.opponent!.userId}
             opponentName={opponentName}
@@ -227,7 +229,7 @@ const GameDuelView = ({
         <GameDuelMatch
           duel={duel}
           userId={userId}
-          now={play.now}
+          clockOffset={play.clockOffset}
           opponentName={opponentName}
           play={play}
         />

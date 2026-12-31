@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   DailyDuelCreateRequestDto,
@@ -71,19 +70,14 @@ export const useGameDuel = (
   });
 
   // The server's clock times the match, not the device's.
-  const offset = query.data
+  const clockOffset = query.data
     ? Date.parse(query.data.serverTime) - query.dataUpdatedAt
     : 0;
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 200);
-    return () => clearInterval(timer);
-  }, []);
 
   const service = DailyDuelsService;
   return {
     ...query,
-    now: now + offset,
+    clockOffset,
     isMoving: move.isPending,
     join: () => move.mutate(() => service.dailyDuelControllerJoinV1(id!)),
     ready: () => move.mutate(() => service.dailyDuelControllerReadyV1(id!)),

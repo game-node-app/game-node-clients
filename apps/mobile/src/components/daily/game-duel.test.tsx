@@ -1,11 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import {
   DailyDuelsService,
   GameRepositoryService,
   ProfileService,
 } from "@repo/wrapper/server";
+import * as DailyPlayBoardModule from "../../../../../packages/ui/src/components/daily/view/DailyPlayBoard";
+import { GameDuelMatch } from "../../../../../packages/ui/src/components/daily/duel/GameDuelMatch";
 import { GameDuelView } from "../../../../../packages/ui/src/components/daily/duel/GameDuelView";
 import { renderDaily, stubMatchMedia } from "./dailyTestUtils";
 
@@ -168,5 +176,51 @@ describe("GameDuelView", () => {
     await screen.findByText("daily.duel.reason.solved");
     await screen.findByText("Celeste");
     await screen.findByText("daily.duel.games.unreached");
+  });
+
+  it("ticks the match clock without re-rendering the match board", () => {
+    vi.useFakeTimers();
+    try {
+      const base = new Date("2026-12-31T12:00:00.000Z");
+      vi.setSystemTime(base);
+      const boardSpy = vi.spyOn(DailyPlayBoardModule, "DailyPlayBoard");
+      const state = duel({
+        mode: "specs",
+        serverTime: base.toISOString(),
+        startsAt: new Date(base.getTime() - 10_000).toISOString(),
+        endsAt: new Date(base.getTime() + 65_000).toISOString(),
+        rounds: [round({ mode: "specs", maxAttempts: 10 })],
+      });
+      const play = {
+        isMoving: false,
+        isError: false,
+        leave: vi.fn(),
+        guess: vi.fn(),
+      } as never;
+
+      renderDaily(
+        <GameDuelMatch
+          duel={state as never}
+          userId={"me"}
+          clockOffset={0}
+          opponentName={"Rival"}
+          play={play}
+        />,
+      );
+
+      expect(screen.getByRole("timer").textContent).toBe("1:05");
+      const rendersAfterMount = boardSpy.mock.calls.length;
+      expect(rendersAfterMount).toBeGreaterThan(0);
+
+      act(() => {
+        vi.advanceTimersByTime(3_200);
+      });
+
+      expect(screen.getByRole("timer").textContent).toBe("1:02");
+      // The timer leaf ticked 3 times; the specs board did not re-render.
+      expect(boardSpy.mock.calls.length).toBe(rendersAfterMount);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

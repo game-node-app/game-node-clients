@@ -21,6 +21,7 @@ import {
   DuelCardChip,
   DuelCardFace,
 } from "#@/components/daily/duel/DuelCardFace";
+import { useCountdownSeconds } from "#@/components/daily/duel/DuelClock";
 import type { DuelCard } from "#@/components/daily/duel/useWordSearchDuel";
 import { formatDailyTime } from "#@/components/daily/util/wordSearchTime";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
@@ -157,6 +158,31 @@ const DuelCardsInPlay = () => {
   );
 };
 
+/** Isolated expiry badge so the lobby never re-renders for the countdown. */
+const InviteExpiryBadge = ({
+  expiresAt,
+  clockOffset,
+}: {
+  expiresAt: string;
+  clockOffset: number;
+}) => {
+  const { t } = useTranslation();
+  const secondsLeft = useCountdownSeconds(expiresAt, clockOffset);
+
+  return (
+    <span
+      className={
+        "flex items-center gap-1.5 rounded-full bg-paper-8 px-3 py-1 text-[13px] tabular-nums text-muted"
+      }
+    >
+      <IconClock size={14} aria-hidden />
+      {t("daily.duel.expiresIn", {
+        time: formatDailyTime(secondsLeft),
+      })}
+    </span>
+  );
+};
+
 interface Props {
   /** The match's address, for the invite link. */
   path: string;
@@ -172,8 +198,10 @@ interface Props {
   opponentReady: boolean;
   /** The difficulty and grid the host picked. */
   setup: string;
-  /** Seconds before the invite lapses. */
-  secondsLeft: number;
+  /** Server ISO timestamp when the invite lapses. */
+  expiresAt: string;
+  /** Server minus local clock offset in milliseconds. */
+  clockOffset: number;
   busy: boolean;
   onJoin: () => void;
   onReady: () => void;
@@ -190,7 +218,8 @@ const DuelLobby = ({
   ready,
   opponentReady,
   setup,
-  secondsLeft,
+  expiresAt,
+  clockOffset,
   busy,
   onJoin,
   onReady,
@@ -211,16 +240,7 @@ const DuelLobby = ({
     <Stack className={"gap-4"}>
       <Paper withBorder radius={14} className={"!bg-paper-7 p-4 sm:p-6"}>
         <Stack className={"mx-auto w-full max-w-[420px] items-center gap-5"}>
-          <span
-            className={
-              "flex items-center gap-1.5 rounded-full bg-paper-8 px-3 py-1 text-[13px] tabular-nums text-muted"
-            }
-          >
-            <IconClock size={14} aria-hidden />
-            {t("daily.duel.expiresIn", {
-              time: formatDailyTime(secondsLeft),
-            })}
-          </span>
+          <InviteExpiryBadge expiresAt={expiresAt} clockOffset={clockOffset} />
           <Stack className={"items-center gap-1"}>
             <Text fw={600} ta={"center"}>
               {headline}

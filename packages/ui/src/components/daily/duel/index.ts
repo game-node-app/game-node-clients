@@ -4,6 +4,7 @@
 
 export * from "./DailyDuelSection";
 export * from "./DuelCardFace";
+export * from "./DuelClock";
 export * from "./DuelCountdown";
 export * from "./DuelHand";
 export * from "./DuelHistory";

@@ -201,10 +201,8 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
         ready={duel.ready}
         setup={`${t(`daily.duel.levels.${duel.difficulty}`)} · ${duel.size} × ${duel.size}`}
         opponentReady={!!duel.opponent?.ready}
-        secondsLeft={Math.max(
-          0,
-          Math.ceil((Date.parse(duel.expiresAt!) - play.now) / 1000),
-        )}
+        expiresAt={duel.expiresAt!}
+        clockOffset={play.clockOffset}
         busy={play.isMoving}
         onJoin={play.join}
         onReady={play.ready}
@@ -235,7 +233,8 @@ const WordSearchDuelView = ({ duelId }: { duelId?: string }) => {
       if (countdown > 0 || duel.rows.length === 0)
         return (
           <DuelCountdown
-            seconds={Math.max(countdown, 1)}
+            startsAt={duel.startsAt!}
+            clockOffset={play.clockOffset}
             userId={userId}
             opponentId={duel.opponent!.userId}
             opponentName={opponentName}

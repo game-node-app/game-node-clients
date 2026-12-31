@@ -4,13 +4,16 @@ import { useTranslation } from "@repo/locales";
 import type { DailyDuelDto, DailyPlayStateDto } from "@repo/wrapper/server";
 import { IconCheck, IconFlag, IconX } from "@tabler/icons-react";
 import {
+  DuelAwayNotice,
+  DuelTimer,
+} from "#@/components/daily/duel/DuelClock";
+import {
   DuelScoreboard,
   SoundToggle,
 } from "#@/components/daily/duel/DuelScoreboard";
 import { playDuelSound } from "#@/components/daily/duel/duelSounds";
 import type { useGameDuel } from "#@/components/daily/duel/useGameDuel";
 import type { DailyBoardState } from "#@/components/daily/util/dailyBoardState";
-import { formatDailyTime } from "#@/components/daily/util/wordSearchTime";
 import { DailyPlayBoard } from "#@/components/daily/view/DailyPlayBoard";
 import {
   getSizedImageUrl,
@@ -66,13 +69,13 @@ const PreviousGame = ({ round }: { round: DailyPlayStateDto }) => {
 const GameDuelMatch = ({
   duel,
   userId,
-  now,
+  clockOffset,
   opponentName,
   play,
 }: {
   duel: DailyDuelDto;
   userId: string;
-  now: number;
+  clockOffset: number;
   opponentName: string;
   play: ReturnType<typeof useGameDuel>;
 }) => {
@@ -106,13 +109,6 @@ const GameDuelMatch = ({
           total: duel.total,
         })
       : t("daily.duel.games.done");
-  const secondsLeft = Math.max(
-    0,
-    Math.ceil((Date.parse(duel.endsAt!) - now) / 1000),
-  );
-  const awayIn = opponent.forfeitAt
-    ? Math.max(0, Math.ceil((Date.parse(opponent.forfeitAt) - now) / 1000))
-    : null;
 
   return (
     <Stack className={"gap-4"}>
@@ -133,15 +129,7 @@ const GameDuelMatch = ({
             note: progress(opponent.results.length),
           }}
         >
-          <Text
-            fz={22}
-            fw={900}
-            lh={1}
-            className={"tabular-nums"}
-            role={"timer"}
-          >
-            {formatDailyTime(secondsLeft)}
-          </Text>
+          <DuelTimer until={duel.endsAt!} offset={clockOffset} />
           <Group wrap={"nowrap"} className={"gap-1"}>
             <SoundToggle />
             <Button
@@ -162,14 +150,11 @@ const GameDuelMatch = ({
         )}
       </Paper>
 
-      {awayIn !== null && (
-        <Text fz={13} ta={"center"} className={"text-status-danger-text"}>
-          {t("daily.duel.opponentAway", {
-            name: opponentName,
-            seconds: awayIn,
-          })}
-        </Text>
-      )}
+      <DuelAwayNotice
+        forfeitAt={opponent.forfeitAt}
+        offset={clockOffset}
+        opponentName={opponentName}
+      />
       {play.isError && (
         <Text fz={13} ta={"center"} className={"text-status-danger-text"}>
           {t("daily.duel.reconnecting")}

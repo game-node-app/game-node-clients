@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
+import { useCountdownSeconds } from "#@/components/daily/duel/DuelClock";
 import { playDuelSound } from "#@/components/daily/duel/duelSounds";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
 import classes from "./duel.module.css";
@@ -13,13 +14,17 @@ const DuelPanel = ({ children }: { children: React.ReactNode }) => (
 
 /** Both players face off while the board is about to open. */
 const DuelCountdown = ({
-  seconds,
+  startsAt,
+  clockOffset,
+  onElapsed,
   userId,
   opponentId,
   opponentName,
   rules,
 }: {
-  seconds: number;
+  startsAt: string;
+  clockOffset: number;
+  onElapsed?: () => void;
   userId: string;
   opponentId: string;
   opponentName: string;
@@ -27,6 +32,10 @@ const DuelCountdown = ({
   rules: string;
 }) => {
   const { t } = useTranslation();
+  const seconds = Math.max(
+    useCountdownSeconds(startsAt, clockOffset, onElapsed),
+    1,
+  );
 
   useEffect(() => {
     playDuelSound(seconds > 1 ? "tick" : "go");
