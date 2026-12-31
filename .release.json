@@ -1,0 +1,33 @@
+{
+  "source": "5b4d240c3e9d199438998a87515d242893046d43",
+  "changesets": [
+    ".changeset/report-author-message.md"
+  ],
+  "apps": [
+    "web",
+    "admin",
+    "mobile"
+  ],
+  "filters": [
+    "--filter=...[d869cd352daf019510b1437f3995bbd24476f6db...5b4d240c3e9d199438998a87515d242893046d43]",
+    "--filter=web...",
+    "--filter=admin...",
+    "--filter=mobile..."
+  ],
+  "bumps": {
+    "admin": "minor",
+    "web": "patch",
+    "mobile": "patch"
+  },
+  "docker": [
+    "web",
+    "admin"
+  ],
+  "mobile": true,
+  "ref": "releases/5b4d240c3e9d199438998a87515d242893046d43",
+  "versions": {
+    "web": "1.66.1",
+    "admin": "1.14.0",
+    "mobile": "1.63.1"
+  }
+}
