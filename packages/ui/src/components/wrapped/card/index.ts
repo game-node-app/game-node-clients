@@ -3,8 +3,12 @@
  */
 
 export * from "./RecapArt";
+export * from "./recapArtFrame";
 export * from "./RecapAuraCard";
+export * from "./recapBack";
+export * from "./RecapBackCard";
 export * from "./recapBackdropImages";
+export * from "./RecapBattleCard";
 export * from "./RecapBentoCard";
 export * from "./RecapCardFonts";
 export * from "./recapCardFormats";
@@ -16,16 +20,22 @@ export * from "./RecapCover";
 export * from "./RecapCoverWall";
 export * from "./recapCustomization";
 export * from "./RecapDashCard";
+export * from "./RecapDesktopCard";
 export * from "./RecapFeedCards";
 export * from "./recapHours";
+export * from "./recapInk";
 export * from "./RecapLeaderboardCard";
 export * from "./RecapMagazineCard";
 export * from "./recapMedia";
 export * from "./RecapMediaLayer";
 export * from "./RecapMosaicCard";
 export * from "./RecapPlatformMark";
+export * from "./RecapPostCard";
+export * from "./RecapPostCards";
 export * from "./RecapPosterCard";
 export * from "./RecapReceiptCard";
+export * from "./RecapStage";
 export * from "./RecapSummaryCard";
 export * from "./RecapTradingCard";
+export * from "./RecapVersusCard";
 export * from "./useRecapCardData";

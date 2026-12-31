@@ -94,7 +94,6 @@ export function RecapMosaicCard(props: RecapCardProps) {
         <RecapCoverTile
           key={entry.game?.id ?? index}
           ranked={entry}
-          position={index + 1}
           accent={accent}
           custom={props.custom}
           {...GRID[index]!}

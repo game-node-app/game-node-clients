@@ -25,11 +25,11 @@ const WrappedPage = () => {
           key={initialPeriod}
           initialPeriod={initialPeriod}
           fitViewport
-          onShare={async (file) => {
+          onShare={async (file, back) => {
             const toShare: ShareData = {
               title: t("game.share.title"),
               text: t("game.share.recentlyPlayed"),
-              files: [file],
+              files: back ? [file, back] : [file],
               url: `https://gamenode.app`,
             };
 

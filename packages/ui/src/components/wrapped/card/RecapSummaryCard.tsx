@@ -281,34 +281,42 @@ export function RecapSummaryCard({
         {nameLabel}
       </div>
 
+      {/* Stacked in flow: the hero's size depends on its length. */}
       <div
         style={{
-          ...at(48, 196, 512),
-          ...displayStyle(hoursSize, accent),
-          letterSpacing: "-0.04em",
-          whiteSpace: "nowrap",
+          ...at(56, 196, 464),
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
         }}
       >
-        {hoursText}
+        <div
+          style={{
+            ...displayStyle(hoursSize, accent),
+            width: 512,
+            marginLeft: -8,
+            letterSpacing: "-0.04em",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {hoursText}
+        </div>
+        <div
+          style={{
+            ...displayStyle(46, RECAP_COLORS.cream, 600),
+            width: "100%",
+            marginTop: 32,
+            letterSpacing: "-0.02em",
+            lineHeight: 1.05,
+            textWrap: "balance",
+          }}
+        >
+          {caption}
+        </div>
+        {change != null && (
+          <RecapChange percent={change} size={22} style={{ marginTop: 20 }} />
+        )}
       </div>
-      <div
-        style={{
-          ...at(56, 470, 464),
-          ...displayStyle(46, RECAP_COLORS.cream, 600),
-          letterSpacing: "-0.02em",
-          lineHeight: 1.05,
-          textWrap: "balance",
-        }}
-      >
-        {caption}
-      </div>
-      {change != null && (
-        <RecapChange
-          percent={change}
-          size={22}
-          style={{ ...at(56, 586), width: "fit-content" }}
-        />
-      )}
 
       <div style={{ ...at(56, 826), ...monoStyle(18, RECAP_COLORS.dim) }}>
         {t("mobile.wrapped.card.madeOn")}

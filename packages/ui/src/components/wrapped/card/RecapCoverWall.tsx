@@ -11,7 +11,6 @@ import type { getRankedGames } from "#@/components/wrapped/card/recapCardTypes";
 
 interface Props {
   ranked: ReturnType<typeof getRankedGames>[number];
-  position: number;
   x: number;
   y: number;
   /** Covers are 3:4. */
@@ -20,10 +19,9 @@ interface Props {
   custom?: RecapCustomization;
 }
 
-/** A numbered cover of the Mosaic grid, with its name and playtime below. */
+/** A cover of the Mosaic grid, with its name and playtime below. */
 export function RecapCoverTile({
   ranked: { game, seconds },
-  position,
   x,
   y,
   width,
@@ -41,17 +39,6 @@ export function RecapCoverTile({
         radius={20}
         style={at(x, y)}
       />
-      <div
-        className={"flex items-center justify-center"}
-        style={{
-          ...at(x + 14, y + 14, 60, 60),
-          ...displayStyle(34, RECAP_COLORS.ink),
-          borderRadius: 16,
-          background: position === 1 ? accent : RECAP_COLORS.cream,
-        }}
-      >
-        {position}
-      </div>
       <div
         className={"truncate"}
         style={{
