@@ -28,6 +28,7 @@ import {
 import { useTranslation } from "@repo/locales";
 import { buildPresenterComponent } from "#@/context";
 import { GameNodeLogo } from "#@/components/general/GameNodeLogo";
+import { TitleAiIcon } from "#@/components/general/icons/title/TitleAiIcon";
 import { MCP_CLIENTS, MCP_SCOPES, McpClient } from "./connection";
 import { McpCopy } from "./McpCopy";
 import { useMcpGuide } from "./useMcpGuide";
@@ -100,7 +101,10 @@ const DEFAULT_McpGuideScreen = ({ openExternal }: McpGuideScreenProps) => {
             </div>
             <Text className={classes.eyebrow}>Model Context Protocol</Text>
           </Group>
-          <Title order={1}>{t("mcp.title")}</Title>
+          <Group gap={12} wrap={"nowrap"} align={"center"}>
+            <TitleAiIcon size={34} />
+            <Title order={1}>{t("mcp.title")}</Title>
+          </Group>
           <Text size="lg" c="dimmed" maw={560}>
             {t("mcp.intro")}
           </Text>

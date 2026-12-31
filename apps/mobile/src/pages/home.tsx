@@ -1,4 +1,4 @@
-import { cn, useAppExperience, useUserId } from "@repo/ui";
+import { cn, useAppExperience, useUserId, TitleHomeIcon } from "@repo/ui";
 import {
   authClient,
   BackToTopButton,
@@ -164,6 +164,7 @@ const ConsoleHomePage = () => {
 
   return (
     <AppPage
+      titleIcon={TitleHomeIcon}
       title={t("navigation.home")}
       withMenuButton
       startContent={

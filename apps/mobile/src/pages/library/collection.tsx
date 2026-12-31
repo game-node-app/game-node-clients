@@ -1,7 +1,7 @@
 import { AppPage } from "@/components/general/AppPage.tsx";
 import { useTranslation } from "@repo/locales";
 import { LibraryViewRefresher } from "@/components/library/LibraryViewRefresher.tsx";
-import { LibraryScreen, SessionAuth, useUserProfile } from "@repo/ui";
+import { LibraryScreen, SessionAuth, useUserProfile, TitleCollectionsIcon } from "@repo/ui";
 
 interface Props {
   userId: string;
@@ -15,6 +15,7 @@ const CollectionPage = ({ userId, collectionId }: Props) => {
 
   return (
     <AppPage
+      titleIcon={TitleCollectionsIcon}
       title={t("navigation.collections")}
       contentProps={{
         fixedSlotPlacement: "before",

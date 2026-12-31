@@ -17,6 +17,8 @@ import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
 import { useFollowStatus } from "#@/components/follow/hooks/useFollowStatus";
 import { invalidateFollowedUserQueries } from "#@/components/follow/hooks/useUserFollow";
 import { UserAvatar } from "#@/components/general/avatar/UserAvatar";
+import { TitleLibraryIcon } from "#@/components/general/icons/title/TitleLibraryIcon";
+import { HeadingIcon } from "#@/components/general/HeadingIcon";
 import { useRedirectToAuth } from "#@/components/auth/hooks/useRedirectToAuth";
 import { getLibraryStatusLabelKey } from "#@/components/library/primitives/types";
 import { countActiveLibraryFilters } from "#@/components/library/state/libraryQuery";
@@ -133,9 +135,12 @@ export function LibraryHeader({ className }: LibraryHeaderProps) {
       ) : null}
 
       <div className="flex min-w-[180px] flex-1 flex-col gap-1.5">
-        <h1 className="truncate text-2xl font-semibold text-nav-text">
-          {isOwner ? ownerTitle : visitorTitle}
-        </h1>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {isOwner ? <HeadingIcon icon={TitleLibraryIcon} size={28} /> : null}
+          <h1 className="truncate text-2xl font-semibold text-nav-text">
+            {isOwner ? ownerTitle : visitorTitle}
+          </h1>
+        </div>
         {isEmptyOwnerLibrary ? null : (
           <p className="truncate text-sm text-nav-muted">
             {isOwner

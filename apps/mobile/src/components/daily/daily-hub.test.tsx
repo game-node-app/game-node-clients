@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
-import {
-  DailyService,
-  type DailyRankingResponseDto,
-} from "@repo/wrapper/server";
+import { DailyService, type DailyRankingResponseDto } from "@repo/wrapper/server";
 import { DailyRankingPanel } from "../../../../../packages/ui/src/components/daily/ranking/DailyRankingPanel";
 import { DailyHomeView } from "../../../../../packages/ui/src/components/daily/view/DailyHomeView";
 import { renderDaily, stubMatchMedia, todayResponse } from "./dailyTestUtils";
@@ -17,10 +14,9 @@ const FAR_FUTURE = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
 const mocks = vi.hoisted(() => ({ userId: "me" as string | undefined }));
 
-vi.mock(
-  "../../../../../packages/ui/src/components/auth/hooks/useUserId",
-  () => ({ useUserId: () => mocks.userId }),
-);
+vi.mock("../../../../../packages/ui/src/components/auth/hooks/useUserId", () => ({
+  useUserId: () => mocks.userId,
+}));
 vi.mock("../../../../../packages/ui/src/components/auth/authClient", () => ({
   authClient: { useSession: () => ({ data: null, isPending: false }) },
 }));
@@ -45,9 +41,7 @@ const row = (position: number, userId = `user-${position}`) => ({
   winRate: 80,
 });
 
-const ranking = (
-  overrides: Partial<DailyRankingResponseDto> = {},
-): DailyRankingResponseDto => ({
+const ranking = (overrides: Partial<DailyRankingResponseDto> = {}): DailyRankingResponseDto => ({
   pointsToTop100: null,
   period: "week" as never,
   mode: null,
@@ -78,23 +72,16 @@ describe("DailyRankingPanel", () => {
 
     await screen.findByText("player1");
     expect(screen.getByText("player3")).toBeTruthy();
-    expect(
-      screen.getByText("daily.ranking.panel.youChange:142,+12"),
-    ).toBeTruthy();
+    expect(screen.getByText("daily.ranking.panel.youChange:142,+12")).toBeTruthy();
     expect(screen.queryByText("daily.ranking.panel.invite")).toBeNull();
-    expect(
-      screen
-        .getByText("daily.ranking.panel.seeAll")
-        .closest("a")
-        ?.getAttribute("href"),
-    ).toBe("/daily/ranking");
+    expect(screen.getByText("daily.ranking.panel.seeAll").closest("a")?.getAttribute("href")).toBe(
+      "/daily/ranking",
+    );
   });
 
   it("shows no position to guests", async () => {
     mocks.userId = undefined;
-    vi.spyOn(DailyService, "dailyControllerFindRankingV1").mockResolvedValue(
-      ranking() as never,
-    );
+    vi.spyOn(DailyService, "dailyControllerFindRankingV1").mockResolvedValue(ranking() as never);
     renderDaily(<DailyRankingPanel />);
 
     await screen.findByText("player1");
@@ -115,9 +102,7 @@ describe("DailyRankingPanel", () => {
 
 describe("DailyHomeView", () => {
   beforeEach(() => {
-    vi.spyOn(DailyService, "dailyControllerFindRankingV1").mockResolvedValue(
-      ranking() as never,
-    );
+    vi.spyOn(DailyService, "dailyControllerFindRankingV1").mockResolvedValue(ranking() as never);
     vi.spyOn(DailyService, "dailyControllerFindResultsV1").mockResolvedValue({
       data: [],
     } as never);
@@ -131,7 +116,7 @@ describe("DailyHomeView", () => {
 
     await screen.findByText("daily.practice.section");
     expect(screen.getByText("daily.ranking.panel.title")).toBeTruthy();
-    expect(screen.queryByText("daily.weekly.section")).toBeNull();
+    expect(screen.queryByText(/daily\.weekly\.titleNumber/)).toBeNull();
     expect(
       screen
         .getAllByRole("link")
@@ -154,14 +139,10 @@ describe("DailyHomeView", () => {
     );
     renderDaily(<DailyHomeView />);
 
-    await screen.findByText("daily.weekly.section");
-    expect(screen.getByText("daily.weekly.titleNumber:7")).toBeTruthy();
+    await screen.findByText("daily.weekly.titleNumber:7");
     expect(screen.getByText("daily.status.won:4")).toBeTruthy();
-    expect(
-      screen
-        .getByText("daily.weekly.titleNumber:7")
-        .closest("a")
-        ?.getAttribute("href"),
-    ).toBe("/daily/weekly");
+    expect(screen.getByText("daily.weekly.titleNumber:7").closest("a")?.getAttribute("href")).toBe(
+      "/daily/weekly",
+    );
   });
 });

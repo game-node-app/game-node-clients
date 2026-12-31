@@ -2,6 +2,8 @@ import { Stack, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
 import {
   FeedPageView,
+  PageHeading,
+  TitleExploreIcon,
   feedOptions,
   useMediaQueryValue,
   useUserId,
@@ -77,9 +79,11 @@ const ExplorePage = () => {
         description={t("feed.description")}
         canonicalPath={FEED_PATH}
       />
-      <Title order={1} className={"sr-only"}>
-        {t("feed.title")}
-      </Title>
+      <PageHeading
+        icon={TitleExploreIcon}
+        title={t("feed.title")}
+        className={"mb-4 px-4"}
+      />
       <FeedPageView layout={layout} postId={postId} />
     </Stack>
   );

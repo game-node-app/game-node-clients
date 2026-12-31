@@ -1,3 +1,10 @@
+import { GameNodeLogo } from "#@/components/general/GameNodeLogo";
+import { GameShareDesktopCard } from "#@/components/game/share/GameShareDesktopCard";
+import { useRecapArtFrameStyle } from "#@/components/wrapped/card/recapArtFrame";
+import {
+  RECAP_ACCENTS,
+  type RecapAccent,
+} from "#@/components/wrapped/card/recapCustomization";
 import {
   GAME_SHARE_FONT_FAMILY,
   GameShareFonts,
@@ -6,6 +13,7 @@ import {
   type GameShareBackground,
   type GameShareBlocks,
   type GameShareData,
+  type GameShareStyle,
   formatShareRating,
   getRatingStars,
   getTitleScale,
@@ -35,7 +43,8 @@ const CANVAS = "var(--gn-media-fade)";
 const INK = "var(--gn-media-text)";
 const INK_DIM = "var(--gn-media-text-dim)";
 const RULE = "var(--gn-line-strong)";
-const BRAND = "var(--gn-brand)";
+// The accent the person picked; the theme's brand until they do.
+const BRAND = "var(--gn-share-accent, var(--gn-brand))";
 
 /** `color` over transparency, so shadows and fades follow the media surface. */
 function veil(color: string, percent: number): string {
@@ -44,7 +53,6 @@ function veil(color: string, percent: number): string {
 
 interface CardMetrics {
   wordmarkWidth: number;
-  wordmarkHeight: number;
   handleSize: number;
   coverWidth: number;
   coverHeight: number;
@@ -73,8 +81,7 @@ interface CardMetrics {
 }
 
 const STORY_METRICS: CardMetrics = {
-  wordmarkWidth: 280,
-  wordmarkHeight: 27.646,
+  wordmarkWidth: 210,
   handleSize: 30,
   coverWidth: 300,
   coverHeight: 400,
@@ -109,9 +116,38 @@ const STORY_PANEL_METRICS: CardMetrics = {
   blockGap: 44,
 };
 
+/** X (1200×1350): the Story's column, sized for the shorter card. */
+const POST_METRICS: CardMetrics = {
+  wordmarkWidth: 170,
+  handleSize: 26,
+  coverWidth: 240,
+  coverHeight: 320,
+  coverRadius: 18,
+  titleSize: 96,
+  titleGap: 10,
+  creditSize: 28,
+  ratingSize: 100,
+  ratingGap: 26,
+  starSize: 44,
+  starGap: 5,
+  ruleHeight: 2,
+  statValueSize: 60,
+  statLabelSize: 23,
+  statGap: 4,
+  platformSlot: 45,
+  platformGap: 16,
+  platformRowHeight: 71,
+  platformLabelGap: 5,
+  platformLabelSize: 23,
+  dotSize: 12,
+  dotGap: 10,
+  statusSize: 23,
+  statusPadBottom: 3,
+  blockGap: 28,
+};
+
 const FEED_METRICS: CardMetrics = {
-  wordmarkWidth: 220,
-  wordmarkHeight: 21.722,
+  wordmarkWidth: 150,
   handleSize: 24,
   coverWidth: 420,
   coverHeight: 560,
@@ -204,15 +240,8 @@ function Header({ m, handle }: { m: CardMetrics; handle: string | null }) {
         flexShrink: 0,
       }}
     >
-      <img
-        src={"/img/awards/ballot-wordmark.svg"}
-        alt={"GameNode"}
-        style={{
-          width: m.wordmarkWidth,
-          height: m.wordmarkHeight,
-          display: "block",
-          flexShrink: 0,
-        }}
+      <GameNodeLogo
+        style={{ width: m.wordmarkWidth, height: "auto", flexShrink: 0 }}
       />
       {handle && (
         <span
@@ -548,9 +577,11 @@ function StoryCard({
   data,
   visible,
   background,
+  format,
 }: Props & { visible: GameShareBlocks }) {
   const panel = background === "transparent";
-  const m = panel ? STORY_PANEL_METRICS : STORY_METRICS;
+  const post = format === "post";
+  const m = post ? POST_METRICS : panel ? STORY_PANEL_METRICS : STORY_METRICS;
 
   const content = (
     <>
@@ -598,7 +629,7 @@ function StoryCard({
         display: "flex",
         flexDirection: "column",
         gap: m.blockGap,
-        padding: "80px 72px 72px",
+        padding: post ? 56 : "80px 72px 72px",
         overflow: "hidden",
       }}
     >
@@ -667,6 +698,118 @@ function FeedCard({
   return <div style={{ position: "absolute", inset: 0 }}>{row}</div>;
 }
 
+/** The playtime as the headline, over everything else the card knows. */
+function HoursCard({
+  data,
+  visible,
+  background,
+  format,
+}: Props & { visible: GameShareBlocks }) {
+  const { t, i18n } = useTranslation();
+  const story = format === "story";
+  const feed = format === "feed";
+  const panel = background === "transparent";
+  const m = story ? STORY_METRICS : feed ? FEED_METRICS : POST_METRICS;
+  const hours = `${data.playtimeHours}`;
+  // Four digits still fit the narrowest layout.
+  const heroSize = Math.min(
+    story ? 440 : feed ? 250 : 320,
+    Math.floor(1500 / (hours.length + 0.6)),
+  );
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: panel ? (story ? "160px 72px" : 40) : 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: feed ? 22 : m.blockGap,
+        padding: story ? "80px 72px 72px" : feed ? "48px 72px" : "56px",
+        borderRadius: panel ? 48 : 0,
+        backgroundColor: panel ? CANVAS : undefined,
+        overflow: "hidden",
+      }}
+    >
+      <Header m={m} handle={data.handle} />
+      <div style={{ flex: "1 0 0", minHeight: 1 }} />
+      <div style={{ display: "flex", flexDirection: "column", flexShrink: 0 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            gap: 16,
+            fontSize: heroSize,
+            fontWeight: 800,
+            lineHeight: 0.9,
+            letterSpacing: "-0.05em",
+            whiteSpace: "nowrap",
+          }}
+        >
+          <span style={{ color: INK }}>{hours}</span>
+          <span style={{ color: BRAND, fontSize: heroSize * 0.45 }}>
+            {" h"}
+          </span>
+        </div>
+        <span style={{ fontSize: m.creditSize * 1.2, color: INK_DIM }}>
+          {t("game.share.card.hoursCaption")}
+        </span>
+      </div>
+      <Rule m={m} />
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-end",
+          gap: story ? 48 : 40,
+          width: "100%",
+          flexShrink: 0,
+        }}
+      >
+        <RecapCover
+          game={data.game}
+          width={story ? 240 : feed ? 135 : 180}
+          height={story ? 320 : feed ? 180 : 240}
+          radius={m.coverRadius}
+        />
+        <div style={{ flex: "1 0 0", minWidth: 1 }}>
+          <TitleBlock
+            m={m}
+            name={data.name}
+            credit={data.credit}
+            sizeScale={getTitleScale(data.name) * 0.62}
+          />
+        </div>
+      </div>
+      {(visible.rating || visible.achievements || visible.platforms) && (
+        <div style={{ display: "flex", width: "100%", flexShrink: 0 }}>
+          {visible.rating && data.rating != null && (
+            <Stat
+              m={m}
+              value={`★ ${formatShareRating(data.rating, i18n?.language ?? "en")}`}
+              label={t("game.share.options.rating")}
+            />
+          )}
+          {visible.achievements && data.achievements && (
+            <Stat
+              m={m}
+              value={`${data.achievements.obtained}/${data.achievements.total}`}
+              label={t("game.share.card.achievements")}
+            />
+          )}
+          {visible.platforms && (
+            <PlatformsStat
+              m={m}
+              icons={data.platformIcons}
+              label={t("game.share.card.platforms")}
+            />
+          )}
+        </div>
+      )}
+      {data.statusLabel && <StatusRow m={m} label={data.statusLabel} />}
+    </div>
+  );
+}
+
 /**
  * With no wide art the cover is all there is. Drawn sharp and enlarged it repeats
  * the cover (and its lettering) right behind the real one, so it is blurred into
@@ -682,33 +825,63 @@ const COVER_WASH: CSSProperties = {
 function Backdrop({
   data,
   format,
+  imageUrl,
+  photoSrc,
 }: {
   data: GameShareData;
   format: ShareCardFormat;
+  imageUrl?: string;
+  /** The person's own photo, drawn instead of the game's art. */
+  photoSrc?: string | null;
 }) {
+  const frameStyle = useRecapArtFrameStyle();
   const story = format === "story";
+  const post = format === "post";
 
-  const area: CSSProperties = story
-    ? { left: 0, top: 0, width: 1080, height: 1260 }
-    : { left: 0, top: 0, width: 1000, height: 900 };
-  const fade = story
-    ? `linear-gradient(180deg, ${veil(CANVAS, 55)} 0%, ${veil(CANVAS, 10)} 18%, ${veil(CANVAS, 35)} 50%, ${CANVAS} 100%)`
-    : `linear-gradient(90deg, ${veil(CANVAS, 25)} 0%, ${veil(CANVAS, 60)} 55%, ${CANVAS} 100%)`;
+  const size = story
+    ? { width: 1080, height: 1260 }
+    : post
+      ? { width: 1200, height: 900 }
+      : { width: 1000, height: 900 };
+  const area: CSSProperties = { left: 0, top: 0, ...size };
+  const fade =
+    story || post
+      ? `linear-gradient(180deg, ${veil(CANVAS, 55)} 0%, ${veil(CANVAS, 10)} 18%, ${veil(CANVAS, 35)} 50%, ${CANVAS} 100%)`
+      : `linear-gradient(90deg, ${veil(CANVAS, 25)} 0%, ${veil(CANVAS, 60)} 55%, ${CANVAS} 100%)`;
 
   return (
     <>
       <div style={{ position: "absolute", overflow: "hidden", ...area }}>
-        <RecapBackdrop
-          game={data.game}
-          style={getRecapBackdropUrl(data.game) ? undefined : COVER_WASH}
-        />
+        {photoSrc ? (
+          <img
+            src={photoSrc}
+            alt={""}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              ...frameStyle,
+            }}
+          />
+        ) : (
+          <RecapBackdrop
+            game={data.game}
+            imageUrl={imageUrl}
+            style={
+              imageUrl || getRecapBackdropUrl(data.game)
+                ? undefined
+                : COVER_WASH
+            }
+          />
+        )}
       </div>
       <div
         style={{
           position: "absolute",
           ...area,
-          width: story ? 1080 : 1002,
-          height: story ? 1262 : 900,
+          // A hair past the art, so no edge of it shows through.
+          width: size.width + (format === "feed" ? 2 : 0),
+          height: size.height + (format === "feed" ? 0 : 2),
           backgroundImage: fade,
         }}
       />
@@ -722,6 +895,12 @@ export interface GameShareCardProps {
   blocks: GameShareBlocks;
   format: ShareCardFormat;
   background: GameShareBackground;
+  style?: GameShareStyle;
+  accent?: RecapAccent;
+  /** Official image picked for the backdrop; the game's own art otherwise. */
+  imageUrl?: string;
+  /** Data URL of the person's photo, for the `photo` background. */
+  photoSrc?: string | null;
 }
 
 type Props = GameShareCardProps;
@@ -731,29 +910,68 @@ type Props = GameShareCardProps;
  * and export that node with `exportCardImage`.
  */
 export function GameShareCard(props: Props): ReactNode {
-  const { data, blocks, format, background } = props;
+  const {
+    data,
+    blocks,
+    format,
+    background,
+    style = "classic",
+    accent = "brand",
+    imageUrl,
+    photoSrc,
+  } = props;
   const visible = getVisibleBlocks(data, blocks);
   const transparent = background === "transparent";
+  const photo = background === "photo" ? photoSrc : null;
+  // The headline cannot be drawn without a playtime.
+  const hours = style === "hours" && data.playtimeHours != null;
 
   return (
     <ThemeScope
       data-testid={"game-share-card-scope"}
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        overflow: "hidden",
-        fontFamily: GAME_SHARE_FONT_FAMILY,
-        color: INK,
-        backgroundColor: transparent ? undefined : CANVAS,
-      }}
+      style={
+        {
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          overflow: "hidden",
+          fontFamily: GAME_SHARE_FONT_FAMILY,
+          color: INK,
+          backgroundColor: transparent ? undefined : CANVAS,
+          ...(accent !== "brand" && {
+            "--gn-share-accent": RECAP_ACCENTS[accent],
+          }),
+        } as CSSProperties
+      }
     >
       <GameShareFonts />
-      {background === "art" && <Backdrop data={data} format={format} />}
-      {format === "story" ? (
-        <StoryCard {...props} visible={visible} />
+      {style === "desktop" ? (
+        <GameShareDesktopCard
+          data={data}
+          visible={visible}
+          format={format}
+          accent={RECAP_ACCENTS[accent]}
+          imageUrl={imageUrl}
+          photoSrc={photo}
+        />
       ) : (
-        <FeedCard {...props} visible={visible} />
+        <>
+          {(background === "art" || photo) && (
+            <Backdrop
+              data={data}
+              format={format}
+              imageUrl={imageUrl}
+              photoSrc={photo}
+            />
+          )}
+          {hours ? (
+            <HoursCard {...props} visible={visible} />
+          ) : format !== "feed" ? (
+            <StoryCard {...props} visible={visible} />
+          ) : (
+            <FeedCard {...props} visible={visible} />
+          )}
+        </>
       )}
     </ThemeScope>
   );

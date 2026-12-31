@@ -1,7 +1,7 @@
 import { AppPage } from "@/components/general/AppPage";
 import { useTranslation } from "@repo/locales";
 import { useSearchParameters } from "@/components/general/hooks/useSearchParameters";
-import { DailyPlayView, isDailyMode } from "@repo/ui";
+import { DailyPlayView, isDailyMode, TitleDailyIcon } from "@repo/ui";
 import { Redirect } from "react-router-dom";
 import { getTabAwareHref } from "@/util/getTabAwareHref";
 
@@ -19,7 +19,7 @@ const DailyPlayPage = ({ mode }: Props) => {
   }
 
   return (
-    <AppPage title={t("navigation.daily")}>
+    <AppPage titleIcon={TitleDailyIcon} title={t("navigation.daily")}>
       <DailyPlayView mode={mode} puzzleId={puzzleId} />
     </AppPage>
   );

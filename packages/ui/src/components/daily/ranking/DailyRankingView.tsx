@@ -26,7 +26,10 @@ import {
   useInfiniteDailyRanking,
 } from "#@/components/daily/ranking/useInfiniteDailyRanking";
 import { DailyErrorState } from "#@/components/daily/view/DailyErrorState";
-import type { DailyMode } from "#@/components/daily/util/dailyModes";
+import {
+  DAILY_MODES,
+  type DailyMode,
+} from "#@/components/daily/util/dailyModes";
 import { cn } from "#@/util/cn";
 import { Link } from "#@/util/link";
 
@@ -89,6 +92,22 @@ const DailyRankingView = ({ initialFilters, withHeader = true }: Props) => {
   const viewer = first?.viewer ?? null;
   const totalPlayers = first?.totalPlayers ?? 0;
   const pinViewer = viewer != null && viewer.position > loadedCount;
+  // Leaders among the players on screen, for the points bar and mode highlights.
+  const leaderPoints = Math.max(0, ...rows.map((row) => row.points));
+  const bestModePoints = Object.fromEntries(
+    DAILY_MODES.map((dailyMode) => [
+      dailyMode,
+      Math.max(
+        0,
+        ...rows.map(
+          (row) =>
+            (row.modePoints as Partial<Record<DailyMode, number>> | undefined)?.[
+              dailyMode
+            ] ?? 0,
+        ),
+      ),
+    ]),
+  );
 
   const modeName = (mode: DailyMode) => t(`daily.modes.${mode}.name`);
   const subtitle = filters.mode
@@ -158,7 +177,13 @@ const DailyRankingView = ({ initialFilters, withHeader = true }: Props) => {
         <IconBookmark size={14} aria-hidden />
         {t("daily.ranking.yourPosition")}
       </span>
-      <DailyRankingRow row={viewer} mode={filters.mode} isViewer />
+      <DailyRankingRow
+        row={viewer}
+        mode={filters.mode}
+        isViewer
+        leaderPoints={leaderPoints}
+        bestModePoints={bestModePoints}
+      />
     </div>
   );
 
@@ -201,6 +226,8 @@ const DailyRankingView = ({ initialFilters, withHeader = true }: Props) => {
               row={row}
               mode={filters.mode}
               isViewer={!pinViewer && row.userId === viewer?.userId}
+              leaderPoints={leaderPoints}
+              bestModePoints={bestModePoints}
             />
           ))}
           {totalPlayers <= FEW_PLAYERS && (

@@ -115,9 +115,9 @@
   outline-offset: -2px;
 }
 
-/* Xbox draws its header icon buttons round. */
+/* header icon buttons share the rounded square of the navigation items */
 .header :is(a, button):has(> svg:only-child) {
-  border-radius: 9999px;
+  border-radius: var(--gn-radius);
 }
 
 .header :is(button, a)[data-variant="filled"]:focus-visible {

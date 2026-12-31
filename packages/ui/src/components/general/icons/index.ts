@@ -3,3 +3,4 @@
  */
 
 export * from "./nav/index";
+export * from "./title/index";

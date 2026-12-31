@@ -1,6 +1,6 @@
 import { useTranslation } from "@repo/locales";
 import { AppPage } from "@/components/general/AppPage.tsx";
-import { ExploreView, type ExploreViewValue } from "@repo/ui";
+import { ExploreView, type ExploreViewValue, TitleExploreIcon } from "@repo/ui";
 import { IonRefresher, IonRefresherContent } from "@ionic/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { StatisticsRankingsRequestDto } from "@repo/wrapper/server";
@@ -14,7 +14,7 @@ const ExploreGamesPage = () => {
   });
 
   return (
-    <AppPage title={t("navigation.explore")} withBackButton>
+    <AppPage titleIcon={TitleExploreIcon} title={t("navigation.explore")} withBackButton>
       <IonRefresher
         slot={"fixed"}
         onIonRefresh={async (evt) => {

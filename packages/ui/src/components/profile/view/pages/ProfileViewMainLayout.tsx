@@ -7,7 +7,9 @@ export interface ProfileViewMainLayoutProps {
   favorites: ReactNode;
   captures: ReactNode;
   journal: ReactNode;
+  /** Reviews and recent activity. */
   highlights: ReactNode;
+  achievements: ReactNode;
   footer: ReactNode;
 }
 
@@ -17,6 +19,7 @@ const ProfileViewMainLayout = ({
   captures,
   journal,
   highlights,
+  achievements,
   footer,
 }: ProfileViewMainLayoutProps) => (
   <>
@@ -24,7 +27,10 @@ const ProfileViewMainLayout = ({
     {favorites}
     {captures}
     {journal}
-    {highlights}
+    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      {highlights}
+      {achievements}
+    </div>
     {footer}
   </>
 );

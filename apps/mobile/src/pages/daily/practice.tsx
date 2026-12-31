@@ -1,7 +1,7 @@
 import { AppPage } from "@/components/general/AppPage";
 import { useTranslation } from "@repo/locales";
 import { getTabAwareHref } from "@/util/getTabAwareHref";
-import { DailyPracticeView, isDailyPracticeMode } from "@repo/ui";
+import { DailyPracticeView, isDailyPracticeMode, TitleDailyIcon } from "@repo/ui";
 import { Redirect } from "react-router-dom";
 
 interface Props {
@@ -16,7 +16,7 @@ const DailyPracticePage = ({ mode }: Props) => {
   }
 
   return (
-    <AppPage title={t("navigation.daily")}>
+    <AppPage titleIcon={TitleDailyIcon} title={t("navigation.daily")}>
       <DailyPracticeView mode={mode} />
     </AppPage>
   );

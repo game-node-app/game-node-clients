@@ -1,5 +1,6 @@
 import { Box, Button, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
+import { TitlePremiumIcon } from "@repo/ui";
 import { useSupporterEntryHref, useSupporterOffers } from "@repo/ui";
 import Link from "next/link";
 import type { MouseEvent } from "react";
@@ -59,7 +60,10 @@ const PremiumHero = () => {
 
       <div className={`${premiumStyles.container} ${styles.heroInner}`}>
         <div className={styles.heroCopy}>
-          <p className={premiumStyles.eyebrow}>{t("premium.hero.eyebrow")}</p>
+          <p className={`${premiumStyles.eyebrow} flex items-center gap-2`}>
+            <TitlePremiumIcon size={24} />
+            {t("premium.hero.eyebrow")}
+          </p>
           <Title order={1} id="premium-hero-title" className={styles.heroTitle}>
             <span>{t("premium.hero.titleStart")}</span>
             <span className={styles.heroTitleAccent}>

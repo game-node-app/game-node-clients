@@ -27,7 +27,7 @@
   padding-bottom: 8px;
 }
 
-/* Panel header: the guide's plain heading and round console buttons. */
+/* Panel header: the guide's plain heading and square console buttons. */
 .skin > div > div:first-child {
   gap: 2px;
   padding: 12px 8px 8px 16px;
@@ -40,7 +40,7 @@
 }
 
 .skin > div > div:first-child > :global(.mantine-UnstyledButton-root) {
-  border-radius: 999px;
+  border-radius: var(--gn-radius);
 }
 
 .skin > div > div:first-child > :global(.mantine-UnstyledButton-root):hover {

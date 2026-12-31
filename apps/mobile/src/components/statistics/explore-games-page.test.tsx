@@ -59,6 +59,8 @@ vi.mock("@repo/ui", async () => ({
   ...(await import(
     "../../../../../packages/ui/src/components/explore/util/exploreValue"
   )),
+  PageHeading: (props: { title: string }) => <h1>{props.title}</h1>,
+  TitleExploreIcon: () => null,
   ExploreView: (props: {
     value: { period: string; criteria?: Record<string, number[]> };
     onChange: (value: {

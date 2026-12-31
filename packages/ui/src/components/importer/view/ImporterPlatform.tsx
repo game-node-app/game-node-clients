@@ -127,6 +127,7 @@ const ImporterPlatform = ({ type, name, iconName, connection }: Props) => {
               src={getServerStoredIcon(iconName ?? type.valueOf())}
               w={32}
               h={32}
+              fit="contain"
             />
           </Box>
           <Stack gap={6} className={"min-w-0 flex-1 items-start"}>

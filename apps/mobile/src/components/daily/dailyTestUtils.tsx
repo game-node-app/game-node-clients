@@ -17,8 +17,13 @@ setProjectContext({
   searchUrl: "http://search.test",
 });
 
-/** Mantine reads media queries; jsdom has none. */
+/** Mantine reads media queries and element sizes; jsdom has neither. */
 export function stubMatchMedia() {
+  window.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
   window.matchMedia = (query: string) =>
     ({
       matches: false,

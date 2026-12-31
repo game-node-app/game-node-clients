@@ -1,6 +1,6 @@
 import { AppPage } from "@/components/general/AppPage.tsx";
 import { useTranslation } from "@repo/locales";
-import { CollectionEntryDetailView, ImageSize, useUserProfile } from "@repo/ui";
+import { CollectionEntryDetailView, ImageSize, useUserProfile, TitleLibraryIcon } from "@repo/ui";
 
 interface Props {
   userId: string;
@@ -13,6 +13,7 @@ const CollectionEntryDetailPage = ({ userId, collectionEntryId }: Props) => {
 
   return (
     <AppPage
+      titleIcon={TitleLibraryIcon}
       title={t("navigation.library")}
       withSearch
       contentProps={{ className: "pb-6" }}

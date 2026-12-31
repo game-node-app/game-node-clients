@@ -8,6 +8,8 @@ import {
   useUserProfile,
 } from "#@/components";
 import { useViewportHeight } from "#@/components/general/hooks/useViewportHeight";
+import { TitleWrappedIcon } from "#@/components/general/icons/title/TitleWrappedIcon";
+import { HeadingIcon } from "#@/components/general/HeadingIcon";
 import { RecapStoreSync } from "#@/components/recap/RecapStoreSync";
 import { RecapCardPreview } from "#@/components/wrapped/card/RecapCardPreview";
 import { RecapAuraCard } from "#@/components/wrapped/card/RecapAuraCard";
@@ -879,7 +881,12 @@ const WrappedRecapScreen = ({
     return (
       <div className={"flex flex-col w-full gap-3"}>
         <RecapCardFonts />
-        {!sheetOpen && <Title order={2}>{t("mobile.wrapped.title")}</Title>}
+        {!sheetOpen && (
+          <Group gap={10} wrap={"nowrap"} align={"center"}>
+            <HeadingIcon icon={TitleWrappedIcon} size={28} />
+            <Title order={2}>{t("mobile.wrapped.title")}</Title>
+          </Group>
+        )}
         {periodControl("w-full")}
 
         <div
@@ -1064,7 +1071,10 @@ const WrappedRecapScreen = ({
           fits && !isConsole && "[@media(max-width:1599px)]:pr-28",
         )}
       >
-        <Title order={2}>{t("mobile.wrapped.title")}</Title>
+        <Group gap={10} wrap={"nowrap"} align={"center"}>
+          <HeadingIcon icon={TitleWrappedIcon} size={32} />
+          <Title order={2}>{t("mobile.wrapped.title")}</Title>
+        </Group>
         {periodControl("w-full sm:w-72")}
       </div>
 

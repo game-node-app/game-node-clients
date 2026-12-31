@@ -3,6 +3,7 @@ import { AppShell, Container, useMantineTheme } from "@mantine/core";
 import GlobalShellHeader from "@/components/general/shell/header/GlobalShellHeader";
 import { useDisclosure, useMediaQuery, useWindowEvent } from "@mantine/hooks";
 import GlobalShellFooter from "@/components/general/shell/GlobalShellFooter";
+import { ShellBackground } from "@/components/general/shell/ShellBackground";
 import { Dock } from "@/components/general/shell/navbar/Dock";
 import { useRouter } from "next/router";
 import { cn, useAppExperience } from "@repo/ui";
@@ -127,6 +128,7 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
           : "transition-[padding-inline-start]",
       }}
     >
+      <ShellBackground />
       <AppShell.Header>
         {isConsole ? (
           <GlobalShellConsoleHeader />
@@ -194,11 +196,12 @@ const GlobalAppShell = ({ children }: { children: React.ReactNode }) => {
       <AppShell.Footer
         pos={"static"}
         // The Wrapped editor fills the window on wide screens.
-        className={
-          pathname === "/wrapped"
-            ? "[@media(min-width:80em)]:hidden"
-            : undefined
-        }
+        // The `alt` layout starts the footer after the Dock column: paint it
+        // to the window edge and keep only its content clear of the Dock.
+        className={cn(
+          "!ms-0 ps-[var(--app-shell-navbar-offset,0px)]",
+          pathname === "/wrapped" && "[@media(min-width:80em)]:hidden",
+        )}
         data-xbox-focus-scope={isConsole ? "true" : undefined}
       >
         <GlobalShellFooter />

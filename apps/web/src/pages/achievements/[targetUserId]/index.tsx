@@ -1,7 +1,7 @@
 import React from "react";
 import { useRouter } from "next/router";
 import { Stack } from "@mantine/core";
-import { JournalObtainedAchievementsView } from "@repo/ui";
+import { JournalObtainedAchievementsView, PageHeading, TitleAchievementsIcon } from "@repo/ui";
 import { useTranslation } from "@repo/locales";
 import { ProfileOpenGraph } from "@/components/general/ProfileOpenGraph";
 import { getSeoProfileProps, SeoProfileProps } from "@/util/seo";
@@ -25,6 +25,10 @@ const JournalAchievementsPage = ({ seoProfile }: SeoProfileProps) => {
         description={t("seo.profile.description", {
           username: seoProfile?.username,
         })}
+      />
+      <PageHeading
+        icon={TitleAchievementsIcon}
+        title={t("navigation.achievements")}
       />
       <JournalObtainedAchievementsView
         userId={targetUserId as string}

@@ -47,6 +47,7 @@ const ProfileUserInfoConnections = ({ userId, iconOnly = false }: Props) => {
               alt={""}
               w={20}
               h={20}
+              fit="contain"
             />
           );
           const className =
@@ -94,6 +95,7 @@ const ProfileUserInfoConnections = ({ userId, iconOnly = false }: Props) => {
               alt={name}
               w={18}
               h={18}
+              fit="contain"
             />
             <Text component="span" size="sm" fw={600} className="shrink-0">
               {name}

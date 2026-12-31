@@ -2085,7 +2085,15 @@
       "streakOne": "{{count}}-day streak · {{finished}} of {{total}} today",
       "wonTime": "Solved in {{time}} · see result",
       "wordsFound": "In progress · {{attempts}} words found",
-      "levels": "3 difficulties"
+      "levels": "3 difficulties",
+      "today": "Today",
+      "games": "{{count}} games",
+      "tabs": {
+        "today": "Today",
+        "duels": "Duels",
+        "practice": "Practice",
+        "community": "Community"
+      }
     },
     "howToPlay": {
       "button": "How to play",
@@ -2299,7 +2307,8 @@
       "unavailable": {
         "title": "Practice is unavailable right now",
         "description": "Try again in a few minutes."
-      }
+      },
+      "train": "Practice"
     },
     "widget": {
       "eyebrow": "GAMENODE DAILY",
@@ -2335,7 +2344,8 @@
       },
       "judge": "Judge yesterday's answers",
       "choose": "Pick the answer you'd be ashamed of",
-      "or": "or"
+      "or": "or",
+      "answer": "Answer"
     },
     "duel": {
       "title": "Word search duel",
@@ -2524,7 +2534,15 @@
     "pasteInstructions": "You may now paste the error details when reporting the issue.",
     "reportPrompt": "Please let us know about this error by sending us a message via",
     "showDetails": "Show details",
-    "unexpected": "An unexpected error has occurred while loading this page"
+    "unexpected": "An unexpected error has occurred while loading this page",
+    "toast": {
+      "title": "Something went wrong",
+      "sessionTitle": "Your session ended",
+      "sessionMessage": "Sign in again to continue.",
+      "signIn": "Sign in",
+      "offlineTitle": "No connection",
+      "offlineMessage": "Check your internet and try again."
+    }
   },
   "events": {
     "card": {
@@ -2906,23 +2924,26 @@
         "downloadImage": "Download image"
       },
       "backgrounds": {
+        "photo": "Photo",
         "art": "Game art",
         "plain": "Plain",
         "transparent": "Transparent"
       },
       "card": {
+        "hoursCaption": "played",
         "achievements": "achievements",
         "platforms": "platforms",
         "playtime": "played"
       },
       "formats": {
+        "post": "X",
         "feed": "Feed",
         "story": "Story"
       },
       "messages": {
         "generateFailed": "Failed to generate final image.",
         "linkCopied": "Link copied to clipboard",
-        "saved": "Image saved to Documents!"
+        "saved": "Image saved to your gallery, in DCIM/GameNode."
       },
       "myReview": "My review of this game",
       "options": {
@@ -2933,7 +2954,13 @@
       },
       "previewLabel": "Preview of the {{name}} share image",
       "recentlyPlayed": "These are my recently played games!",
+      "styles": {
+        "classic": "Classic",
+        "hours": "Hours",
+        "desktop": "Desktop 2000"
+      },
       "sections": {
+        "style": "Style",
         "background": "Background",
         "format": "Format",
         "onCard": "On the card"
@@ -3774,12 +3801,12 @@
       },
       "hero": {
         "eyebrow": {
-          "recentlyPlayed": "Recently played · Library ({{count}}) →",
-          "recentlyPlayedNoCount": "Recently played · Library →",
-          "playingNow": "Playing now · Library ({{count}}) →",
-          "playingNowNoCount": "Playing now · Library →",
-          "trending": "Trending now · Library ({{count}}) →",
-          "trendingNoCount": "Trending now · Library →"
+          "recentlyPlayed": "Recently played · Library ({{count}})",
+          "recentlyPlayedNoCount": "Recently played · Library",
+          "playingNow": "Playing now · Library ({{count}})",
+          "playingNowNoCount": "Playing now · Library",
+          "trending": "Trending now · Library ({{count}})",
+          "trendingNoCount": "Trending now · Library"
         },
         "meta": {
           "hours": "{{hours}} h played",

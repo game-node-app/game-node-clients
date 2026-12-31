@@ -1,4 +1,5 @@
 import {
+  GameShareAccents,
   GameShareSegmented,
   GameShareToggleChip,
 } from "#@/components/game/share/GameShareControls";
@@ -7,9 +8,11 @@ import { loadGameShareFonts } from "#@/components/game/share/GameShareFonts";
 import {
   DEFAULT_GAME_SHARE_BLOCKS,
   GAME_SHARE_BLOCKS,
+  GAME_SHARE_STYLES,
   type GameShareBackground,
   type GameShareBlock,
   type GameShareBlocks,
+  type GameShareStyle,
   getAvailableBlocks,
 } from "#@/components/game/share/gameShareModel";
 import { useGameShareData } from "#@/components/game/share/useGameShareData";
@@ -19,13 +22,37 @@ import {
   SHARE_CARD_FORMATS,
   type ShareCardFormat,
 } from "#@/components/wrapped/card/recapCardFormats";
+import {
+  RecapArtFrameContext,
+  type RecapArtFrame,
+} from "#@/components/wrapped/card/recapArtFrame";
+import { getRecapBackdropImages } from "#@/components/wrapped/card/recapBackdropImages";
+import { loadRecapFonts } from "#@/components/wrapped/card/RecapCardFonts";
+import { type RecapAccent } from "#@/components/wrapped/card/recapCustomization";
+import { useRecapArtDrag } from "#@/components/wrapped/hooks/useRecapArtDrag";
+import {
+  BackdropGallery,
+  FrameFields,
+  ImageAdjustments,
+  MediaDropzone,
+  MediaRow,
+} from "#@/components/wrapped/RecapBackgroundControl";
 import { exportCardImage } from "#@/components/wrapped/util/exportCardImage";
+import { loadRecapPhoto } from "#@/components/wrapped/util/recapPhoto";
 import { useSaveFile, useShareFile, useShareText } from "#@/context";
 import { cn, createErrorNotification } from "#@/util";
-import { ActionIcon, Button, Skeleton, Text } from "@mantine/core";
+import {
+  ActionIcon,
+  Button,
+  Skeleton,
+  Stack,
+  Text,
+  Tooltip,
+  UnstyledButton,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "@repo/locales";
-import { IconX } from "@tabler/icons-react";
+import { IconDownload, IconLink, IconPhoto, IconX } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 
@@ -39,10 +66,9 @@ export interface GameShareViewProps {
 /** Tallest the preview gets: it fits the desktop stage or one phone screen. */
 const PREVIEW_MAX_HEIGHT = { desktop: 576, compact: 422.4 } as const;
 
-/** Some themes set labels in tracked capitals; let them wrap instead of clipping. */
-const SECONDARY_ACTION_CLASSES = {
-  label: "whitespace-normal text-center leading-tight py-1",
-} as const;
+const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
+/** Width of a style's miniature, in pixels, per format. */
+const THUMB_WIDTH = { story: 76, feed: 112, post: 90 } as const;
 
 const CHECKERBOARD =
   "repeating-conic-gradient(var(--gn-paper-1) 0% 25%, var(--gn-paper-2) 0% 50%) 0 0 / 24px 24px";
@@ -77,9 +103,72 @@ export function GameShareView({
     DEFAULT_GAME_SHARE_BLOCKS,
   );
 
+  const [chosenStyle, setChosenStyle] = useState<GameShareStyle | null>(null);
+  const [accent, setAccent] = useState<RecapAccent>("brand");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [photoSrc, setPhotoSrc] = useState<string | null>(null);
+  const [artFrame, setArtFrame] = useState<RecapArtFrame | null>(null);
+
   const availableBlocks = getAvailableBlocks(data);
+  // The headline style needs a playtime, and leads with it once there is one.
+  const styles = GAME_SHARE_STYLES.filter(
+    (key) => key !== "hours" || availableBlocks.playtime,
+  );
+  const style: GameShareStyle =
+    chosenStyle && styles.includes(chosenStyle)
+      ? chosenStyle
+      : availableBlocks.playtime
+        ? "hours"
+        : "classic";
+  // The desktop always has a picture, so the flat backgrounds do not apply.
+  const backgrounds: GameShareBackground[] =
+    style === "desktop"
+      ? ["art", "photo"]
+      : ["art", "photo", "plain", "transparent"];
+  const activeBackground = backgrounds.includes(background)
+    ? background
+    : "art";
   const switchableBlocks = GAME_SHARE_BLOCKS.filter(
-    (block) => availableBlocks[block],
+    (block) =>
+      availableBlocks[block] && !(style === "hours" && block === "playtime"),
+  );
+  // Switched-off playtime would leave the headline style without its headline.
+  const cardBlocks = style === "hours" ? { ...blocks, playtime: true } : blocks;
+
+  const images = getRecapBackdropImages(data.game);
+  const activeImage = images.some((image) => image.url === imageUrl)
+    ? imageUrl!
+    : undefined;
+  const framable =
+    activeBackground === "art" || (activeBackground === "photo" && !!photoSrc);
+  const drag = useRecapArtDrag(artFrame, setArtFrame);
+
+  const photoMutation = useMutation({
+    mutationFn: (file: File) => loadRecapPhoto(file),
+    onSuccess: (url) => {
+      setPhotoSrc(url);
+      setArtFrame(null);
+    },
+    onError: () =>
+      createErrorNotification(new Error(t("mobile.wrapped.photo.error"))),
+  });
+
+  const renderCard = (
+    target: GameShareStyle,
+    targetBlocks: GameShareBlocks = cardBlocks,
+  ) => (
+    <RecapArtFrameContext.Provider value={artFrame}>
+      <GameShareCard
+        data={data}
+        blocks={targetBlocks}
+        format={format}
+        background={activeBackground}
+        style={target}
+        accent={accent}
+        imageUrl={activeImage}
+        photoSrc={photoSrc}
+      />
+    </RecapArtFrameContext.Provider>
   );
 
   const exportImage = async () => {
@@ -91,7 +180,12 @@ export function GameShareView({
     return exportCardImage(node, format, {
       type: "image/png",
       filenamePrefix: `gamenode-game-${gameId}`,
-      loadFonts: loadGameShareFonts,
+      loadFonts:
+        style === "desktop"
+          ? async () => {
+              await Promise.all([loadGameShareFonts(), loadRecapFonts()]);
+            }
+          : loadGameShareFonts,
     });
   };
 
@@ -159,19 +253,17 @@ export function GameShareView({
       // must not change underneath it.
       disabled={pending}
       className={compact ? undefined : "bg-body"}
-      options={SHARE_CARD_FORMATS.map(
-        (key) => ({
-          value: key,
-          label: (
-            <>
-              <span>{t(`game.share.formats.${key}`)}</span>
-              <span className={"text-[11px] font-normal text-muted"}>
-                {`${RECAP_CARD_FORMATS[key].width}×${RECAP_CARD_FORMATS[key].height}`}
-              </span>
-            </>
-          ),
-        }),
-      )}
+      options={SHARE_CARD_FORMATS.map((key) => ({
+        value: key,
+        label: (
+          <>
+            <span>{t(`game.share.formats.${key}`)}</span>
+            <span className={"text-[11px] font-normal text-muted"}>
+              {`${RECAP_CARD_FORMATS[key].width}×${RECAP_CARD_FORMATS[key].height}`}
+            </span>
+          </>
+        ),
+      }))}
     />
   );
 
@@ -179,7 +271,13 @@ export function GameShareView({
     <div
       role={"img"}
       aria-label={t("game.share.previewLabel", { name: data.name })}
-      className={"flex w-full justify-center"}
+      className={cn(
+        "flex w-full justify-center",
+        framable && "cursor-grab select-none active:cursor-grabbing",
+        framable && !compact && "touch-none",
+      )}
+      // On a phone the screen scrolls under the finger: the sliders frame there.
+      {...(framable && !compact && drag)}
     >
       {data.game ? (
         <RecapCardPreview
@@ -193,16 +291,12 @@ export function GameShareView({
             borderRadius: compact ? 9 : 12,
             border: "1px solid var(--gn-line)",
             boxSizing: "content-box",
-            background: background === "transparent" ? CHECKERBOARD : undefined,
+            background:
+              activeBackground === "transparent" ? CHECKERBOARD : undefined,
           }}
           testId={"game-share-card"}
         >
-          <GameShareCard
-            data={data}
-            blocks={blocks}
-            format={format}
-            background={background}
-          />
+          {renderCard(style)}
         </RecapCardPreview>
       ) : (
         <Skeleton
@@ -213,6 +307,90 @@ export function GameShareView({
         />
       )}
     </div>
+  );
+
+  const sectionTitle = (id: string, label: string) => (
+    <Text
+      id={`${titleId}-${id}`}
+      className={"text-[13px] font-semibold text-subtle"}
+    >
+      {label}
+    </Text>
+  );
+
+  const size = RECAP_CARD_FORMATS[format];
+  const thumbScale = THUMB_WIDTH[format] / size.width;
+
+  const styleControl = data.game && styles.length > 1 && (
+    <section
+      aria-labelledby={`${titleId}-style`}
+      className={"flex w-full flex-col gap-2.5"}
+    >
+      {sectionTitle("style", t("game.share.sections.style"))}
+      <div role={"radiogroup"} className={"flex gap-3 overflow-x-auto p-0.5"}>
+        {styles.map((key) => (
+          <UnstyledButton
+            key={key}
+            role={"radio"}
+            aria-checked={key === style}
+            aria-label={t(`game.share.styles.${key}`)}
+            disabled={pending}
+            onClick={() => setChosenStyle(key)}
+            className={"flex shrink-0 flex-col items-center gap-1.5"}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "pointer-events-none block overflow-hidden rounded-md",
+                key === style ? "ring-2 ring-brand" : "ring-1 ring-line",
+              )}
+              style={{
+                width: THUMB_WIDTH[format],
+                height: size.height * thumbScale,
+              }}
+            >
+              <span
+                className={"block"}
+                style={{
+                  width: size.width,
+                  height: size.height,
+                  transform: `scale(${thumbScale})`,
+                  transformOrigin: "top left",
+                }}
+              >
+                {renderCard(
+                  key,
+                  key === "hours" ? { ...blocks, playtime: true } : blocks,
+                )}
+              </span>
+            </span>
+            <span
+              className={cn(
+                "text-xs",
+                key === style ? "font-semibold text-emphasis" : "text-subtle",
+              )}
+            >
+              {t(`game.share.styles.${key}`)}
+            </span>
+          </UnstyledButton>
+        ))}
+      </div>
+    </section>
+  );
+
+  const accentControl = (
+    <section
+      aria-labelledby={`${titleId}-accent`}
+      className={"flex w-full flex-col gap-2.5"}
+    >
+      {sectionTitle("accent", t("mobile.wrapped.custom.accent"))}
+      <GameShareAccents
+        value={accent}
+        onChange={setAccent}
+        label={t("mobile.wrapped.custom.accent")}
+        getLabel={(key) => t(`mobile.wrapped.custom.accents.${key}`)}
+      />
+    </section>
   );
 
   const onCard = switchableBlocks.length > 0 && (
@@ -242,37 +420,82 @@ export function GameShareView({
     </section>
   );
 
+  const frameControl = framable && (
+    <ImageAdjustments>
+      <FrameFields value={artFrame} onChange={setArtFrame} />
+    </ImageAdjustments>
+  );
+
   const backgroundControl = (
     <section
       aria-labelledby={`${titleId}-background`}
       className={"flex w-full flex-col gap-2.5"}
     >
-      <Text
-        id={`${titleId}-background`}
-        className={"text-[13px] font-semibold text-subtle"}
-      >
-        {t("game.share.sections.background")}
-      </Text>
+      {sectionTitle("background", t("game.share.sections.background"))}
       <GameShareSegmented
         ariaLabel={t("game.share.sections.background")}
-        value={background}
-        onChange={setBackground}
-        options={[
-          { value: "art", label: t("game.share.backgrounds.art") },
-          { value: "plain", label: t("game.share.backgrounds.plain") },
-          {
-            value: "transparent",
-            label: t("game.share.backgrounds.transparent"),
-          },
-        ]}
+        value={activeBackground}
+        onChange={(next) => {
+          setBackground(next);
+          setArtFrame(null);
+        }}
+        disabled={pending}
+        options={backgrounds.map((value) => ({
+          value,
+          label: t(`game.share.backgrounds.${value}`),
+        }))}
       />
+      <Stack gap={"md"}>
+        {activeBackground === "art" && images.length > 1 && (
+          <BackdropGallery
+            label={t("mobile.wrapped.background.images")}
+            images={images}
+            selected={activeImage ?? images[0]?.url}
+            getImageLabel={(number) =>
+              t("mobile.wrapped.background.imageOption", { number })
+            }
+            onSelect={(url) => {
+              setImageUrl(url);
+              setArtFrame(null);
+            }}
+          />
+        )}
+        {activeBackground === "photo" &&
+          (photoSrc ? (
+            <MediaRow
+              accept={PHOTO_ACCEPT}
+              preview={
+                <img
+                  src={photoSrc}
+                  alt={""}
+                  className={"h-full w-full object-cover"}
+                />
+              }
+              replaceLabel={t("mobile.wrapped.media.replace")}
+              removeLabel={t("mobile.wrapped.photo.remove")}
+              loading={photoMutation.isPending}
+              onPick={(file) => photoMutation.mutate(file)}
+              onRemove={() => setPhotoSrc(null)}
+            />
+          ) : (
+            <MediaDropzone
+              accept={PHOTO_ACCEPT}
+              icon={<IconPhoto size={24} aria-hidden />}
+              title={t("mobile.wrapped.photo.pick")}
+              hint={t("mobile.wrapped.photo.formats")}
+              loading={photoMutation.isPending}
+              onPick={(file) => photoMutation.mutate(file)}
+            />
+          ))}
+        {frameControl}
+      </Stack>
     </section>
   );
 
   const actions = (
-    <div className={"flex w-full flex-col gap-2.5"}>
+    <div className={"flex w-full gap-2.5"}>
       <Button
-        fullWidth
+        className={"min-w-0 flex-1"}
         h={48}
         radius={10}
         fw={600}
@@ -283,36 +506,30 @@ export function GameShareView({
       >
         {t("actions.share")}
       </Button>
-      <div className={"flex gap-2.5"}>
-        <Button
+      <Tooltip label={t("game.share.actions.downloadImage")}>
+        <ActionIcon
           variant={"default"}
-          className={"min-w-0 flex-1"}
-          classNames={SECONDARY_ACTION_CLASSES}
-          h={"auto"}
-          mih={48}
+          size={48}
           radius={10}
-          fw={600}
-          fz={15}
+          aria-label={t("game.share.actions.downloadImage")}
           loading={downloadMutation.isPending}
           disabled={actionsDisabled}
           onClick={() => downloadMutation.mutate()}
         >
-          {t("game.share.actions.downloadImage")}
-        </Button>
-        <Button
+          <IconDownload size={20} />
+        </ActionIcon>
+      </Tooltip>
+      <Tooltip label={t("game.share.actions.copyLink")}>
+        <ActionIcon
           variant={"default"}
-          className={"min-w-0 flex-1"}
-          classNames={SECONDARY_ACTION_CLASSES}
-          h={"auto"}
-          mih={48}
+          size={48}
           radius={10}
-          fw={600}
-          fz={15}
+          aria-label={t("game.share.actions.copyLink")}
           onClick={() => void copyLink()}
         >
-          {t("game.share.actions.copyLink")}
-        </Button>
-      </div>
+          <IconLink size={20} />
+        </ActionIcon>
+      </Tooltip>
     </div>
   );
 
@@ -357,8 +574,10 @@ export function GameShareView({
         >
           {formatSwitch}
           {preview}
-          {onCard}
+          {styleControl}
+          {accentControl}
           {backgroundControl}
+          {onCard}
         </div>
         <div
           className={
@@ -387,8 +606,8 @@ export function GameShareView({
         <div className={"w-full max-w-[300px]"}>{formatSwitch}</div>
         {preview}
       </div>
-      <div className={"flex min-w-0 shrink basis-[380px] flex-col gap-7 p-8"}>
-        <div className={"flex items-start justify-between"}>
+      <div className={"flex min-w-0 shrink basis-[380px] flex-col px-8 pt-8"}>
+        <div className={"flex items-start justify-between pb-6"}>
           <div className={"flex min-w-0 flex-col gap-1"}>
             <Text
               component={"h2"}
@@ -401,10 +620,21 @@ export function GameShareView({
           </div>
           {closeButton}
         </div>
-        {onCard}
-        {backgroundControl}
+        <div className={"flex flex-col gap-6 pb-6"}>
+          {styleControl}
+          {accentControl}
+          {backgroundControl}
+          {onCard}
+        </div>
         <div className={"min-h-0 flex-1"} />
-        {actions}
+        {/* The options scroll with the modal; the actions stay in reach. */}
+        <div
+          className={
+            "sticky bottom-0 border-0 border-t border-solid border-line bg-body pb-8 pt-4"
+          }
+        >
+          {actions}
+        </div>
       </div>
     </div>
   );

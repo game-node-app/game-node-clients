@@ -26,6 +26,7 @@ import {
   ModalComponentProps,
   RouterHookProps,
 } from "#@/util";
+import type { HeadingIconProps } from "#@/components/general/HeadingIcon";
 import { UseScrollPositionReturn } from "#@/components/general/hooks/useScrollPosition";
 import type { ExploreTrendingGamesProps } from "#@/components/explore/ExploreTrendingGames";
 import type { ExplorePeriodSelectProps } from "#@/components/explore/view/ExplorePeriodSelect";
@@ -85,6 +86,7 @@ export type UIPresenterRegistry = {
   ProfileReviewListItem: React.ComponentType<ProfileReviewListItemProps>;
   ProfileReviewListEmpty: React.ComponentType<ProfileReviewListEmptyProps>;
   McpGuideScreen: React.ComponentType<McpGuideScreenProps>;
+  HeadingIcon: React.ComponentType<HeadingIconProps>;
   BlogArticleLanguageLink: React.ComponentType<{
     href: string;
     locale: SupportedLanguage;

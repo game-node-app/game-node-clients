@@ -4,35 +4,8 @@ import type {
 } from "@/components/general/shell/navbar/dockItems";
 import { Tooltip, UnstyledButton } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
-import {
-  cn,
-  type NavIconProps,
-  NavAchievementsIcon,
-  NavAiIcon,
-  NavBlogIcon,
-  NavDailyIcon,
-  NavExploreIcon,
-  NavGuildIcon,
-  NavJournalIcon,
-  NavUserIcon,
-} from "@repo/ui";
+import { cn } from "@repo/ui";
 import Link from "next/link";
-import type { ComponentType } from "react";
-
-/**
- * Glyphs with a solid variant, drawn `filled` while active. Others (outline-only
- * nav glyphs, Tabler icons) must not get the prop: it would fill open paths.
- */
-const SOLID_ICONS = new Set<ComponentType<NavIconProps>>([
-  NavAchievementsIcon,
-  NavAiIcon,
-  NavBlogIcon,
-  NavDailyIcon,
-  NavExploreIcon,
-  NavGuildIcon,
-  NavJournalIcon,
-  NavUserIcon,
-]);
 
 const DOCK_BADGE_LABEL_KEYS: Record<
   DockBadge,
@@ -79,7 +52,7 @@ export function DockItem({ item, collapsed, active, onActivate }: Props) {
       <item.icon
         size={20}
         className={cn("shrink-0", active && "text-nav-muted")}
-        {...(SOLID_ICONS.has(item.icon) ? { filled: active } : {})}
+        filled={active}
       />
       {!collapsed && (
         <span data-slot="nav-label" className="flex-1 truncate text-left">

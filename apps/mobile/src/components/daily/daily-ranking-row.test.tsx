@@ -114,18 +114,89 @@ describe("DailyRankingRow", () => {
 });
 
 describe("DailyRankingRow medals", () => {
-  it("gives a medal to a top place only with points", () => {
-    const first = renderDaily(
-      <DailyRankingRow row={row({ position: 1 })} mode={null} />,
-    );
-    expect(first.container.querySelector("[data-medal='1']")).toBeTruthy();
-    expect(screen.queryByText("#1")).toBeNull();
-    first.unmount();
+  it("gives an accessible SVG medal to top places only with points", () => {
+    for (const position of [1, 2, 3] as const) {
+      const rendered = renderDaily(
+        <DailyRankingRow row={row({ position })} mode={null} />,
+      );
+      const medal = rendered.container.querySelector(
+        `[data-medal='${position}']`,
+      );
+      expect(medal).toBeTruthy();
+      expect(medal?.querySelector("svg")).toBeTruthy();
+      expect(screen.getByRole("img", { name: `#${position}` })).toBe(medal);
+      expect(screen.queryByText(`#${position}`)).toBeNull();
+      rendered.unmount();
+    }
 
     const empty = renderDaily(
       <DailyRankingRow row={row({ position: 3, points: 0 })} mode={null} />,
     );
     expect(empty.container.querySelector("[data-medal]")).toBeNull();
     expect(screen.getByText("#3")).toBeTruthy();
+  });
+});
+
+describe("DailyRankingRow streak flame", () => {
+  it("renders burning flames with staggered phase when streak > 0", () => {
+    const { container } = renderDaily(
+      <>
+        <DailyRankingRow
+          row={row({ position: 1, userId: "u1", currentStreak: 14 })}
+          mode={null}
+        />
+        <DailyRankingRow
+          row={row({ position: 2, userId: "u2", currentStreak: 5 })}
+          mode={null}
+        />
+      </>,
+    );
+    const burning = container.querySelectorAll("svg[data-flame='burning']");
+    // Two flames per row: card subtitle + table streak cell.
+    expect(burning).toHaveLength(4);
+    expect(container.querySelector("svg[data-flame='muted']")).toBeNull();
+
+    const delays = [...burning].map((el) =>
+      el.querySelector("animate")?.getAttribute("begin"),
+    );
+    expect(delays[0]).not.toBe(delays[2]);
+  });
+
+  it("renders a static muted flame when streak is 0 or missing", () => {
+    const zero = renderDaily(
+      <DailyRankingRow row={row({ currentStreak: 0 })} mode={null} />,
+    );
+    expect(zero.container.querySelectorAll("svg[data-flame='muted']")).toHaveLength(2);
+    expect(zero.container.querySelector("svg[data-flame='burning']")).toBeNull();
+    zero.unmount();
+
+    const missing = renderDaily(
+      <DailyRankingRow
+        row={row({ currentStreak: undefined, bestStreak: undefined })}
+        mode={"cover"}
+      />,
+    );
+    expect(
+      missing.container.querySelectorAll("svg[data-flame='muted']"),
+    ).toHaveLength(2);
+    expect(
+      missing.container.querySelector("svg[data-flame='burning']"),
+    ).toBeNull();
+  });
+});
+
+describe("DailyRankingRow hierarchy", () => {
+  it("draws the distance to the leader and highlights the best mode", () => {
+    const { container } = renderDaily(
+      <DailyRankingRow
+        row={row({ points: 25, modePoints: { cover: 20, artwork: 3 } })}
+        mode={null}
+        leaderPoints={50}
+        bestModePoints={{ cover: 20, artwork: 13 }}
+      />,
+    );
+    const bar = container.querySelector<HTMLElement>("[data-points-bar]");
+    expect(bar?.style.width).toBe("50%");
+    expect(container.querySelectorAll("[data-best]")).toHaveLength(1);
   });
 });

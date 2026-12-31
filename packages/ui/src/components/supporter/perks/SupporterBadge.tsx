@@ -12,8 +12,11 @@ import {
 import type { ActiveSupporterPerks } from "./supporterPerks";
 
 export interface SupporterBadgeProps {
-  /** `full` is the profile header pill; `compact` is the crown shown in lists. */
-  variant: "full" | "compact";
+  /**
+   * `full` is the profile header pill, `text` the same crown and label with no
+   * box, `compact` the crown shown in lists.
+   */
+  variant: "full" | "compact" | "text";
   perks: ActiveSupporterPerks | null;
   className?: string;
 }
@@ -70,6 +73,23 @@ export function SupporterBadge({
     );
 
     return onMobilePlatform ? icon : <Tooltip label={label}>{icon}</Tooltip>;
+  }
+
+  if (variant === "text") {
+    return (
+      <Group
+        gap={6}
+        wrap={"nowrap"}
+        data-testid={"supporter-badge"}
+        className={cn(ACCENT_INK_CLASS, className)}
+        style={inkStyle}
+      >
+        <IconCrown size={16} stroke={2} aria-hidden />
+        <Text component={"span"} fz={13} fw={600} c={"inherit"}>
+          {label}
+        </Text>
+      </Group>
+    );
   }
 
   return (

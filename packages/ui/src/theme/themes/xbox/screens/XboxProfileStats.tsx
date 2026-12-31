@@ -1,6 +1,12 @@
 import { Popover, Skeleton, Text, UnstyledButton } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
-import { IconInfoCircle } from "@tabler/icons-react";
+import {
+  IconCalendarStats,
+  IconChecklist,
+  IconClock,
+  IconDeviceGamepad2,
+  IconInfoCircle,
+} from "@tabler/icons-react";
 import { useIsLibraryHidden } from "#@/components/library/hooks/useIsLibraryHidden";
 import { useProfileMetricsOverview } from "#@/components/profile/hooks/useProfileMetricsOverview";
 import { useUserProfile } from "#@/components/profile/hooks/useUserProfile";
@@ -43,19 +49,23 @@ const XboxProfileStats = ({ userId }: ProfileStatsSimpleOverviewProps) => {
     {
       value: format(data.totalPlayedGames),
       label: t("profile.stats.totalGamesPlayed"),
+      icon: IconDeviceGamepad2,
     },
     {
       value: format(data.totalPlayedGamesInYear),
       label: t("profile.stats.playedThisYear"),
+      icon: IconCalendarStats,
     },
     {
       value: format(Math.ceil(data.totalEstimatedPlaytime / 3600)),
       label: t("profile.stats.totalPlaytime"),
+      icon: IconClock,
       note: `${t("profile.stats.playtimeNote1")} ${t("profile.stats.playtimeNote2")}`,
     },
     {
       value: `${finishedShare}%`,
       label: t("profile.stats.backlogTracking"),
+      icon: IconChecklist,
       detail: `${format(data.totalFinishedGames)} / ${format(data.totalGames)}`,
     },
   ];
@@ -65,6 +75,7 @@ const XboxProfileStats = ({ userId }: ProfileStatsSimpleOverviewProps) => {
       {stats.map((stat) => (
         <div key={stat.label} className={classes.stat}>
           <dt className={classes.statLabel}>
+            <stat.icon size={18} className={classes.statIcon} aria-hidden />
             {stat.label}
             {stat.note && (
               <Popover width={260} position="top" withArrow shadow="md">

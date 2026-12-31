@@ -49,6 +49,8 @@ vi.mock("@repo/ui", async () => {
     parseFeedPostId: feed.parseFeedPostId,
     hasExploreFilterQuery: explore.hasExploreFilterQuery,
     BackToTopButton: () => null,
+    PageHeading: (props: { title: string }) => <h1>{props.title}</h1>,
+    TitleExploreIcon: () => null,
     FeedPageView: (props: { layout?: string; postId?: string }) => {
       mocks.feedProps = props;
       return <div data-slot="feed-view" data-layout={props.layout} />;

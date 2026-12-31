@@ -1,7 +1,7 @@
 import { AppPage } from "@/components/general/AppPage";
 import { useSearchParameters } from "@/components/general/hooks/useSearchParameters";
 import { useTranslation } from "@repo/locales";
-import { GuildView } from "@repo/ui";
+import { GuildView, TitleGuildIcon } from "@repo/ui";
 
 const GUILD_TABS = [
   "board",
@@ -25,7 +25,7 @@ const GuildPage = () => {
   const bountyId = searchParameters.get("bountyId");
 
   return (
-    <AppPage title={t("navigation.guild")} withSearch={false}>
+    <AppPage titleIcon={TitleGuildIcon} title={t("navigation.guild")} withSearch={false}>
       <GuildView
         supporterHref="/preferences/supporter"
         initialTab={isGuildTab(tab) ? tab : undefined}

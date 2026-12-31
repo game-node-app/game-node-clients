@@ -1,3 +1,5 @@
+import { TitleFeatsIcon } from "#@/components/general/icons/title/TitleFeatsIcon";
+import { HeadingIcon } from "#@/components/general/HeadingIcon";
 import { Link } from "#@/util";
 import { Group, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "@repo/locales";
@@ -30,14 +32,17 @@ const FeatsHeader = ({ userId }: FeatsHeaderProps) => {
           {t("achievements.page.breadcrumbFeats")}
         </Text>
       </Group>
-      <Title
-        order={1}
-        className={
-          "text-[28px] font-bold leading-[34px] tracking-[-0.28px] text-foreground lg:text-[32px]"
-        }
-      >
-        {t("achievements.page.title")}
-      </Title>
+      <Group gap={10} wrap={"nowrap"} align={"center"}>
+        <HeadingIcon icon={TitleFeatsIcon} className={"size-7 lg:size-8"} />
+        <Title
+          order={1}
+          className={
+            "text-[28px] font-bold leading-[34px] tracking-[-0.28px] text-foreground lg:text-[32px]"
+          }
+        >
+          {t("achievements.page.title")}
+        </Title>
+      </Group>
       <Text fz={14} lh={"21px"} className={"text-soft"}>
         {t("achievements.page.subtitle")}
       </Text>

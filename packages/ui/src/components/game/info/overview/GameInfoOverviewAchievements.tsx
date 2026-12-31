@@ -122,7 +122,8 @@ export function GameInfoOverviewAchievements({
                   <Image
                     src={getServerStoredIcon(group.iconName)}
                     alt={storeName}
-                    className="size-4 object-contain lg:size-[18px]"
+                    fit="contain"
+                    className="size-4 lg:size-[18px]"
                   />
                 ) : null}
                 <span className="text-[13px] font-medium text-foreground">

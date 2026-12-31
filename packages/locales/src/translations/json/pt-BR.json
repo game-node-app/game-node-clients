@@ -2085,7 +2085,15 @@
       "streakOne": "Sequência de {{count}} dia · {{finished}} de {{total}} hoje",
       "wonTime": "Resolvido em {{time}} · ver resultado",
       "wordsFound": "Em andamento · {{attempts}} palavras achadas",
-      "levels": "3 dificuldades"
+      "levels": "3 dificuldades",
+      "today": "Hoje",
+      "games": "{{count}} jogos",
+      "tabs": {
+        "today": "Hoje",
+        "duels": "Duelos",
+        "practice": "Treino",
+        "community": "Comunidade"
+      }
     },
     "howToPlay": {
       "button": "Como jogar",
@@ -2299,7 +2307,8 @@
       "unavailable": {
         "title": "O treino está indisponível agora",
         "description": "Tente de novo em alguns minutos."
-      }
+      },
+      "train": "Treinar"
     },
     "widget": {
       "eyebrow": "GAMENODE DAILY",
@@ -2335,7 +2344,8 @@
       },
       "judge": "Julgar as respostas de ontem",
       "choose": "Escolha a resposta que você teria vergonha de assinar",
-      "or": "ou"
+      "or": "ou",
+      "answer": "Responder"
     },
     "duel": {
       "title": "Duelo de caça-palavras",
@@ -2524,7 +2534,15 @@
     "pasteInstructions": "Agora você pode colar os detalhes do erro ao reportar o problema.",
     "reportPrompt": "Por favor, nos informe sobre este erro enviando uma mensagem via",
     "showDetails": "Mostrar detalhes",
-    "unexpected": "Ocorreu um erro inesperado ao carregar esta página"
+    "unexpected": "Ocorreu um erro inesperado ao carregar esta página",
+    "toast": {
+      "title": "Algo deu errado",
+      "sessionTitle": "Sua sessão expirou",
+      "sessionMessage": "Entre de novo para continuar.",
+      "signIn": "Entrar",
+      "offlineTitle": "Sem conexão",
+      "offlineMessage": "Confira sua internet e tente de novo."
+    }
   },
   "events": {
     "card": {
@@ -2906,23 +2924,26 @@
         "downloadImage": "Baixar imagem"
       },
       "backgrounds": {
+        "photo": "Foto",
         "art": "Arte do jogo",
         "plain": "Liso",
         "transparent": "Transparente"
       },
       "card": {
+        "hoursCaption": "de jogo",
         "achievements": "conquistas",
         "platforms": "plataformas",
         "playtime": "jogadas"
       },
       "formats": {
+        "post": "X",
         "feed": "Feed",
         "story": "Story"
       },
       "messages": {
         "generateFailed": "Falha ao gerar a imagem final.",
         "linkCopied": "Link copiado para a área de transferência",
-        "saved": "Imagem salva em Documentos!"
+        "saved": "Imagem salva na galeria, em DCIM/GameNode."
       },
       "myReview": "Minha avaliação deste jogo",
       "options": {
@@ -2933,7 +2954,13 @@
       },
       "previewLabel": "Prévia da imagem de compartilhamento de {{name}}",
       "recentlyPlayed": "Estes são meus jogos recentes!",
+      "styles": {
+        "classic": "Clássico",
+        "hours": "Horas",
+        "desktop": "Desktop 2000"
+      },
       "sections": {
+        "style": "Estilo",
         "background": "Fundo",
         "format": "Formato",
         "onCard": "No card"
@@ -3774,12 +3801,12 @@
       },
       "hero": {
         "eyebrow": {
-          "recentlyPlayed": "Jogados recentemente · Biblioteca ({{count}}) →",
-          "recentlyPlayedNoCount": "Jogados recentemente · Biblioteca →",
-          "playingNow": "Jogando agora · Biblioteca ({{count}}) →",
-          "playingNowNoCount": "Jogando agora · Biblioteca →",
-          "trending": "Em alta agora · Biblioteca ({{count}}) →",
-          "trendingNoCount": "Em alta agora · Biblioteca →"
+          "recentlyPlayed": "Jogados recentemente · Biblioteca ({{count}})",
+          "recentlyPlayedNoCount": "Jogados recentemente · Biblioteca",
+          "playingNow": "Jogando agora · Biblioteca ({{count}})",
+          "playingNowNoCount": "Jogando agora · Biblioteca",
+          "trending": "Em alta agora · Biblioteca ({{count}})",
+          "trendingNoCount": "Em alta agora · Biblioteca"
         },
         "meta": {
           "hours": "{{hours}} h jogadas",

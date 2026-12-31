@@ -32,18 +32,24 @@ import { Button, Text, Title } from "@mantine/core";
 import { useI18nContext, useTranslation } from "@repo/locales";
 import { FollowInfoRequestDto } from "@repo/wrapper/server";
 import { IconPhoto } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { XboxProfileSideSlot } from "./XboxProfileSideSlot";
 import { XboxProfileFavorites } from "./XboxProfileFavorites";
 import { XboxProfileStats } from "./XboxProfileStats";
 import classes from "./XboxProfileView.module.css";
 import { PageSkeleton } from "#@/components/general/PageSkeleton";
 
+/** Width from which the profile splits into three columns. */
+const THREE_COLUMNS_MIN_WIDTH = 1100;
+
 /**
  * Xbox profile as a console stage. The player's own cover (capture, banner or
  * video) fills it first; picking a favorite tile swaps in that game's art.
- * The art only carries the name and the actions; bio, accounts, favorites and
- * numbers sit on the page below it. Inside a tab the cover gets shorter and the
- * favorites and numbers leave, so the panel stays in view.
+ * The art dissolves into the page and carries the name, level, follow counts
+ * and actions. On wide screens bio, accounts and the section menu form a left rail, the cover and the content the middle,
+ * and numbers, favorites and achievements a right column; narrow screens stack
+ * them. Inside a tab the cover gets shorter and the right column leaves, so the
+ * panel takes its room.
  *
  * The default `ProfileStatsSimpleOverview` has no caller, so the numbers are
  * rendered here, and hidden whenever `useIsLibraryHidden` says the viewer
@@ -84,6 +90,20 @@ const XboxProfileView = ({
   );
   // null shows the player's own cover
   const [pickedId, setPickedId] = useState<number | null>(null);
+  // measured rather than a media query: the mobile shell can be narrower than
+  // the window
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const [isWide, setIsWide] = useState(false);
+  const [sideSlot, setSideSlot] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) =>
+      setIsWide(entry.contentRect.width >= THREE_COLUMNS_MIN_WIDTH),
+    );
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [root]);
 
   if (profileQuery.isLoading && !profile) {
     return <PageSkeleton />;
@@ -130,8 +150,7 @@ const XboxProfileView = ({
   const games = (favoriteEntries ?? []).flatMap(
     (entry) => gamesById.get(entry.gameId) ?? [],
   );
-  const hasOwnCover =
-    !!coverCaptureUrl || !!bannerSrc || !!profile.bannerVideo;
+  const hasOwnCover = !!coverCaptureUrl || !!bannerSrc || !!profile.bannerVideo;
   const picked =
     games.find((game) => game.id === pickedId) ??
     (hasOwnCover ? undefined : games[0]);
@@ -149,12 +168,32 @@ const XboxProfileView = ({
     : undefined;
 
   return (
-    <div className={classes.profileView}>
-      <section
-        className={classes.hero}
-        data-testid={"xbox-profile-gamercard"}
-        data-compact={isOverview ? undefined : ""}
-      >
+    <div
+      ref={setRoot}
+      className={classes.profileView}
+      data-testid={"xbox-profile-gamercard"}
+      data-wide={isWide ? "" : undefined}
+      data-compact={isOverview ? undefined : ""}
+    >
+      <aside className={classes.rail}>
+        <div className={classes.about}>
+          <div className={classes.story}>
+            {profile.bio && <Text className={classes.bio}>{profile.bio}</Text>}
+          </div>
+          <div className={classes.aside}>
+            <div className={classes.featured}>
+              <ProfileFeaturedAchievements targetUserId={userId} />
+            </div>
+            <div className={classes.connections}>
+              <ProfileUserInfoConnections userId={userId} iconOnly />
+            </div>
+          </div>
+        </div>
+
+        <div className={classes.sections}>{navigation}</div>
+      </aside>
+
+      <div className={classes.main}>
         <div className={classes.cover}>
           <div className={classes.art} aria-hidden>
             {pickedArt ? (
@@ -211,18 +250,8 @@ const XboxProfileView = ({
                     {profile.username}
                   </Title>
                   <UserRoleBadge roles={profile.roles} />
-                  {perks?.badge && (
-                    <SupporterBadge variant={"full"} perks={perks} />
-                  )}
                   {perks?.liveProfile && (
                     <SupporterPresenceChip userId={userId} perks={perks} />
-                  )}
-                  {perks?.titleKey && (
-                    <SupporterTitle
-                      variant={"chip"}
-                      titleKey={perks.titleKey}
-                      perks={perks}
-                    />
                   )}
                 </div>
                 <div className={classes.level}>
@@ -253,6 +282,27 @@ const XboxProfileView = ({
                       cost: levelUpExpCost,
                     })}
                   </Text>
+                  {perks?.badge && (
+                    <SupporterBadge variant={"text"} perks={perks} />
+                  )}
+                  {perks?.titleKey && (
+                    <SupporterTitle titleKey={perks.titleKey} perks={perks} />
+                  )}
+                </div>
+                <div className={classes.meta}>
+                  <ProfileFollowInfo
+                    targetUserId={userId}
+                    criteria={FollowInfoRequestDto.criteria.FOLLOWERS}
+                  />
+                  <ProfileFollowInfo
+                    targetUserId={userId}
+                    criteria={FollowInfoRequestDto.criteria.FOLLOWING}
+                  />
+                  {memberSince && (
+                    <Text className={classes.since}>
+                      {t("profile.memberSince", { date: memberSince })}
+                    </Text>
+                  )}
                 </div>
               </div>
             </div>
@@ -277,55 +327,35 @@ const XboxProfileView = ({
           </div>
         </div>
 
-        <div className={classes.about}>
-          <div className={classes.story}>
-            {profile.bio && <Text className={classes.bio}>{profile.bio}</Text>}
-            <div className={classes.meta}>
-              <ProfileFollowInfo
-                targetUserId={userId}
-                criteria={FollowInfoRequestDto.criteria.FOLLOWERS}
-              />
-              <ProfileFollowInfo
-                targetUserId={userId}
-                criteria={FollowInfoRequestDto.criteria.FOLLOWING}
-              />
-              {memberSince && (
-                <Text className={classes.since}>
-                  {t("profile.memberSince", { date: memberSince })}
-                </Text>
-              )}
-            </div>
-          </div>
-          <div className={classes.aside}>
-            <div className={classes.featured}>
-              <ProfileFeaturedAchievements targetUserId={userId} />
-            </div>
-            <div className={classes.connections}>
-              <ProfileUserInfoConnections userId={userId} iconOnly />
-            </div>
-          </div>
+        <div className={classes.content}>
+          <XboxProfileSideSlot.Provider
+            value={isWide && isOverview ? sideSlot : null}
+          >
+            {children}
+          </XboxProfileSideSlot.Provider>
         </div>
+      </div>
 
-        {isOverview && !isHidden && (
-          <div className={classes.shelf}>
-            <XboxProfileFavorites
-              games={games}
-              isLoading={favorites.isLoading || favoriteGames.isLoading}
-              isOwner={isOwner}
-              selectedId={picked?.id}
-              visibilities={visibilities}
-              onSelect={(gameId) =>
-                setPickedId((current) => (current === gameId ? null : gameId))
-              }
-            />
-            <XboxProfileStats userId={userId} />
-          </div>
-        )}
-      </section>
-
-      {navigation}
-
-      <div className={classes.content}>{children}</div>
+      {isOverview && (
+        <div className={classes.side}>
+          {!isHidden && (
+            <>
+              <XboxProfileStats userId={userId} />
+              <XboxProfileFavorites
+                games={games}
+                isLoading={favorites.isLoading || favoriteGames.isLoading}
+                isOwner={isOwner}
+                selectedId={picked?.id}
+                visibilities={visibilities}
+                onSelect={(gameId) =>
+                  setPickedId((current) => (current === gameId ? null : gameId))
+                }
+              />
+            </>
+          )}
+          <div ref={setSideSlot} className={classes.sideSlot} />
+        </div>
+      )}
     </div>
   );
 };

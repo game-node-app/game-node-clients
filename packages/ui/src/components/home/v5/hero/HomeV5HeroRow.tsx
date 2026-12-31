@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { useTranslation } from "@repo/locales";
 import type { Game } from "@repo/wrapper/server";
 import { getCoverUrl } from "#@/components/game/util/getCoverUrl";
@@ -9,6 +16,7 @@ import {
 import { useGames } from "#@/components/game/hooks/useGames";
 import { CONSOLE_GAME_RELATIONS } from "#@/theme/experiences/console/ConsoleGameRow";
 import { handleConsoleRowKeyDown } from "#@/theme/experiences/console/consoleRowNavigation";
+import { Link, useRouter } from "#@/util";
 import { V5_WIDE_LIMITS, useV5WideTier } from "../shared";
 import classes from "./HomeV5Hero.module.css";
 
@@ -36,8 +44,11 @@ export interface HomeV5HeroRowProps {
  * Console cover row of the hero. Web fits the tier's cover count across the
  * width (the focused one grows with a light border and shadow); mobile is a
  * large, scroll-snapped strip with an autoplay selection (like the console
- * home) and a small dots indicator. Selecting a cover changes the hero's focus
- * game.
+ * home) and a small dots indicator.
+ *
+ * Hovering or focusing a cover changes the hero's focus game, and clicking it
+ * opens the game page (on web the cover is a real link). Without a hover, the
+ * first tap on another cover only selects it and the next one opens it.
  */
 export function HomeV5HeroRow({
   gameIds,
@@ -54,6 +65,9 @@ export function HomeV5HeroRow({
   const rowRef = useRef<HTMLDivElement>(null);
   // Restarts the autoplay countdown whenever the person touches the strip.
   const [interaction, setInteraction] = useState(0);
+  const router = useRouter();
+  // Decided on press: the tap itself focuses the cover before the click fires.
+  const selectOnlyRef = useRef(false);
 
   const gamesQuery = useGames({ gameIds, relations: CONSOLE_GAME_RELATIONS });
   const idsKey = gameIds.join(",");
@@ -113,6 +127,19 @@ export function HomeV5HeroRow({
 
   if (games.length === 0) return null;
 
+  const handlePress = (event: PointerEvent, isActive: boolean) => {
+    selectOnlyRef.current = !isActive && event.pointerType !== "mouse";
+  };
+
+  /** Whether this click should open the game page rather than just select. */
+  const shouldOpen = (event: MouseEvent, game: Game) => {
+    // `detail` is 0 for keyboard clicks, and focus has already selected.
+    const selectOnly = event.detail !== 0 && selectOnlyRef.current;
+    selectOnlyRef.current = false;
+    if (selectOnly) onFocusGame(game);
+    return !selectOnly;
+  };
+
   return (
     <div className={classes.rowBlock}>
       <div className={classes.rowWrap}>
@@ -132,32 +159,57 @@ export function HomeV5HeroRow({
             const cover2x = getSizedImageUrl(coverUrl, ImageSize.COVER_BIG_2X);
             const isActive = game.id === activeId;
 
-            return (
+            const tileProps = {
+              "data-console-tile": true,
+              "data-active": isActive || undefined,
+              "aria-label": game.name,
+              className: classes.tile,
+              onFocus: () => onFocusGame(game),
+              onMouseEnter: () => onFocusGame(game),
+              onPointerDown: (event: PointerEvent) =>
+                handlePress(event, isActive),
+            };
+            const cover = (
+              <img
+                src={cover1x ?? "/img/game_placeholder.jpeg"}
+                srcSet={
+                  cover1x && cover2x
+                    ? `${cover1x} 264w, ${cover2x} 528w`
+                    : undefined
+                }
+                sizes="(max-width: 48em) 150px, 264px"
+                alt=""
+                loading={index < 3 ? "eager" : "lazy"}
+                decoding="async"
+              />
+            );
+
+            return isMobile ? (
               <button
                 key={game.id}
                 type="button"
-                data-console-tile
-                data-active={isActive || undefined}
-                aria-label={game.name}
+                {...tileProps}
                 aria-pressed={isActive}
-                className={classes.tile}
-                onClick={() => onFocusGame(game)}
-                onFocus={() => onFocusGame(game)}
-                onMouseEnter={() => onFocusGame(game)}
-              >
-                <img
-                  src={cover1x ?? "/img/game_placeholder.jpeg"}
-                  srcSet={
-                    cover1x && cover2x
-                      ? `${cover1x} 264w, ${cover2x} 528w`
-                      : undefined
+                onClick={(event) => {
+                  if (shouldOpen(event, game)) {
+                    void router.push(`/game/${game.id}`);
                   }
-                  sizes="(max-width: 48em) 150px, 264px"
-                  alt=""
-                  loading={index < 3 ? "eager" : "lazy"}
-                  decoding="async"
-                />
+                }}
+              >
+                {cover}
               </button>
+            ) : (
+              <Link
+                key={game.id}
+                href={`/game/${game.id}`}
+                {...tileProps}
+                aria-current={isActive || undefined}
+                onClick={(event) => {
+                  if (!shouldOpen(event, game)) event.preventDefault();
+                }}
+              >
+                {cover}
+              </Link>
             );
           })}
         </div>
